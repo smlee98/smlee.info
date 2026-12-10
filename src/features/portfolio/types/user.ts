@@ -7,9 +7,6 @@ export type User = {
   displayName: string
   /** Handle/username used in links or mentions */
   username: string
-  gender: "male" | "female" | "non-binary"
-  /** Gender/pronouns label shown in the overview (e.g., "남자", "he/him") */
-  pronouns: string
   bio: string
   /** Short phrases rotated in UI (e.g., homepage flip effect) */
   flipSentences: string[]

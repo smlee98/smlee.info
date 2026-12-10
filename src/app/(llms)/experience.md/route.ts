@@ -1,12 +1,16 @@
+import { formatEmploymentPeriod } from "@/utils/employment-period"
+
 import { EXPERIENCES } from "@/features/portfolio/data/experiences"
 
+const asOf = new Date()
 const content = `# Experience
 
 ${EXPERIENCES.map((item) =>
   item.positions
     .map((position) => {
       const skills = position.skills?.map((skill) => skill).join(", ") || "N/A"
-      return `## ${position.title} | ${item.companyName}\n\nDuration: ${position.employmentPeriod.start} - ${position.employmentPeriod.end || "Present"}\n\nSkills: ${skills}\n\n${position.description?.trim()}`
+      const period = formatEmploymentPeriod(position.employmentPeriod, asOf)
+      return `## ${position.title} | ${item.companyName}\n\nDuration: ${period}\n\nSkills: ${skills}\n\n${position.description?.trim()}`
     })
     .join("\n\n")
 ).join("\n\n")}

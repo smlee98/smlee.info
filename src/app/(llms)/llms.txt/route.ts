@@ -6,7 +6,7 @@ const allPosts = getBlogPosts()
 
 const content = `# smlee.info
 
-> Fullstack Developer 이승민의 포트폴리오. 프론트엔드부터 인프라까지 폭넓게 다룹니다.
+> ${SITE_INFO.description}
 
 - [About](${SITE_INFO.url}/about.md): A quick intro to me, my tech stack, and how to connect.
 - [Experience](${SITE_INFO.url}/experience.md): Highlights from my career and key roles I've taken on.

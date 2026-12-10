@@ -8,7 +8,7 @@ export const PROJECTS: Project[] = [
       start: "2026.05",
     },
     link: "https://krdscn-ui.smlee.info",
-    github: "https://github.com/smlee98/krdscn-ui",
+    github: "https://github.com/krdscn-ui/ui",
     skills: [
       "Next.js",
       "React",
@@ -18,8 +18,11 @@ export const PROJECTS: Project[] = [
       "shadcn/ui",
       "Playwright",
     ],
-    description:
-      "KRDS(대한민국 정부 디자인 시스템)는 가이드는 자세한데 가져다 쓸 코드가 없어서, 공공 프로젝트마다 같은 화면을 처음부터 다시 만들어야 했어요. 그 반복을 끝내려고 shadcn/ui + Radix + Tailwind CSS v4 위에 KRDS 컴포넌트 41개를 구현해 공개했어요. 접근성은 컴포넌트의 기본값으로 넣었고, 199개 예제 문서는 코드와 어긋나면 빌드가 깨지게, 공식 KRDS Storybook과는 Playwright로 나란히 비교해 검증해요.",
+    description: `공공 프로젝트마다 KRDS(대한민국 정부 디자인 시스템) 가이드를 보며 같은 화면을 다시 만드는 대신, 코드로 바로 가져다 쓸 수 있게 만들고 싶었어요.
+
+그래서 shadcn/ui 방식으로 설치할 수 있는 KRDS 컴포넌트를 구현했어요. 키보드 포커스와 오류 메시지 같은 접근성 동작을 기본으로 제공하고, 예제와 컴포넌트 목록이 어긋나면 빌드에서 발견할 수 있도록 했어요. 공식 KRDS Storybook과는 Playwright로 화면을 나란히 캡처해 비교했어요.
+
+설치 가능한 UI 항목 43종은 [레지스트리 소스](https://github.com/krdscn-ui/ui/tree/9df01671b462930ae6eedfe0aae73c4a26822dc5/registry/krds/ui)에서 확인할 수 있어요.`,
     isExpanded: true,
   },
   {
@@ -55,8 +58,9 @@ export const WORK_PROJECTS: Project[] = [
       "Vercel AI SDK",
       "Turborepo",
     ],
-    description:
-      "여러 AI 서비스를 한곳에 모으는 생성형 AI 플랫폼의 프론트엔드 개발에 참여했어요. 20여 개의 Next.js 앱을 공유 디자인 시스템과 함께 모노레포로 운영하는 마이크로 프론트엔드 구조에서, RAG 챗봇·AI 회의록·비주얼 에이전트 빌더 같은 서비스의 화면과 SSE 토큰 스트리밍 채팅 UI를 만들었어요.",
+    description: `여러 생성형 AI 서비스를 한곳에서 이용할 수 있는 업무 플랫폼이에요. 표시한 기간은 제가 프론트엔드 개발에 참여한 기간이에요.
+
+공통 디자인 시스템을 쓰는 Next.js 모노레포에서 RAG 챗봇, AI 회의록, 비주얼 에이전트 빌더 화면을 개발했어요. 채팅에서는 SSE로 받은 응답을 도착하는 대로 화면에 표시하도록 구현했어요.`,
     previews: [
       {
         src: "/images/projects/g-corp-genai-platform/01.webp",
@@ -97,8 +101,9 @@ export const WORK_PROJECTS: Project[] = [
       "assistant-ui",
       "Vercel AI SDK",
     ],
-    description:
-      "사내 맞춤형 생성형 AI 서비스의 프론트엔드를 개발했어요. RAG 챗봇과 문서 분석·보고서 생성 같은 AI 도구, 지식 DB·프롬프트·통계를 다루는 관리자 콘솔을 구현했고, 백엔드 SSE 스트림을 채팅 UI로 이어 붙이는 스트리밍 파이프라인을 만들었어요. 하나의 코드베이스를 내부망/외부망 두 타겟으로 나눠 배포하는 구조가 특징이에요.",
+    description: `사내 문서를 바탕으로 질문에 답하고 보고서 작성을 돕는 생성형 AI 서비스예요. 같은 코드베이스를 내부망과 외부망에 배포하는 구조에서 프론트엔드를 맡았어요.
+
+RAG 챗봇과 문서 분석·보고서 생성 화면을 만들고, 지식 DB·프롬프트·통계를 관리하는 콘솔을 구현했어요. 채팅에선 백엔드의 SSE 응답을 화면에 연결해 답변이 만들어지는 과정을 볼 수 있게 했어요.`,
     previews: [
       {
         src: "/images/projects/d-corp-custom-genai/01.webp",
@@ -180,7 +185,7 @@ export const WORK_PROJECTS: Project[] = [
       "Framer Motion",
     ],
     description:
-      "그리드원 공식 홈페이지를 개발하고 운영했어요. AI 에이전트·솔루션 소개부터 회사 소개·자료실·문의까지 이어지는 사이트를 Next.js로 만들었고, 콘텐츠를 직접 관리하는 관리자 화면(에디터·게시판)도 함께 구현했어요.",
+      "그리드원 공식 홈페이지를 개발하고 운영했어요. AI 에이전트·솔루션 소개부터 회사 소개·자료실·문의까지 이어지는 사이트를 Next.js로 만들었고, 콘텐츠를 직접 관리하는 관리자 화면(에디터·게시판)도 함께 구현했어요. 표시한 기간은 제가 개발·운영을 맡았던 기간이에요.",
     previews: [
       {
         src: "/images/projects/gridone-homepage/01.webp",

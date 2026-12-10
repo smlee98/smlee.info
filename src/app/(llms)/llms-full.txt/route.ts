@@ -1,3 +1,4 @@
+import { formatEmploymentPeriod } from "@/utils/employment-period"
 import { format } from "date-fns"
 
 import { SITE_INFO } from "@/config/site"
@@ -32,37 +33,42 @@ ${SOCIAL_LINKS.map((item) => `- [${item.title}](${item.href})`).join("\n")}
 
 ${TECH_STACK.map((item) => `- [${item.title}](${item.href})`).join("\n")}\n`
 
+const asOf = new Date()
 const experienceText = `## Experience
 
 ${EXPERIENCES.map((item) =>
   item.positions
     .map((position) => {
       const skills = position.skills?.map((skill) => skill).join(", ") || "N/A"
-      return `### ${position.title} | ${item.companyName}\n\nDuration: ${position.employmentPeriod.start} - ${position.employmentPeriod.end || "Present"}\n\nSkills: ${skills}\n\n${position.description?.trim()}`
+      const period = formatEmploymentPeriod(position.employmentPeriod, asOf)
+      return `### ${position.title} | ${item.companyName}\n\nDuration: ${period}\n\nSkills: ${skills}\n\n${position.description?.trim()}`
     })
     .join("\n\n")
 ).join("\n\n")}
 `
 
-const renderProjectsText = (projects: typeof PROJECTS) =>
+const renderProjectsText = (projects: typeof PROJECTS, periodLabel: string) =>
   projects
     .map((item) => {
+      const { start, end } = item.period
+      const period = start === end ? start : `${start} – ${end ?? "Present"}`
       const github = item.github ? `\n\nGitHub: ${item.github}` : ""
       const skills = `\n\nSkills: ${item.skills.join(", ")}`
       const description = item.description
         ? `\n\n${item.description.trim()}`
         : ""
-      return `### ${item.title}\n\nProject URL: ${item.link}${github}${skills}${description}`
+      const projectUrl = item.link ? `\n\nProject URL: ${item.link}` : ""
+      return `### ${item.title}\n\n${periodLabel}: ${period}${projectUrl}${github}${skills}${description}`
     })
     .join("\n\n")
 
 const projectsText = `## Projects
 
-${renderProjectsText(PROJECTS)}
+${renderProjectsText(PROJECTS, "Period")}
 
 ## Work Projects (사내 프로젝트)
 
-${renderProjectsText(WORK_PROJECTS)}
+${renderProjectsText(WORK_PROJECTS, "Participation Period")}
 `
 
 const certificationsText = `## Certifications
@@ -80,11 +86,11 @@ async function getBlogContent() {
 }
 
 async function getContent() {
-  return `<SYSTEM>This document contains comprehensive information about ${USER.displayName}'s professional profile, portfolio, and blog content. It includes personal details, work experience, projects, achievements, certifications, and all published blog posts. This data is formatted for consumption by Large Language Models (LLMs) to provide accurate and up-to-date information about ${USER.displayName}'s background, skills, and expertise as a Fullstack Developer.</SYSTEM>
+  return `<SYSTEM>This document contains comprehensive information about ${USER.displayName}'s professional profile, portfolio, and blog content. It includes personal details, work experience, projects, achievements, certifications, and all published blog posts. This data is formatted for consumption by Large Language Models (LLMs) to provide accurate and up-to-date information about ${USER.displayName}'s background, skills, and expertise as a ${USER.jobTitle}.</SYSTEM>
 
 # smlee.info
 
-> Fullstack Developer 이승민의 포트폴리오. 프론트엔드부터 인프라까지 폭넓게 다룹니다.
+> ${USER.bio}
 
 ${aboutText}
 ${experienceText}

@@ -4,6 +4,8 @@ import { USER } from "@/features/portfolio/data/user"
 
 const content = `# About
 
+> ${USER.jobTitle} · 6+ Years of Experience
+
 ${USER.about.trim()}
 
 ## Personal Information

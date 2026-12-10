@@ -1,3 +1,4 @@
+import { formatEmploymentPeriod } from "@/utils/employment-period"
 import { Document, Page, Text, View } from "@react-pdf/renderer"
 
 import { CERTIFICATIONS } from "@/features/portfolio/data/certifications"
@@ -42,6 +43,7 @@ export function ResumeDocument({
   phone: string
   website: string
 }) {
+  const asOf = new Date()
   const techGroups = groupTechByCategory()
   const careerProjects = [...PROJECTS, ...WORK_PROJECTS]
 
@@ -86,7 +88,7 @@ export function ResumeDocument({
                   subtitle={[experience.companyName, experience.location]
                     .filter(Boolean)
                     .join(" · ")}
-                  meta={formatPeriod(position.employmentPeriod)}
+                  meta={formatEmploymentPeriod(position.employmentPeriod, asOf)}
                 />
                 <Chips items={position.skills ?? []} />
                 {position.description ? (

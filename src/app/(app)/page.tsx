@@ -7,6 +7,7 @@ import { absoluteUrl, cn } from "@/lib/utils"
 import { Blog } from "@/features/portfolio/components/blog"
 import { Certifications } from "@/features/portfolio/components/certifications"
 import { Components } from "@/features/portfolio/components/components"
+import { CoreCompetencies } from "@/features/portfolio/components/core-competencies"
 import { DownloadActions } from "@/features/portfolio/components/download-actions"
 import { Education } from "@/features/portfolio/components/education"
 import { Experiences } from "@/features/portfolio/components/experiences"
@@ -40,10 +41,30 @@ export default function HomePage() {
 
           <Overview />
           <SocialLinks />
-          <GitHubContributions />
           <Separator />
 
           <Hello />
+          <Separator />
+
+          <CoreCompetencies />
+          <Separator />
+
+          <Experiences />
+          <Separator />
+
+          <WorkProjects />
+          <Separator />
+
+          <Projects />
+          <Separator />
+
+          <TechStack />
+          <Separator />
+
+          <Education />
+          <Separator />
+
+          <Certifications />
           <Separator />
 
           <Components />
@@ -52,22 +73,7 @@ export default function HomePage() {
           <Blog />
           <Separator />
 
-          <TechStack />
-          <Separator />
-
-          <Experiences />
-          <Separator />
-
-          <Education />
-          <Separator />
-
-          <Projects />
-          <Separator />
-
-          <WorkProjects />
-          <Separator />
-
-          <Certifications />
+          <GitHubContributions />
         </div>
       </div>
     </>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { formatEmploymentPeriod } from "@/utils/employment-period"
 import {
   decodeEmail,
   decodePhoneNumber,
@@ -44,6 +45,7 @@ function groupTechByCategory() {
 }
 
 export default function ResumePreviewPage() {
+  const asOf = new Date()
   const email = decodeEmail(USER.emailB64)
   const phone = formatPhoneNumber(decodePhoneNumber(USER.phoneNumberB64))
   const techGroups = groupTechByCategory()
@@ -92,7 +94,7 @@ export default function ResumePreviewPage() {
                   subtitle={[experience.companyName, experience.location]
                     .filter(Boolean)
                     .join(" · ")}
-                  meta={formatPeriod(position.employmentPeriod)}
+                  meta={formatEmploymentPeriod(position.employmentPeriod, asOf)}
                 />
 
                 {position.skills?.length ? (

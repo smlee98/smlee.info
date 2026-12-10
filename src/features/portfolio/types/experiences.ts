@@ -1,16 +1,10 @@
+import type { EmploymentPeriod } from "@/utils/employment-period"
+
 export type ExperiencePosition = {
   id: string
   title: string
-  /**
-   * Employment period of the position.
-   * Use "YYYY.MM" or "YYYY" format. Omit `end` for current roles.
-   */
-  employmentPeriod: {
-    /** Start date (e.g., "2022.10" or "2020"). */
-    start: string
-    /** End date; leave undefined for "Present". */
-    end?: string
-  }
+  /** Omit the end date for current roles. */
+  employmentPeriod: EmploymentPeriod
   /** Full-time | Part-time | Contract | Internship, etc. */
   employmentType?: string
   description?: string

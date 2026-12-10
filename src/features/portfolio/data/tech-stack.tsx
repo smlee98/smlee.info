@@ -1,4 +1,12 @@
-import { GitHubIcon, JsIcon, ShadcnIcon, TsIcon } from "@/components/icons"
+import { FlaskConicalIcon, MessagesSquareIcon, RadioIcon } from "lucide-react"
+
+import {
+  GitHubIcon,
+  JsIcon,
+  ShadcnIcon,
+  TsIcon,
+  VercelIcon,
+} from "@/components/icons"
 
 import type { TechStack } from "../types/tech-stack"
 
@@ -64,7 +72,7 @@ export const TECH_STACK: TechStack[] = [
     title: "shadcn/ui",
     href: "https://ui.shadcn.com",
     icon: <ShadcnIcon />,
-    categories: ["Frontend"],
+    categories: ["UI & Design System"],
   },
   {
     key: "radixui",
@@ -78,7 +86,7 @@ export const TECH_STACK: TechStack[] = [
         />
       </svg>
     ),
-    categories: ["Frontend"],
+    categories: ["UI & Design System"],
   },
   {
     key: "base-ui",
@@ -92,7 +100,7 @@ export const TECH_STACK: TechStack[] = [
         />
       </svg>
     ),
-    categories: ["Frontend"],
+    categories: ["UI & Design System"],
   },
   {
     key: "motion",
@@ -106,7 +114,7 @@ export const TECH_STACK: TechStack[] = [
         />
       </svg>
     ),
-    categories: ["Frontend"],
+    categories: ["Animation"],
   },
   {
     key: "gsap",
@@ -120,7 +128,7 @@ export const TECH_STACK: TechStack[] = [
         />
       </svg>
     ),
-    categories: ["Frontend"],
+    categories: ["Animation"],
   },
   {
     key: "tanstack",
@@ -137,6 +145,27 @@ export const TECH_STACK: TechStack[] = [
     categories: ["Frontend"],
   },
   {
+    key: "vercel-ai-sdk",
+    title: "Vercel AI SDK",
+    href: "https://ai-sdk.dev/",
+    icon: <VercelIcon aria-hidden />,
+    categories: ["AI Application"],
+  },
+  {
+    key: "assistant-ui",
+    title: "assistant-ui",
+    href: "https://www.assistant-ui.com/",
+    icon: <MessagesSquareIcon aria-hidden />,
+    categories: ["AI Application"],
+  },
+  {
+    key: "sse",
+    title: "SSE",
+    href: "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events",
+    icon: <RadioIcon aria-hidden />,
+    categories: ["AI Application"],
+  },
+  {
     key: "nodejs",
     title: "Node.js",
     href: "https://nodejs.org",
@@ -148,7 +177,7 @@ export const TECH_STACK: TechStack[] = [
         />
       </svg>
     ),
-    categories: ["Backend & Database"],
+    categories: ["Backend"],
   },
   {
     key: "fastify",
@@ -162,7 +191,7 @@ export const TECH_STACK: TechStack[] = [
         />
       </svg>
     ),
-    categories: ["Backend & Database"],
+    categories: ["Backend"],
   },
   {
     key: "prisma",
@@ -176,7 +205,7 @@ export const TECH_STACK: TechStack[] = [
         />
       </svg>
     ),
-    categories: ["Backend & Database"],
+    categories: ["Backend"],
   },
   {
     key: "postgresql",
@@ -190,7 +219,7 @@ export const TECH_STACK: TechStack[] = [
         />
       </svg>
     ),
-    categories: ["Backend & Database"],
+    categories: ["Database"],
   },
   {
     key: "mongodb",
@@ -204,7 +233,7 @@ export const TECH_STACK: TechStack[] = [
         />
       </svg>
     ),
-    categories: ["Backend & Database"],
+    categories: ["Database"],
   },
   {
     key: "redis",
@@ -218,11 +247,11 @@ export const TECH_STACK: TechStack[] = [
         />
       </svg>
     ),
-    categories: ["Backend & Database"],
+    categories: ["Database"],
   },
   {
     key: "nginx",
-    title: "nginx",
+    title: "Nginx",
     href: "https://nginx.org",
     icon: (
       <svg viewBox="0 0 24 24" aria-hidden>
@@ -232,7 +261,7 @@ export const TECH_STACK: TechStack[] = [
         />
       </svg>
     ),
-    categories: ["Backend & Database"],
+    categories: ["Infrastructure & DevOps"],
   },
   {
     key: "docker",
@@ -246,7 +275,14 @@ export const TECH_STACK: TechStack[] = [
         />
       </svg>
     ),
-    categories: ["Workflow & AI"],
+    categories: ["Infrastructure & DevOps"],
+  },
+  {
+    key: "playwright",
+    title: "Playwright",
+    href: "https://playwright.dev/",
+    icon: <FlaskConicalIcon aria-hidden />,
+    categories: ["Testing"],
   },
   {
     key: "git",
@@ -260,14 +296,14 @@ export const TECH_STACK: TechStack[] = [
         />
       </svg>
     ),
-    categories: ["Workflow & AI"],
+    categories: ["Development Tools"],
   },
   {
     key: "github",
     title: "GitHub",
     href: "https://github.com",
     icon: <GitHubIcon />,
-    categories: ["Workflow & AI"],
+    categories: ["Development Tools"],
   },
   {
     key: "claude",
@@ -281,7 +317,7 @@ export const TECH_STACK: TechStack[] = [
         />
       </svg>
     ),
-    categories: ["Workflow & AI"],
+    categories: ["Development Tools"],
   },
   {
     key: "linux",
@@ -295,7 +331,7 @@ export const TECH_STACK: TechStack[] = [
         />
       </svg>
     ),
-    categories: ["DevOps"],
+    categories: ["Infrastructure & DevOps"],
   },
   {
     key: "kubernetes",
@@ -309,7 +345,7 @@ export const TECH_STACK: TechStack[] = [
         />
       </svg>
     ),
-    categories: ["DevOps"],
+    categories: ["Infrastructure & DevOps"],
   },
   {
     key: "figma",
