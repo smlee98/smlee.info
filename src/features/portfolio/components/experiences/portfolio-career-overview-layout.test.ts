@@ -1,0 +1,50 @@
+import { describe, expect, it } from "vitest"
+
+import {
+  CAREER_OVERVIEW_CHART,
+  getPortfolioCareerOverview,
+} from "./portfolio-career-overview-layout"
+
+const overview = getPortfolioCareerOverview(new Date("2026-12-10T00:00:00Z"))!
+
+describe("portfolio career overview", () => {
+  it("shows all four routes and their projects without filtering", () => {
+    expect(
+      overview.routes.map(({ id, projects }) => ({ id, projects }))
+    ).toEqual([
+      { id: "web", projects: ["그리드원"] },
+      {
+        id: "ai",
+        projects: ["한국수자원공사", "한국지역난방공사", "한국가스기술공사"],
+      },
+      { id: "rpa", projects: ["농협은행", "교보생명"] },
+      { id: "personal", projects: ["krdscn/ui", "smlee.info"] },
+    ])
+  })
+
+  it("keeps dates and stations within the static chart with work ending before today", () => {
+    expect(overview.years.map(({ year }) => year)).toEqual([
+      2020, 2021, 2022, 2023, 2024, 2025, 2026,
+    ])
+    expect(overview.employment).toMatchObject({
+      period: "2020.03–2026.08",
+      active: false,
+    })
+    expect(overview.employment.end).toBeLessThan(overview.nowX)
+    for (const route of overview.routes) {
+      for (const station of route.stations) {
+        expect(station.x).toBeGreaterThan(0)
+        expect(station.x).toBeLessThan(CAREER_OVERVIEW_CHART.width)
+        expect(station.y).toBeGreaterThan(CAREER_OVERVIEW_CHART.gridTop)
+        expect(station.y).toBeLessThan(CAREER_OVERVIEW_CHART.gridBottom)
+        if (route.id !== "personal")
+          expect(station.x).toBeLessThanOrEqual(overview.employment.end)
+      }
+    }
+    expect(
+      overview.routes
+        .find(({ id }) => id === "personal")
+        ?.segments.some(({ kind }) => kind === "ongoing")
+    ).toBe(true)
+  })
+})

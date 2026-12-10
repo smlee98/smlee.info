@@ -9,10 +9,13 @@ import { urlToName } from "@/utils/url"
 
 import { Markdown } from "@/components/markdown"
 import { CERTIFICATIONS } from "@/features/portfolio/data/certifications"
+import {
+  RESUME_CASE_GROUPS,
+  RESUME_INTRO,
+  RESUME_TECH_STACK,
+} from "@/features/portfolio/data/document-content"
 import { EDUCATION } from "@/features/portfolio/data/education"
 import { EXPERIENCES } from "@/features/portfolio/data/experiences"
-import { PROJECTS, WORK_PROJECTS } from "@/features/portfolio/data/projects"
-import { TECH_STACK } from "@/features/portfolio/data/tech-stack"
 import { USER } from "@/features/portfolio/data/user"
 import {
   formatPeriod,
@@ -29,27 +32,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-/** Groups tech stack items by category, preserving first-seen category order. */
-function groupTechByCategory() {
-  const groups = new Map<string, string[]>()
-
-  for (const item of TECH_STACK) {
-    for (const category of item.categories) {
-      const list = groups.get(category) ?? []
-      list.push(item.title)
-      groups.set(category, list)
-    }
-  }
-
-  return [...groups.entries()]
-}
-
 export default function ResumePreviewPage() {
   const asOf = new Date()
   const email = decodeEmail(USER.emailB64)
   const phone = formatPhoneNumber(decodePhoneNumber(USER.phoneNumberB64))
-  const techGroups = groupTechByCategory()
-  const careerProjects = [...PROJECTS, ...WORK_PROJECTS]
 
   return (
     <PreviewSheet>
@@ -62,26 +48,8 @@ export default function ResumePreviewPage() {
 
       <PreviewSection title="소개">
         <PreviewProse>
-          <Markdown>{USER.about}</Markdown>
+          <Markdown>{RESUME_INTRO}</Markdown>
         </PreviewProse>
-      </PreviewSection>
-
-      <PreviewSection title="보유 기술">
-        <dl className="space-y-2">
-          {techGroups.map(([category, skills]) => (
-            <div
-              key={category}
-              className="flex flex-col gap-1 sm:flex-row sm:gap-4"
-            >
-              <dt className="shrink-0 pt-0.5 text-xs font-medium text-zinc-500 sm:w-40">
-                {category}
-              </dt>
-              <dd className="min-w-0 flex-1">
-                <SkillTags skills={skills} />
-              </dd>
-            </div>
-          ))}
-        </dl>
       </PreviewSection>
 
       <PreviewSection title="경력">
@@ -97,12 +65,6 @@ export default function ResumePreviewPage() {
                   meta={formatEmploymentPeriod(position.employmentPeriod, asOf)}
                 />
 
-                {position.skills?.length ? (
-                  <div className="mt-2">
-                    <SkillTags skills={position.skills} />
-                  </div>
-                ) : null}
-
                 {position.description ? (
                   <div className="mt-2">
                     <PreviewProse>
@@ -113,6 +75,55 @@ export default function ResumePreviewPage() {
               </div>
             ))
           )}
+        </div>
+      </PreviewSection>
+
+      <PreviewSection title="핵심 기술">
+        <dl className="space-y-2">
+          {RESUME_TECH_STACK.map(({ label, skills }) => (
+            <div
+              key={label}
+              className="flex flex-col gap-1 sm:flex-row sm:gap-4"
+            >
+              <dt className="shrink-0 pt-0.5 text-xs font-medium text-zinc-500 sm:w-40">
+                {label}
+              </dt>
+              <dd className="min-w-0 flex-1">
+                <SkillTags skills={skills} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </PreviewSection>
+
+      <PreviewSection title="경력기술서">
+        <div className="space-y-8">
+          {RESUME_CASE_GROUPS.map(({ title, cases }) => (
+            <section key={title} aria-label={title}>
+              <h3 className="mb-4 text-sm font-semibold text-zinc-700">
+                {title}
+              </h3>
+              <div className="space-y-6">
+                {cases.map(({ project, contribution }) => (
+                  <article key={project.id}>
+                    <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                      <h4 className="min-w-0 text-base font-semibold text-zinc-900">
+                        {project.title}
+                      </h4>
+                      <span className="font-mono text-xs text-zinc-500">
+                        {formatPeriod(project.period)}
+                      </span>
+                    </header>
+                    <div className="mt-2">
+                      <PreviewProse>
+                        <Markdown>{contribution}</Markdown>
+                      </PreviewProse>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          ))}
         </div>
       </PreviewSection>
 
@@ -140,33 +151,6 @@ export default function ResumePreviewPage() {
               subtitle={certification.issuer}
               meta={certification.issueDate.slice(0, 7).replace("-", ".")}
             />
-          ))}
-        </div>
-      </PreviewSection>
-
-      <PreviewSection title="경력기술서">
-        <div className="space-y-6">
-          {careerProjects.map((project) => (
-            <div key={project.id}>
-              <PreviewEntryHeader
-                title={project.title}
-                meta={formatPeriod(project.period)}
-              />
-
-              {project.skills.length ? (
-                <div className="mt-2">
-                  <SkillTags skills={project.skills} />
-                </div>
-              ) : null}
-
-              {project.description ? (
-                <div className="mt-2">
-                  <PreviewProse>
-                    <Markdown>{project.description}</Markdown>
-                  </PreviewProse>
-                </div>
-              ) : null}
-            </div>
           ))}
         </div>
       </PreviewSection>

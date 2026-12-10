@@ -2,10 +2,13 @@ import { formatEmploymentPeriod } from "@/utils/employment-period"
 import { Document, Page, Text, View } from "@react-pdf/renderer"
 
 import { CERTIFICATIONS } from "@/features/portfolio/data/certifications"
+import {
+  RESUME_CASE_GROUPS,
+  RESUME_INTRO,
+  RESUME_TECH_STACK,
+} from "@/features/portfolio/data/document-content"
 import { EDUCATION } from "@/features/portfolio/data/education"
 import { EXPERIENCES } from "@/features/portfolio/data/experiences"
-import { PROJECTS, WORK_PROJECTS } from "@/features/portfolio/data/projects"
-import { TECH_STACK } from "@/features/portfolio/data/tech-stack"
 import { USER } from "@/features/portfolio/data/user"
 
 import {
@@ -21,19 +24,6 @@ import { styles } from "./styles"
 
 registerPdfFonts()
 
-/** Groups tech stack items by category, preserving first-seen order. */
-function groupTechByCategory() {
-  const groups = new Map<string, string[]>()
-  for (const item of TECH_STACK) {
-    for (const category of item.categories) {
-      const list = groups.get(category) ?? []
-      list.push(item.title)
-      groups.set(category, list)
-    }
-  }
-  return [...groups.entries()]
-}
-
 export function ResumeDocument({
   email,
   phone,
@@ -44,8 +34,6 @@ export function ResumeDocument({
   website: string
 }) {
   const asOf = new Date()
-  const techGroups = groupTechByCategory()
-  const careerProjects = [...PROJECTS, ...WORK_PROJECTS]
 
   return (
     <Document
@@ -61,18 +49,7 @@ export function ResumeDocument({
         />
 
         <Section title="소개">
-          <PdfMarkdown>{USER.about}</PdfMarkdown>
-        </Section>
-
-        <Section title="보유 기술">
-          {techGroups.map(([category, skills]) => (
-            <View key={category} style={styles.techRow} wrap={false}>
-              <Text style={styles.techCategory}>{category}</Text>
-              <View style={styles.techValue}>
-                <Chips items={skills} />
-              </View>
-            </View>
-          ))}
+          <PdfMarkdown>{RESUME_INTRO}</PdfMarkdown>
         </Section>
 
         <Section title="경력">
@@ -90,7 +67,6 @@ export function ResumeDocument({
                     .join(" · ")}
                   meta={formatEmploymentPeriod(position.employmentPeriod, asOf)}
                 />
-                <Chips items={position.skills ?? []} />
                 {position.description ? (
                   <PdfMarkdown>{position.description}</PdfMarkdown>
                 ) : null}
@@ -98,6 +74,43 @@ export function ResumeDocument({
             ))
           )}
         </Section>
+
+        <Section title="핵심 기술">
+          {RESUME_TECH_STACK.map(({ label, skills }) => (
+            <View key={label} style={styles.techRow} wrap={false}>
+              <Text style={styles.techCategory}>{label}</Text>
+              <View style={styles.techValue}>
+                <Chips items={skills} />
+              </View>
+            </View>
+          ))}
+        </Section>
+
+        <View break>
+          <Section title="경력기술서">
+            {RESUME_CASE_GROUPS.flatMap(({ title, cases }) =>
+              cases.map(({ project, contribution }, index) => (
+                <View key={project.id} style={{ marginBottom: 8 }} wrap={false}>
+                  {index === 0 ? (
+                    <Text
+                      style={[
+                        styles.entrySubtitle,
+                        { fontWeight: 600, marginBottom: 7 },
+                      ]}
+                    >
+                      {title}
+                    </Text>
+                  ) : null}
+                  <EntryHeader
+                    title={project.title}
+                    meta={formatPeriod(project.period)}
+                  />
+                  <PdfMarkdown>{contribution}</PdfMarkdown>
+                </View>
+              ))
+            )}
+          </Section>
+        </View>
 
         <Section title="학력">
           {EDUCATION.map((education) => (
@@ -121,21 +134,6 @@ export function ResumeDocument({
                 subtitle={certification.issuer}
                 meta={certification.issueDate.slice(0, 7).replace("-", ".")}
               />
-            </View>
-          ))}
-        </Section>
-
-        <Section title="경력기술서">
-          {careerProjects.map((project) => (
-            <View key={project.id} style={styles.entry} wrap={false}>
-              <EntryHeader
-                title={project.title}
-                meta={formatPeriod(project.period)}
-              />
-              <Chips items={project.skills} />
-              {project.description ? (
-                <PdfMarkdown>{project.description}</PdfMarkdown>
-              ) : null}
             </View>
           ))}
         </Section>
