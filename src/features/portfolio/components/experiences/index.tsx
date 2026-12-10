@@ -12,15 +12,20 @@ import {
   PanelTitle,
 } from "@/features/portfolio/components/panel"
 import { PanelTitleCopy } from "@/features/portfolio/components/panel-title-copy"
+import { getCareerTimelineData } from "@/features/portfolio/data/career-timeline"
 import { EXPERIENCES } from "@/features/portfolio/data/experiences"
 import type { Experience } from "@/features/portfolio/types/experiences"
 
+import { CareerTimeline } from "./career-timeline"
 import { ExperienceItem } from "./experience-item"
 
 const ID = "experience"
 const MAX = 3
 
 export function Experiences() {
+  const asOf = new Date()
+  const timeline = getCareerTimelineData(asOf)
+
   return (
     <Panel id={ID}>
       <PanelHeader>
@@ -29,6 +34,13 @@ export function Experiences() {
           <PanelTitleCopy id={ID} />
         </PanelTitle>
       </PanelHeader>
+
+      {timeline && (
+        <CareerTimeline
+          data={timeline}
+          serverDay={asOf.toISOString().slice(0, 10)}
+        />
+      )}
 
       <div className="pr-2 pl-4">
         <ExperienceList experiences={EXPERIENCES.slice(0, MAX)} />

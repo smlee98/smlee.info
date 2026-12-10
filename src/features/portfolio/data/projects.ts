@@ -1,5 +1,13 @@
 import type { Project } from "../types/projects"
 
+export const WORK_PROJECT_CLIENTS = {
+  "n-bank-rpa": "농협은행",
+  "k-life-rpa-portal": "교보생명",
+  "w-corp-genai-rag": "한국수자원공사",
+  "d-corp-custom-genai": "한국지역난방공사",
+  "g-corp-genai-platform": "한국가스기술공사",
+} as const
+
 export const PROJECTS: Project[] = [
   {
     id: "krdscn-ui",
@@ -43,7 +51,7 @@ export const PROJECTS: Project[] = [
 export const WORK_PROJECTS: Project[] = [
   {
     id: "g-corp-genai-platform",
-    title: "G공사 생성형 AI 플랫폼 구축",
+    title: `${WORK_PROJECT_CLIENTS["g-corp-genai-platform"]} 생성형 AI 플랫폼 구축`,
     period: {
       start: "2026.06",
       end: "2026.08",
@@ -87,7 +95,7 @@ export const WORK_PROJECTS: Project[] = [
   },
   {
     id: "d-corp-custom-genai",
-    title: "D공사 맞춤형 생성형 AI 구축",
+    title: `${WORK_PROJECT_CLIENTS["d-corp-custom-genai"]} 맞춤형 생성형 AI 구축`,
     period: {
       start: "2025.05",
       end: "2025.11",
@@ -129,7 +137,7 @@ RAG 챗봇과 문서 분석·보고서 생성 화면을 만들고, 지식 DB·�
   },
   {
     id: "w-corp-genai-rag",
-    title: "W공사 업무용 생성형 AI RAG 서비스 구축",
+    title: `${WORK_PROJECT_CLIENTS["w-corp-genai-rag"]} 업무용 생성형 AI RAG 서비스 구축`,
     period: {
       start: "2024.07",
       end: "2025.02",
@@ -211,7 +219,7 @@ RAG 챗봇과 문서 분석·보고서 생성 화면을 만들고, 지식 DB·�
   },
   {
     id: "k-life-rpa-portal",
-    title: "K생명 RPA 포털 시스템 구축",
+    title: `${WORK_PROJECT_CLIENTS["k-life-rpa-portal"]} RPA 포털 시스템 구축`,
     period: {
       start: "2022.07",
       end: "2022.09",
@@ -244,7 +252,7 @@ RAG 챗봇과 문서 분석·보고서 생성 화면을 만들고, 지식 DB·�
   },
   {
     id: "n-bank-rpa",
-    title: "N은행 RPA 솔루션 추가 개발",
+    title: `${WORK_PROJECT_CLIENTS["n-bank-rpa"]} RPA 솔루션 추가 개발`,
     period: {
       start: "2021.09",
       end: "2022.01",
