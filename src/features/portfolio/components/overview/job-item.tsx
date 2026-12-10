@@ -2,6 +2,7 @@ import { addQueryParams } from "@/utils/url"
 import { BriefcaseBusinessIcon, CodeXmlIcon, LightbulbIcon } from "lucide-react"
 
 import { UTM_PARAMS } from "@/config/site"
+import type { User } from "@/features/portfolio/types/user"
 
 import {
   IntroItem,
@@ -10,39 +11,35 @@ import {
   IntroItemLink,
 } from "./intro-item"
 
-type JobItemProps = {
-  title: string
-  company: string
-  website: string
-  experienceId?: string
-}
+type JobItemProps = User["jobs"][number] | { title: string; company?: never }
 
-export function JobItem({
-  title,
-  company,
-  website,
-  experienceId,
-}: JobItemProps) {
+export function JobItem(job: JobItemProps) {
   return (
     <IntroItem className="sm:col-span-2">
-      <IntroItemIcon>{getJobIcon(title)}</IntroItemIcon>
+      <IntroItemIcon>{getJobIcon(job.title)}</IntroItemIcon>
 
       <IntroItemContent>
-        {title} <span aria-label="at">@</span>
-        <IntroItemLink
-          className="ml-0.5 font-medium"
-          {...(experienceId
-            ? {
-                href: `#experience-${experienceId}`,
-                target: "_self",
-                rel: "",
-              }
-            : {
-                href: addQueryParams(website, UTM_PARAMS),
-              })}
-        >
-          {company}
-        </IntroItemLink>
+        {job.title}
+        {job.company && (
+          <>
+            {" "}
+            <span aria-label="at">@</span>
+            <IntroItemLink
+              className="ml-0.5 font-medium"
+              {...(job.experienceId
+                ? {
+                    href: `#experience-${job.experienceId}`,
+                    target: "_self",
+                    rel: "",
+                  }
+                : {
+                    href: addQueryParams(job.website, UTM_PARAMS),
+                  })}
+            >
+              {job.company}
+            </IntroItemLink>
+          </>
+        )}
       </IntroItemContent>
     </IntroItem>
   )

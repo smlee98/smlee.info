@@ -28,17 +28,11 @@ export function Overview() {
       <h2 className="sr-only">Overview</h2>
 
       <PanelContent className="grid gap-x-4 gap-y-2.5 sm:grid-cols-2">
-        {USER.jobs.map((job, index) => {
-          return (
-            <JobItem
-              key={index}
-              title={job.title}
-              company={job.company}
-              website={job.website}
-              experienceId={job.experienceId}
-            />
-          )
-        })}
+        {USER.jobs.length > 0 ? (
+          USER.jobs.map((job, index) => <JobItem key={index} {...job} />)
+        ) : (
+          <JobItem title={USER.jobTitle} />
+        )}
 
         <IntroItem>
           <IntroItemIcon>

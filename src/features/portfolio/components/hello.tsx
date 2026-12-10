@@ -6,7 +6,7 @@ import {
   PanelContent,
   PanelHeader,
 } from "@/features/portfolio/components/panel"
-import { USER } from "@/features/portfolio/data/user"
+import { HOME_INTRO } from "@/features/portfolio/data/user"
 
 const ID = "hello"
 
@@ -18,8 +18,8 @@ export function Hello() {
       </PanelHeader>
 
       <PanelContent className="pt-5 pb-6">
-        <Prose className="prose-p:mt-[0.5em] prose-p:mb-[0.5em] prose-p:first:mt-0 prose-p:last:mb-0">
-          <Markdown>{USER.about}</Markdown>
+        <Prose className="prose-p:my-4 prose-p:first:mt-0 prose-p:first:text-lg prose-p:first:font-medium prose-p:first:text-foreground prose-p:last:mb-0">
+          <Markdown>{HOME_INTRO}</Markdown>
         </Prose>
       </PanelContent>
     </Panel>

@@ -23,7 +23,7 @@ export type User = {
   website: string
   /** Primary/current role shown on profile */
   jobTitle: string
-  /** Work history entries */
+  /** Current affiliations shown in the overview; empty for a standalone title. */
   jobs: {
     title: string
     company: string

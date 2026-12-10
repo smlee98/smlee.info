@@ -43,6 +43,7 @@ export const WORK_PROJECTS: Project[] = [
     title: "G공사 생성형 AI 플랫폼 구축",
     period: {
       start: "2026.06",
+      end: "2026.08",
     },
     skills: [
       "Next.js",
@@ -55,7 +56,7 @@ export const WORK_PROJECTS: Project[] = [
       "Turborepo",
     ],
     description:
-      "여러 AI 서비스를 한곳에 모으는 생성형 AI 플랫폼의 프론트엔드를 개발하고 있어요. 20여 개의 Next.js 앱을 공유 디자인 시스템과 함께 모노레포로 운영하는 마이크로 프론트엔드 구조로, RAG 챗봇·AI 회의록·비주얼 에이전트 빌더 같은 서비스의 화면과 SSE 토큰 스트리밍 채팅 UI를 만들고 있어요.",
+      "여러 AI 서비스를 한곳에 모으는 생성형 AI 플랫폼의 프론트엔드 개발에 참여했어요. 20여 개의 Next.js 앱을 공유 디자인 시스템과 함께 모노레포로 운영하는 마이크로 프론트엔드 구조에서, RAG 챗봇·AI 회의록·비주얼 에이전트 빌더 같은 서비스의 화면과 SSE 토큰 스트리밍 채팅 UI를 만들었어요.",
     previews: [
       {
         src: "/images/projects/g-corp-genai-platform/01.webp",
@@ -167,6 +168,7 @@ export const WORK_PROJECTS: Project[] = [
     title: "그리드원 홈페이지 개발",
     period: {
       start: "2024.03",
+      end: "2026.08",
     },
     link: "https://www.gridone.co.kr",
     skills: [
@@ -178,7 +180,7 @@ export const WORK_PROJECTS: Project[] = [
       "Framer Motion",
     ],
     description:
-      "그리드원 공식 홈페이지를 개발하고 운영하고 있어요. AI 에이전트·솔루션 소개부터 회사 소개·자료실·문의까지 이어지는 사이트를 Next.js로 만들었고, 콘텐츠를 직접 관리하는 관리자 화면(에디터·게시판)도 함께 구현했어요.",
+      "그리드원 공식 홈페이지를 개발하고 운영했어요. AI 에이전트·솔루션 소개부터 회사 소개·자료실·문의까지 이어지는 사이트를 Next.js로 만들었고, 콘텐츠를 직접 관리하는 관리자 화면(에디터·게시판)도 함께 구현했어요.",
     previews: [
       {
         src: "/images/projects/gridone-homepage/01.webp",

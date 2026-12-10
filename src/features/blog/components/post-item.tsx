@@ -52,11 +52,9 @@ export function PostItem({
             {post.metadata.title}
           </Link>
 
-          {(post.metadata.new || post.metadata.updated) && (
+          {post.metadata.updated && (
             <span className="pointer-events-none ml-2 inline-block size-2 -translate-y-px rounded-full bg-info">
-              <span className="sr-only">
-                {post.metadata.new ? "New" : "Updated"}
-              </span>
+              <span className="sr-only">Updated</span>
             </span>
           )}
         </Heading>
