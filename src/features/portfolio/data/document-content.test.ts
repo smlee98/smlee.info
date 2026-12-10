@@ -85,12 +85,24 @@ describe("portfolio document content", () => {
     expect(g.description).toContain("SSE로 응답 토큰")
     expect(d.description).toContain("내부망과 외부망")
     expect(krds.description).toContain("aria-invalid")
-    expect(krds.description).toContain("/blog/krdscn-ui-proving")
+    expect(krds.description).toContain("체크박스 라벨 정렬")
+    for (const slug of ["why", "a11y-story", "proving"]) {
+      expect(krds.description).toContain(
+        `https://smlee.info/blog/krdscn-ui-${slug}`
+      )
+    }
 
     for (const project of PORTFOLIO_FEATURED_PROJECTS) {
       expect(project.description).not.toBe(
         source.find(({ id }) => id === project.id)?.description
       )
     }
+  })
+
+  it("explains the RAG stream adapter in the relevant portfolio project", () => {
+    const rag = documentProjects.find(({ id }) => id === "w-corp-genai-rag")
+
+    expect(rag?.description).toContain("Vercel AI SDK가 읽을 수 있는 스트림")
+    expect(rag?.description).toContain("변환 로직을 화면과 분리")
   })
 })

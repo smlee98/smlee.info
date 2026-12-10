@@ -11,6 +11,7 @@ import { CoreCompetencies } from "@/features/portfolio/components/core-competenc
 import { DownloadActions } from "@/features/portfolio/components/download-actions"
 import { Education } from "@/features/portfolio/components/education"
 import { Experiences } from "@/features/portfolio/components/experiences"
+import { PortfolioFaq } from "@/features/portfolio/components/faq"
 import { GitHubContributions } from "@/features/portfolio/components/github-contributions"
 import { Hello } from "@/features/portfolio/components/hello"
 import { Overview } from "@/features/portfolio/components/overview"
@@ -56,6 +57,9 @@ export default function HomePage() {
           <Separator />
 
           <Projects />
+          <Separator />
+
+          <PortfolioFaq />
           <Separator />
 
           <TechStack />

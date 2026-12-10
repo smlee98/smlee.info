@@ -1,5 +1,12 @@
 import { formatEmploymentPeriod } from "@/utils/employment-period"
-import { Document, Page, Text, View } from "@react-pdf/renderer"
+import {
+  Document,
+  Link,
+  Page,
+  StyleSheet,
+  Text,
+  View,
+} from "@react-pdf/renderer"
 
 import { CERTIFICATIONS } from "@/features/portfolio/data/certifications"
 import {
@@ -9,6 +16,11 @@ import {
 } from "@/features/portfolio/data/document-content"
 import { EDUCATION } from "@/features/portfolio/data/education"
 import { EXPERIENCES } from "@/features/portfolio/data/experiences"
+import {
+  getFaqDocumentHref,
+  PORTFOLIO_FAQ,
+  PORTFOLIO_FAQ_TITLE,
+} from "@/features/portfolio/data/faq"
 import { USER } from "@/features/portfolio/data/user"
 
 import {
@@ -20,9 +32,29 @@ import {
 } from "./components"
 import { registerPdfFonts } from "./fonts"
 import { PdfMarkdown } from "./markdown"
-import { styles } from "./styles"
+import { COLORS, styles } from "./styles"
 
 registerPdfFonts()
+
+const faqStyles = StyleSheet.create({
+  turn: { marginBottom: 16 },
+  question: {
+    alignSelf: "flex-end",
+    maxWidth: "90%",
+    backgroundColor: COLORS.chipBg,
+    color: COLORS.ink,
+    fontWeight: 600,
+  },
+  author: { paddingLeft: 10, marginTop: 5, marginBottom: 3 },
+  answer: {
+    alignSelf: "flex-start",
+    maxWidth: "94%",
+    borderWidth: 1,
+    borderColor: COLORS.line,
+  },
+  bubble: { borderRadius: 8, paddingVertical: 5, paddingHorizontal: 10 },
+  link: { alignSelf: "flex-start", fontSize: 8.5, marginTop: 3 },
+})
 
 export function ResumeDocument({
   email,
@@ -86,32 +118,6 @@ export function ResumeDocument({
           ))}
         </Section>
 
-        <View break>
-          <Section title="경력기술서">
-            {RESUME_CASE_GROUPS.flatMap(({ title, cases }) =>
-              cases.map(({ project, contribution }, index) => (
-                <View key={project.id} style={{ marginBottom: 8 }} wrap={false}>
-                  {index === 0 ? (
-                    <Text
-                      style={[
-                        styles.entrySubtitle,
-                        { fontWeight: 600, marginBottom: 7 },
-                      ]}
-                    >
-                      {title}
-                    </Text>
-                  ) : null}
-                  <EntryHeader
-                    title={project.title}
-                    meta={formatPeriod(project.period)}
-                  />
-                  <PdfMarkdown>{contribution}</PdfMarkdown>
-                </View>
-              ))
-            )}
-          </Section>
-        </View>
-
         <Section title="학력">
           {EDUCATION.map((education) => (
             <View key={education.id} style={styles.entry} wrap={false}>
@@ -125,6 +131,32 @@ export function ResumeDocument({
             </View>
           ))}
         </Section>
+      </Page>
+
+      <Page size="A4" style={styles.page}>
+        <Section title="경력기술서">
+          {RESUME_CASE_GROUPS.flatMap(({ title, cases }) =>
+            cases.map(({ project, contribution }, index) => (
+              <View key={project.id} style={{ marginBottom: 8 }} wrap={false}>
+                {index === 0 ? (
+                  <Text
+                    style={[
+                      styles.entrySubtitle,
+                      { fontWeight: 600, marginBottom: 7 },
+                    ]}
+                  >
+                    {title}
+                  </Text>
+                ) : null}
+                <EntryHeader
+                  title={project.title}
+                  meta={formatPeriod(project.period)}
+                />
+                <PdfMarkdown>{contribution}</PdfMarkdown>
+              </View>
+            ))
+          )}
+        </Section>
 
         <Section title="자격증">
           {CERTIFICATIONS.map((certification) => (
@@ -134,6 +166,34 @@ export function ResumeDocument({
                 subtitle={certification.issuer}
                 meta={certification.issueDate.slice(0, 7).replace("-", ".")}
               />
+            </View>
+          ))}
+        </Section>
+      </Page>
+
+      <Page size="A4" style={styles.page}>
+        <Section title={PORTFOLIO_FAQ_TITLE}>
+          {PORTFOLIO_FAQ.map(({ id, question, answer, related }) => (
+            <View key={id} style={faqStyles.turn} wrap={false}>
+              <Text style={[faqStyles.bubble, faqStyles.question]}>
+                {question}
+              </Text>
+              <Text style={[styles.entrySubtitle, faqStyles.author]}>
+                {USER.displayName}
+              </Text>
+              <View style={[faqStyles.bubble, faqStyles.answer]}>
+                {answer.map((paragraph) => (
+                  <Text key={paragraph} style={styles.paragraph}>
+                    {paragraph}
+                  </Text>
+                ))}
+                <Link
+                  src={getFaqDocumentHref(related.href)}
+                  style={[styles.link, faqStyles.link]}
+                >
+                  {related.label}
+                </Link>
+              </View>
             </View>
           ))}
         </Section>

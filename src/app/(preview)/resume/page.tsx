@@ -8,6 +8,7 @@ import {
 import { urlToName } from "@/utils/url"
 
 import { Markdown } from "@/components/markdown"
+import { PortfolioFaqThread } from "@/features/portfolio/components/faq"
 import { CERTIFICATIONS } from "@/features/portfolio/data/certifications"
 import {
   RESUME_CASE_GROUPS,
@@ -16,6 +17,7 @@ import {
 } from "@/features/portfolio/data/document-content"
 import { EDUCATION } from "@/features/portfolio/data/education"
 import { EXPERIENCES } from "@/features/portfolio/data/experiences"
+import { PORTFOLIO_FAQ_TITLE } from "@/features/portfolio/data/faq"
 import { USER } from "@/features/portfolio/data/user"
 import {
   formatPeriod,
@@ -96,6 +98,21 @@ export default function ResumePreviewPage() {
         </dl>
       </PreviewSection>
 
+      <PreviewSection title="학력">
+        <div className="space-y-3">
+          {EDUCATION.map((education) => (
+            <PreviewEntryHeader
+              key={education.id}
+              title={education.school}
+              subtitle={[education.degree, education.fieldOfStudy]
+                .filter(Boolean)
+                .join(" · ")}
+              meta={formatPeriod(education.period)}
+            />
+          ))}
+        </div>
+      </PreviewSection>
+
       <PreviewSection title="경력기술서">
         <div className="space-y-8">
           {RESUME_CASE_GROUPS.map(({ title, cases }) => (
@@ -127,21 +144,6 @@ export default function ResumePreviewPage() {
         </div>
       </PreviewSection>
 
-      <PreviewSection title="학력">
-        <div className="space-y-3">
-          {EDUCATION.map((education) => (
-            <PreviewEntryHeader
-              key={education.id}
-              title={education.school}
-              subtitle={[education.degree, education.fieldOfStudy]
-                .filter(Boolean)
-                .join(" · ")}
-              meta={formatPeriod(education.period)}
-            />
-          ))}
-        </div>
-      </PreviewSection>
-
       <PreviewSection title="자격증">
         <div className="space-y-3">
           {CERTIFICATIONS.map((certification) => (
@@ -153,6 +155,13 @@ export default function ResumePreviewPage() {
             />
           ))}
         </div>
+      </PreviewSection>
+
+      <PreviewSection
+        title={PORTFOLIO_FAQ_TITLE}
+        className="[--background:white] [--border:var(--color-zinc-200)] [--muted-foreground:var(--color-zinc-600)] [--primary-foreground:var(--color-zinc-900)] [--primary:var(--color-zinc-100)] print:break-before-page"
+      >
+        <PortfolioFaqThread absoluteLinks />
       </PreviewSection>
     </PreviewSheet>
   )
