@@ -1,4 +1,13 @@
-import { FlaskConicalIcon, MessagesSquareIcon, RadioIcon } from "lucide-react"
+import {
+  AtomIcon,
+  FileCodeIcon,
+  FlaskConicalIcon,
+  MessagesSquareIcon,
+  RadioIcon,
+  RefreshCwIcon,
+  ShieldCheckIcon,
+  WorkflowIcon,
+} from "lucide-react"
 
 import {
   GitHubIcon,
@@ -68,6 +77,27 @@ export const TECH_STACK: TechStack[] = [
     categories: ["Frontend"],
   },
   {
+    key: "jotai",
+    title: "Jotai",
+    href: "https://jotai.org/",
+    icon: <AtomIcon aria-hidden />,
+    categories: ["Frontend"],
+  },
+  {
+    key: "zod",
+    title: "Zod",
+    href: "https://zod.dev/",
+    icon: <ShieldCheckIcon aria-hidden />,
+    categories: ["Frontend"],
+  },
+  {
+    key: "mdx",
+    title: "MDX",
+    href: "https://mdxjs.com/",
+    icon: <FileCodeIcon aria-hidden />,
+    categories: ["Frontend"],
+  },
+  {
     key: "shadcn-ui",
     title: "shadcn/ui",
     href: "https://ui.shadcn.com",
@@ -131,9 +161,16 @@ export const TECH_STACK: TechStack[] = [
     categories: ["Animation"],
   },
   {
-    key: "tanstack",
-    title: "TanStack",
-    href: "https://tanstack.com",
+    key: "swr",
+    title: "SWR",
+    href: "https://swr.vercel.app/",
+    icon: <RefreshCwIcon aria-hidden />,
+    categories: ["Frontend"],
+  },
+  {
+    key: "tanstack-query",
+    title: "TanStack Query",
+    href: "https://tanstack.com/query",
     icon: (
       <svg viewBox="0 0 24 24" aria-hidden>
         <path
@@ -261,7 +298,7 @@ export const TECH_STACK: TechStack[] = [
         />
       </svg>
     ),
-    categories: ["Infrastructure & DevOps"],
+    categories: ["Infra & DevOps"],
   },
   {
     key: "docker",
@@ -275,7 +312,14 @@ export const TECH_STACK: TechStack[] = [
         />
       </svg>
     ),
-    categories: ["Infrastructure & DevOps"],
+    categories: ["Infra & DevOps"],
+  },
+  {
+    key: "gitlab-ci",
+    title: "GitLab CI",
+    href: "https://docs.gitlab.com/ci/",
+    icon: <WorkflowIcon aria-hidden />,
+    categories: ["Infra & DevOps"],
   },
   {
     key: "playwright",
@@ -283,6 +327,20 @@ export const TECH_STACK: TechStack[] = [
     href: "https://playwright.dev/",
     icon: <FlaskConicalIcon aria-hidden />,
     categories: ["Testing"],
+  },
+  {
+    key: "vitest",
+    title: "Vitest",
+    href: "https://vitest.dev/",
+    icon: <FlaskConicalIcon aria-hidden />,
+    categories: ["Testing"],
+  },
+  {
+    key: "turborepo",
+    title: "Turborepo",
+    href: "https://turborepo.dev/",
+    icon: <WorkflowIcon aria-hidden />,
+    categories: ["Development Tools"],
   },
   {
     key: "git",
@@ -331,7 +389,7 @@ export const TECH_STACK: TechStack[] = [
         />
       </svg>
     ),
-    categories: ["Infrastructure & DevOps"],
+    categories: ["Infra & DevOps"],
   },
   {
     key: "kubernetes",
@@ -345,7 +403,7 @@ export const TECH_STACK: TechStack[] = [
         />
       </svg>
     ),
-    categories: ["Infrastructure & DevOps"],
+    categories: ["Infra & DevOps"],
   },
   {
     key: "figma",
