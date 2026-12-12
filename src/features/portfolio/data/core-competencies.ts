@@ -7,11 +7,11 @@ import {
 
 export const CORE_COMPETENCIES = [
   {
-    title: "프론트엔드 엔지니어링",
+    title: "서비스 개발·운영",
     description:
-      "React·Next.js·TypeScript로 화면을 만들고, 반복되는 UI를 공통 컴포넌트로 나눠 다음 기능에서도 재사용할 수 있게 해요.",
-    example: "smlee.info",
-    href: "#projects",
+      "그리드원 공식 홈페이지를 Next.js로 개발하고 운영했어요. 방문자가 솔루션과 자료를 찾는 화면부터, 담당자가 코드 수정 없이 콘텐츠를 갱신하는 관리자 화면까지 만들었어요.",
+    example: "그리드원 공식 홈페이지",
+    href: "#work-projects",
     Icon: CodeXmlIcon,
   },
   {
@@ -31,9 +31,9 @@ export const CORE_COMPETENCIES = [
     Icon: MessagesSquareIcon,
   },
   {
-    title: "디자인 시스템",
+    title: "AI 활용·디자인 시스템",
     description:
-      "화면마다 반복되는 결정을 디자인 토큰과 공통 컴포넌트에 담고, 키보드 조작 같은 접근성 동작을 기본으로 제공해요.",
+      "krdscn/ui를 혼자 이끌며 AI를 적극 활용했어요. 유지할 접근성 동작과 공개 전 검증 기준은 직접 정했고, 설치 가능한 KRDS UI 43종을 공개했어요.",
     example: "krdscn/ui",
     href: "#projects",
     Icon: LayersIcon,

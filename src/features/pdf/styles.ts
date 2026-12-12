@@ -70,7 +70,7 @@ export const styles = StyleSheet.create({
   },
   entryTitle: { fontSize: 11, fontWeight: 600, color: COLORS.ink },
   entrySubtitle: { fontSize: 9, color: COLORS.muted, marginTop: 1 },
-  entryMeta: { fontSize: 8.5, color: COLORS.faint, flexShrink: 0 },
+  entryMeta: { fontSize: 8.5, color: COLORS.muted, flexShrink: 0 },
 
   // Skill chips — no `gap` here: react-pdf drops row-gap on wrapped flex rows,
   // which makes the second row overlap the first. Per-chip margins instead.
@@ -88,16 +88,6 @@ export const styles = StyleSheet.create({
     marginRight: 4,
     marginBottom: 4,
   },
-
-  // Tech stack grouped rows
-  techRow: { flexDirection: "row", marginBottom: 6 },
-  techCategory: {
-    width: 96,
-    fontSize: 8.5,
-    color: COLORS.muted,
-    paddingTop: 3,
-  },
-  techValue: { flexGrow: 1, flexShrink: 1 },
 
   // Markdown blocks
   paragraph: { marginTop: 3, marginBottom: 3 },

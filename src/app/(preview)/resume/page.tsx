@@ -12,11 +12,11 @@ import { PortfolioFaqThread } from "@/features/portfolio/components/faq"
 import { CERTIFICATIONS } from "@/features/portfolio/data/certifications"
 import {
   RESUME_CASE_GROUPS,
+  RESUME_EXPERIENCES,
   RESUME_INTRO,
-  RESUME_TECH_STACK,
+  RESUME_SKILLS,
 } from "@/features/portfolio/data/document-content"
 import { EDUCATION } from "@/features/portfolio/data/education"
-import { EXPERIENCES } from "@/features/portfolio/data/experiences"
 import { PORTFOLIO_FAQ_TITLE } from "@/features/portfolio/data/faq"
 import { USER } from "@/features/portfolio/data/user"
 import {
@@ -52,11 +52,14 @@ export default function ResumePreviewPage() {
         <PreviewProse>
           <Markdown>{RESUME_INTRO}</Markdown>
         </PreviewProse>
+        <div className="mt-3">
+          <SkillTags skills={RESUME_SKILLS} />
+        </div>
       </PreviewSection>
 
       <PreviewSection title="경력">
         <div className="space-y-6">
-          {EXPERIENCES.flatMap((experience) =>
+          {RESUME_EXPERIENCES.flatMap((experience) =>
             experience.positions.map((position) => (
               <div key={`${experience.id}-${position.id}`}>
                 <PreviewEntryHeader
@@ -78,24 +81,6 @@ export default function ResumePreviewPage() {
             ))
           )}
         </div>
-      </PreviewSection>
-
-      <PreviewSection title="핵심 기술">
-        <dl className="space-y-2">
-          {RESUME_TECH_STACK.map(({ label, skills }) => (
-            <div
-              key={label}
-              className="flex flex-col gap-1 sm:flex-row sm:gap-4"
-            >
-              <dt className="shrink-0 pt-0.5 text-xs font-medium text-zinc-500 sm:w-40">
-                {label}
-              </dt>
-              <dd className="min-w-0 flex-1">
-                <SkillTags skills={skills} />
-              </dd>
-            </div>
-          ))}
-        </dl>
       </PreviewSection>
 
       <PreviewSection title="학력">

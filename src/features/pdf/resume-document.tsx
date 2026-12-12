@@ -11,11 +11,11 @@ import {
 import { CERTIFICATIONS } from "@/features/portfolio/data/certifications"
 import {
   RESUME_CASE_GROUPS,
+  RESUME_EXPERIENCES,
   RESUME_INTRO,
-  RESUME_TECH_STACK,
+  RESUME_SKILLS,
 } from "@/features/portfolio/data/document-content"
 import { EDUCATION } from "@/features/portfolio/data/education"
-import { EXPERIENCES } from "@/features/portfolio/data/experiences"
 import {
   getFaqDocumentHref,
   PORTFOLIO_FAQ,
@@ -37,23 +37,14 @@ import { COLORS, styles } from "./styles"
 registerPdfFonts()
 
 const faqStyles = StyleSheet.create({
-  turn: { marginBottom: 16 },
+  turn: { marginBottom: 10 },
   question: {
-    alignSelf: "flex-end",
-    maxWidth: "90%",
-    backgroundColor: COLORS.chipBg,
     color: COLORS.ink,
     fontWeight: 600,
+    fontSize: 10,
+    marginBottom: 2,
   },
-  author: { paddingLeft: 10, marginTop: 5, marginBottom: 3 },
-  answer: {
-    alignSelf: "flex-start",
-    maxWidth: "94%",
-    borderWidth: 1,
-    borderColor: COLORS.line,
-  },
-  bubble: { borderRadius: 8, paddingVertical: 5, paddingHorizontal: 10 },
-  link: { alignSelf: "flex-start", fontSize: 8.5, marginTop: 3 },
+  link: { alignSelf: "flex-start", fontSize: 8.5, marginTop: 2 },
 })
 
 export function ResumeDocument({
@@ -82,10 +73,11 @@ export function ResumeDocument({
 
         <Section title="소개">
           <PdfMarkdown>{RESUME_INTRO}</PdfMarkdown>
+          <Chips items={RESUME_SKILLS} />
         </Section>
 
         <Section title="경력">
-          {EXPERIENCES.flatMap((experience) =>
+          {RESUME_EXPERIENCES.flatMap((experience) =>
             experience.positions.map((position) => (
               <View
                 key={`${experience.id}-${position.id}`}
@@ -107,17 +99,6 @@ export function ResumeDocument({
           )}
         </Section>
 
-        <Section title="핵심 기술">
-          {RESUME_TECH_STACK.map(({ label, skills }) => (
-            <View key={label} style={styles.techRow} wrap={false}>
-              <Text style={styles.techCategory}>{label}</Text>
-              <View style={styles.techValue}>
-                <Chips items={skills} />
-              </View>
-            </View>
-          ))}
-        </Section>
-
         <Section title="학력">
           {EDUCATION.map((education) => (
             <View key={education.id} style={styles.entry} wrap={false}>
@@ -137,7 +118,7 @@ export function ResumeDocument({
         <Section title="경력기술서">
           {RESUME_CASE_GROUPS.flatMap(({ title, cases }) =>
             cases.map(({ project, contribution }, index) => (
-              <View key={project.id} style={{ marginBottom: 8 }} wrap={false}>
+              <View key={project.id} style={{ marginBottom: 5 }} wrap={false}>
                 {index === 0 ? (
                   <Text
                     style={[
@@ -175,25 +156,18 @@ export function ResumeDocument({
         <Section title={PORTFOLIO_FAQ_TITLE}>
           {PORTFOLIO_FAQ.map(({ id, question, answer, related }) => (
             <View key={id} style={faqStyles.turn} wrap={false}>
-              <Text style={[faqStyles.bubble, faqStyles.question]}>
-                {question}
-              </Text>
-              <Text style={[styles.entrySubtitle, faqStyles.author]}>
-                {USER.displayName}
-              </Text>
-              <View style={[faqStyles.bubble, faqStyles.answer]}>
-                {answer.map((paragraph) => (
-                  <Text key={paragraph} style={styles.paragraph}>
-                    {paragraph}
-                  </Text>
-                ))}
-                <Link
-                  src={getFaqDocumentHref(related.href)}
-                  style={[styles.link, faqStyles.link]}
-                >
-                  {related.label}
-                </Link>
-              </View>
+              <Text style={faqStyles.question}>{question}</Text>
+              {answer.map((paragraph) => (
+                <Text key={paragraph} style={styles.paragraph}>
+                  {paragraph}
+                </Text>
+              ))}
+              <Link
+                src={getFaqDocumentHref(related.href)}
+                style={[styles.link, faqStyles.link]}
+              >
+                {related.label}
+              </Link>
             </View>
           ))}
         </Section>

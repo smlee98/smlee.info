@@ -1,12 +1,33 @@
 import type { Project } from "../types/projects"
 
 export const WORK_PROJECT_CLIENTS = {
+  "kibo-rpa": "기술보증기금",
+  "ked-rpa": "한국기업데이터",
   "n-bank-rpa": "농협은행",
   "k-life-rpa-portal": "교보생명",
   "w-corp-genai-rag": "한국수자원공사",
   "d-corp-custom-genai": "한국지역난방공사",
   "g-corp-genai-platform": "한국가스기술공사",
 } as const
+
+export const RPA_START_STORY =
+  "그리드원에서 RPA 개발자로 시작해 사내 솔루션으로 기술보증기금과 한국기업데이터의 업무 자동화 프로젝트에 참여했어요."
+
+export const WEB_PUBLISHING_STORY =
+  "사내 멘토·멘티 제도를 통해 웹 개발에 흥미가 생겼고, 사내에서 좋은 평가를 받아 웹 퍼블리싱을 맡게 됐어요. 농협은행과 교보생명의 RPA 운영 포털에서는 자동화 작업을 확인하고 관리하는 화면을 만들었어요."
+
+export const RPA_TO_WEB_STORY = `${RPA_START_STORY} ${WEB_PUBLISHING_STORY}`
+
+export const RAG_CAREER_STAGES = {
+  pilot:
+    "2023년 국회사무처 파일럿에 참여하며 생성 중인 답변을 보여주는 스트리밍 채팅을 접했어요. 이후 개발한 사내 Automation Portal은 공공기관의 RAG 챗봇과 업무 도구를 담는 포털의 전신이 됐어요.",
+  delivery:
+    "한국수자원공사의 RAG 기반 K-water GPT에서는 업무별 RAG 백엔드를 같은 채팅 화면에 연결하고, 답변의 근거인 HWP·PDF 원문을 확인하는 뷰어를 만들었어요. 한국지역난방공사에서는 문서 분석·보고서 생성 화면과 지식 DB·프롬프트를 관리하는 운영 콘솔까지 구현했어요.",
+  platform:
+    "그리드원에서 마지막으로 참여한 한국가스기술공사 프로젝트에서는 RAG 챗봇에 더해 AI 회의록과 비주얼 에이전트 빌더 화면을 개발했어요. 하나의 채팅 화면에서 출발해, 문서를 찾고 회의를 정리하고 업무 에이전트를 구성하는 AI 플랫폼까지 다루게 됐어요.",
+} as const
+
+export const RAG_CAREER_STORY = Object.values(RAG_CAREER_STAGES).join(" ")
 
 export const PROJECTS: Project[] = [
   {
@@ -26,11 +47,11 @@ export const PROJECTS: Project[] = [
       "shadcn/ui",
       "Playwright",
     ],
-    description: `공공 프로젝트마다 KRDS(대한민국 정부 디자인 시스템) 가이드를 보며 같은 화면을 다시 만드는 대신, 코드로 바로 가져다 쓸 수 있게 만들고 싶었어요.
+    description: `공공 프로젝트마다 대한민국 정부 디자인 시스템(KRDS)의 같은 화면을 다시 만들 필요가 없도록, 바로 설치해 쓰는 컴포넌트 라이브러리를 만들었어요. 혼자 방향을 정하고 공개까지 이끈 프로젝트 중에서 AI를 가장 적극적으로 활용한 작업이에요.
 
-그래서 shadcn/ui 방식으로 설치할 수 있는 KRDS 컴포넌트를 구현했어요. 키보드 포커스와 오류 메시지 같은 접근성 동작을 기본으로 제공하고, 예제와 컴포넌트 목록이 어긋나면 빌드에서 발견할 수 있도록 했어요. 공식 KRDS Storybook과는 Playwright로 화면을 나란히 캡처해 비교했어요.
+AI를 활용하면서도 어떤 접근성 동작을 기본으로 제공하고 무엇을 기준으로 검증할지는 직접 정했어요. 예제와 컴포넌트 목록이 어긋나면 빌드에서 드러나게 했고, 공식 데모와 구현 화면의 차이는 직접 확인했어요.
 
-설치 가능한 UI 항목 43종은 [레지스트리 소스](https://github.com/krdscn-ui/ui/tree/9df01671b462930ae6eedfe0aae73c4a26822dc5/registry/krds/ui)에서 확인할 수 있어요.`,
+이렇게 shadcn/ui 방식으로 설치 가능한 UI 항목 43종을 공개했어요. [레지스트리 소스](https://github.com/krdscn-ui/ui/tree/9df01671b462930ae6eedfe0aae73c4a26822dc5/registry/krds/ui)에서 확인할 수 있어요.`,
     isExpanded: true,
   },
   {
@@ -66,9 +87,9 @@ export const WORK_PROJECTS: Project[] = [
       "Vercel AI SDK",
       "Turborepo",
     ],
-    description: `여러 생성형 AI 서비스를 한곳에서 이용할 수 있는 업무 플랫폼이에요. 표시한 기간은 제가 프론트엔드 개발에 참여한 기간이에요.
+    description: `문서를 검색할 때와 회의록을 정리할 때 하는 일은 달라요. 한 플랫폼 안에서 도구를 바꿔도 새 화면에 매번 적응할 필요가 없도록, 공통 디자인 시스템을 사용했어요.
 
-공통 디자인 시스템을 쓰는 Next.js 모노레포에서 RAG 챗봇, AI 회의록, 비주얼 에이전트 빌더 화면을 개발했어요. 채팅에서는 SSE로 받은 응답을 도착하는 대로 화면에 표시하도록 구현했어요.`,
+저는 Next.js 모노레포에서 RAG 챗봇, AI 회의록, 비주얼 에이전트 빌더 화면을 개발했어요. 채팅에서는 SSE로 받은 응답을 바로 표시해 답변이 완성되기 전에도 읽을 수 있게 했어요. 표시한 기간은 제가 프론트엔드 개발에 참여한 기간이에요.`,
     previews: [
       {
         src: "/images/projects/g-corp-genai-platform/01.webp",
@@ -109,9 +130,9 @@ export const WORK_PROJECTS: Project[] = [
       "assistant-ui",
       "Vercel AI SDK",
     ],
-    description: `사내 문서를 바탕으로 질문에 답하고 보고서 작성을 돕는 생성형 AI 서비스예요. 같은 코드베이스를 내부망과 외부망에 배포하는 구조에서 프론트엔드를 맡았어요.
+    description: `문서에서 답을 찾는 직원과, 답변에 쓰이는 지식을 관리하는 운영자에게는 서로 다른 화면이 필요해요.
 
-RAG 챗봇과 문서 분석·보고서 생성 화면을 만들고, 지식 DB·프롬프트·통계를 관리하는 콘솔을 구현했어요. 채팅에선 백엔드의 SSE 응답을 화면에 연결해 답변이 만들어지는 과정을 볼 수 있게 했어요.`,
+직원용 화면에는 스트리밍 채팅과 문서 분석·보고서 생성 도구를, 별도의 운영 콘솔에는 지식 DB·프롬프트·사용 통계 관리 기능을 구현했어요. 하나의 코드베이스를 내부망과 외부망에 배포하는 서비스에서 프론트엔드를 맡았어요.`,
     previews: [
       {
         src: "/images/projects/d-corp-custom-genai/01.webp",
@@ -151,8 +172,9 @@ RAG 챗봇과 문서 분석·보고서 생성 화면을 만들고, 지식 DB·�
       "Vercel AI SDK",
       "Turborepo",
     ],
-    description:
-      "업무 문서를 근거로 답하는 기업용 생성형 AI RAG 서비스의 프론트엔드를 개발했어요. 모노레포에서 챗봇·관리·커뮤니티 앱을 나눠 구성했고, 업무 도메인별 RAG 백엔드를 Vercel AI SDK 커스텀 프로바이더로 추상화해 스트리밍 채팅 UI에 연결했어요. HWP·PDF 뷰어와 문서 전처리 관리 화면 등 문서 중심 기능을 폭넓게 다뤘어요.",
+    description: `업무용 AI가 사규에 관한 답을 줬을 때, 직원은 그 근거인 원문도 확인할 수 있어야 해요. K-water GPT에서는 답변을 생성 중에도 읽을 수 있는 채팅 화면과 HWP·PDF 문서 뷰어를 개발했어요.
+
+업무마다 다른 RAG 백엔드는 Vercel AI SDK 커스텀 프로바이더를 통해 같은 채팅 UI에 연결했어요. 챗봇·관리·커뮤니티 앱을 나눠 구성하고, 운영자가 원문을 검색에 활용할 수 있도록 문서 전처리 관리 화면도 구현했어요.`,
     previews: [
       {
         src: "/images/projects/w-corp-genai-rag/01.webp",
@@ -178,7 +200,7 @@ RAG 챗봇과 문서 분석·보고서 생성 화면을 만들고, 지식 DB·�
   },
   {
     id: "gridone-homepage",
-    title: "그리드원 홈페이지 개발",
+    title: "그리드원 공식 홈페이지 개발·운영",
     period: {
       start: "2024.03",
       end: "2026.08",
@@ -192,8 +214,9 @@ RAG 챗봇과 문서 분석·보고서 생성 화면을 만들고, 지식 DB·�
       "Prisma",
       "Framer Motion",
     ],
-    description:
-      "그리드원 공식 홈페이지를 개발하고 운영했어요. AI 에이전트·솔루션 소개부터 회사 소개·자료실·문의까지 이어지는 사이트를 Next.js로 만들었고, 콘텐츠를 직접 관리하는 관리자 화면(에디터·게시판)도 함께 구현했어요. 표시한 기간은 제가 개발·운영을 맡았던 기간이에요.",
+    description: `새 소식 하나를 올릴 때마다 개발자가 코드를 수정해야 할까요? 그리드원 공식 홈페이지를 Next.js로 개발하고 공개 이후 운영도 직접 맡았어요. 방문자만큼이나 내용을 계속 갱신하는 운영자도 이 사이트의 사용자라고 봤어요.
+
+방문자는 솔루션 소개에서 자료실과 문의로 이어갈 수 있게 했고, 운영자는 관리자 에디터와 게시판에서 개발자에게 수정 요청을 하지 않고도 콘텐츠를 편집하고 게시물을 관리할 수 있게 했어요. 표시한 기간은 제가 개발과 운영을 맡았던 기간이에요.`,
     previews: [
       {
         src: "/images/projects/gridone-homepage/01.webp",
@@ -216,6 +239,32 @@ RAG 챗봇과 문서 분석·보고서 생성 화면을 만들고, 지식 DB·�
         caption: "GO;DO 소개",
       },
     ],
+    isExpanded: true,
+  },
+  {
+    id: "gridone-automation-portal",
+    title: "그리드원 Automation Portal 개발",
+    period: { start: "2023.05", end: "2024.03" },
+    skills: [],
+    description:
+      "사내 업무 자동화 포털의 프론트엔드를 개발했어요. 당시에는 업무 자동화 포털이었지만, 이후 한국수자원공사, 한국지역난방공사, 한국가스기술공사 등에서 RAG 챗봇과 업무 도구를 제공하는 포털의 전신이 됐어요.",
+  },
+  {
+    id: "national-assembly-ai-pilot",
+    title: "국회사무처 생성형 AI 파일럿",
+    period: { start: "2023.03", end: "2023.03" },
+    skills: ["SSE"],
+    description:
+      "국회사무처 생성형 AI 파일럿의 프론트엔드 개발에 참여했어요. 프로젝트에서는 POST 요청으로 받은 SSE 응답을 fetch로 읽어, 답변이 생성되는 동안 채팅 화면에 내용이 이어지도록 했어요.",
+  },
+  {
+    id: "gridone-ocr-viewer",
+    title: "그리드원 OCR Viewer 개발",
+    period: { start: "2023.01", end: "2023.03" },
+    link: "https://www.gridone.co.kr/solution/ai",
+    skills: [],
+    description:
+      "문서를 인식해 업무 데이터를 추출하는 AI OCR의 뷰어 화면을 개발했어요. OCR 엔진이 인식한 결과를 사용자가 화면에서 확인할 수 있도록 하는 프론트엔드 작업이었어요.",
   },
   {
     id: "k-life-rpa-portal",
@@ -282,5 +331,21 @@ RAG 챗봇과 문서 분석·보고서 생성 화면을 만들고, 지식 DB·�
         caption: "성과 관리",
       },
     ],
+  },
+  {
+    id: "ked-rpa",
+    title: `${WORK_PROJECT_CLIENTS["ked-rpa"]} RPA 구축`,
+    period: { start: "2021.01", end: "2021.07" },
+    skills: ["RPA"],
+    description:
+      "그리드원 사내 RPA 솔루션을 활용한 한국기업데이터의 업무 자동화 구축에 RPA 개발자로 참여했어요.",
+  },
+  {
+    id: "kibo-rpa",
+    title: `${WORK_PROJECT_CLIENTS["kibo-rpa"]} 업무자동화 사업`,
+    period: { start: "2020.05", end: "2020.11" },
+    skills: ["RPA"],
+    description:
+      "입사 초기에 기술보증기금의 업무 자동화 사업에 RPA 개발자로 참여했어요. 그리드원의 RPA 솔루션을 활용해 반복 업무를 자동화하는 프로젝트였어요.",
   },
 ]

@@ -4,7 +4,8 @@ import { cn } from "@/lib/utils"
 
 /** Formats a "YYYY.MM"/"YYYY" period as "start – end", using "현재" when ongoing. */
 export function formatPeriod(period: { start: string; end?: string }) {
-  return `${period.start} – ${period.end ?? "현재"}`
+  const { start, end } = period
+  return start === end ? start : `${start} – ${end ?? "현재"}`
 }
 
 /** The paper-like document surface. Always light so it mirrors the exported PDF. */

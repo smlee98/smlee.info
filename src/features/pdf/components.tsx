@@ -5,7 +5,8 @@ import { styles } from "./styles"
 
 /** "YYYY.MM"/"YYYY" period → "start – end", using "현재" while ongoing. */
 export function formatPeriod(period: { start: string; end?: string }) {
-  return `${period.start} – ${period.end ?? "현재"}`
+  const { start, end } = period
+  return start === end ? start : `${start} – ${end ?? "현재"}`
 }
 
 export function DocHeader({
