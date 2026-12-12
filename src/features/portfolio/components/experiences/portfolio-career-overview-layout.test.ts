@@ -8,16 +8,49 @@ import {
 const overview = getPortfolioCareerOverview(new Date("2026-12-10T00:00:00Z"))!
 
 describe("portfolio career overview", () => {
-  it("shows all four routes and their projects without filtering", () => {
+  it("places the four work routes between the employment and personal tracks", () => {
+    expect(overview.employmentRoutes.map(({ id }) => id)).toEqual([
+      "rpa",
+      "publishing",
+      "web",
+      "ai",
+    ])
+    expect(overview.personalRoutes.map(({ id }) => id)).toEqual(["personal"])
+    expect(overview.employment.y).toBeGreaterThan(CAREER_OVERVIEW_CHART.gridTop)
+    for (const route of overview.employmentRoutes) {
+      expect(route.y).toBeGreaterThan(overview.employment.y)
+      expect(route.y).toBeLessThan(overview.personalRoutes[0].y)
+    }
+  })
+
+  it("draws employer branches only for the four work routes", () => {
+    expect(overview.employmentBranches.map(({ id }) => id)).toEqual(
+      overview.employmentRoutes.map(({ id }) => id)
+    )
+    expect(
+      overview.employmentBranches.every(({ path }) =>
+        /^M[^A-Za-z]+V[^A-Za-z]+(?:H[^A-Za-z]+)?$/.test(path)
+      )
+    ).toBe(true)
+  })
+
+  it("shows all five routes and their projects without filtering", () => {
     expect(
       overview.routes.map(({ id, projects }) => ({ id, projects }))
     ).toEqual([
-      { id: "web", projects: ["그리드원"] },
+      { id: "rpa", projects: ["기술보증기금", "한국기업데이터"] },
+      { id: "publishing", projects: ["농협은행", "교보생명"] },
+      { id: "web", projects: ["OCR Viewer", "그리드원"] },
       {
         id: "ai",
-        projects: ["한국수자원공사", "한국지역난방공사", "한국가스기술공사"],
+        projects: [
+          "국회 파일럿",
+          "Automation Portal",
+          "한국수자원공사",
+          "한국지역난방공사",
+          "한국가스기술공사",
+        ],
       },
-      { id: "rpa", projects: ["농협은행", "교보생명"] },
       { id: "personal", projects: ["krdscn/ui", "smlee.info"] },
     ])
   })

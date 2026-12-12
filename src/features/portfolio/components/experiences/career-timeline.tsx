@@ -1,32 +1,33 @@
 "use client"
 
-import type { ComponentPropsWithRef } from "react"
+import type { ComponentPropsWithRef, ReactNode } from "react"
 import { useId, useRef, useState, useSyncExternalStore } from "react"
 import ScrollContainer from "react-indiana-drag-scroll"
 
 import { cn } from "@/lib/utils"
 
 import {
+  CareerDurationComparison,
+  ROUTE_COLORS,
+} from "./career-duration-comparison"
+import {
+  EMPLOYMENT_GROUP_BOTTOM,
   EMPLOYMENT_Y,
   getCareerTimelineLayout,
   getRouteScrollLeft,
   GRID_BOTTOM,
   GRID_TOP,
+  groupCareerRoutes,
   TIMELINE_HEIGHT,
   TIMELINE_WIDTH,
   TITLE_LINE_HEIGHT,
 } from "./career-timeline-layout"
 import type { CareerTimelineData } from "./career-timeline-layout"
 
-const ROUTE_COLORS = {
-  employment: "text-slate-600 dark:text-slate-300",
-  web: "text-blue-700 dark:text-blue-300",
-  ai: "text-teal-700 dark:text-teal-300",
-  rpa: "text-amber-700 dark:text-amber-300",
-  personal: "text-violet-700 dark:text-violet-300",
-}
-
 const ROUTE_KEY_INSET = 13
+
+type TimelineLayout = ReturnType<typeof getCareerTimelineLayout>
+type Route = TimelineLayout["routes"][number]
 
 function subscribeToToday(notify: () => void) {
   const timer = window.setInterval(notify, 60_000)
@@ -51,32 +52,33 @@ export function CareerTimeline({
   const id = useId()
   const detailsId = `${id}-details`
   const scrollRef = useRef<HTMLElement>(null)
-  const [selectedId, setSelectedId] = useState<
-    CareerTimelineData["routes"][number]["id"] | null
-  >(null)
+  const [selectedId, setSelectedId] = useState<Route["id"] | null>(null)
   const today = useSyncExternalStore(
     subscribeToToday,
     getToday,
     () => serverDay
   )
-  const { years, routes, employment, nowX } = getCareerTimelineLayout(
-    data,
-    new Date(today)
-  )
-  const { startX, endX, start, end, label, periodLabel, duration } = employment
+  const { years, routes, employment, employmentBranches, nowX } =
+    getCareerTimelineLayout(data, new Date(today))
+  const { startX, endX, end, label, periodLabel, duration } = employment
   const selected = routes.find((route) => route.id === selectedId)
   const chartRoutes = selected
     ? [...routes.filter((route) => route !== selected), selected]
     : routes
+  const { employmentRoutes, personalRoutes } = groupCareerRoutes(routes)
 
-  function selectRoute(route: (typeof routes)[number]) {
+  function selectRoute(route: Route) {
     const nextId = selectedId === route.id ? null : route.id
     setSelectedId(nextId)
 
     const viewport = scrollRef.current
     if (!nextId || !viewport) return
 
-    const left = getRouteScrollLeft(route, viewport)
+    const branch = employmentBranches.find(({ id }) => id === route.id)
+    const left = getRouteScrollLeft(
+      { startX: branch?.start.x ?? route.startX, endX: route.endX },
+      viewport
+    )
     if (left !== viewport.scrollLeft) {
       viewport.scrollTo({
         left,
@@ -87,42 +89,37 @@ export function CareerTimeline({
     }
   }
 
-  const routeKeys = [
-    ...routes.map((route) => ({
-      id: route.id,
-      number: route.number,
-      y: route.y,
-      label: route.title,
-      period: route.periodLabel,
-      color: ROUTE_COLORS[route.id],
-      selection: {
-        id: route.id,
-        active: selected === route,
-        detailsId,
-        onSelect: () => selectRoute(route),
-      },
-    })),
-    {
-      id: "employment",
-      y: EMPLOYMENT_Y,
-      label,
-      period: periodLabel,
-      detail: duration,
-      color: ROUTE_COLORS.employment,
-    },
-  ].sort((a, b) => a.y - b.y)
+  function renderRouteKey(route: Route, minHeight?: number) {
+    return (
+      <RouteKey
+        key={route.id}
+        number={route.number}
+        label={route.title}
+        period={route.periodLabel}
+        color={ROUTE_COLORS[route.id]}
+        minHeight={minHeight}
+        selection={{
+          id: route.id,
+          active: selected === route,
+          detailsId,
+          onSelect: () => selectRoute(route),
+        }}
+      />
+    )
+  }
 
   return (
     <figure
       className="border-b border-line py-4"
       aria-labelledby={`${id}-heading`}
     >
-      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 px-4">
+      <figcaption className="px-4">
         <h3 id={`${id}-heading`} className="text-base font-medium">
           경력 노선도
         </h3>
-        <p className="text-xs text-muted-foreground">
-          시간축을 드래그하거나 좌우로 스크롤할 수 있어요
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          가는 분기선은 소속을, 굵은 선은 참여 기간을 보여줘요. 시간축을 좌우로
+          살펴볼 수 있어요.
         </p>
       </figcaption>
 
@@ -147,9 +144,9 @@ export function CareerTimeline({
           >
             <title id={`${id}-title`}>프론트엔드 경력 노선도</title>
             <desc id={`${id}-description`}>
-              재직 기간을 중심으로 업무 프로젝트가 분기하고, 개인 프로젝트는
-              별도의 노선으로 이어져요. 회색 안내선은 작업 기간을 나타내지
-              않아요. 각 프로젝트의 기간은 아래 목록에서도 확인할 수 있어요.
+              그리드원 재직 아래에 사내 업무 노선을 묶고, 개인·오픈소스 노선은
+              따로 표시해요. 가는 분기선은 소속을 표시하며 참여 기간이 아니에요.
+              노선을 선택하면 해당 프로젝트의 참여 기간을 확인할 수 있어요.
             </desc>
 
             <g className="stroke-line">
@@ -206,11 +203,27 @@ export function CareerTimeline({
               />
             </g>
 
+            <g aria-hidden>
+              {employmentBranches.map((branch) => (
+                <path
+                  key={branch.id}
+                  data-timeline-branch={branch.id}
+                  d={branch.path}
+                  className={ROUTE_COLORS[branch.id]}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.5}
+                  strokeLinecap="round"
+                  opacity={selected && selected.id !== branch.id ? 0.18 : 0.55}
+                />
+              ))}
+            </g>
+
             <g
               className={cn(
                 ROUTE_COLORS.employment,
                 "motion-safe:transition-opacity",
-                selected && "opacity-25"
+                selected?.id === "personal" && "opacity-25"
               )}
               data-timeline-employment
               data-start={startX}
@@ -230,13 +243,6 @@ export function CareerTimeline({
               {end && (
                 <Station x={endX} y={EMPLOYMENT_Y} label={`${label} 종료`} />
               )}
-              <text
-                x={startX}
-                y={EMPLOYMENT_Y + 20}
-                className="fill-muted-foreground text-[11px]"
-              >
-                입사 · {start.toISOString().slice(0, 7).replace("-", ".")}
-              </text>
             </g>
 
             {chartRoutes.map((route) => (
@@ -270,53 +276,64 @@ export function CareerTimeline({
                     opacity={kind === "gap" ? 0.66 : 1}
                   />
                 ))}
-                {route.milestones.map(({ span, start, end, anchor, label }) => (
-                  <g key={span.id} data-timeline-project={span.id}>
-                    <Station
-                      {...start}
-                      label={`${span.label} · ${span.periodLabel}`}
-                    />
-                    {end && (
+                {route.milestones.map(
+                  ({
+                    span,
+                    start,
+                    end,
+                    sharesStationWithNext,
+                    anchor,
+                    label,
+                  }) => (
+                    <g key={span.id} data-timeline-project={span.id}>
                       <Station
-                        {...end}
-                        label={`${span.label} 종료 · ${span.periodLabel}`}
+                        {...start}
+                        label={`${span.label} · ${span.periodLabel}`}
                       />
-                    )}
-                    {label && (
-                      <g data-timeline-label>
-                        {Math.abs(label.x - anchor.x) > 12 && (
-                          <line
-                            x1={anchor.x}
-                            x2={label.x}
-                            y1={anchor.y}
-                            y2={label.above ? label.periodY + 3 : label.y - 12}
-                            className="stroke-muted-foreground/40"
-                            aria-hidden="true"
-                          />
-                        )}
-                        {label.lines.map((line, index) => (
+                      {end && !sharesStationWithNext && (
+                        <Station
+                          {...end}
+                          label={`${span.label} 종료 · ${span.periodLabel}`}
+                        />
+                      )}
+                      {label && (
+                        <g data-timeline-label>
+                          {Math.abs(label.x - anchor.x) > 12 && (
+                            <line
+                              x1={anchor.x}
+                              x2={label.x}
+                              y1={anchor.y}
+                              y2={
+                                label.above ? label.periodY + 3 : label.y - 12
+                              }
+                              className="stroke-muted-foreground/40"
+                              aria-hidden="true"
+                            />
+                          )}
+                          {label.lines.map((line, index) => (
+                            <text
+                              key={index}
+                              x={label.x}
+                              y={label.y + index * TITLE_LINE_HEIGHT}
+                              textAnchor="middle"
+                              className="fill-foreground text-[12px]"
+                            >
+                              {line}
+                            </text>
+                          ))}
                           <text
-                            key={index}
                             x={label.x}
-                            y={label.y + index * TITLE_LINE_HEIGHT}
+                            y={label.periodY}
                             textAnchor="middle"
-                            className="fill-foreground text-[12px]"
+                            className="fill-muted-foreground font-mono text-[10px]"
                           >
-                            {line}
+                            {label.period}
                           </text>
-                        ))}
-                        <text
-                          x={label.x}
-                          y={label.periodY}
-                          textAnchor="middle"
-                          className="fill-muted-foreground font-mono text-[10px]"
-                        >
-                          {label.period}
-                        </text>
-                      </g>
-                    )}
-                  </g>
-                ))}
+                        </g>
+                      )}
+                    </g>
+                  )
+                )}
               </g>
             ))}
           </svg>
@@ -325,18 +342,49 @@ export function CareerTimeline({
         <ul
           aria-label="노선 목록"
           data-timeline-legend
-          className="border-l border-line bg-background"
-          style={{ paddingTop: routeKeys[0].y - ROUTE_KEY_INSET }}
+          className="bg-background"
+          style={{ paddingTop: EMPLOYMENT_Y - ROUTE_KEY_INSET }}
           role="list"
         >
-          {routeKeys.map(({ id, ...route }, index) => (
-            <RouteKey
-              key={id}
-              {...route}
-              minHeight={
-                routeKeys[index + 1] && routeKeys[index + 1].y - route.y
-              }
-            />
+          <RouteKey
+            label={label}
+            period={periodLabel}
+            detail={`재직 · ${duration}`}
+            color={ROUTE_COLORS.employment}
+            minHeight={
+              (employmentRoutes[0]?.y ??
+                EMPLOYMENT_GROUP_BOTTOM + ROUTE_KEY_INSET) - EMPLOYMENT_Y
+            }
+            isEmployment
+          >
+            <ul
+              role="list"
+              aria-label={`${label} 재직 중 업무`}
+              className="pl-3.25"
+            >
+              {employmentRoutes.map((route, index) =>
+                renderRouteKey(
+                  route,
+                  (employmentRoutes[index + 1]?.y ??
+                    EMPLOYMENT_GROUP_BOTTOM + ROUTE_KEY_INSET) - route.y
+                )
+              )}
+            </ul>
+          </RouteKey>
+          {personalRoutes.map((route) => (
+            <li
+              key={route.id}
+              style={{
+                paddingTop: Math.max(
+                  0,
+                  route.y - ROUTE_KEY_INSET - EMPLOYMENT_GROUP_BOTTOM
+                ),
+              }}
+            >
+              <ul role="list" aria-label="개인 프로젝트">
+                {renderRouteKey(route)}
+              </ul>
+            </li>
           ))}
         </ul>
       </div>
@@ -344,32 +392,26 @@ export function CareerTimeline({
       <div
         id={detailsId}
         data-timeline-route-detail={selected?.id}
-        aria-live="polite"
         className="mx-4 mt-3 border-t border-line pt-3"
       >
+        <span className="sr-only" aria-live="polite">
+          {selected?.title}
+        </span>
         {selected ? (
           <>
             <h4 className="text-sm font-semibold">{selected.title}</h4>
             <p className="mt-1 text-sm/relaxed text-muted-foreground">
               {selected.summary}
             </p>
-            <ul className="mt-2 divide-y divide-line" role="list">
-              {selected.milestones.map(({ span }) => (
-                <li
-                  key={span.id}
-                  className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2"
-                >
-                  <span className="text-sm">{span.label}</span>
-                  <span className="font-mono text-xs text-muted-foreground">
-                    {span.periodLabel}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <CareerDurationComparison
+              route={selected}
+              years={years}
+              nowX={nowX}
+            />
           </>
         ) : (
           <p className="text-xs text-muted-foreground">
-            오른쪽 노선을 선택하면 관련 경력과 프로젝트를 볼 수 있어요.
+            오른쪽 노선을 선택하면 해당 프로젝트의 참여 기간을 볼 수 있어요.
           </p>
         )}
       </div>
@@ -431,6 +473,8 @@ function RouteKey({
   detail,
   color,
   selection,
+  children,
+  isEmployment,
 }: {
   number?: string
   minHeight?: number
@@ -438,6 +482,8 @@ function RouteKey({
   period: string
   detail?: string
   color: string
+  children?: ReactNode
+  isEmployment?: boolean
   selection?: {
     id: string
     active: boolean
@@ -462,6 +508,7 @@ function RouteKey({
             "rounded-full bg-current",
             number ? "size-full" : "size-1.5"
           )}
+          data-timeline-employer-dot={isEmployment || undefined}
         />
         {number && (
           <span className="absolute font-mono text-[9px] font-semibold text-white dark:text-zinc-950">
@@ -491,7 +538,7 @@ function RouteKey({
   )
 
   return (
-    <li className="px-1" style={{ minHeight }}>
+    <li className="px-1" data-timeline-employer={isEmployment || undefined}>
       {selection ? (
         <button
           type="button"
@@ -499,6 +546,7 @@ function RouteKey({
           aria-pressed={selection.active}
           aria-controls={selection.detailsId}
           onClick={selection.onSelect}
+          style={{ minHeight }}
           className={cn(
             keyClassName,
             "cursor-pointer rounded-md hover:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:bg-muted"
@@ -507,8 +555,11 @@ function RouteKey({
           {content}
         </button>
       ) : (
-        <div className={keyClassName}>{content}</div>
+        <div className={keyClassName} style={{ minHeight }}>
+          {content}
+        </div>
       )}
+      {children}
     </li>
   )
 }

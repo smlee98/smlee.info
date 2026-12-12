@@ -1,7 +1,14 @@
 import { getEmploymentPeriodDetails } from "@/utils/employment-period"
 
 import { EXPERIENCES } from "./experiences"
-import { PROJECTS, WORK_PROJECT_CLIENTS, WORK_PROJECTS } from "./projects"
+import {
+  PROJECTS,
+  RAG_CAREER_STORY,
+  RPA_START_STORY,
+  WEB_PUBLISHING_STORY,
+  WORK_PROJECT_CLIENTS,
+  WORK_PROJECTS,
+} from "./projects"
 
 export type TimelineSpan = {
   id: string
@@ -13,7 +20,7 @@ export type TimelineSpan = {
 }
 
 export type TimelineRoute = {
-  id: "web" | "ai" | "rpa" | "personal"
+  id: "web" | "ai" | "rpa" | "publishing" | "personal"
   label: string
   summary: string
   spans: TimelineSpan[]
@@ -21,29 +28,35 @@ export type TimelineRoute = {
 
 const ROUTES = [
   {
+    id: "rpa",
+    label: "RPA 개발",
+    summary: RPA_START_STORY,
+    projects: ["kibo-rpa", "ked-rpa"],
+  },
+  {
+    id: "publishing",
+    label: "웹 퍼블리싱",
+    summary: WEB_PUBLISHING_STORY,
+    projects: ["n-bank-rpa", "k-life-rpa-portal"],
+  },
+  {
     id: "web",
-    label: "홈페이지와 콘텐츠 관리",
+    label: "웹 서비스와 문서 뷰어",
     summary:
-      "그리드원 공식 홈페이지를 개발하고 운영했어요. 회사와 솔루션을 소개하는 화면뿐 아니라 운영자가 직접 콘텐츠를 관리하는 화면도 만들었어요.",
-    projects: ["gridone-homepage"],
+      "OCR 인식 결과를 확인하는 뷰어를 개발했어요. 그리드원 공식 홈페이지에서는 방문자용 페이지와 콘텐츠를 관리하는 운영 화면을 만들었어요.",
+    projects: ["gridone-ocr-viewer", "gridone-homepage"],
   },
   {
     id: "ai",
     label: "RAG 챗봇과 업무 도구",
-    summary:
-      "공공기관의 업무용 AI 화면을 만들었어요. 챗봇의 답변을 실시간으로 보여주는 채팅 UI부터 문서와 지식 데이터를 관리하는 화면까지 구현했어요.",
+    summary: RAG_CAREER_STORY,
     projects: [
+      "national-assembly-ai-pilot",
+      "gridone-automation-portal",
       "w-corp-genai-rag",
       "d-corp-custom-genai",
       "g-corp-genai-platform",
     ],
-  },
-  {
-    id: "rpa",
-    label: "웹 퍼블리싱",
-    summary:
-      "RPA 운영 포털의 대시보드와 업무 화면을 퍼블리싱했어요. 반복되는 요소를 템플릿과 공통 UI로 정리해 여러 화면에서 재사용했어요.",
-    projects: ["n-bank-rpa", "k-life-rpa-portal"],
   },
   {
     id: "personal",
@@ -64,6 +77,9 @@ type DateRange = { start: string; end?: string }
 const MARKER_LABELS: Partial<Record<string, string>> = {
   ...WORK_PROJECT_CLIENTS,
   "gridone-homepage": "그리드원",
+  "gridone-ocr-viewer": "OCR Viewer",
+  "national-assembly-ai-pilot": "국회 파일럿",
+  "gridone-automation-portal": "Automation Portal",
 }
 
 export function getCareerTimelineData(asOf: Date): {
@@ -142,15 +158,16 @@ function toTimelineSpan(
     period.end === undefined ? undefined : toUtcDate(period.end, "end", exact)
   if (!start || (period.end !== undefined && (!end || end < start))) return
 
+  const periodLabel =
+    display.start === display.end
+      ? display.start
+      : `${display.start}–${display.end ?? "현재"}`
   return {
     id,
     label,
     start,
     end,
-    periodLabel:
-      display.start === display.end
-        ? display.start
-        : `${display.start}–${display.end ?? "현재"}`,
+    periodLabel,
   }
 }
 

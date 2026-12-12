@@ -61,9 +61,10 @@ function expectedX(date: Date) {
 
 describe("career timeline geometry", () => {
   it("keeps the fixed legend's period labels compact", () => {
-    expect(route("web").periodLabel).toBe("2024.03–2026.08")
-    expect(route("ai").periodLabel).toBe("2024–2026")
-    expect(route("rpa").periodLabel).toBe("2021–2022")
+    expect(route("web").periodLabel).toBe("2023–2026")
+    expect(route("ai").periodLabel).toBe("2023–2026")
+    expect(route("rpa").periodLabel).toBe("2020–2021")
+    expect(route("publishing").periodLabel).toBe("2021–2022")
     expect(route("personal").periodLabel).toBe("2026 · 진행 중")
   })
 
@@ -84,27 +85,59 @@ describe("career timeline geometry", () => {
     expect(endX).toBeLessThan(layout.nowX)
   })
 
-  it.each(["web", "ai", "rpa"] as const)(
-    "forks the %s route from employment at its actual start",
+  it.each(["web", "ai", "rpa", "publishing"] as const)(
+    "keeps the %s route on its own lane from the actual project start",
     (id) => {
       const lane = route(id)
       const [milestone] = lane.milestones
       const [period] = lane.segments
-      const commands = /^M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)H([\d.]+)$/.exec(
-        period.path
-      )
-      if (!commands) throw new Error(`Expected one diagonal fork for ${id}`)
-      const [, startX, startY, bendX, bendY, endX] = commands.map(Number)
-
       expect(period.kind).toBe("period")
-      expect(startX).toBeCloseTo(expectedX(milestone.span.start), 8)
-      expect(startY).toBe(EMPLOYMENT_Y)
-      expect(bendY).toBe(lane.y)
-      expect(bendX).toBeGreaterThan(startX)
-      expect(bendX).toBeLessThanOrEqual(endX)
-      expect(endX).toBe(milestone.end?.x)
+      expect(milestone.start.x).toBeCloseTo(expectedX(milestone.span.start), 8)
+      expect(milestone.start.y).toBe(lane.y)
+      expect(lane.y).not.toBe(EMPLOYMENT_Y)
+      expect(period.path).toBe(
+        `M${milestone.start.x} ${lane.y}H${milestone.end?.x}`
+      )
+      expect(lane.segments.every(({ path }) => !path.includes("L"))).toBe(true)
     }
   )
+
+  it("shows the shared March period for OCR Viewer and the pilot on distinct lanes", () => {
+    const [ocr] = route("web").milestones
+    const [pilot] = route("ai").milestones
+    expect(ocr.span.id).toBe("gridone-ocr-viewer")
+    expect(pilot.span.id).toBe("national-assembly-ai-pilot")
+    expect(pilot.start.x).toBeLessThan(ocr.end!.x)
+    expect(ocr.end!.y).not.toBe(pilot.start.y)
+  })
+
+  it("branches only work routes from the employer without crossing earlier tracks", () => {
+    expect(layout.employmentBranches.map(({ id }) => id)).toEqual([
+      "rpa",
+      "publishing",
+      "web",
+      "ai",
+    ])
+
+    for (const { id, start, end, path } of layout.employmentBranches) {
+      const lane = route(id)
+      expect(start.y).toBe(EMPLOYMENT_Y)
+      expect(start.x).toBeGreaterThanOrEqual(layout.employment.startX)
+      expect(start.x).toBeLessThan(layout.employment.endX)
+      expect(end).toEqual(lane.milestones[0].start)
+      const drop = `M${start.x} ${EMPLOYMENT_Y}V${end.y}`
+      if (id === "ai") {
+        expect(start.x).toBeLessThan(end.x)
+        expect(path).toBe(`${drop}H${end.x}`)
+      } else {
+        expect(start.x).toBe(end.x)
+        expect(path).toBe(drop)
+      }
+      for (const other of layout.routes.filter(({ y }) => y < lane.y)) {
+        expect(start.x < other.startX || start.x > other.endX).toBe(true)
+      }
+    }
+  })
 
   it("keeps AI gaps separate and aligns the last work stops with retirement", () => {
     const ai = route("ai")
@@ -114,9 +147,14 @@ describe("career timeline geometry", () => {
       "period",
       "gap",
       "period",
+      "gap",
+      "period",
+      "gap",
+      "period",
     ])
+    const gaps = ai.segments.filter(({ kind }) => kind === "gap")
     for (const [index, previous] of ai.milestones.slice(0, -1).entries()) {
-      const gap = ai.segments[index * 2 + 1]
+      const gap = gaps[index]
       const next = ai.milestones[index + 1]
       expect(previous.end?.x).toBeLessThan(next.start.x)
       expect(gap.path).toBe(`M${previous.end?.x} ${ai.y}H${next.start.x}`)
@@ -124,6 +162,19 @@ describe("career timeline geometry", () => {
     expect(ai.endX).toBeCloseTo(layout.employment.endX, 8)
     expect(route("web").endX).toBeCloseTo(layout.employment.endX, 8)
     expect(route("rpa").endX).toBeLessThan(layout.employment.endX)
+  })
+
+  it("shows the one-month pilot separately from the May portal start", () => {
+    const [pilot, portal] = route("ai").milestones
+    expect(portal.span.id).toBe("gridone-automation-portal")
+    expect(portal.start.x).toBeCloseTo(expectedX(new Date("2023-05-01")), 8)
+    expect(pilot.start.x).toBeCloseTo(expectedX(new Date("2023-03-01")), 8)
+    expect(pilot.end?.x).toBeCloseTo(expectedX(new Date("2023-03-31")), 8)
+    expect(pilot.label?.period).toBe("23.03")
+    expect(portal.start.x).toBeGreaterThan(pilot.end!.x)
+    expect(portal.start.y).toBe(pilot.start.y)
+    expect(pilot.sharesStationWithNext).toBe(false)
+    expect(portal.sharesStationWithNext).toBe(false)
   })
 
   it("shows both open personal starts on one ongoing line ending at today", () => {
@@ -144,9 +195,9 @@ describe("career timeline geometry", () => {
     ])
   })
 
-  it("places all eight milestone labels in the plot and staggers close starts", () => {
+  it("places all thirteen milestone labels in the plot and staggers close starts", () => {
     const milestones = layout.routes.flatMap((lane) => lane.milestones)
-    expect(milestones).toHaveLength(8)
+    expect(milestones).toHaveLength(13)
     for (const { span, label } of milestones) {
       if (!label) throw new Error(`Expected visible label for ${span.id}`)
       expect(label.lines.join(" ")).toBe(span.markerLabel ?? span.label)
@@ -166,7 +217,11 @@ describe("career timeline geometry", () => {
   it("wraps long project titles without removing words or crowding the date", () => {
     const source = data?.routes.find(({ id }) => id === "web")
     if (!source) throw new Error("Missing web route")
-    const longTitle = route("ai").milestones[0].span.label
+    const homepage = source.spans.find(({ id }) => id === "gridone-homepage")
+    const rag = route("ai").milestones.find(
+      ({ span }) => span.id === "w-corp-genai-rag"
+    )
+    if (!homepage || !rag) throw new Error("Missing label test fixtures")
     const { routes } = getCareerTimelineLayout(
       {
         ...data,
@@ -174,7 +229,7 @@ describe("career timeline geometry", () => {
           {
             ...source,
             spans: [
-              { ...source.spans[0], label: longTitle, markerLabel: undefined },
+              { ...homepage, label: rag.span.label, markerLabel: undefined },
             ],
           },
         ],

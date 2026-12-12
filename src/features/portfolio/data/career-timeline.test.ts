@@ -29,19 +29,27 @@ describe("career timeline data", () => {
     ).toEqual(employment)
   })
 
-  it("groups the eight verified projects by route in chronological order", () => {
+  it("groups all thirteen projects by route in chronological order", () => {
     const routes = getCareerTimelineData(asOf)?.routes
 
     expect(routes?.map(({ id }) => id)).toEqual([
+      "rpa",
+      "publishing",
       "web",
       "ai",
-      "rpa",
       "personal",
     ])
     expect(routes?.map(({ spans }) => spans.map(({ id }) => id))).toEqual([
-      ["gridone-homepage"],
-      ["w-corp-genai-rag", "d-corp-custom-genai", "g-corp-genai-platform"],
+      ["kibo-rpa", "ked-rpa"],
       ["n-bank-rpa", "k-life-rpa-portal"],
+      ["gridone-ocr-viewer", "gridone-homepage"],
+      [
+        "national-assembly-ai-pilot",
+        "gridone-automation-portal",
+        "w-corp-genai-rag",
+        "d-corp-custom-genai",
+        "g-corp-genai-platform",
+      ],
       ["krdscn-ui", "smlee-info"],
     ])
   })
@@ -51,6 +59,8 @@ describe("career timeline data", () => {
     const spans = routes.flatMap(({ spans }) => spans)
 
     for (const [id, name] of [
+      ["kibo-rpa", "기술보증기금"],
+      ["ked-rpa", "한국기업데이터"],
       ["n-bank-rpa", "농협은행"],
       ["k-life-rpa-portal", "교보생명"],
       ["w-corp-genai-rag", "한국수자원공사"],
@@ -66,14 +76,46 @@ describe("career timeline data", () => {
     }
   })
 
+  it("keeps the supplied early RPA periods before the web-publishing route", () => {
+    const routes = getCareerTimelineData(asOf)?.routes ?? []
+    const rpa = routes.find(({ id }) => id === "rpa")
+    const publishing = routes.find(({ id }) => id === "publishing")
+    if (!rpa || !publishing) throw new Error("Missing RPA or publishing route")
+    const [kibo, ked] = rpa.spans
+    const [nh] = publishing.spans
+    expect(kibo).toMatchObject({
+      id: "kibo-rpa",
+      periodLabel: "2020.05–2020.11",
+    })
+    expect(ked).toMatchObject({
+      id: "ked-rpa",
+      periodLabel: "2021.01–2021.07",
+    })
+    expect(+kibo.end!).toBeLessThan(+ked.start)
+    expect(+ked.end!).toBeLessThan(+nh.start)
+  })
+
   it("plots month-only records using UTC boundaries without changing their visible precision", () => {
     const ai = getCareerTimelineData(asOf)?.routes.find(({ id }) => id === "ai")
 
-    expect(ai?.spans[0]).toMatchObject({
-      start: new Date("2024-07-01T00:00:00Z"),
-      end: new Date("2025-02-28T00:00:00Z"),
-      periodLabel: "2024.07–2025.02",
-    })
+    expect(ai?.spans.find(({ id }) => id === "w-corp-genai-rag")).toMatchObject(
+      {
+        start: new Date("2024-07-01T00:00:00Z"),
+        end: new Date("2025-02-28T00:00:00Z"),
+        periodLabel: "2024.07–2025.02",
+      }
+    )
+  })
+
+  it.each([
+    ["gridone-ocr-viewer", "2023.01–2023.03"],
+    ["national-assembly-ai-pilot", "2023.03"],
+    ["gridone-automation-portal", "2023.05–2024.03"],
+  ])("plots the supplied participation period for %s", (id, periodLabel) => {
+    const spans = getCareerTimelineData(asOf)?.routes.flatMap(
+      ({ spans }) => spans
+    )
+    expect(spans?.find((span) => span.id === id)?.periodLabel).toBe(periodLabel)
   })
 
   it("clips only the plotting bound in the last employment month", () => {
@@ -119,6 +161,8 @@ describe("career timeline data", () => {
           ({ id }) => id === "ai"
         )
         expect(ai?.spans.map(({ id }) => id)).toEqual([
+          "national-assembly-ai-pilot",
+          "gridone-automation-portal",
           "d-corp-custom-genai",
           "g-corp-genai-platform",
         ])
@@ -128,17 +172,28 @@ describe("career timeline data", () => {
     }
   )
 
-  it("omits a route if its source record is missing instead of creating placeholder dates", () => {
-    const project = WORK_PROJECTS.find(({ id }) => id === "gridone-homepage")
-    if (!project) throw new Error("Missing Gridone homepage project fixture")
+  it("omits a route if all its source records are missing", () => {
+    const webProjects = WORK_PROJECTS.filter(({ id }) =>
+      ["gridone-homepage", "gridone-ocr-viewer"].includes(id)
+    )
+    expect(webProjects).toHaveLength(2)
 
-    const original = project.id
+    const originals = webProjects.map(({ id }) => id)
     try {
-      project.id = "not-in-route-map"
+      webProjects.forEach((project, index) => {
+        project.id = `not-in-route-map-${index}`
+      })
       const routes = getCareerTimelineData(asOf)?.routes
-      expect(routes?.map(({ id }) => id)).toEqual(["ai", "rpa", "personal"])
+      expect(routes?.map(({ id }) => id)).toEqual([
+        "rpa",
+        "publishing",
+        "ai",
+        "personal",
+      ])
     } finally {
-      project.id = original
+      webProjects.forEach((project, index) => {
+        project.id = originals[index]
+      })
     }
   })
 

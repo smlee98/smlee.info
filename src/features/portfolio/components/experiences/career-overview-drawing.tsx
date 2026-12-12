@@ -46,7 +46,7 @@ export function CareerOverviewDrawing({
   primitives?: CareerOverviewPrimitives
 }) {
   const { Line, Circle, Path, Group } = primitives
-  const { employment, nowX, routes, years } = overview
+  const { employment, employmentBranches, nowX, routes, years } = overview
 
   return (
     <>
@@ -79,6 +79,16 @@ export function CareerOverviewDrawing({
         strokeDasharray={employment.active ? "5 3" : undefined}
       />
       <Group transform={chart.routeTransform}>
+        {employmentBranches.map(({ id, path, color }) => (
+          <Path
+            key={id}
+            d={path}
+            stroke={color}
+            {...overviewSegmentStyle("period")}
+            strokeWidth={3.5}
+            opacity={0.55}
+          />
+        ))}
         {routes.flatMap(({ id, color, segments }) =>
           segments.map(({ path, kind }, i) => (
             <Path

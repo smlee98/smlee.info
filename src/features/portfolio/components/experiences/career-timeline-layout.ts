@@ -11,23 +11,38 @@ export type CareerTimelineData = NonNullable<
 >
 
 export const TIMELINE_WIDTH = 940
-export const TIMELINE_HEIGHT = 397
+export const TIMELINE_HEIGHT = 463
 export const GRID_TOP = 37
-export const GRID_BOTTOM = 371
-export const EMPLOYMENT_Y = 270
+export const GRID_BOTTOM = 437
+export const EMPLOYMENT_Y = 68
+export const EMPLOYMENT_GROUP_BOTTOM = 367
 export const PLOT_RIGHT = TIMELINE_WIDTH - 40
 
 const PLOT_LEFT = 24
 const TITLE_WIDTH = 168
 export const TITLE_LINE_HEIGHT = 14
 const DAY = 86_400_000
-const LANE_Y = { web: 83, ai: 146, rpa: 210, personal: 334 }
+const LANE_Y = { rpa: 127, publishing: 193, web: 259, ai: 325, personal: 400 }
 
 type TimeScale = (date: Date) => number
 type Point = { x: number; y: number }
-type Diagonal = { from: Point; to: Point }
 type Segment = { path: string; kind: "period" | "gap" | "ongoing" }
 type LabelBox = Point & { width: number; height: number }
+type EmploymentBranch = {
+  id: TimelineRoute["id"]
+  start: Point
+  end: Point
+  path: string
+}
+
+export function groupCareerRoutes<T extends { id: TimelineRoute["id"] }>(
+  routes: T[]
+) {
+  return {
+    employmentRoutes: routes.filter(({ id }) => id !== "personal"),
+    personalRoutes: routes.filter(({ id }) => id === "personal"),
+  }
+}
 
 export type TimelineLabel = Point & {
   above: boolean
@@ -82,8 +97,7 @@ function placeLabel(
   span: TimelineSpan,
   anchor: Point,
   placed: LabelBox[],
-  preferAbove: boolean,
-  diagonals: Diagonal[]
+  preferAbove: boolean
 ): TimelineLabel | undefined {
   const period = compactPeriod(span)
   const lines = wrapTitle(span.markerLabel ?? span.label)
@@ -107,7 +121,6 @@ function placeLabel(
       if (
         top < GRID_TOP ||
         top + height > GRID_BOTTOM ||
-        diagonals.some((diagonal) => crossesLabel(diagonal, box)) ||
         placed.some(
           (other) =>
             left < other.x + other.width &&
@@ -133,45 +146,12 @@ function placeLabel(
   // A very crowded date still has its marker title and the text description.
 }
 
-function crossesLabel({ from, to }: Diagonal, label: LabelBox) {
-  const top = Math.max(to.y, label.y)
-  const bottom = Math.min(from.y, label.y + label.height)
-  if (bottom < top) return false
-
-  const xAt = (y: number) =>
-    from.x + ((from.y - y) / (from.y - to.y)) * (to.x - from.x)
-  // Fork paths rise as they move right. Leave a small margin for their stroke.
-  return label.x < xAt(top) + 3 && label.x + label.width > xAt(bottom) - 3
-}
-
-function forkFor(
-  route: TimelineRoute,
-  x: TimeScale,
-  asOf: Date
-): Diagonal | undefined {
-  if (route.id === "personal") return
-
-  const first = route.spans[0]
-  const y = LANE_Y[route.id]
-  const startX = x(first.start)
-  const width = x(first.end ?? asOf) - startX
-  return {
-    from: { x: startX, y: EMPLOYMENT_Y },
-    to: {
-      x: startX + Math.min((EMPLOYMENT_Y - y) * 0.4, Math.max(0, width) * 0.74),
-      y,
-    },
-  }
-}
-
 function layoutRoute(
   route: TimelineRoute,
   number: number,
   x: TimeScale,
   asOf: Date,
-  placed: LabelBox[],
-  fork: Diagonal | undefined,
-  diagonals: Diagonal[]
+  placed: LabelBox[]
 ) {
   const y = LANE_Y[route.id]
   const segments: Segment[] = []
@@ -183,36 +163,39 @@ function layoutRoute(
   let openDrawn = false
 
   const milestones = route.spans.map((span, index) => {
-    const firstFork = index === 0 ? fork : undefined
     const startX = x(span.start)
     const end = span.end ?? asOf
     const endX = x(end)
-    const branchX = firstFork?.to.x ?? startX
-
+    const next = route.spans[index + 1]
+    // Consecutive periods share a visible station rather than stacking dots
+    // a fraction of a pixel apart. Their actual dates and bars stay separate.
+    const sharesStationWithNext =
+      !!span.end && !!next && +next.start - +span.end === DAY
     if (priorEnd && priorEnd < span.start) {
-      segments.push({ path: `M${x(priorEnd)} ${y}H${startX}`, kind: "gap" })
+      segments.push({
+        path: `M${x(priorEnd)} ${y}H${startX}`,
+        kind: "gap",
+      })
     }
     if (!priorEnd || end > priorEnd) priorEnd = end
 
     // Open personal projects share one ongoing track; each keeps its own start.
     if (span.end || !openDrawn) {
-      const start = firstFork
-        ? `M${startX} ${EMPLOYMENT_Y}L${branchX} ${y}`
-        : `M${startX} ${y}`
       segments.push({
-        path: `${start}H${endX}`,
+        path: `M${startX} ${y}H${endX}`,
         kind: span.end ? "period" : "ongoing",
       })
     }
     if (!span.end) openDrawn = true
 
-    const anchor = { x: span.end ? (branchX + endX) / 2 : startX, y }
+    const anchor = { x: span.end ? (startX + endX) / 2 : startX, y }
     return {
       span,
-      start: firstFork?.from ?? { x: startX, y },
+      start: { x: startX, y },
       end: span.end ? { x: endX, y } : undefined,
+      sharesStationWithNext,
       anchor,
-      label: placeLabel(span, anchor, placed, index % 2 === 0, diagonals),
+      label: placeLabel(span, anchor, placed, index % 2 === 0),
     }
   })
 
@@ -236,6 +219,45 @@ function layoutRoute(
     segments,
     milestones,
   }
+}
+
+function getEmploymentBranches(
+  routes: TimelineRoute[],
+  x: TimeScale,
+  asOf: Date,
+  employmentStart: number,
+  employmentEnd: number
+): EmploymentBranch[] {
+  const { employmentRoutes } = groupCareerRoutes(routes)
+  const upperTracks: { left: number; right: number }[] = []
+
+  return employmentRoutes
+    .sort((a, b) => LANE_Y[a.id] - LANE_Y[b.id])
+    .flatMap((route) => {
+      const end = { x: x(route.spans[0].start), y: LANE_Y[route.id] }
+      let stemX = end.x
+      // Start directly above the station unless an upper rail is in the way.
+      // Scan right-to-left so a moved stem can also clear overlapping rails.
+      for (const { left, right } of upperTracks) {
+        if (stemX > left && stemX < right) stemX = left
+      }
+      upperTracks.push({
+        left: end.x - 10,
+        right: Math.max(...route.spans.map(({ end }) => x(end ?? asOf))) + 10,
+      })
+      upperTracks.sort((a, b) => b.left - a.left)
+      if (
+        end.x < employmentStart ||
+        end.x > employmentEnd ||
+        stemX < employmentStart
+      )
+        return []
+
+      const start = { x: stemX, y: EMPLOYMENT_Y }
+      const drop = `M${start.x} ${start.y}V${end.y}`
+      const path = stemX === end.x ? drop : `${drop}H${end.x}`
+      return [{ id: route.id, start, end, path }]
+    })
 }
 
 export function getCareerTimelineLayout(data: CareerTimelineData, asOf: Date) {
@@ -262,21 +284,34 @@ export function getCareerTimelineLayout(data: CareerTimelineData, asOf: Date) {
     const year = firstYear + i * step
     return { year, x: x(new Date(Date.UTC(year, 0, 1))) }
   })
-  const placed: LabelBox[] = []
   const plottedRoutes = data.routes.filter((route) => route.spans.length > 0)
-  const forks = plottedRoutes.map((route) => forkFor(route, x, asOf))
-  const diagonals = forks.filter((fork): fork is Diagonal => !!fork)
+  const employmentStart = x(data.employment.start)
+  const employmentEnd = x(data.employment.end ?? asOf)
+  const employmentBranches = getEmploymentBranches(
+    plottedRoutes,
+    x,
+    asOf,
+    employmentStart,
+    employmentEnd
+  )
+  const placed: LabelBox[] = employmentBranches.map(({ start, end }) => ({
+    x: start.x - 3,
+    y: start.y,
+    width: 6,
+    height: end.y - start.y,
+  }))
 
   return {
     years,
     nowX: x(asOf),
+    employmentBranches,
     employment: {
-      startX: x(data.employment.start),
-      endX: x(data.employment.end ?? asOf),
+      startX: employmentStart,
+      endX: employmentEnd,
       ...data.employment,
     },
     routes: plottedRoutes.map((route, index) =>
-      layoutRoute(route, index + 1, x, asOf, placed, forks[index], diagonals)
+      layoutRoute(route, index + 1, x, asOf, placed)
     ),
   }
 }

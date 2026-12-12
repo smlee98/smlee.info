@@ -1,3 +1,4 @@
+import { RAG_CAREER_STAGES, RPA_TO_WEB_STORY } from "../../data/projects"
 import { CareerOverviewDrawing } from "./career-overview-drawing"
 import {
   CAREER_OVERVIEW_CHART as chart,
@@ -8,19 +9,20 @@ export function PortfolioCareerOverview({ overview }: { overview: Overview }) {
   return (
     <section
       id="career-timeline"
-      className="mt-6 scroll-mt-20 break-inside-avoid rounded-lg border border-zinc-200 p-3 sm:p-4"
+      aria-labelledby="portfolio-career-title"
+      className="mt-10 scroll-mt-20 sm:mt-12"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="text-sm font-semibold">경력 노선도</h2>
-        <p className="text-xs text-zinc-600">
-          {overview.employment.label} ·{" "}
-          <span className="font-mono tabular-nums">
-            {overview.employment.period}
-          </span>
-        </p>
-      </div>
+      <h2
+        id="portfolio-career-title"
+        className="border-b border-zinc-200 pb-2 text-xs font-semibold tracking-widest text-zinc-500"
+      >
+        경력 노선도
+      </h2>
 
-      <div className="relative mt-2 h-28 sm:h-32" aria-hidden="true">
+      <div
+        className="relative mt-5 h-36 break-inside-avoid sm:mt-6 sm:h-40"
+        aria-hidden="true"
+      >
         <svg
           viewBox={chart.viewBox}
           preserveAspectRatio="none"
@@ -37,6 +39,12 @@ export function PortfolioCareerOverview({ overview }: { overview: Overview }) {
             {year}
           </span>
         ))}
+        <span
+          className="absolute left-0 -translate-y-1/2 text-[9px] leading-none font-semibold text-zinc-600"
+          style={{ top: `${(overview.employment.y / chart.height) * 100}%` }}
+        >
+          재직
+        </span>
         {overview.routes.map(({ id, number, color, y }) => (
           <span
             key={id}
@@ -48,24 +56,51 @@ export function PortfolioCareerOverview({ overview }: { overview: Overview }) {
         ))}
       </div>
 
-      <ul
-        className="grid gap-x-5 gap-y-2 border-t border-zinc-200 pt-2 sm:grid-cols-2"
-        role="list"
-      >
-        {overview.routes.map(({ id, title, number, color, projects }) => (
-          <li key={id} className="min-w-0">
-            <p className="flex items-baseline gap-2 text-xs font-semibold">
-              <span className="font-mono" style={{ color }}>
-                {number}
-              </span>
-              {title}
-            </p>
-            <p className="mt-0.5 pl-5.5 text-[11px] leading-relaxed break-keep text-zinc-600">
-              {projects.join(" · ")}
-            </p>
-          </li>
+      <div className="mt-5 break-inside-avoid sm:mt-7">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h3 className="text-sm font-semibold">
+            {overview.employment.label} 재직
+          </h3>
+          <span className="font-mono text-xs text-zinc-600 tabular-nums">
+            {overview.employment.period}
+          </span>
+        </div>
+        <ul className="mt-3 grid gap-x-8 gap-y-4 sm:grid-cols-2" role="list">
+          {overview.employmentRoutes.map((route) => (
+            <RouteLegend key={route.id} route={route} />
+          ))}
+        </ul>
+      </div>
+      {overview.personalRoutes.length > 0 && (
+        <ul className="mt-4 border-t border-zinc-200 pt-3" role="list">
+          {overview.personalRoutes.map((route) => (
+            <RouteLegend key={route.id} route={route} />
+          ))}
+        </ul>
+      )}
+      <div className="mt-7 space-y-3 text-sm leading-relaxed text-zinc-600 sm:mt-9">
+        <p>{RPA_TO_WEB_STORY}</p>
+        {Object.entries(RAG_CAREER_STAGES).map(([stage, story]) => (
+          <p key={stage}>{story}</p>
         ))}
-      </ul>
+      </div>
     </section>
+  )
+}
+
+function RouteLegend({ route }: { route: Overview["routes"][number] }) {
+  const { title, number, color, projects } = route
+  return (
+    <li className="min-w-0">
+      <p className="flex items-baseline gap-2 text-sm font-semibold break-keep">
+        <span className="font-mono" style={{ color }}>
+          {number}
+        </span>
+        {title}
+      </p>
+      <p className="mt-1 pl-6 text-xs leading-relaxed break-keep text-zinc-600">
+        {projects.join(" · ")}
+      </p>
+    </li>
   )
 }
