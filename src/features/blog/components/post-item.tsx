@@ -54,7 +54,7 @@ export function PostItem({
 
           {post.metadata.updated && (
             <span className="pointer-events-none ml-2 inline-block size-2 -translate-y-px rounded-full bg-info">
-              <span className="sr-only">Updated</span>
+              <span className="sr-only">수정됨</span>
             </span>
           )}
         </Heading>
@@ -76,7 +76,7 @@ export function PostItem({
         )}
 
         <dl className="pt-1">
-          <dt className="sr-only">Published on</dt>
+          <dt className="sr-only">공개일</dt>
           <dd className="text-sm text-muted-foreground">
             <time dateTime={new Date(post.metadata.createdAt).toISOString()}>
               {format(new Date(post.metadata.createdAt), "yyyy.MM.dd")}

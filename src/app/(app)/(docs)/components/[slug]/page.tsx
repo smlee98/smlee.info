@@ -112,7 +112,7 @@ function getSoftwareSourceCodeJsonLd(
     isPartOf: {
       "@type": "CollectionPage",
       "@id": absoluteUrl("/components"),
-      name: "Components",
+      name: "컴포넌트",
       url: absoluteUrl("/components"),
     },
   }
@@ -151,11 +151,11 @@ export default async function Page({
         <JsonLdScript
           data={jsonLdBreadcrumbList([
             {
-              name: "Home",
+              name: "홈",
               href: "/",
             },
             {
-              name: "Components",
+              name: "컴포넌트",
               href: "/components",
             },
             {
@@ -183,7 +183,7 @@ export default async function Page({
             render={
               <Link href="/components">
                 <ArrowLeftIcon />
-                Components
+                컴포넌트 목록
               </Link>
             }
           />
@@ -211,7 +211,7 @@ export default async function Page({
                       render={
                         <Link
                           href={`/components/${previous.slug}`}
-                          aria-label="Previous Component"
+                          aria-label="이전 컴포넌트"
                         >
                           <ArrowLeftIcon />
                         </Link>
@@ -221,7 +221,7 @@ export default async function Page({
                 />
                 <TooltipContent className="pr-2 pl-3">
                   <div className="flex items-center gap-3">
-                    Previous component
+                    이전 컴포넌트
                     <Kbd>
                       <ArrowLeftIcon />
                     </Kbd>
@@ -242,7 +242,7 @@ export default async function Page({
                       render={
                         <Link
                           href={`/components/${next.slug}`}
-                          aria-label="Next component"
+                          aria-label="다음 컴포넌트"
                         >
                           <ArrowRightIcon />
                         </Link>
@@ -252,7 +252,7 @@ export default async function Page({
                 />
                 <TooltipContent className="pr-2 pl-3">
                   <div className="flex items-center gap-3">
-                    Next component
+                    다음 컴포넌트
                     <Kbd>
                       <ArrowRightIcon />
                     </Kbd>

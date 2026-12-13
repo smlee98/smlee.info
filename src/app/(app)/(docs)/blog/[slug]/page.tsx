@@ -113,7 +113,7 @@ function getPageJsonLd(doc: Doc): WithContext<PageSchema> {
     isPartOf: {
       "@type": "Blog",
       "@id": absoluteUrl("/blog"),
-      name: "Blog",
+      name: "블로그",
       url: absoluteUrl("/blog"),
     },
   }
@@ -139,11 +139,11 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
       <JsonLdScript
         data={jsonLdBreadcrumbList([
           {
-            name: "Home",
+            name: "홈",
             href: "/",
           },
           {
-            name: "Blog",
+            name: "블로그",
             href: "/blog",
           },
           {
@@ -170,8 +170,7 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
               nativeButton={false}
               render={
                 <Link href="/blog">
-                  <ArrowLeftIcon />
-                  Blog
+                  <ArrowLeftIcon />글 목록
                 </Link>
               }
             />
@@ -198,7 +197,7 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
                         render={
                           <Link
                             href={`/blog/${previous.slug}`}
-                            aria-label="Previous post"
+                            aria-label="이전 글"
                           >
                             <ArrowLeftIcon />
                           </Link>
@@ -208,7 +207,7 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
                   />
                   <TooltipContent className="pr-2 pl-3">
                     <div className="flex items-center gap-3">
-                      Previous post
+                      이전 글
                       <Kbd>
                         <ArrowLeftIcon />
                       </Kbd>
@@ -229,7 +228,7 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
                         render={
                           <Link
                             href={`/blog/${next.slug}`}
-                            aria-label="Next post"
+                            aria-label="다음 글"
                           >
                             <ArrowRightIcon />
                           </Link>
@@ -239,7 +238,7 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
                   />
                   <TooltipContent className="pr-2 pl-3">
                     <div className="flex items-center gap-3">
-                      Next post
+                      다음 글
                       <Kbd>
                         <ArrowRightIcon />
                       </Kbd>
@@ -272,7 +271,7 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
                 </>
               )}
               <dl>
-                <dt className="sr-only">Published on</dt>
+                <dt className="sr-only">공개일</dt>
                 <dd className="text-muted-foreground">
                   <time
                     dateTime={new Date(doc.metadata.createdAt).toISOString()}

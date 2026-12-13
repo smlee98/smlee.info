@@ -39,7 +39,8 @@ export function PostSearchInput() {
   return (
     <InputGroup className="rounded-lg shadow-none">
       <InputGroupInput
-        placeholder="블로그 검색…"
+        aria-label="블로그 글 검색"
+        placeholder="제목이나 주제로 글 찾기"
         value={query}
         onChange={(e) => {
           setQuery(e.target.value)
@@ -58,8 +59,8 @@ export function PostSearchInput() {
         <InputGroupButton
           className="rounded-sm border-none"
           size="icon-xs"
-          title="Clear"
-          aria-label="Clear"
+          title="검색어 지우기"
+          aria-label="검색어 지우기"
           onClick={() => setQuery(null)}
         >
           <XIcon />

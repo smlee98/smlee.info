@@ -32,7 +32,7 @@ export function CodeCollapsibleWrapper({
               variant="outline"
               size="sm"
             >
-              Expand
+              코드 펼쳐 보기
             </Button>
           }
         />

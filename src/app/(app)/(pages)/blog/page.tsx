@@ -16,7 +16,7 @@ import { PostSearchInput } from "@/features/blog/components/post-search-input"
 import { getBlogPosts } from "@/features/doc/data/documents"
 
 const title = "블로그"
-const description = "개발하며 배운 것들과 만든 것들을 기록합니다."
+const description = "개발하다 어디서 막혔고, 어떻게 풀었는지 써요."
 
 const ogImage = `/og/simple?title=${encodeURIComponent(title)}&description=${encodeURIComponent(description)}`
 
@@ -73,11 +73,11 @@ export default function Page() {
       <JsonLdScript
         data={jsonLdBreadcrumbList([
           {
-            name: "Home",
+            name: "홈",
             href: "/",
           },
           {
-            name: "Blog",
+            name: title,
             href: "/blog",
           },
         ])}
@@ -86,9 +86,7 @@ export default function Page() {
       <div className="min-h-svh">
         <PageHeading>
           <PageHeadingTagline>블로그</PageHeadingTagline>
-          <PageHeadingTitle>
-            개발하며 배운 것들과 만든 것들을 기록합니다.
-          </PageHeadingTitle>
+          <PageHeadingTitle>만들고, 막히고, 배운 것들</PageHeadingTitle>
         </PageHeading>
 
         <div className="h-4" />

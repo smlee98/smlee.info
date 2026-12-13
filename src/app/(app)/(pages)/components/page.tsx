@@ -21,8 +21,9 @@ import {
   ComponentItemTitle,
 } from "./component-item"
 
-const title = "Components"
-const description = "이 사이트를 만들며 실제로 사용한 컴포넌트들."
+const title = "컴포넌트"
+const description =
+  "이 사이트에서 쓴 컴포넌트를 미리 보고, 필요한 코드를 가져갈 수 있어요."
 
 const ogImage = `/og/simple?title=${encodeURIComponent(title)}&description=${encodeURIComponent(description)}`
 
@@ -96,11 +97,11 @@ export default function Page() {
       <JsonLdScript
         data={jsonLdBreadcrumbList([
           {
-            name: "Home",
+            name: "홈",
             href: "/",
           },
           {
-            name: "Components",
+            name: title,
             href: "/components",
           },
         ])}
@@ -108,9 +109,9 @@ export default function Page() {
 
       <div>
         <PageHeading>
-          <PageHeadingTagline>Components</PageHeadingTagline>
+          <PageHeadingTagline>{title}</PageHeadingTagline>
           <PageHeadingTitle>
-            이 사이트를 만들며 실제로 사용한 컴포넌트들.
+            이 사이트에서 쓴 컴포넌트, 직접 써 보세요
           </PageHeadingTitle>
         </PageHeading>
 
@@ -128,7 +129,7 @@ export default function Page() {
           <>
             <div className="flex h-10 items-center pl-4">
               <h2 className="text-sm font-medium text-muted-foreground">
-                New components
+                새로 추가했어요
               </h2>
             </div>
 
@@ -144,7 +145,7 @@ export default function Page() {
 
         <div className="flex items-center gap-1.5 p-1.5 pl-4">
           <h2 className="flex-1 text-sm font-medium text-muted-foreground">
-            {allComponents.length} components
+            전체 {allComponents.length}개
           </h2>
         </div>
 
@@ -187,7 +188,7 @@ function ComponentList({
                 <ComponentIcon slug={c.slug} />
                 {showNew && (c.metadata.new || c.metadata.updated) && (
                   <ComponentItemDot
-                    aria-label={c.metadata.new ? "New" : "Updated"}
+                    aria-label={c.metadata.new ? "새로 추가됨" : "수정됨"}
                   />
                 )}
               </ComponentItemIcon>

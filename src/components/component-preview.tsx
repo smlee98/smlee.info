@@ -56,7 +56,7 @@ export function ComponentPreview({
     if (!Component) {
       return (
         <p className="text-sm text-muted-foreground">
-          Component <CodeInline>{name}</CodeInline> not found in registry.
+          <CodeInline>{name}</CodeInline> 미리보기를 찾지 못했어요.
         </p>
       )
     }
@@ -77,10 +77,10 @@ export function ComponentPreview({
         <div className="z-1 px-4">
           <TabsList className="h-10 rounded-none bg-transparent p-0 inset-ring-0 dark:bg-transparent [&_svg]:me-2 [&_svg]:size-4 [&_svg]:text-muted-foreground">
             <TabsTrigger className="h-7 rounded-lg p-0 px-2" value="preview">
-              Preview
+              미리보기
             </TabsTrigger>
             <TabsTrigger className="h-7 rounded-lg p-0 px-2" value="code">
-              Code
+              코드
             </TabsTrigger>
 
             <TabsIndicator className="h-0.5 translate-y-px rounded-none bg-foreground ring-0 dark:bg-foreground" />
@@ -106,14 +106,14 @@ export function ComponentPreview({
                           className="size-7 rounded-[5px] border-none"
                           variant="ghost"
                           size="icon-sm"
-                          aria-label="Replay"
+                          aria-label="동작 다시 보기"
                           onClick={() => setReplay((v) => v + 1)}
                         >
                           <Repeat />
                         </Button>
                       }
                     />
-                    <TooltipContent>Replay</TooltipContent>
+                    <TooltipContent>동작 다시 보기</TooltipContent>
                   </Tooltip>
                 )}
 
@@ -125,7 +125,7 @@ export function ComponentPreview({
                           className="size-7 rounded-[5px] border-none"
                           variant="ghost"
                           size="icon-sm"
-                          aria-label="Customize"
+                          aria-label="설정 바꿔 보기"
                           nativeButton={false}
                           render={
                             <a
@@ -139,7 +139,7 @@ export function ComponentPreview({
                         />
                       }
                     />
-                    <TooltipContent>Customize</TooltipContent>
+                    <TooltipContent>설정 바꿔 보기</TooltipContent>
                   </Tooltip>
                 )}
 
@@ -160,7 +160,7 @@ export function ComponentPreview({
               <React.Suspense
                 fallback={
                   <div className="flex items-center justify-center text-sm text-muted-foreground">
-                    Loading…
+                    미리보기를 불러오고 있어요
                   </div>
                 }
               >

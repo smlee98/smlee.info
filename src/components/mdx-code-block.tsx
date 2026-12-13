@@ -89,6 +89,7 @@ export const mdxCodeBlockComponents = {
                 )}
                 variant="ghost"
                 size="icon-xs"
+                aria-label="코드 복사"
                 text={__rawString__}
                 event="copy_code_block"
               />

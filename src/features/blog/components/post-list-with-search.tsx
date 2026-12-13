@@ -35,7 +35,7 @@ export function PostListWithSearch({ posts }: { posts: Doc[] }) {
               setProject(value === ALL ? null : value)
             }}
           >
-            <TabsList>
+            <TabsList aria-label="글 모아보기">
               <TabsTrigger value={ALL}>전체</TabsTrigger>
               {projects.map((name) => (
                 <TabsTrigger key={name} value={name}>
@@ -47,7 +47,7 @@ export function PostListWithSearch({ posts }: { posts: Doc[] }) {
         </div>
       )}
 
-      <PostList posts={filteredPosts} />
+      <PostList posts={filteredPosts} filtered={posts.length > 0} />
     </>
   )
 }

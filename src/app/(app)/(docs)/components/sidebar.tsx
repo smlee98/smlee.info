@@ -54,6 +54,8 @@ export function Sidebar({ children }: { children: React.ReactNode }) {
           render={
             <Button
               data-sidebar-open={isOpen}
+              aria-label="컴포넌트 목록 접기 또는 펼치기"
+              aria-expanded={isOpen}
               className={cn(
                 "[--trigger-inset:--spacing(1.5)]",
                 "[--trigger-radius:calc(var(--sidebar-radius)-var(--trigger-inset)+1px)]",
@@ -73,7 +75,7 @@ export function Sidebar({ children }: { children: React.ReactNode }) {
         />
         <TooltipContent className="pr-2 pl-3" side="right">
           <div className="flex items-center gap-3">
-            Toggle Sidebar
+            {isOpen ? "목록 접기" : "목록 펼치기"}
             <Kbd>S</Kbd>
           </div>
         </TooltipContent>

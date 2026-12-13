@@ -104,6 +104,7 @@ export function RegistryCommandAnimated() {
         className="absolute top-1.5 right-1.5 z-10 size-7 border-none text-muted-foreground"
         variant="ghost"
         size="icon-sm"
+        aria-label="설치 명령어 복사"
         text={() => {
           const baseCommand = pmCommands[packageManager] || pmCommands["pnpm"]
           return `${baseCommand} shadcn@latest add ${registryConfig.namespace}/${currentItemRef.current}`

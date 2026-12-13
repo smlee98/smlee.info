@@ -91,6 +91,7 @@ export function CodeBlockCommand({
         className="absolute top-1.5 right-0.5 z-10 size-7 rounded-md border-none text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
         variant="ghost"
         size="icon-xs"
+        aria-label="설치 명령어 복사"
         text={tabs[packageManager] || ""}
         event="copy_npm_command"
       />

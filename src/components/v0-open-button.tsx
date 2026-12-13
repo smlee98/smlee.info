@@ -21,7 +21,7 @@ export function OpenInV0Button({
           href={`https://v0.app/chat/api/open?url=${url}`}
           target="_blank"
           rel="noopener"
-          aria-label="Open in v0"
+          aria-label="v0에서 열기"
         >
           <V0Icon className="size-5" />
         </a>
