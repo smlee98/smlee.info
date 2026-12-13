@@ -14,7 +14,7 @@ import { SOCIAL_LINKS } from "@/features/portfolio/data/social-links"
 export function SocialLinks() {
   return (
     <Panel>
-      <h2 className="sr-only">Social Links</h2>
+      <h2 className="sr-only">연락처와 링크</h2>
 
       <PanelContent>
         <ul className="flex flex-wrap gap-2">

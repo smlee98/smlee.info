@@ -22,7 +22,7 @@ export function DownloadPdfButton({ doc }: { doc: "resume" | "portfolio" }) {
       trackEvent({ name: "download_pdf", properties: { document: doc } })
     } catch (error) {
       console.error("[download-pdf]", error)
-      toast.error("PDF를 만들지 못했어요. 잠시 후 다시 시도해 주세요.")
+      toast.error("PDF를 준비하지 못했어요. 잠시 후 다시 다운로드해 보세요.")
     } finally {
       setPending(false)
     }
@@ -37,7 +37,7 @@ export function DownloadPdfButton({ doc }: { doc: "resume" | "portfolio" }) {
       aria-busy={pending}
     >
       {pending ? <Loader2Icon className="animate-spin" /> : <DownloadIcon />}
-      {pending ? "생성 중…" : "PDF 다운로드"}
+      {pending ? "PDF 준비 중…" : "PDF 다운로드"}
     </Button>
   )
 }

@@ -32,16 +32,22 @@ export function PhoneItem({ phoneNumberB64 }: PhoneItemProps) {
 
   const { success } = useTiks()
 
-  useHotkeys("shift+p", () => {
-    copyToClipboardWithEvent(phoneNumberDecoded, {
+  useHotkeys("shift+p", async () => {
+    const copied = await copyToClipboardWithEvent(phoneNumberDecoded, {
       name: "copy_phone_number",
       properties: {
         method: "keyboard",
         key: "shift+p",
       },
     })
+    if (!copied) {
+      toast.error(
+        "전화번호를 복사하지 못했어요. 번호를 직접 선택해 복사해 주세요."
+      )
+      return
+    }
     success()
-    toast.success("Phone number copied")
+    toast.success("전화번호를 복사했어요")
   })
 
   return (
@@ -65,6 +71,7 @@ export function PhoneItem({ phoneNumberB64 }: PhoneItemProps) {
           className="rounded-md border-none text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
           variant="ghost"
           size="icon-xs"
+          aria-label="전화번호 복사"
           text={() => phoneNumberDecoded}
           onCopySuccess={() => {
             trackEvent({

@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 import { DownloadPdfButton } from "./download-pdf-button"
 
 const TABS: { href: Route; label: string; doc: "resume" | "portfolio" }[] = [
-  { href: "/resume", label: "이력서·경력기술서", doc: "resume" },
+  { href: "/resume", label: "이력서 · 경력기술서", doc: "resume" },
   { href: "/portfolio", label: "포트폴리오", doc: "portfolio" },
 ]
 

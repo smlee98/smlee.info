@@ -10,7 +10,7 @@ export function GitHubContributions() {
 
   return (
     <Panel className="screen-line-top-none">
-      <h2 className="sr-only">GitHub Contributions</h2>
+      <h2 className="sr-only">GitHub 활동</h2>
 
       <Suspense fallback={<GitHubContributionFallback />}>
         <GitHubContributionGraph contributions={contributions} />

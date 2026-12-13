@@ -80,7 +80,7 @@ export function CertificationItem({
 
         <dl className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
           <div>
-            <dt className="sr-only">Issued by</dt>
+            <dt className="sr-only">발급 기관</dt>
             <dd>
               <span aria-hidden>@</span>
               <span className="ml-0.5">{certification.issuer}</span>
@@ -94,7 +94,7 @@ export function CertificationItem({
           />
 
           <div>
-            <dt className="sr-only">Issued on</dt>
+            <dt className="sr-only">발급일</dt>
             <dd>
               <time dateTime={new Date(certification.issueDate).toISOString()}>
                 {format(new Date(certification.issueDate), "yyyy.MM.dd")}

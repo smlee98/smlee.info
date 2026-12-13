@@ -68,7 +68,7 @@ export function ExperiencePositionItem({
           {position.employmentType && (
             <>
               <div>
-                <dt className="sr-only">Employment Type</dt>
+                <dt className="sr-only">고용 형태</dt>
                 <dd>{position.employmentType}</dd>
               </div>
               <Separator
@@ -79,14 +79,14 @@ export function ExperiencePositionItem({
           )}
 
           <div>
-            <dt className="sr-only">Employment Period</dt>
+            <dt className="sr-only">재직 기간</dt>
             <dd className="flex items-center gap-0.5 tabular-nums">
               <span>{start}</span>
               <span className="font-mono">—</span>
               {isOngoing ? (
                 <InfinityIcon
                   className="size-4.5 translate-y-[0.5px]"
-                  aria-label="Present"
+                  aria-label="현재 재직 중"
                   strokeWidth={1.5}
                 />
               ) : (
@@ -102,7 +102,7 @@ export function ExperiencePositionItem({
                 orientation="vertical"
               />
               <div>
-                <dt className="sr-only">Duration</dt>
+                <dt className="sr-only">근무한 기간</dt>
                 <dd className="tabular-nums">{duration}</dd>
               </div>
             </>

@@ -33,11 +33,11 @@ export function GitHubContributionGraph({
       blockSize={12}
       blockMargin={2}
       blockRadius={0}
-      aria-label="GitHub Contributions Graph"
+      aria-label="GitHub 활동 그래프"
     >
       <ContributionGraphCalendar
         className="px-4 **:data-[slot=month-labels]:text-muted-foreground"
-        title="GitHub Contributions"
+        title="GitHub 활동"
         aria-hidden
       >
         {({ activity, dayIndex, weekIndex }) => (

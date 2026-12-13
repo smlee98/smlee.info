@@ -22,10 +22,7 @@ import { GitHubIcon } from "@/components/icons"
 import { Markdown } from "@/components/markdown"
 
 import type { Project } from "../../types/projects"
-import {
-  ProjectPreviews,
-  ProjectPreviewsPending,
-} from "./project-previews"
+import { ProjectPreviews, ProjectPreviewsPending } from "./project-previews"
 
 export function ProjectItem({
   className,
@@ -66,7 +63,7 @@ export function ProjectItem({
               </h3>
 
               <dl className="text-sm text-muted-foreground">
-                <dt className="sr-only">Period</dt>
+                <dt className="sr-only">참여 기간</dt>
                 <dd className="flex items-center gap-0.5">
                   <span>{start}</span>
                   {!isSinglePeriod && (
@@ -75,7 +72,7 @@ export function ProjectItem({
                       {isOngoing ? (
                         <InfinityIcon
                           className="size-4.5 translate-y-[0.5px]"
-                          aria-label="Present"
+                          aria-label="진행 중"
                         />
                       ) : (
                         <span>{end}</span>
@@ -95,14 +92,14 @@ export function ProjectItem({
                       href={addQueryParams(project.github, UTM_PARAMS)}
                       target="_blank"
                       rel="noopener"
-                      aria-label="Open GitHub repository"
+                      aria-label="GitHub 저장소 열기"
                     >
                       <GitHubIcon className="pointer-events-none size-4" />
                     </a>
                   }
                 />
                 <TooltipContent>
-                  <p>Open GitHub repository</p>
+                  <p>GitHub 저장소 열기</p>
                 </TooltipContent>
               </Tooltip>
             )}
@@ -116,14 +113,14 @@ export function ProjectItem({
                       href={addQueryParams(project.link, UTM_PARAMS)}
                       target="_blank"
                       rel="noopener"
-                      aria-label="Open project"
+                      aria-label="프로젝트 열기"
                     >
                       <LinkIcon className="pointer-events-none size-4" />
                     </a>
                   }
                 />
                 <TooltipContent>
-                  <p>Open project</p>
+                  <p>프로젝트 열기</p>
                 </TooltipContent>
               </Tooltip>
             )}

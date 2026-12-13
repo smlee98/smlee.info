@@ -58,14 +58,14 @@ export function EducationItem({ item }: { item: Education }) {
 
           <dl className="flex flex-wrap items-center gap-x-2 pl-9 text-sm text-muted-foreground">
             <div>
-              <dt className="sr-only">Employment period</dt>
+              <dt className="sr-only">재학 기간</dt>
               <dd className="flex items-center gap-0.5 tabular-nums">
                 <span>{start}</span>
                 <span className="font-mono">—</span>
                 {isOngoing ? (
                   <InfinityIcon
                     className="size-4.5 translate-y-[0.5px]"
-                    aria-label="Present"
+                    aria-label="현재 재학 중"
                     strokeWidth={1.5}
                   />
                 ) : (
@@ -83,7 +83,7 @@ export function EducationItem({ item }: { item: Education }) {
                 />
 
                 <div>
-                  <dt className="sr-only">Degree</dt>
+                  <dt className="sr-only">학위</dt>
                   <dd>{item.degree}</dd>
                 </div>
               </>
@@ -98,7 +98,7 @@ export function EducationItem({ item }: { item: Education }) {
                 />
 
                 <div>
-                  <dt className="sr-only">Field of study</dt>
+                  <dt className="sr-only">전공</dt>
                   <dd>{item.fieldOfStudy}</dd>
                 </div>
               </>

@@ -27,7 +27,7 @@ export function AvatarLights({
       <div className="absolute inset-0">
         <AvatarImage
           src={variants.lightOff}
-          alt="Avatar with lights off in light mode"
+          alt="밝은 모드에서 조명을 끈 프로필 사진"
           fetchPriority="high"
         />
       </div>
@@ -35,7 +35,7 @@ export function AvatarLights({
       <AvatarLayer className="in-[.light[data-avatar-lights=on]]:opacity-100">
         <AvatarImage
           src={variants.lightOn}
-          alt="Avatar with lights on in light mode"
+          alt="밝은 모드에서 조명을 켠 프로필 사진"
           fetchPriority="high"
         />
       </AvatarLayer>
@@ -43,7 +43,7 @@ export function AvatarLights({
       <AvatarLayer className="in-[.dark[data-avatar-lights=off]]:opacity-100">
         <AvatarImage
           src={variants.darkOff}
-          alt="Avatar with lights off in dark mode"
+          alt="어두운 모드에서 조명을 끈 프로필 사진"
           fetchPriority="high"
         />
       </AvatarLayer>
@@ -51,7 +51,7 @@ export function AvatarLights({
       <AvatarLayer className="in-[.dark[data-avatar-lights=on]]:opacity-100">
         <AvatarImage
           src={variants.darkOn}
-          alt="Avatar with lights on in dark mode"
+          alt="어두운 모드에서 조명을 켠 프로필 사진"
           fetchPriority="high"
         />
       </AvatarLayer>

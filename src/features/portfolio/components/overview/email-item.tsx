@@ -31,16 +31,22 @@ export function EmailItem({ emailB64 }: EmailItemProps) {
 
   const { success } = useTiks()
 
-  useHotkeys("shift+e", () => {
-    copyToClipboardWithEvent(emailDecoded, {
+  useHotkeys("shift+e", async () => {
+    const copied = await copyToClipboardWithEvent(emailDecoded, {
       name: "copy_email",
       properties: {
         method: "keyboard",
         key: "shift+e",
       },
     })
+    if (!copied) {
+      toast.error(
+        "이메일 주소를 복사하지 못했어요. 주소를 직접 선택해 복사해 주세요."
+      )
+      return
+    }
     success()
-    toast.success("Email copied")
+    toast.success("이메일 주소를 복사했어요")
   })
 
   return (
@@ -64,6 +70,7 @@ export function EmailItem({ emailB64 }: EmailItemProps) {
           className="rounded-md border-none text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
           variant="ghost"
           size="icon-xs"
+          aria-label="이메일 주소 복사"
           text={() => emailDecoded}
           onCopySuccess={() => {
             trackEvent({

@@ -13,10 +13,6 @@ export function AvatarLightsToggle(
   useHotkeys("l", toggleLights)
 
   return (
-    <button
-      aria-label="Toggle Avatar Lights"
-      onClick={toggleLights}
-      {...props}
-    />
+    <button aria-label="프로필 조명 전환" onClick={toggleLights} {...props} />
   )
 }

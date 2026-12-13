@@ -50,17 +50,17 @@ export function ExperienceItem({ experience }: { experience: Experience }) {
 
           {experience.location && experience.locationType && (
             <dl className="flex min-w-0 items-center gap-1.5 text-sm whitespace-nowrap text-muted-foreground">
-              <dt className="sr-only">Location</dt>
+              <dt className="sr-only">근무지</dt>
               <dd className="truncate">{experience.location}</dd>
 
-              <dt className="sr-only">Location type</dt>
+              <dt className="sr-only">근무 장소 유형</dt>
               <dd>({experience.locationType})</dd>
 
               {experience.isCurrentEmployer && (
                 <>
-                  <dt className="sr-only">Employment status</dt>
+                  <dt className="sr-only">재직 상태</dt>
                   <dd>
-                    <span className="sr-only">Current</span>
+                    <span className="sr-only">재직 중</span>
                     <span className="relative flex size-2.5 translate-x-px translate-y-px items-center justify-center">
                       <span className="absolute inline-flex size-2.5 animate-ping rounded-full bg-info opacity-50" />
                       <span className="relative inline-flex size-1.5 rounded-full bg-info" />

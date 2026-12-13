@@ -25,7 +25,7 @@ export function Components() {
     <Panel id={ID}>
       <PanelHeader>
         <PanelTitle>
-          <a href={`#${ID}`}>Components</a>
+          <a href={`#${ID}`}>컴포넌트</a>
           <PanelTitleSup>({components.length})</PanelTitleSup>
           <PanelTitleCopy id={ID} />
         </PanelTitle>
@@ -54,7 +54,7 @@ export function Components() {
                   <ComponentIcon slug={c.slug} />
                   {(c.metadata.new || c.metadata.updated) && (
                     <ComponentItemDot
-                      aria-label={c.metadata.new ? "New" : "Updated"}
+                      aria-label={c.metadata.new ? "새로 추가됨" : "수정됨"}
                     />
                   )}
                 </ComponentItemIcon>
