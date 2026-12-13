@@ -13,6 +13,7 @@ const fontSans = localFont({
 
 // Monoplex KR (IBM Plex Mono + Korean) — https://github.com/y-kim/monoplex
 const fontMono = localFont({
+  preload: false,
   src: [
     {
       path: "../assets/fonts/woff2/MonoplexKR-Regular.woff2",
