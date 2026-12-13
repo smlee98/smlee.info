@@ -4,14 +4,14 @@ import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { chromium, devices } from "playwright-core"
 
-const baseUrl = process.env.FILM_BASE_URL ?? "http://127.0.0.1:3007/"
+const baseUrl = process.env.FILM_BASE_URL ?? "http://localhost:3000/"
 const edge = resolve(
   process.env["ProgramFiles(x86)"] ?? "C:/Program Files (x86)",
   "Microsoft/Edge/Application/msedge.exe"
 )
 const executablePath =
   process.env.BROWSER_PATH || (existsSync(edge) ? edge : undefined)
-const renders = fileURLToPath(new URL("../renders/", import.meta.url))
+const renders = fileURLToPath(new URL("../renders/v3/", import.meta.url))
 const browser = await chromium.launch({ executablePath })
 
 async function open(options) {
@@ -27,15 +27,21 @@ async function open(options) {
     0,
     "Video mounted before entering the viewport"
   )
+  const rect = await section.boundingBox()
   await section.scrollIntoViewIfNeeded()
-  return { page, section, video }
+  return { page, section, video, rect }
 }
 
-async function expectPlayback({ page, video }, filename) {
+async function expectPlayback({ page, video, section, rect }, filename) {
   await page.waitForFunction(() => {
     const video = document.querySelector("#brand-film video")
     return video && !video.paused && video.currentTime > 0.1
   })
+  const box = await section.boundingBox()
+  assert.ok(
+    Math.abs(box.height - rect.height) < 1,
+    "Video caused a layout shift"
+  )
   const media = await video.evaluate((video) => ({
     src: video.currentSrc,
     duration: video.duration,
@@ -46,8 +52,8 @@ async function expectPlayback({ page, video }, filename) {
     width: video.videoWidth,
     height: video.videoHeight,
   }))
-  assert.ok(media.src.endsWith(`/brand-film/${filename}`), media.src)
-  assert.ok(Math.abs(media.duration - 40) < 0.1, `Duration: ${media.duration}s`)
+  assert.ok(media.src.endsWith(`/brand-film/v3/${filename}`), media.src)
+  assert.ok(Math.abs(media.duration - 50) < 0.1, `Duration: ${media.duration}s`)
   assert.ok(media.muted && media.inline && media.loop && !media.controls)
   const toggle = () => (filename === "mobile.mp4" ? video.tap() : video.click())
   await toggle()
@@ -102,7 +108,7 @@ async function expectControls({ page, section, video }, touch = false) {
   assert.ok(
     readFileSync(await download.path()).equals(
       readFileSync(
-        new URL("../../../public/brand-film/film.mp4", import.meta.url)
+        new URL("../../../public/brand-film/v3/film.mp4", import.meta.url)
       )
     )
   )
@@ -206,7 +212,26 @@ try {
       () => document.documentElement.scrollWidth <= innerWidth
     )
   )
-  await screenshot(mobile.page, "browser-mobile.png")
+  if (process.env.FILM_SCREENSHOTS === "1") {
+    await mobile.page.waitForFunction(
+      () =>
+        getComputedStyle(document.querySelector('#brand-film [role="group"]'))
+          .opacity === "0"
+    )
+    for (const [name, time] of [
+      ["mobile", 24.2],
+      ["agent", 38.84],
+      ["end", 47.54],
+    ]) {
+      await mobile.video.evaluate((v, t) => {
+        v.currentTime = t
+      }, time)
+      await mobile.page.waitForFunction(
+        () => !document.querySelector("#brand-film video").seeking
+      )
+      await screenshot(mobile.page, "browser-" + name + ".png")
+    }
+  }
   await expectOffscreenPause(mobile)
   console.log(
     "Mobile: inline loop, playback, fullscreen and download",
@@ -224,6 +249,45 @@ try {
   await screenshot(reduced.page, "browser-reduced-motion.png")
   console.log("Reduced motion: poster only")
   await reduced.page.close()
+
+  const restricted = await browser.newPage(devices["Pixel 7"])
+  await restricted.addInitScript(() =>
+    Object.defineProperty(navigator, "connection", {
+      value: { saveData: true },
+    })
+  )
+  await restricted.goto(baseUrl)
+  const frame = restricted.locator("#brand-film")
+  await frame.scrollIntoViewIfNeeded()
+  await frame.locator("img").evaluate((el) => el.decode())
+  assert.equal(await frame.locator("video").count(), 0)
+  await restricted.close()
+  console.log("Data saver: poster only")
+
+  const slow = await browser.newPage(devices["Pixel 7"])
+  await slow.route("**/brand-film/v3/*.{mp4,webm}", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 900))
+    await route.abort()
+  })
+  await slow.goto(baseUrl)
+  const panel = slow.locator("#brand-film")
+  const before = await panel.boundingBox()
+  await panel.scrollIntoViewIfNeeded()
+  await slow.waitForFunction(
+    () =>
+      document.querySelector("#brand-film video")?.networkState ===
+      HTMLMediaElement.NETWORK_NO_SOURCE
+  )
+  const after = await panel.boundingBox()
+  assert.ok(Math.abs(before.height - after.height) < 1)
+  await panel.locator("video").evaluate(async (v) => {
+    const poster = new Image()
+    poster.src = v.poster
+    await poster.decode()
+  })
+  assert.ok((await slow.locator("main").innerText()).includes("이승민"))
+  await slow.close()
+  console.log("Failed media: poster available, stable layout and readable page")
 } finally {
   await browser.close()
 }

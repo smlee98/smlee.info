@@ -1,9 +1,9 @@
 export const BRAND_FILM = {
-  title: "매일 쓰는 화면이라면",
-  poster: "/brand-film/poster.jpg",
-  mp4: "/brand-film/film.mp4",
-  webm: "/brand-film/film.webm",
-  mobile: "/brand-film/mobile.mp4",
+  title: "이승민의 이야기 · 기술이 사람에게 닿는 곳",
+  poster: "/brand-film/v3/poster.jpg",
+  mp4: "/brand-film/v3/film.mp4",
+  webm: "/brand-film/v3/film.webm",
+  mobile: "/brand-film/v3/mobile.mp4",
   synopsis:
-    "‘한 번 더 누르는 일. 매일이라면?’ 파란 키를 누르자 흩어진 조각이 S자로 맞물려요. 2020년부터 그리드원에서 보낸 6년 5개월 동안 반복 업무를 자동화하다가, 매일 쓰는 화면을 만들게 됐어요. K-water GPT에서는 답변을 읽던 자리에서 원문을 열 수 있어요. 이어서 Tab 키와 스위치로 표현한 키보드 조작과 krdscn/ui로 공개한 UI 43종을 소개해요. ‘좋은 기본값은 배려를 노력에서 구조로 바꾼다.’라는 문장에 이어 ‘이승민 · Frontend Engineer · smlee.info’가 나타나요.",
+    "‘한 번은 괜찮지만, 매일이라면?’ 반복 업무를 자동화하던 이승민은 사람들이 매일 쓰는 화면을 만들기 시작했어요. 파란 블록이 검색선으로 바뀌고, 문서에서 찾은 근거가 답변에 연결돼요. K-water GPT에서는 답변을 읽다가 HWP와 PDF 원문을 바로 확인할 수 있게 했어요. 문서 분석과 보고서 생성을 거쳐, 업무에 맞게 도구를 조합하는 비주얼 에이전트 빌더의 프론트엔드를 만들었어요. 도구를 잇던 두 선이 S로 모여요. ‘기술이 사람에게 닿는 곳. 그곳을 만듭니다.’ 이승민 · Frontend Engineer · smlee.info",
 } as const
