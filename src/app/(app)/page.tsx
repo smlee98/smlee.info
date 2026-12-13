@@ -5,6 +5,7 @@ import { JSON_LD_ID } from "@/config/json-ld"
 import { JsonLdScript } from "@/lib/json-ld"
 import { absoluteUrl, cn } from "@/lib/utils"
 import { Blog } from "@/features/portfolio/components/blog"
+import { BrandFilm } from "@/features/portfolio/components/brand-film"
 import { Certifications } from "@/features/portfolio/components/certifications"
 import { Components } from "@/features/portfolio/components/components"
 import { CoreCompetencies } from "@/features/portfolio/components/core-competencies"
@@ -45,6 +46,9 @@ export default function HomePage() {
           <Separator />
 
           <Hello />
+          <Separator />
+
+          <BrandFilm />
           <Separator />
 
           <CoreCompetencies />
