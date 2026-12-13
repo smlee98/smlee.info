@@ -40,7 +40,7 @@ export function ScrollToTop({
       )}
       variant="secondary"
       size="icon-sm"
-      aria-label="Scroll to top"
+      aria-label="맨 위로"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       {...props}
     >

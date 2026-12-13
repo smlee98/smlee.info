@@ -24,18 +24,18 @@ export const META_THEME_COLORS = {
 
 export const MAIN_NAV: NavItem<Route>[] = [
   {
-    title: "Components",
+    title: "컴포넌트",
     href: "/components",
   },
   {
-    title: "Blog",
+    title: "블로그",
     href: "/blog",
   },
 ]
 
 export const MOBILE_NAV: NavItem<Route>[] = [
   {
-    title: "Home",
+    title: "홈",
     href: "/",
   },
   ...MAIN_NAV,

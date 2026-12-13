@@ -1,7 +1,7 @@
 import { NotFound as PageNotFound } from "@/components/not-found"
 
 export const metadata = {
-  title: "Page Not Found",
+  title: "페이지를 찾지 못했어요",
 }
 
 export default function NotFound() {

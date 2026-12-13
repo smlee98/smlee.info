@@ -40,7 +40,7 @@ export function ThemeToggle() {
             className="relative touch-manipulation border-none"
             variant="ghost"
             size="icon-sm"
-            aria-label="Toggle mode"
+            aria-label="화면 모드 바꾸기"
             onClick={() => switchTheme()}
           >
             <span
@@ -57,7 +57,7 @@ export function ThemeToggle() {
       />
       <TooltipContent className="pr-2 pl-3">
         <div className="flex items-center gap-3">
-          Toggle mode
+          화면 모드 바꾸기
           <Kbd>D</Kbd>
         </div>
       </TooltipContent>

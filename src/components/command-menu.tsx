@@ -57,21 +57,24 @@ type CommandLinkItem = {
 
 const MENU_LINKS: CommandLinkItem[] = [
   {
-    title: "Home",
+    title: "홈",
+    keywords: ["home"],
     href: "/",
     kind: "page",
     icon: <SmLeeMark />,
     shortcut: "GH",
   },
   {
-    title: "Components",
+    title: "컴포넌트",
+    keywords: ["components"],
     href: "/components",
     kind: "page",
     icon: <ReactIcon />,
     shortcut: "GC",
   },
   {
-    title: "Blog",
+    title: "블로그",
+    keywords: ["blog"],
     href: "/blog",
     kind: "page",
     icon: <NewsIcon />,
@@ -81,43 +84,50 @@ const MENU_LINKS: CommandLinkItem[] = [
 
 const PORTFOLIO_LINKS: CommandLinkItem[] = [
   {
-    title: "Hello",
+    title: "안녕하세요",
+    keywords: ["hello"],
     href: "/#hello",
     kind: "page",
     icon: <TextInitialIcon />,
   },
   {
-    title: "Stack",
+    title: "기술 스택",
+    keywords: ["stack"],
     href: "/#stack",
     kind: "page",
     icon: <LayersIcon />,
   },
   {
-    title: "Experience",
+    title: "경력",
+    keywords: ["experience"],
     href: "/#experience",
     kind: "page",
     icon: <BriefcaseBusinessIcon />,
   },
   {
-    title: "Education",
+    title: "학력",
+    keywords: ["education"],
     href: "/#education",
     kind: "page",
     icon: <GraduationCapIcon />,
   },
   {
-    title: "Projects",
+    title: "프로젝트",
+    keywords: ["projects"],
     href: "/#projects",
     kind: "page",
     icon: <BoxIcon />,
   },
   {
-    title: "Work Projects",
+    title: "사내 프로젝트",
+    keywords: ["work projects"],
     href: "/#work-projects",
     kind: "page",
     icon: <BuildingIcon />,
   },
   {
-    title: "Certifications",
+    title: "자격증",
+    keywords: ["certifications"],
     href: "/#certs",
     kind: "page",
     icon: <CircleCheckBigIcon />,
@@ -128,6 +138,7 @@ const SOCIAL_LINK_ITEMS: CommandLinkItem[] = SOCIAL_LINKS.map((item) => ({
   title: item.title,
   href: item.href,
   kind: "link",
+  keywords: [item.name],
   icon: SOCIAL_ICONS[item.name],
   openInNewTab: true,
 }))
@@ -141,7 +152,8 @@ const OTHER_LINK_ITEMS: CommandLinkItem[] = [
     openInNewTab: true,
   },
   {
-    title: "RSS Feed",
+    title: "RSS 피드",
+    keywords: ["rss feed"],
     href: "/rss",
     kind: "link",
     icon: <RssIcon />,
@@ -246,12 +258,12 @@ export function CommandMenu({
     }
 
     return (
-      <CommandGroup heading="Components">
+      <CommandGroup heading="컴포넌트">
         {components.map((component) => {
           return (
             <CommandMenuItem
               key={component.slug}
-              keywords={["component"]}
+              keywords={["component", "컴포넌트"]}
               onHighlight={() => {
                 setSelectedCommandKind("component")
               }}
@@ -276,7 +288,7 @@ export function CommandMenu({
           title: doc.title,
           href: `/blog/${doc.slug}`,
           kind: "page",
-          keywords: ["blog"],
+          keywords: ["blog", "블로그"],
         })),
     [docs]
   )
@@ -308,17 +320,22 @@ export function CommandMenu({
 
         <div className="rounded-xl bg-background ring-1 ring-border">
           <CommandList className="min-h-80 scroll-fade">
-            <CommandEmpty>검색 결과가 없습니다.</CommandEmpty>
+            <CommandEmpty>
+              <p className="font-sans font-medium">찾는 결과가 없어요</p>
+              <p className="mt-1 font-sans text-muted-foreground">
+                더 짧은 단어나 다른 이름으로 찾아보세요.
+              </p>
+            </CommandEmpty>
 
             <CommandLinkGroup
-              heading="Menu"
+              heading="페이지"
               links={MENU_LINKS}
               onLinkHighlight={handleLinkHighlight}
               onLinkSelect={handleOpenLink}
             />
 
             <CommandLinkGroup
-              heading="Portfolio"
+              heading="포트폴리오"
               links={PORTFOLIO_LINKS}
               onLinkHighlight={handleLinkHighlight}
               onLinkSelect={handleOpenLink}
@@ -327,7 +344,7 @@ export function CommandMenu({
             {componentsGroup}
 
             <CommandLinkGroup
-              heading="Blog"
+              heading="블로그 글"
               links={blogLinks}
               fallbackIcon={<NewsIcon />}
               onLinkHighlight={handleLinkHighlight}
@@ -335,41 +352,41 @@ export function CommandMenu({
             />
 
             <CommandLinkGroup
-              heading="Social Links"
+              heading="연락처"
               links={SOCIAL_LINK_ITEMS}
               onLinkHighlight={handleLinkHighlight}
               onLinkSelect={handleOpenLink}
             />
 
-            <CommandGroup heading="Theme">
+            <CommandGroup heading="화면 모드">
               <CommandMenuItem
-                keywords={["theme"]}
+                keywords={["theme", "light", "테마"]}
                 onHighlight={handleCommandHighlight}
                 onSelect={createThemeHandler("light")}
               >
                 <SunMediumIcon />
-                Light
+                밝게 보기
               </CommandMenuItem>
               <CommandMenuItem
-                keywords={["theme"]}
+                keywords={["theme", "dark", "테마"]}
                 onHighlight={handleCommandHighlight}
                 onSelect={createThemeHandler("dark")}
               >
                 <MoonStarIcon />
-                Dark
+                어둡게 보기
               </CommandMenuItem>
               <CommandMenuItem
-                keywords={["theme"]}
+                keywords={["theme", "system", "테마"]}
                 onHighlight={handleCommandHighlight}
                 onSelect={createThemeHandler("system")}
               >
                 <MonitorIcon />
-                System
+                기기 설정 따르기
               </CommandMenuItem>
             </CommandGroup>
 
             <CommandLinkGroup
-              heading="Other"
+              heading="다른 링크"
               links={OTHER_LINK_ITEMS}
               onLinkHighlight={handleLinkHighlight}
               onLinkSelect={handleOpenLink}
@@ -389,6 +406,7 @@ function CommandMenuTrigger({ ...props }: React.ComponentProps<typeof Button>) {
   return (
     <Button
       data-slot="command-menu-trigger"
+      aria-label="사이트 검색"
       className="gap-1.5 border-none px-1.5 text-muted-foreground will-change-[scale] select-none"
       variant="ghost"
       size="sm"
@@ -396,7 +414,7 @@ function CommandMenuTrigger({ ...props }: React.ComponentProps<typeof Button>) {
     >
       <SearchIcon />
 
-      <span className="font-sans text-sm/4 font-medium sm:hidden">검색…</span>
+      <span className="font-sans text-sm/4 font-medium sm:hidden">검색</span>
 
       <KbdGroup className="hidden gap-0.75 sm:in-[.os-macos_&]:flex">
         <Kbd className="w-5 min-w-auto">⌘</Kbd>
@@ -432,7 +450,8 @@ function CommandMenuInput() {
 
   return (
     <CommandInput
-      placeholder="명령어 또는 검색어 입력…"
+      aria-label="사이트 검색어"
+      placeholder="페이지, 글, 컴포넌트 찾기"
       value={searchValue}
       onValueChange={setSearchValue}
     />
@@ -519,10 +538,10 @@ function CommandLinkGroup({
 }
 
 const ENTER_ACTION_LABELS: Record<CommandKind, string> = {
-  command: "Run command",
-  page: "Go to page",
-  link: "Open link",
-  component: "Go to component",
+  command: "적용",
+  page: "페이지로 이동",
+  link: "링크 열기",
+  component: "컴포넌트 보기",
 }
 
 function CommandMenuFooter({

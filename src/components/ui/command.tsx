@@ -30,8 +30,8 @@ function Command({
 }
 
 function CommandDialog({
-  title = "Command Palette",
-  description = "Search for a command to run...",
+  title = "사이트 검색",
+  description = "페이지, 글, 컴포넌트를 찾거나 화면 모드를 바꿀 수 있어요.",
   children,
   ...props
 }: React.ComponentProps<typeof Dialog> & {
@@ -41,18 +41,15 @@ function CommandDialog({
 }) {
   return (
     <Dialog {...props}>
-      <DialogHeader className="sr-only">
-        <DialogTitle asChild>
-          <span>{title}</span>
-        </DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
-      </DialogHeader>
-
       <DialogContent
         data-slot="command-dialog-content"
         className="rounded-2xl bg-surface p-0 outline-none max-sm:top-16 max-sm:translate-y-0 sm:max-w-lg"
         showCloseButton={false}
       >
+        <DialogHeader className="sr-only">
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
         <Command
           className={cn(
             "px-1 outline-none",

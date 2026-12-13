@@ -17,7 +17,7 @@ export function SiteFooter() {
 
         <dl className="flex flex-col gap-4 py-8 font-mono [&_dd]:text-sm [&_dt]:text-right [&_dt]:text-sm [&_dt]:text-muted-foreground [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-2">
           <Item>
-            <dt>Crafted by</dt>
+            <dt>만든 사람</dt>
             <dd>
               <a
                 className="link-underline"
@@ -31,7 +31,7 @@ export function SiteFooter() {
           </Item>
 
           <Item>
-            <dt>Built with</dt>
+            <dt>사용 기술</dt>
             <dd>
               <ul>
                 <li>Next.js</li>
@@ -42,7 +42,7 @@ export function SiteFooter() {
           </Item>
 
           <Item>
-            <dt>Source code</dt>
+            <dt>소스 코드</dt>
             <dd>
               <a
                 className="link-underline"
@@ -56,7 +56,7 @@ export function SiteFooter() {
           </Item>
 
           <Item>
-            <dt>License</dt>
+            <dt>라이선스</dt>
             <dd>
               <a
                 className="link-underline"
@@ -77,7 +77,7 @@ export function SiteFooter() {
               href={githubLink.href}
               target="_blank"
               rel="noopener"
-              aria-label="GitHub Profile"
+              aria-label="GitHub 프로필"
             >
               <GitHubIcon className="size-4" />
             </a>
@@ -87,9 +87,9 @@ export function SiteFooter() {
             <a
               className="flex items-center font-mono text-sm text-muted-foreground transition-[color] hover:text-foreground"
               href={emailLink.href}
-              aria-label="Email"
+              aria-label="이메일 보내기"
             >
-              Email
+              이메일
             </a>
           </div>
         </div>

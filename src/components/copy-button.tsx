@@ -15,6 +15,7 @@ export function CopyButton({
   return (
     <CopyButtonPrimitive
       variant="secondary"
+      aria-label="복사"
       size={size}
       onCopySuccess={(copiedValue) => {
         if (event) {

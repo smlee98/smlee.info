@@ -27,7 +27,7 @@ export function NavItemGitHub() {
                 rel="noopener"
               >
                 <GitHubIcon />
-                <span className="sr-only">GitHub Profile</span>
+                <span className="sr-only">GitHub 프로필</span>
               </a>
             }
           />
