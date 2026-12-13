@@ -130,6 +130,53 @@ async function expectControls({ page, section, video }, touch = false) {
   }
 }
 
+async function expectOffscreenPause({ page, section, video }) {
+  const scrollAway = () =>
+    page.evaluate(() =>
+      window.scrollTo({
+        top: document.documentElement.scrollHeight,
+        behavior: "instant",
+      })
+    )
+  const paused = () => video.evaluate((el) => el.paused)
+  const time = () => video.evaluate((el) => el.currentTime)
+  await scrollAway()
+  await page.waitForFunction(
+    () => document.querySelector("#brand-film video")?.paused,
+    null,
+    { timeout: 3000 }
+  )
+  const stoppedAt = await time()
+  await section.scrollIntoViewIfNeeded()
+  await page.waitForFunction(
+    (t) => {
+      const el = document.querySelector("#brand-film video")
+      return el && !el.paused && el.currentTime > t
+    },
+    stoppedAt,
+    { timeout: 3000 }
+  )
+
+  // A user pause must survive a trip outside the viewport.
+  await video.click()
+  assert.ok(await paused())
+  const manualTime = await time()
+  await scrollAway()
+  await page.waitForFunction(
+    () =>
+      document.querySelector("#brand-film").getBoundingClientRect().bottom < 0
+  )
+  await section.scrollIntoViewIfNeeded()
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve))
+      )
+  )
+  assert.ok(await paused())
+  assert.equal(await time(), manualTime)
+}
+
 async function screenshot(page, name) {
   if (process.env.FILM_SCREENSHOTS === "1") {
     await page
@@ -143,6 +190,7 @@ try {
   const desktopMedia = await expectPlayback(desktop, "film.webm")
   await expectControls(desktop)
   await screenshot(desktop.page, "browser-desktop.png")
+  await expectOffscreenPause(desktop)
   console.log(
     "Desktop: muted loop, playback, fullscreen and download",
     desktopMedia
@@ -159,6 +207,7 @@ try {
     )
   )
   await screenshot(mobile.page, "browser-mobile.png")
+  await expectOffscreenPause(mobile)
   console.log(
     "Mobile: inline loop, playback, fullscreen and download",
     mobileMedia

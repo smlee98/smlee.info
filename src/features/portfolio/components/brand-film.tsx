@@ -84,6 +84,39 @@ function FilmPlayer() {
   const [fullscreen, setFullscreen] = useState(false)
   const [active, setActive] = useState(true)
 
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+
+    let visible = true
+    let resumeOnReturn = false
+    const syncPlayback = () => {
+      if (!visible || document.hidden) {
+        if (!video.paused) {
+          resumeOnReturn = true
+          video.pause()
+        }
+      } else if (resumeOnReturn) {
+        // Only resume playback we interrupted, never a manual pause.
+        resumeOnReturn = false
+        void video.play().catch(() => {
+          // Autoplay may require another gesture. Keep the play button available.
+          setPaused(video.paused)
+        })
+      }
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      syncPlayback()
+    })
+    observer.observe(video)
+    document.addEventListener("visibilitychange", syncPlayback)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener("visibilitychange", syncPlayback)
+    }
+  }, [])
+
   function showControls() {
     setActive(true)
     window.clearTimeout(hideTimer.current)
