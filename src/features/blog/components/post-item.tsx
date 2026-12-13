@@ -4,7 +4,7 @@ import Link from "next/link"
 import { format } from "date-fns"
 
 import { Tag } from "@/components/ui/tag"
-import type { Doc } from "@/features/doc/types/document"
+import type { DocSummary } from "@/features/doc/types/document"
 
 type HeadingTypes = "h2" | "h3" | "h4"
 
@@ -13,7 +13,7 @@ export function PostItem({
   headingAs,
   imageLoading = "lazy",
 }: {
-  post: Doc
+  post: DocSummary
   headingAs?: HeadingTypes
   imageLoading?: ImageProps["loading"]
 }) {

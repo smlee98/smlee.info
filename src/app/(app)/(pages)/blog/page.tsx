@@ -64,7 +64,10 @@ function getBlogJsonLd(
 }
 
 export default function Page() {
-  const allPosts = getBlogPosts()
+  const allPosts = getBlogPosts().map(({ slug, metadata }) => ({
+    slug,
+    metadata,
+  }))
 
   return (
     <>

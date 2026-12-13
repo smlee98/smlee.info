@@ -54,6 +54,8 @@ export type Doc = {
   content: string
 }
 
+export type DocSummary = Pick<Doc, "slug" | "metadata">
+
 /**
  * Minimal doc data for client components that don't need the full content.
  * Reduces serialization overhead and bundle size.

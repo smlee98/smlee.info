@@ -1,4 +1,4 @@
-import type { Doc } from "@/features/doc/types/document"
+import type { DocSummary } from "@/features/doc/types/document"
 
 import { PostItem } from "./post-item"
 
@@ -6,7 +6,7 @@ export function PostList({
   posts,
   filtered = false,
 }: {
-  posts: Doc[]
+  posts: DocSummary[]
   filtered?: boolean
 }) {
   return (

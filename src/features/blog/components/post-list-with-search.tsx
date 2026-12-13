@@ -1,7 +1,7 @@
 "use client"
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import type { Doc } from "@/features/doc/types/document"
+import type { DocSummary } from "@/features/doc/types/document"
 
 import { useFilteredPosts } from "../hooks/use-filtered-posts"
 import { useProjectFilter } from "../hooks/use-project-filter"
@@ -9,7 +9,7 @@ import { PostList } from "./post-list"
 
 const ALL = "all"
 
-export function PostListWithSearch({ posts }: { posts: Doc[] }) {
+export function PostListWithSearch({ posts }: { posts: DocSummary[] }) {
   const { project, setProject } = useProjectFilter()
   const searchedPosts = useFilteredPosts(posts)
 
