@@ -3,7 +3,11 @@ import path from "path"
 import { cache } from "react"
 import matter from "gray-matter"
 
-import type { Doc, DocMetadata } from "@/features/doc/types/document"
+import type {
+  Doc,
+  DocMetadata,
+  DocPreview,
+} from "@/features/doc/types/document"
 
 function parseFrontmatter(fileContent: string) {
   const file = matter(fileContent)
@@ -69,6 +73,15 @@ export const getAllDocs = cache(() => {
     }
   )
 })
+
+// Both search triggers share the same Flight payload within a render.
+export const getDocPreviews = cache((): DocPreview[] =>
+  getAllDocs().map(({ slug, metadata }) => ({
+    slug,
+    title: metadata.title,
+    category: metadata.category,
+  }))
+)
 
 export function getDocBySlug(slug: string) {
   return getAllDocs().find((doc) => doc.slug === slug)

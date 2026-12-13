@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useCallback, useEffect, useMemo, useState } from "react"
+import React, { useCallback, useMemo } from "react"
 import { useRouter } from "@bprogress/next/app"
 import {
   BoxIcon,
@@ -18,11 +18,9 @@ import {
   TextInitialIcon,
 } from "lucide-react"
 import { useTheme } from "next-themes"
-import { useHotkeys } from "react-hotkeys-hook"
 
 import { trackEvent } from "@/lib/events"
 import { useClickSound } from "@/hooks/soundcn/use-click-sound"
-import { useMutationObserver } from "@/hooks/use-mutation-observer"
 import {
   CommandDialog,
   CommandEmpty,
@@ -37,10 +35,9 @@ import type { DocPreview } from "@/features/doc/types/document"
 import { SOCIAL_ICONS } from "@/features/portfolio/components/social-link-icons"
 import { SOCIAL_LINKS } from "@/features/portfolio/data/social-links"
 
-import { NewsIcon, ReactIcon, SearchIcon } from "./icons"
+import { NewsIcon, ReactIcon } from "./icons"
 import { SmLeeMark } from "./smlee-mark"
-import { Button } from "./ui/button"
-import { Kbd, KbdGroup } from "./ui/kbd"
+import { Kbd } from "./ui/kbd"
 
 type CommandKind = "command" | "page" | "link" | "component"
 
@@ -161,44 +158,20 @@ const OTHER_LINK_ITEMS: CommandLinkItem[] = [
   },
 ]
 
-export function CommandMenu({
+export default function CommandMenu({
   docs,
-  enabledHotkeys = false,
+  open,
+  setOpen,
 }: {
   docs: DocPreview[]
-  enabledHotkeys?: boolean
+  open: boolean
+  setOpen: (open: boolean) => void
 }) {
   const router = useRouter()
 
   const { setTheme } = useTheme()
 
-  const [open, setOpen] = useState(false)
-
-  const [selectedCommandKind, setSelectedCommandKind] =
-    useState<CommandKind | null>(null)
-
   const [click] = useClickSound()
-
-  useHotkeys(
-    "mod+k, slash",
-    (e) => {
-      e.preventDefault()
-
-      setOpen((open) => {
-        if (!open) {
-          trackEvent({
-            name: "open_command_menu",
-            properties: {
-              method: "keyboard",
-              key: e.key === "/" ? "/" : e.metaKey ? "cmd+k" : "ctrl+k",
-            },
-          })
-        }
-        return !open
-      })
-    },
-    { enabled: enabledHotkeys }
-  )
 
   const handleOpenLink = useCallback(
     (href: string, openInNewTab = false) => {
@@ -219,7 +192,7 @@ export function CommandMenu({
         router.push(href)
       }
     },
-    [router]
+    [router, setOpen]
   )
 
   const createThemeHandler = useCallback(
@@ -237,7 +210,7 @@ export function CommandMenu({
 
       setTheme(theme)
     },
-    [click, setTheme]
+    [click, setTheme, setOpen]
   )
 
   const components = useMemo(
@@ -261,19 +234,17 @@ export function CommandMenu({
       <CommandGroup heading="컴포넌트">
         {components.map((component) => {
           return (
-            <CommandMenuItem
+            <CommandItem
               key={component.slug}
               keywords={["component", "컴포넌트"]}
-              onHighlight={() => {
-                setSelectedCommandKind("component")
-              }}
+              data-kind="component"
               onSelect={() => {
                 handleOpenLink(`/components/${component.slug}`)
               }}
             >
               <ComponentIcon slug={component.slug} />
               <p className="line-clamp-1">{component.title}</p>
-            </CommandMenuItem>
+            </CommandItem>
           )
         })}
       </CommandGroup>
@@ -293,198 +264,86 @@ export function CommandMenu({
     [docs]
   )
 
-  const handleLinkHighlight = useCallback((link: CommandLinkItem) => {
-    setSelectedCommandKind(link.kind)
-  }, [])
-
-  const handleCommandHighlight = useCallback(() => {
-    setSelectedCommandKind("command")
-  }, [])
-
   return (
-    <>
-      <CommandMenuTrigger
-        onClick={() => {
-          setOpen(true)
-          trackEvent({
-            name: "open_command_menu",
-            properties: {
-              method: "click",
-            },
-          })
-        }}
+    <CommandDialog open={open} onOpenChange={setOpen}>
+      <CommandInput
+        aria-label="사이트 검색어"
+        placeholder="페이지, 글, 컴포넌트 찾기"
       />
 
-      <CommandDialog open={open} onOpenChange={setOpen}>
-        <CommandMenuInput />
+      <div className="rounded-xl bg-background ring-1 ring-border">
+        <CommandList className="min-h-80 scroll-fade">
+          <CommandEmpty>
+            <p className="font-sans font-medium">찾는 결과가 없어요</p>
+            <p className="mt-1 font-sans text-muted-foreground">
+              더 짧은 단어나 다른 이름으로 찾아보세요.
+            </p>
+          </CommandEmpty>
 
-        <div className="rounded-xl bg-background ring-1 ring-border">
-          <CommandList className="min-h-80 scroll-fade">
-            <CommandEmpty>
-              <p className="font-sans font-medium">찾는 결과가 없어요</p>
-              <p className="mt-1 font-sans text-muted-foreground">
-                더 짧은 단어나 다른 이름으로 찾아보세요.
-              </p>
-            </CommandEmpty>
+          <CommandLinkGroup
+            heading="페이지"
+            links={MENU_LINKS}
+            onLinkSelect={handleOpenLink}
+          />
 
-            <CommandLinkGroup
-              heading="페이지"
-              links={MENU_LINKS}
-              onLinkHighlight={handleLinkHighlight}
-              onLinkSelect={handleOpenLink}
-            />
+          <CommandLinkGroup
+            heading="포트폴리오"
+            links={PORTFOLIO_LINKS}
+            onLinkSelect={handleOpenLink}
+          />
 
-            <CommandLinkGroup
-              heading="포트폴리오"
-              links={PORTFOLIO_LINKS}
-              onLinkHighlight={handleLinkHighlight}
-              onLinkSelect={handleOpenLink}
-            />
+          {componentsGroup}
 
-            {componentsGroup}
+          <CommandLinkGroup
+            heading="블로그 글"
+            links={blogLinks}
+            fallbackIcon={<NewsIcon />}
+            onLinkSelect={handleOpenLink}
+          />
 
-            <CommandLinkGroup
-              heading="블로그 글"
-              links={blogLinks}
-              fallbackIcon={<NewsIcon />}
-              onLinkHighlight={handleLinkHighlight}
-              onLinkSelect={handleOpenLink}
-            />
+          <CommandLinkGroup
+            heading="연락처"
+            links={SOCIAL_LINK_ITEMS}
+            onLinkSelect={handleOpenLink}
+          />
 
-            <CommandLinkGroup
-              heading="연락처"
-              links={SOCIAL_LINK_ITEMS}
-              onLinkHighlight={handleLinkHighlight}
-              onLinkSelect={handleOpenLink}
-            />
+          <CommandGroup heading="화면 모드">
+            <CommandItem
+              keywords={["theme", "light", "테마"]}
+              data-kind="command"
+              onSelect={createThemeHandler("light")}
+            >
+              <SunMediumIcon />
+              밝게 보기
+            </CommandItem>
+            <CommandItem
+              keywords={["theme", "dark", "테마"]}
+              data-kind="command"
+              onSelect={createThemeHandler("dark")}
+            >
+              <MoonStarIcon />
+              어둡게 보기
+            </CommandItem>
+            <CommandItem
+              keywords={["theme", "system", "테마"]}
+              data-kind="command"
+              onSelect={createThemeHandler("system")}
+            >
+              <MonitorIcon />
+              기기 설정 따르기
+            </CommandItem>
+          </CommandGroup>
 
-            <CommandGroup heading="화면 모드">
-              <CommandMenuItem
-                keywords={["theme", "light", "테마"]}
-                onHighlight={handleCommandHighlight}
-                onSelect={createThemeHandler("light")}
-              >
-                <SunMediumIcon />
-                밝게 보기
-              </CommandMenuItem>
-              <CommandMenuItem
-                keywords={["theme", "dark", "테마"]}
-                onHighlight={handleCommandHighlight}
-                onSelect={createThemeHandler("dark")}
-              >
-                <MoonStarIcon />
-                어둡게 보기
-              </CommandMenuItem>
-              <CommandMenuItem
-                keywords={["theme", "system", "테마"]}
-                onHighlight={handleCommandHighlight}
-                onSelect={createThemeHandler("system")}
-              >
-                <MonitorIcon />
-                기기 설정 따르기
-              </CommandMenuItem>
-            </CommandGroup>
+          <CommandLinkGroup
+            heading="다른 링크"
+            links={OTHER_LINK_ITEMS}
+            onLinkSelect={handleOpenLink}
+          />
+        </CommandList>
+      </div>
 
-            <CommandLinkGroup
-              heading="다른 링크"
-              links={OTHER_LINK_ITEMS}
-              onLinkHighlight={handleLinkHighlight}
-              onLinkSelect={handleOpenLink}
-            />
-          </CommandList>
-        </div>
-
-        <CommandMenuFooter selectedCommandKind={selectedCommandKind} />
-      </CommandDialog>
-    </>
-  )
-}
-
-export default CommandMenu
-
-function CommandMenuTrigger({ ...props }: React.ComponentProps<typeof Button>) {
-  return (
-    <Button
-      data-slot="command-menu-trigger"
-      aria-label="사이트 검색"
-      className="gap-1.5 border-none px-1.5 text-muted-foreground will-change-[scale] select-none"
-      variant="ghost"
-      size="sm"
-      {...props}
-    >
-      <SearchIcon />
-
-      <span className="font-sans text-sm/4 font-medium sm:hidden">검색</span>
-
-      <KbdGroup className="hidden gap-0.75 sm:in-[.os-macos_&]:flex">
-        <Kbd className="w-5 min-w-auto">⌘</Kbd>
-        <Kbd className="w-5 min-w-auto">K</Kbd>
-      </KbdGroup>
-
-      <KbdGroup className="hidden gap-0.75 sm:not-[.os-macos_&]:flex">
-        <Kbd>Ctrl</Kbd>
-        <Kbd className="w-5 min-w-auto">K</Kbd>
-      </KbdGroup>
-    </Button>
-  )
-}
-
-function CommandMenuInput() {
-  const [searchValue, setSearchValue] = useState("")
-
-  useEffect(() => {
-    if (searchValue.length >= 2) {
-      const timeoutId = setTimeout(() => {
-        trackEvent({
-          name: "command_menu_search",
-          properties: {
-            query: searchValue,
-            query_length: searchValue.length,
-          },
-        })
-      }, 500)
-
-      return () => clearTimeout(timeoutId)
-    }
-  }, [searchValue])
-
-  return (
-    <CommandInput
-      aria-label="사이트 검색어"
-      placeholder="페이지, 글, 컴포넌트 찾기"
-      value={searchValue}
-      onValueChange={setSearchValue}
-    />
-  )
-}
-
-function CommandMenuItem({
-  children,
-  onHighlight,
-  ...props
-}: React.ComponentProps<typeof CommandItem> & {
-  onHighlight?: () => void
-  "data-selected"?: string
-  "aria-selected"?: string
-}) {
-  const ref = React.useRef<HTMLDivElement>(null)
-
-  useMutationObserver(ref, (mutations) => {
-    mutations.forEach((mutation) => {
-      if (
-        mutation.type === "attributes" &&
-        mutation.attributeName === "aria-selected" &&
-        ref.current?.getAttribute("aria-selected") === "true"
-      ) {
-        onHighlight?.()
-      }
-    })
-  })
-
-  return (
-    <CommandItem ref={ref} {...props}>
-      {children}
-    </CommandItem>
+      <CommandMenuFooter />
+    </CommandDialog>
   )
 }
 
@@ -492,13 +351,11 @@ function CommandLinkGroup({
   heading,
   links,
   fallbackIcon,
-  onLinkHighlight,
   onLinkSelect,
 }: {
   heading: string
   links: CommandLinkItem[]
   fallbackIcon?: React.ReactElement
-  onLinkHighlight: (link: CommandLinkItem) => void
   onLinkSelect: (href: string, openInNewTab?: boolean) => void
 }) {
   return (
@@ -507,10 +364,10 @@ function CommandLinkGroup({
         const icon = link?.icon ?? fallbackIcon ?? <React.Fragment />
 
         return (
-          <CommandMenuItem
+          <CommandItem
             key={link.href}
             keywords={link.keywords}
-            onHighlight={() => onLinkHighlight(link)}
+            data-kind={link.kind}
             onSelect={() => onLinkSelect(link.href, link.openInNewTab)}
           >
             {link?.iconImage ? (
@@ -530,25 +387,14 @@ function CommandLinkGroup({
                 {link.shortcut}
               </CommandShortcut>
             )}
-          </CommandMenuItem>
+          </CommandItem>
         )
       })}
     </CommandGroup>
   )
 }
 
-const ENTER_ACTION_LABELS: Record<CommandKind, string> = {
-  command: "적용",
-  page: "페이지로 이동",
-  link: "링크 열기",
-  component: "컴포넌트 보기",
-}
-
-function CommandMenuFooter({
-  selectedCommandKind,
-}: {
-  selectedCommandKind: CommandKind | null
-}) {
+function CommandMenuFooter() {
   return (
     <>
       <div className="flex h-10" />
@@ -557,7 +403,18 @@ function CommandMenuFooter({
         <SmLeeMark className="size-6 text-muted-foreground" />
 
         <div className="flex items-center gap-2 max-sm:hidden">
-          <span>{ENTER_ACTION_LABELS[selectedCommandKind ?? "page"]}</span>
+          <span className="hidden group-has-[[data-kind=page][aria-selected=true]]/commands:inline">
+            페이지로 이동
+          </span>
+          <span className="hidden group-has-[[data-kind=link][aria-selected=true]]/commands:inline">
+            링크 열기
+          </span>
+          <span className="hidden group-has-[[data-kind=command][aria-selected=true]]/commands:inline">
+            적용
+          </span>
+          <span className="hidden group-has-[[data-kind=component][aria-selected=true]]/commands:inline">
+            컴포넌트 보기
+          </span>
           <Kbd>
             <CornerDownLeftIcon />
           </Kbd>
