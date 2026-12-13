@@ -1,5 +1,5 @@
 let audioContext: AudioContext | null = null
-const bufferCache = new Map<string, AudioBuffer>()
+const bufferCache = new Map<string, Promise<AudioBuffer>>()
 
 export function getAudioContext(): AudioContext {
   if (!audioContext) {
@@ -20,9 +20,12 @@ export async function decodeAudioData(dataUri: string): Promise<AudioBuffer> {
     bytes[i] = binaryString.charCodeAt(i)
   }
 
-  const audioBuffer = await ctx.decodeAudioData(bytes.buffer.slice(0))
-  bufferCache.set(dataUri, audioBuffer)
-  return audioBuffer
+  const pending = ctx.decodeAudioData(bytes.buffer).catch((error) => {
+    bufferCache.delete(dataUri)
+    throw error
+  })
+  bufferCache.set(dataUri, pending)
+  return pending
 }
 
 export interface PlaySoundOptions {

@@ -31,25 +31,13 @@ export function useSound(
   )
   const sourceRef = useRef<AudioBufferSourceNode | null>(null)
   const gainRef = useRef<GainNode | null>(null)
-  const bufferRef = useRef<AudioBuffer | null>(null)
+  const playbackVersion = useRef(0)
 
   const shouldReduceMotion = useReducedMotion()
   const soundEnabled = _soundEnabled && !shouldReduceMotion
 
-  useEffect(() => {
-    let cancelled = false
-    decodeAudioData(sound.dataUri).then((buffer) => {
-      if (!cancelled) {
-        bufferRef.current = buffer
-        setDuration(buffer.duration)
-      }
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [sound.dataUri])
-
-  const stop = useCallback(() => {
+  const cancelPlayback = useCallback(() => {
+    playbackVersion.current++
     if (sourceRef.current) {
       try {
         sourceRef.current.stop()
@@ -57,29 +45,46 @@ export function useSound(
         // Already stopped
       }
       sourceRef.current = null
+      gainRef.current = null
     }
+  }, [])
+
+  const stop = useCallback(() => {
+    cancelPlayback()
     setIsPlaying(false)
     onStop?.()
-  }, [onStop])
+  }, [cancelPlayback, onStop])
 
   const play = useCallback(
-    (overrides?: { volume?: number; playbackRate?: number }) => {
-      if (!soundEnabled || !bufferRef.current) return
+    async (overrides?: { volume?: number; playbackRate?: number }) => {
+      if (!soundEnabled || typeof AudioContext === "undefined") return
 
-      const ctx = getAudioContext()
-
-      if (ctx.state === "suspended") {
-        ctx.resume()
+      if (interrupt) {
+        if (sourceRef.current) stop()
+        else playbackVersion.current++
       }
 
-      if (interrupt && sourceRef.current) {
-        stop()
+      // Unlock audio in the user gesture, not during hydration.
+      const version = playbackVersion.current
+      let ctx: AudioContext
+      let buffer: AudioBuffer
+      try {
+        ctx = getAudioContext()
+        const [decoded] = await Promise.all([
+          decodeAudioData(sound.dataUri),
+          ctx.state === "suspended" ? ctx.resume() : undefined,
+        ])
+        buffer = decoded
+      } catch (error) {
+        console.error("Could not play sound", sound.name, error)
+        return
       }
+      if (version !== playbackVersion.current) return
 
       const source = ctx.createBufferSource()
       const gain = ctx.createGain()
 
-      source.buffer = bufferRef.current
+      source.buffer = buffer
       source.playbackRate.value = overrides?.playbackRate ?? playbackRate
       gain.gain.value = overrides?.volume ?? volume
 
@@ -87,17 +92,32 @@ export function useSound(
       gain.connect(ctx.destination)
 
       source.onended = () => {
-        setIsPlaying(false)
+        if (!sourceRef.current || sourceRef.current === source) {
+          sourceRef.current = null
+          gainRef.current = null
+          setIsPlaying(false)
+        }
         onEnd?.()
       }
 
       source.start(0)
+      setDuration(buffer.duration)
       sourceRef.current = source
       gainRef.current = gain
       setIsPlaying(true)
       onPlay?.()
     },
-    [soundEnabled, playbackRate, volume, interrupt, stop, onPlay, onEnd]
+    [
+      soundEnabled,
+      sound.dataUri,
+      sound.name,
+      playbackRate,
+      volume,
+      interrupt,
+      stop,
+      onPlay,
+      onEnd,
+    ]
   )
 
   const pause = useCallback(() => {
@@ -111,17 +131,7 @@ export function useSound(
     }
   }, [volume])
 
-  useEffect(() => {
-    return () => {
-      if (sourceRef.current) {
-        try {
-          sourceRef.current.stop()
-        } catch {
-          // Already stopped
-        }
-      }
-    }
-  }, [])
+  useEffect(() => cancelPlayback, [cancelPlayback, sound.dataUri, soundEnabled])
 
   return [play, { stop, pause, isPlaying, duration, sound }] as const
 }
