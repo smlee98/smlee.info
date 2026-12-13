@@ -1,8 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { ArrowUpIcon } from "lucide-react"
-import { useMotionValueEvent, useScroll } from "motion/react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/base/ui/button"
@@ -11,23 +10,31 @@ export function ScrollToTop({
   className,
   ...props
 }: React.ComponentProps<"button">) {
-  const { scrollY } = useScroll()
+  const [direction, setDirection] = useState<"up" | "down" | null>(null)
 
-  const [visible, setVisible] = useState(false)
-  const [scrollDirection, setScrollDirection] = useState<"up" | "down">("down")
-
-  useMotionValueEvent(scrollY, "change", (latestValue) => {
-    setVisible(latestValue >= 400)
-
-    const prev = scrollY.getPrevious() ?? 0
-    const diff = latestValue - prev
-    setScrollDirection(diff > 0 ? "down" : "up")
-  })
+  useEffect(() => {
+    let previousY = 0
+    let previousDirection: typeof direction = null
+    function onScroll() {
+      const y = window.scrollY
+      if (y === previousY) return
+      const next = y < 400 ? null : y > previousY ? "down" : "up"
+      previousY = y
+      if (next !== previousDirection) {
+        previousDirection = next
+        setDirection(next)
+      }
+    }
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
 
   return (
     <Button
-      data-visible={visible}
-      data-scroll-direction={scrollDirection}
+      data-visible={direction !== null}
+      data-scroll-direction={direction}
+      disabled={direction === null}
       className={cn(
         // On mobile the full-width bottom nav sits at the bottom edge, so lift
         // the button above it. There's no bottom nav from `sm` up.
@@ -41,7 +48,15 @@ export function ScrollToTop({
       variant="secondary"
       size="icon-sm"
       aria-label="맨 위로"
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      onClick={() =>
+        window.scrollTo({
+          top: 0,
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)")
+            .matches
+            ? "instant"
+            : "smooth",
+        })
+      }
       {...props}
     >
       <ArrowUpIcon />

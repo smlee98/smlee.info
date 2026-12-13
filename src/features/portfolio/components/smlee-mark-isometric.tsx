@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef } from "react"
 import type { Transition } from "motion/react"
 import {
+  cancelFrame,
+  frame,
   motion,
   useInView,
   useMotionValue,
@@ -305,15 +307,24 @@ export function SmLeeMarkIsometric() {
       return
     }
 
-    const handleMouseMove = (e: MouseEvent) => {
-      mouseX.set(e.clientX / window.innerWidth)
-      mouseY.set(e.clientY / window.innerHeight)
+    let x = 0
+    let y = 0
+    const updateLight = () => {
+      mouseX.set(x / window.innerWidth)
+      mouseY.set(y / window.innerHeight)
+    }
+    const handleMouseMove = (event: MouseEvent) => {
+      x = event.clientX
+      y = event.clientY
+      // Motion deduplicates the same callback within a frame.
+      frame.read(updateLight)
     }
 
     window.addEventListener("mousemove", handleMouseMove)
 
     return () => {
       window.removeEventListener("mousemove", handleMouseMove)
+      cancelFrame(updateLight)
     }
   }, [shouldReduceMotion, isInView, mouseX, mouseY])
 
@@ -326,7 +337,7 @@ export function SmLeeMarkIsometric() {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden
       initial="normal"
-      whileTap="pressed"
+      whileTap={shouldReduceMotion ? undefined : "pressed"}
       onTap={() => play()}
     >
       <defs>
