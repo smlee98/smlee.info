@@ -13,7 +13,7 @@ export const SOCIAL = {
     sameAs: true,
   },
   email: {
-    title: "Email",
+    title: "이메일",
     handle: "smlee98@kakao.com",
     href: "mailto:smlee98@kakao.com",
   },

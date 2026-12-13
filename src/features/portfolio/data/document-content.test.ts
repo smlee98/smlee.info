@@ -46,10 +46,21 @@ describe("resume content", () => {
   it("pairs the introduction with four evidence-backed competency bullets", () => {
     const [summary, competencies, ...extra] = RESUME_INTRO.split("\n\n")
     expect(summary).toContain("프론트엔드 엔지니어")
+    expect(summary).toContain("6년 넘게")
     expect(summary).toContain("공개 이후 운영까지 직접")
     expect(competencies.startsWith("- 서비스 개발·운영:")).toBe(true)
     expect(competencies.match(/^- .+/gm)).toHaveLength(4)
+    expect(competencies).toContain("HWP·PDF 원문")
+    expect(competencies).toContain("UI 항목 43종")
+    expect(competencies).toContain("체크박스 라벨 정렬")
     expect(extra).toEqual([])
+  })
+
+  it("keeps source employment dates when shortening the career story", () => {
+    const source = EXPERIENCES[0].positions[0]
+    const documentPosition = RESUME_EXPERIENCES[0].positions[0]
+    expect(documentPosition.employmentPeriod).toEqual(source.employmentPeriod)
+    expect(documentPosition.description).not.toEqual(source.description)
   })
 
   it("uses existing core skills in the requested order", () => {
@@ -160,7 +171,7 @@ describe("portfolio document content", () => {
     const [homepage, g, d, krds] = PORTFOLIO_FEATURED_PROJECTS
     expect(homepage.description).toContain("공개 이후 홈페이지 운영")
     expect(homepage.description).toContain("운영자용 에디터·게시판")
-    expect(homepage.description).toContain("정보를 찾고 문의")
+    expect(homepage.description).toContain("바로 문의")
     expect(homepage.description).toContain("게시물을 직접 편집하고 공개")
     expect(g.description).toContain("SSE로 응답 토큰")
     expect(d.description).toContain("내부망과 외부망")
