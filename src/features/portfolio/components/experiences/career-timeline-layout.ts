@@ -1,5 +1,3 @@
-import { scaleUtc } from "@visx/scale"
-
 import type {
   getCareerTimelineData,
   TimelineRoute,
@@ -271,13 +269,12 @@ export function getCareerTimelineLayout(data: CareerTimelineData, asOf: Date) {
   const lastDate = new Date(
     Math.max(+asOf, ...allSpans.map((span) => +(span.end ?? span.start)))
   )
-  const x = scaleUtc<number>({
-    domain: [
-      new Date(Date.UTC(firstYear, 0, 1)),
-      new Date(+lastDate + 40 * DAY),
-    ],
-    range: [PLOT_LEFT, PLOT_RIGHT],
-  })
+  const start = Date.UTC(firstYear, 0, 1)
+  const duration = lastDate.getTime() + 40 * DAY - start
+  const x: TimeScale = (date) => {
+    const fraction = (date.getTime() - start) / duration
+    return PLOT_LEFT * (1 - fraction) + PLOT_RIGHT * fraction
+  }
   const yearCount = lastDate.getUTCFullYear() - firstYear + 1
   const step = Math.ceil(yearCount / 8)
   const years = Array.from({ length: Math.ceil(yearCount / step) }, (_, i) => {

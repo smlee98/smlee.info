@@ -1,7 +1,7 @@
 "use client"
 
 import type { ComponentPropsWithRef, ReactNode } from "react"
-import { useId, useRef, useState, useSyncExternalStore } from "react"
+import { useId, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import ScrollContainer from "react-indiana-drag-scroll"
 
 import { cn } from "@/lib/utils"
@@ -30,11 +30,19 @@ type TimelineLayout = ReturnType<typeof getCareerTimelineLayout>
 type Route = TimelineLayout["routes"][number]
 
 function subscribeToToday(notify: () => void) {
-  const timer = window.setInterval(notify, 60_000)
-  window.addEventListener("focus", notify)
+  const dayMs = 86_400_000
+  let timer: number
+  function refresh() {
+    window.clearTimeout(timer)
+    // getToday uses UTC, so its snapshot changes at UTC midnight.
+    timer = window.setTimeout(refresh, dayMs - (Date.now() % dayMs))
+    notify()
+  }
+  refresh()
+  window.addEventListener("focus", refresh)
   return () => {
-    window.clearInterval(timer)
-    window.removeEventListener("focus", notify)
+    window.clearTimeout(timer)
+    window.removeEventListener("focus", refresh)
   }
 }
 
@@ -58,8 +66,10 @@ export function CareerTimeline({
     getToday,
     () => serverDay
   )
-  const { years, routes, employment, employmentBranches, nowX } =
-    getCareerTimelineLayout(data, new Date(today))
+  const { years, routes, employment, employmentBranches, nowX } = useMemo(
+    () => getCareerTimelineLayout(data, new Date(today)),
+    [data, today]
+  )
   const { startX, endX, end, label, periodLabel, duration } = employment
   const selected = routes.find((route) => route.id === selectedId)
   const chartRoutes = selected
