@@ -2,7 +2,7 @@
 
 import { useId } from "react"
 import { copyToClipboardWithEvent } from "@/utils/copy"
-import { decodePhoneNumber, formatPhoneNumber } from "@/utils/string"
+import { decodePhoneNumber } from "@/utils/string"
 import { useTiks } from "@rexa-developer/tiks/react"
 import { PhoneIcon } from "lucide-react"
 import { useHotkeys } from "react-hotkeys-hook"
@@ -22,13 +22,13 @@ import { RevealEncodedTextScript } from "./reveal-encoded-text"
 
 type PhoneItemProps = {
   phoneNumberB64: string
+  formattedB64: string
 }
 
-export function PhoneItem({ phoneNumberB64 }: PhoneItemProps) {
+export function PhoneItem({ phoneNumberB64, formattedB64 }: PhoneItemProps) {
   const id = useId()
   const isClient = useIsClient()
   const phoneNumberDecoded = decodePhoneNumber(phoneNumberB64)
-  const phoneNumberFormatted = formatPhoneNumber(phoneNumberDecoded)
 
   const { success } = useTiks()
 
@@ -62,7 +62,7 @@ export function PhoneItem({ phoneNumberB64 }: PhoneItemProps) {
           href={isClient ? `tel:${phoneNumberDecoded}` : ""}
           suppressHydrationWarning
         >
-          {isClient ? phoneNumberFormatted : ""}
+          {isClient ? decodePhoneNumber(formattedB64) : ""}
         </IntroItemLink>
       </IntroItemContent>
 
@@ -84,7 +84,7 @@ export function PhoneItem({ phoneNumberB64 }: PhoneItemProps) {
         />
       </div>
 
-      <RevealEncodedTextScript id={id} textB64={btoa(phoneNumberFormatted)} />
+      <RevealEncodedTextScript id={id} textB64={formattedB64} />
     </IntroItem>
   )
 }

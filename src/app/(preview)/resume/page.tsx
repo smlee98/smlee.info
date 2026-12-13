@@ -1,12 +1,9 @@
 import type { Metadata } from "next"
 import { formatEmploymentPeriod } from "@/utils/employment-period"
-import {
-  decodeEmail,
-  decodePhoneNumber,
-  formatPhoneNumber,
-} from "@/utils/string"
+import { decodeEmail, decodePhoneNumber } from "@/utils/string"
 import { urlToName } from "@/utils/url"
 
+import { formatPhoneNumber } from "@/lib/libphonenumber"
 import { Markdown } from "@/components/markdown"
 import { PortfolioFaqThread } from "@/features/portfolio/components/faq"
 import { CERTIFICATIONS } from "@/features/portfolio/data/certifications"

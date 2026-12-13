@@ -1,6 +1,8 @@
+import { decodePhoneNumber } from "@/utils/string"
 import { urlToName } from "@/utils/url"
 import { LinkIcon, MapPinIcon } from "lucide-react"
 
+import { formatPhoneNumber } from "@/lib/libphonenumber"
 import { USER } from "@/features/portfolio/data/user"
 
 import { Panel, PanelContent } from "../panel"
@@ -43,7 +45,12 @@ export function Overview() {
 
         <CurrentLocalTimeItem timeZone={USER.timeZone} />
 
-        <PhoneItem phoneNumberB64={USER.phoneNumberB64} />
+        <PhoneItem
+          phoneNumberB64={USER.phoneNumberB64}
+          formattedB64={btoa(
+            formatPhoneNumber(decodePhoneNumber(USER.phoneNumberB64))
+          )}
+        />
 
         <EmailItem emailB64={USER.emailB64} />
 

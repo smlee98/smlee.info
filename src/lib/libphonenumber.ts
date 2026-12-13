@@ -18,6 +18,6 @@ const metadata = metadataJson as MetadataJson
  *
  * @see https://www.npmjs.com/package/libphonenumber-js#customizing-metadata
  */
-export function formatIncompletePhoneNumber(phone: string) {
+export function formatPhoneNumber(phone: string) {
   return _formatIncompletePhoneNumber(phone, metadata)
 }

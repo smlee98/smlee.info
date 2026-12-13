@@ -1,11 +1,8 @@
-import {
-  decodeEmail,
-  decodePhoneNumber,
-  formatPhoneNumber,
-} from "@/utils/string"
+import { decodeEmail, decodePhoneNumber } from "@/utils/string"
 import { urlToName } from "@/utils/url"
 import { pdf } from "@react-pdf/renderer"
 
+import { formatPhoneNumber } from "@/lib/libphonenumber"
 import { USER } from "@/features/portfolio/data/user"
 
 import {
