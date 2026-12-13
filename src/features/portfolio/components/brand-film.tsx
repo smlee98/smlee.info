@@ -53,21 +53,23 @@ export function BrandFilm() {
       id="brand-film"
       ref={frameRef}
       aria-label={BRAND_FILM.title}
-      className="aspect-video bg-muted"
+      className="bg-muted"
     >
-      {ready && !reducedMotion && !reducedData ? (
-        <FilmPlayer />
-      ) : (
-        <img
-          src={BRAND_FILM.poster}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          width={1920}
-          height={1080}
-          className="block size-full object-contain"
-        />
-      )}
+      <div className="aspect-video">
+        {ready && !reducedMotion && !reducedData ? (
+          <FilmPlayer />
+        ) : (
+          <img
+            src={BRAND_FILM.poster}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            width={1920}
+            height={1080}
+            className="block size-full object-contain"
+          />
+        )}
+      </div>
       <p className="sr-only">{BRAND_FILM.synopsis}</p>
     </Panel>
   )
@@ -181,7 +183,7 @@ function FilmPlayer() {
   return (
     <div
       ref={playerRef}
-      className="group/film relative size-full bg-black"
+      className="group/film relative size-full [&:fullscreen]:bg-black"
       onPointerMove={showControls}
     >
       <video

@@ -53,6 +53,11 @@ async function expectPlayback({ page, video, section, rect }, filename) {
     height: video.videoHeight,
   }))
   assert.ok(media.src.endsWith(`/brand-film/v3/${filename}`), media.src)
+  const player = await video.boundingBox()
+  assert.ok(
+    Math.abs(player.height - (player.width * media.height) / media.width) < 0.1,
+    `Video frame does not match the source aspect ratio: ${player.width}×${player.height}`
+  )
   assert.ok(Math.abs(media.duration - 50) < 0.1, `Duration: ${media.duration}s`)
   assert.ok(media.muted && media.inline && media.loop && !media.controls)
   const toggle = () => (filename === "mobile.mp4" ? video.tap() : video.click())
