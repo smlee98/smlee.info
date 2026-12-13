@@ -3,7 +3,7 @@ import { Suspense } from "react"
 import { getGitHubContributions } from "@/features/portfolio/data/github-contributions"
 
 import { Panel } from "../panel"
-import { GitHubContributionFallback, GitHubContributionGraph } from "./graph"
+import { DeferredGraph, GitHubContributionFallback } from "./deferred-graph"
 
 export function GitHubContributions() {
   const contributions = getGitHubContributions()
@@ -13,7 +13,7 @@ export function GitHubContributions() {
       <h2 className="sr-only">GitHub 활동</h2>
 
       <Suspense fallback={<GitHubContributionFallback />}>
-        <GitHubContributionGraph contributions={contributions} />
+        <DeferredGraph contributions={contributions} />
       </Suspense>
 
       <div className="h-px" />

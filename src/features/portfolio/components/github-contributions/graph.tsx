@@ -1,8 +1,6 @@
 "use client"
 
-import { use } from "react"
 import { format } from "date-fns"
-import { LoaderIcon } from "lucide-react"
 
 import {
   Tooltip,
@@ -19,13 +17,11 @@ import {
   ContributionGraphTotalCount,
 } from "@/registry/components/contribution-graph"
 
-export function GitHubContributionGraph({
-  contributions,
+export default function GitHubContributionGraph({
+  data,
 }: {
-  contributions: Promise<Activity[]>
+  data: Activity[]
 }) {
-  const data = use(contributions)
-
   return (
     <ContributionGraph
       className="mx-auto gap-4 py-4"
@@ -76,13 +72,5 @@ export function GitHubContributionGraph({
         <ContributionGraphLegend aria-hidden />
       </ContributionGraphFooter>
     </ContributionGraph>
-  )
-}
-
-export function GitHubContributionFallback() {
-  return (
-    <div className="flex h-45 w-full items-center justify-center">
-      <LoaderIcon className="animate-spin text-muted-foreground" />
-    </div>
   )
 }
