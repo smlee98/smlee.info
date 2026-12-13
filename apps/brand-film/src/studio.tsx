@@ -1,33 +1,6 @@
 import { useMemo } from "react"
 import { useThree } from "@react-three/fiber"
 import * as T from "three"
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js"
-
-export const ceramic = new T.MeshPhysicalMaterial({
-  color: 0x237dff,
-  roughness: 0.33,
-  metalness: 0.035,
-  clearcoat: 0.24,
-  clearcoatRoughness: 0.22,
-})
-export const satin = new T.MeshPhysicalMaterial({
-  color: 0x98c6ff,
-  roughness: 0.38,
-})
-export const milk = new T.MeshPhysicalMaterial({
-  color: 0xf5f8ff,
-  roughness: 0.52,
-})
-export const glass = new T.MeshPhysicalMaterial({
-  color: 0xaddcff,
-  roughness: 0.16,
-  transmission: 0.77,
-  thickness: 1.15,
-  ior: 1.45,
-  clearcoat: 0.35,
-  attenuationColor: 0x6caaff,
-  attenuationDistance: 1.9,
-})
 
 // Linear HDR cyclorama and rectangular diffusion panels reflected in the glaze.
 function softboxes(gl: T.WebGLRenderer) {
@@ -69,29 +42,15 @@ function softboxes(gl: T.WebGLRenderer) {
   return map
 }
 
-const boxes = new Map<string, T.BufferGeometry>()
-export function slab(w: number, h: number, d: number, r: number) {
-  const key = [w, h, d, r].join()
-  if (!boxes.has(key)) boxes.set(key, new RoundedBoxGeometry(w, h, d, 5, r))
-  return boxes.get(key)!
-}
-export function Studio({
-  night = 0,
-  phase = 0,
-}: {
-  night?: number
-  phase?: number
-}) {
+export function Studio() {
   const gl = useThree((s) => s.gl)
   const env = useMemo(() => softboxes(gl), [gl])
-  const color = new T.Color(0xf4f7fc).lerp(new T.Color(0x0a172e), night)
   return (
     <>
       <primitive object={env} attach="environment" />
-      <color attach="background" args={[color]} />
       <directionalLight
-        position={[-4 + phase, 7, 4]}
-        intensity={1.3 - night * 0.6}
+        position={[-4, 7, 4]}
+        intensity={1.3}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-7}
@@ -102,11 +61,7 @@ export function Studio({
         shadow-bias={-0.00025}
         shadow-radius={14}
       />
-      <directionalLight
-        color="#bfdfff"
-        position={[4, 2, -4]}
-        intensity={1.4 + night}
-      />
+      <directionalLight color="#bfdfff" position={[4, 2, -4]} intensity={1.4} />
       <hemisphereLight args={[0xffffff, 0x92b1da, 0.4]} />
     </>
   )
@@ -179,7 +134,6 @@ function petal(lower: boolean) {
   return g
 }
 const petals = [petal(false), petal(true)]
-const hook = petals[0]
 const porcelain = new T.MeshPhysicalMaterial({
   vertexColors: true,
   roughness: 0.33,
@@ -190,56 +144,34 @@ const porcelain = new T.MeshPhysicalMaterial({
   sheenRoughness: 0.54,
   sheenColor: 0x9ecaff,
 })
-export function Mark({ gap = 0.205 }: { gap?: number }) {
+export function Mark({
+  gap = 0.205,
+  layer,
+}: {
+  gap?: number
+  layer?: "upper" | "lower"
+}) {
   const separation = gap - 0.205
   return (
     <group dispose={null}>
-      {petals.map((g, i) => (
-        <group key={i} rotation-z={i * Math.PI}>
-          <mesh
-            geometry={g}
-            material={porcelain}
-            castShadow
-            receiveShadow
-            position={[-separation, 0.32 + separation * 0.87, i ? -0.34 : 0.34]}
-            rotation={[0.17 * separation, 0, 0.16 * separation - 0.15]}
-          />
-        </group>
-      ))}
-    </group>
-  )
-}
-
-export function Study({ variant }: { variant: number }) {
-  return (
-    <group rotation={[0.32, -0.46, 0.14]} dispose={null}>
-      {variant === 0 ? (
-        <Mark gap={0.21} />
-      ) : variant === 1 ? (
-        [-1, 0, 1].map((i) => (
-          <mesh
-            key={i}
-            castShadow
-            receiveShadow
-            geometry={slab(3.9, 0.64, 2.9, 0.31)}
-            position={[i * 0.28, i * 0.88, 0]}
-            rotation-y={i * 0.35}
-            material={[satin, glass, ceramic][i + 1]}
-          />
-        ))
-      ) : (
-        [0, 1, 2].map((i) => (
-          <mesh
-            key={i}
-            castShadow
-            receiveShadow
-            geometry={hook}
-            scale={0.78}
-            position-z={i * 0.34}
-            rotation-z={(i * Math.PI * 2) / 3}
-            material={[ceramic, satin, glass][i]}
-          />
-        ))
+      {petals.map(
+        (g, i) =>
+          (!layer || layer === (i ? "lower" : "upper")) && (
+            <group key={i} rotation-z={i * Math.PI}>
+              <mesh
+                geometry={g}
+                material={porcelain}
+                castShadow
+                receiveShadow
+                position={[
+                  -separation,
+                  0.32 + separation * 0.87,
+                  i ? -0.34 : 0.34,
+                ]}
+                rotation={[0.17 * separation, 0, 0.16 * separation - 0.15]}
+              />
+            </group>
+          )
       )}
     </group>
   )

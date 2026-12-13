@@ -26,18 +26,15 @@
   },
   "scripts": {
     "check-types": "tsc --noEmit",
+    "film:mark": "node scripts/mark.mjs",
     "film:assets": "node scripts/assets.mjs",
-    "film:studio": "node scripts/assets.mjs && remotion studio src/index.tsx",
-    "film:concepts": "node scripts/assets.mjs && node scripts/render.mjs study",
-    "film:styleframes": "node scripts/assets.mjs && node scripts/render.mjs styles",
-    "film:animatic": "node scripts/assets.mjs && node scripts/render.mjs Animatic",
-    "film:preview": "node scripts/assets.mjs && node scripts/render.mjs Preview",
-    "film:render": "npm run film:preview && npm run film:styleframes && npm run film:encode:web",
-    "film:render:4k": "node scripts/assets.mjs && node scripts/render.mjs Master",
+    "film:studio": "npm run film:assets && remotion studio src/index.tsx",
+    "film:proof": "npm run film:assets && node scripts/render.mjs proof",
+    "film:preview": "npm run film:assets && node scripts/render.mjs Draft",
+    "film:master": "npm run film:assets && node scripts/render.mjs Master",
     "film:contact-sheet": "node scripts/sheets.mjs",
     "film:encode:web": "node scripts/encode.mjs",
-    "film:verify": "node scripts/assets.mjs && node scripts/render.mjs verify",
-    "film:qa": "npm run check-types && npm run film:verify && node scripts/qa.mjs",
+    "film:qa": "npm run check-types && node scripts/qa.mjs",
     "film:browser": "node scripts/browser.mjs"
   }
 }

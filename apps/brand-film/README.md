@@ -1,56 +1,49 @@
-# 매일 쓰는 화면이라면 · SMLEE — From Complexity to Clarity
+# 연결되는 일 — 이승민 브랜드 필름 V3
 
-홈에서는 40초 영상이 화면에 들어오면 무음으로 반복 재생돼요. 영상을 클릭하거나 탭하면 멈추고, 다시 누르면 이어서 재생돼요. 영상 하단의 툴바에서 재생을 제어하고 전체 화면으로 보거나 1080p MP4를 내려받을 수 있어요. 동작 줄이기나 데이터 절약을 설정하면 포스터만 보여 줘요. 웹용 영상에서는 오디오 트랙을 빼고, Master와 Preview에는 소리를 남겨요.
+반복해서 입력하는 일에서 시작해, 답변의 근거를 열어 보고 업무 도구를 직접 구성하는 화면까지 이어지는 50초짜리 무음 필름이에요. 홈의 기존 플레이어만 사용해요. 이력서·포트폴리오의 역할과 수치는 루트의 `src/features/portfolio/data/{user,projects,document-content}.ts`를 기준으로 대조해요. 모델이나 엔진을 개발했다는 뜻이 아니에요.
 
-## 준비
+## 다시 렌더하기
 
-루트의 yarn install과 별도로 **이 디렉터리에서** 실행한다. Node 24, npm 11로 검증했다. React 19.2.7은 홈페이지와 같은 버전이며, Remotion 패키지 버전은 모두 4.0.549로 맞췄다. npm ci에 루트 yarn.lock은 사용하지 않는다.
+프로젝트 루트와 별개의 npm 패키지예요. 검수 환경은 Windows, Node 24.18.0, npm 11.16.0, Remotion 4.0.549, Three 0.187.0, Pretendard 1.3.9예요. 로컬 Chromium을 쓰려면 `CHROME_PATH`에 실행 파일을 지정하세요. 기본값은 Windows의 Playwright headless shell, 없으면 Remotion의 Chrome이에요. GPU 드라이버에 따라 `FILM_GL`을 바꿀 수 있어요(기본 angle). 동시 렌더 수는 `FILM_WORKERS`(기본 3)로 정해요.
 
 ```sh
 cd apps/brand-film
 npm ci
-npm run film:studio
-```
-
-Chrome Headless Shell은 Windows Playwright 캐시에서 우선 찾고, 없으면 Remotion의 브라우저 설치 경로를 사용한다. CHROME_PATH로 실행 파일을 지정할 수 있다. 기본 FILM_GL=angle, GPU가 없는 환경에서는 swangle로 바꾸고 FILM_WORKERS=1로 낮춘다. 지정 GPU/브라우저가 달라지면 다시 스틸 검수한다. Blender는 필요 없다. FFmpeg와 FFprobe는 설치 패키지에 포함된다. 공개 배포 전 [Remotion 라이선스](https://www.remotion.dev/license)를 사용 주체에 맞게 확인한다.
-
-## 제작 순서
-
-```sh
 npm run check-types
-npm run film:concepts
-npm run film:styleframes
-npm run film:animatic
-npm run film:contact-sheet -- Animatic
+npm run film:mark
+npm run film:proof
 npm run film:preview
-npm run film:contact-sheet
+node scripts/sheets.mjs Draft
+node scripts/qa.mjs Draft
+npm run film:master
 npm run film:encode:web
-npm run film:render:4k
-npm run film:contact-sheet -- Master
+npm run film:contact-sheet
 npm run film:qa
 ```
 
-- film:render는 preview → styleframes → encode:web 단축 명령이다. 웹용 파일을 덮어쓴다. 마스터는 1080p 확대가 아니라 별도 4K 컴포지션이다.
-- film:verify는 UI 텍스처가 포함된 498번 프레임을 두 번 렌더링해 PNG 전체 바이트를 비교하고 4K 엔딩을 저장한다. film:qa는 이를 다시 수행하고 모든 출력물을 디코딩하므로 각 출력물이 먼저 있어야 한다.
-- film:contact-sheet는 0–39초 각 정초를 왼쪽부터 5칸씩, 전환은 4/8/14/20/26/32/36초 각각 ±0.5초를 가로 11칸씩 출력한다. 12fps 애니매틱만 가장 가까운 프레임을 쓴다.
-- 플레이어 테스트는 저장소 루트에서 `yarn dev --hostname 127.0.0.1 --port 3007` 실행 후 이 폴더에서 `npm run film:browser`. 다른 서버는 FILM_BASE_URL, 다른 Chromium 브라우저는 BROWSER_PATH, 스크린샷은 FILM_SCREENSHOTS=1. 실제 기기 테스트는 별도다.
+- `src/timeline.json`: 장면 경계, 문장, 동작의 기준 시각을 초 단위로 관리해요. `src/index.tsx`의 두 컴포지션은 같은 경과 시간에 같은 그래픽을 그려요. 세부 동작은 각 장면에서 프레임 번호가 아닌 초 단위로 보간해요.
+- `src/Film.tsx`는 로컬 폰트·심볼 로딩을 기다리고, `stage.ts`는 장면을 선택해요. `draw.ts`의 좌표계(1920×1080), 마스크, 재질과 보간식을 공유해요. `npm run film:studio`로 프레임별로 볼 수 있어요.
+- `src/opening.ts` (0–17초): 단어 릴 → 질문 밑줄 → 자동화 트랙 → 세 모듈 → 정렬된 바 → 검색선.
+- `src/knowledge.ts` (17–31초): 질문이 지나는 문서 중 두 장만 밝아지고, 발췌한 줄이 답변으로 모여 원문에 연결돼요. 답변은 점으로 압축돼 다음 질문에 자리를 내줘요.
+- `src/identity.ts` (31–50초): 업무 동사가 도구로 바뀌고, 목적부터 결과까지 이어진 두 경로가 S의 위아래 곡선으로 모여요. 47초부터 이름·직무·주소를 고정해요.
+- `src/studio.tsx`의 기존 S 메시와 반사 조명을 `src/mark.tsx`에서 같은 카메라로 분리 렌더해요. 두 투명 레이어의 위치를 보간하므로 회전하는 모델을 매 프레임 다시 그리지 않아요. 모델이나 조명을 바꿨다면 `film:mark`를 다시 실행하세요. 다른 물체는 2D 경로와 그라디언트로 그려요. 제작용 public에는 이 두 레이어와 서체만 필요해요. 레퍼런스 영상, 실사, UI 캡처, 목업, 사운드트랙은 사용하지 않아요.
 
-## 수정 지점
+## 검수와 사이트 연결
 
-- src/content.ts: 인명, 실제 종료일 기준 경력, 프로젝트, 문구와 문장별 노출 시간·위치. 근무 기간은 루트의 src/utils/employment-period.ts를 공유한다. 확인 원본은 src/features/portfolio/data/{user.ts,experiences.tsx,projects.ts}. 프로젝트 수치를 변경할 땐 원본과 홈 화면 설명부터 확인한다.
-- src/index.tsx: Study, Animatic(768×432/12), Preview(1920×1080/30), Master(3840×2160/60). src/Film.tsx는 프레임과 조판, src/motion.ts는 가속과 감속, src/choreography.tsx는 카메라와 장면 연결, src/sets.tsx는 인터페이스와 문서 세트, src/studio.tsx는 자체 스윕 메시와 HDR 반사 패널을 소유한다. 38초 이후 연출 시간은 고정된다.
-- scripts/assets.mjs: 로컬 [Pretendard 1.3.9 / OFL-1.1](https://github.com/orioncactus/pretendard)과 포트폴리오의 w-corp-genai-rag/01.webp 두 영역을 준비한다. 1600×1000 원본이 바뀌면 크롭 좌표와 민감 정보 노출 여부를 재검수한다. 영상에 별도 외부 폰트 요청은 없다.
-- scripts/score.mjs: 직접 합성한 스테레오 48kHz 스코어. 변경 후 `node scripts/score.mjs`로 다시 생성한다. 타이밍 수정 시 화면 설명, scripts/qa.mjs의 동기 지점, scripts/sheets.mjs의 컷도 동기화한다.
+출력 디렉터리는 `renders/v3/`예요. 사이트에 자동 복사하지 않아요.
 
-## 출력
+1. `style.jpg`, `seams.jpg`, `detail.jpg`에서 대표 컷, 경계, 세부 동작을 보고 초안을 렌더해요. Draft와 Master 각각의 `-story.jpg`는 1초 간격, `-cuts.jpg`는 여섯 경계 전후 1.25초를 0.25초 간격으로 보여줘요.
+2. `qa-Draft.json`, `qa.json`에서 프레임 수와 타임스탬프, 무음, BT.709, yuv420p, faststart(MP4), 전 프레임 디코딩 및 빈 화면 여부를 확인해요. 밝기 변화가 큰 구간은 전환과 대조하고 마지막 3초는 압축 노이즈와 실제 움직임을 구분해요.
+3. Master는 1080p60 H.264 CRF 14, 웹은 1080p30 H.264 CRF 19 및 VP9 CRF 24, 모바일은 960×540p30 H.264 CRF 17이에요. 포스터는 48초 락업이에요. 검수가 끝나면 다음 네 파일만 복사해요. 사이트 경로와 화면 낭독용 요약은 `src/features/portfolio/data/brand-film.ts`에 있어요.
 
-| 용도                         | 상대 경로                                                          |
-| ---------------------------- | ------------------------------------------------------------------ |
-| 조형 비교 / 10개 대표 스틸   | renders/studies.png · renders/styleframes/board.png                |
-| 애니매틱 / 1080p 사운드      | renders/Animatic.mp4 · renders/Preview.mp4                         |
-| 4K 60p 마스터 / 키비주얼     | renders/Master.mp4 · renders/KeyVisual.png                         |
-| 스토리보드 / 전환 검수       | renders/contact-sheets/{Preview,Master}-{story,cuts}.png           |
-| 무음 웹·모바일 영상과 포스터 | ../../public/brand-film/{film.mp4,film.webm,mobile.mp4,poster.jpg} |
-| 검증                         | renders/qa.json · renders/browser-*.png                            |
+```powershell
+# apps/brand-film에서 실행
+New-Item -ItemType Directory -Force ../../public/brand-film/v3
+Copy-Item -LiteralPath renders/v3/film.mp4,renders/v3/film.webm,renders/v3/mobile.mp4,renders/v3/poster.jpg -Destination ../../public/brand-film/v3/
+# 루트에서 yarn dev 실행 후 별도 터미널에서
+$env:FILM_BASE_URL = "http://localhost:3000/"
+$env:FILM_SCREENSHOTS = "1"
+npm run film:browser
+```
 
-renders와 입력 에셋 복사본은 로컬 생성물이다. 제작 감사·레퍼런스·사운드·회고는 저장소의 로컬 전용 docs에 보관한다. 공개 페이지는 원본 프로젝트의 ./public/brand-film에 있는 버전만 사용한다.
+브라우저 검사는 Edge 또는 `BROWSER_PATH`에 지정한 Chromium을 사용해요. 화면 안팎에서의 재생·정지, 클릭과 터치, 키보드 포커스, 전체 화면, 다운로드 파일 일치, 자동 반복, 모션 줄이기·데이터 절약, 미디어 응답 실패를 확인해요. 루트에서는 `yarn check-types`, `yarn lint`, `yarn test:run`으로 검증해요.
