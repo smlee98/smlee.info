@@ -38,12 +38,6 @@ export const USER: User = {
 좋은 기본값은 배려를 노력에서 구조로 바꾼다.
 `,
   avatar: "https://github.com/smlee98.png",
-  avatarVariants: {
-    lightOff: "https://github.com/smlee98.png",
-    lightOn: "https://github.com/smlee98.png",
-    darkOff: "https://github.com/smlee98.png",
-    darkOn: "https://github.com/smlee98.png",
-  },
   ogImage:
     "/og/simple?title=%EC%9D%B4%EC%8A%B9%EB%AF%BC%20%E2%80%94%20Frontend%20Engineer&description=%EB%94%94%EC%9E%90%EC%9D%B8%20%EC%8B%9C%EC%8A%A4%ED%85%9C%EB%B6%80%ED%84%B0%20%EC%A0%91%EA%B7%BC%EC%84%B1%EA%B9%8C%EC%A7%80",
   timeZone: "Asia/Seoul",
