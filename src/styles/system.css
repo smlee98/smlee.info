@@ -1,5 +1,6 @@
 /* Semantic aliases are set on the document while the lab is active so portals inherit them. */
-:root:has([data-ui-theme="studio"]) {
+:root:has([data-ui-theme="studio"]),
+[data-ui-theme="featured"] {
   --ui-action: var(--studio-accent, #0084ff);
   --ui-action-fg: #fff;
   --ui-switch-off: #e6e9ef;
@@ -8,15 +9,18 @@
   --ui-solid: var(--ui-action);
   --ui-secondary-fg: color-mix(in srgb, var(--ui-action), black 22%);
 }
-:root.dark:has([data-ui-theme="studio"]) {
+:root.dark:has([data-ui-theme="studio"]),
+.dark [data-ui-theme="featured"] {
   --ui-focus: color-mix(in srgb, var(--ui-action), white 45%);
   --ui-secondary-fg: color-mix(in srgb, var(--ui-action), white 60%);
   --ui-field: #27272a;
 }
-:root:has([data-studio-blue="true"]) {
+:root:has([data-studio-blue="true"]),
+[data-ui-theme="featured"] {
   --ui-solid: #0666cf;
 }
-:root.dark:has([data-studio-blue="true"]) {
+:root.dark:has([data-studio-blue="true"]),
+.dark [data-ui-theme="featured"] {
   --ui-action: #56adff;
   --ui-solid: #56adff;
   --ui-action-fg: #132336;
@@ -40,7 +44,7 @@
 }
 
 /* Frames describe available space. Product controls keep their own skin and motion. */
-[data-ui-theme="studio"] {
+:is([data-ui-theme="studio"], [data-ui-theme="featured"]) {
   --show-paper: var(--background);
   --show-stage: color-mix(in srgb, var(--background), #8194af 7%);
   --show-line: color-mix(in srgb, var(--foreground) 10%, transparent);
@@ -51,9 +55,15 @@
   --show-height: 220px;
   --show-caption: 10px;
 }
-.dark [data-ui-theme="studio"] {
+.dark :is([data-ui-theme="studio"], [data-ui-theme="featured"]) {
   --show-stage: color-mix(in srgb, var(--background), #8fa7c3 9%);
   --show-line: color-mix(in srgb, #cbd9f1 14%, transparent);
+}
+[data-ui-theme="featured"] {
+  --show-accent: var(--ui-action);
+  --show-height: 172px;
+  --show-row: 18px;
+  --show-gap: 16px;
 }
 .showcase-collection {
   container-type: inline-size;
@@ -187,6 +197,10 @@
   }
 }
 @media (max-width: 639px) {
+  [data-ui-theme="featured"] {
+    --show-height: 164px;
+    --show-row: 14px;
+  }
   [data-ui-theme="studio"] {
     --show-height: 200px;
     --show-section: 40px;
@@ -200,7 +214,7 @@
   }
 }
 [data-demo][data-offscreen] *,
-[data-ui-theme][data-paused] [data-demo] * {
+.showcase-collection[data-paused] [data-demo] * {
   animation-play-state: paused !important;
 }
 @media (prefers-reduced-motion: reduce) {

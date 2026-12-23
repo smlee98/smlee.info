@@ -1,84 +1,78 @@
-import type { Route } from "next"
 import Link from "next/link"
 import { ArrowRightIcon } from "lucide-react"
 
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/base/ui/button"
-import {
-  ComponentItem,
-  ComponentItemDot,
-  ComponentItemIcon,
-  ComponentItemTitle,
-} from "@/app/(app)/(pages)/components/component-item"
-import { ComponentIcon } from "@/features/doc/components/component-icon"
-import { getComponentDocs } from "@/features/doc/data/documents"
+import { Button } from "@/components/ui/button"
+import { getComponentCollection } from "@/features/system/collection"
+import { FeaturedPreview } from "@/features/system/featured-preview"
+import { PreviewCollection } from "@/features/system/preview"
 
 import { Panel, PanelHeader, PanelTitle, PanelTitleSup } from "./panel"
 import { PanelTitleCopy } from "./panel-title-copy"
 
 const ID = "components"
+const featured = [
+  "bookmark-button",
+  "switch",
+  "number-roll",
+  "tabs",
+  "progress-ring",
+  "color-picker",
+]
 
 export function Components() {
-  const components = getComponentDocs()
+  const { items } = getComponentCollection()
+  const bySlug = new Map(items.map((item) => [item.slug, item]))
 
   return (
     <Panel id={ID}>
       <PanelHeader>
         <PanelTitle>
           <a href={`#${ID}`}>컴포넌트</a>
-          <PanelTitleSup>({components.length})</PanelTitleSup>
+          <PanelTitleSup>({items.length})</PanelTitleSup>
           <PanelTitleCopy id={ID} />
         </PanelTitle>
       </PanelHeader>
-
-      <div className="relative pt-4">
-        <div className="pointer-events-none absolute inset-0 -z-1 grid grid-cols-1 max-sm:hidden sm:grid-cols-2 md:grid-cols-3">
-          <div className="border-r border-line" />
-          <div className="border-r border-line max-md:hidden" />
-        </div>
-
-        <div className="screen-line-bottom h-px" />
-
-        <ul className="grid grid-cols-1 overflow-x-clip sm:grid-cols-2 md:grid-cols-3">
-          {components.slice(0, 12).map((c) => (
-            <li
-              key={c.slug}
-              className={cn(
-                "max-sm:screen-line-bottom",
-                "sm:max-md:nth-[2n+1]:screen-line-bottom",
-                "md:nth-[3n+1]:screen-line-bottom"
-              )}
-            >
-              <ComponentItem href={`/components/${c.slug}` as Route}>
-                <ComponentItemIcon>
-                  <ComponentIcon slug={c.slug} />
-                  {(c.metadata.new || c.metadata.updated) && (
-                    <ComponentItemDot
-                      aria-label={c.metadata.new ? "새로 추가됨" : "수정됨"}
-                    />
-                  )}
-                </ComponentItemIcon>
-                <ComponentItemTitle as="h3">
-                  {c.metadata.title}
-                </ComponentItemTitle>
-              </ComponentItem>
-            </li>
-          ))}
-        </ul>
-
-        <div className="screen-line-top h-4 before:-top-px" />
+      <div className="px-4 py-5" data-ui-theme="featured">
+        <PreviewCollection inventory={featured}>
+          <ul className="showcase-grid">
+            {featured.map((slug) => {
+              const item = bySlug.get(slug)
+              if (!item) throw new Error(`Missing featured component: ${slug}`)
+              return (
+                <li
+                  key={slug}
+                  data-demo={slug}
+                  data-frame={item.frame}
+                  className="flex min-w-0 flex-col"
+                >
+                  <FeaturedPreview slug={slug} kind={item.kind} />
+                  <h3>
+                    <Link
+                      href={item.href}
+                      className="showcase-caption"
+                      prefetch={false}
+                    >
+                      <span>{item.title}</span>
+                      <span lang="en">{item.name}</span>
+                    </Link>
+                  </h3>
+                </li>
+              )
+            })}
+          </ul>
+        </PreviewCollection>
       </div>
-
       <div className="screen-line-top flex justify-center py-2">
         <Button
           className="gap-2 pr-2.5 pl-3"
           variant="secondary"
           size="sm"
-          nativeButton={false}
-          render={<Link href="/components" />}
+          asChild
         >
-          모든 컴포넌트
-          <ArrowRightIcon />
+          <Link href="/components" prefetch={false}>
+            모든 컴포넌트 보기
+            <ArrowRightIcon />
+          </Link>
         </Button>
       </div>
     </Panel>

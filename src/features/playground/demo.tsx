@@ -20,7 +20,7 @@ import { ProgressRing } from "@/registry/transformed/components/progress-ring"
 import { TextFlip } from "@/registry/transformed/components/text-flip"
 import { ThinkingIndicator } from "@/registry/transformed/components/thinking-indicator"
 
-import { wordsFor, type Values } from "./catalog"
+import { settings, wordsFor, type Values } from "./catalog"
 
 const SecondaryDemo = dynamic(() =>
   import("./secondary").then((m) => m.SecondaryDemo)
@@ -226,6 +226,20 @@ function Progress({ values, update }: InteractiveProps) {
         onValueChange={([next]) => update("percent", String(next))}
       />
     </div>
+  )
+}
+
+// Embedded previews should not modify the visitor's drafts in the editor.
+export function StandaloneDemo({ slug }: { slug: string }) {
+  const [values, setValues] = useState(() => settings(slug))
+  return (
+    <Demo
+      slug={slug}
+      values={{ ...values, color: "var(--show-accent)" }}
+      update={(key, value) =>
+        setValues((previous) => ({ ...previous, [key]: value }))
+      }
+    />
   )
 }
 

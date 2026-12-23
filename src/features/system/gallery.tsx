@@ -2,7 +2,6 @@
 
 import {
   memo,
-  Suspense,
   useEffect,
   useMemo,
   useRef,
@@ -35,6 +34,7 @@ import catalog from "./catalog.json"
 import { examples } from "./examples"
 import { groups, showcaseSections } from "./groups"
 import { exampleSource, options, type Values } from "./options"
+import { PreviewCollection, PreviewFrame } from "./preview"
 import { flows, scenarios } from "./scenarios"
 import { Settings } from "./settings"
 import { UsageGuide, type Usage } from "./usage"
@@ -69,59 +69,24 @@ function Example({
   change,
 }: PreviewProps) {
   const View = examples[item.slug] ?? scenarios[item.slug]?.view
-  const ref = useRef<HTMLDivElement>(null)
-  const [near, setNear] = useState(false)
-  const hydrated = useIsClient()
-  const visible = hydrated && (detail || eager || near)
-  useEffect(() => {
-    if (detail || eager || near || !ref.current) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setNear(true)
-      },
-      { rootMargin: "680px 0px" }
-    )
-    observer.observe(ref.current)
-    return () => observer.disconnect()
-  }, [detail, eager, near])
   return (
-    <div
-      ref={ref}
-      data-ui-demo={item.slug}
-      data-detail={detail}
-      data-configurable={Boolean(options[item.slug])}
-      className={detail ? "showcase-detail" : "showcase-frame"}
+    <PreviewFrame
+      slug={item.slug}
+      detail={detail}
+      eager={eager}
+      configurable={Boolean(options[item.slug])}
     >
-      <Suspense
-        fallback={
-          <span role="status" className="text-sm text-muted-foreground">
-            불러오는 중…
-          </span>
-        }
-      >
-        {visible ? (
-          <View
-            {...values}
-            key={
-              item.slug === "progress-bar" ? String(values.start) : item.slug
-            }
-          />
-        ) : (
-          <span
-            data-preview-loading=""
-            className="size-3 rounded-full bg-foreground/10"
-          />
-        )}
-        {visible && (
-          <Settings
-            slug={item.slug}
-            values={values}
-            change={change}
-            detail={detail}
-          />
-        )}
-      </Suspense>
-    </div>
+      <View
+        {...values}
+        key={item.slug === "progress-bar" ? String(values.start) : item.slug}
+      />
+      <Settings
+        slug={item.slug}
+        values={values}
+        change={change}
+        detail={detail}
+      />
+    </PreviewFrame>
   )
 }
 
@@ -256,7 +221,6 @@ export function SystemGallery({ entries }: { entries: Entry[] }) {
     group: parseAsString.withDefault(""),
     component: parseAsString.withDefault(""),
   })
-  const gallery = useRef<HTMLDivElement>(null)
   const [edits, update] = useState<Edits>({})
   function previewProps(slug: string) {
     return {
@@ -312,34 +276,12 @@ export function SystemGallery({ entries }: { entries: Entry[] }) {
     () => showcaseSections(entries, group, q),
     [entries, group, q]
   )
-  useEffect(() => {
-    const root = gallery.current
-    if (!root || active) return
-    const observer = new IntersectionObserver((batch) => {
-      for (const { target, isIntersecting } of batch) {
-        target.toggleAttribute("data-offscreen", !isIntersecting)
-      }
-    })
-    root
-      .querySelectorAll("[data-demo]")
-      .forEach((node) => observer.observe(node))
-    function syncVisibility() {
-      root?.toggleAttribute("data-paused", document.hidden)
-    }
-    syncVisibility()
-    document.addEventListener("visibilitychange", syncVisibility)
-    return () => {
-      observer.disconnect()
-      document.removeEventListener("visibilitychange", syncVisibility)
-    }
-  }, [active, sections])
   const count = sections.reduce(
     (total, section) => total + section.items.length,
     0
   )
   return (
     <div
-      ref={gallery}
       data-ui-theme="studio"
       data-gallery-ready={useIsClient()}
       data-studio-blue={accent === swatches[0]}
@@ -454,7 +396,7 @@ export function SystemGallery({ entries }: { entries: Entry[] }) {
             검색 결과 {count}개
           </span>
           <ReducePreviewMotion.Provider value={reduce}>
-            <div className="showcase-collection">
+            <PreviewCollection inventory={sections}>
               {sections.map(({ group, items }) => (
                 <section
                   data-component-group={group}
@@ -518,7 +460,7 @@ export function SystemGallery({ entries }: { entries: Entry[] }) {
                   </ul>
                 </section>
               ))}
-            </div>
+            </PreviewCollection>
           </ReducePreviewMotion.Provider>
           {!count && (
             <div className="grid justify-items-center gap-3 py-20 text-sm">

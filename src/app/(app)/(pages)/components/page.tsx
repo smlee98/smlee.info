@@ -6,8 +6,7 @@ import { JSON_LD_ID } from "@/config/json-ld"
 import { jsonLdBreadcrumbList, JsonLdScript } from "@/lib/json-ld"
 import { absoluteUrl } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
-import { getComponentDocs } from "@/features/doc/data/documents"
-import { catalog } from "@/features/playground/catalog"
+import { getComponentCollection } from "@/features/system/collection"
 import { SystemGallery } from "@/features/system/gallery"
 
 const title = "컴포넌트"
@@ -38,7 +37,7 @@ export const metadata: Metadata = {
 }
 
 function getCollectionPageJsonLd(
-  docs: { name: string; slug: string }[]
+  items: { name: string; href: string }[]
 ): WithContext<CollectionPage> {
   return {
     "@context": "https://schema.org",
@@ -49,11 +48,12 @@ function getCollectionPageJsonLd(
     url: absoluteUrl("/components"),
     mainEntity: {
       "@type": "ItemList",
-      numberOfItems: docs.length,
-      itemListElement: docs.map((doc, index) => ({
+      numberOfItems: items.length,
+      itemListElement: items.map((item, index) => ({
         "@type": "ListItem",
         position: index + 1,
-        url: absoluteUrl(`/components/${doc.slug}`),
+        name: item.name,
+        url: absoluteUrl(item.href),
       })),
     },
     isPartOf: { "@id": JSON_LD_ID.website },
@@ -61,27 +61,10 @@ function getCollectionPageJsonLd(
 }
 
 export default function Page() {
-  const docs = getComponentDocs()
-  const order = new Map(
-    Object.keys(catalog).map((slug, index) => [slug, index])
-  )
-  const entries = docs
-    .map(({ slug, metadata }) => ({
-      slug,
-      title: metadata.title,
-      isNew: metadata.new,
-    }))
-    .sort(
-      (a, b) =>
-        (order.get(a.slug) ?? order.size) - (order.get(b.slug) ?? order.size)
-    )
+  const { entries, items } = getComponentCollection()
   return (
     <>
-      <JsonLdScript
-        data={getCollectionPageJsonLd(
-          entries.map(({ title, slug }) => ({ name: title, slug }))
-        )}
-      />
+      <JsonLdScript data={getCollectionPageJsonLd(items)} />
       <JsonLdScript
         data={jsonLdBreadcrumbList([
           { name: "홈", href: "/" },
