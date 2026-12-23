@@ -1,0 +1,180 @@
+import assert from "node:assert/strict"
+import { createRequire } from "node:module"
+
+const { chromium } = createRequire(
+  new URL("../apps/brand-film/package.json", import.meta.url)
+)("playwright-core")
+const base = (process.env.SITE_URL ?? "http://127.0.0.1:3174") + "/components"
+const browser = await chromium.launch({
+  executablePath:
+    process.env.CHROME_PATH ??
+    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+})
+const page = await browser.newPage({
+  viewport: { width: 1440, height: 950 },
+  permissions: ["clipboard-read", "clipboard-write"],
+})
+page.setDefaultTimeout(6500)
+const errors = []
+page.on("pageerror", (error) => errors.push(error.message))
+
+const choose = async (demo, label, text) => {
+  await demo.getByRole("combobox", { name: label, exact: true }).click()
+  await page.getByRole("option", { name: text, exact: true }).click()
+  await page.locator("[data-slot=select-content]").waitFor({ state: "hidden" })
+}
+const holdSettings = async (demo) => {
+  await demo.hover()
+  await demo.locator("[data-slot=demo-controls]").waitFor()
+}
+const tests = {
+  "bookmark-button": async (demo) => {
+    const mark = demo.getByRole("button", { name: "북마크" })
+    await mark.press("Space")
+    await demo.getByRole("button", { name: "북마크", pressed: false }).waitFor()
+    await mark.press("Enter")
+    await demo.getByRole("button", { name: "북마크", pressed: true }).waitFor()
+  },
+  "copy-button": async (demo) => {
+    await demo
+      .getByRole("textbox", { name: "복사할 문구" })
+      .fill("이 문구를 복사해요")
+    await demo.getByText("이 문구를 복사해요", { exact: true }).waitFor()
+    await demo.getByRole("button", { name: "샘플 문구 복사" }).click()
+    await demo.getByRole("status").getByText("복사했어요").waitFor()
+    assert.equal(
+      await page.evaluate(() => navigator.clipboard.readText()),
+      "이 문구를 복사해요"
+    )
+  },
+  "progress-ring": async (demo) => {
+    const slider = demo.getByRole("slider", { name: "진행률 조절" })
+    await slider.press("ArrowRight")
+    assert.equal(
+      await demo.getByRole("progressbar").getAttribute("aria-valuenow"),
+      "73"
+    )
+  },
+  "icon-swap": async (demo) => {
+    await demo.getByRole("button", { name: /해 아이콘/ }).click()
+    await demo.getByRole("button", { name: /달 아이콘/ }).waitFor()
+  },
+  "dot-grid-spotlight": async (demo) => {
+    const field = demo.getByRole("button", { name: /점 위에서/ })
+    const canvas = field.locator("canvas")
+    await canvas.waitFor()
+    const before = await canvas.evaluate((el) => el.toDataURL())
+    await field.press("Space")
+    await page.waitForFunction(
+      ({ before }) =>
+        document
+          .querySelector('[data-demo="dot-grid-spotlight"] canvas')
+          ?.toDataURL() !== before,
+      { before }
+    )
+    await choose(demo, "점 간격", "18px")
+    assert.match(
+      await demo.getByRole("combobox", { name: "점 간격" }).innerText(),
+      /18px/
+    )
+  },
+  "number-roll": async (demo) => {
+    await choose(demo, "변경 단위", "10")
+    await demo.getByRole("button", { name: "숫자 늘리기" }).press("Enter")
+    assert.match(await demo.locator("[aria-live=polite]").innerText(), /1,309/)
+  },
+  "thinking-indicator": async (demo) => {
+    await demo
+      .getByRole("textbox", { name: "안내 문구" })
+      .fill("작업을 준비해요")
+    await demo
+      .getByRole("status")
+      .getByText("작업을 준비해요", { exact: true })
+      .first()
+      .waitFor()
+    await choose(demo, "속도", "1.5배")
+    assert.match(
+      await demo.getByRole("combobox", { name: "속도" }).innerText(),
+      /1.5배/
+    )
+  },
+  "text-flip": async (demo) => {
+    await demo
+      .getByRole("textbox", { name: "문구 (쉼표로 구분)" })
+      .fill("첫 장면,다음 장면")
+    await demo.getByText("첫 장면", { exact: true }).waitFor()
+    const control = demo.locator("[data-slot=playback]")
+    const before = await control.getAttribute("aria-label")
+    await control.click()
+    assert.notEqual(await control.getAttribute("aria-label"), before)
+  },
+  "middle-truncation": async (demo) => {
+    const file = demo.locator("div[title]").first()
+    const width = (await file.boundingBox()).width
+    await choose(demo, "너비", "40%")
+    assert.ok((await file.boundingBox()).width < width)
+  },
+  "chevrons-up-down-icon": async (demo) => {
+    const icon = demo.getByRole("button", { name: "화살표 방향 바꾸기" })
+    await icon.press("Enter")
+    assert.equal(await icon.getAttribute("aria-pressed"), "true")
+    await icon.press("Enter")
+    assert.equal(await icon.getAttribute("aria-pressed"), "false")
+  },
+  haptic: async (demo) => {
+    await demo.getByRole("radio", { name: "두 번", exact: true }).click()
+    await demo.getByRole("button", { name: "진동 체험하기" }).click()
+    await demo
+      .getByRole("status")
+      .getByText("이 기기에서는 진동을 지원하지 않아요")
+      .waitFor()
+  },
+  "github-contributions": async (demo) => {
+    const squares = demo.locator("svg rect")
+    await squares.first().waitFor()
+    const previous = await squares.evaluateAll((nodes) =>
+      nodes.map((node) => getComputedStyle(node).fill)
+    )
+    await demo.getByRole("radio", { name: "겨울", exact: true }).click()
+    assert.notDeepEqual(
+      await squares.evaluateAll((nodes) =>
+        nodes.map((node) => getComputedStyle(node).fill)
+      ),
+      previous
+    )
+  },
+}
+
+try {
+  await page.goto(base, { waitUntil: "domcontentloaded" })
+  const requested = process.argv.slice(2)
+  const failures = []
+  const search = page.getByRole("searchbox", { name: "컴포넌트 검색" })
+  for (const [slug, test] of Object.entries(tests)) {
+    if (requested.length && !requested.includes(slug)) continue
+    try {
+      await search.fill(slug)
+      const demo = page.locator('[data-demo="' + slug + '"]')
+      await holdSettings(demo)
+      await test(demo)
+      const caption = demo.getByRole("link")
+      assert.equal(await caption.getAttribute("href"), "/components/" + slug)
+      await caption.click()
+      await page.waitForURL(base + "/" + slug, {
+        waitUntil: "domcontentloaded",
+        timeout: 25000,
+      })
+      await page.getByRole("heading", { level: 1 }).waitFor()
+      await page.goBack({ waitUntil: "domcontentloaded" })
+      console.log("PASS", slug, "interaction + detail")
+    } catch (error) {
+      failures.push(slug)
+      console.error("FAIL", slug, error.message)
+      await page.goto(base, { waitUntil: "domcontentloaded" })
+    }
+  }
+  assert.deepEqual(failures, [])
+  assert.deepEqual(errors, [])
+} finally {
+  await browser.close()
+}
