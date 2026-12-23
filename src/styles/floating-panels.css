@@ -1,0 +1,134 @@
+/* Animate the Radix surface, not the positioner's transform. */
+[data-ui-floating] {
+  --floating-x: 0px;
+  --floating-y: 0px;
+}
+[data-ui-floating][data-side="top"] {
+  --floating-y: 4px;
+}
+[data-ui-floating][data-side="bottom"] {
+  --floating-y: -4px;
+}
+[data-ui-floating][data-side="left"] {
+  --floating-x: 4px;
+}
+[data-ui-floating][data-side="right"] {
+  --floating-x: -4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-ui-floating]:is(
+    [data-state="open"],
+    [data-state="delayed-open"],
+    [data-state="instant-open"]
+  ) {
+    animation: ui-floating-in var(--ui-enter, 150ms) var(--ui-ease, ease-out)
+      both;
+  }
+  [data-ui-floating][data-state="closed"] {
+    animation: ui-floating-out var(--ui-fast, 100ms) ease-in both;
+  }
+  [data-ui-sheet-panel][data-side="top"] {
+    --sheet-offset-y: -100%;
+  }
+  [data-ui-sheet-panel][data-side="bottom"] {
+    --sheet-offset-y: 100%;
+  }
+  [data-ui-sheet-panel][data-side="left"] {
+    --sheet-offset-x: -100%;
+  }
+  [data-ui-sheet-panel][data-side="right"] {
+    --sheet-offset-x: 100%;
+  }
+  [data-ui-sheet-panel][data-state="open"] {
+    animation: ui-sheet-in var(--ui-settle, 250ms) var(--ui-ease, ease-out) both;
+  }
+  [data-ui-sheet-panel][data-ui-drawer][data-state="open"] {
+    animation-duration: 200ms;
+    animation-timing-function: var(--ui-spring, ease-out);
+  }
+  [data-ui-sheet-panel][data-state="closed"] {
+    animation: ui-sheet-out var(--ui-enter, 150ms) ease-in both;
+    transition: none;
+  }
+  [data-slot="sheet-overlay"][data-state="open"] {
+    animation: ui-sheet-overlay-in var(--ui-enter, 150ms)
+      var(--ui-ease, ease-out) both;
+  }
+  [data-slot="sheet-overlay"][data-state="closed"] {
+    animation: ui-sheet-overlay-out var(--ui-enter, 150ms) ease-in both;
+  }
+}
+
+@keyframes ui-floating-in {
+  from {
+    opacity: 0;
+    translate: var(--floating-x) var(--floating-y);
+    scale: 0.98;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+    scale: 1;
+  }
+}
+@keyframes ui-floating-out {
+  from {
+    opacity: 1;
+    translate: none;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    translate: calc(var(--floating-x) / 2) calc(var(--floating-y) / 2);
+    scale: 0.985;
+  }
+}
+@keyframes ui-sheet-in {
+  from {
+    transform: translate(
+      var(--sheet-offset-x, 0px),
+      var(--sheet-offset-y, 0px)
+    );
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes ui-sheet-out {
+  from {
+    transform: translateY(var(--sheet-dismiss-offset, 0px));
+  }
+  to {
+    transform: translate(
+      var(--sheet-offset-x, 0px),
+      var(--sheet-offset-y, 0px)
+    );
+  }
+}
+@keyframes ui-sheet-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ui-sheet-overlay-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.ui-toaster [data-sonner-toast] {
+  box-shadow: var(--ui-shadow-overlay, 0 8px 24px rgb(0 0 0 / 0.1));
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-toaster [data-sonner-toast] {
+    transition: none !important;
+    animation: none !important;
+  }
+}

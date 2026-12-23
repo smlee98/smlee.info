@@ -1,0 +1,295 @@
+[data-lab-switch] {
+  --switch-thumb: 22px;
+  --switch-pressed: 28px;
+  --switch-inset: 3px;
+  width: 51px;
+  height: 28px;
+  border-radius: 999px;
+  background-color: var(--ui-switch-off, #e6e9ef);
+  transition: background-color 300ms ease;
+}
+.dark [data-lab-switch] {
+  --ui-switch-off: #2f3742;
+}
+[data-lab-switch][data-state="checked"] {
+  background-color: var(--ui-action, var(--primary));
+}
+[data-lab-switch][data-size="sm"] {
+  --switch-thumb: 12px;
+  --switch-pressed: 16px;
+  --switch-inset: 2px;
+  width: 32px;
+  height: 16px;
+}
+[data-lab-switch][data-size="lg"] {
+  --switch-thumb: 26px;
+  --switch-pressed: 32px;
+  width: 59px;
+  height: 32px;
+}
+[data-lab-switch] > [data-slot="switch-thumb"] {
+  width: var(--switch-thumb);
+  height: var(--switch-thumb);
+  inset-inline-start: var(--switch-inset);
+  transition: inset-inline-start 285ms cubic-bezier(0.22, 1.27, 0.46, 1);
+}
+[data-lab-switch][data-state="checked"] > [data-slot="switch-thumb"] {
+  inset-inline-start: calc(100% - var(--switch-thumb) - var(--switch-inset));
+}
+[data-lab-switch] > [data-slot="switch-thumb"]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--switch-thumb);
+  border-radius: 999px;
+  background: white;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 18%);
+  transition: width var(--ui-press-out, 190ms) cubic-bezier(0.22, 0.76, 0.27, 1);
+}
+[data-lab-switch][data-state="checked"] > [data-slot="switch-thumb"]::before {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-lab-switch]:active:not([data-disabled])
+    > [data-slot="switch-thumb"]::before {
+    width: var(--switch-pressed);
+    transition-duration: var(--ui-press-in, 95ms);
+  }
+}
+[data-lab-check] [data-draw] {
+  stroke-dashoffset: 1;
+}
+[data-lab-check] [data-state="checked"] > svg > [data-draw] {
+  stroke-dashoffset: 0;
+  animation: lab-check-draw 350ms ease-out 80ms both;
+}
+@keyframes lab-check-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+[data-slot="floating-field"] {
+  --field-inset: 14px;
+  --field-lift: -10px;
+  --field-scale: 0.786;
+  --field-accent: var(--ui-focus, var(--ring));
+  color: var(--foreground);
+  height: 50px;
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius-control, 12px);
+  background-color: var(--ui-field, var(--card));
+  transition:
+    border-color 140ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+[data-slot="floating-field"][data-appearance="line"] {
+  --field-inset: 0px;
+  --field-lift: -22px;
+  --field-scale: 0.857;
+  height: 54px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+}
+[data-slot="floating-field"][data-appearance="line"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--field-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 450ms cubic-bezier(0.65, 0, 0.35, 1);
+  pointer-events: none;
+}
+[data-slot="floating-field"][data-appearance="line"]:dir(rtl)::after {
+  transform-origin: right center;
+}
+[data-slot="floating-field"][data-appearance="line"]:focus-within::after {
+  transform: scaleX(1);
+}
+[data-slot="floating-field"][data-appearance="box"][data-variant="secondary"] {
+  border-color: transparent;
+  background: var(--muted);
+}
+[data-slot="floating-field"][data-appearance="box"]:focus-within {
+  border-color: var(--field-accent);
+  background-color: color-mix(
+    in srgb,
+    var(--field-accent) 5%,
+    var(--ui-field, var(--card))
+  );
+}
+[data-slot="floating-field"]:has([aria-invalid="true"]) {
+  --field-accent: var(--destructive);
+  --field-label: var(--destructive);
+  border-color: var(--destructive);
+}
+[data-slot="floating-field"]:has(input:disabled) {
+  opacity: 0.6;
+}
+[data-slot="floating-field-input"] {
+  height: 100%;
+  padding-block: 16px 0;
+  padding-inline: var(--field-inset) calc(var(--field-inset) + 28px);
+  border-radius: inherit;
+}
+[data-appearance="line"] > [data-slot="floating-field-label"] {
+  top: calc(50% - 5px);
+}
+[data-appearance="line"] > [data-slot="floating-field-input"] {
+  padding-top: 9px;
+}
+[data-slot="floating-field-label"] {
+  position: absolute;
+  inset-inline-start: var(--field-inset);
+  top: calc(50% - 10px);
+  max-width: calc(100% - 40px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.3px;
+  color: var(--muted-foreground);
+  transform-origin: left top;
+  transition:
+    transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 250ms;
+}
+[data-slot="floating-field-label"]:dir(rtl) {
+  transform-origin: right top;
+}
+[data-slot="floating-field"]:is(
+    :focus-within,
+    :has(input:not(:placeholder-shown))
+  )
+  > [data-slot="floating-field-label"] {
+  transform: translateY(var(--field-lift)) scale(var(--field-scale));
+}
+[data-slot="floating-field"]:focus-within > [data-slot="floating-field-label"] {
+  color: var(--field-label, var(--ui-secondary-fg, var(--foreground)));
+}
+[data-slot="floating-field-clear"] {
+  position: absolute;
+  inset-inline-end: 5px;
+  top: calc(50% - 14px);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+[data-slot="floating-field-clear"]:hover {
+  background: var(--muted);
+}
+[data-slot="floating-field-clear"]:focus-visible {
+  outline: 2px solid var(--field-accent);
+  outline-offset: -2px;
+}
+[data-slot="floating-field"]:has(
+    input:is(:placeholder-shown, :disabled, [readonly])
+  )
+  > [data-slot="floating-field-clear"] {
+  display: none;
+}
+
+[data-lab-accordion] {
+  position: relative;
+}
+[data-lab-accordion="box"] {
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius-control, 12px);
+  background: var(--ui-field, var(--card));
+}
+[data-lab-accordion="list"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 14px 0;
+  height: 1px;
+  background: var(--border);
+  transition: inset-inline 300ms ease;
+  pointer-events: none;
+}
+[data-lab-accordion="list"][data-state="open"]::after {
+  inset-inline: 0;
+}
+[data-lab-accordion] [data-slot="accordion-trigger"] {
+  min-height: 48px;
+  padding: 10px 14px;
+  transition:
+    color 300ms ease,
+    background-color 300ms ease;
+}
+[data-lab-accordion="box"] [data-slot="accordion-trigger"] {
+  min-height: 46px;
+}
+[data-lab-accordion] [data-slot="accordion-trigger"][data-state="open"] {
+  color: var(--ui-focus, var(--ring));
+  font-weight: 600;
+}
+[data-lab-accordion] [data-slot="accordion-arrow"] {
+  width: 18px;
+  height: 18px;
+  transition:
+    rotate 300ms ease,
+    color 300ms ease;
+}
+[data-lab-accordion]
+  [data-slot="accordion-trigger"][data-state="open"]
+  [data-slot="accordion-arrow"] {
+  rotate: 180deg;
+  color: var(--foreground);
+}
+[data-lab-accordion] [data-slot="accordion-content"][data-state="open"] {
+  animation: lab-expand 300ms ease;
+}
+[data-lab-accordion] [data-slot="accordion-content"][data-state="closed"] {
+  animation: lab-collapse 300ms ease both;
+}
+[data-lab-accordion] [data-slot="accordion-body"] {
+  border-top: 1px solid var(--border);
+  padding: 12px 14px 15px;
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 18px;
+}
+@keyframes lab-expand {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+@keyframes lab-collapse {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-lab-switch],
+  [data-lab-switch] > [data-slot="switch-thumb"],
+  [data-lab-switch] > [data-slot="switch-thumb"]::before,
+  [data-lab-accordion] [data-slot],
+  [data-lab-accordion]::after,
+  [data-slot="floating-field"],
+  [data-slot="floating-field"]::after,
+  [data-slot="floating-field-label"],
+  [data-lab-check] [data-state="checked"] > svg > [data-draw] {
+    animation: none !important;
+    transition: none !important;
+  }
+}

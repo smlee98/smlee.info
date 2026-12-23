@@ -6,15 +6,12 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <div
       data-slot="table-container"
-      className="-mx-(--page-padding) my-[1.25em] flex overflow-x-auto prose-table:m-0"
+      className="w-full min-w-0 overflow-x-auto rounded-xl bg-card text-card-foreground in-[.prose]:my-5"
     >
-      <div className="grow px-(--page-padding)">
+      <div className="min-w-full">
         <table
           data-slot="table"
-          className={cn(
-            "min-w-full [&_td]:min-w-37.5 [&_th]:text-left",
-            className
-          )}
+          className={cn("w-full text-sm [&_th]:text-start", className)}
           {...props}
         />
       </div>
@@ -26,7 +23,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b", className)}
+      className={cn("bg-foreground/5 [&_tr]:border-0", className)}
       {...props}
     />
   )
@@ -46,7 +43,10 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   return (
     <tr
       data-slot="table-row"
-      className={cn("border-b border-line", className)}
+      className={cn(
+        "border-b border-border/60 transition-colors hover:bg-muted/60 data-[state=selected]:bg-blue-500/10",
+        className
+      )}
       {...props}
     />
   )
@@ -56,7 +56,10 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   return (
     <th
       data-slot="table-head"
-      className={cn("p-2 font-medium text-foreground first:ps-0", className)}
+      className={cn(
+        "px-3 py-2 text-xs font-medium text-muted-foreground",
+        className
+      )}
       {...props}
     />
   )
@@ -66,7 +69,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
   return (
     <td
       data-slot="table-cell"
-      className={cn("p-2 first:ps-0", className)}
+      className={cn("px-3 py-2.5", className)}
       {...props}
     />
   )

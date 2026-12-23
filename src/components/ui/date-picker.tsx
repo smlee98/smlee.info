@@ -1,0 +1,485 @@
+"use client"
+
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+} from "react"
+import { format, parseISO } from "date-fns"
+import { CalendarDays, Clock3 } from "lucide-react"
+
+import { Button } from "@/components/ui/button"
+import { Calendar, type DateRange } from "@/components/ui/calendar"
+import { temporalError } from "@/components/ui/date-time-value"
+import { Input } from "@/components/ui/input"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+
+function parse(value: string) {
+  return value && !temporalError("date", value) ? parseISO(value) : undefined
+}
+
+type FieldProps = ComponentProps<"input"> & {
+  label: string
+  picker?: boolean
+  locale?: string
+}
+type Bounds = Pick<FieldProps, "min" | "max" | "step"> & {
+  stepBase?: string | number
+}
+
+function ClockPicker({
+  initial,
+  bounds,
+  onSelect,
+}: {
+  initial: string
+  bounds: Bounds
+  onSelect: (value: string) => void
+}) {
+  const [hour, setHour] = useState(initial.slice(0, 2) || "09")
+  const [minute, setMinute] = useState(initial.slice(3, 5) || "00")
+  const candidate = hour + ":" + minute
+  const error = temporalError("time", candidate, bounds)
+  const options = (length: number) =>
+    Array.from({ length }, (_, i) => String(i).padStart(2, "0"))
+  const hours = options(24),
+    minutes = options(60)
+  return (
+    <div className="grid gap-3 p-1">
+      <p className="text-sm font-semibold">
+        시간 선택{" "}
+        <span className="ml-1 text-xs font-normal text-muted-foreground">
+          24시간제
+        </span>
+      </p>
+      <div className="flex items-center gap-2">
+        <Select value={hour} onValueChange={setHour}>
+          <SelectTrigger aria-label="시" className="flex-1">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent
+            position="popper"
+            className="max-h-[min(16rem,var(--radix-select-content-available-height))] min-w-24"
+          >
+            {hours.map((value) => (
+              <SelectItem key={value} value={value}>
+                {value}시
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <span aria-hidden className="text-muted-foreground">
+          :
+        </span>
+        <Select value={minute} onValueChange={setMinute}>
+          <SelectTrigger aria-label="분" className="flex-1">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent
+            position="popper"
+            className="max-h-[min(16rem,var(--radix-select-content-available-height))] min-w-24"
+          >
+            {minutes.map((value) => (
+              <SelectItem key={value} value={value}>
+                {value}분
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <Button
+        type="button"
+        disabled={Boolean(error)}
+        onClick={() => onSelect(candidate)}
+      >
+        적용
+      </Button>
+      {error && (
+        <p role="status" className="text-xs text-muted-foreground">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+
+function TemporalField({
+  kind,
+  label,
+  id,
+  picker = true,
+  locale,
+  ref,
+  form,
+  value,
+  defaultValue,
+  min,
+  max,
+  step,
+  disabled,
+  readOnly,
+  onChange,
+  onBlur,
+  onInvalid,
+  inputMode,
+  placeholder,
+  ...props
+}: FieldProps & { kind: "date" | "time" }) {
+  const generated = useId()
+  const inputId = id ?? generated
+  const node = useRef<HTMLInputElement | null>(null)
+  const [open, setOpen] = useState(false)
+  const [snapshot, setSnapshot] = useState("")
+  const [touched, setTouched] = useState(false)
+  const [error, setError] = useState("")
+  const bounds = { min, max, step, stepBase: String(defaultValue ?? "") }
+  const date = kind === "date"
+  const triggerLabel = date ? "달력 열기" : "시간 선택 열기"
+  const Icon = date ? CalendarDays : Clock3
+
+  useLayoutEffect(() => {
+    const input = node.current
+    if (!input) return
+    const update = () =>
+      input.setCustomValidity(
+        temporalError(kind, input.value, {
+          min,
+          max,
+          step,
+          stepBase: String(defaultValue ?? ""),
+        })
+      )
+    update()
+    const owner = input.form
+    const reset = (event: Event) =>
+      queueMicrotask(() => {
+        if (!event.defaultPrevented) {
+          update()
+          setTouched(false)
+          setError("")
+        }
+      })
+    owner?.addEventListener("reset", reset)
+    return () => owner?.removeEventListener("reset", reset)
+  }, [kind, min, max, step, value, defaultValue, form])
+
+  function choose(next: string) {
+    const input = node.current
+    if (!input || input.disabled || input.readOnly) return
+    // Native setter bypasses React's value tracker; the input event then
+    // travels through the same public onChange path as typing and paste.
+    const setter = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value"
+    )?.set
+    setter?.call(input, next)
+    input.dispatchEvent(new Event("input", { bubbles: true }))
+    setOpen(false)
+  }
+
+  const feedback =
+    (touched &&
+      (value === undefined
+        ? error
+        : temporalError(kind, String(value), bounds))) ||
+    ""
+  return (
+    <div data-slot={kind + "-field"} className="grid min-w-0 gap-1.5">
+      {label && (
+        <label htmlFor={inputId} className="text-sm font-medium">
+          {label}
+        </label>
+      )}
+      <div className="relative min-w-0">
+        <Input
+          {...props}
+          type="text"
+          id={inputId}
+          form={form}
+          value={value}
+          defaultValue={defaultValue}
+          inputMode={inputMode}
+          placeholder={placeholder ?? (date ? "YYYY-MM-DD" : "HH:MM")}
+          disabled={disabled}
+          readOnly={readOnly}
+          ref={(element) => {
+            node.current = element
+            if (typeof ref === "function") return ref(element)
+            if (ref) ref.current = element
+          }}
+          className={[
+            "tabular-nums",
+            picker && !disabled && !readOnly && "pe-11",
+            props.className,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          aria-invalid={feedback ? true : props["aria-invalid"]}
+          aria-describedby={
+            [props["aria-describedby"], feedback && inputId + "-error"]
+              .filter(Boolean)
+              .join(" ") || undefined
+          }
+          onKeyDown={(e) => {
+            props.onKeyDown?.(e)
+            if (
+              e.defaultPrevented ||
+              date ||
+              disabled ||
+              readOnly ||
+              e.nativeEvent.isComposing ||
+              e.altKey ||
+              e.ctrlKey ||
+              e.metaKey ||
+              e.shiftKey ||
+              (e.key !== "ArrowUp" && e.key !== "ArrowDown")
+            )
+              return
+
+            // Match the text field's bounds and step without involving the user's timezone.
+            const current = e.currentTarget.value
+            const interval = Number(step ?? 60)
+            if (
+              !/^\d{2}:\d{2}$/.test(current) ||
+              interval < 60 ||
+              interval % 60
+            )
+              return
+            const [h, m] = current.split(":").map(Number)
+            if (h > 23 || m > 59) return
+            e.preventDefault()
+            const minutes =
+              h * 60 + m + (e.key === "ArrowUp" ? interval : -interval) / 60
+            if (minutes < 0 || minutes >= 1440) return
+            const next = [Math.floor(minutes / 60), minutes % 60]
+              .map((part) => String(part).padStart(2, "0"))
+              .join(":")
+            if (!temporalError(kind, next, bounds)) choose(next)
+          }}
+          onChange={(e) => {
+            const next = temporalError(kind, e.currentTarget.value, bounds)
+            e.currentTarget.setCustomValidity(next)
+            setError(next)
+            onChange?.(e)
+          }}
+          onBlur={(e) => {
+            setTouched(true)
+            setError(temporalError(kind, e.currentTarget.value, bounds))
+            onBlur?.(e)
+          }}
+          onInvalid={(e) => {
+            setTouched(true)
+            setError(temporalError(kind, e.currentTarget.value, bounds))
+            onInvalid?.(e)
+          }}
+        />
+        {picker && !disabled && !readOnly && (
+          <Popover
+            open={open}
+            onOpenChange={(next) => {
+              if (next) setSnapshot(node.current?.value ?? "")
+              setOpen(next)
+            }}
+          >
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="absolute end-0.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+                aria-label={triggerLabel}
+              >
+                <Icon />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent
+              align="end"
+              className={
+                date
+                  ? "w-72 max-w-[calc(100vw-1rem)] rounded-[20px] p-0.5"
+                  : "w-56 rounded-[20px] p-3"
+              }
+              aria-label={date ? "날짜 선택" : "시간 선택"}
+              onOpenAutoFocus={(event) => {
+                const panel = event.currentTarget as HTMLElement | null
+                const initial = panel?.querySelector<HTMLButtonElement>(
+                  '[data-day][aria-pressed="true"]:not([aria-disabled="true"])'
+                )
+                if (initial) {
+                  event.preventDefault()
+                  initial.focus()
+                }
+              }}
+            >
+              {date ? (
+                <Calendar
+                  locale={locale}
+                  selected={parse(snapshot)}
+                  defaultMonth={parse(snapshot) ?? parse(String(min ?? ""))}
+                  disabled={(day) =>
+                    Boolean(
+                      temporalError(kind, format(day, "yyyy-MM-dd"), bounds)
+                    )
+                  }
+                  onSelect={(day) => choose(format(day, "yyyy-MM-dd"))}
+                />
+              ) : (
+                <ClockPicker
+                  initial={
+                    temporalError(kind, snapshot, { step: "any" })
+                      ? ""
+                      : snapshot
+                  }
+                  bounds={bounds}
+                  onSelect={choose}
+                />
+              )}
+            </PopoverContent>
+          </Popover>
+        )}
+      </div>
+      {feedback && (
+        <p
+          id={inputId + "-error"}
+          className="text-xs text-red-700 dark:text-red-300"
+        >
+          {feedback}
+        </p>
+      )}
+    </div>
+  )
+}
+
+export function DateField(props: FieldProps) {
+  return <TemporalField {...props} kind="date" />
+}
+
+export function TimeField(props: FieldProps) {
+  return <TemporalField {...props} kind="time" />
+}
+
+function EditableDate({
+  value,
+  onValueChange,
+  ...props
+}: Omit<FieldProps, "value" | "onChange"> & {
+  value: string
+  onValueChange: (value: string) => void
+}) {
+  const [draft, setDraft] = useState({ previous: value, text: value })
+  if (draft.previous !== value) setDraft({ previous: value, text: value })
+  return (
+    <DateField
+      {...props}
+      value={draft.previous === value ? draft.text : value}
+      onChange={(event) => {
+        const text = event.target.value
+        setDraft({ previous: value, text })
+        if (!temporalError("date", text, props)) onValueChange(text)
+      }}
+    />
+  )
+}
+
+export function DatePicker({
+  value,
+  onValueChange,
+  label = "날짜",
+  ...props
+}: Pick<
+  FieldProps,
+  "name" | "min" | "max" | "disabled" | "readOnly" | "aria-label" | "locale"
+> & {
+  value: string
+  onValueChange: (value: string) => void
+  label?: string
+}) {
+  return (
+    <EditableDate
+      {...props}
+      value={value}
+      onValueChange={onValueChange}
+      label={label}
+    />
+  )
+}
+
+export function DateRangePicker({
+  value,
+  onValueChange,
+}: {
+  value: DateRange | undefined
+  onValueChange: (range: DateRange | undefined) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const text = value
+    ? [value.from, value.to]
+        .filter((date): date is Date => Boolean(date))
+        .map((day) => format(day, "yyyy.MM.dd"))
+        .join(" – ")
+    : "기간 선택"
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button type="button" variant="outline">
+          <CalendarDays />
+          {text}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-72 rounded-[20px] p-0.5">
+        <div className="grid grid-cols-2 gap-2 p-2.5">
+          <EditableDate
+            picker={false}
+            label="시작일"
+            value={value ? format(value.from, "yyyy-MM-dd") : ""}
+            onValueChange={(valueText) => {
+              const from = parse(valueText)
+              onValueChange(
+                from
+                  ? {
+                      from,
+                      to: value?.to && value.to >= from ? value.to : undefined,
+                    }
+                  : undefined
+              )
+            }}
+          />
+          <EditableDate
+            picker={false}
+            label="종료일"
+            disabled={!value}
+            min={value ? format(value.from, "yyyy-MM-dd") : undefined}
+            value={value?.to ? format(value.to, "yyyy-MM-dd") : ""}
+            onValueChange={(valueText) => {
+              if (!value) return
+              const day = parse(valueText)
+              if (!day || day >= value.from)
+                onValueChange({ from: value.from, to: day })
+            }}
+          />
+        </div>
+        <Calendar
+          mode="range"
+          selected={value}
+          onSelect={(range) => {
+            onValueChange(range)
+            if (range.to) setOpen(false)
+          }}
+        />
+      </PopoverContent>
+    </Popover>
+  )
+}

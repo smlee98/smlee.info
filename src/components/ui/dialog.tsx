@@ -33,13 +33,19 @@ function DialogClose({
 
 function DialogOverlay({
   className,
+  variant = "opaque",
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
+}: React.ComponentProps<typeof DialogPrimitive.Overlay> & {
+  variant?: "opaque" | "blur" | "transparent"
+}) {
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/20 duration-100 dark:bg-black/40 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50",
+        variant === "opaque" && "bg-black/50 dark:bg-black/60",
+        variant === "blur" && "bg-black/35 backdrop-blur-sm",
+        variant === "transparent" && "bg-transparent",
         className
       )}
       {...props}
@@ -52,18 +58,20 @@ function DialogContent({
   children,
   showCloseButton = true,
   showOverlay = true,
+  overlayVariant,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
   showOverlay?: boolean
+  overlayVariant?: React.ComponentProps<typeof DialogOverlay>["variant"]
 }) {
   return (
     <DialogPortal>
-      {showOverlay && <DialogOverlay />}
+      {showOverlay && <DialogOverlay variant={overlayVariant} />}
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 rounded-2xl bg-background p-6 text-sm shadow-lg ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-md dark:ring-foreground/20 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-5 overflow-y-auto overscroll-contain rounded-3xl bg-popover p-6 text-sm text-popover-foreground shadow-(--ui-shadow-overlay) ring-1 ring-foreground/8 outline-none sm:max-w-md dark:ring-foreground/16",
           className
         )}
         {...props}
@@ -73,11 +81,12 @@ function DialogContent({
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
             <Button
               variant="ghost"
-              className="absolute top-4 right-4"
-              size="icon-sm"
+              className="absolute top-4 right-4 rounded-full bg-muted text-muted-foreground [&_svg]:size-3.5"
+              size="icon-xs"
+              type="button"
             >
               <XIcon />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">닫기</span>
             </Button>
           </DialogPrimitive.Close>
         )}
@@ -90,7 +99,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-2", className)}
+      className={cn("flex flex-col gap-2 pe-6", className)}
       {...props}
     />
   )
@@ -130,7 +139,10 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-base leading-none font-medium", className)}
+      className={cn(
+        "text-lg leading-snug font-semibold tracking-tight",
+        className
+      )}
       {...props}
     />
   )

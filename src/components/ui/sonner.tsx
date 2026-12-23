@@ -6,18 +6,29 @@ import { Toaster as Sonner } from "sonner"
 
 import { cn } from "@/lib/utils"
 
-const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme()
+const Toaster = ({
+  className,
+  toastOptions,
+  style,
+  ...props
+}: ToasterProps) => {
+  const { resolvedTheme } = useTheme()
+  const theme =
+    resolvedTheme === "light" || resolvedTheme === "dark"
+      ? resolvedTheme
+      : "system"
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
-      className="toaster group"
+      theme={theme}
+      className={cn("toaster ui-toaster group", className)}
       toastOptions={{
+        ...toastOptions,
         classNames: {
+          ...toastOptions?.classNames,
           toast: cn(
-            "group-[.toaster]:border-none! group-[.toaster]:shadow-lg!",
-            "group-[.toaster]:ring-1! group-[.toaster]:ring-foreground/10! dark:group-[.toaster]:ring-border!"
+            "group-[.toaster]:border-none! group-[.toaster]:ring-1! group-[.toaster]:ring-foreground/10! dark:group-[.toaster]:ring-border!",
+            toastOptions?.classNames?.toast
           ),
         },
       }}
@@ -26,7 +37,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-bg": "var(--popover)",
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius-xl)",
+          "--border-radius": "var(--ui-radius-surface, 1rem)",
+          ...style,
         } as React.CSSProperties
       }
       {...props}

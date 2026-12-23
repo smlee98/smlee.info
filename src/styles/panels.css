@@ -1,0 +1,143 @@
+[data-slot="tabs-indicator"]:not([hidden]) {
+  position: absolute;
+  pointer-events: none;
+  left: var(--active-x);
+  right: var(--active-right);
+  top: var(--active-y);
+  bottom: var(--active-bottom);
+  border-radius: 999px;
+  background: var(--background);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0/0.04),
+    0 1px 2px rgb(0 0 0/0.04);
+}
+[data-slot="tabs-indicator"][data-direction] {
+  --leading: 240ms;
+  --trailing: var(--tab-trail, 440ms);
+  transition-property: left, right, top, bottom;
+  transition-duration:
+    var(--trailing), var(--leading), var(--trailing), var(--leading);
+  transition-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+}
+[data-slot="tabs-indicator"][data-direction="backward"] {
+  transition-duration:
+    var(--leading), var(--trailing), var(--leading), var(--trailing);
+}
+.dark
+  [data-slot="tabs-list"][data-variant="default"]
+  > [data-slot="tabs-indicator"] {
+  background: var(--accent);
+}
+[data-slot="tabs-list"][data-variant="line"]
+  > [data-slot="tabs-indicator"]:not([hidden]) {
+  top: auto;
+  bottom: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ui-action, var(--foreground));
+  box-shadow: none;
+}
+[data-slot="tabs-list"][data-variant="line"][data-orientation="vertical"]
+  > [data-slot="tabs-indicator"]:not([hidden]) {
+  top: var(--active-y);
+  bottom: var(--active-bottom);
+  left: auto;
+  right: 0;
+  width: 2px;
+  height: auto;
+}
+[data-slot="tabs-list"][data-variant="line"][data-orientation="vertical"]:dir(
+    rtl
+  )
+  > [data-slot="tabs-indicator"]:not([hidden]) {
+  right: auto;
+  left: 0;
+}
+[data-slot="tabs-list"][data-variant="line"] [role="tab"] {
+  color: var(--ui-ink, var(--foreground));
+}
+[data-slot="dialog-overlay"][data-state="open"] {
+  animation: ui-scrim-in var(--ui-enter) ease-out both;
+}
+[data-slot="dialog-overlay"][data-state="closed"] {
+  animation: ui-scrim-out var(--ui-enter) ease-in both;
+}
+[data-slot="dialog-content"][data-state="open"] {
+  animation: ui-dialog-in var(--ui-settle) var(--ui-ease) both;
+}
+[data-slot="dialog-content"][data-state="closed"] {
+  animation: ui-dialog-out 160ms ease-in both;
+}
+
+[data-slot="accordion-content"][data-state="open"] {
+  animation:
+    ui-accordion-in 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    ui-scrim-in 200ms ease-out;
+}
+[data-slot="accordion-content"][data-state="closed"] {
+  animation: ui-accordion-out 180ms ease-in;
+}
+@keyframes ui-accordion-in {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+@keyframes ui-accordion-out {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+@keyframes ui-scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ui-scrim-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ui-dialog-in {
+  from {
+    opacity: 0;
+    scale: 1.05;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes ui-dialog-out {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="tabs-indicator"]:not([hidden]) {
+    transition: none;
+  }
+  [data-slot="dialog-overlay"][data-state],
+  [data-slot="dialog-content"][data-state],
+  [data-slot="accordion-content"][data-state] {
+    animation: none;
+  }
+}

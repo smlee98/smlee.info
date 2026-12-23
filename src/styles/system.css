@@ -1,0 +1,232 @@
+/* Semantic aliases are set on the document while the lab is active so portals inherit them. */
+:root:has([data-ui-theme="studio"]) {
+  --ui-action: var(--studio-accent, #0084ff);
+  --ui-action-fg: #fff;
+  --ui-switch-off: #e6e9ef;
+  --ui-focus: var(--ui-action);
+  --ui-field: var(--background);
+  --ui-solid: var(--ui-action);
+  --ui-secondary-fg: color-mix(in srgb, var(--ui-action), black 22%);
+}
+:root.dark:has([data-ui-theme="studio"]) {
+  --ui-focus: color-mix(in srgb, var(--ui-action), white 45%);
+  --ui-secondary-fg: color-mix(in srgb, var(--ui-action), white 60%);
+  --ui-field: #27272a;
+}
+:root:has([data-studio-blue="true"]) {
+  --ui-solid: #0666cf;
+}
+:root.dark:has([data-studio-blue="true"]) {
+  --ui-action: #56adff;
+  --ui-solid: #56adff;
+  --ui-action-fg: #132336;
+}
+:root:has([data-ui-motion="reduce"])
+  :is(
+    [data-slot],
+    [data-demo],
+    [data-ui-demo],
+    [data-radix-popper-content-wrapper]
+  )
+  *,
+:root:has([data-ui-motion="reduce"]) [data-slot],
+:root:has([data-ui-motion="reduce"]) [data-slot]::after,
+:root:has([data-ui-motion="reduce"]) [data-slot]::before {
+  transition-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition-delay: 0s !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+/* Frames describe available space. Product controls keep their own skin and motion. */
+[data-ui-theme="studio"] {
+  --show-paper: var(--background);
+  --show-stage: color-mix(in srgb, var(--background), #8194af 7%);
+  --show-line: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --show-gap: 20px;
+  --show-row: 26px;
+  --show-section: 52px;
+  --show-radius: 20px;
+  --show-height: 220px;
+  --show-caption: 10px;
+}
+.dark [data-ui-theme="studio"] {
+  --show-stage: color-mix(in srgb, var(--background), #8fa7c3 9%);
+  --show-line: color-mix(in srgb, #cbd9f1 14%, transparent);
+}
+.showcase-collection {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--show-section);
+}
+.showcase-collection > section {
+  min-width: 0;
+}
+.showcase-heading {
+  margin: 0 0 16px 2px;
+  font-size: 1.25rem;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -0.035em;
+}
+.showcase-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--show-row) var(--show-gap);
+}
+@container (min-width: 624px) {
+  .showcase-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .showcase-grid > [data-frame="wide"] {
+    grid-column: span 2;
+  }
+}
+@container (min-width: 968px) {
+  .showcase-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.showcase-frame,
+.showcase-detail {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  background: var(--show-paper);
+  border-radius: var(--show-radius);
+  padding: 20px 16px;
+  box-shadow: inset 0 0 0 1px var(--show-line);
+}
+.showcase-frame {
+  flex: 1;
+  min-height: var(--show-height);
+}
+.showcase-frame[data-configurable="true"] {
+  padding-block: 56px;
+}
+[data-frame="group"] > .showcase-frame {
+  padding-inline: 20px;
+}
+[data-frame="scene"] > .showcase-frame,
+[data-frame="wide"] > .showcase-frame,
+.showcase-detail {
+  background: var(--show-stage);
+  box-shadow: none;
+  min-height: 260px;
+}
+[data-frame="wide"] > .showcase-frame {
+  min-height: 330px;
+}
+.showcase-detail {
+  min-height: 320px;
+  padding: clamp(16px, 4vw, 36px);
+  flex-direction: column;
+}
+/* Keep chat composers compact in the gallery without limiting the full editor. */
+.showcase-frame [data-slot="prompt-input"] > textarea {
+  resize: none;
+  field-sizing: content;
+  min-height: calc(2lh + 0.75rem);
+  max-height: calc(5lh + 0.75rem);
+}
+.showcase-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  text-align: start;
+  gap: 8px;
+  padding: var(--show-caption) 5px 2px;
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 600;
+  letter-spacing: -0.026em;
+  border-radius: 8px;
+  transition: color var(--ui-enter) var(--ui-ease);
+}
+.showcase-caption [lang] {
+  font-size: 13px;
+  font-weight: 450;
+  letter-spacing: -0.012em;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+.showcase-caption:is(:hover, :focus-visible) {
+  color: var(--ui-secondary-fg);
+}
+.showcase-caption:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 3px;
+}
+.showcase-frame > [data-slot="demo-controls"] {
+  position: absolute;
+  inset: auto 12px 12px;
+  z-index: 2;
+}
+@media (hover: hover) {
+  .showcase-frame > [data-slot="demo-controls"] {
+    opacity: 0;
+    pointer-events: none;
+    translate: 0 4px;
+    transition:
+      opacity var(--ui-enter) ease,
+      translate 190ms var(--ui-ease);
+  }
+  [data-demo]:is(
+      :hover,
+      :focus-within,
+      :has([data-slot="demo-controls"] [aria-expanded="true"])
+    )
+    .showcase-frame
+    > [data-slot="demo-controls"] {
+    opacity: 1;
+    pointer-events: auto;
+    translate: 0 0;
+  }
+}
+@media (max-width: 639px) {
+  [data-ui-theme="studio"] {
+    --show-height: 200px;
+    --show-section: 40px;
+    --show-row: 22px;
+  }
+  .showcase-frame[data-configurable="true"] {
+    padding-block: 36px 64px;
+  }
+  .showcase-frame > [data-slot="demo-controls"] {
+    inset-inline: 8px;
+  }
+}
+[data-demo][data-offscreen] *,
+[data-ui-theme][data-paused] [data-demo] * {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-ui-demo] *,
+  [data-ui-demo] *::before,
+  [data-ui-demo] *::after {
+    transition-duration: 0s !important;
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+[data-ui-motion="reduce"] [data-slot="lab-typing"] > .sr-only {
+  position: static;
+  clip-path: none;
+  clip: auto;
+  white-space: pre-wrap;
+  width: auto;
+  height: auto;
+  margin: 0;
+}
+[data-ui-motion="reduce"] [data-slot="lab-typing"] > [aria-hidden] {
+  display: none;
+}
+[data-ui-motion="reduce"] [data-slot="progress-indicator"] {
+  animation: none !important;
+}

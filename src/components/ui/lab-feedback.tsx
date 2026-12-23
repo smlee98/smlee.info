@@ -1,0 +1,370 @@
+"use client"
+
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react"
+import { Bookmark, Heart, ThumbsUp } from "lucide-react"
+
+import { cn } from "@/lib/utils"
+
+export function LoadingDots({
+  className,
+  size = "inline",
+}: {
+  className?: string
+  size?: "inline" | "display"
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center gap-[4.4px]",
+        className
+      )}
+      aria-hidden
+      data-slot="lab-loading-dots"
+      data-size={size}
+    >
+      {[0, 1, 2].map((i) => (
+        <span
+          key={i}
+          className="size-[7.33px] rounded-full bg-current"
+          style={{ animationDelay: i * 150 + "ms" }}
+        />
+      ))}
+    </span>
+  )
+}
+
+export function OrbitLoader({
+  variant = "radial",
+  className,
+}: {
+  variant?: "radial" | "thinking"
+  className?: string
+}) {
+  const radial = variant === "radial"
+  return (
+    <span
+      role="status"
+      aria-label={radial ? "불러오는 중" : "생각하는 중"}
+      className={cn(
+        "relative inline-grid size-20 place-items-center",
+        className
+      )}
+    >
+      <span
+        aria-hidden
+        data-slot="lab-orbit"
+        data-variant={variant}
+        className="relative grid size-14 place-items-center text-[color:var(--ui-action,var(--primary))]"
+      >
+        {Array.from({ length: radial ? 8 : 4 }, (_, i) => (
+          <span
+            key={i}
+            className="absolute size-2.5 rounded-full bg-current"
+            style={
+              {
+                "--orbit-angle": (360 / (radial ? 8 : 4)) * i + "deg",
+                "--orbit-index": i,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </span>
+    </span>
+  )
+}
+
+export function SearchLoader() {
+  return (
+    <svg
+      role="status"
+      aria-label="검색하는 중"
+      data-slot="lab-search-loader"
+      className="size-20 text-[color:var(--ui-action,var(--primary))]"
+      viewBox="0 0 80 80"
+      fill="none"
+    >
+      <rect
+        x="18"
+        y="13"
+        width="40"
+        height="53"
+        rx="8"
+        stroke="currentColor"
+        strokeWidth="2"
+        opacity=".28"
+      />
+      <g
+        className="text-muted-foreground"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      >
+        {[26, 37, 48].map((y, i) => (
+          <path
+            key={y}
+            data-slot="lab-search-line"
+            pathLength="1"
+            d={`M26 ${y}h${i === 2 ? 10 : 22}`}
+          />
+        ))}
+      </g>
+      <g
+        data-slot="lab-search-glass"
+        fill="var(--card)"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+      >
+        <circle cx="46" cy="48" r="9" />
+        <path d="m53 55 8 8" />
+      </g>
+    </svg>
+  )
+}
+
+const marks = { bookmark: Bookmark, like: Heart, good: ThumbsUp }
+const markNames = { bookmark: "북마크", like: "좋아요", good: "추천" }
+const markColors = {
+  bookmark: "var(--ui-action,var(--primary))",
+  like: "#ff4747",
+  good: "var(--ui-action,var(--primary))",
+}
+export function ReactionMark({
+  kind,
+  pressed,
+  onPressedChange,
+  count,
+}: {
+  kind: keyof typeof marks
+  pressed: boolean
+  onPressedChange: (next: boolean) => void
+  count?: React.ReactNode
+}) {
+  const Icon = marks[kind]
+  const paint = useId()
+  const [touched, setTouched] = useState(false)
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={() => {
+        setTouched(true)
+        onPressedChange(!pressed)
+      }}
+      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl text-xl font-semibold text-[color:var(--ui-ink,var(--foreground))] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <Icon
+        key={String(pressed)}
+        aria-hidden
+        data-slot="lab-reaction-mark"
+        data-animated={touched}
+        data-on={pressed}
+        className={count == null ? "size-[42px]" : "size-8"}
+        strokeWidth={1.9}
+        style={{
+          color: pressed ? markColors[kind] : undefined,
+          fill: pressed ? "url(#" + paint + ")" : "none",
+        }}
+      >
+        <defs>
+          <linearGradient id={paint} x1="0" x2="0" y1="0" y2="1">
+            <stop
+              stopColor={
+                kind === "like"
+                  ? "#ff7f7f"
+                  : "color-mix(in srgb,currentColor,white 36%)"
+              }
+            />
+            <stop
+              offset="1"
+              stopColor={kind === "like" ? "#ff3b3b" : "currentColor"}
+            />
+          </linearGradient>
+        </defs>
+      </Icon>
+      <span className="sr-only">{markNames[kind]}</span>
+      {count}
+    </button>
+  )
+}
+
+export function CheckResult({
+  variant = "pop",
+  className,
+}: {
+  variant?: "ring" | "pop"
+  className?: string
+}) {
+  const paint = useId()
+  return (
+    <svg
+      role="img"
+      aria-label="완료"
+      viewBox="0 0 56 56"
+      data-slot="lab-check-result"
+      data-variant={variant}
+      className={cn(
+        "size-14 overflow-visible text-[color:var(--ui-action,var(--primary))]",
+        className
+      )}
+    >
+      <defs>
+        <linearGradient id={paint} x1="0" x2="0" y1="0" y2="100%">
+          <stop offset=".3" stopColor="currentColor" />
+          <stop
+            offset="1"
+            stopColor="color-mix(in srgb,currentColor,white 54%)"
+          />
+        </linearGradient>
+      </defs>
+      <circle
+        data-slot="lab-check-plate"
+        cx="28"
+        cy="28"
+        r="27"
+        fill={`url(#${paint})`}
+      />
+      {variant === "ring" && (
+        <circle
+          data-slot="lab-check-outline"
+          cx="28"
+          cy="28"
+          r="27"
+          fill="none"
+          stroke={`url(#${paint})`}
+          pathLength="1"
+          strokeWidth="4"
+          transform="rotate(-90 28 28)"
+        />
+      )}
+      <polyline
+        data-slot="lab-check-line"
+        points="17,28 24,35 39,21"
+        fill="none"
+        stroke="var(--ui-action-fg, white)"
+        pathLength="1"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+const noMotion = () =>
+  matchMedia("(prefers-reduced-motion: reduce)").matches ||
+  Boolean(document.querySelector('[data-ui-motion="reduce"]'))
+
+function countEase(x: number) {
+  // Invert the reference cubic Bézier's x coordinate before sampling y.
+  let lo = 0,
+    hi = 1
+  for (let i = 0; i < 16; i++) {
+    const t = (lo + hi) / 2,
+      u = 1 - t
+    if (3 * u * u * t * 0.25 + 3 * u * t * t * 0.5 + t * t * t < x) lo = t
+    else hi = t
+  }
+  return 1 - (1 - (lo + hi) / 2) ** 3
+}
+const progressEase = (x: number) => 1 - (1 - x) ** 3
+
+export function useAnimatedValue(
+  value: number,
+  duration = 900,
+  ease = progressEase
+) {
+  const current = useRef(value)
+  const [sample, setSample] = useState(value)
+  useEffect(() => {
+    const start = current.current
+    if (start === value) return
+    if (noMotion()) {
+      const id = requestAnimationFrame(() => {
+        current.current = value
+        setSample(value)
+      })
+      return () => cancelAnimationFrame(id)
+    }
+    let id = 0
+    let t0: number | undefined
+    const tick = (time: number) => {
+      if (t0 === undefined) t0 = time
+      const t = Math.min(1, (time - t0) / duration)
+      current.current = start + (value - start) * (t === 1 ? 1 : ease(t))
+      setSample(current.current)
+      if (t < 1) id = requestAnimationFrame(tick)
+    }
+    id = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(id)
+  }, [value, duration, ease])
+  return sample
+}
+
+export function CountUp({
+  value,
+  className,
+}: {
+  value: number
+  className?: string
+}) {
+  const sample = useAnimatedValue(value, 2500, countEase)
+  return (
+    <span
+      data-slot="lab-count-up"
+      className={cn("font-semibold tabular-nums", className)}
+    >
+      <span className="sr-only">{value.toLocaleString("ko-KR")}</span>
+      <span
+        aria-hidden
+        style={{
+          color: `color-mix(in srgb, var(--muted-foreground), var(--ui-action, var(--primary)) ${value !== 0 ? Math.min(100, Math.max(0, (sample / value) * 100)) : 0}%)`,
+        }}
+      >
+        {Math.round(sample).toLocaleString("ko-KR")}
+      </span>
+    </span>
+  )
+}
+
+export function NumberSlot({ value }: { value: number }) {
+  const str = Math.round(value).toLocaleString("ko-KR")
+  return (
+    <span className="font-semibold tabular-nums" data-slot="lab-number-slot">
+      <span className="sr-only">{str}</span>
+      <span aria-hidden key={str}>
+        {Array.from(str, (ch, i) => {
+          const digit = Number(ch)
+          if (!/^\d$/.test(ch)) return <span key={i}>{ch}</span>
+          const track = Array.from({ length: 20 + digit + 1 }, (_, n) => n % 10)
+          return (
+            <span
+              key={i}
+              className="inline-block h-[1em] w-[.66em] overflow-hidden align-middle leading-none"
+            >
+              <span
+                data-slot="lab-slot-track"
+                className="block"
+                style={
+                  {
+                    "--slot-offset": -(track.length - 1) + "em",
+                    "--slot-duration":
+                      1400 +
+                      300 * str.slice(0, i).replace(/\D/g, "").length +
+                      "ms",
+                  } as CSSProperties
+                }
+              >
+                {track.map((n, j) => (
+                  <span key={j} className="block h-[1em]">
+                    {n}
+                  </span>
+                ))}
+              </span>
+            </span>
+          )
+        })}
+      </span>
+    </span>
+  )
+}
