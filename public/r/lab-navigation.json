@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lab-navigation",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/lab-motion-style.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/lab-navigation.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useRef, type ReactNode } from \"react\"\nimport {\n  motion,\n  useMotionValue,\n  useMotionValueEvent,\n  useReducedMotion,\n  useSpring,\n  useTransform,\n} from \"motion/react\"\n\nexport function BottomTab({\n  items,\n  value,\n  onValueChange,\n  label,\n}: {\n  items: readonly { value: string; label: string; icon: ReactNode }[]\n  value: string\n  onValueChange: (next: string) => void\n  label: string\n}) {\n  const rail = useRef<HTMLDivElement>(null)\n  const selected = useRef<HTMLButtonElement>(null)\n  const x = useSpring(0, { stiffness: 170, damping: 18, mass: 1 })\n  const width = useMotionValue(0)\n  const stretch = useSpring(1, { stiffness: 320, damping: 9 })\n  const squash = useTransform(stretch, (n) => 1 - (n - 1) * 0.6)\n  const reduced = useReducedMotion()\n  useMotionValueEvent(x, \"change\", () => {\n    stretch.set(1 + Math.min(0.35, Math.abs(x.getVelocity()) * 0.0009))\n  })\n  useEffect(() => {\n    const row = rail.current,\n      tab = selected.current\n    if (!row || !tab) return\n    function measure(force: boolean) {\n      if (!row || !tab) return\n      const left = tab.offsetLeft\n      const w = tab.offsetWidth\n      if (\n        force ||\n        w !== width.get() ||\n        reduced ||\n        row.closest('[data-ui-motion=\"reduce\"]')\n      ) {\n        x.jump(left)\n        width.set(w)\n        stretch.jump(1)\n      } else {\n        x.set(left)\n      }\n    }\n    measure(false)\n    const ro = new ResizeObserver(() => measure(false))\n    ro.observe(row)\n    return () => ro.disconnect()\n  }, [items, value, reduced, stretch, width, x])\n  useMotionValueEvent(x, \"animationComplete\", () => stretch.set(1))\n  return (\n    <nav\n      aria-label={label}\n      data-slot=\"lab-bottom-tab\"\n      className=\"mx-auto w-full max-w-[260px]\"\n    >\n      <div\n        ref={rail}\n        className=\"relative flex justify-between rounded-[38px] border bg-popover p-[5px] shadow-sm\"\n      >\n        <motion.span\n          aria-hidden\n          className=\"pointer-events-none absolute inset-y-[5px] left-0 rounded-full bg-muted dark:bg-muted/85\"\n          style={{ x, width, scaleX: stretch, scaleY: squash }}\n        />\n        {items.map((item) => {\n          const current = value === item.value\n          return (\n            <button\n              key={item.value}\n              ref={current ? selected : undefined}\n              type=\"button\"\n              onClick={() => onValueChange(item.value)}\n              aria-current={current ? \"page\" : undefined}\n              className=\"relative grid h-10 min-w-0 flex-1 cursor-pointer place-items-center rounded-full text-[color:var(--ui-secondary-fg,var(--foreground))] outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring\"\n            >\n              <span\n                aria-hidden\n                className=\"motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out\"\n                style={{ transform: current ? \"scale(1.2)\" : undefined }}\n              >\n                {item.icon}\n              </span>\n              <span className=\"sr-only\">{item.label}</span>\n            </button>\n          )\n        })}\n      </div>\n    </nav>\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/lab-navigation.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

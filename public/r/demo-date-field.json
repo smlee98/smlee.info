@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-date-field",
+  "title": "DateField",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/date-picker.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/date-field.tsx",
+      "content": "\"use client\"\n\nimport { DateField } from \"@/components/ui/date-picker\"\n\nexport default function Example() {\n  return (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <DateField\n        label=\"발행일\"\n        defaultValue=\"2026-12-23\"\n        aria-describedby=\"publish-date-hint\"\n      />\n      <p id=\"publish-date-hint\" className=\"text-xs text-muted-foreground\">\n        연도, 월, 일 순서로 입력해 주세요.\n      </p>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/date-field.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "DateField",
+        "path": "@/components/ui/date-picker",
+        "props": [
+          "label",
+          "defaultValue",
+          "aria-describedby"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

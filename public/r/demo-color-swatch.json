@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-color-swatch",
+  "title": "ColorSwatch",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/color-picker.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/color-swatch.tsx",
+      "content": "\"use client\"\n\nimport { ColorSwatch } from \"@/components/ui/color-picker\"\n\nexport default function Example() {\n  return (\n    <div className=\"flex items-center gap-8 text-sm\">\n      <div className=\"grid justify-items-center gap-2 text-xs text-muted-foreground\">\n        <ColorSwatch value=\"#076cea\" label=\"불투명 파랑\" />\n        <span>불투명</span>\n      </div>\n      <div className=\"grid justify-items-center gap-2 text-xs text-muted-foreground\">\n        <ColorSwatch value=\"#076cea99\" label=\"반투명 파랑\" />\n        <span>#076CEA99</span>\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/color-swatch.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "ColorSwatch",
+        "path": "@/components/ui/color-picker",
+        "props": [
+          "value",
+          "label"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-tag-group",
+  "title": "TagGroup",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/tag-group.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/tag-group.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { TagGroup } from \"@/components/ui/tag-group\"\n\nconst initial = [\n  { value: \"design\", label: \"디자인\" },\n  { value: \"docs\", label: \"문서\" },\n  { value: \"web\", label: \"웹\" },\n]\nexport default function Example() {\n  const [items, setItems] = useState(initial)\n  return (\n    <div className=\"grid gap-2\">\n      <p className=\"text-sm font-medium\">프로젝트 태그</p>\n      <TagGroup\n        items={items}\n        onRemove={(value) =>\n          setItems((prior) => prior.filter((item) => item.value !== value))\n        }\n      />\n      <Button variant=\"ghost\" size=\"xs\" onClick={() => setItems(initial)}>\n        복원\n      </Button>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/tag-group.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "TagGroup",
+        "path": "@/components/ui/tag-group",
+        "props": [
+          "items",
+          "onRemove"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant",
+          "size",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

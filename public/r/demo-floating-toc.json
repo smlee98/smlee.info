@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-floating-toc",
+  "title": "FloatingTOC",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/features/system/examples/floating-toc.tsx",
+      "content": "\"use client\"\n\nimport { useId, useMemo, useRef, useState } from \"react\"\n\nconst parts = [\"개요\", \"설치\", \"사용 방법\"]\nconst summaries = [\n  \"작업에 필요한 화면과 도구를 한곳에서 확인해요.\",\n  \"설치한 컴포넌트는 프로젝트에서 바로 편집할 수 있어요.\",\n  \"어떤 값을 전달하고 무엇이 바뀌는지 먼저 확인하세요.\",\n]\nexport default function Example() {\n  const id = useId(),\n    container = useRef<HTMLDivElement>(null)\n  const [active, setActive] = useState(0)\n  const ids = useMemo(() => parts.map((_, i) => id + \"-\" + i), [id])\n  return (\n    <div className=\"flex w-full max-w-64 gap-2\">\n      <div\n        ref={container}\n        className=\"h-36 flex-1 overflow-auto rounded-2xl border bg-popover px-3\"\n        tabIndex={0}\n        aria-label=\"문서\"\n        onScroll={(e) => {\n          const root = e.currentTarget\n          const top = root.getBoundingClientRect().top\n          setActive(\n            ids.reduce(\n              (current, section, i) =>\n                (document.getElementById(section)?.getBoundingClientRect()\n                  .top ?? Infinity) <=\n                top + 22\n                  ? i\n                  : current,\n              0\n            )\n          )\n        }}\n      >\n        {parts.map((label, i) => (\n          <section key={label} id={ids[i]} className=\"h-34 py-4 text-sm\">\n            <h3 className=\"font-semibold\">{label}</h3>\n            <p className=\"mt-1 text-xs text-muted-foreground\">{summaries[i]}</p>\n          </section>\n        ))}\n      </div>\n      <nav className=\"w-17 shrink-0 text-xs\" aria-label=\"목차\">\n        {parts.map((label, i) => (\n          <a\n            href={\"#\" + ids[i]}\n            key={label}\n            aria-current={active === i ? \"location\" : undefined}\n            className=\"block rounded-lg px-1.5 py-2 text-muted-foreground aria-current:bg-background aria-current:text-foreground\"\n            onClick={(e) => {\n              e.preventDefault()\n              const root = container.current\n              const section = document.getElementById(ids[i])\n              if (root && section) {\n                root.scrollTop +=\n                  section.getBoundingClientRect().top -\n                  root.getBoundingClientRect().top\n                setActive(i)\n              }\n            }}\n          >\n            {label}\n          </a>\n        ))}\n      </nav>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/floating-toc.tsx"
+    }
+  ],
+  "meta": {
+    "usage": []
+  },
+  "type": "registry:block"
+}

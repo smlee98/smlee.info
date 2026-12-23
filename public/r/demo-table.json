@@ -1,0 +1,58 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-table",
+  "title": "Table",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "date-fns"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/calendar.json",
+    "https://smlee.info/r/data-table.json",
+    "https://smlee.info/r/date-picker.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/table.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { format, startOfDay } from \"date-fns\"\n\nimport { Button } from \"@/components/ui/button\"\nimport type { DateRange } from \"@/components/ui/calendar\"\nimport { DataTable } from \"@/components/ui/data-table\"\nimport { DateRangePicker } from \"@/components/ui/date-picker\"\n\nexport default function Example() {\n  const [range, setRange] = useState<DateRange>()\n  const [selected, setSelected] = useState<string[]>([])\n  const [limit, setLimit] = useState(3)\n  const [today] = useState(() => startOfDay(new Date()))\n  const rows = [\"검색\", \"메뉴\", \"홈\", \"프로필\", \"설정\", \"통계\"]\n    .map((name, i) => ({\n      name,\n      changes: [12, 3, 8, 19, 5, 2][i],\n      date: new Date(\n        today.getFullYear(),\n        today.getMonth(),\n        today.getDate() - i\n      ),\n    }))\n    .filter(\n      (r) =>\n        !range ||\n        (r.date >= startOfDay(range.from) &&\n          (!range.to || r.date <= startOfDay(range.to)))\n    )\n  return (\n    <div className=\"grid w-full max-w-lg min-w-0 gap-3\">\n      <div className=\"flex flex-wrap items-center justify-between gap-1\">\n        <DateRangePicker value={range} onValueChange={setRange} />\n        <Button\n          size=\"sm\"\n          variant=\"ghost\"\n          onClick={() => {\n            setRange(undefined)\n            setSelected([])\n          }}\n        >\n          초기화\n        </Button>\n      </div>\n      <DataTable\n        rows={rows.slice(0, limit)}\n        label=\"변경 내역\"\n        rowKey={(r) => r.name}\n        columns={[\n          {\n            id: \"name\",\n            label: \"작업\",\n            width: 72,\n            render: (r) => r.name,\n            compare: (a, b) => a.name.localeCompare(b.name, \"ko\"),\n          },\n          {\n            id: \"date\",\n            label: \"수정일\",\n            width: 80,\n            render: (r) => format(r.date, \"MM.dd\"),\n            compare: (a, b) => a.date.getTime() - b.date.getTime(),\n          },\n          {\n            id: \"changes\",\n            label: \"변경 수\",\n            width: 84,\n            render: (row) => (\n              <span className=\"tabular-nums\">{row.changes}건</span>\n            ),\n            compare: (a, b) => a.changes - b.changes,\n          },\n        ]}\n        selected={selected}\n        onSelectionChange={setSelected}\n        onLoadMore={\n          rows.length > limit ? () => setLimit((n) => n + 3) : undefined\n        }\n      />\n      <output className=\"text-xs text-muted-foreground\">\n        {rows.length}건 중{\" \"}\n        {rows.filter((r) => selected.includes(r.name)).length}건 선택\n      </output>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/table.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "DateRangePicker",
+        "path": "@/components/ui/date-picker",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "variant",
+          "onClick"
+        ]
+      },
+      {
+        "name": "DataTable",
+        "path": "@/components/ui/data-table",
+        "props": [
+          "rows",
+          "label",
+          "rowKey",
+          "columns",
+          "selected",
+          "onSelectionChange",
+          "onLoadMore"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

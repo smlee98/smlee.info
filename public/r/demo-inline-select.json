@@ -1,0 +1,58 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-inline-select",
+  "title": "InlineSelect",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/select.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/inline-select.tsx",
+      "content": "\"use client\"\n\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\n\nexport default function Example() {\n  return (\n    <div className=\"flex flex-wrap items-center gap-1 text-sm\">\n      매{\" \"}\n      <Select defaultValue=\"월요일\">\n        <SelectTrigger\n          size=\"sm\"\n          className=\"border-transparent bg-muted shadow-none\"\n          aria-label=\"요일\"\n        >\n          <SelectValue />\n        </SelectTrigger>\n        <SelectContent position=\"popper\">\n          <SelectItem value=\"월요일\">월요일</SelectItem>\n          <SelectItem value=\"수요일\">수요일</SelectItem>\n          <SelectItem value=\"금요일\">금요일</SelectItem>\n        </SelectContent>\n      </Select>\n      에 알려줘요.\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/inline-select.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Select",
+        "path": "@/components/ui/select",
+        "props": [
+          "defaultValue"
+        ]
+      },
+      {
+        "name": "SelectTrigger",
+        "path": "@/components/ui/select",
+        "props": [
+          "size",
+          "className",
+          "aria-label"
+        ]
+      },
+      {
+        "name": "SelectValue",
+        "path": "@/components/ui/select",
+        "props": []
+      },
+      {
+        "name": "SelectContent",
+        "path": "@/components/ui/select",
+        "props": [
+          "position"
+        ]
+      },
+      {
+        "name": "SelectItem",
+        "path": "@/components/ui/select",
+        "props": [
+          "value"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

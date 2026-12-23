@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-voice-visualizer",
+  "title": "VoiceVisualizer",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/voice-input.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/voice-visualizer.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\nimport { useInView, usePageInView } from \"motion/react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { VoiceVisualizer } from \"@/components/ui/voice-input\"\n\nexport default function Example() {\n  const region = useRef<HTMLDivElement>(null)\n  const frame = useRef(0)\n  const inView = useInView(region)\n  const pageInView = usePageInView()\n  const [running, setRunning] = useState(false)\n  const [frames, setFrames] = useState(0)\n  useEffect(() => {\n    if (!running || !inView || !pageInView) return\n    const id = window.setInterval(() => {\n      setFrames(++frame.current)\n      if (frame.current === 64) setRunning(false)\n    }, 125)\n    return () => window.clearInterval(id)\n  }, [inView, pageInView, running])\n  return (\n    <div ref={region} className=\"grid justify-items-center gap-2\">\n      <p className=\"text-xs text-muted-foreground\">\n        마이크 없이 샘플 파형을 확인해요.\n      </p>\n      <VoiceVisualizer\n        level={running ? Math.abs(Math.sin(frames / 4)) * 0.9 : 0}\n        seconds={frames / 8}\n        status={running ? \"recording\" : \"idle\"}\n      />\n      <Button\n        type=\"button\"\n        variant=\"secondary\"\n        size=\"xs\"\n        onClick={() => {\n          if (!running) {\n            frame.current = 0\n            setFrames(0)\n          }\n          setRunning(!running)\n        }}\n      >\n        {running ? \"샘플 중지\" : \"샘플 신호 재생\"}\n      </Button>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/voice-visualizer.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "VoiceVisualizer",
+        "path": "@/components/ui/voice-input",
+        "props": [
+          "level",
+          "seconds",
+          "status"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "variant",
+          "size",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

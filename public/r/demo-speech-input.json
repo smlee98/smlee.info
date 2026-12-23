@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-speech-input",
+  "title": "SpeechInput",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/chat-input.json",
+    "https://smlee.info/r/voice-input.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/speech-input.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { PromptInput } from \"@/components/ui/chat-input\"\nimport { SpeechInput, type SpeechAdapter } from \"@/components/ui/voice-input\"\n\nconst adapter: SpeechAdapter = {\n  start: () => ({\n    finish: () => \"오늘 논의한 내용을 정리해 줘.\",\n    cancel: () => {},\n  }),\n}\nexport default function Example() {\n  const [text, setText] = useState(\"\")\n  const [sent, setSent] = useState(\"\")\n  return (\n    <div className=\"grid w-full max-w-lg gap-2\">\n      <PromptInput\n        value={text}\n        onValueChange={setText}\n        onSend={(v) => {\n          setSent(v)\n          setText(\"\")\n        }}\n        tools={\n          <SpeechInput\n            adapter={adapter}\n            onTranscript={(v) =>\n              setText((x) => [x, v].filter(Boolean).join(\" \"))\n            }\n          />\n        }\n      />\n      <p role=\"status\" className=\"text-xs wrap-anywhere text-muted-foreground\">\n        {sent\n          ? \"로컬 입력: \" + sent\n          : \"샘플 문장으로 동작해요. 실제 녹음은 하지 않아요.\"}\n      </p>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/speech-input.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "PromptInput",
+        "path": "@/components/ui/chat-input",
+        "props": [
+          "value",
+          "onValueChange",
+          "onSend",
+          "tools"
+        ]
+      },
+      {
+        "name": "SpeechInput",
+        "path": "@/components/ui/voice-input",
+        "props": [
+          "adapter",
+          "onTranscript"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

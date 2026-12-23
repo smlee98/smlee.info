@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-text-field",
+  "title": "TextField",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/field.json",
+    "https://smlee.info/r/floating-field.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/text-field.tsx",
+      "content": "\"use client\"\n\nimport { Field, FieldDescription } from \"@/components/ui/field\"\nimport { FloatingField } from \"@/components/ui/floating-field\"\n\nexport default function Example() {\n  return (\n    <Field className=\"w-full max-w-64 gap-1.5\">\n      <FloatingField\n        label=\"이메일\"\n        appearance=\"line\"\n        id=\"txtfield\"\n        type=\"email\"\n        autoComplete=\"email\"\n        defaultValue=\"hello@example.com\"\n        aria-describedby=\"txtfield-note\"\n      />\n      <FieldDescription id=\"txtfield-note\">\n        초대장을 이 주소로 보내요.\n      </FieldDescription>\n    </Field>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/text-field.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Field",
+        "path": "@/components/ui/field",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "FloatingField",
+        "path": "@/components/ui/floating-field",
+        "props": [
+          "label",
+          "appearance",
+          "id",
+          "type",
+          "autoComplete",
+          "defaultValue",
+          "aria-describedby"
+        ]
+      },
+      {
+        "name": "FieldDescription",
+        "path": "@/components/ui/field",
+        "props": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

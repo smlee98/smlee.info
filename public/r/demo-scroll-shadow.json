@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-scroll-shadow",
+  "title": "ScrollShadow",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/scroll-shadow.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/scroll-shadow.tsx",
+      "content": "\"use client\"\n\nimport { ScrollShadow } from \"@/components/ui/scroll-shadow\"\n\nexport default function Example() {\n  return (\n    <ScrollShadow\n      className=\"h-40 w-full max-w-60 px-2\"\n      aria-label=\"최근 작업\"\n      role=\"region\"\n      tabIndex={0}\n    >\n      {[\n        \"설정 화면\",\n        \"인증 흐름\",\n        \"검색 결과\",\n        \"프로필\",\n        \"알림 센터\",\n        \"캘린더\",\n        \"자료실\",\n        \"시작 가이드\",\n      ].map((v, i) => (\n        <p\n          key={v}\n          className=\"flex items-center gap-3 border-b border-foreground/5 py-2.5 text-sm last:border-b-0\"\n        >\n          <span className=\"text-xs text-muted-foreground tabular-nums\">\n            0{i + 1}\n          </span>\n          {v}\n        </p>\n      ))}\n    </ScrollShadow>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/scroll-shadow.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "ScrollShadow",
+        "path": "@/components/ui/scroll-shadow",
+        "props": [
+          "className",
+          "aria-label",
+          "role",
+          "tabIndex"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

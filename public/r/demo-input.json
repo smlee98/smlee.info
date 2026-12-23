@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-input",
+  "title": "Input",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/floating-field.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/input.tsx",
+      "content": "import { FloatingField } from \"@/components/ui/floating-field\"\n\nexport default function Example({\n  variant = \"default\",\n  invalid = false,\n  readOnly = false,\n}: {\n  variant?: \"default\" | \"secondary\"\n  invalid?: boolean\n  readOnly?: boolean\n} = {}) {\n  return (\n    <div className=\"grid w-full max-w-64 gap-3\">\n      <FloatingField\n        label=\"이름\"\n        variant={variant}\n        aria-invalid={invalid}\n        readOnly={readOnly}\n        autoComplete=\"name\"\n        defaultValue=\"이수현\"\n      />\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/input.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "FloatingField",
+        "path": "@/components/ui/floating-field",
+        "props": [
+          "label",
+          "variant",
+          "aria-invalid",
+          "readOnly",
+          "autoComplete",
+          "defaultValue"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

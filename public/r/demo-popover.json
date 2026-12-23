@@ -1,0 +1,70 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-popover",
+  "title": "Popover",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/popover.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/popover.tsx",
+      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\nimport { ArrowDownWideNarrow, Check, ChevronDown } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Popover,\n  PopoverContent,\n  PopoverTitle,\n  PopoverTrigger,\n} from \"@/components/ui/popover\"\n\nexport default function Example({\n  side = \"bottom\",\n  align = \"center\",\n}: {\n  side?: \"bottom\" | \"top\" | \"left\" | \"right\"\n  align?: \"center\" | \"start\" | \"end\"\n} = {}) {\n  const title = useId()\n  const [sort, choose] = useState(\"최근 수정순\")\n  const [open, setOpen] = useState(false)\n  return (\n    <Popover open={open} onOpenChange={setOpen}>\n      <PopoverTrigger asChild>\n        <Button variant=\"secondary\">\n          <ArrowDownWideNarrow />\n          {sort}\n          <ChevronDown />\n        </Button>\n      </PopoverTrigger>\n      <PopoverContent\n        side={side}\n        align={align}\n        aria-labelledby={title}\n        className=\"w-44 gap-0.5 rounded-[18px] p-1.5\"\n      >\n        <PopoverTitle className=\"sr-only\" id={title}>\n          정렬 기준\n        </PopoverTitle>\n        {[\"최근 수정순\", \"이름순\", \"등록순\"].map((item) => (\n          <Button\n            key={item}\n            className=\"justify-between px-3\"\n            variant=\"ghost\"\n            aria-pressed={sort === item}\n            onClick={() => {\n              choose(item)\n              setOpen(false)\n            }}\n          >\n            {item}\n            {sort === item && (\n              <Check className=\"text-[var(--ui-secondary-fg,var(--primary))]\" />\n            )}\n          </Button>\n        ))}\n      </PopoverContent>\n    </Popover>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/popover.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Popover",
+        "path": "@/components/ui/popover",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "name": "PopoverTrigger",
+        "path": "@/components/ui/popover",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant",
+          "key",
+          "className",
+          "aria-pressed",
+          "onClick"
+        ]
+      },
+      {
+        "name": "PopoverContent",
+        "path": "@/components/ui/popover",
+        "props": [
+          "side",
+          "align",
+          "aria-labelledby",
+          "className"
+        ]
+      },
+      {
+        "name": "PopoverTitle",
+        "path": "@/components/ui/popover",
+        "props": [
+          "className",
+          "id"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

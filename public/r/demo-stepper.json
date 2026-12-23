@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-stepper",
+  "title": "Stepper",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/stepper.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/stepper.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Stepper } from \"@/components/ui/stepper\"\n\nconst labels = [\"정보 입력\", \"검토\", \"완료\"]\nexport default function Example() {\n  const [step, setStep] = useState(\"0\")\n  return (\n    <Stepper\n      className=\"w-full max-w-64\"\n      aria-label=\"등록 단계\"\n      value={step}\n      onValueChange={setStep}\n      steps={labels.map((label, i) => ({\n        id: String(i),\n        label,\n        status: i < Number(step) ? \"complete\" : undefined,\n        disabled: i > Number(step) + 1,\n      }))}\n    />\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/stepper.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Stepper",
+        "path": "@/components/ui/stepper",
+        "props": [
+          "className",
+          "aria-label",
+          "value",
+          "onValueChange",
+          "steps"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

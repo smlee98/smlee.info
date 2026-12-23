@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "avatar",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/components/ui/avatar.tsx",
+      "content": "\"use client\"\n\nimport { Children } from \"react\"\nimport { Avatar as Primitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport function Avatar({\n  size = \"default\",\n  className,\n  ...props\n}: React.ComponentProps<typeof Primitive.Root> & {\n  size?: \"sm\" | \"default\" | \"lg\"\n}) {\n  return (\n    <Primitive.Root\n      data-slot=\"avatar\"\n      data-size={size}\n      className={cn(\n        \"relative inline-flex size-10 shrink-0 overflow-hidden rounded-full align-middle text-sm font-medium select-none data-[size=lg]:size-14 data-[size=lg]:text-lg data-[size=sm]:size-7 data-[size=sm]:text-xs\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\nexport function AvatarFallback({\n  className,\n  ...props\n}: React.ComponentProps<typeof Primitive.Fallback>) {\n  return (\n    <Primitive.Fallback\n      data-slot=\"avatar-fallback\"\n      className={cn(\n        \"grid size-full place-items-center bg-secondary text-secondary-foreground\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\nexport function AvatarImage({\n  className,\n  ...props\n}: React.ComponentProps<typeof Primitive.Image>) {\n  return (\n    <Primitive.Image\n      data-slot=\"avatar-image\"\n      className={cn(\"size-full object-cover\", className)}\n      {...props}\n    />\n  )\n}\nexport function AvatarGroupCount({\n  className,\n  ...props\n}: React.ComponentProps<\"span\">) {\n  return (\n    <span\n      data-slot=\"avatar-group-count\"\n      className={cn(\n        \"grid size-10 place-items-center rounded-full bg-muted text-xs font-medium tabular-nums\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\nexport function AvatarGroup({\n  className,\n  children,\n  max,\n  ...props\n}: React.ComponentProps<\"div\"> & { max?: number }) {\n  const items = Children.toArray(children)\n  return (\n    <div\n      data-slot=\"avatar-group\"\n      className={cn(\n        \"isolate flex items-center -space-x-2.5 *:ring-2 *:ring-background\",\n        className\n      )}\n      {...props}\n    >\n      {items.slice(0, max)}\n      {max != null && items.length > max && (\n        <AvatarGroupCount aria-label={\"외 \" + (items.length - max) + \"명\"}>\n          +{items.length - max}\n        </AvatarGroupCount>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/avatar.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

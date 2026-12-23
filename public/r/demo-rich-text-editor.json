@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-rich-text-editor",
+  "title": "RichTextEditor",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/rich-text-editor.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/rich-text-editor.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { RichTextEditor } from \"@/components/ui/rich-text-editor\"\n\nexport default function Example() {\n  const [value, setValue] = useState(\n    \"**안녕하세요**\\n\\n팀에 공유할 내용을 적어 보세요.\"\n  )\n  return <RichTextEditor value={value} onValueChange={setValue} />\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/rich-text-editor.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "RichTextEditor",
+        "path": "@/components/ui/rich-text-editor",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

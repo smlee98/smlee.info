@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "floating-field",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/lab-forms-style.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/floating-field.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, type ComponentProps, type ReactNode } from \"react\"\nimport { X } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\nimport { Input } from \"@/components/ui/input\"\n\ntype Props = Omit<ComponentProps<typeof Input>, \"placeholder\"> & {\n  label: ReactNode\n  appearance?: \"box\" | \"line\"\n}\n\nexport function FloatingField({\n  id,\n  label,\n  appearance = \"box\",\n  variant = \"default\",\n  className,\n  ref,\n  ...props\n}: Props) {\n  const fallback = useId()\n  const fieldId = id ?? fallback\n  const node = useRef<HTMLInputElement | null>(null)\n  return (\n    <div\n      data-slot=\"floating-field\"\n      data-appearance={appearance}\n      data-variant={variant}\n      className={cn(\"relative w-full\", className)}\n    >\n      <Input\n        {...props}\n        id={fieldId}\n        ref={(el) => {\n          node.current = el\n          if (typeof ref === \"function\") return ref(el)\n          if (ref) ref.current = el\n        }}\n        placeholder=\" \"\n        data-slot=\"floating-field-input\"\n        className=\"block w-full border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0\"\n      />\n      <label htmlFor={fieldId} data-slot=\"floating-field-label\">\n        {label}\n      </label>\n      <button\n        type=\"button\"\n        aria-label=\"입력값 지우기\"\n        data-slot=\"floating-field-clear\"\n        onPointerDown={(event) => event.preventDefault()}\n        onClick={() => {\n          const el = node.current\n          if (!el || el.disabled || el.readOnly) return\n          // Dispatch the same input event observed by controlled React handlers.\n          Object.getOwnPropertyDescriptor(\n            HTMLInputElement.prototype,\n            \"value\"\n          )?.set?.call(el, \"\")\n          el.dispatchEvent(new Event(\"input\", { bubbles: true }))\n          el.focus()\n        }}\n      >\n        <X size={14} aria-hidden />\n      </button>\n    </div>\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/floating-field.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "rating",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react",
+    "radix-ui"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/components/ui/rating.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Star } from \"lucide-react\"\nimport { RadioGroup } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\ntype RatingProps = Omit<\n  React.ComponentProps<typeof RadioGroup.Root>,\n  \"value\" | \"defaultValue\" | \"onValueChange\" | \"children\"\n> & {\n  value?: number\n  defaultValue?: number\n  onValueChange?: (value: number) => void\n  max?: number\n  readOnly?: boolean\n}\nexport function Rating({\n  value,\n  defaultValue = 0,\n  max = 5,\n  onValueChange,\n  readOnly,\n  className,\n  disabled,\n  ...props\n}: RatingProps) {\n  const [preview, setPreview] = useState<number>()\n  const [local, setLocal] = useState(defaultValue)\n  const current = value ?? local\n  const stars = Array.from({ length: max }, (_, i) => i + 1)\n  function star(n: number) {\n    return (\n      <Star\n        aria-hidden\n        className={cn(\n          \"size-5 transition-[color,scale] motion-reduce:transition-none\",\n          n <= (preview ?? current)\n            ? \"fill-current text-amber-500 dark:text-amber-400\"\n            : \"text-foreground/25\",\n          preview === n && \"scale-110\"\n        )}\n      />\n    )\n  }\n  if (readOnly)\n    return (\n      <span\n        role=\"img\"\n        data-slot=\"rating\"\n        aria-label={\n          (props[\"aria-label\"] ?? \"평점\") +\n          \": \" +\n          max +\n          \"점 만점에 \" +\n          current +\n          \"점\"\n        }\n        className={cn(\"inline-flex gap-2\", className)}\n      >\n        {stars.map((n) => (\n          <span key={n}>{star(n)}</span>\n        ))}\n      </span>\n    )\n  return (\n    <RadioGroup.Root\n      data-slot=\"rating\"\n      aria-label=\"평점\"\n      orientation=\"horizontal\"\n      value={value == null ? undefined : String(value)}\n      defaultValue={String(defaultValue)}\n      onValueChange={(next) => {\n        setLocal(Number(next))\n        setPreview(undefined)\n        onValueChange?.(Number(next))\n      }}\n      disabled={disabled}\n      className={cn(\"inline-flex items-center\", className)}\n      {...props}\n    >\n      {stars.map((n) => (\n        <RadioGroup.Item\n          key={n}\n          value={String(n)}\n          aria-label={n + \"점\"}\n          onPointerEnter={(e) => {\n            if (!disabled && e.pointerType === \"mouse\") setPreview(n)\n          }}\n          onPointerLeave={() => setPreview(undefined)}\n          className=\"grid size-8 place-items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50\"\n        >\n          {star(n)}\n        </RadioGroup.Item>\n      ))}\n    </RadioGroup.Root>\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/rating.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-badge",
+  "title": "Badge",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/avatar.json",
+    "https://smlee.info/r/badge.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/badge.tsx",
+      "content": "\"use client\"\n\nimport { Bell } from \"lucide-react\"\n\nimport { Avatar, AvatarFallback } from \"@/components/ui/avatar\"\nimport { NotificationBadge } from \"@/components/ui/badge\"\n\nexport default function Example({\n  count = 8,\n}: { count?: 8 | 9 | 10 | 42 | 100 | 0 } = {}) {\n  return (\n    <div className=\"flex items-center gap-5\">\n      <NotificationBadge count={count} aria-label={\"새 소식 \" + count + \"개\"}>\n        <Avatar>\n          <AvatarFallback className=\"bg-background text-muted-foreground\">\n            <Bell size={18} />\n          </AvatarFallback>\n        </Avatar>\n      </NotificationBadge>\n      <NotificationBadge\n        placement=\"bottom\"\n        className=\"end-0 bottom-0 bg-emerald-500\"\n        aria-label=\"접속 중\"\n      >\n        <Avatar>\n          <AvatarFallback className=\"bg-blue-200 text-blue-900\">\n            민\n          </AvatarFallback>\n        </Avatar>\n      </NotificationBadge>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/badge.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "NotificationBadge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "count",
+          "aria-label",
+          "placement",
+          "className"
+        ]
+      },
+      {
+        "name": "Avatar",
+        "path": "@/components/ui/avatar",
+        "props": []
+      },
+      {
+        "name": "AvatarFallback",
+        "path": "@/components/ui/avatar",
+        "props": [
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

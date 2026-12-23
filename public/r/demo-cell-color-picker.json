@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-cell-color-picker",
+  "title": "CellColorPicker",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/color-picker.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/cell-color-picker.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { blue, ColorPicker } from \"@/components/ui/color-picker\"\n\nexport default function Example() {\n  const [value, setValue] = useState(blue)\n  return (\n    <div className=\"flex items-center gap-3 rounded-xl border border-border/70 bg-card px-3 py-1.5\">\n      <span className=\"text-sm\">레이블 색상</span>\n      <ColorPicker value={value} onValueChange={setValue} />\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/cell-color-picker.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "ColorPicker",
+        "path": "@/components/ui/color-picker",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

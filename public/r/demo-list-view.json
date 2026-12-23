@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-list-view",
+  "title": "ListView",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/display.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/list-view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ListView } from \"@/components/ui/display\"\n\nconst items = [\n  { id: \"one\", label: \"김하늘\", detail: \"프로덕트 디자인\" },\n  { id: \"two\", label: \"박서준\", detail: \"프론트엔드 개발\" },\n  { id: \"three\", label: \"이유진\", detail: \"콘텐츠 디자인\" },\n]\nexport default function Example() {\n  const [value, setValue] = useState(\"one\")\n  const selected = items.find((item) => item.id === value)\n  return (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <ListView items={items} value={value} onValueChange={setValue} />\n      <output className=\"px-2 text-xs text-muted-foreground\">\n        {selected?.label} 선택됨\n      </output>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/list-view.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "ListView",
+        "path": "@/components/ui/display",
+        "props": [
+          "items",
+          "value",
+          "onValueChange"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-hover-card",
+  "title": "HoverCard",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "next"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/hover-card.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/hover-card.tsx",
+      "content": "\"use client\"\n\nimport Link from \"next/link\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  HoverCard,\n  HoverCardContent,\n  HoverCardTrigger,\n} from \"@/components/ui/hover-card\"\n\nexport default function Example() {\n  return (\n    <HoverCard openDelay={240} closeDelay={100}>\n      <HoverCardTrigger asChild>\n        <Button asChild variant=\"outline\">\n          <Link href=\"/\" aria-label=\"이승민 프로필\">\n            이승민\n          </Link>\n        </Button>\n      </HoverCardTrigger>\n      <HoverCardContent className=\"flex w-60 items-center gap-2 rounded-3xl p-3\">\n        <span\n          aria-hidden\n          className=\"grid size-9 place-items-center rounded-full bg-muted\"\n        >\n          승\n        </span>\n        <div>\n          <p className=\"text-sm font-semibold\">이승민</p>\n          <p className=\"text-xs text-muted-foreground\">프론트엔드 엔지니어</p>\n        </div>\n      </HoverCardContent>\n    </HoverCard>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/hover-card.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "HoverCard",
+        "path": "@/components/ui/hover-card",
+        "props": [
+          "openDelay",
+          "closeDelay"
+        ]
+      },
+      {
+        "name": "HoverCardTrigger",
+        "path": "@/components/ui/hover-card",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "asChild",
+          "variant"
+        ]
+      },
+      {
+        "name": "HoverCardContent",
+        "path": "@/components/ui/hover-card",
+        "props": [
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

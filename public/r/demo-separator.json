@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-separator",
+  "title": "Separator",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/separator.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/separator.tsx",
+      "content": "\"use client\"\n\nimport { Separator } from \"@/components/ui/separator\"\n\nexport default function Example() {\n  return (\n    <div className=\"w-full max-w-56 text-sm tabular-nums\">\n      <div className=\"flex h-5 items-center gap-2 text-muted-foreground\">\n        보관함 <Separator orientation=\"vertical\" /> 월간 이용권\n        <span className=\"ms-auto\">9,900원</span>\n      </div>\n      <Separator decorative={false} className=\"my-3.5\" />\n      <div className=\"flex justify-between font-semibold\">\n        합계<span>9,900원</span>\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/separator.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Separator",
+        "path": "@/components/ui/separator",
+        "props": [
+          "orientation",
+          "decorative",
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

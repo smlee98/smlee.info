@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-file-tree",
+  "title": "FileTree",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/interactive-display.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/file-tree.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { FileTree } from \"@/components/ui/interactive-display\"\n\nconst nodes = [\n  {\n    id: \"docs\",\n    name: \"docs\",\n    children: [\n      { id: \"start\", name: \"시작하기.md\" },\n      { id: \"next\", name: \"다음 단계.md\" },\n    ],\n  },\n  {\n    id: \"assets\",\n    name: \"assets\",\n    children: [{ id: \"icon\", name: \"아이콘.svg\" }],\n  },\n  { id: \"readme\", name: \"README.md\" },\n]\nexport default function Example() {\n  const [value, setValue] = useState(\"readme\")\n  return (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <FileTree nodes={nodes} value={value} onValueChange={setValue} />\n      <output className=\"min-w-0 truncate px-2 text-xs text-muted-foreground\">\n        {(\n          {\n            start: \"docs / 시작하기.md\",\n            next: \"docs / 다음 단계.md\",\n            icon: \"assets / 아이콘.svg\",\n            readme: \"README.md\",\n          } as Record<string, string>\n        )[value] ?? value}\n      </output>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/file-tree.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "FileTree",
+        "path": "@/components/ui/interactive-display",
+        "props": [
+          "nodes",
+          "value",
+          "onValueChange"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-cell-select",
+  "title": "CellSelect",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/select.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/cell-select.tsx",
+      "content": "\"use client\"\n\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\n\nexport default function Example() {\n  return (\n    <div className=\"flex items-center gap-3 rounded-xl border border-border/70 bg-card px-3 py-1.5\">\n      <span className=\"text-sm\">작업 상태</span>\n      <Select defaultValue=\"진행 중\">\n        <SelectTrigger size=\"sm\" aria-label=\"작업 상태\">\n          <SelectValue />\n        </SelectTrigger>\n        <SelectContent position=\"popper\">\n          <SelectItem value=\"대기 중\">대기 중</SelectItem>\n          <SelectItem value=\"진행 중\">진행 중</SelectItem>\n          <SelectItem value=\"완료\">완료</SelectItem>\n        </SelectContent>\n      </Select>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/cell-select.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Select",
+        "path": "@/components/ui/select",
+        "props": [
+          "defaultValue"
+        ]
+      },
+      {
+        "name": "SelectTrigger",
+        "path": "@/components/ui/select",
+        "props": [
+          "size",
+          "aria-label"
+        ]
+      },
+      {
+        "name": "SelectValue",
+        "path": "@/components/ui/select",
+        "props": []
+      },
+      {
+        "name": "SelectContent",
+        "path": "@/components/ui/select",
+        "props": [
+          "position"
+        ]
+      },
+      {
+        "name": "SelectItem",
+        "path": "@/components/ui/select",
+        "props": [
+          "value"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

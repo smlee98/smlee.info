@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-spinner",
+  "title": "Spinner",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/spinner.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/spinner.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\nimport { RefreshCw } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Spinner } from \"@/components/ui/spinner\"\n\nexport default function Example() {\n  const [loading, setLoading] = useState(false)\n  const [complete, setComplete] = useState(false)\n  useEffect(() => {\n    if (!loading) return\n    const timer = setTimeout(() => {\n      setLoading(false)\n      setComplete(true)\n    }, 1200)\n    return () => clearTimeout(timer)\n  }, [loading])\n\n  return (\n    <div className=\"grid justify-items-center gap-2\">\n      <Button\n        variant=\"secondary\"\n        disabled={loading}\n        aria-busy={loading}\n        onClick={() => {\n          setComplete(false)\n          setLoading(true)\n        }}\n      >\n        {loading ? <Spinner aria-hidden /> : <RefreshCw aria-hidden />}\n        새로고침\n      </Button>\n      <p role=\"status\" className=\"min-h-5 text-xs text-muted-foreground\">\n        {loading ? \"업데이트 중\" : complete ? \"최신 상태예요.\" : \"\"}\n      </p>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/spinner.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant",
+          "disabled",
+          "aria-busy",
+          "onClick"
+        ]
+      },
+      {
+        "name": "Spinner",
+        "path": "@/components/ui/spinner",
+        "props": [
+          "aria-hidden"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

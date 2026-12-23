@@ -1,0 +1,72 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-select",
+  "title": "Select",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/select.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/select.tsx",
+      "content": "\"use client\"\n\nimport {\n  Select,\n  SelectContent,\n  SelectGroup,\n  SelectItem,\n  SelectLabel,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\n\nexport default function Example() {\n  return (\n    <div className=\"grid w-full max-w-64 gap-1.5\">\n      <span className=\"text-sm font-medium\">알림 주기</span>\n      <Select defaultValue=\"weekly\" name=\"frequency\">\n        <SelectTrigger aria-label=\"알림 주기\" className=\"w-full\">\n          <SelectValue placeholder=\"주기를 선택해 주세요\" />\n        </SelectTrigger>\n        <SelectContent position=\"popper\" align=\"start\">\n          <SelectGroup>\n            <SelectLabel>이메일 요약</SelectLabel>\n            <SelectItem value=\"daily\">매일</SelectItem>\n            <SelectItem value=\"weekly\">매주</SelectItem>\n            <SelectItem value=\"monthly\">매월</SelectItem>\n            <SelectItem value=\"off\" disabled>\n              받지 않기\n            </SelectItem>\n          </SelectGroup>\n        </SelectContent>\n      </Select>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/select.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Select",
+        "path": "@/components/ui/select",
+        "props": [
+          "defaultValue",
+          "name"
+        ]
+      },
+      {
+        "name": "SelectTrigger",
+        "path": "@/components/ui/select",
+        "props": [
+          "aria-label",
+          "className"
+        ]
+      },
+      {
+        "name": "SelectValue",
+        "path": "@/components/ui/select",
+        "props": [
+          "placeholder"
+        ]
+      },
+      {
+        "name": "SelectContent",
+        "path": "@/components/ui/select",
+        "props": [
+          "position",
+          "align"
+        ]
+      },
+      {
+        "name": "SelectGroup",
+        "path": "@/components/ui/select",
+        "props": []
+      },
+      {
+        "name": "SelectLabel",
+        "path": "@/components/ui/select",
+        "props": []
+      },
+      {
+        "name": "SelectItem",
+        "path": "@/components/ui/select",
+        "props": [
+          "value",
+          "disabled"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

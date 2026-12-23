@@ -1,0 +1,82 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-alert-dialog",
+  "title": "AlertDialog",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/alert-dialog.json",
+    "https://smlee.info/r/button.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/alert-dialog.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport {\n  AlertDialog,\n  AlertDialogAction,\n  AlertDialogCancel,\n  AlertDialogContent,\n  AlertDialogDescription,\n  AlertDialogFooter,\n  AlertDialogTitle,\n  AlertDialogTrigger,\n} from \"@/components/ui/alert-dialog\"\nimport { Button } from \"@/components/ui/button\"\n\nexport default function Example() {\n  const [deleted, setDeleted] = useState(false)\n  return (\n    <div className=\"grid place-items-center gap-2\">\n      <AlertDialog>\n        <AlertDialogTrigger asChild>\n          <Button variant=\"destructive-soft\">초안 삭제</Button>\n        </AlertDialogTrigger>\n        <AlertDialogContent className=\"gap-3 p-5 text-center sm:max-w-80\">\n          <AlertDialogTitle>이 초안을 삭제할까요?</AlertDialogTitle>\n          <AlertDialogDescription>\n            아직 공개하지 않은 예시 초안이에요.\n          </AlertDialogDescription>\n          <AlertDialogFooter className=\"mt-3 grid grid-cols-2 gap-2\">\n            <AlertDialogCancel className=\"h-11 border-none bg-muted\">\n              취소\n            </AlertDialogCancel>\n            <AlertDialogAction\n              className=\"h-11\"\n              onClick={() => setDeleted(true)}\n            >\n              삭제\n            </AlertDialogAction>\n          </AlertDialogFooter>\n        </AlertDialogContent>\n      </AlertDialog>\n      <span className=\"text-xs text-muted-foreground\" role=\"status\">\n        {deleted ? \"예시 초안을 삭제했어요.\" : \" \"}\n      </span>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/alert-dialog.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "AlertDialog",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogTrigger",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant"
+        ]
+      },
+      {
+        "name": "AlertDialogContent",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "AlertDialogTitle",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogDescription",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogFooter",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "AlertDialogCancel",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "AlertDialogAction",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "className",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

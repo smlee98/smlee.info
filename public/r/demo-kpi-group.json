@@ -1,0 +1,57 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-kpi-group",
+  "title": "KPIGroup",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/display.json",
+    "https://smlee.info/r/toggle-group.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/kpi-group.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { KPI, KPIGroup } from \"@/components/ui/display\"\nimport { ToggleGroup, ToggleGroupItem } from \"@/components/ui/toggle-group\"\n\nexport default function Example() {\n  const [period, setPeriod] = useState(\"month\")\n  const month = period === \"month\"\n  return (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <ToggleGroup\n        type=\"single\"\n        size=\"sm\"\n        value={period}\n        aria-label=\"지표 기간\"\n        onValueChange={(value) => {\n          if (value) setPeriod(value)\n        }}\n      >\n        <ToggleGroupItem value=\"month\">이번 달</ToggleGroupItem>\n        <ToggleGroupItem value=\"week\">이번 주</ToggleGroupItem>\n      </ToggleGroup>\n      <KPIGroup>\n        <KPI\n          label=\"방문\"\n          value={month ? 8240 : 2180}\n          unit=\"회\"\n          trend={month ? 12.4 : 4.8}\n        />\n        <KPI\n          label=\"저장\"\n          value={month ? 233 : 65}\n          unit=\"건\"\n          trend={month ? -2.6 : 3.2}\n        />\n      </KPIGroup>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/kpi-group.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "ToggleGroup",
+        "path": "@/components/ui/toggle-group",
+        "props": [
+          "type",
+          "size",
+          "value",
+          "aria-label",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "ToggleGroupItem",
+        "path": "@/components/ui/toggle-group",
+        "props": [
+          "value"
+        ]
+      },
+      {
+        "name": "KPIGroup",
+        "path": "@/components/ui/display",
+        "props": []
+      },
+      {
+        "name": "KPI",
+        "path": "@/components/ui/display",
+        "props": [
+          "label",
+          "value",
+          "unit",
+          "trend"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

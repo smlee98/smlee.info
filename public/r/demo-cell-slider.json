@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-cell-slider",
+  "title": "CellSlider",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/slider.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/cell-slider.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Slider } from \"@/components/ui/slider\"\n\nexport default function Example() {\n  const [value, setValue] = useState([55])\n  return (\n    <div className=\"flex w-full max-w-64 items-center gap-2.5 rounded-xl border bg-card px-3 py-1 text-sm\">\n      <span className=\"shrink-0\">완성도</span>\n      <Slider labels={[\"완성도\"]} value={value} onValueChange={setValue} />\n      <output className=\"w-9 shrink-0 text-right tabular-nums\">\n        {value[0]}%\n      </output>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/cell-slider.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Slider",
+        "path": "@/components/ui/slider",
+        "props": [
+          "labels",
+          "value",
+          "onValueChange"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

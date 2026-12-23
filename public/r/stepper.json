@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "stepper",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/stepper.tsx",
+      "content": "import type { ComponentProps, ReactNode } from \"react\"\nimport { Check } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport type Step = {\n  id: string\n  label: ReactNode\n  status?: \"complete\" | \"error\"\n  disabled?: boolean\n}\nexport function Stepper({\n  steps,\n  value,\n  onValueChange,\n  className,\n  ...props\n}: ComponentProps<\"ol\"> & {\n  steps: Step[]\n  value: string\n  onValueChange?: (step: string) => void\n}) {\n  return (\n    <ol\n      className={cn(\n        \"flex flex-wrap items-start justify-between gap-1.5\",\n        className\n      )}\n      {...props}\n    >\n      {steps.map(({ id, label, status, disabled }, index) => {\n        const state = id === value ? \"active\" : status\n        return (\n          <li key={id} className=\"relative flex-1 text-center\">\n            <button\n              type=\"button\"\n              disabled={!onValueChange || disabled}\n              onClick={() => onValueChange?.(id)}\n              aria-current={id === value ? \"step\" : undefined}\n              className=\"group flex w-full flex-col items-center gap-1.5 rounded-xl p-1.5 text-xs font-medium text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring enabled:hover:bg-muted aria-current:text-foreground\"\n            >\n              <span\n                className={cn(\n                  \"grid size-8 place-items-center rounded-full bg-muted\",\n                  state === \"active\" &&\n                    \"bg-[var(--ui-action,var(--primary))] text-[var(--ui-action-fg,var(--primary-foreground))]\",\n                  state === \"complete\" &&\n                    \"bg-emerald-500/15 text-emerald-700 dark:text-emerald-300\",\n                  state === \"error\" && \"bg-destructive/15 text-destructive\"\n                )}\n              >\n                {state === \"complete\" ? (\n                  <Check className=\"size-4\" aria-label=\"완료\" />\n                ) : (\n                  index + 1\n                )}\n              </span>\n              {label}\n            </button>\n          </li>\n        )\n      })}\n    </ol>\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/stepper.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

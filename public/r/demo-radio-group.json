@@ -1,0 +1,40 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-radio-group",
+  "title": "RadioGroup",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/radio-group.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/radio-group.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { RadioGroup, RadioGroupItem } from \"@/components/ui/radio-group\"\n\nexport default function Example() {\n  const [delivery, setDelivery] = useState(\"일반 배송\")\n  return (\n    <div className=\"grid gap-3\">\n      <RadioGroup\n        value={delivery}\n        onValueChange={setDelivery}\n        aria-label=\"배송 방법\"\n        name=\"delivery\"\n      >\n        {[\"일반 배송\", \"빠른 배송\"].map((label) => (\n          <label\n            key={label}\n            className=\"flex cursor-pointer items-center gap-2 text-sm\"\n          >\n            <RadioGroupItem value={label} />\n            {label}\n          </label>\n        ))}\n      </RadioGroup>\n      <output className=\"min-w-26 text-xs text-muted-foreground\">\n        {delivery === \"일반 배송\" ? \"2~3일 안에 도착해요.\" : \"내일 도착해요.\"}\n      </output>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/radio-group.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "RadioGroup",
+        "path": "@/components/ui/radio-group",
+        "props": [
+          "value",
+          "onValueChange",
+          "aria-label",
+          "name"
+        ]
+      },
+      {
+        "name": "RadioGroupItem",
+        "path": "@/components/ui/radio-group",
+        "props": [
+          "value"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

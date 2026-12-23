@@ -1,0 +1,54 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-disclosure",
+  "title": "Disclosure",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/collapsible.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/disclosure.tsx",
+      "content": "\"use client\"\n\nimport { ChevronDown } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n} from \"@/components/ui/collapsible\"\n\nexport default function Example() {\n  return (\n    <Collapsible className=\"w-full max-w-56 text-sm tabular-nums\">\n      <div className=\"flex justify-between text-base font-semibold\">\n        <span>결제 금액</span>15,500원\n      </div>\n      <CollapsibleTrigger asChild>\n        <Button\n          variant=\"ghost\"\n          size=\"sm\"\n          className=\"group -ms-2 mt-2 text-muted-foreground\"\n        >\n          수수료 내역\n          <ChevronDown className=\"transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none\" />\n        </Button>\n      </CollapsibleTrigger>\n      <CollapsibleContent>\n        <dl className=\"grid grid-cols-[1fr_auto] gap-2 border-t pt-3 text-muted-foreground\">\n          <dt>이용료</dt>\n          <dd>15,000원</dd>\n          <dt>수수료</dt>\n          <dd className=\"text-end\">500원</dd>\n        </dl>\n      </CollapsibleContent>\n    </Collapsible>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/disclosure.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Collapsible",
+        "path": "@/components/ui/collapsible",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "CollapsibleTrigger",
+        "path": "@/components/ui/collapsible",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant",
+          "size",
+          "className"
+        ]
+      },
+      {
+        "name": "CollapsibleContent",
+        "path": "@/components/ui/collapsible",
+        "props": []
+      }
+    ]
+  },
+  "type": "registry:block"
+}

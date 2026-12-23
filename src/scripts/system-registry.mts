@@ -1,0 +1,241 @@
+import { existsSync, readFileSync } from "node:fs"
+import { parse, type Container } from "postcss"
+import { registrySchema, type Registry } from "shadcn/schema"
+import ts from "typescript"
+
+import { getRegistryItemUrl } from "../utils/registry"
+
+// Extract only props actually used in the public example, not the entire UI API.
+// Keeping this in the build avoids shipping a TSX parser to the browser.
+function exampleUsage(source: ts.SourceFile) {
+  const modules = new Map<string, string>()
+  for (const statement of source.statements) {
+    if (
+      !ts.isImportDeclaration(statement) ||
+      !ts.isStringLiteral(statement.moduleSpecifier)
+    )
+      continue
+    const path = statement.moduleSpecifier.text
+    const names = statement.importClause?.namedBindings
+    if (
+      !path.startsWith("@/components/ui/") ||
+      !names ||
+      !ts.isNamedImports(names)
+    )
+      continue
+    for (const member of names.elements) modules.set(member.name.text, path)
+  }
+  const usage = new Map<string, Set<string>>()
+  function collect(node: ts.Node) {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const name = node.tagName.getText(source)
+      if (modules.has(name)) {
+        const props = usage.get(name) ?? new Set<string>()
+        for (const attribute of node.attributes.properties) {
+          if (ts.isJsxAttribute(attribute))
+            props.add(attribute.name.getText(source))
+        }
+        usage.set(name, props)
+      }
+    }
+    ts.forEachChild(node, collect)
+  }
+  collect(source)
+  return Array.from(usage, ([name, props]) => ({
+    name,
+    path: modules.get(name),
+    props: [...props],
+  }))
+}
+
+// The gallery has its own lazy loader. Only the distributable manifest needs these items.
+export function systemRegistry() {
+  const items: Registry["items"] = []
+  const names = new Set<string>()
+  const read = (path: string) => readFileSync(path, "utf8")
+  const catalog = JSON.parse(read("src/features/system/catalog.json")) as {
+    slug: string
+    name: string
+  }[]
+  const styles = "studio-motion"
+  const primitives = "studio-primitives"
+  function css(parent: Container): Record<string, unknown> {
+    const result: Record<string, unknown> = {}
+    parent.each((node) => {
+      if (node.type === "decl") result[node.prop] = node.value
+      if (node.type === "rule" || node.type === "atrule") {
+        const key =
+          node.type === "rule"
+            ? node.selector
+            : "@" + node.name + " " + node.params
+        result[key] = Object.assign({}, result[key], css(node))
+      }
+    })
+    return result
+  }
+  items.push({
+    name: primitives,
+    type: "registry:style",
+    css: css(parse(read("src/styles/primitives.css"))),
+  })
+  items.push({
+    name: styles,
+    registryDependencies: [getRegistryItemUrl(primitives)],
+    type: "registry:style",
+    css: css(
+      parse(
+        read("src/styles/panels.css") +
+          "\n" +
+          read("src/styles/floating-panels.css")
+      )
+    ),
+  })
+  const labStyles: Record<string, string[]> = {
+    "lab-core": [
+      "button",
+      "item",
+      "dropdown-menu",
+      "context-menu",
+      "select",
+      "tabs",
+      "alert-dialog",
+      "sheet",
+      "sonner",
+    ],
+    "lab-forms": ["switch", "checkbox", "floating-field", "accordion"],
+    "lab-feedback": [
+      "lab-feedback",
+      "progress",
+      "spinner",
+      "skeleton",
+      "toggle",
+      "number-value",
+      "emoji-reaction-button",
+    ],
+    "lab-motion": [
+      "lab-motion",
+      "lab-navigation",
+      "lab-text",
+      "display",
+      "interactive-display",
+    ],
+  }
+  for (const name of Object.keys(labStyles))
+    items.push({
+      name: name + "-style",
+      type: "registry:style",
+      registryDependencies: [getRegistryItemUrl(primitives)],
+      css: css(parse(read("src/styles/" + name + ".css"))),
+    })
+  function visit(
+    name: string,
+    path: string,
+    kind: "registry:ui" | "registry:hook" | "registry:block",
+    title?: string
+  ) {
+    if (names.has(name)) return
+    names.add(name)
+    const source = ts.createSourceFile(path, read(path), ts.ScriptTarget.Latest)
+    const packages = new Set<string>()
+    const dependencies = new Set<string>()
+    for (const [style, components] of Object.entries(labStyles))
+      if (components.includes(name))
+        dependencies.add(getRegistryItemUrl(style + "-style"))
+    if (
+      kind === "registry:ui" &&
+      (source.text.includes("--ui-") ||
+        ["skeleton", "progress", "number-value"].includes(name))
+    )
+      dependencies.add(getRegistryItemUrl(primitives))
+    if (
+      [
+        "tabs",
+        "accordion",
+        "dialog",
+        "popover",
+        "select",
+        "sheet",
+        "drawer",
+        "dropdown-menu",
+        "context-menu",
+        "hover-card",
+        "tooltip",
+        "sonner",
+      ].includes(name)
+    )
+      dependencies.add(getRegistryItemUrl(styles))
+    for (const stmt of source.statements) {
+      if (!ts.isImportDeclaration(stmt) && !ts.isExportDeclaration(stmt))
+        continue
+      if (!stmt.moduleSpecifier || !ts.isStringLiteral(stmt.moduleSpecifier))
+        continue
+      const from = stmt.moduleSpecifier.text
+      if (from === "@/lib/utils" || from === "react") continue
+      if (from.startsWith("@/components/ui/") || from.startsWith("@/hooks/")) {
+        const dep = from.split("/").at(-1)!
+        const base = "src/" + from.slice(2)
+        visit(
+          dep,
+          base + (existsSync(base + ".tsx") ? ".tsx" : ".ts"),
+          from.startsWith("@/hooks/") ? "registry:hook" : "registry:ui"
+        )
+        dependencies.add(getRegistryItemUrl(dep))
+      } else {
+        if (from.startsWith(".") || from.startsWith("@/"))
+          throw Error("Unresolved registry import: " + path + " → " + from)
+        packages.add(
+          from
+            .split("/")
+            .slice(0, from.startsWith("@") ? 2 : 1)
+            .join("/")
+        )
+      }
+    }
+    const target =
+      kind === "registry:hook"
+        ? "@hooks/" + name + ".ts"
+        : kind === "registry:block"
+          ? "@components/examples/" + name.slice(5) + ".tsx"
+          : "@ui/" + name + ".tsx"
+    const type = kind === "registry:block" ? "registry:component" : kind
+    items.push({
+      name,
+      title,
+      type: kind,
+      ...(kind === "registry:block" && {
+        meta: { usage: exampleUsage(source) },
+      }),
+      files: [{ path, type, target }],
+      dependencies: [...packages].sort(),
+      registryDependencies: [...dependencies].sort(),
+    })
+  }
+  for (const { slug, name } of catalog)
+    visit(
+      "demo-" + slug,
+      "src/features/system/examples/" + slug + ".tsx",
+      "registry:block",
+      name
+    )
+  for (const slug of [
+    "account",
+    "dashboard",
+    "assistant",
+    "preferences",
+    "motion",
+    "feedback",
+    "save",
+  ]) {
+    visit(
+      "demo-scenario-" + slug,
+      "src/features/system/scenarios/" + slug + ".tsx",
+      "registry:block",
+      "Scenario: " + slug
+    )
+  }
+  return registrySchema.parse({
+    name: "smlee",
+    homepage: "https://smlee.info/components",
+    items,
+  }).items
+}

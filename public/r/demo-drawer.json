@@ -1,0 +1,65 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-drawer",
+  "title": "Drawer",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/drawer.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/drawer.tsx",
+      "content": "\"use client\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Drawer,\n  DrawerContent,\n  DrawerDescription,\n  DrawerHeader,\n  DrawerTitle,\n  DrawerTrigger,\n} from \"@/components/ui/drawer\"\n\nexport default function Example() {\n  return (\n    <Drawer>\n      <DrawerTrigger asChild>\n        <Button variant=\"outline\">주문 내역 보기</Button>\n      </DrawerTrigger>\n      <DrawerContent side=\"right\">\n        <DrawerHeader>\n          <DrawerTitle>주문 내역</DrawerTitle>\n          <DrawerDescription>배송 준비 중인 주문이에요.</DrawerDescription>\n        </DrawerHeader>\n        <ul className=\"space-y-2\">\n          {[\"드립백 9개\", \"스테인리스 텀블러\", \"디카페인 원두\"].map((i) => (\n            <li className=\"rounded-xl bg-muted p-3\" key={i}>\n              {i}\n            </li>\n          ))}\n        </ul>\n      </DrawerContent>\n    </Drawer>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/drawer.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Drawer",
+        "path": "@/components/ui/drawer",
+        "props": []
+      },
+      {
+        "name": "DrawerTrigger",
+        "path": "@/components/ui/drawer",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant"
+        ]
+      },
+      {
+        "name": "DrawerContent",
+        "path": "@/components/ui/drawer",
+        "props": [
+          "side"
+        ]
+      },
+      {
+        "name": "DrawerHeader",
+        "path": "@/components/ui/drawer",
+        "props": []
+      },
+      {
+        "name": "DrawerTitle",
+        "path": "@/components/ui/drawer",
+        "props": []
+      },
+      {
+        "name": "DrawerDescription",
+        "path": "@/components/ui/drawer",
+        "props": []
+      }
+    ]
+  },
+  "type": "registry:block"
+}

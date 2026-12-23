@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "progress-ring",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "Circular progress indicator with a centered percentage.",
+  "dependencies": [
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "src/registry/transformed/components/progress-ring/progress-ring.tsx",
+      "content": "\"use client\"\n\nimport { motion, useReducedMotion } from \"motion/react\"\n\nexport type ProgressRingProps = {\n  value: number\n  size?: number\n  color?: string\n  label?: string\n}\n\nexport function ProgressRing({\n  value,\n  size = 88,\n  color,\n  label = \"진행률\",\n}: ProgressRingProps) {\n  const reducedMotion = useReducedMotion()\n  const percent = Number.isFinite(value)\n    ? Math.round(Math.max(0, Math.min(100, value)))\n    : 0\n  const diameter = Number.isFinite(size)\n    ? Math.max(40, Math.min(320, size))\n    : 88\n\n  return (\n    <span\n      role=\"progressbar\"\n      aria-label={label}\n      aria-valuemin={0}\n      aria-valuemax={100}\n      aria-valuenow={percent}\n      className=\"relative inline-grid shrink-0 place-items-center\"\n      style={{ width: diameter, height: diameter }}\n    >\n      <svg\n        aria-hidden=\"true\"\n        viewBox=\"0 0 100 100\"\n        className=\"absolute inset-0 text-blue-600 dark:text-blue-400\"\n        style={{ color }}\n        fill=\"none\"\n      >\n        <circle\n          cx=\"50\"\n          cy=\"50\"\n          r=\"44\"\n          strokeWidth=\"7\"\n          className=\"stroke-zinc-200 dark:stroke-zinc-800\"\n        />\n        <motion.circle\n          cx=\"50\"\n          cy=\"50\"\n          r=\"44\"\n          strokeLinecap=\"round\"\n          strokeWidth=\"7\"\n          stroke=\"currentColor\"\n          transform=\"rotate(-90 50 50)\"\n          initial={false}\n          animate={{\n            pathLength: percent / 100,\n            opacity: percent ? 1 : 0,\n          }}\n          transition={{\n            duration: reducedMotion ? 0 : 0.48,\n            ease: [0.22, 0.61, 0.36, 1],\n          }}\n        />\n      </svg>\n      <span\n        aria-hidden=\"true\"\n        className=\"font-semibold tracking-tight text-zinc-900 tabular-nums dark:text-zinc-100\"\n        style={{ fontSize: diameter * 0.22 }}\n      >\n        {percent}\n        <span className=\"ml-0.5 text-[0.6em] font-medium text-zinc-500 dark:text-zinc-400\">\n          %\n        </span>\n      </span>\n    </span>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/progress-ring.tsx"
+    }
+  ],
+  "docs": "https://smlee.info/components/progress-ring",
+  "categories": [
+    "feedback"
+  ],
+  "type": "registry:component"
+}

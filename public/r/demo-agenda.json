@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-agenda",
+  "title": "Agenda",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/display.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/agenda.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Agenda, type AgendaEntry } from \"@/components/ui/display\"\n\nconst rows: AgendaEntry[] = [\n  {\n    id: \"1\",\n    day: \"2026-12-23\",\n    time: \"10:00\",\n    title: \"주간 미팅\",\n    detail: \"회의실 A\",\n    durationMinutes: 90,\n  },\n  {\n    id: \"2\",\n    day: \"2026-12-23\",\n    time: \"16:00\",\n    title: \"컴포넌트 검토\",\n    detail: \"디자인 시스템\",\n    durationMinutes: 90,\n    tone: \"violet\",\n  },\n  {\n    id: \"3\",\n    day: \"2026-12-24\",\n    time: \"12:00\",\n    title: \"팀 점심\",\n    detail: \"1층 라운지\",\n    durationMinutes: 90,\n    tone: \"amber\",\n  },\n  {\n    id: \"4\",\n    day: \"2026-12-21\",\n    time: \"09:00\",\n    title: \"한 주 계획\",\n    durationMinutes: 90,\n    tone: \"mint\",\n  },\n  {\n    id: \"5\",\n    day: \"2026-12-21\",\n    time: \"14:00\",\n    title: \"피드백 정리\",\n    durationMinutes: 120,\n    tone: \"violet\",\n  },\n  {\n    id: \"6\",\n    day: \"2026-12-22\",\n    time: \"11:30\",\n    title: \"화면 리뷰\",\n    durationMinutes: 90,\n    tone: \"mint\",\n  },\n  {\n    id: \"7\",\n    day: \"2026-12-24\",\n    time: \"15:00\",\n    title: \"배포 점검\",\n    durationMinutes: 120,\n  },\n  {\n    id: \"8\",\n    day: \"2026-12-26\",\n    time: \"10:30\",\n    title: \"작업 노트\",\n    durationMinutes: 90,\n    tone: \"violet\",\n  },\n  {\n    id: \"9\",\n    day: \"2026-12-27\",\n    time: \"13:00\",\n    title: \"다음 주 준비\",\n    durationMinutes: 90,\n    tone: \"mint\",\n  },\n]\nexport default function Example() {\n  const [day, setDay] = useState(\"2026-12-23\")\n  const [view, setView] = useState<\"week\" | \"list\">(\"week\")\n  return (\n    <div className=\"@container/agenda-demo grid w-full max-w-5xl gap-2\">\n      <div className=\"flex flex-wrap items-center justify-between gap-2\">\n        <div\n          className={\n            view === \"week\"\n              ? \"flex gap-1 @min-[36rem]/agenda-demo:hidden\"\n              : \"flex gap-1\"\n          }\n        >\n          {[\"23\", \"24\", \"25\"].map((value) => (\n            <Button\n              key={value}\n              size=\"xs\"\n              variant={day === \"2026-12-\" + value ? \"default\" : \"outline\"}\n              aria-pressed={day === \"2026-12-\" + value}\n              onClick={() => setDay(\"2026-12-\" + value)}\n            >\n              {value}일\n            </Button>\n          ))}\n        </div>\n        <div\n          role=\"group\"\n          aria-label=\"일정 표시 방식\"\n          className=\"hidden w-fit gap-1 rounded-full border bg-popover p-0.5 @min-[36rem]/agenda-demo:flex\"\n        >\n          <Button\n            size=\"xs\"\n            variant={view === \"week\" ? \"secondary\" : \"ghost\"}\n            aria-pressed={view === \"week\"}\n            onClick={() => setView(\"week\")}\n          >\n            주간\n          </Button>\n          <Button\n            size=\"xs\"\n            variant={view === \"list\" ? \"secondary\" : \"ghost\"}\n            aria-pressed={view === \"list\"}\n            onClick={() => setView(\"list\")}\n          >\n            목록\n          </Button>\n        </div>\n      </div>\n      <Agenda rows={rows} day={day} onDayChange={setDay} view={view} />\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/agenda.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "key",
+          "size",
+          "variant",
+          "aria-pressed",
+          "onClick"
+        ]
+      },
+      {
+        "name": "Agenda",
+        "path": "@/components/ui/display",
+        "props": [
+          "rows",
+          "day",
+          "onDayChange",
+          "view"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-segment",
+  "title": "Segment",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/toggle-group.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/segment.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ToggleGroup, ToggleGroupItem } from \"@/components/ui/toggle-group\"\n\nexport default function Example() {\n  const [value, setValue] = useState(\"week\")\n  return (\n    <div className=\"flex flex-col items-center gap-2\">\n      <ToggleGroup\n        type=\"single\"\n        aria-label=\"기간\"\n        value={value}\n        onValueChange={(v) => v && setValue(v)}\n        data-period={value}\n        spacing={1}\n        className=\"relative isolate grid w-48 grid-cols-3 rounded-[14px] bg-muted p-1 before:absolute before:inset-y-1 before:start-1 before:-z-10 before:w-[calc((100%_-_1rem)/3)] before:rounded-[10px] before:bg-card before:shadow-sm before:transition-transform before:duration-250 before:ease-out data-[period=month]:before:translate-x-[calc(200%_+_8px)] data-[period=week]:before:translate-x-[calc(100%_+_4px)] motion-reduce:before:transition-none\"\n      >\n        <ToggleGroupItem\n          value=\"day\"\n          className=\"h-8 rounded-[10px] bg-transparent text-xs text-muted-foreground hover:bg-transparent data-[state=on]:bg-transparent data-[state=on]:text-foreground\"\n        >\n          일별\n        </ToggleGroupItem>\n        <ToggleGroupItem\n          value=\"week\"\n          className=\"h-8 rounded-[10px] bg-transparent text-xs text-muted-foreground hover:bg-transparent data-[state=on]:bg-transparent data-[state=on]:text-foreground\"\n        >\n          주별\n        </ToggleGroupItem>\n        <ToggleGroupItem\n          value=\"month\"\n          className=\"h-8 rounded-[10px] bg-transparent text-xs text-muted-foreground hover:bg-transparent data-[state=on]:bg-transparent data-[state=on]:text-foreground\"\n        >\n          월별\n        </ToggleGroupItem>\n      </ToggleGroup>\n      <span role=\"status\" className=\"text-sm text-muted-foreground\">\n        {value === \"day\" ? \"오늘\" : value === \"week\" ? \"최근 7일\" : \"최근 30일\"}\n      </span>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/segment.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "ToggleGroup",
+        "path": "@/components/ui/toggle-group",
+        "props": [
+          "type",
+          "aria-label",
+          "value",
+          "onValueChange",
+          "data-period",
+          "spacing",
+          "className"
+        ]
+      },
+      {
+        "name": "ToggleGroupItem",
+        "path": "@/components/ui/toggle-group",
+        "props": [
+          "value",
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

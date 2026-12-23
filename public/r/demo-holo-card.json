@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-holo-card",
+  "title": "HoloCard",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/interactive-display.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/holo-card.tsx",
+      "content": "\"use client\"\n\nimport { Sparkles } from \"lucide-react\"\n\nimport { HoloCard } from \"@/components/ui/interactive-display\"\n\nexport default function Example() {\n  return (\n    <HoloCard className=\"flex min-h-44 w-full max-w-56 flex-col justify-end\">\n      <Sparkles className=\"mb-auto size-5 text-sky-200\" aria-hidden />\n      <h3 className=\"font-semibold\">디자인 실험실</h3>\n      <p className=\"mt-1 text-xs text-zinc-300\">\n        빛이 닿는 곳에 따라 색이 달라져요.\n      </p>\n    </HoloCard>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/holo-card.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "HoloCard",
+        "path": "@/components/ui/interactive-display",
+        "props": [
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

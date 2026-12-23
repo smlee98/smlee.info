@@ -1,0 +1,112 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-command",
+  "title": "Command",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/command.json",
+    "https://smlee.info/r/dialog.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/command.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Search } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Command,\n  CommandEmpty,\n  CommandGroup,\n  CommandInput,\n  CommandItem,\n  CommandList,\n} from \"@/components/ui/command\"\nimport {\n  Dialog,\n  DialogContent,\n  DialogDescription,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\n\nexport default function Example() {\n  const [open, setOpen] = useState(false)\n  const [choice, setChoice] = useState(\"\")\n  return (\n    <Dialog open={open} onOpenChange={setOpen}>\n      <DialogTrigger asChild>\n        <Button variant=\"secondary\">\n          <Search />\n          {choice || \"빠른 이동\"}\n        </Button>\n      </DialogTrigger>\n      <DialogContent className=\"p-3\" showCloseButton={false}>\n        <DialogTitle className=\"sr-only\">빠른 이동</DialogTitle>\n        <DialogDescription className=\"sr-only\">\n          검색하거나 방향키로 이동하세요.\n        </DialogDescription>\n        <Command\n          label=\"페이지 찾기\"\n          onKeyDownCapture={(e) => {\n            if (e.key === \"Enter\" && e.nativeEvent.isComposing)\n              e.stopPropagation()\n          }}\n        >\n          <CommandInput placeholder=\"페이지 이름\" />\n          <CommandList>\n            <CommandEmpty>일치하는 페이지가 없어요.</CommandEmpty>\n            <CommandGroup heading=\"작업 공간\">\n              {[\"새 문서\", \"대시보드\", \"프로젝트\", \"팀 설정\"].map((item) => (\n                <CommandItem\n                  key={item}\n                  value={item}\n                  onSelect={() => {\n                    setChoice(item)\n                    setOpen(false)\n                  }}\n                >\n                  {item}\n                </CommandItem>\n              ))}\n            </CommandGroup>\n          </CommandList>\n        </Command>\n      </DialogContent>\n    </Dialog>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/command.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Dialog",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "name": "DialogTrigger",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant"
+        ]
+      },
+      {
+        "name": "DialogContent",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "className",
+          "showCloseButton"
+        ]
+      },
+      {
+        "name": "DialogTitle",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "DialogDescription",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "Command",
+        "path": "@/components/ui/command",
+        "props": [
+          "label",
+          "onKeyDownCapture"
+        ]
+      },
+      {
+        "name": "CommandInput",
+        "path": "@/components/ui/command",
+        "props": [
+          "placeholder"
+        ]
+      },
+      {
+        "name": "CommandList",
+        "path": "@/components/ui/command",
+        "props": []
+      },
+      {
+        "name": "CommandEmpty",
+        "path": "@/components/ui/command",
+        "props": []
+      },
+      {
+        "name": "CommandGroup",
+        "path": "@/components/ui/command",
+        "props": [
+          "heading"
+        ]
+      },
+      {
+        "name": "CommandItem",
+        "path": "@/components/ui/command",
+        "props": [
+          "key",
+          "value",
+          "onSelect"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

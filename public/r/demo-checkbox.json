@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-checkbox",
+  "title": "Checkbox",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/checkbox.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/checkbox.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Checkbox } from \"@/components/ui/checkbox\"\n\nexport default function Example() {\n  const [tasks, setTasks] = useState([true, false])\n  const selected = tasks.every(Boolean)\n    ? true\n    : tasks.some(Boolean)\n      ? \"indeterminate\"\n      : false\n\n  return (\n    <fieldset className=\"grid gap-2.5 [--parent-check-size:1rem]\">\n      <legend className=\"sr-only\">출시 준비</legend>\n      <label className=\"flex cursor-pointer items-center gap-2.5 text-sm font-semibold\">\n        <Checkbox\n          className=\"size-(--parent-check-size)\"\n          checked={selected}\n          onCheckedChange={(next) => setTasks([next === true, next === true])}\n        />\n        모든 작업 완료\n      </label>\n      <div className=\"ms-[calc((var(--parent-check-size)_-_1px)/2)] grid gap-2.5 border-s ps-4\">\n        {[\"초안 검토\", \"팀에 공유\"].map((label, i) => (\n          <label\n            key={label}\n            className=\"flex cursor-pointer items-center gap-2.5 text-sm\"\n          >\n            <Checkbox\n              checked={tasks[i]}\n              onCheckedChange={(next) =>\n                setTasks(\n                  tasks.map((value, index) =>\n                    index === i ? next === true : value\n                  )\n                )\n              }\n            />\n            <span\n              className=\"relative text-foreground transition-colors after:absolute after:inset-x-0 after:top-1/2 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-150 data-[done=true]:text-muted-foreground data-[done=true]:after:scale-x-100 data-[done=true]:after:delay-100 motion-reduce:after:transition-none\"\n              data-done={tasks[i]}\n            >\n              {label}\n            </span>\n          </label>\n        ))}\n      </div>\n    </fieldset>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/checkbox.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Checkbox",
+        "path": "@/components/ui/checkbox",
+        "props": [
+          "className",
+          "checked",
+          "onCheckedChange"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-radar-chart",
+  "title": "RadarChart",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/chart.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/radar-chart.tsx",
+      "content": "\"use client\"\n\nimport { RadarChart } from \"@/components/ui/chart\"\n\nconst data = [\n  { label: \"사용성\", traffic: 41, signups: 18 },\n  { label: \"속도\", traffic: 58, signups: 26 },\n  { label: \"신뢰\", traffic: 54, signups: 30 },\n  { label: \"시각\", traffic: 76, signups: 48 },\n  { label: \"탐색\", traffic: 91, signups: 52 },\n]\nconst series = [\n  {\n    key: \"traffic\",\n    label: \"방문\",\n    color: \"var(--ui-solid,var(--ui-action,#2563eb))\",\n  },\n  { key: \"signups\", label: \"신청\", color: \"#0d9f89\" },\n]\n\nexport default function Example() {\n  return <RadarChart data={data} series={series} title=\"사용 경험 비교\" />\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/radar-chart.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "RadarChart",
+        "path": "@/components/ui/chart",
+        "props": [
+          "data",
+          "series",
+          "title"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

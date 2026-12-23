@@ -1,0 +1,78 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-context-menu",
+  "title": "ContextMenu",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/context-menu.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/context-menu.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Ellipsis, FileText } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  ContextMenu,\n  ContextMenuContent,\n  ContextMenuItem,\n  ContextMenuSub,\n  ContextMenuSubContent,\n  ContextMenuSubTrigger,\n  ContextMenuTrigger,\n} from \"@/components/ui/context-menu\"\n\nfunction showMenu(node: HTMLElement) {\n  const rect = node.getBoundingClientRect()\n  node.dispatchEvent(\n    new MouseEvent(\"contextmenu\", {\n      bubbles: true,\n      cancelable: true,\n      clientX: rect.right - 24,\n      clientY: rect.bottom - 8,\n    })\n  )\n}\nexport default function Example() {\n  const [label, setLabel] = useState(\"회의 기록\")\n  return (\n    <ContextMenu>\n      <ContextMenuTrigger\n        tabIndex={0}\n        onKeyDown={(event) => {\n          if (\n            event.key === \"ContextMenu\" ||\n            (event.shiftKey && event.key === \"F10\")\n          ) {\n            event.preventDefault()\n            showMenu(event.currentTarget)\n          }\n        }}\n        className=\"flex w-full max-w-60 items-center gap-2 rounded-2xl bg-muted/65 p-2 ps-3 text-sm outline-ring focus-visible:outline-2\"\n      >\n        <FileText className=\"size-4 text-muted-foreground\" />\n        {label}\n        <Button\n          size=\"icon-sm\"\n          className=\"ms-auto\"\n          variant=\"ghost\"\n          aria-label=\"더보기\"\n          onClick={(e) => showMenu(e.currentTarget)}\n        >\n          <Ellipsis />\n        </Button>\n      </ContextMenuTrigger>\n      <ContextMenuContent>\n        <ContextMenuItem onSelect={() => setLabel(\"새 폴더를 만들었어요\")}>\n          새 폴더\n        </ContextMenuItem>\n        <ContextMenuSub>\n          <ContextMenuSubTrigger>이동</ContextMenuSubTrigger>\n          <ContextMenuSubContent>\n            <ContextMenuItem onSelect={() => setLabel(\"보관함에 옮겼어요\")}>\n              보관함으로 이동\n            </ContextMenuItem>\n          </ContextMenuSubContent>\n        </ContextMenuSub>\n      </ContextMenuContent>\n    </ContextMenu>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/context-menu.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "ContextMenu",
+        "path": "@/components/ui/context-menu",
+        "props": []
+      },
+      {
+        "name": "ContextMenuTrigger",
+        "path": "@/components/ui/context-menu",
+        "props": [
+          "tabIndex",
+          "onKeyDown",
+          "className"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "className",
+          "variant",
+          "aria-label",
+          "onClick"
+        ]
+      },
+      {
+        "name": "ContextMenuContent",
+        "path": "@/components/ui/context-menu",
+        "props": []
+      },
+      {
+        "name": "ContextMenuItem",
+        "path": "@/components/ui/context-menu",
+        "props": [
+          "onSelect"
+        ]
+      },
+      {
+        "name": "ContextMenuSub",
+        "path": "@/components/ui/context-menu",
+        "props": []
+      },
+      {
+        "name": "ContextMenuSubTrigger",
+        "path": "@/components/ui/context-menu",
+        "props": []
+      },
+      {
+        "name": "ContextMenuSubContent",
+        "path": "@/components/ui/context-menu",
+        "props": []
+      }
+    ]
+  },
+  "type": "registry:block"
+}

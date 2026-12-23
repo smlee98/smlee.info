@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-date-range-picker",
+  "title": "DateRangePicker",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "date-fns"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/calendar.json",
+    "https://smlee.info/r/date-picker.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/date-range-picker.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { differenceInCalendarDays } from \"date-fns\"\n\nimport type { DateRange } from \"@/components/ui/calendar\"\nimport { DateRangePicker } from \"@/components/ui/date-picker\"\n\nexport default function Example() {\n  const [range, select] = useState<DateRange>()\n  return (\n    <div className=\"grid justify-items-center gap-2\">\n      <DateRangePicker value={range} onValueChange={select} />\n      <output className=\"min-h-4 text-xs text-muted-foreground\">\n        {range?.to\n          ? `총 ${differenceInCalendarDays(range.to, range.from) + 1}일`\n          : \"시작일과 종료일을 고르세요.\"}\n      </output>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/date-range-picker.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "DateRangePicker",
+        "path": "@/components/ui/date-picker",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

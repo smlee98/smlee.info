@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-agent-progress",
+  "title": "AgentProgress",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/agent-progress.json",
+    "https://smlee.info/r/button.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/agent-progress.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { AgentProgress, type WorkStatus } from \"@/components/ui/agent-progress\"\nimport { Button } from \"@/components/ui/button\"\n\nexport default function Example() {\n  const [status, setStatus] = useState<WorkStatus>(\"pending\")\n  return (\n    <div className=\"w-full max-w-sm space-y-2\">\n      <AgentProgress\n        label=\"다음 릴리스 준비\"\n        status={status}\n        onCancel={() => setStatus(\"stopped\")}\n        steps={[\n          { id: \"one\", label: \"변경 사항 수집\", status: \"complete\" },\n          { id: \"two\", label: \"릴리스 노트 작성\", status },\n          {\n            id: \"three\",\n            label: \"검토 요청\",\n            status: status === \"complete\" ? \"complete\" : \"pending\",\n          },\n        ]}\n      />\n      <div className=\"flex flex-wrap justify-end gap-1\">\n        <Button\n          size=\"xs\"\n          variant=\"outline\"\n          onClick={() => setStatus(\"running\")}\n        >\n          {status === \"pending\" ? \"작업 시작\" : \"재개\"}\n        </Button>\n        <Button size=\"xs\" variant=\"outline\" onClick={() => setStatus(\"error\")}>\n          오류 표시\n        </Button>\n        <Button\n          size=\"xs\"\n          variant=\"secondary\"\n          onClick={() => setStatus(\"complete\")}\n        >\n          완료 표시\n        </Button>\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/agent-progress.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "AgentProgress",
+        "path": "@/components/ui/agent-progress",
+        "props": [
+          "label",
+          "status",
+          "onCancel",
+          "steps"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "variant",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

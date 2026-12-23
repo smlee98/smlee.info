@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-surface",
+  "title": "Surface",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/surface.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/surface.tsx",
+      "content": "\"use client\"\n\nimport { Surface } from \"@/components/ui/surface\"\n\nexport default function Example() {\n  return (\n    <Surface className=\"w-full max-w-64 space-y-3 font-medium\">\n      공유 범위\n      <Surface\n        level=\"secondary\"\n        className=\"flex items-center justify-between rounded-xl p-3\"\n      >\n        내 팀\n        <Surface level=\"tertiary\" className=\"rounded-lg px-2 py-1 text-xs\">\n          편집 가능\n        </Surface>\n      </Surface>\n    </Surface>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/surface.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Surface",
+        "path": "@/components/ui/surface",
+        "props": [
+          "className",
+          "level"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

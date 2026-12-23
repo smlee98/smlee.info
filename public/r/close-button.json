@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "close-button",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/close-button.tsx",
+      "content": "import { X } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\n\nexport function CloseButton(\n  props: Omit<React.ComponentProps<typeof Button>, \"asChild\">\n) {\n  return (\n    <Button\n      type=\"button\"\n      aria-label=\"닫기\"\n      size=\"icon-sm\"\n      variant=\"ghost\"\n      {...props}\n    >\n      {props.children ?? <X />}\n    </Button>\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/close-button.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

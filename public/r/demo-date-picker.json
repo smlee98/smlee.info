@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-date-picker",
+  "title": "DatePicker",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/date-picker.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/date-picker.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { DatePicker } from \"@/components/ui/date-picker\"\n\nexport default function Example() {\n  const [date, select] = useState(\"2026-12-23\")\n  return <DatePicker label=\"예약일\" value={date} onValueChange={select} />\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/date-picker.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "DatePicker",
+        "path": "@/components/ui/date-picker",
+        "props": [
+          "label",
+          "value",
+          "onValueChange"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

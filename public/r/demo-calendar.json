@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-calendar",
+  "title": "Calendar",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/calendar.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/calendar.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Calendar } from \"@/components/ui/calendar\"\n\nexport default function Example() {\n  const [date, select] = useState(new Date(2026, 11, 23))\n  return <Calendar selected={date} onSelect={select} />\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/calendar.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Calendar",
+        "path": "@/components/ui/calendar",
+        "props": [
+          "selected",
+          "onSelect"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

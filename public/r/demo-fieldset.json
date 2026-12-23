@@ -1,0 +1,57 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-fieldset",
+  "title": "Fieldset",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/checkbox.json",
+    "https://smlee.info/r/field.json",
+    "https://smlee.info/r/switch.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/fieldset.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Checkbox } from \"@/components/ui/checkbox\"\nimport { FieldLegend, FieldSet } from \"@/components/ui/field\"\nimport { Switch } from \"@/components/ui/switch\"\n\nexport default function Example() {\n  const [enabled, setEnabled] = useState(true)\n  return (\n    <div className=\"grid w-full max-w-56 gap-3\">\n      <label className=\"flex items-center justify-between gap-2 text-sm\">\n        알림 받기\n        <Switch size=\"sm\" checked={enabled} onCheckedChange={setEnabled} />\n      </label>\n      <FieldSet\n        disabled={!enabled}\n        className=\"gap-2 rounded-xl border border-border/70 px-3 pb-3 disabled:opacity-50\"\n      >\n        <FieldLegend className=\"px-1\">알림 채널</FieldLegend>\n        {[\"앱 알림\", \"이메일\"].map((channel) => (\n          <label key={channel} className=\"flex items-center gap-2 text-sm\">\n            <Checkbox disabled={!enabled} defaultChecked />\n            {channel}\n          </label>\n        ))}\n      </FieldSet>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/fieldset.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Switch",
+        "path": "@/components/ui/switch",
+        "props": [
+          "size",
+          "checked",
+          "onCheckedChange"
+        ]
+      },
+      {
+        "name": "FieldSet",
+        "path": "@/components/ui/field",
+        "props": [
+          "disabled",
+          "className"
+        ]
+      },
+      {
+        "name": "FieldLegend",
+        "path": "@/components/ui/field",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "Checkbox",
+        "path": "@/components/ui/checkbox",
+        "props": [
+          "disabled",
+          "defaultChecked"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

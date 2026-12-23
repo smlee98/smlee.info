@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-kpi",
+  "title": "KPI",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/display.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/kpi.tsx",
+      "content": "\"use client\"\n\nimport { KPI } from \"@/components/ui/display\"\n\nexport default function Example() {\n  return (\n    <div className=\"w-full max-w-44\">\n      <KPI label=\"이달의 방문\" value={8240} unit=\"회\" trend={12.4} />\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/kpi.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "KPI",
+        "path": "@/components/ui/display",
+        "props": [
+          "label",
+          "value",
+          "unit",
+          "trend"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

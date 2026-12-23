@@ -1,0 +1,242 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lab-motion-style",
+  "author": "smlee98 <https://smlee.info>",
+  "registryDependencies": [
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [],
+  "css": {
+    "[data-slot=\"lab-scroll-header\"]": {
+      "border-bottom": "1px solid transparent",
+      "transition": "border-color 300ms ease"
+    },
+    "[data-slot=\"lab-scroll-header\"] > span:first-child": {
+      "opacity": "0",
+      "translate": "0 4px",
+      "transition": "opacity 300ms ease,\n    translate 300ms ease"
+    },
+    "[data-slot=\"lab-scroll-header\"][data-condensed]": {
+      "border-color": "var(--border)"
+    },
+    "[data-slot=\"lab-scroll-header\"][data-condensed] > span:first-child": {
+      "opacity": "1",
+      "translate": "0 0"
+    },
+    "[data-slot=\"lab-scroll-progress\"]": {
+      "position": "absolute",
+      "inset": "auto 0 0",
+      "height": "2px",
+      "background": "var(--ui-action, var(--primary))",
+      "transform": "scaleX(var(--lab-progress, 0))",
+      "transform-origin": "left center"
+    },
+    "[data-slot=\"carousel-dots\"]": {
+      "display": "flex",
+      "align-items": "center",
+      "justify-content": "center",
+      "gap": "1px"
+    },
+    "[data-pagination=\"banner\"] [data-slot=\"carousel-dots\"]": {
+      "position": "absolute",
+      "inset": "0.5rem 0.5rem auto auto",
+      "border-radius": "999px",
+      "padding-inline": "4px",
+      "background": "var(--popover)"
+    },
+    "[data-slot=\"carousel-dots\"] button": {
+      "display": "grid",
+      "min-width": "18px",
+      "min-height": "24px",
+      "place-items": "center",
+      "border-radius": "999px",
+      "cursor": "pointer"
+    },
+    "[data-slot=\"carousel-dots\"] button:focus-visible": {
+      "outline": "2px solid var(--ring)"
+    },
+    "[data-slot=\"carousel-dots\"] button span": {
+      "width": "6px",
+      "height": "6px",
+      "border-radius": "999px",
+      "background": "color-mix(in srgb, var(--foreground) 24%, transparent)",
+      "transition": "width 300ms ease,\n    background-color 300ms ease"
+    },
+    "[data-slot=\"carousel-dots\"] button[aria-current] span": {
+      "width": "12px",
+      "background": "var(--ui-action, var(--primary))"
+    },
+    "[data-slot=\"carousel-track\"]": {
+      "transition": "transform 600ms cubic-bezier(0.65, 0, 0.35, 1)"
+    },
+    "[data-slot=\"carousel-slide\"][data-dragging] > [data-slot=\"carousel-track\"]": {
+      "transition": "none"
+    },
+    "[data-slot=\"lab-flip-stage\"],\n[data-slot=\"lab-tilt-stage\"]": {
+      "perspective": "600px"
+    },
+    "[data-slot=\"lab-flip-stage\"]": {
+      "perspective": "700px"
+    },
+    "[data-slot=\"lab-flip-card\"]": {
+      "transform-style": "preserve-3d",
+      "transition": "transform 700ms cubic-bezier(0.3, 1.3, 0.5, 1)"
+    },
+    "[data-slot=\"lab-flip-card\"][data-flipped]": {
+      "transform": "rotateY(180deg)"
+    },
+    "[data-slot=\"lab-flip-face\"]": {
+      "grid-area": "1/1",
+      "position": "relative",
+      "overflow": "hidden",
+      "border-radius": "18px",
+      "backface-visibility": "hidden"
+    },
+    "[data-slot=\"lab-flip-face\"][data-face=\"back\"]": {
+      "transform": "rotateY(180deg)"
+    },
+    "[data-slot=\"lab-flip-face\"]::after": {
+      "content": "\"\"",
+      "position": "absolute",
+      "inset": "-60% -25%",
+      "pointer-events": "none",
+      "background": "linear-gradient(\n    115deg,\n    transparent 42%,\n    rgb(255 255 255 / 16%) 50%,\n    transparent 58%\n  )",
+      "translate": "-50% 0",
+      "transition": "translate 700ms cubic-bezier(0.3, 1.3, 0.5, 1)"
+    },
+    "[data-slot=\"lab-flip-card\"][data-flipped] [data-slot=\"lab-flip-face\"]::after": {
+      "translate": "50% 0"
+    },
+    "[data-slot=\"lab-tilt-card\"]": {
+      "position": "relative",
+      "overflow": "hidden",
+      "border-radius": "18px",
+      "transform": "rotateX(var(--lab-tilt-x, 0deg)) rotateY(var(--lab-tilt-y, 0deg))",
+      "transition": "transform 250ms ease-out"
+    },
+    "[data-slot=\"lab-tilt-card\"]::after": {
+      "content": "\"\"",
+      "pointer-events": "none",
+      "position": "absolute",
+      "inset": "0",
+      "background": "radial-gradient(\n    circle at var(--lab-tilt-light-x, 50%) var(--lab-tilt-light-y, 50%),\n    rgb(255 255 255 / 26%),\n    transparent 62%\n  )",
+      "opacity": "0",
+      "transition": "opacity 250ms ease-out"
+    },
+    "[data-slot=\"lab-tilt-card\"][data-tilting]::after": {
+      "opacity": "1"
+    },
+    "[data-slot=\"lab-glow\"]": {
+      "border-radius": "inherit",
+      "overflow": "clip"
+    },
+    "[data-slot=\"lab-glow-ring\"]": {
+      "position": "absolute",
+      "inset": "-1px",
+      "border-radius": "inherit",
+      "padding": "14px",
+      "filter": "blur(6px)",
+      "pointer-events": "none",
+      "background": "conic-gradient(\n    from var(--lab-glow-turn, 0deg),\n    #75eaff,\n    #8260ff,\n    color-mix(in srgb, var(--lab-glow-color) 45%, transparent),\n    var(--lab-glow-color),\n    #75eaff\n  )",
+      "mask": "linear-gradient(#000 0 0) content-box,\n    linear-gradient(#000 0 0)",
+      "mask-composite": "exclude",
+      "animation": "lab-edge-turn 2400ms linear 3,\n    lab-edge-opacity 7200ms linear both"
+    },
+    "@property --lab-glow-turn": {
+      "syntax": "\"<angle>\"",
+      "initial-value": "0deg",
+      "inherits": "false"
+    },
+    "@keyframes lab-edge-turn": {
+      "to": {
+        "--lab-glow-turn": "360deg"
+      }
+    },
+    "@keyframes lab-edge-opacity": {
+      "0%,\n  100%": {
+        "opacity": "0"
+      },
+      "2.78%,\n  94.44%": {
+        "opacity": "1"
+      }
+    },
+    "@media (prefers-reduced-motion: no-preference)": {
+      "[data-slot=\"lab-reveal-line\"]": {
+        "animation": "lab-line-show 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both"
+      },
+      "[data-slot=\"lab-glyph\"]": {
+        "animation": "lab-glyph-show 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both"
+      },
+      "[data-slot=\"lab-stream-word\"]": {
+        "animation": "lab-word-show 400ms ease-out var(--word-delay, 0ms) both"
+      },
+      "[data-slot=\"lab-scroll-reveal\"][data-revealed]": {
+        "animation": "lab-scroll-show 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both"
+      },
+      "[data-slot=\"lab-marquee-track\"]": {
+        "animation": "lab-marquee var(--lab-marquee-duration, 25s) linear infinite\n      reverse"
+      },
+      "[data-slot=\"lab-marquee-track\"][data-reverse]": {
+        "animation-direction": "normal"
+      },
+      "[data-slot=\"lab-marquee\"][data-paused] > [data-slot=\"lab-marquee-track\"],\n  [data-slot=\"lab-marquee\"]:is(:focus-within, :hover)\n    > [data-slot=\"lab-marquee-track\"]": {
+        "animation-play-state": "paused"
+      },
+      "[data-slot=\"lab-mark-object\"]": {
+        "animation": "lab-mark-float 2600ms ease-in-out infinite alternate"
+      },
+      "[data-slot=\"lab-mark-shadow\"]": {
+        "animation": "lab-mark-shadow 2600ms ease-in-out infinite alternate"
+      }
+    },
+    "@keyframes lab-line-show": {
+      "from": {
+        "translate": "0 105%"
+      }
+    },
+    "@keyframes lab-glyph-show": {
+      "from": {
+        "translate": "0 0.4em",
+        "opacity": "0"
+      }
+    },
+    "@keyframes lab-word-show": {
+      "from": {
+        "opacity": "0"
+      }
+    },
+    "@keyframes lab-scroll-show": {
+      "from": {
+        "translate": "0 16px",
+        "scale": "0.96",
+        "opacity": "0"
+      }
+    },
+    "@keyframes lab-marquee": {
+      "to": {
+        "translate": "var(--lab-marquee-travel, 0px) 0"
+      }
+    },
+    "@keyframes lab-mark-float": {
+      "to": {
+        "translate": "0 -5px"
+      }
+    },
+    "@keyframes lab-mark-shadow": {
+      "to": {
+        "scale": "0.75",
+        "opacity": "0.55"
+      }
+    },
+    "@media (prefers-reduced-motion: reduce)": {
+      "[data-slot=\"carousel-track\"],\n  [data-slot=\"carousel-dots\"] span,\n  [data-slot^=\"lab-scroll-\"],\n  [data-slot=\"lab-scroll-header\"] > span,\n  [data-slot=\"lab-flip-card\"],\n  [data-slot=\"lab-flip-face\"]::after,\n  [data-slot=\"lab-tilt-card\"]::after": {
+        "transition": "none"
+      },
+      "[data-slot=\"lab-glow-ring\"]": {
+        "animation": "none",
+        "opacity": "0"
+      }
+    }
+  },
+  "type": "registry:style"
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-empty-state",
+  "title": "EmptyState",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/display.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/empty-state.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Search } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { EmptyState, ItemCard } from \"@/components/ui/display\"\n\nexport default function Example() {\n  const [filtered, setFiltered] = useState(true)\n  return filtered ? (\n    <EmptyState\n      icon={<Search />}\n      title=\"조건에 맞는 문서가 없어요\"\n      description=\"필터를 지우면 모든 문서를 볼 수 있어요.\"\n      action={\n        <Button size=\"sm\" onClick={() => setFiltered(false)}>\n          필터 지우기\n        </Button>\n      }\n    />\n  ) : (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <p role=\"status\" className=\"text-xs text-muted-foreground\">\n        문서 2개\n      </p>\n      <ItemCard title=\"디자인 가이드\" description=\"팀 자료실\" />\n      <ItemCard title=\"화면 점검 목록\" description=\"프로젝트 문서\" />\n      <Button variant=\"ghost\" size=\"sm\" onClick={() => setFiltered(true)}>\n        필터 다시 적용\n      </Button>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/empty-state.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "EmptyState",
+        "path": "@/components/ui/display",
+        "props": [
+          "icon",
+          "title",
+          "description",
+          "action"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "onClick",
+          "variant"
+        ]
+      },
+      {
+        "name": "ItemCard",
+        "path": "@/components/ui/display",
+        "props": [
+          "title",
+          "description"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-chat-tool",
+  "title": "ChatTool",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/agent-progress.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/chat-content.json",
+    "https://smlee.info/r/chat-format.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/chat-tool.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport type { WorkStatus } from \"@/components/ui/agent-progress\"\nimport { Button } from \"@/components/ui/button\"\nimport { ChatMessage, ChatTool } from \"@/components/ui/chat-content\"\nimport { CodeBlock } from \"@/components/ui/chat-format\"\n\nexport default function Example() {\n  const [status, setStatus] = useState<WorkStatus>(\"complete\")\n  return (\n    <div className=\"grid w-full max-w-xs gap-2\">\n      <ChatMessage speaker=\"assistant\">\n        <p>\n          {status === \"complete\"\n            ? \"공개 일정에서 다음 릴리스를 찾았어요.\"\n            : status === \"error\"\n              ? \"일정을 불러오지 못했어요.\"\n              : \"공개 일정을 확인하고 있어요.\"}\n        </p>\n        <ChatTool name=\"일정 조회\" status={status}>\n          {status === \"complete\" && (\n            <CodeBlock\n              language=\"json\"\n              code={'{\\n  \"release\": \"2.4\",\\n  \"milestone\": \"베타\"\\n}'}\n            />\n          )}\n        </ChatTool>\n      </ChatMessage>\n      <div className=\"flex flex-wrap gap-1\">\n        {(\n          [\n            [\"running\", \"확인 중\"],\n            [\"complete\", \"완료\"],\n            [\"error\", \"실패\"],\n          ] as const\n        ).map(([value, label]) => (\n          <Button\n            size=\"xs\"\n            key={value}\n            variant={status === value ? \"secondary\" : \"ghost\"}\n            aria-pressed={status === value}\n            onClick={() => setStatus(value)}\n          >\n            {label}\n          </Button>\n        ))}\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/chat-tool.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "ChatMessage",
+        "path": "@/components/ui/chat-content",
+        "props": [
+          "speaker"
+        ]
+      },
+      {
+        "name": "ChatTool",
+        "path": "@/components/ui/chat-content",
+        "props": [
+          "name",
+          "status"
+        ]
+      },
+      {
+        "name": "CodeBlock",
+        "path": "@/components/ui/chat-format",
+        "props": [
+          "language",
+          "code"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "key",
+          "variant",
+          "aria-pressed",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -1,0 +1,129 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-scenario-dashboard",
+  "title": "Scenario: dashboard",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/card.json",
+    "https://smlee.info/r/chart.json",
+    "https://smlee.info/r/number-value.json",
+    "https://smlee.info/r/progress.json",
+    "https://smlee.info/r/select.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/scenarios/dashboard.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Card, CardContent, CardHeader, CardTitle } from \"@/components/ui/card\"\nimport { AreaChart } from \"@/components/ui/chart\"\nimport { NumberValue, TrendChip } from \"@/components/ui/number-value\"\nimport { Progress } from \"@/components/ui/progress\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\n\nconst projects = [\n  {\n    name: \"디자인 시스템\",\n    target: 48,\n    previous: 24,\n    days: [5, 8, 17, 20, 24, 32, 36],\n  },\n  {\n    name: \"팀 블로그\",\n    target: 32,\n    previous: 18,\n    days: [2, 6, 11, 13, 14, 16, 17],\n  },\n]\nconst series = [{ key: \"done\", label: \"완료한 작업\", color: \"#2076ed\" }]\nexport default function Example() {\n  const [index, select] = useState(0)\n  const { name, target, previous, days } = projects[index]\n  const done = days[days.length - 1]\n  return (\n    <div className=\"grid w-full max-w-3xl gap-4\">\n      <div className=\"flex flex-wrap items-center justify-between gap-2\">\n        <h3 className=\"text-xl font-semibold\">프로젝트 현황</h3>\n        <Select\n          value={String(index)}\n          onValueChange={(value) => select(Number(value))}\n        >\n          <SelectTrigger aria-label=\"프로젝트\">\n            <SelectValue />\n          </SelectTrigger>\n          <SelectContent position=\"popper\" align=\"end\">\n            {projects.map((p, i) => (\n              <SelectItem key={p.name} value={String(i)}>\n                {p.name}\n              </SelectItem>\n            ))}\n          </SelectContent>\n        </Select>\n      </div>\n      <div className=\"grid gap-3 sm:grid-cols-[2fr_3fr]\">\n        <Card className=\"min-w-0 justify-between\">\n          <CardHeader>\n            <CardTitle>{name}</CardTitle>\n            <Badge variant=\"info\">진행 중</Badge>\n          </CardHeader>\n          <CardContent className=\"space-y-4\">\n            <div className=\"flex items-baseline gap-2\" aria-live=\"polite\">\n              <NumberValue value={done} className=\"text-4xl font-semibold\" />\n              <span className=\"text-muted-foreground\">/ {target}건 완료</span>\n            </div>\n            <Progress aria-label=\"작업 완료율\" value={done} max={target} />\n            <div className=\"flex flex-wrap items-center gap-2 text-xs text-muted-foreground\">\n              지난주 대비\n              <TrendChip value={(done - previous) / previous} />\n            </div>\n          </CardContent>\n        </Card>\n        <AreaChart\n          title=\"요일별 누적 완료 건수\"\n          data={days.map((n, i) => ({ label: \"월화수목금토일\"[i], done: n }))}\n          series={series}\n          unit=\"건\"\n        />\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/scenario-dashboard.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Select",
+        "path": "@/components/ui/select",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "SelectTrigger",
+        "path": "@/components/ui/select",
+        "props": [
+          "aria-label"
+        ]
+      },
+      {
+        "name": "SelectValue",
+        "path": "@/components/ui/select",
+        "props": []
+      },
+      {
+        "name": "SelectContent",
+        "path": "@/components/ui/select",
+        "props": [
+          "position",
+          "align"
+        ]
+      },
+      {
+        "name": "SelectItem",
+        "path": "@/components/ui/select",
+        "props": [
+          "key",
+          "value"
+        ]
+      },
+      {
+        "name": "Card",
+        "path": "@/components/ui/card",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "CardHeader",
+        "path": "@/components/ui/card",
+        "props": []
+      },
+      {
+        "name": "CardTitle",
+        "path": "@/components/ui/card",
+        "props": []
+      },
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "variant"
+        ]
+      },
+      {
+        "name": "CardContent",
+        "path": "@/components/ui/card",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "NumberValue",
+        "path": "@/components/ui/number-value",
+        "props": [
+          "value",
+          "className"
+        ]
+      },
+      {
+        "name": "Progress",
+        "path": "@/components/ui/progress",
+        "props": [
+          "aria-label",
+          "value",
+          "max"
+        ]
+      },
+      {
+        "name": "TrendChip",
+        "path": "@/components/ui/number-value",
+        "props": [
+          "value"
+        ]
+      },
+      {
+        "name": "AreaChart",
+        "path": "@/components/ui/chart",
+        "props": [
+          "title",
+          "data",
+          "series",
+          "unit"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

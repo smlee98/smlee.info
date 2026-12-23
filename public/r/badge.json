@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "badge",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "class-variance-authority",
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/badge.tsx",
+      "content": "import { cva, type VariantProps } from \"class-variance-authority\"\nimport { Slot } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nconst badgeVariants = cva(\n  \"inline-flex w-fit shrink-0 items-center justify-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap tabular-nums transition-colors focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3\",\n  {\n    variants: {\n      variant: {\n        default:\n          \"bg-[var(--ui-solid,var(--ui-action,var(--primary)))] text-[color:var(--ui-action-fg,var(--primary-foreground))]\",\n        secondary: \"bg-foreground/7 text-foreground\",\n        outline: \"border border-foreground/20\",\n        destructive: \"bg-red-600 text-white\",\n        success: \"bg-emerald-500/12 text-emerald-800 dark:text-emerald-300\",\n        warning: \"bg-amber-500/15 text-amber-900 dark:text-amber-300\",\n        info: \"bg-blue-500/10 text-blue-700 dark:text-blue-300\",\n        danger: \"bg-red-500/10 text-red-700 dark:text-red-300\",\n      },\n    },\n    defaultVariants: { variant: \"default\" },\n  }\n)\ntype BadgeProps = React.ComponentProps<\"span\"> &\n  VariantProps<typeof badgeVariants> & { asChild?: boolean }\nexport function Badge({ className, variant, asChild, ...props }: BadgeProps) {\n  const Comp = asChild ? Slot.Root : \"span\"\n  return (\n    <Comp\n      data-slot=\"badge\"\n      className={cn(badgeVariants({ variant }), className)}\n      {...props}\n    />\n  )\n}\nexport function NotificationBadge({\n  children,\n  count,\n  max = 99,\n  placement = \"top\",\n  variant = \"destructive\",\n  className,\n  ...props\n}: Omit<BadgeProps, \"asChild\"> & {\n  count?: number\n  max?: number\n  placement?: \"top\" | \"bottom\"\n}) {\n  return (\n    <span className=\"relative inline-flex\">\n      {children}\n      {count !== 0 && (\n        <Badge\n          variant={variant}\n          className={cn(\n            \"absolute -end-1 ring-2 ring-background motion-reduce:transition-none\",\n            placement === \"top\" ? \"-top-1\" : \"-bottom-1\",\n            count == null ? \"size-2.5 p-0\" : \"h-4 min-w-4 px-1 text-[10px]\",\n            className\n          )}\n          {...props}\n        >\n          {count != null && (count > max ? max + \"+\" : count)}\n        </Badge>\n      )}\n    </span>\n  )\n}\nexport { badgeVariants }\n",
+      "type": "registry:ui",
+      "target": "@ui/badge.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

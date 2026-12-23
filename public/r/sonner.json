@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sonner",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "next-themes",
+    "sonner"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/lab-core-style.json",
+    "https://smlee.info/r/studio-motion.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/sonner.tsx",
+      "content": "\"use client\"\n\nimport { useTheme } from \"next-themes\"\nimport type { ToasterProps } from \"sonner\"\nimport { Toaster as Sonner } from \"sonner\"\n\nimport { cn } from \"@/lib/utils\"\n\nconst Toaster = ({\n  className,\n  toastOptions,\n  style,\n  ...props\n}: ToasterProps) => {\n  const { resolvedTheme } = useTheme()\n  const theme =\n    resolvedTheme === \"light\" || resolvedTheme === \"dark\"\n      ? resolvedTheme\n      : \"system\"\n\n  return (\n    <Sonner\n      theme={theme}\n      className={cn(\"toaster ui-toaster group\", className)}\n      toastOptions={{\n        ...toastOptions,\n        classNames: {\n          ...toastOptions?.classNames,\n          toast: cn(\n            \"group-[.toaster]:border-none! group-[.toaster]:ring-1! group-[.toaster]:ring-foreground/10! dark:group-[.toaster]:ring-border!\",\n            toastOptions?.classNames?.toast\n          ),\n        },\n      }}\n      style={\n        {\n          \"--normal-bg\": \"var(--popover)\",\n          \"--normal-text\": \"var(--popover-foreground)\",\n          \"--normal-border\": \"var(--border)\",\n          \"--border-radius\": \"var(--ui-radius-surface, 1rem)\",\n          ...style,\n        } as React.CSSProperties\n      }\n      {...props}\n    />\n  )\n}\n\nexport { Toaster }\n",
+      "type": "registry:ui",
+      "target": "@ui/sonner.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-skeleton",
+  "title": "Skeleton",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/skeleton.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/skeleton.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Skeleton } from \"@/components/ui/skeleton\"\n\nexport default function Example() {\n  const [busy, setBusy] = useState(false)\n  useEffect(() => {\n    if (!busy) return\n    const id = setTimeout(() => setBusy(false), 1250)\n    return () => clearTimeout(id)\n  }, [busy])\n  return (\n    <div className=\"grid w-52 gap-4 [--lab-skeleton-repetitions:1]\">\n      <div className=\"flex h-10 items-center gap-3\" aria-busy={busy}>\n        {busy ? (\n          <>\n            <Skeleton className=\"size-10 rounded-full\" />\n            <div className=\"grid gap-2\">\n              <Skeleton className=\"h-3 w-28\" />\n              <Skeleton className=\"h-3 w-20\" />\n            </div>\n          </>\n        ) : (\n          <>\n            <span className=\"grid size-10 place-items-center rounded-full bg-muted text-foreground\">\n              민\n            </span>\n            <div className=\"text-sm\">\n              이승민\n              <p className=\"text-xs text-muted-foreground\">프론트엔드 개발자</p>\n            </div>\n          </>\n        )}\n      </div>\n      <Button\n        variant=\"outline\"\n        size=\"sm\"\n        disabled={busy}\n        onClick={() => setBusy(true)}\n      >\n        {\"다시 불러오기\"}\n      </Button>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/skeleton.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Skeleton",
+        "path": "@/components/ui/skeleton",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant",
+          "size",
+          "disabled",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

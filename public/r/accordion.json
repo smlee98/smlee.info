@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "accordion",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react",
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/lab-forms-style.json",
+    "https://smlee.info/r/studio-motion.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/accordion.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentProps } from \"react\"\nimport { ChevronDown } from \"lucide-react\"\nimport { Accordion as Primitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nconst Accordion = Primitive.Root\nfunction AccordionItem({\n  className,\n  appearance = \"list\",\n  ...props\n}: ComponentProps<typeof Primitive.Item> & { appearance?: \"box\" | \"list\" }) {\n  return (\n    <Primitive.Item\n      data-slot=\"accordion-item\"\n      data-lab-accordion={appearance}\n      className={className}\n      {...props}\n    />\n  )\n}\nfunction AccordionTrigger({\n  className,\n  children,\n  ...props\n}: ComponentProps<typeof Primitive.Trigger>) {\n  return (\n    <Primitive.Header>\n      <Primitive.Trigger\n        data-slot=\"accordion-trigger\"\n        className={cn(\n          \"group flex w-full items-center justify-between gap-2 rounded-xl px-2 py-4 text-start text-sm font-medium outline-offset-2 transition-[background-color,box-shadow] duration-150 ease-out hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 motion-reduce:transition-none\",\n          className\n        )}\n        {...props}\n      >\n        {children}\n        <ChevronDown\n          aria-hidden\n          data-slot=\"accordion-arrow\"\n          className=\"shrink-0 text-muted-foreground\"\n        />\n      </Primitive.Trigger>\n    </Primitive.Header>\n  )\n}\nfunction AccordionContent({\n  className,\n  children,\n  ...props\n}: ComponentProps<typeof Primitive.Content>) {\n  return (\n    <Primitive.Content\n      data-slot=\"accordion-content\"\n      className={cn(\"overflow-hidden text-sm text-muted-foreground\", className)}\n      {...props}\n    >\n      <div data-slot=\"accordion-body\">{children}</div>\n    </Primitive.Content>\n  )\n}\nexport { Accordion, AccordionItem, AccordionTrigger, AccordionContent }\n",
+      "type": "registry:ui",
+      "target": "@ui/accordion.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

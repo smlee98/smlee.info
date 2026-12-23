@@ -1,0 +1,39 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-app-layout",
+  "title": "AppLayout",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/app-layout.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { CalendarDays, LayoutGrid, PanelLeft, Settings } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\n\nconst sections = [\n  { label: \"요약\", Icon: LayoutGrid, message: \"새 작업 3개가 있어요.\" },\n  { label: \"일정\", Icon: CalendarDays, message: \"오늘 일정은 없어요.\" },\n  { label: \"설정\", Icon: Settings, message: \"작업 공간을 관리할 수 있어요.\" },\n]\nexport default function Example() {\n  const [expanded, toggle] = useState(true)\n  const [active, setActive] = useState(0)\n  return (\n    <section\n      aria-label=\"작업 공간\"\n      className=\"grid w-full max-w-xl grid-cols-[auto_1fr] overflow-hidden rounded-2xl bg-popover text-popover-foreground ring-1 ring-border\"\n    >\n      <nav\n        aria-label=\"작업 공간 메뉴\"\n        className=\"flex flex-col gap-1 border-e bg-muted/50 p-2\"\n      >\n        <Button\n          variant=\"ghost\"\n          size=\"icon-sm\"\n          aria-label=\"메뉴 접기 또는 펼치기\"\n          aria-expanded={expanded}\n          onClick={() => toggle(!expanded)}\n        >\n          <PanelLeft />\n        </Button>\n        {sections.map(({ label, Icon }, index) => (\n          <Button\n            key={label}\n            size={expanded ? \"sm\" : \"icon-sm\"}\n            className=\"justify-start\"\n            variant={active === index ? \"secondary\" : \"ghost\"}\n            aria-label={label}\n            aria-current={active === index ? \"page\" : undefined}\n            onClick={() => setActive(index)}\n          >\n            <Icon />\n            {expanded && label}\n          </Button>\n        ))}\n      </nav>\n      <div className=\"min-w-0 p-4 sm:p-6\" aria-live=\"polite\">\n        <strong className=\"text-sm\">{sections[active].label}</strong>\n        <p className=\"mt-2 text-sm text-muted-foreground\">\n          {sections[active].message}\n        </p>\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/app-layout.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant",
+          "size",
+          "aria-label",
+          "aria-expanded",
+          "onClick",
+          "key",
+          "className",
+          "aria-current"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

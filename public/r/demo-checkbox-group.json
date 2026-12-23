@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-checkbox-group",
+  "title": "CheckboxGroup",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/checkbox.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/checkbox-group.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Checkbox } from \"@/components/ui/checkbox\"\n\nexport default function Example() {\n  const [options, setOptions] = useState([\"email\"])\n  return (\n    <fieldset className=\"grid gap-2.5\">\n      <legend className=\"mb-2 text-sm font-semibold\">받을 소식</legend>\n      <label className=\"flex items-center gap-2 text-sm font-medium\">\n        <Checkbox\n          checked={\n            options.length === 2\n              ? true\n              : options.length\n                ? \"indeterminate\"\n                : false\n          }\n          onCheckedChange={(checked) =>\n            setOptions(checked ? [\"email\", \"app\"] : [])\n          }\n        />\n        전체 선택\n      </label>\n      {[\"email\", \"app\"].map((name, index) => (\n        <label key={name} className=\"flex items-center gap-2 text-sm\">\n          <Checkbox\n            name=\"channels\"\n            value={name}\n            checked={options.includes(name)}\n            onCheckedChange={(v) =>\n              setOptions((prior) =>\n                v === true ? [...prior, name] : prior.filter((x) => x !== name)\n              )\n            }\n          />\n          {[\"이메일\", \"앱 알림\"][index]}\n        </label>\n      ))}\n      <span className=\"text-xs text-muted-foreground\">\n        {options.length\n          ? options.length + \"개 채널 선택\"\n          : \"한 채널 이상 선택해 주세요.\"}\n      </span>\n    </fieldset>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/checkbox-group.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Checkbox",
+        "path": "@/components/ui/checkbox",
+        "props": [
+          "checked",
+          "onCheckedChange",
+          "name",
+          "value"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

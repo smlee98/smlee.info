@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-widget",
+  "title": "Widget",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/display.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/widget.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Widget } from \"@/components/ui/display\"\n\nexport default function Example() {\n  const [status, setStatus] = useState<\"ready\" | \"error\" | \"loading\">(\"ready\")\n  useEffect(() => {\n    if (status !== \"loading\") return\n    const id = window.setTimeout(() => setStatus(\"ready\"), 520)\n    return () => window.clearTimeout(id)\n  }, [status])\n  return (\n    <div className=\"w-full max-w-64\">\n      <Widget\n        title=\"오늘의 진행 상황\"\n        status={status}\n        action={\n          <Button\n            variant=\"ghost\"\n            size=\"xs\"\n            disabled={status === \"loading\"}\n            onClick={() => setStatus(status === \"error\" ? \"loading\" : \"error\")}\n          >\n            {status === \"error\"\n              ? \"다시 시도\"\n              : status === \"loading\"\n                ? \"불러오는 중\"\n                : \"오류 확인\"}\n          </Button>\n        }\n      >\n        <p className=\"text-sm text-muted-foreground\">\n          할 일 5개 중 3개를 완료했어요.\n        </p>\n      </Widget>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/widget.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Widget",
+        "path": "@/components/ui/display",
+        "props": [
+          "title",
+          "status",
+          "action"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant",
+          "size",
+          "disabled",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

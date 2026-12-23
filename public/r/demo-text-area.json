@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-text-area",
+  "title": "TextArea",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/textarea.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/text-area.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Textarea } from \"@/components/ui/textarea\"\n\nexport default function Example() {\n  const [value, setValue] = useState(\"\")\n  return (\n    <label className=\"grid w-full max-w-64 gap-2 text-sm\">\n      짧은 소개\n      <Textarea\n        value={value}\n        onChange={(e) => setValue(e.target.value)}\n        placeholder=\"팀원에게 전할 메모를 남겨 보세요.\"\n        rows={2}\n        maxLength={120}\n        className=\"max-h-36\"\n      />\n      <span\n        aria-hidden\n        className=\"text-right text-xs text-muted-foreground tabular-nums\"\n      >\n        {value.length}/120\n      </span>\n    </label>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/text-area.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Textarea",
+        "path": "@/components/ui/textarea",
+        "props": [
+          "value",
+          "onChange",
+          "placeholder",
+          "rows",
+          "maxLength",
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

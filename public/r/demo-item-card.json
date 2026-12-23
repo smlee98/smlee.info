@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-item-card",
+  "title": "ItemCard",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/display.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/item-card.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { FileText } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { ItemCard } from \"@/components/ui/display\"\n\nexport default function Example() {\n  const [saved, setSaved] = useState(false)\n  return (\n    <ItemCard\n      title=\"여행 계획\"\n      description=\"12월 23일에 수정\"\n      media={<FileText />}\n      action={\n        <Button\n          size=\"xs\"\n          variant={saved ? \"secondary\" : \"outline\"}\n          aria-pressed={saved}\n          onClick={() => setSaved(!saved)}\n        >\n          {saved ? \"저장됨\" : \"저장\"}\n        </Button>\n      }\n    />\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/item-card.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "ItemCard",
+        "path": "@/components/ui/display",
+        "props": [
+          "title",
+          "description",
+          "media",
+          "action"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "variant",
+          "aria-pressed",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

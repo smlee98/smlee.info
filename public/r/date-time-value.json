@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "date-time-value",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/components/ui/date-time-value.ts",
+      "content": "// Keep civil dates and clock times independent of the user's timezone.\nfunction timeInMs(value: string) {\n  const parts = /^(\\d{2}):(\\d{2})(?::(\\d{2})(?:\\.(\\d{1,3}))?)?$/.exec(value)\n  if (!parts) return NaN\n  const [, h, m, s = \"00\", fraction = \"\"] = parts\n  if (+h > 23 || +m > 59 || +s > 59) return NaN\n  return (+h * 3600 + +m * 60 + +s) * 1000 + +fraction.padEnd(3, \"0\")\n}\n\nfunction dateInMs(value: string) {\n  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value) || value.startsWith(\"0000\")) return NaN\n  const date = new Date(value + \"T00:00:00.000Z\")\n  return Number.isFinite(+date) && date.toISOString().slice(0, 10) === value\n    ? +date\n    : NaN\n}\n\nexport function temporalError(\n  kind: \"date\" | \"time\",\n  value: string,\n  bounds: {\n    min?: string | number\n    max?: string | number\n    step?: string | number\n    stepBase?: string | number\n  } = {}\n) {\n  if (!value) return \"\"\n  const parse = kind === \"date\" ? dateInMs : timeInMs\n  const current = parse(value)\n  if (!Number.isFinite(current))\n    return kind === \"date\"\n      ? \"실제 날짜를 YYYY-MM-DD 형식으로 입력해 주세요.\"\n      : \"시간을 HH:MM 형식으로 입력해 주세요.\"\n  const min = parse(String(bounds.min ?? \"\"))\n  const max = parse(String(bounds.max ?? \"\"))\n  const presentMin = Number.isFinite(min)\n  const presentMax = Number.isFinite(max)\n  if (kind === \"time\" && presentMin && presentMax && max < min) {\n    if (current < min && current > max)\n      return \"선택할 수 있는 시간 범위를 확인해 주세요.\"\n  } else if ((presentMin && current < min) || (presentMax && current > max)) {\n    return \"선택할 수 있는 범위를 확인해 주세요.\"\n  }\n  if (bounds.step !== \"any\") {\n    const valueBase = parse(String(bounds.stepBase ?? \"\"))\n    const base = presentMin ? min : Number.isFinite(valueBase) ? valueBase : 0\n    const scale = kind === \"date\" ? 86400000 : 1000\n    const n = Number(bounds.step)\n    const step = n > 0 && Number.isFinite(n) ? n : kind === \"date\" ? 1 : 60\n    const delta = (current - base) / (step * scale)\n    if (Math.abs(delta - Math.round(delta)) > 1e-7)\n      return \"선택할 수 있는 간격을 확인해 주세요.\"\n  }\n  return \"\"\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/date-time-value.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "drop-zone",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/drop-zone.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { UploadCloud } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport function DropZone({\n  onFiles,\n  accept = [],\n  maxSize = 10_000_000,\n  multiple = false,\n  disabled = false,\n  description = \"이 데모에서는 파일을 전송하지 않아요.\",\n}: {\n  onFiles: (files: File[]) => void\n  accept?: readonly string[]\n  maxSize?: number\n  multiple?: boolean\n  disabled?: boolean\n  description?: string\n}) {\n  const name = useId()\n  const depth = useRef(0)\n  const [active, setActive] = useState(false)\n  const [status, setStatus] = useState(\"\")\n  const rules = accept.map((rule) => rule.trim().toLowerCase()).filter(Boolean)\n  function choose(list: FileList | null) {\n    if (!list?.length || disabled) return\n    const files = Array.from(list)\n    if (!multiple && files.length > 1) {\n      setStatus(\"파일은 한 개만 올릴 수 있어요.\")\n      return\n    }\n    for (const file of files) {\n      if (file.size > maxSize) {\n        setStatus(file.name + \": 파일 크기 제한을 초과했어요.\")\n        return\n      }\n      if (\n        rules.length &&\n        !rules.some((type) =>\n          type.startsWith(\".\")\n            ? file.name.toLowerCase().endsWith(type)\n            : type.endsWith(\"/*\")\n              ? file.type.toLowerCase().startsWith(type.slice(0, -1))\n              : file.type.toLowerCase() === type\n        )\n      ) {\n        setStatus(file.name + \": 지원하지 않는 파일 형식이에요.\")\n        return\n      }\n    }\n    onFiles(files)\n    setStatus(files.map((f) => f.name).join(\", \"))\n  }\n  return (\n    <div\n      onDragEnter={(e) => {\n        e.preventDefault()\n        if (!disabled && e.dataTransfer.types.includes(\"Files\")) {\n          depth.current++\n          setActive(true)\n        }\n      }}\n      onDragOver={(e) => {\n        if (e.dataTransfer.types.includes(\"Files\")) {\n          e.preventDefault()\n          e.dataTransfer.dropEffect = disabled ? \"none\" : \"copy\"\n        }\n      }}\n      onDragLeave={() => {\n        depth.current = Math.max(0, depth.current - 1)\n        if (!depth.current) setActive(false)\n      }}\n      onDrop={(e) => {\n        e.preventDefault()\n        depth.current = 0\n        setActive(false)\n        choose(e.dataTransfer.files)\n      }}\n      className={cn(\n        \"relative grid w-full max-w-64 place-items-center gap-2 rounded-2xl border border-dashed bg-[var(--ui-field,var(--card))] p-4 text-sm transition-colors focus-within:outline-2 focus-within:outline-ring\",\n        active &&\n          !disabled &&\n          \"border-[var(--ui-action,var(--primary))] bg-accent\",\n        disabled && \"opacity-50\"\n      )}\n    >\n      <input\n        id={name}\n        className=\"absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed\"\n        type=\"file\"\n        accept={rules.join(\",\")}\n        multiple={multiple}\n        disabled={disabled}\n        aria-describedby={name + \"-status\"}\n        onChange={(e) => {\n          choose(e.target.files)\n          e.target.value = \"\"\n        }}\n      />\n      <UploadCloud className=\"size-5 text-muted-foreground\" aria-hidden />\n      <label htmlFor={name}>파일을 끌어오거나 선택하세요</label>\n      <p\n        role=\"status\"\n        id={name + \"-status\"}\n        className=\"max-w-full text-center text-xs break-all text-muted-foreground\"\n      >\n        {status || description}\n      </p>\n    </div>\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/drop-zone.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-typography",
+  "title": "Typography",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/typography-text.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/typography.tsx",
+      "content": "\"use client\"\n\nimport { Typography } from \"@/components/ui/typography-text\"\n\nexport default function Example() {\n  return (\n    <article className=\"max-w-64 space-y-1.5\">\n      <Typography as=\"h2\">작은 변화의 시작</Typography>\n      <Typography>\n        저장할 때 <Typography as=\"code\">Button</Typography>이 달라져요.\n      </Typography>\n      <Typography as=\"small\">2026년 12월 23일</Typography>\n    </article>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/typography.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Typography",
+        "path": "@/components/ui/typography-text",
+        "props": [
+          "as"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

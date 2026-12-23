@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-color-picker",
+  "title": "ColorPicker",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/color-picker.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/color-picker.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { blue, ColorPicker } from \"@/components/ui/color-picker\"\n\nexport default function Example() {\n  const [value, select] = useState(blue)\n  return <ColorPicker value={value} onValueChange={select} />\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/color-picker.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "ColorPicker",
+        "path": "@/components/ui/color-picker",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

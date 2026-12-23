@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-text-shimmer",
+  "title": "TextShimmer",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "motion"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/chat-format.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/text-shimmer.tsx",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { useInView, usePageInView } from \"motion/react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { TextShimmer } from \"@/components/ui/chat-format\"\n\nexport default function Example() {\n  const region = useRef<HTMLDivElement>(null)\n  const inView = useInView(region)\n  const pageInView = usePageInView()\n  const [active, setActive] = useState(false)\n  return (\n    <div ref={region} className=\"grid justify-items-start gap-2 text-sm\">\n      <div role=\"status\">\n        <TextShimmer active={active && inView && pageInView}>\n          {active ? \"응답을 준비하고 있어요…\" : \"준비를 마쳤어요.\"}\n        </TextShimmer>\n      </div>\n      <Button size=\"xs\" variant=\"ghost\" onClick={() => setActive(!active)}>\n        {active ? \"완료 보기\" : \"준비 시작\"}\n      </Button>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/text-shimmer.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "TextShimmer",
+        "path": "@/components/ui/chat-format",
+        "props": [
+          "active"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "variant",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

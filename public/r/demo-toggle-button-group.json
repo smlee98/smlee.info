@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-toggle-button-group",
+  "title": "ToggleButtonGroup",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/toggle-group.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/toggle-button-group.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { AlignCenter, AlignLeft, AlignRight } from \"lucide-react\"\n\nimport { ToggleGroup, ToggleGroupItem } from \"@/components/ui/toggle-group\"\n\nexport default function Example() {\n  const [align, setAlign] = useState<\"left\" | \"center\" | \"right\">(\"left\")\n  return (\n    <div className=\"grid justify-items-center gap-3\">\n      <ToggleGroup\n        type=\"single\"\n        aria-label=\"문단 정렬\"\n        value={align}\n        onValueChange={(value) => {\n          if (value) setAlign(value as typeof align)\n        }}\n      >\n        <ToggleGroupItem value=\"left\" aria-label=\"왼쪽\">\n          <AlignLeft />\n        </ToggleGroupItem>\n        <ToggleGroupItem value=\"center\" aria-label=\"가운데\">\n          <AlignCenter />\n        </ToggleGroupItem>\n        <ToggleGroupItem value=\"right\" aria-label=\"오른쪽\">\n          <AlignRight />\n        </ToggleGroupItem>\n      </ToggleGroup>\n      <p\n        className=\"w-52 rounded-xl border bg-card p-2.5 text-xs text-muted-foreground\"\n        style={{ textAlign: align }}\n      >\n        팀 문서를 한곳에서 정리해요.\n      </p>\n      <ToggleGroup type=\"single\" defaultValue=\"주\" aria-label=\"기간\">\n        {[\"일\", \"주\", \"월\", \"연\"].map((v) => (\n          <ToggleGroupItem value={v} disabled={v === \"연\"} key={v}>\n            {v}\n          </ToggleGroupItem>\n        ))}\n      </ToggleGroup>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/toggle-button-group.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "ToggleGroup",
+        "path": "@/components/ui/toggle-group",
+        "props": [
+          "type",
+          "aria-label",
+          "value",
+          "onValueChange",
+          "defaultValue"
+        ]
+      },
+      {
+        "name": "ToggleGroupItem",
+        "path": "@/components/ui/toggle-group",
+        "props": [
+          "value",
+          "aria-label",
+          "disabled",
+          "key"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

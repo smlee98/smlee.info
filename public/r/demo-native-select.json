@@ -1,0 +1,38 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-native-select",
+  "title": "NativeSelect",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/native-select.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/native-select.tsx",
+      "content": "import { NativeSelect, NativeSelectOption } from \"@/components/ui/native-select\"\n\nexport default function Example() {\n  return (\n    <label className=\"grid gap-1.5 text-sm\">\n      배포 환경\n      <NativeSelect defaultValue=\"preview\" name=\"env\">\n        <NativeSelectOption value=\"preview\">미리보기</NativeSelectOption>\n        <NativeSelectOption value=\"production\">운영</NativeSelectOption>\n      </NativeSelect>\n    </label>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/native-select.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "NativeSelect",
+        "path": "@/components/ui/native-select",
+        "props": [
+          "defaultValue",
+          "name"
+        ]
+      },
+      {
+        "name": "NativeSelectOption",
+        "path": "@/components/ui/native-select",
+        "props": [
+          "value"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

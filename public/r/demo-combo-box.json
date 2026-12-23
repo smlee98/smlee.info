@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-combo-box",
+  "title": "ComboBox",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/autocomplete.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/combo-box.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Combobox } from \"@/components/ui/autocomplete\"\n\nconst items = [\n  { value: \"planning\", label: \"기획\" },\n  { value: \"design\", label: \"디자인\" },\n  { value: \"engineering\", label: \"개발\" },\n  { value: \"qa\", label: \"품질 검수\", disabled: true },\n]\nexport default function Example() {\n  const [value, onValueChange] = useState<string[]>([])\n  return (\n    <Combobox\n      label=\"담당 영역\"\n      items={items}\n      value={value}\n      onValueChange={onValueChange}\n    />\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/combo-box.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Combobox",
+        "path": "@/components/ui/autocomplete",
+        "props": [
+          "label",
+          "items",
+          "value",
+          "onValueChange"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

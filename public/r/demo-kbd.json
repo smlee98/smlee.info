@@ -1,0 +1,38 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-kbd",
+  "title": "Kbd",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/kbd.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/kbd.tsx",
+      "content": "\"use client\"\n\nimport { Search } from \"lucide-react\"\n\nimport { Kbd, KbdGroup } from \"@/components/ui/kbd\"\n\nexport default function Example() {\n  return (\n    <div className=\"flex items-center gap-2 text-sm\">\n      <Search className=\"size-4 text-muted-foreground\" />\n      검색\n      <KbdGroup aria-label=\"Command K\" className=\"ms-3\">\n        <Kbd>⌘</Kbd>\n        <Kbd>K</Kbd>\n      </KbdGroup>\n      <span className=\"text-xs text-muted-foreground\">또는</span>\n      <KbdGroup>\n        <Kbd>Ctrl</Kbd>\n        <Kbd>K</Kbd>\n      </KbdGroup>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/kbd.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "KbdGroup",
+        "path": "@/components/ui/kbd",
+        "props": [
+          "aria-label",
+          "className"
+        ]
+      },
+      {
+        "name": "Kbd",
+        "path": "@/components/ui/kbd",
+        "props": []
+      }
+    ]
+  },
+  "type": "registry:block"
+}

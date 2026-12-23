@@ -1,0 +1,54 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-description",
+  "title": "Description",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/field.json",
+    "https://smlee.info/r/input.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/description.tsx",
+      "content": "\"use client\"\n\nimport { Field, FieldDescription, FieldLabel } from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\n\nexport default function Example() {\n  return (\n    <Field className=\"max-w-64 gap-1.5\">\n      <FieldLabel htmlFor=\"project-name\">프로젝트 이름</FieldLabel>\n      <Input\n        id=\"project-name\"\n        defaultValue=\"디자인 시스템\"\n        aria-describedby=\"desc-note\"\n      />\n      <FieldDescription id=\"desc-note\">\n        팀원이 프로젝트를 찾을 때 이 이름을 봐요.\n      </FieldDescription>\n    </Field>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/description.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Field",
+        "path": "@/components/ui/field",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "FieldLabel",
+        "path": "@/components/ui/field",
+        "props": [
+          "htmlFor"
+        ]
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "props": [
+          "id",
+          "defaultValue",
+          "aria-describedby"
+        ]
+      },
+      {
+        "name": "FieldDescription",
+        "path": "@/components/ui/field",
+        "props": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

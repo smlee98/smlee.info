@@ -1,0 +1,36 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-number-field",
+  "title": "NumberField",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/number-field.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/number-field.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { NumberField } from \"@/components/ui/number-field\"\n\nexport default function Example() {\n  const [amount, setAmount] = useState(\"9900\")\n  return (\n    <div className=\"grid w-full max-w-56 gap-2\">\n      <NumberField\n        label=\"예산\"\n        name=\"budget\"\n        min={0}\n        step={100}\n        max={10_000_000}\n        value={amount}\n        onChange={(event) => setAmount(event.currentTarget.value)}\n      />\n      <output className=\"text-right text-xs text-muted-foreground tabular-nums\">\n        {amount\n          ? Number(amount).toLocaleString(\"ko-KR\") + \"원\"\n          : \"예산 금액을 입력해 주세요.\"}\n      </output>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/number-field.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "NumberField",
+        "path": "@/components/ui/number-field",
+        "props": [
+          "label",
+          "name",
+          "min",
+          "step",
+          "max",
+          "value",
+          "onChange"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

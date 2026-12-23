@@ -1,0 +1,55 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-tabs",
+  "title": "Tabs",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/tabs.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/tabs.tsx",
+      "content": "\"use client\"\n\nimport { Tabs, TabsContent, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\n\nexport default function Example({\n  variant = \"line\",\n  orientation = \"horizontal\",\n}: {\n  variant?: \"default\" | \"line\"\n  orientation?: \"horizontal\" | \"vertical\"\n} = {}) {\n  return (\n    <Tabs\n      orientation={orientation}\n      defaultValue=\"overview\"\n      className=\"w-full max-w-72\"\n    >\n      <TabsList variant={variant} aria-label=\"프로젝트 메뉴\">\n        <TabsTrigger value=\"overview\">홈</TabsTrigger>\n        <TabsTrigger value=\"activity\">최근 본 프로젝트</TabsTrigger>\n        <TabsTrigger value=\"people\">설정</TabsTrigger>\n      </TabsList>\n      <TabsContent\n        value=\"overview\"\n        className=\"min-h-10 px-2 text-sm text-muted-foreground\"\n      >\n        작업 중인 프로젝트를 모아봤어요.\n      </TabsContent>\n      <TabsContent\n        value=\"activity\"\n        className=\"min-h-10 px-2 text-sm text-muted-foreground\"\n      >\n        최근 일주일 동안 작업 7건을 완료했어요.\n      </TabsContent>\n      <TabsContent\n        value=\"people\"\n        className=\"min-h-10 px-2 text-sm text-muted-foreground\"\n      >\n        팀에 알림을 보낼 조건을 정해요.\n      </TabsContent>\n    </Tabs>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/tabs.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Tabs",
+        "path": "@/components/ui/tabs",
+        "props": [
+          "orientation",
+          "defaultValue",
+          "className"
+        ]
+      },
+      {
+        "name": "TabsList",
+        "path": "@/components/ui/tabs",
+        "props": [
+          "variant",
+          "aria-label"
+        ]
+      },
+      {
+        "name": "TabsTrigger",
+        "path": "@/components/ui/tabs",
+        "props": [
+          "value"
+        ]
+      },
+      {
+        "name": "TabsContent",
+        "path": "@/components/ui/tabs",
+        "props": [
+          "value",
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

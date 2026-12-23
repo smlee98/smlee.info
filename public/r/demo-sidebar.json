@@ -1,0 +1,78 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-sidebar",
+  "title": "Sidebar",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react",
+    "next"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/sidebar.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/sidebar.tsx",
+      "content": "\"use client\"\n\nimport Link from \"next/link\"\nimport { Blocks, NotebookText } from \"lucide-react\"\n\nimport {\n  Sidebar,\n  SidebarContent,\n  SidebarMenu,\n  SidebarMenuButton,\n  SidebarMenuItem,\n  SidebarProvider,\n  SidebarTrigger,\n} from \"@/components/ui/sidebar\"\n\nexport default function Example() {\n  return (\n    <SidebarProvider\n      defaultOpen={false}\n      keyboardShortcut={false}\n      persistOpenState={false}\n      className=\"relative min-h-40 max-w-full overflow-hidden rounded-2xl bg-card shadow-xs\"\n      style={{ \"--sidebar-width\": \"9rem\" } as React.CSSProperties}\n    >\n      <Sidebar\n        collapsible=\"icon\"\n        variant=\"floating\"\n        className=\"absolute h-full\"\n      >\n        <SidebarContent>\n          <SidebarMenu className=\"p-2\">\n            <SidebarMenuItem>\n              <SidebarMenuButton asChild isActive>\n                <Link href=\"/components\">\n                  <Blocks />\n                  <span>컴포넌트</span>\n                </Link>\n              </SidebarMenuButton>\n            </SidebarMenuItem>\n            <SidebarMenuItem>\n              <SidebarMenuButton asChild>\n                <Link href=\"/blog\">\n                  <NotebookText />\n                  <span>블로그</span>\n                </Link>\n              </SidebarMenuButton>\n            </SidebarMenuItem>\n          </SidebarMenu>\n        </SidebarContent>\n      </Sidebar>\n      <div className=\"min-w-0 flex-1 p-2\">\n        <div className=\"flex items-center gap-1 text-xs font-medium\">\n          <SidebarTrigger aria-label=\"사이드바 토글\" />\n          작업실\n        </div>\n        <div className=\"grid gap-1 p-2 pt-4 text-sm\">\n          <strong>내 문서</strong>\n          <span className=\"text-xs text-muted-foreground\">\n            최근에 편집한 파일 3개\n          </span>\n        </div>\n      </div>\n    </SidebarProvider>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/sidebar.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "SidebarProvider",
+        "path": "@/components/ui/sidebar",
+        "props": [
+          "defaultOpen",
+          "keyboardShortcut",
+          "persistOpenState",
+          "className",
+          "style"
+        ]
+      },
+      {
+        "name": "Sidebar",
+        "path": "@/components/ui/sidebar",
+        "props": [
+          "collapsible",
+          "variant",
+          "className"
+        ]
+      },
+      {
+        "name": "SidebarContent",
+        "path": "@/components/ui/sidebar",
+        "props": []
+      },
+      {
+        "name": "SidebarMenu",
+        "path": "@/components/ui/sidebar",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "SidebarMenuItem",
+        "path": "@/components/ui/sidebar",
+        "props": []
+      },
+      {
+        "name": "SidebarMenuButton",
+        "path": "@/components/ui/sidebar",
+        "props": [
+          "asChild",
+          "isActive"
+        ]
+      },
+      {
+        "name": "SidebarTrigger",
+        "path": "@/components/ui/sidebar",
+        "props": [
+          "aria-label"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-mic-selector",
+  "title": "MicSelector",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/voice-input.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/mic-selector.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { MicSelector } from \"@/components/ui/voice-input\"\n\nconst devices = [\n  { id: \"internal\", label: \"내장 마이크\" },\n  { id: \"headset\", label: \"헤드셋 마이크\" },\n  { id: \"studio\", label: \"스튜디오 마이크\" },\n]\nexport default function Example() {\n  const [device, setDevice] = useState(\"internal\")\n  const [mode, setMode] = useState<\"devices\" | \"empty\" | \"blocked\">(\"devices\")\n  return (\n    <div className=\"grid w-full max-w-xs justify-items-center gap-3 text-center\">\n      <MicSelector\n        className=\"justify-items-center\"\n        key={mode}\n        devices={mode === \"devices\" ? devices : []}\n        value={device}\n        onValueChange={setDevice}\n        onRequest={\n          mode === \"blocked\"\n            ? async () => {\n                throw new Error(\"예제 권한 제한\")\n              }\n            : undefined\n        }\n      />\n      <div className=\"flex flex-wrap justify-center gap-1\">\n        {(\n          [\n            [\"devices\", \"기기 있음\"],\n            [\"empty\", \"기기 없음\"],\n            [\"blocked\", \"권한 제한\"],\n          ] as const\n        ).map(([value, label]) => (\n          <Button\n            key={value}\n            size=\"xs\"\n            variant={mode === value ? \"secondary\" : \"ghost\"}\n            aria-pressed={mode === value}\n            onClick={() => setMode(value)}\n          >\n            {label}\n          </Button>\n        ))}\n      </div>\n      <p className=\"text-xs text-muted-foreground\">\n        예제 기기예요. 권한을 요청하지 않아요.\n      </p>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/mic-selector.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "MicSelector",
+        "path": "@/components/ui/voice-input",
+        "props": [
+          "className",
+          "key",
+          "devices",
+          "value",
+          "onValueChange",
+          "onRequest"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "key",
+          "size",
+          "variant",
+          "aria-pressed",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

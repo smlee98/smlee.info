@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-chip",
+  "title": "Chip",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/badge.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/chip.tsx",
+      "content": "\"use client\"\n\nimport { AlertCircle, Check, Clock3 } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\n\nexport default function Example() {\n  return (\n    <div className=\"flex flex-wrap justify-center gap-2\">\n      <Badge variant=\"success\">\n        <Check />\n        완료\n      </Badge>\n      <Badge variant=\"warning\">\n        <Clock3 />\n        검토 중\n      </Badge>\n      <Badge variant=\"danger\">\n        <AlertCircle />\n        실패\n      </Badge>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/chip.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "variant"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

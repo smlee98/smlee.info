@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-checkbox-button-group",
+  "title": "CheckboxButtonGroup",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/checkbox.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/checkbox-button-group.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Checkbox } from \"@/components/ui/checkbox\"\n\nexport default function Example() {\n  const items = [\"월\", \"수\", \"금\"]\n  const [selected, setSelected] = useState<string[]>([\"월\"])\n  return (\n    <fieldset>\n      <legend className=\"mb-2 text-sm font-medium\">알림을 받을 요일</legend>\n      <div className=\"flex flex-wrap gap-1.5\">\n        {items.map((item) => (\n          <label\n            key={item}\n            className=\"flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs has-[[data-state=checked]]:bg-accent\"\n          >\n            <Checkbox\n              name=\"days\"\n              value={item}\n              checked={selected.includes(item)}\n              onCheckedChange={(checked) =>\n                setSelected((prev) =>\n                  checked ? [...prev, item] : prev.filter((day) => day !== item)\n                )\n              }\n            />\n            {item}\n          </label>\n        ))}\n      </div>\n      <output className=\"mt-2 block text-xs text-muted-foreground\">\n        {items.filter((day) => selected.includes(day)).join(\" · \") ||\n          \"선택된 요일이 없어요.\"}\n      </output>\n    </fieldset>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/checkbox-button-group.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Checkbox",
+        "path": "@/components/ui/checkbox",
+        "props": [
+          "name",
+          "value",
+          "checked",
+          "onCheckedChange"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

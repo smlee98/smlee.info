@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-code-block",
+  "title": "CodeBlock",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/chat-format.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/code-block.tsx",
+      "content": "\"use client\"\n\nimport { CodeBlock } from \"@/components/ui/chat-format\"\n\nexport default function Example() {\n  return (\n    <CodeBlock\n      className=\"w-full max-w-sm\"\n      language=\"typescript\"\n      code={\n        'function greet(name: string) {\\n  return `안녕하세요, ${name}님!`\\n}\\n\\nconsole.log(greet(\"프론트엔드\"))'\n      }\n    />\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/code-block.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "CodeBlock",
+        "path": "@/components/ui/chat-format",
+        "props": [
+          "className",
+          "language",
+          "code"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

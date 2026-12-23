@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-chat-loader",
+  "title": "ChatLoader",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/chat-content.json",
+    "https://smlee.info/r/chat-format.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/chat-loader.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { ChatMessage } from \"@/components/ui/chat-content\"\nimport { Loader } from \"@/components/ui/chat-format\"\n\nexport default function Example() {\n  const [state, setState] = useState<\"idle\" | \"waiting\" | \"ready\">(\"idle\")\n  useEffect(() => {\n    if (state !== \"waiting\") return\n    const id = window.setTimeout(() => setState(\"ready\"), 1750)\n    return () => window.clearTimeout(id)\n  }, [state])\n  return (\n    <div className=\"grid w-full max-w-60 gap-3\">\n      <div className=\"grid min-h-12 items-center\" aria-live=\"polite\">\n        <ChatMessage speaker=\"assistant\">\n          {state === \"waiting\" ? (\n            <Loader variant=\"dots\" label=\"답변을 기다리고 있어요.\" />\n          ) : state === \"ready\" ? (\n            \"필요한 내용부터 정리했어요.\"\n          ) : (\n            \"질문이 도착하면 답변을 준비해요.\"\n          )}\n        </ChatMessage>\n      </div>\n      <Button\n        size=\"xs\"\n        variant=\"secondary\"\n        className=\"justify-self-center\"\n        onClick={() => setState(state === \"waiting\" ? \"idle\" : \"waiting\")}\n      >\n        {state === \"waiting\" ? \"응답 중지\" : \"응답 시연\"}\n      </Button>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/chat-loader.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "ChatMessage",
+        "path": "@/components/ui/chat-content",
+        "props": [
+          "speaker"
+        ]
+      },
+      {
+        "name": "Loader",
+        "path": "@/components/ui/chat-format",
+        "props": [
+          "variant",
+          "label"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "variant",
+          "className",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

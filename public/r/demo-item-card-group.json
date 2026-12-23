@@ -1,0 +1,54 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-item-card-group",
+  "title": "ItemCardGroup",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/display.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/item-card-group.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { BookOpen, File, Image } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { ItemCard, ItemCardGroup } from \"@/components/ui/display\"\n\nconst data = [\n  { title: \"디자인 가이드\", Icon: BookOpen },\n  { title: \"발표 자료\", Icon: File },\n  { title: \"키 비주얼\", Icon: Image },\n]\nexport default function Example() {\n  const [selected, setSelected] = useState(data[0].title)\n  return (\n    <ItemCardGroup className=\"w-full max-w-60\">\n      {data.map(({ title, Icon }) => (\n        <li key={title}>\n          <ItemCard\n            title={title}\n            description=\"팀 자료실\"\n            media={<Icon />}\n            action={\n              <Button\n                size=\"xs\"\n                variant={selected === title ? \"secondary\" : \"ghost\"}\n                aria-label={title + \" 선택\"}\n                aria-pressed={selected === title}\n                onClick={() => setSelected(title)}\n              >\n                {selected === title ? \"선택됨\" : \"선택\"}\n              </Button>\n            }\n          />\n        </li>\n      ))}\n    </ItemCardGroup>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/item-card-group.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "ItemCardGroup",
+        "path": "@/components/ui/display",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "ItemCard",
+        "path": "@/components/ui/display",
+        "props": [
+          "title",
+          "description",
+          "media",
+          "action"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "variant",
+          "aria-label",
+          "aria-pressed",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

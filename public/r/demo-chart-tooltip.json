@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-chart-tooltip",
+  "title": "ChartTooltip",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/chart.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/chart-tooltip.tsx",
+      "content": "\"use client\"\n\nimport { ChartTooltip, LineChart } from \"@/components/ui/chart\"\n\nconst data = [\n  { label: \"월\", traffic: 41, signups: 18 },\n  { label: \"화\", traffic: 58, signups: 26 },\n  { label: \"수\", traffic: 54, signups: 30 },\n  { label: \"목\", traffic: 76, signups: 48 },\n  { label: \"금\", traffic: 91, signups: 52 },\n]\nconst series = [\n  {\n    key: \"traffic\",\n    label: \"방문\",\n    color: \"var(--ui-solid,var(--ui-action,#2563eb))\",\n  },\n  { key: \"signups\", label: \"신청\", color: \"#0d9f89\" },\n]\n\nexport default function Example() {\n  return (\n    <LineChart\n      data={data}\n      series={series}\n      title=\"하루의 지표 비교\"\n      unit=\"건\"\n      defaultActive={2}\n      tooltip={ChartTooltip}\n    />\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/chart-tooltip.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "LineChart",
+        "path": "@/components/ui/chart",
+        "props": [
+          "data",
+          "series",
+          "title",
+          "unit",
+          "defaultActive",
+          "tooltip"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

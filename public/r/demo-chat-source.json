@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-chat-source",
+  "title": "ChatSource",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/chat-content.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/chat-source.tsx",
+      "content": "\"use client\"\n\nimport { ChatSource } from \"@/components/ui/chat-content\"\n\nexport default function Example() {\n  return (\n    <div className=\"flex flex-wrap gap-1.5\">\n      <ChatSource href=\"https://react.dev/reference/react\" name=\"React API\">\n        React 공식 문서\n      </ChatSource>\n      <ChatSource\n        href=\"https://www.radix-ui.com/primitives/docs/overview/introduction\"\n        name=\"Radix Primitives\"\n      >\n        접근 가능한 UI 프리미티브\n      </ChatSource>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/chat-source.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "ChatSource",
+        "path": "@/components/ui/chat-content",
+        "props": [
+          "href",
+          "name"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-meter",
+  "title": "Meter",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/progress.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/meter.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Meter } from \"@/components/ui/progress\"\n\nexport default function Example() {\n  const [used, setUsed] = useState(6)\n  return (\n    <div className=\"grid w-full max-w-56 gap-2 text-sm\">\n      <span className=\"flex justify-between\">\n        저장 공간\n        <span className=\"text-muted-foreground tabular-nums\">\n          {used} / 10 GB\n        </span>\n      </span>\n      <Meter\n        min={0}\n        max={10}\n        low={7}\n        high={9}\n        optimum={1}\n        value={used}\n        aria-label=\"저장 공간\"\n        aria-valuetext={`10GB 중 ${used}GB 사용`}\n      />\n      <Button\n        size=\"xs\"\n        variant=\"secondary\"\n        className=\"mt-1 justify-self-start\"\n        onClick={() => setUsed(used >= 10 ? 6 : used + 2)}\n      >\n        {used >= 10 ? \"초기화\" : \"2GB 추가\"}\n      </Button>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/meter.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Meter",
+        "path": "@/components/ui/progress",
+        "props": [
+          "min",
+          "max",
+          "low",
+          "high",
+          "optimum",
+          "value",
+          "aria-label",
+          "aria-valuetext"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "variant",
+          "className",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

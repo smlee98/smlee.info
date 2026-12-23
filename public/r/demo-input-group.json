@@ -1,0 +1,57 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-input-group",
+  "title": "InputGroup",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/input-group.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/input-group.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Check, Copy } from \"lucide-react\"\n\nimport {\n  InputGroup,\n  InputGroupAddon,\n  InputGroupButton,\n  InputGroupInput,\n} from \"@/components/ui/input-group\"\n\nexport default function Example() {\n  const [path, edit] = useState(\"projects\")\n  const [state, setState] = useState(\"\")\n  return (\n    <div className=\"relative w-full max-w-64\">\n      <InputGroup className=\"h-10\">\n        <InputGroupInput\n          aria-label=\"주소 경로\"\n          value={path}\n          onChange={(event) => {\n            edit(event.target.value)\n            setState(\"\")\n          }}\n        />\n        <InputGroupAddon>smlee.info/</InputGroupAddon>\n        <InputGroupAddon align=\"inline-end\">\n          <InputGroupButton\n            size=\"icon-sm\"\n            aria-label=\"주소 복사\"\n            onClick={async () => {\n              try {\n                await navigator.clipboard.writeText(\n                  \"https://smlee.info/\" + path\n                )\n                setState(\"복사했어요\")\n              } catch {\n                setState(\"주소를 직접 복사해 주세요.\")\n              }\n            }}\n          >\n            {state === \"복사했어요\" ? <Check /> : <Copy />}\n          </InputGroupButton>\n        </InputGroupAddon>\n      </InputGroup>\n      <span\n        className=\"absolute top-full mt-2 text-xs text-muted-foreground\"\n        role=\"status\"\n      >\n        {state}\n      </span>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/input-group.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "InputGroup",
+        "path": "@/components/ui/input-group",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "InputGroupInput",
+        "path": "@/components/ui/input-group",
+        "props": [
+          "aria-label",
+          "value",
+          "onChange"
+        ]
+      },
+      {
+        "name": "InputGroupAddon",
+        "path": "@/components/ui/input-group",
+        "props": [
+          "align"
+        ]
+      },
+      {
+        "name": "InputGroupButton",
+        "path": "@/components/ui/input-group",
+        "props": [
+          "size",
+          "aria-label",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

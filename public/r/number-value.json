@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "number-value",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/lab-feedback-style.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/number-value.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Minus, TrendingDown, TrendingUp } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\nimport { Badge } from \"@/components/ui/badge\"\n\nexport function NumberValue({\n  value,\n  locale = \"ko-KR\",\n  options,\n  className,\n  ...props\n}: React.ComponentProps<\"span\"> & {\n  value: number\n  locale?: string\n  options?: Intl.NumberFormatOptions\n}) {\n  const [change, setChange] = useState({ current: value, previous: value })\n  if (!Object.is(value, change.current))\n    setChange({ current: value, previous: change.current })\n  const formatter = new Intl.NumberFormat(locale, options)\n  const parts = formatter.formatToParts(value)\n  const before = formatter.formatToParts(change.previous)\n  const digits = (\n    items: Intl.NumberFormatPart[],\n    type: \"integer\" | \"fraction\"\n  ) =>\n    Array.from(\n      items\n        .filter((part) => part.type === type)\n        .map((part) => part.value)\n        .join(\"\")\n    )\n  const prevInteger = digits(before, \"integer\").reverse()\n  const prevFraction = digits(before, \"fraction\")\n  // Key integer places from the decimal point so 99,000 → 100,000 keeps the final three digits still.\n  const places = parts\n    .filter((part) => part.type === \"integer\")\n    .flatMap((part) => Array.from(part.value))\n  let integer = places.length\n  return (\n    <span\n      data-direction={value >= change.previous ? \"up\" : \"down\"}\n      data-slot=\"number-value\"\n      className={cn(\"inline-block tabular-nums\", className)}\n      {...props}\n    >\n      <span className=\"sr-only select-none\">\n        {parts.map((part) => part.value).join(\"\")}\n      </span>\n      <span aria-hidden=\"true\">\n        {parts.flatMap(({ type, value: text }, index) => {\n          if (type !== \"integer\" && type !== \"fraction\")\n            return <span key={type + index}>{text}</span>\n          return Array.from(text, (digit, offset) => {\n            const place = type === \"integer\" ? --integer : -offset - 1\n            const old =\n              place >= 0 ? prevInteger[place] : prevFraction[-place - 1]\n            const changing = old !== digit && !Object.is(value, change.previous)\n            return (\n              <span\n                key={place + \":\" + digit}\n                data-slot=\"number-digit\"\n                data-changing={changing}\n                className=\"relative inline-block overflow-hidden align-bottom\"\n              >\n                {changing && old && (\n                  <span\n                    data-slot=\"lab-digit-leaving\"\n                    data-digit={old}\n                    className=\"invisible absolute inset-0 motion-safe:visible\"\n                  />\n                )}\n                <span className=\"block\">{digit}</span>\n              </span>\n            )\n          })\n        })}\n      </span>\n    </span>\n  )\n}\nexport function TrendChip({\n  value,\n  inverted = false,\n  locale = \"ko-KR\",\n  ...props\n}: Omit<React.ComponentProps<typeof Badge>, \"children\"> & {\n  value: number\n  inverted?: boolean\n  locale?: string\n}) {\n  const Icon = value > 0 ? TrendingUp : value < 0 ? TrendingDown : Minus\n  return (\n    <Badge\n      variant={\n        value === 0\n          ? \"secondary\"\n          : value > 0 !== inverted\n            ? \"success\"\n            : \"danger\"\n      }\n      {...props}\n    >\n      <Icon aria-hidden />\n      {new Intl.NumberFormat(locale, {\n        style: \"percent\",\n        signDisplay: \"exceptZero\",\n        maximumFractionDigits: 2,\n      }).format(value)}\n    </Badge>\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/number-value.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

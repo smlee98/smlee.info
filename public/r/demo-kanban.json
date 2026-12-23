@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-kanban",
+  "title": "Kanban",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/interactive-display.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/kanban.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Kanban } from \"@/components/ui/interactive-display\"\n\nconst lanes = [\n  { id: \"todo\", label: \"할 일\" },\n  { id: \"doing\", label: \"진행 중\" },\n  { id: \"done\", label: \"완료\" },\n]\nexport default function Example() {\n  const [tasks, setTasks] = useState([\n    {\n      id: \"1\",\n      label: \"피드백 정리\",\n      lane: \"todo\",\n      detail: \"사용성 테스트 3건\",\n      tag: \"리서치\",\n    },\n    {\n      id: \"2\",\n      label: \"가이드 작성\",\n      lane: \"doing\",\n      detail: \"카드 사용 규칙\",\n      tag: \"문서\",\n    },\n    {\n      id: \"3\",\n      label: \"구성 검토\",\n      lane: \"todo\",\n      detail: \"첫 화면 정리\",\n      tag: \"디자인\",\n    },\n    {\n      id: \"4\",\n      label: \"동작 확인\",\n      lane: \"done\",\n      detail: \"키보드와 터치\",\n      tag: \"검증\",\n    },\n  ])\n  return (\n    <div className=\"w-full max-w-2xl min-w-0\">\n      <Kanban\n        tasks={tasks}\n        lanes={lanes}\n        onChange={(item) =>\n          setTasks((current) =>\n            current.map((task) =>\n              task.id === item.id ? { ...task, ...item } : task\n            )\n          )\n        }\n        onMove={(task, beforeId) =>\n          setTasks((items) => {\n            const old = items.find((item) => item.id === task.id)\n            if (!old) return items\n            const next = items.filter((item) => item.id !== task.id)\n            const at = next.findIndex((item) => item.id === beforeId)\n            next.splice(at < 0 ? next.length : at, 0, { ...old, ...task })\n            return next\n          })\n        }\n      />\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/kanban.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Kanban",
+        "path": "@/components/ui/interactive-display",
+        "props": [
+          "tasks",
+          "lanes",
+          "onChange",
+          "onMove"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-disclosure-group",
+  "title": "DisclosureGroup",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/accordion.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/disclosure-group.tsx",
+      "content": "\"use client\"\n\nimport {\n  Accordion,\n  AccordionContent,\n  AccordionItem,\n  AccordionTrigger,\n} from \"@/components/ui/accordion\"\n\nexport default function Example() {\n  return (\n    <Accordion\n      type=\"multiple\"\n      defaultValue={[\"shipping\"]}\n      className=\"w-full max-w-64\"\n    >\n      <AccordionItem value=\"shipping\">\n        <AccordionTrigger>배송</AccordionTrigger>\n        <AccordionContent>출고 이후 이틀 안에 도착해요.</AccordionContent>\n      </AccordionItem>\n      <AccordionItem value=\"return\">\n        <AccordionTrigger>교환과 반품</AccordionTrigger>\n        <AccordionContent>\n          받은 날부터 7일 이내에 신청할 수 있어요.\n        </AccordionContent>\n      </AccordionItem>\n    </Accordion>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/disclosure-group.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Accordion",
+        "path": "@/components/ui/accordion",
+        "props": [
+          "type",
+          "defaultValue",
+          "className"
+        ]
+      },
+      {
+        "name": "AccordionItem",
+        "path": "@/components/ui/accordion",
+        "props": [
+          "value"
+        ]
+      },
+      {
+        "name": "AccordionTrigger",
+        "path": "@/components/ui/accordion",
+        "props": []
+      },
+      {
+        "name": "AccordionContent",
+        "path": "@/components/ui/accordion",
+        "props": []
+      }
+    ]
+  },
+  "type": "registry:block"
+}

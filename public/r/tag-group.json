@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tag-group",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/tag-group.tsx",
+      "content": "\"use client\"\n\nimport { useRef } from \"react\"\nimport { X } from \"lucide-react\"\n\nexport function TagGroup({\n  items,\n  onRemove,\n  label = \"태그\",\n}: {\n  items: readonly { value: string; label: string }[]\n  onRemove: (value: string) => void\n  label?: string\n}) {\n  const ref = useRef<HTMLUListElement>(null)\n  return (\n    <ul ref={ref} aria-label={label} className=\"flex flex-wrap gap-1.5\">\n      {items.map((item, index) => (\n        <li\n          key={item.value}\n          className=\"inline-flex items-center gap-1 rounded-full bg-muted py-0.5 ps-2.5 pe-0.5 text-xs font-medium\"\n        >\n          {item.label}\n          <button\n            type=\"button\"\n            aria-label={item.label + \" 제거\"}\n            className=\"grid size-6 place-items-center rounded-full hover:bg-accent focus-visible:outline-2 focus-visible:outline-[var(--ui-focus,var(--ring))]\"\n            onClick={() => {\n              onRemove(item.value)\n              requestAnimationFrame(() => {\n                const actions = ref.current?.querySelectorAll(\"button\")\n                ;(\n                  actions?.[index] ??\n                  actions?.[index - 1] ??\n                  ref.current?.querySelector<HTMLElement>(\"[tabindex]\")\n                )?.focus()\n              })\n            }}\n          >\n            <X className=\"size-3.5\" />\n          </button>\n        </li>\n      ))}\n      {items.length === 0 && (\n        <li tabIndex={-1} className=\"text-xs text-muted-foreground\">\n          남은 태그가 없어요.\n        </li>\n      )}\n    </ul>\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/tag-group.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

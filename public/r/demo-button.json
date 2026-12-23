@@ -1,0 +1,38 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-button",
+  "title": "Button",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/button.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\nimport { Check } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\n\nexport default function Example({\n  variant = \"default\",\n  size = \"lg\",\n  loading = false,\n  onLoadingChange,\n}: {\n  variant?: React.ComponentProps<typeof Button>[\"variant\"]\n  size?: \"sm\" | \"default\" | \"lg\"\n  loading?: boolean\n  onLoadingChange?: (next: boolean) => void\n} = {}) {\n  const [pending, setPending] = useState(false)\n  const [showLoader, setShowLoader] = useState(false)\n  const [saved, setSaved] = useState(false)\n  const request = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)\n  const reveal = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)\n  useEffect(\n    () => () => {\n      clearTimeout(request.current)\n      clearTimeout(reveal.current)\n    },\n    []\n  )\n\n  function save() {\n    if (request.current !== undefined || loading) return\n    setSaved(false)\n    setPending(true)\n    onLoadingChange?.(true)\n    reveal.current = setTimeout(() => setShowLoader(true), 150)\n    request.current = setTimeout(() => {\n      clearTimeout(reveal.current)\n      request.current = undefined\n      setPending(false)\n      setShowLoader(false)\n      setSaved(true)\n      onLoadingChange?.(false)\n    }, 720)\n  }\n  return (\n    <>\n      <Button\n        variant={variant}\n        size={size}\n        className={size === \"lg\" ? \"h-11 min-w-40 text-sm\" : \"min-w-36\"}\n        aria-busy={pending || loading}\n        disabled={pending}\n        loading={showLoader || loading}\n        onClick={save}\n      >\n        {saved && <Check aria-hidden />}\n        {saved ? \"저장했어요\" : \"변경사항 저장\"}\n      </Button>\n      <span className=\"sr-only\" role=\"status\">\n        {saved ? \"변경사항을 저장했어요.\" : \"\"}\n      </span>\n    </>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/button.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant",
+          "size",
+          "className",
+          "aria-busy",
+          "disabled",
+          "loading",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

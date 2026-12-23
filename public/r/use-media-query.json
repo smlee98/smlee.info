@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-media-query",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/hooks/use-media-query.ts",
+      "content": "import { useSyncExternalStore } from \"react\"\n\nexport function useMediaQuery(query: string) {\n  const subscribe = (callback: () => void) => {\n    const matchQueryList = matchMedia(query)\n    matchQueryList.addEventListener(\"change\", callback)\n    return () => {\n      matchQueryList.removeEventListener(\"change\", callback)\n    }\n  }\n\n  const getSnapshot = () => {\n    return matchMedia(query).matches\n  }\n\n  const getServerSnapshot = () => {\n    return false\n  }\n\n  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)\n}\n",
+      "type": "registry:hook",
+      "target": "@hooks/use-media-query.ts"
+    }
+  ],
+  "type": "registry:hook"
+}

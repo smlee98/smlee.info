@@ -1,0 +1,62 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-loader",
+  "title": "Loader",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/chat-format.json",
+    "https://smlee.info/r/toggle-group.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/loader.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Loader } from \"@/components/ui/chat-format\"\nimport { ToggleGroup, ToggleGroupItem } from \"@/components/ui/toggle-group\"\n\nconst variants = [\n  [\"ring\", \"링\"],\n  [\"dots\", \"점\"],\n  [\"pulse\", \"펄스\"],\n  [\"skeleton\", \"골격\"],\n] as const\ntype Variant = (typeof variants)[number][0]\n\nexport default function Example() {\n  const [variant, setVariant] = useState<Variant>(\"dots\")\n  const [active, setActive] = useState(false)\n  return (\n    <div className=\"grid w-full max-w-64 justify-items-center gap-3\">\n      <div className=\"grid h-12 place-items-center\">\n        <Loader\n          active={active}\n          variant={variant}\n          label={active ? \"작업 중\" : \"정지된 로더 예시\"}\n        />\n      </div>\n      <ToggleGroup\n        type=\"single\"\n        size=\"sm\"\n        aria-label=\"로더 모양\"\n        value={variant}\n        onValueChange={(value) => {\n          const next = variants.find(([id]) => id === value)\n          if (next) setVariant(next[0])\n        }}\n      >\n        {variants.map(([id, label]) => (\n          <ToggleGroupItem value={id} key={id}>\n            {label}\n          </ToggleGroupItem>\n        ))}\n      </ToggleGroup>\n      <Button size=\"xs\" variant=\"ghost\" onClick={() => setActive(!active)}>\n        {active ? \"정지\" : \"시연 시작\"}\n      </Button>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/loader.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Loader",
+        "path": "@/components/ui/chat-format",
+        "props": [
+          "active",
+          "variant",
+          "label"
+        ]
+      },
+      {
+        "name": "ToggleGroup",
+        "path": "@/components/ui/toggle-group",
+        "props": [
+          "type",
+          "size",
+          "aria-label",
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "ToggleGroupItem",
+        "path": "@/components/ui/toggle-group",
+        "props": [
+          "value",
+          "key"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "variant",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

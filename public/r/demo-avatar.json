@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-avatar",
+  "title": "Avatar",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/avatar.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/avatar.tsx",
+      "content": "\"use client\"\n\nimport { UserRound } from \"lucide-react\"\n\nimport { Avatar, AvatarFallback, AvatarImage } from \"@/components/ui/avatar\"\n\nexport default function Example({\n  size = \"lg\",\n  square = false,\n}: { size?: \"lg\" | \"default\" | \"sm\"; square?: boolean } = {}) {\n  return (\n    <div className=\"flex items-center gap-3\">\n      <Avatar size={size} className={square ? \"rounded-xl\" : undefined}>\n        <AvatarImage\n          alt=\"푸른 산\"\n          src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%2394bcff'/%3E%3Ccircle cx='26' cy='13' r='6' fill='%23fffed2'/%3E%3Cpath d='M0 30 Q10 5 40 30V40H0' fill='%233c78ec'/%3E%3Cpath d='M0 38 Q20 20 40 23V40H0' fill='%23184088'/%3E%3C/svg%3E\"\n        />\n        <AvatarFallback>산</AvatarFallback>\n      </Avatar>\n      <Avatar>\n        <AvatarFallback className=\"bg-purple-200 text-purple-900\">\n          윤\n        </AvatarFallback>\n      </Avatar>\n      <Avatar size=\"sm\" className=\"rounded-lg\">\n        <AvatarFallback className=\"bg-background\">\n          <UserRound size={16} />\n        </AvatarFallback>\n      </Avatar>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/avatar.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Avatar",
+        "path": "@/components/ui/avatar",
+        "props": [
+          "size",
+          "className"
+        ]
+      },
+      {
+        "name": "AvatarImage",
+        "path": "@/components/ui/avatar",
+        "props": [
+          "alt",
+          "src"
+        ]
+      },
+      {
+        "name": "AvatarFallback",
+        "path": "@/components/ui/avatar",
+        "props": [
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

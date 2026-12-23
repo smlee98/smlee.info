@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-trend-chip",
+  "title": "TrendChip",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/number-value.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/trend-chip.tsx",
+      "content": "\"use client\"\n\nimport { TrendChip } from \"@/components/ui/number-value\"\n\nexport default function Example() {\n  return (\n    <div className=\"flex flex-wrap justify-center gap-2\">\n      {[0.154, -0.021, 0].map((v) => (\n        <TrendChip key={v} value={v} />\n      ))}\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/trend-chip.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "TrendChip",
+        "path": "@/components/ui/number-value",
+        "props": [
+          "key",
+          "value"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

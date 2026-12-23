@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-chain-of-thought",
+  "title": "ChainOfThought",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/agent-progress.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/chain-of-thought.tsx",
+      "content": "\"use client\"\n\nimport { AgentProgress } from \"@/components/ui/agent-progress\"\n\nexport default function Example() {\n  return (\n    <AgentProgress\n      defaultOpen={false}\n      label=\"공개 작업 단계\"\n      status=\"complete\"\n      steps={[\n        { id: \"load\", label: \"요청을 받았어요.\", status: \"complete\" },\n        { id: \"draft\", label: \"공개 문서를 찾았어요.\", status: \"complete\" },\n        {\n          id: \"draft-final\",\n          label: \"검색 결과에 출처를 표시했어요.\",\n          status: \"complete\",\n        },\n      ]}\n    />\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/chain-of-thought.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "AgentProgress",
+        "path": "@/components/ui/agent-progress",
+        "props": [
+          "defaultOpen",
+          "label",
+          "status",
+          "steps"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

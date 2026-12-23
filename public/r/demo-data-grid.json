@@ -1,0 +1,40 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-data-grid",
+  "title": "DataGrid",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/interactive-display.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/data-grid.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { DataGrid } from \"@/components/ui/interactive-display\"\n\nconst extra = Array.from({ length: 24 }, (_, i) => ({\n  id: \"batch-\" + i,\n  label: \"화면 \" + (i + 1),\n  status: [\"대기\", \"완료\", \"진행 중\"][i % 3],\n}))\nexport default function Example() {\n  const [rows, setRows] = useState([\n    { id: \"1\", label: \"검색\", status: \"검토 중\" },\n    { id: \"2\", label: \"설정\", status: \"완료\" },\n    { id: \"3\", label: \"탭\", status: \"진행 중\" },\n    ...extra,\n  ])\n  return (\n    <div className=\"w-full max-w-xl\">\n      <DataGrid\n        pageSize={3}\n        rows={rows.map((row) => ({\n          ...row,\n          sortStatus: row.status,\n          status: (\n            <Badge\n              variant={\n                row.status === \"완료\"\n                  ? \"success\"\n                  : row.status === \"검토 중\"\n                    ? \"secondary\"\n                    : \"info\"\n              }\n            >\n              {row.status}\n            </Badge>\n          ),\n        }))}\n        onEdit={(id, label) =>\n          setRows(rows.map((row) => (row.id === id ? { ...row, label } : row)))\n        }\n      />\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/data-grid.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "DataGrid",
+        "path": "@/components/ui/interactive-display",
+        "props": [
+          "pageSize",
+          "rows",
+          "onEdit"
+        ]
+      },
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "variant"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-action-bar",
+  "title": "ActionBar",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/checkbox.json",
+    "https://smlee.info/r/display.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/action-bar.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Checkbox } from \"@/components/ui/checkbox\"\nimport { ActionBar } from \"@/components/ui/display\"\n\nexport default function Example() {\n  const [items, setItems] = useState([\"메모\", \"회의록\"])\n  const [selected, setSelected] = useState<string[]>([])\n  return (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      {items.map((item) => (\n        <label\n          key={item}\n          className=\"flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-popover px-3 text-sm transition-colors has-[[data-state=checked]]:bg-muted\"\n        >\n          <Checkbox\n            checked={selected.includes(item)}\n            onCheckedChange={(checked) =>\n              setSelected(\n                checked\n                  ? [...selected, item]\n                  : selected.filter((i) => i !== item)\n              )\n            }\n          />\n          {item}\n        </label>\n      ))}\n      <ActionBar count={selected.length} onClear={() => setSelected([])}>\n        <Button\n          size=\"xs\"\n          onClick={() => {\n            setItems(items.filter((item) => !selected.includes(item)))\n            setSelected([])\n          }}\n        >\n          보관\n        </Button>\n      </ActionBar>\n      {!items.length && (\n        <Button\n          variant=\"outline\"\n          size=\"sm\"\n          onClick={() => setItems([\"메모\", \"회의록\"])}\n        >\n          예시 다시 시작\n        </Button>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/action-bar.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Checkbox",
+        "path": "@/components/ui/checkbox",
+        "props": [
+          "checked",
+          "onCheckedChange"
+        ]
+      },
+      {
+        "name": "ActionBar",
+        "path": "@/components/ui/display",
+        "props": [
+          "count",
+          "onClear"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "onClick",
+          "variant"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

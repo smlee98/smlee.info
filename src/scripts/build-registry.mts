@@ -9,6 +9,8 @@ import { registrySchema, type Registry } from "shadcn/schema"
 import { transformIcons } from "shadcn/utils"
 import { Project, ScriptKind } from "ts-morph"
 
+import { systemRegistry } from "./system-registry.mjs"
+
 /**
  * build-registry.mts is the single registry pipeline.
  *
@@ -112,7 +114,7 @@ export const Index: Record<string, any> = {`
       $schema: "https://ui.shadcn.com/schema/registry.json",
       name: "smlee",
       homepage: "https://smlee.info/components",
-      items: registry.items
+      items: [...registry.items, ...systemRegistry()]
         .filter((item) => item.type !== "registry:example")
         .map((item) => {
           return {

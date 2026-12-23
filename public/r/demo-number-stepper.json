@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-number-stepper",
+  "title": "NumberStepper",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/number-field.json",
+    "https://smlee.info/r/number-value.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/number-stepper.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { NumberField } from \"@/components/ui/number-field\"\nimport { NumberValue } from \"@/components/ui/number-value\"\n\nexport default function Example() {\n  const [quantity, setQuantity] = useState(\"9\")\n  return (\n    <div className=\"group/quantity relative w-full max-w-44\">\n      <NumberField\n        className=\"w-full [&_input:not(:focus)]:text-transparent\"\n        label=\"수량\"\n        min={0}\n        max={99}\n        repeat\n        value={quantity}\n        onChange={(event) => setQuantity(event.currentTarget.value)}\n      />\n      {quantity && (\n        <NumberValue\n          value={Number(quantity)}\n          aria-hidden\n          className=\"pointer-events-none absolute inset-x-11 bottom-0 flex h-10 items-center justify-center text-lg font-semibold group-has-[input:focus]/quantity:invisible\"\n        />\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/number-stepper.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "NumberField",
+        "path": "@/components/ui/number-field",
+        "props": [
+          "className",
+          "label",
+          "min",
+          "max",
+          "repeat",
+          "value",
+          "onChange"
+        ]
+      },
+      {
+        "name": "NumberValue",
+        "path": "@/components/ui/number-value",
+        "props": [
+          "value",
+          "aria-hidden",
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

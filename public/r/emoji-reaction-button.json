@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "emoji-reaction-button",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/lab-feedback-style.json",
+    "https://smlee.info/r/number-value.json",
+    "https://smlee.info/r/toggle.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/emoji-reaction-button.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { NumberValue } from \"@/components/ui/number-value\"\nimport { Toggle } from \"@/components/ui/toggle\"\n\ntype ReactionProps = Omit<React.ComponentProps<typeof Toggle>, \"children\"> & {\n  emoji: string\n  count: number\n}\nexport function EmojiReactionButton({\n  emoji,\n  count,\n  pressed,\n  defaultPressed = false,\n  onPressedChange,\n  ...props\n}: ReactionProps) {\n  const [local, setLocal] = useState(defaultPressed)\n  const [touched, setTouched] = useState(false)\n  const selected = pressed ?? local\n  return (\n    <Toggle\n      size=\"sm\"\n      data-slot=\"emoji-reaction-button\"\n      pressed={selected}\n      onPressedChange={(next) => {\n        setTouched(true)\n        setLocal(next)\n        onPressedChange?.(next)\n      }}\n      className=\"gap-1.5 rounded-full px-2.5 text-xs tabular-nums data-[state=on]:bg-blue-500/10 data-[state=on]:text-blue-700 data-[state=on]:ring-1 data-[state=on]:ring-blue-500/25 dark:data-[state=on]:text-blue-300\"\n      {...props}\n    >\n      <span\n        key={String(selected)}\n        data-slot=\"lab-reaction-mark\"\n        data-animated={touched}\n        data-on={selected}\n        className=\"text-base\"\n      >\n        {emoji}\n      </span>\n      <NumberValue value={count + Number(selected)} />\n    </Toggle>\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/emoji-reaction-button.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

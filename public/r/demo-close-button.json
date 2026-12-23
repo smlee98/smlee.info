@@ -1,0 +1,42 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-close-button",
+  "title": "CloseButton",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/close-button.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/close-button.tsx",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { CloseButton } from \"@/components/ui/close-button\"\n\nexport default function Example() {\n  const [open, setOpen] = useState(true)\n  const trigger = useRef<HTMLButtonElement>(null)\n  return (\n    <div className=\"flex items-center gap-3 rounded-2xl bg-card px-3 py-2 text-sm shadow-xs\">\n      {open && <span className=\"ps-1\">변경 사항을 저장했어요.</span>}\n      <Button\n        className={open ? \"hidden\" : undefined}\n        ref={trigger}\n        variant=\"outline\"\n        onClick={() => setOpen(true)}\n      >\n        안내 다시 보기\n      </Button>\n      {open && (\n        <CloseButton\n          className=\"bg-foreground/5\"\n          onClick={() => {\n            setOpen(false)\n            requestAnimationFrame(() => trigger.current?.focus())\n          }}\n        />\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/close-button.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "className",
+          "ref",
+          "variant",
+          "onClick"
+        ]
+      },
+      {
+        "name": "CloseButton",
+        "path": "@/components/ui/close-button",
+        "props": [
+          "className",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

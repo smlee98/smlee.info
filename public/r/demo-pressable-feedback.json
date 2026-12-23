@@ -1,0 +1,38 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-pressable-feedback",
+  "title": "PressableFeedback",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/pressable-feedback.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\nimport { Check, RotateCcw, Send } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\n\nexport default function Example() {\n  const [pending, setPending] = useState(false)\n  const [count, setCount] = useState(0)\n  useEffect(() => {\n    if (!pending) return\n    const id = setTimeout(() => {\n      setCount((v) => v + 1)\n      setPending(false)\n    }, 900)\n    return () => clearTimeout(id)\n  }, [pending])\n  return (\n    <div className=\"flex w-full max-w-64 items-center gap-2\">\n      <Button\n        className=\"flex-1\"\n        loading={pending}\n        onClick={() => setPending(true)}\n      >\n        {count ? <Check /> : <Send />}\n        {count ? count + \"건 보냈어요\" : \"보내기\"}\n      </Button>\n      <Button\n        aria-label=\"초기화\"\n        size=\"icon\"\n        variant=\"outline\"\n        disabled={pending}\n        onClick={() => setCount(0)}\n      >\n        <RotateCcw />\n      </Button>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/pressable-feedback.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "className",
+          "loading",
+          "onClick",
+          "aria-label",
+          "size",
+          "variant",
+          "disabled"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

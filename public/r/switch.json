@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "switch",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/lab-forms-style.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/switch.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentProps } from \"react\"\nimport { Switch as SwitchPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nfunction Switch({\n  className,\n  children,\n  asChild,\n  size = \"default\",\n  ...props\n}: ComponentProps<typeof SwitchPrimitive.Root> & {\n  size?: \"sm\" | \"default\" | \"lg\"\n}) {\n  return (\n    <SwitchPrimitive.Root\n      {...props}\n      asChild={asChild}\n      data-slot=\"switch\"\n      data-lab-switch=\"\"\n      data-size={size}\n      className={cn(\n        \"peer group/switch relative inline-flex shrink-0 cursor-pointer items-center rounded-xl bg-muted outline-none ring-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus,var(--ring))] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:ring-1 aria-invalid:ring-destructive\",\n        className\n      )}\n    >\n      {asChild ? (\n        children\n      ) : (\n        <SwitchPrimitive.Thumb\n          data-slot=\"switch-thumb\"\n          className=\"pointer-events-none absolute block\"\n        >\n          {children}\n        </SwitchPrimitive.Thumb>\n      )}\n    </SwitchPrimitive.Root>\n  )\n}\n\nexport { Switch }\n",
+      "type": "registry:ui",
+      "target": "@ui/switch.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

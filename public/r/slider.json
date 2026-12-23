@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "slider",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/slider.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentProps } from \"react\"\nimport { Slider as Primitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport function Slider({\n  className,\n  value,\n  defaultValue,\n  min = 0,\n  max = 100,\n  labels,\n  ...props\n}: ComponentProps<typeof Primitive.Root> & { labels?: readonly string[] }) {\n  const count = value?.length ?? defaultValue?.length ?? 1\n  return (\n    <Primitive.Root\n      data-slot=\"slider\"\n      min={min}\n      max={max}\n      value={value}\n      defaultValue={defaultValue ?? [min]}\n      data-disabled={props.disabled ? \"\" : undefined}\n      className={cn(\n        \"relative flex min-h-7 w-full touch-none items-center select-none data-[orientation=vertical]:h-32 data-[orientation=vertical]:w-7 data-[orientation=vertical]:flex-col data-[orientation=vertical]:justify-center data-disabled:opacity-50\",\n        className\n      )}\n      {...props}\n    >\n      <Primitive.Track\n        data-slot=\"slider-track\"\n        className=\"relative h-1.5 w-full grow overflow-hidden rounded-full bg-muted data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5\"\n      >\n        <Primitive.Range\n          data-slot=\"slider-range\"\n          className=\"absolute h-full rounded-full bg-[var(--ui-action,var(--primary))] data-[orientation=vertical]:w-full\"\n        />\n      </Primitive.Track>\n      {Array.from({ length: count }, (_, i) => (\n        <Primitive.Thumb\n          key={i}\n          aria-label={labels?.[i]}\n          data-slot=\"slider-thumb\"\n          className=\"block size-4 cursor-grab rounded-full border border-input bg-[var(--ui-field,var(--card))] shadow-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus,var(--ring))] active:cursor-grabbing data-disabled:cursor-not-allowed\"\n        />\n      ))}\n    </Primitive.Root>\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/slider.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

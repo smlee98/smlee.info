@@ -1,0 +1,77 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-navbar",
+  "title": "Navbar",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react",
+    "next"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/sheet.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/navbar.tsx",
+      "content": "\"use client\"\n\nimport Link from \"next/link\"\nimport { Menu } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Sheet,\n  SheetClose,\n  SheetContent,\n  SheetDescription,\n  SheetHeader,\n  SheetTitle,\n  SheetTrigger,\n} from \"@/components/ui/sheet\"\n\nexport default function Example() {\n  return (\n    <nav\n      aria-label=\"사이트 메뉴\"\n      className=\"flex w-full max-w-md items-center justify-between rounded-2xl bg-popover px-3 py-2 ring-1 ring-border\"\n    >\n      <Link href=\"/\" className=\"text-sm font-semibold\">\n        Studio\n      </Link>\n      <Link href=\"/blog\" className=\"text-sm text-muted-foreground\">\n        블로그\n      </Link>\n      <Link\n        href=\"/components\"\n        aria-current=\"page\"\n        className=\"hidden text-sm font-semibold sm:block\"\n      >\n        컴포넌트\n      </Link>\n      <Sheet>\n        <SheetTrigger asChild>\n          <Button\n            className=\"sm:hidden\"\n            size=\"icon-sm\"\n            variant=\"ghost\"\n            aria-label=\"메뉴 열기\"\n          >\n            <Menu />\n          </Button>\n        </SheetTrigger>\n        <SheetContent>\n          <SheetHeader>\n            <SheetTitle>Studio</SheetTitle>\n            <SheetDescription>다른 페이지로 이동해요.</SheetDescription>\n          </SheetHeader>\n          <div className=\"grid gap-2 px-4\">\n            {[\n              [\"홈\", \"/\"],\n              [\"블로그\", \"/blog\"],\n              [\"컴포넌트\", \"/components\"],\n            ].map(([label, url]) => (\n              <SheetClose asChild key={url}>\n                <Link\n                  href={url as \"/\" | \"/blog\" | \"/components\"}\n                  className=\"rounded-xl p-2 hover:bg-muted\"\n                  aria-current={url === \"/components\" ? \"page\" : undefined}\n                >\n                  {label}\n                </Link>\n              </SheetClose>\n            ))}\n          </div>\n        </SheetContent>\n      </Sheet>\n    </nav>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/navbar.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Sheet",
+        "path": "@/components/ui/sheet",
+        "props": []
+      },
+      {
+        "name": "SheetTrigger",
+        "path": "@/components/ui/sheet",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "className",
+          "size",
+          "variant",
+          "aria-label"
+        ]
+      },
+      {
+        "name": "SheetContent",
+        "path": "@/components/ui/sheet",
+        "props": []
+      },
+      {
+        "name": "SheetHeader",
+        "path": "@/components/ui/sheet",
+        "props": []
+      },
+      {
+        "name": "SheetTitle",
+        "path": "@/components/ui/sheet",
+        "props": []
+      },
+      {
+        "name": "SheetDescription",
+        "path": "@/components/ui/sheet",
+        "props": []
+      },
+      {
+        "name": "SheetClose",
+        "path": "@/components/ui/sheet",
+        "props": [
+          "asChild",
+          "key"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

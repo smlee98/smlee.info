@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-autocomplete",
+  "title": "Autocomplete",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/autocomplete.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/autocomplete.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Autocomplete } from \"@/components/ui/autocomplete\"\n\nconst items = [\n  { value: \"planning\", label: \"기획\" },\n  { value: \"design\", label: \"디자인\" },\n  { value: \"engineering\", label: \"개발\" },\n  { value: \"qa\", label: \"품질 검수\", disabled: true },\n]\nexport default function Example() {\n  const [value, onValueChange] = useState([\"design\"])\n  return (\n    <Autocomplete\n      label=\"담당 영역\"\n      multiple\n      items={items}\n      value={value}\n      onValueChange={onValueChange}\n    />\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/autocomplete.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Autocomplete",
+        "path": "@/components/ui/autocomplete",
+        "props": [
+          "label",
+          "multiple",
+          "items",
+          "value",
+          "onValueChange"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

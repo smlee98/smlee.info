@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-resizable",
+  "title": "Resizable",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/resizable.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/resizable.tsx",
+      "content": "\"use client\"\n\nimport {\n  ResizableHandle,\n  ResizablePanel,\n  ResizablePanelGroup,\n} from \"@/components/ui/resizable\"\n\nexport default function Example() {\n  return (\n    <ResizablePanelGroup\n      orientation=\"horizontal\"\n      className=\"h-24 max-w-64 overflow-hidden rounded-2xl border bg-background\"\n    >\n      <ResizablePanel id=\"left\" defaultSize=\"52%\" minSize=\"25%\">\n        <div className=\"grid size-full place-items-center text-xs\">\n          미리보기\n        </div>\n      </ResizablePanel>\n      <ResizableHandle withHandle aria-label=\"패널 너비 조절\" />\n      <ResizablePanel id=\"right\" minSize=\"25%\">\n        <div className=\"grid size-full place-items-center bg-muted text-xs\">\n          설정\n        </div>\n      </ResizablePanel>\n    </ResizablePanelGroup>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/resizable.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "ResizablePanelGroup",
+        "path": "@/components/ui/resizable",
+        "props": [
+          "orientation",
+          "className"
+        ]
+      },
+      {
+        "name": "ResizablePanel",
+        "path": "@/components/ui/resizable",
+        "props": [
+          "id",
+          "defaultSize",
+          "minSize"
+        ]
+      },
+      {
+        "name": "ResizableHandle",
+        "path": "@/components/ui/resizable",
+        "props": [
+          "withHandle",
+          "aria-label"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

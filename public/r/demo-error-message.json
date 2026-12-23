@@ -1,0 +1,69 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-error-message",
+  "title": "ErrorMessage",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/field.json",
+    "https://smlee.info/r/input.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/error-message.tsx",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Field, FieldError, FieldLabel } from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\n\nexport default function Example() {\n  const address = useRef<HTMLInputElement>(null)\n  const [failed, setFailed] = useState(true)\n  return (\n    <Field className=\"max-w-64 gap-1.5\">\n      <FieldLabel htmlFor=\"invalid-address\">이메일</FieldLabel>\n      <Input\n        id=\"invalid-address\"\n        type=\"email\"\n        ref={address}\n        required\n        defaultValue=\"hello@\"\n        aria-invalid={failed}\n        aria-describedby={failed ? \"invalid-address-error\" : undefined}\n      />\n      {failed ? (\n        <FieldError id=\"invalid-address-error\">\n          이메일 주소를 끝까지 입력해 주세요.\n        </FieldError>\n      ) : (\n        <p role=\"status\" className=\"text-xs text-muted-foreground\">\n          이메일 주소를 확인했어요.\n        </p>\n      )}\n      <Button\n        size=\"sm\"\n        variant=\"secondary\"\n        className=\"justify-self-start\"\n        onClick={() => {\n          const input = address.current\n          if (!input?.value || !input.checkValidity()) {\n            input?.focus()\n            setFailed(true)\n            return\n          }\n          setFailed(false)\n        }}\n      >\n        다시 확인\n      </Button>\n    </Field>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/error-message.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Field",
+        "path": "@/components/ui/field",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "FieldLabel",
+        "path": "@/components/ui/field",
+        "props": [
+          "htmlFor"
+        ]
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "props": [
+          "id",
+          "type",
+          "ref",
+          "required",
+          "defaultValue",
+          "aria-invalid",
+          "aria-describedby"
+        ]
+      },
+      {
+        "name": "FieldError",
+        "path": "@/components/ui/field",
+        "props": [
+          "id"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "variant",
+          "className",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

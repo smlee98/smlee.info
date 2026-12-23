@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-markdown",
+  "title": "Markdown",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/chat-format.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/markdown.tsx",
+      "content": "\"use client\"\n\nimport { Markdown } from \"@/components/ui/chat-format\"\n\nconst text = [\n  \"### 바로 실행할 수 있는 요약\",\n  \"\",\n  \"- **작게 테스트해요.**\",\n  \"- `aria-label`로 버튼의 이름을 추가해요.\",\n  \"\",\n  \"[공식 문서를 참고해요](https://react.dev).\",\n  \"\",\n  \"| 작업 | 상태 |\",\n  \"| --- | --- |\",\n  \"| 예제 작성 | 완료 |\",\n  \"\",\n  \"```tsx\",\n  \"const title = '다음 릴리스';\",\n  \"```\",\n].join(\"\\n\")\nexport default function Example() {\n  return <Markdown className=\"w-full max-w-md\">{text}</Markdown>\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/markdown.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Markdown",
+        "path": "@/components/ui/chat-format",
+        "props": [
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

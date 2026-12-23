@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "surface",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/surface.tsx",
+      "content": "import { cn } from \"@/lib/utils\"\n\nexport function Surface({\n  level = \"default\",\n  className,\n  ...props\n}: React.ComponentProps<\"div\"> & {\n  level?: \"default\" | \"secondary\" | \"tertiary\"\n}) {\n  return (\n    <div\n      data-slot=\"surface\"\n      data-level={level}\n      className={cn(\n        \"rounded-[var(--ui-radius-surface)] p-4 text-sm\",\n        {\n          default: \"bg-card text-card-foreground shadow-(--ui-shadow-card)\",\n          secondary: \"bg-foreground/5 text-foreground\",\n          tertiary:\n            \"bg-foreground/8 text-foreground ring-1 ring-foreground/5 ring-inset\",\n        }[level],\n        className\n      )}\n      {...props}\n    />\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/surface.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

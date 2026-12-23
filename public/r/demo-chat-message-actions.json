@@ -1,0 +1,40 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-chat-message-actions",
+  "title": "ChatMessageActions",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/chat-content.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/chat-message-actions.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ChatMessage, ChatMessageActions } from \"@/components/ui/chat-content\"\n\nconst texts = [\n  \"먼저 요점을 한 줄로 정리해 보세요.\",\n  \"바로 실행할 수 있는 다음 행동을 한 가지 추천해 보세요.\",\n]\nexport default function Example() {\n  const [version, setVersion] = useState(0)\n  const [feedback, setFeedback] = useState<\"up\" | \"down\" | null>(null)\n  const text = texts[version]\n  return (\n    <ChatMessage speaker=\"assistant\">\n      <p>{text}</p>\n      <ChatMessageActions\n        text={text}\n        onRetry={() => {\n          setVersion((version + 1) % texts.length)\n          setFeedback(null)\n        }}\n        feedback={feedback}\n        onFeedback={setFeedback}\n      />\n    </ChatMessage>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/chat-message-actions.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "ChatMessage",
+        "path": "@/components/ui/chat-content",
+        "props": [
+          "speaker"
+        ]
+      },
+      {
+        "name": "ChatMessageActions",
+        "path": "@/components/ui/chat-content",
+        "props": [
+          "text",
+          "onRetry",
+          "feedback",
+          "onFeedback"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

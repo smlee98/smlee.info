@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-label",
+  "title": "Label",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/label.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/label.tsx",
+      "content": "\"use client\"\n\nimport { Input } from \"@/components/ui/input\"\nimport { Label } from \"@/components/ui/label\"\n\nexport default function Example() {\n  return (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <Label htmlFor=\"label-email\">\n        이메일{\" \"}\n        <span aria-hidden className=\"text-destructive\">\n          *\n        </span>\n      </Label>\n      <Input\n        type=\"email\"\n        id=\"label-email\"\n        required\n        placeholder=\"name@example.com\"\n      />\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/label.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Label",
+        "path": "@/components/ui/label",
+        "props": [
+          "htmlFor"
+        ]
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "props": [
+          "type",
+          "id",
+          "required",
+          "placeholder"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

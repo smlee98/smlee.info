@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-slider",
+  "title": "Slider",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/slider.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/slider.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Slider } from \"@/components/ui/slider\"\n\nexport default function Example({\n  step = 1,\n  disabled = false,\n}: { step?: 1 | 2 | 5 | 10; disabled?: boolean } = {}) {\n  const [values, setValues] = useState([20, 68])\n  return (\n    <div className=\"grid w-full max-w-56 gap-1.5\">\n      <div className=\"flex justify-between text-sm\">\n        <span className=\"inline-flex items-center gap-2\">\n          밝기 범위\n          <span\n            aria-hidden\n            className=\"flex overflow-hidden rounded-full ring-1 ring-foreground/10\"\n          >\n            {values.map((light, index) => (\n              <span\n                key={index}\n                className=\"h-4 w-2\"\n                style={{ backgroundColor: \"hsl(213 90% \" + light + \"%)\" }}\n              />\n            ))}\n          </span>\n        </span>\n        <output className=\"text-muted-foreground tabular-nums\">\n          {values.join(\"–\")}%\n        </output>\n      </div>\n      <Slider\n        step={step}\n        disabled={disabled}\n        value={values}\n        onValueChange={setValues}\n        labels={[\"최소 밝기\", \"최대 밝기\"]}\n      />\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/slider.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Slider",
+        "path": "@/components/ui/slider",
+        "props": [
+          "step",
+          "disabled",
+          "value",
+          "onValueChange",
+          "labels"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

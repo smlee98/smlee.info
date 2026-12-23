@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-mobile",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/use-media-query.json"
+  ],
+  "files": [
+    {
+      "path": "src/hooks/use-mobile.ts",
+      "content": "import { useMediaQuery } from \"@/hooks/use-media-query\"\n\nconst MOBILE_BREAKPOINT = 768\n\nexport function useIsMobile() {\n  return useMediaQuery(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)\n}\n",
+      "type": "registry:hook",
+      "target": "@hooks/use-mobile.ts"
+    }
+  ],
+  "type": "registry:hook"
+}

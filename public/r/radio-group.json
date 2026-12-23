@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "radio-group",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/radio-group.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentProps } from \"react\"\nimport { RadioGroup as Primitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport function RadioGroup({\n  className,\n  ...props\n}: ComponentProps<typeof Primitive.Root>) {\n  return (\n    <Primitive.Root\n      data-slot=\"radio-group\"\n      className={cn(\"grid gap-2.5\", className)}\n      {...props}\n    />\n  )\n}\nexport function RadioGroupItem({\n  className,\n  ...props\n}: ComponentProps<typeof Primitive.Item>) {\n  return (\n    <Primitive.Item\n      {...props}\n      data-slot=\"radio-group-item\"\n      className={cn(\n        \"group relative grid size-4 shrink-0 cursor-pointer place-items-center rounded-full border border-input bg-[var(--ui-field,var(--card))] shadow-xs transition-[background-color,border-color] duration-200 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus,var(--ring))] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive data-[state=checked]:border-transparent data-[state=checked]:bg-[var(--ui-action,var(--primary))] motion-reduce:transition-none\",\n        className\n      )}\n    >\n      <Primitive.Indicator\n        forceMount\n        className=\"block size-1.5 scale-50 rounded-full bg-[var(--ui-action-fg,var(--primary-foreground))] opacity-0 transition-[scale,opacity] duration-180 group-data-[state=checked]:scale-100 group-data-[state=checked]:opacity-100 motion-reduce:transition-none\"\n      />\n    </Primitive.Item>\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/radio-group.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

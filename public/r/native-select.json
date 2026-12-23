@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "native-select",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/native-select.tsx",
+      "content": "import type { ComponentProps } from \"react\"\nimport { ChevronDown } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport function NativeSelect({\n  className,\n  children,\n  ...props\n}: ComponentProps<\"select\">) {\n  return (\n    <span className=\"relative inline-flex max-w-full\">\n      <select\n        data-slot=\"native-select\"\n        className={cn(\n          \"h-9 min-w-0 appearance-none rounded-[var(--ui-radius-control)] border border-input/60 bg-[var(--ui-field,var(--card))] py-1 ps-3 pe-8 text-sm shadow-(--ui-shadow-field) outline-none focus-visible:ring-2 focus-visible:ring-[var(--ui-focus,var(--ring))] disabled:opacity-50\",\n          className\n        )}\n        {...props}\n      >\n        {children}\n      </select>\n      <ChevronDown\n        aria-hidden\n        className=\"pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground\"\n      />\n    </span>\n  )\n}\nexport function NativeSelectOption(props: ComponentProps<\"option\">) {\n  return <option {...props} />\n}\nexport function NativeSelectOptGroup(props: ComponentProps<\"optgroup\">) {\n  return <optgroup {...props} />\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/native-select.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

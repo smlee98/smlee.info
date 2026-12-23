@@ -1,0 +1,62 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-toolbar",
+  "title": "Toolbar",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/toolbar.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/toolbar.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport {\n  AlignCenter,\n  AlignLeft,\n  Bold,\n  Italic,\n  RemoveFormatting,\n  Underline,\n} from \"lucide-react\"\n\nimport {\n  Toolbar,\n  ToolbarButton,\n  ToolbarSeparator,\n  ToolbarToggleGroup,\n  ToolbarToggleItem,\n} from \"@/components/ui/toolbar\"\n\nexport default function Example() {\n  const [align, setAlign] = useState(\"center\")\n  const [value, setValue] = useState([\"b\"])\n  return (\n    <div className=\"grid justify-items-center gap-5\">\n      <p\n        className=\"w-full\"\n        style={{\n          textAlign: align === \"left\" ? \"left\" : \"center\",\n          fontWeight: value.includes(\"b\") ? 700 : 400,\n          fontStyle: value.includes(\"i\") ? \"italic\" : \"normal\",\n          textDecoration: value.includes(\"u\") ? \"underline\" : \"none\",\n        }}\n      >\n        글자 모양을 바꿔 보세요\n      </p>\n      <Toolbar aria-label=\"글자 모양\">\n        <ToolbarToggleGroup\n          type=\"multiple\"\n          value={value}\n          onValueChange={setValue}\n        >\n          <ToolbarToggleItem value=\"b\" aria-label=\"굵게\">\n            <Bold />\n          </ToolbarToggleItem>\n          <ToolbarToggleItem value=\"i\" aria-label=\"기울임\">\n            <Italic />\n          </ToolbarToggleItem>\n          <ToolbarToggleItem value=\"u\" aria-label=\"밑줄\">\n            <Underline />\n          </ToolbarToggleItem>\n        </ToolbarToggleGroup>\n        <ToolbarSeparator />\n        <ToolbarToggleGroup\n          type=\"single\"\n          value={align}\n          onValueChange={(value) => value && setAlign(value)}\n        >\n          <ToolbarToggleItem value=\"left\" aria-label=\"왼쪽 정렬\">\n            <AlignLeft />\n          </ToolbarToggleItem>\n          <ToolbarToggleItem value=\"center\" aria-label=\"가운데 정렬\">\n            <AlignCenter />\n          </ToolbarToggleItem>\n        </ToolbarToggleGroup>\n        <ToolbarButton\n          aria-label=\"서식 지우기\"\n          onClick={() => {\n            setAlign(\"center\")\n            setValue([])\n          }}\n        >\n          <RemoveFormatting />\n        </ToolbarButton>\n      </Toolbar>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/toolbar.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Toolbar",
+        "path": "@/components/ui/toolbar",
+        "props": [
+          "aria-label"
+        ]
+      },
+      {
+        "name": "ToolbarToggleGroup",
+        "path": "@/components/ui/toolbar",
+        "props": [
+          "type",
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "ToolbarToggleItem",
+        "path": "@/components/ui/toolbar",
+        "props": [
+          "value",
+          "aria-label"
+        ]
+      },
+      {
+        "name": "ToolbarSeparator",
+        "path": "@/components/ui/toolbar",
+        "props": []
+      },
+      {
+        "name": "ToolbarButton",
+        "path": "@/components/ui/toolbar",
+        "props": [
+          "aria-label",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

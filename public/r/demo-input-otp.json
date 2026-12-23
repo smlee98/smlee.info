@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-input-otp",
+  "title": "InputOTP",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/input-otp.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/input-otp.tsx",
+      "content": "\"use client\"\n\nimport { InputOTP } from \"@/components/ui/input-otp\"\n\nexport default function Example() {\n  return (\n    <label className=\"grid gap-2 text-sm\">\n      인증 코드\n      <InputOTP\n        aria-label=\"6자리 인증 코드\"\n        name=\"code\"\n        placeholder=\"000000\"\n        pattern=\"[0-9]{6}\"\n      />\n    </label>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/input-otp.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "InputOTP",
+        "path": "@/components/ui/input-otp",
+        "props": [
+          "aria-label",
+          "name",
+          "placeholder",
+          "pattern"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-time-field",
+  "title": "TimeField",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/date-picker.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/time-field.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { TimeField } from \"@/components/ui/date-picker\"\n\nexport default function Example() {\n  const [saved, save] = useState(\"\")\n  return (\n    <form\n      className=\"grid w-full max-w-64 gap-3\"\n      onSubmit={(event) => {\n        event.preventDefault()\n        save(String(new FormData(event.currentTarget).get(\"reminder\")))\n      }}\n      onReset={() => save(\"\")}\n    >\n      <TimeField\n        label=\"알림 시간\"\n        name=\"reminder\"\n        defaultValue=\"09:30\"\n        required\n        min=\"08:00\"\n        max=\"22:00\"\n      />\n      <div className=\"flex items-center gap-2\">\n        <Button type=\"submit\" size=\"sm\">\n          적용\n        </Button>\n        <Button type=\"reset\" size=\"sm\" variant=\"ghost\">\n          초기화\n        </Button>\n      </div>\n      {saved && (\n        <p role=\"status\" className=\"text-xs text-muted-foreground\">\n          {saved}에 알려드려요.\n        </p>\n      )}\n    </form>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/time-field.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "TimeField",
+        "path": "@/components/ui/date-picker",
+        "props": [
+          "label",
+          "name",
+          "defaultValue",
+          "required",
+          "min",
+          "max"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "size",
+          "variant"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

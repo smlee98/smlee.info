@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-switch",
+  "title": "Switch",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/switch.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/switch.tsx",
+      "content": "\"use client\"\n\nimport { Switch } from \"@/components/ui/switch\"\n\nexport default function Example({\n  size = \"default\",\n}: { size?: \"default\" | \"sm\" | \"lg\" } = {}) {\n  return (\n    <div className=\"grid w-full max-w-56 gap-1\">\n      <label className=\"flex cursor-pointer items-center justify-between gap-3 py-2 text-sm font-medium\">\n        새 댓글 알림\n        <Switch size={size} defaultChecked />\n      </label>\n      <label className=\"flex cursor-pointer items-center justify-between gap-3 text-sm font-medium\">\n        이메일 요약\n        <Switch size=\"sm\" />\n      </label>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/switch.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Switch",
+        "path": "@/components/ui/switch",
+        "props": [
+          "size",
+          "defaultChecked"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

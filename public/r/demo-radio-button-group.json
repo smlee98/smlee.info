@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-radio-button-group",
+  "title": "RadioButtonGroup",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/radio-group.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/radio-button-group.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { RadioGroup, RadioGroupItem } from \"@/components/ui/radio-group\"\n\nexport default function Example() {\n  const [cycle, setCycle] = useState(\"월간\")\n  return (\n    <div className=\"grid gap-2\">\n      <RadioGroup\n        value={cycle}\n        onValueChange={setCycle}\n        aria-label=\"결제 주기\"\n        name=\"cycle\"\n        className=\"flex gap-1.5\"\n      >\n        {[\"월간\", \"연간\"].map((item) => (\n          <label\n            key={item}\n            className=\"flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs has-[[data-state=checked]]:bg-accent\"\n          >\n            <RadioGroupItem value={item} />\n            {item}\n          </label>\n        ))}\n      </RadioGroup>\n      <output className=\"text-right text-xs text-muted-foreground tabular-nums\">\n        {cycle === \"월간\" ? \"월 12,000원\" : \"월 9,900원\"}\n      </output>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/radio-button-group.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "RadioGroup",
+        "path": "@/components/ui/radio-group",
+        "props": [
+          "value",
+          "onValueChange",
+          "aria-label",
+          "name",
+          "className"
+        ]
+      },
+      {
+        "name": "RadioGroupItem",
+        "path": "@/components/ui/radio-group",
+        "props": [
+          "value"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-color-area",
+  "title": "ColorArea",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/color-picker.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/color-area.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport {\n  blue,\n  ColorArea,\n  colorHex,\n  ColorSwatch,\n} from \"@/components/ui/color-picker\"\n\nexport default function Example() {\n  const [value, select] = useState(blue)\n  return (\n    <div className=\"w-full max-w-56\">\n      <ColorArea value={value} onValueChange={select} />\n      <div className=\"mt-2 flex items-center gap-2 text-xs text-muted-foreground\">\n        <ColorSwatch value={colorHex(value)} label=\"선택한 색상\" />\n        <output aria-live=\"off\" className=\"font-mono tabular-nums\">\n          {colorHex(value).toUpperCase()}\n        </output>\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/color-area.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "ColorArea",
+        "path": "@/components/ui/color-picker",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "ColorSwatch",
+        "path": "@/components/ui/color-picker",
+        "props": [
+          "value",
+          "label"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

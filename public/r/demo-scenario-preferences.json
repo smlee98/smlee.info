@@ -1,0 +1,146 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-scenario-preferences",
+  "title": "Scenario: preferences",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/dialog.json",
+    "https://smlee.info/r/drawer.json",
+    "https://smlee.info/r/radio-group.json",
+    "https://smlee.info/r/switch.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/scenarios/preferences.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Bell, ChevronRight } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogFooter,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport {\n  Drawer,\n  DrawerContent,\n  DrawerDescription,\n  DrawerFooter,\n  DrawerHeader,\n  DrawerTitle,\n  DrawerTrigger,\n} from \"@/components/ui/drawer\"\nimport { RadioGroup, RadioGroupItem } from \"@/components/ui/radio-group\"\nimport { Switch } from \"@/components/ui/switch\"\n\nconst periods = [\"바로 받기\", \"하루에 한 번\", \"일주일에 한 번\"]\nexport default function Example() {\n  const [saved, save] = useState({ enabled: true, period: periods[1] })\n  const [draft, edit] = useState(saved)\n  const [open, setOpen] = useState(false)\n  const [pending, select] = useState(saved.period)\n  return (\n    <Drawer\n      open={open}\n      onOpenChange={(v) => {\n        if (v) edit(saved)\n        setOpen(v)\n      }}\n    >\n      <DrawerTrigger asChild>\n        <Button variant=\"secondary\">\n          <Bell />\n          알림 설정\n          <span className=\"text-xs text-muted-foreground\">\n            {saved.enabled ? saved.period : \"꺼짐\"}\n          </span>\n        </Button>\n      </DrawerTrigger>\n      <DrawerContent>\n        <DrawerHeader>\n          <DrawerTitle>알림 설정</DrawerTitle>\n          <DrawerDescription>작업 소식을 언제 받을지 정해요.</DrawerDescription>\n        </DrawerHeader>\n        <label className=\"flex items-center justify-between rounded-2xl bg-muted/70 px-4 py-4 text-sm font-medium\">\n          작업 알림\n          <Switch\n            checked={draft.enabled}\n            onCheckedChange={(enabled) => edit({ ...draft, enabled })}\n          />\n        </label>\n        <Dialog\n          onOpenChange={(v) => {\n            if (v) select(draft.period)\n          }}\n        >\n          <DialogTrigger asChild>\n            <Button\n              variant=\"ghost\"\n              disabled={!draft.enabled}\n              className=\"h-12 w-full justify-between rounded-xl\"\n            >\n              <span>알림 주기</span>\n              <span className=\"ms-auto text-muted-foreground\">\n                {draft.period}\n              </span>\n              <ChevronRight />\n            </Button>\n          </DialogTrigger>\n          <DialogContent className=\"sm:max-w-sm\">\n            <DialogTitle>알림 주기</DialogTitle>\n            <DialogDescription>\n              여러 소식을 모아서 받을 수도 있어요.\n            </DialogDescription>\n            <RadioGroup\n              aria-label=\"알림 주기\"\n              value={pending}\n              onValueChange={select}\n            >\n              {periods.map((value) => (\n                <label key={value} className=\"flex items-center gap-2 py-2\">\n                  <RadioGroupItem value={value} />\n                  {value}\n                </label>\n              ))}\n            </RadioGroup>\n            <DialogFooter>\n              <DialogClose asChild>\n                <Button onClick={() => edit({ ...draft, period: pending })}>\n                  적용\n                </Button>\n              </DialogClose>\n            </DialogFooter>\n          </DialogContent>\n        </Dialog>\n        <DrawerFooter>\n          <Button\n            onClick={() => {\n              save(draft)\n              setOpen(false)\n            }}\n          >\n            저장\n          </Button>\n        </DrawerFooter>\n      </DrawerContent>\n    </Drawer>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/scenario-preferences.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Drawer",
+        "path": "@/components/ui/drawer",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "name": "DrawerTrigger",
+        "path": "@/components/ui/drawer",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant",
+          "disabled",
+          "className",
+          "onClick"
+        ]
+      },
+      {
+        "name": "DrawerContent",
+        "path": "@/components/ui/drawer",
+        "props": []
+      },
+      {
+        "name": "DrawerHeader",
+        "path": "@/components/ui/drawer",
+        "props": []
+      },
+      {
+        "name": "DrawerTitle",
+        "path": "@/components/ui/drawer",
+        "props": []
+      },
+      {
+        "name": "DrawerDescription",
+        "path": "@/components/ui/drawer",
+        "props": []
+      },
+      {
+        "name": "Switch",
+        "path": "@/components/ui/switch",
+        "props": [
+          "checked",
+          "onCheckedChange"
+        ]
+      },
+      {
+        "name": "Dialog",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "onOpenChange"
+        ]
+      },
+      {
+        "name": "DialogTrigger",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "DialogContent",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "DialogTitle",
+        "path": "@/components/ui/dialog",
+        "props": []
+      },
+      {
+        "name": "DialogDescription",
+        "path": "@/components/ui/dialog",
+        "props": []
+      },
+      {
+        "name": "RadioGroup",
+        "path": "@/components/ui/radio-group",
+        "props": [
+          "aria-label",
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "RadioGroupItem",
+        "path": "@/components/ui/radio-group",
+        "props": [
+          "value"
+        ]
+      },
+      {
+        "name": "DialogFooter",
+        "path": "@/components/ui/dialog",
+        "props": []
+      },
+      {
+        "name": "DialogClose",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "DrawerFooter",
+        "path": "@/components/ui/drawer",
+        "props": []
+      }
+    ]
+  },
+  "type": "registry:block"
+}

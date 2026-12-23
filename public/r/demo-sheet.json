@@ -1,0 +1,112 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-sheet",
+  "title": "Sheet",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/dialog.json",
+    "https://smlee.info/r/drawer.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/sheet.tsx",
+      "content": "\"use client\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogFooter,\n  DialogHeader,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport {\n  Drawer,\n  DrawerContent,\n  DrawerDescription,\n  DrawerHeader,\n  DrawerTitle,\n  DrawerTrigger,\n} from \"@/components/ui/drawer\"\n\nexport default function Example() {\n  return (\n    <Drawer>\n      <DrawerTrigger asChild>\n        <Button variant=\"outline\">장소 둘러보기</Button>\n      </DrawerTrigger>\n      <DrawerContent snapPoints={[40, 82]} className=\"mx-auto w-full max-w-xl\">\n        <DrawerHeader>\n          <DrawerTitle>근처 장소</DrawerTitle>\n          <DrawerDescription>\n            손잡이를 끌거나 방향키로 높이를 바꿔 보세요.\n          </DrawerDescription>\n        </DrawerHeader>\n        <Dialog>\n          <DialogTrigger asChild>\n            <Button className=\"w-fit\" variant=\"outline\">\n              이용 안내\n            </Button>\n          </DialogTrigger>\n          <DialogContent>\n            <DialogHeader>\n              <DialogTitle>이용 안내</DialogTitle>\n              <DialogDescription>\n                운영 시간은 장소마다 달라요.\n              </DialogDescription>\n            </DialogHeader>\n            <DialogFooter>\n              <DialogClose asChild>\n                <Button>확인</Button>\n              </DialogClose>\n            </DialogFooter>\n          </DialogContent>\n        </Dialog>\n        <ul className=\"space-y-2\">\n          {[\n            \"연남동 산책길\",\n            \"망원 한강공원\",\n            \"문화비축기지\",\n            \"서울숲\",\n            \"용산가족공원\",\n            \"노들섬\",\n          ].map((i) => (\n            <li className=\"rounded-xl bg-muted p-3\" key={i}>\n              {i}\n            </li>\n          ))}\n        </ul>\n      </DrawerContent>\n    </Drawer>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/sheet.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Drawer",
+        "path": "@/components/ui/drawer",
+        "props": []
+      },
+      {
+        "name": "DrawerTrigger",
+        "path": "@/components/ui/drawer",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant",
+          "className"
+        ]
+      },
+      {
+        "name": "DrawerContent",
+        "path": "@/components/ui/drawer",
+        "props": [
+          "snapPoints",
+          "className"
+        ]
+      },
+      {
+        "name": "DrawerHeader",
+        "path": "@/components/ui/drawer",
+        "props": []
+      },
+      {
+        "name": "DrawerTitle",
+        "path": "@/components/ui/drawer",
+        "props": []
+      },
+      {
+        "name": "DrawerDescription",
+        "path": "@/components/ui/drawer",
+        "props": []
+      },
+      {
+        "name": "Dialog",
+        "path": "@/components/ui/dialog",
+        "props": []
+      },
+      {
+        "name": "DialogTrigger",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "DialogContent",
+        "path": "@/components/ui/dialog",
+        "props": []
+      },
+      {
+        "name": "DialogHeader",
+        "path": "@/components/ui/dialog",
+        "props": []
+      },
+      {
+        "name": "DialogTitle",
+        "path": "@/components/ui/dialog",
+        "props": []
+      },
+      {
+        "name": "DialogDescription",
+        "path": "@/components/ui/dialog",
+        "props": []
+      },
+      {
+        "name": "DialogFooter",
+        "path": "@/components/ui/dialog",
+        "props": []
+      },
+      {
+        "name": "DialogClose",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "asChild"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

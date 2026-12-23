@@ -1,0 +1,120 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-scenario-account",
+  "title": "Scenario: account",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/card.json",
+    "https://smlee.info/r/checkbox.json",
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/tabs.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/scenarios/account.tsx",
+      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\nimport { Check, Eye, EyeOff } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Card,\n  CardContent,\n  CardDescription,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\"\nimport { Checkbox } from \"@/components/ui/checkbox\"\nimport { Input } from \"@/components/ui/input\"\nimport { Tabs, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\n\nexport default function Example() {\n  const [mode, setMode] = useState(\"login\")\n  const [show, toggle] = useState(false)\n  const [error, setError] = useState(\"\")\n  const [done, setDone] = useState(false)\n  const id = useId()\n  const signup = mode === \"signup\"\n  return (\n    <Card className=\"w-full max-w-sm\">\n      <CardHeader>\n        <CardTitle className=\"text-xl\">\n          {done ? \"입력을 확인했어요\" : \"내 작업실\"}\n        </CardTitle>\n        <CardDescription>\n          예시 정보로만 연습해 보세요. 입력값을 저장하거나 보내지 않아요.\n        </CardDescription>\n      </CardHeader>\n      <CardContent>\n        {done ? (\n          <div role=\"status\" className=\"grid gap-4\">\n            <Check className=\"size-7 text-emerald-600\" />\n            <Button onClick={() => setDone(false)}>다시 입력하기</Button>\n          </div>\n        ) : (\n          <>\n            <Tabs\n              value={mode}\n              onValueChange={(next) => {\n                setMode(next)\n                toggle(false)\n                setError(\"\")\n              }}\n            >\n              <TabsList className=\"w-full\" aria-label=\"계정 작업\">\n                <TabsTrigger className=\"flex-1\" value=\"login\">\n                  로그인\n                </TabsTrigger>\n                <TabsTrigger className=\"flex-1\" value=\"signup\">\n                  회원가입\n                </TabsTrigger>\n              </TabsList>\n            </Tabs>\n            <form\n              key={mode}\n              className=\"mt-5 grid gap-4\"\n              autoComplete=\"off\"\n              onKeyDown={(e) => {\n                if (e.key === \"Enter\" && e.nativeEvent.isComposing)\n                  e.preventDefault()\n              }}\n              onSubmit={(e) => {\n                e.preventDefault()\n                const field = e.currentTarget.elements.namedItem(\n                  \"password\"\n                ) as HTMLInputElement\n                if (field.value.length < 8) {\n                  setError(\"비밀번호를 8자 이상 입력해 주세요.\")\n                  field.focus()\n                  return\n                }\n                e.currentTarget.reset()\n                setDone(true)\n                toggle(false)\n              }}\n            >\n              {signup && (\n                <label className=\"grid gap-1.5 font-medium\">\n                  이름\n                  <Input\n                    required\n                    name=\"name\"\n                    maxLength={40}\n                    pattern=\".*\\S.*\"\n                    placeholder=\"이름을 입력해 주세요\"\n                  />\n                </label>\n              )}\n              <label className=\"grid gap-1.5 font-medium\">\n                이메일\n                <Input\n                  required\n                  type=\"email\"\n                  name=\"email\"\n                  placeholder=\"name@example.com\"\n                />\n              </label>\n              <div className=\"space-y-1.5\">\n                <label htmlFor={id} className=\"font-medium\">\n                  비밀번호\n                </label>\n                <div className=\"relative\">\n                  <Input\n                    type={show ? \"text\" : \"password\"}\n                    id={id}\n                    required\n                    name=\"password\"\n                    autoComplete=\"new-password\"\n                    placeholder=\"8자 이상\"\n                    className=\"pe-12\"\n                    aria-invalid={!!error}\n                    aria-describedby={error ? id + \"-error\" : undefined}\n                    onInput={() => setError(\"\")}\n                  />\n                  <Button\n                    type=\"button\"\n                    size=\"icon-sm\"\n                    variant=\"ghost\"\n                    className=\"absolute end-1 top-0.5\"\n                    aria-label={show ? \"비밀번호 숨기기\" : \"비밀번호 보기\"}\n                    onClick={() => toggle((v) => !v)}\n                  >\n                    {show ? <EyeOff /> : <Eye />}\n                  </Button>\n                </div>\n                {error && (\n                  <p\n                    role=\"alert\"\n                    id={id + \"-error\"}\n                    className=\"text-sm text-destructive\"\n                  >\n                    {error}\n                  </p>\n                )}\n              </div>\n              {signup && (\n                <label className=\"flex items-center gap-2\">\n                  <Checkbox name=\"terms\" required />\n                  예제 이용약관에 동의해요\n                </label>\n              )}\n              <Button type=\"submit\" className=\"mt-1 w-full\">\n                {signup ? \"가입하기\" : \"로그인하기\"}\n              </Button>\n            </form>\n          </>\n        )}\n      </CardContent>\n    </Card>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/scenario-account.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Card",
+        "path": "@/components/ui/card",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "CardHeader",
+        "path": "@/components/ui/card",
+        "props": []
+      },
+      {
+        "name": "CardTitle",
+        "path": "@/components/ui/card",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "CardDescription",
+        "path": "@/components/ui/card",
+        "props": []
+      },
+      {
+        "name": "CardContent",
+        "path": "@/components/ui/card",
+        "props": []
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "onClick",
+          "type",
+          "size",
+          "variant",
+          "className",
+          "aria-label"
+        ]
+      },
+      {
+        "name": "Tabs",
+        "path": "@/components/ui/tabs",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "TabsList",
+        "path": "@/components/ui/tabs",
+        "props": [
+          "className",
+          "aria-label"
+        ]
+      },
+      {
+        "name": "TabsTrigger",
+        "path": "@/components/ui/tabs",
+        "props": [
+          "className",
+          "value"
+        ]
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "props": [
+          "required",
+          "name",
+          "maxLength",
+          "pattern",
+          "placeholder",
+          "type",
+          "id",
+          "autoComplete",
+          "className",
+          "aria-invalid",
+          "aria-describedby",
+          "onInput"
+        ]
+      },
+      {
+        "name": "Checkbox",
+        "path": "@/components/ui/checkbox",
+        "props": [
+          "name",
+          "required"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

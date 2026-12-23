@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-waveform",
+  "title": "Waveform",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/audio-player.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/waveform.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { formatTime, Waveform } from \"@/components/ui/audio-player\"\n\nconst samples = Array.from(\n  { length: 56 },\n  (_, i) => Math.abs(Math.sin(i * 1.6) * Math.cos(i * 0.236)) * 0.9 + 0.08\n)\nexport default function Example() {\n  const [time, setTime] = useState(4)\n  return (\n    <div className=\"w-full max-w-sm space-y-2\">\n      <Waveform\n        samples={samples}\n        max={12}\n        value={time}\n        step={0.25}\n        onSeek={setTime}\n      />\n      <p className=\"text-right text-xs text-muted-foreground tabular-nums\">\n        {formatTime(time)} / 0:12\n      </p>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/waveform.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Waveform",
+        "path": "@/components/ui/audio-player",
+        "props": [
+          "samples",
+          "max",
+          "value",
+          "step",
+          "onSeek"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

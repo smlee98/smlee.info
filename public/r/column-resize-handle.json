@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "column-resize-handle",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/column-resize-handle.tsx",
+      "content": "\"use client\"\n\nimport { useRef } from \"react\"\n\ntype ColumnResizeProps = {\n  label: string\n  value: number\n  onValueChange: (size: number) => void\n  min?: number\n  max?: number\n}\n\nexport function ColumnResizeHandle({\n  label,\n  value,\n  onValueChange,\n  min = 84,\n  max = 600,\n}: ColumnResizeProps) {\n  const drag = useRef<{\n    x: number\n    start: number\n    direction: number\n    pointer: number\n  } | null>(null)\n  function update(width: number) {\n    onValueChange(Math.min(max, Math.max(min, Math.round(width))))\n  }\n  function sign(el: HTMLElement) {\n    return getComputedStyle(el).direction === \"rtl\" ? -1 : 1\n  }\n\n  return (\n    <span\n      role=\"separator\"\n      data-slot=\"column-resize-handle\"\n      tabIndex={0}\n      aria-label={label}\n      aria-orientation=\"vertical\"\n      aria-valuenow={value}\n      aria-valuemin={min}\n      aria-valuemax={max}\n      aria-valuetext={value + \"px\"}\n      className=\"absolute inset-y-0 end-0 flex w-4 cursor-col-resize touch-none items-center justify-center outline-none select-none after:h-4 after:w-px after:rounded-full after:bg-foreground/20 after:transition-colors hover:after:bg-foreground focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:after:w-0.5 active:after:bg-[var(--ui-action,var(--primary))]\"\n      onKeyDown={(e) => {\n        const step = (e.shiftKey ? 24 : 8) * sign(e.currentTarget)\n        if (e.key === \"ArrowRight\") update(value + step)\n        else if (e.key === \"ArrowLeft\") update(value - step)\n        else if (e.key === \"Home\") update(min)\n        else if (e.key === \"End\") update(max)\n        else return\n        e.preventDefault()\n      }}\n      onPointerDown={(e) => {\n        if (!e.isPrimary || e.button !== 0) return\n        drag.current = {\n          x: e.clientX,\n          start: e.currentTarget.parentElement!.offsetWidth,\n          direction: sign(e.currentTarget),\n          pointer: e.pointerId,\n        }\n        e.currentTarget.setPointerCapture(e.pointerId)\n      }}\n      onPointerMove={(e) => {\n        const current = drag.current\n        if (current?.pointer === e.pointerId)\n          update(current.start + (e.clientX - current.x) * current.direction)\n      }}\n      onPointerCancel={(e) => {\n        if (drag.current?.pointer === e.pointerId) update(drag.current.start)\n      }}\n      onLostPointerCapture={() => {\n        drag.current = null\n      }}\n    />\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/column-resize-handle.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

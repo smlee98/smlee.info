@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "bookmark-button",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "Accessible bookmark button with tactile save feedback.",
+  "dependencies": [
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "src/registry/transformed/components/bookmark-button/bookmark-button.tsx",
+      "content": "\"use client\"\n\nimport type { CSSProperties } from \"react\"\nimport { AnimatePresence, motion, useReducedMotion } from \"motion/react\"\n\nexport type BookmarkButtonProps = {\n  pressed: boolean\n  onPressedChange: (pressed: boolean) => void\n  color?: string\n}\n\nexport function BookmarkButton({\n  pressed,\n  onPressedChange,\n  color,\n}: BookmarkButtonProps) {\n  const reducedMotion = useReducedMotion()\n\n  return (\n    <button\n      type=\"button\"\n      aria-label=\"북마크\"\n      aria-pressed={pressed}\n      onClick={() => onPressedChange(!pressed)}\n      style={{ \"--bookmark-color\": color } as CSSProperties}\n      className=\"relative inline-grid size-12 cursor-pointer place-items-center rounded-2xl bg-zinc-100 text-zinc-600 hover:bg-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700\"\n    >\n      <motion.svg\n        aria-hidden=\"true\"\n        viewBox=\"0 0 24 24\"\n        strokeWidth=\"1.7\"\n        strokeLinecap=\"round\"\n        strokeLinejoin=\"round\"\n        className={`size-[22px] ${pressed ? (color ? \"text-(--bookmark-color)\" : \"text-blue-600 dark:text-blue-400\") : \"\"}`}\n        fill={pressed ? \"currentColor\" : \"none\"}\n        stroke=\"currentColor\"\n        initial={{ scale: 1 }}\n        animate={{ scale: pressed && !reducedMotion ? 1.05 : 1 }}\n        transition={\n          reducedMotion\n            ? { duration: 0 }\n            : { type: \"spring\", duration: 0.34, bounce: 0.38 }\n        }\n      >\n        <path d=\"M7 4h10a2 2 0 0 1 2 2v14l-7-4-7 4V6a2 2 0 0 1 2-2Z\" />\n      </motion.svg>\n      <AnimatePresence initial={false}>\n        {pressed && (\n          <svg\n            key=\"rays\"\n            aria-hidden=\"true\"\n            viewBox=\"0 0 48 48\"\n            className=\"pointer-events-none absolute inset-0 size-full text-blue-500 dark:text-blue-400\"\n            style={{ color }}\n          >\n            <motion.path\n              d=\"M24 8V5M16 11l-2-2M32 11l2-2M11 16l-3-1M37 16l3-1\"\n              stroke=\"currentColor\"\n              strokeWidth=\"1.5\"\n              strokeLinecap=\"round\"\n              initial={{ opacity: 0, scale: 0.78 }}\n              animate={{\n                opacity: reducedMotion ? 0 : [0, 1, 0],\n                scale: reducedMotion ? 1 : [0.72, 0.9, 1],\n              }}\n              exit={{ opacity: 0 }}\n              transition={{\n                duration: reducedMotion ? 0 : 0.35,\n                ease: \"easeOut\",\n              }}\n            />\n          </svg>\n        )}\n      </AnimatePresence>\n    </button>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/bookmark-button.tsx"
+    }
+  ],
+  "docs": "https://smlee.info/components/bookmark-button",
+  "categories": [
+    "feedback"
+  ],
+  "type": "registry:component"
+}

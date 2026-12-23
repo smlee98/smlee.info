@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-color-swatch-picker",
+  "title": "ColorSwatchPicker",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/color-picker.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/color-swatch-picker.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ColorSwatchPicker } from \"@/components/ui/color-picker\"\n\nfunction swatchText(hex: string) {\n  const channels = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)\n  const luminance = channels.reduce(\n    (total, channel, i) =>\n      total +\n      (channel <= 0.04045\n        ? channel / 12.92\n        : ((channel + 0.055) / 1.055) ** 2.4) *\n        [0.2126, 0.7152, 0.0722][i],\n    0\n  )\n  return luminance > 0.179 ? \"#000\" : \"#fff\"\n}\n\nexport default function Example() {\n  const [value, select] = useState(\"#1585ee\")\n  return (\n    <div className=\"grid justify-items-center gap-4\">\n      <ColorSwatchPicker value={value} onValueChange={select} />\n      <span\n        data-preview-color\n        className=\"inline-flex h-10 items-center rounded-[var(--ui-radius-control,10px)] px-4 text-sm font-semibold\"\n        style={{ backgroundColor: value, color: swatchText(value) }}\n      >\n        미리보기\n      </span>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/color-swatch-picker.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "ColorSwatchPicker",
+        "path": "@/components/ui/color-picker",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

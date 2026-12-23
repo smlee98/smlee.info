@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-link",
+  "title": "Link",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/features/system/examples/link.tsx",
+      "content": "\"use client\"\n\nimport { ArrowUpRight } from \"lucide-react\"\n\nexport default function Example() {\n  return (\n    <p className=\"max-w-60 text-center text-sm leading-6 text-muted-foreground\">\n      처음이라면{\" \"}\n      <a\n        href=\"?component=button\"\n        className=\"inline-flex items-center gap-0.5 rounded-sm font-medium text-[var(--ui-secondary-fg,var(--primary))] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-3\"\n      >\n        버튼 사용법\n        <ArrowUpRight className=\"size-3.5\" aria-hidden />\n      </a>\n      부터 살펴보세요.\n    </p>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/link.tsx"
+    }
+  ],
+  "meta": {
+    "usage": []
+  },
+  "type": "registry:block"
+}

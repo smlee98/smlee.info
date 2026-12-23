@@ -1,0 +1,34 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-range-calendar",
+  "title": "RangeCalendar",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "date-fns"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/calendar.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/range-calendar.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { differenceInCalendarDays } from \"date-fns\"\n\nimport { Calendar, type DateRange } from \"@/components/ui/calendar\"\n\nexport default function Example() {\n  const [range, select] = useState<DateRange>({\n    from: new Date(2026, 11, 20),\n    to: new Date(2026, 11, 23),\n  })\n  return (\n    <div className=\"grid justify-items-center gap-1\">\n      <Calendar mode=\"range\" selected={range} onSelect={select} />\n      <output className=\"min-h-4 text-xs text-muted-foreground\">\n        {range?.to\n          ? `${differenceInCalendarDays(range.to, range.from) + 1}일 선택`\n          : \"마지막 날짜를 선택해 주세요.\"}\n      </output>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/range-calendar.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Calendar",
+        "path": "@/components/ui/calendar",
+        "props": [
+          "mode",
+          "selected",
+          "onSelect"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

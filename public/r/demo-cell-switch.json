@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-cell-switch",
+  "title": "CellSwitch",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/switch.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/cell-switch.tsx",
+      "content": "\"use client\"\n\nimport { Switch } from \"@/components/ui/switch\"\n\nexport default function Example() {\n  return (\n    <label className=\"flex w-full max-w-56 items-center justify-between rounded-xl border border-border/70 bg-card px-3 py-2 text-sm\">\n      공개 상태\n      <Switch size=\"sm\" defaultChecked />\n    </label>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/cell-switch.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Switch",
+        "path": "@/components/ui/switch",
+        "props": [
+          "size",
+          "defaultChecked"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-alert",
+  "title": "Alert",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/alert.json",
+    "https://smlee.info/r/button.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/alert.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Check, CloudOff } from \"lucide-react\"\n\nimport {\n  Alert,\n  AlertAction,\n  AlertDescription,\n  AlertTitle,\n} from \"@/components/ui/alert\"\nimport { Button } from \"@/components/ui/button\"\n\nexport default function Example() {\n  const [saved, save] = useState(false)\n  return (\n    <Alert\n      role=\"status\"\n      className=\"max-w-80\"\n      variant={saved ? \"success\" : \"default\"}\n    >\n      {saved ? <Check /> : <CloudOff />}\n      <AlertTitle>{saved ? \"저장했어요\" : \"연결이 끊겼어요\"}</AlertTitle>\n      <AlertDescription>\n        {saved ? \"변경 사항을 반영했어요.\" : \"다시 저장해 주세요.\"}\n      </AlertDescription>\n      <AlertAction>\n        <Button\n          size=\"sm\"\n          variant={saved ? \"ghost\" : \"default\"}\n          onClick={() => save(!saved)}\n        >\n          {saved ? \"초기화\" : \"재시도\"}\n        </Button>\n      </AlertAction>\n    </Alert>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/alert.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Alert",
+        "path": "@/components/ui/alert",
+        "props": [
+          "role",
+          "className",
+          "variant"
+        ]
+      },
+      {
+        "name": "AlertTitle",
+        "path": "@/components/ui/alert",
+        "props": []
+      },
+      {
+        "name": "AlertDescription",
+        "path": "@/components/ui/alert",
+        "props": []
+      },
+      {
+        "name": "AlertAction",
+        "path": "@/components/ui/alert",
+        "props": []
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "variant",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

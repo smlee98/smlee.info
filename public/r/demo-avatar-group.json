@@ -1,0 +1,66 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-avatar-group",
+  "title": "AvatarGroup",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/avatar.json",
+    "https://smlee.info/r/popover.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/avatar-group.tsx",
+      "content": "\"use client\"\n\nimport { Avatar, AvatarFallback, AvatarGroup } from \"@/components/ui/avatar\"\nimport {\n  Popover,\n  PopoverContent,\n  PopoverTrigger,\n} from \"@/components/ui/popover\"\n\nconst people = [\"이승민\", \"김유진\", \"박진우\", \"최현수\", \"이연우\"]\nconst colors = [\n  \"bg-sky-100 text-sky-900\",\n  \"bg-orange-100 text-orange-900\",\n  \"bg-violet-100 text-violet-900\",\n  \"bg-teal-100 text-teal-900\",\n  \"bg-rose-100 text-rose-900\",\n]\nfunction portrait(name: string, i: number) {\n  return (\n    <Avatar key={name}>\n      <AvatarFallback className={colors[i]}>{name[1]}</AvatarFallback>\n    </Avatar>\n  )\n}\nexport default function Example() {\n  return (\n    <Popover>\n      <PopoverTrigger\n        aria-label=\"참여자 5명 보기\"\n        className=\"rounded-full outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring\"\n      >\n        <AvatarGroup max={3}>{people.map(portrait)}</AvatarGroup>\n      </PopoverTrigger>\n      <PopoverContent aria-label=\"참여자\" className=\"w-48 gap-2 p-3\">\n        <ul className=\"space-y-2\">\n          {people.map((name, i) => (\n            <li key={name} className=\"flex items-center gap-3 text-sm\">\n              {portrait(name, i)}\n              {name}\n            </li>\n          ))}\n        </ul>\n      </PopoverContent>\n    </Popover>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/avatar-group.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Avatar",
+        "path": "@/components/ui/avatar",
+        "props": [
+          "key"
+        ]
+      },
+      {
+        "name": "AvatarFallback",
+        "path": "@/components/ui/avatar",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "Popover",
+        "path": "@/components/ui/popover",
+        "props": []
+      },
+      {
+        "name": "PopoverTrigger",
+        "path": "@/components/ui/popover",
+        "props": [
+          "aria-label",
+          "className"
+        ]
+      },
+      {
+        "name": "AvatarGroup",
+        "path": "@/components/ui/avatar",
+        "props": [
+          "max"
+        ]
+      },
+      {
+        "name": "PopoverContent",
+        "path": "@/components/ui/popover",
+        "props": [
+          "aria-label",
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

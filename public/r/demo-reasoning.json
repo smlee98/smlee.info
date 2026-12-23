@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-reasoning",
+  "title": "Reasoning",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/agent-progress.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/reasoning.tsx",
+      "content": "\"use client\"\n\nimport { Reasoning } from \"@/components/ui/agent-progress\"\n\nexport default function Example() {\n  return (\n    <Reasoning\n      label=\"작업 요약\"\n      status=\"complete\"\n      summary=\"공개된 파일 3개를 비교하고 공통 항목을 정리했어요. 최신 날짜를 기준으로 결과를 배열했어요.\"\n    />\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/reasoning.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Reasoning",
+        "path": "@/components/ui/agent-progress",
+        "props": [
+          "label",
+          "status",
+          "summary"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

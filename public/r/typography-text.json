@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "typography-text",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/components/ui/typography-text.tsx",
+      "content": "import { cn } from \"@/lib/utils\"\n\nconst styles = {\n  h1: \"text-3xl font-semibold tracking-tight text-balance\",\n  h2: \"text-2xl font-semibold tracking-tight text-balance\",\n  h3: \"text-xl font-semibold tracking-tight\",\n  h4: \"text-lg font-semibold\",\n  p: \"text-sm/6 text-pretty\",\n  small: \"text-xs/5 text-muted-foreground\",\n  code: \"rounded-md bg-foreground/6 px-1 py-0.5 font-mono text-[.9em]\",\n}\nexport function Typography({\n  as: Tag = \"p\",\n  className,\n  ...props\n}: React.HTMLAttributes<HTMLElement> & { as?: keyof typeof styles }) {\n  return (\n    <Tag\n      data-slot=\"typography\"\n      className={cn(\"wrap-anywhere break-keep\", styles[Tag], className)}\n      {...props}\n    />\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@ui/typography-text.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}
