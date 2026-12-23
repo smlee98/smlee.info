@@ -45,10 +45,67 @@ const extras = {
   haptic: "피드백",
   "github-contributions": "차트",
 }
+assert.equal(Object.keys(extras).length, 12)
 for (const [slug, group] of Object.entries(extras)) {
   assert.ok(!expected.has(slug), slug)
   expected.set(slug, group)
 }
+
+// Snapshot from SCENARIO-AUDIT.md. These are query-based details, not the
+// pre-existing MDX routes, nor items from the original 148-entry appendix.
+const promoted = new Map([
+  [
+    "bottom-tab",
+    { sourceId: "BottomTab", group: "탐색", title: "하단 내비게이션" },
+  ],
+  [
+    "check-result",
+    { sourceId: "CheckResult", group: "피드백", title: "완료 표시" },
+  ],
+  [
+    "flip-card",
+    { sourceId: "FlipCard", group: "데이터 표시", title: "양면 카드" },
+  ],
+  [
+    "text-typing",
+    { sourceId: "TextTyping", group: "타이포그래피", title: "한글 타이핑" },
+  ],
+  [
+    "text-reveal",
+    { sourceId: "TextReveal", group: "타이포그래피", title: "문구 등장" },
+  ],
+  [
+    "streaming-text",
+    { sourceId: "StreamingText", group: "AI", title: "점진적 응답" },
+  ],
+  [
+    "scroll-header",
+    { sourceId: "ScrollHeader", group: "탐색", title: "스크롤 고정 제목" },
+  ],
+  [
+    "scroll-reveal",
+    { sourceId: "ScrollReveal", group: "유틸리티", title: "스크롤 등장" },
+  ],
+  [
+    "marquee",
+    { sourceId: "Marquee", group: "데이터 표시", title: "흐르는 목록" },
+  ],
+])
+assert.equal(promoted.size, 9)
+for (const [slug, { group }] of promoted) {
+  assert.ok(!expected.has(slug), slug)
+  expected.set(slug, group)
+}
+const queryDetails = new Map([...originals, ...promoted])
+// These variants still have direct detail routes, but numeric interactions
+// are found under NumberRoll and NumberValue in the browsable index.
+const hiddenDetails = new Map([
+  ["number-field", "예산 입력"],
+  ["number-stepper", "수량 변경"],
+])
+for (const slug of hiddenDetails.keys()) assert.ok(expected.delete(slug), slug)
+assert.equal(expected.size, 167)
+assert.equal(queryDetails.size, 157)
 const groups = Map.groupBy(expected.keys(), (slug) => expected.get(slug))
 assert.equal(groups.size, 18)
 
@@ -80,19 +137,39 @@ const actual = (page) =>
     .evaluateAll((items) => items.map((item) => item.dataset.demo))
 async function assertCards(page, slugs, label) {
   const sorted = [...slugs].sort()
-  await page.waitForFunction(
-    (count) => document.querySelectorAll("[data-demo]").length === count,
-    sorted.length
-  )
+  // A debounced search can swap equally sized sets; wait for the requested
+  // inventory, not only its length.
+  await page
+    .waitForFunction(
+      (expected) =>
+        Array.from(
+          document.querySelectorAll("[data-demo]"),
+          (card) => card.dataset.demo
+        )
+          .sort()
+          .join(",") === expected,
+      sorted.join(",")
+    )
+    .catch(async (err) => {
+      const got = await actual(page)
+      const missing = sorted.filter((slug) => !got.includes(slug))
+      const unexpected = got.filter((slug) => !sorted.includes(slug))
+      throw new Error(
+        `${label}: expected ${sorted.length}, got ${got.length}; missing [${missing}], unexpected [${unexpected}]`,
+        { cause: err }
+      )
+    })
   assert.deepEqual((await actual(page)).sort(), sorted, label)
 }
 const summary = {
   appendix: originals.size,
   extras: Object.keys(extras).length,
+  promoted: promoted.size,
+  hidden: hiddenDetails.size,
   all: expected.size,
   filters: {},
   search: {},
-  details: { system: 0, legacy: 0 },
+  details: { system: 0, legacy: 0, promoted: 0 },
 }
 try {
   const page = await newPage()
@@ -102,7 +179,7 @@ try {
     "button",
     "switch",
     "tabs",
-    "number-stepper",
+    "number-roll",
     "input",
     "toast",
   ])
@@ -116,15 +193,16 @@ try {
           node.querySelector("a[href^='/components/']")?.getAttribute("href"),
       ])
     )
-  const titles = new Map()
+  const titles = new Map(hiddenDetails)
   for (const [slug, title, caption] of entries) {
     assert.ok(title?.trim(), slug)
     titles.set(slug, title)
     assert.equal(
       caption,
-      originals.get(slug)?.sourceId ?? "/components/" + slug
+      queryDetails.get(slug)?.sourceId ?? "/components/" + slug
     )
-    if (!originals.has(slug)) summary.details.legacy++
+    if (Object.hasOwn(extras, slug)) summary.details.legacy++
+    if (promoted.has(slug)) assert.equal(title, promoted.get(slug).title)
   }
   const filter = page.getByRole("combobox", { name: "컴포넌트 분류" })
   for (const [group, slugs] of groups) {
@@ -141,7 +219,8 @@ try {
     )
     summary.filters[group] = {
       system: slugs.filter((slug) => originals.has(slug)).length,
-      legacy: slugs.filter((slug) => !originals.has(slug)).length,
+      legacy: slugs.filter((slug) => Object.hasOwn(extras, slug)).length,
+      promoted: slugs.filter((slug) => promoted.has(slug)).length,
       total: slugs.length,
     }
   }
@@ -155,6 +234,12 @@ try {
     ["즐겨찾기", "bookmark-button"],
     ["할 일 체크".normalize("NFD"), "checkbox"],
     ["파형 탐색", "waveform"],
+    ["BottomTab", "bottom-tab"],
+    ["하단 내비게이션", "bottom-tab"],
+    ["CheckRing", "check-result"],
+    ["StickyNavigation", "scroll-header"],
+    ["TextStagger", "text-reveal"],
+    ["MarqueeCross", "marquee"],
   ]) {
     await search.fill(query)
     if (!slug) {
@@ -166,6 +251,18 @@ try {
     } else await page.locator('[data-demo="' + slug + '"]').waitFor()
     summary.search[query.normalize("NFC")] = (await actual(page)).length
   }
+  for (const [query, slug] of [
+    ["NumberStepper", "number-roll"],
+    ["NumberField", "number-value"],
+  ]) {
+    await search.fill(query)
+    await assertCards(page, [slug], query)
+    summary.search[query] = (await actual(page)).length
+  }
+  await search.fill("NumberRoll")
+  await assertCards(page, ["number-roll", "number-value"], "NumberRoll")
+  assert.equal((await actual(page))[0], "number-roll")
+  summary.search.NumberRoll = (await actual(page)).length
   await search.clear()
   await assertCards(page, expected.keys(), "search cleared")
   await page.locator('[data-demo="button"] [data-show-code]').click()
@@ -176,7 +273,7 @@ try {
 
   // Real detail pages, including the dynamic example and the registry source
   // loaded by the detail panel. Keep workers bounded to avoid dev-server load.
-  const pending = [...originals.entries()]
+  const pending = [...queryDetails.entries()]
   await Promise.all(
     Array.from({ length: 3 }, async () => {
       const p = await newPage()
@@ -209,7 +306,8 @@ try {
             .locator("article pre")
             .filter({ hasText: "export default function Example" })
             .waitFor()
-          summary.details.system++
+          if (promoted.has(slug)) summary.details.promoted++
+          else summary.details.system++
         }
       } finally {
         await p.close()
@@ -217,6 +315,8 @@ try {
     })
   )
   assert.equal(summary.details.system, originals.size)
+  assert.equal(summary.details.legacy, Object.keys(extras).length)
+  assert.equal(summary.details.promoted, promoted.size)
   assert.deepEqual(errors, [])
   console.log(JSON.stringify(summary, null, 2))
 } finally {

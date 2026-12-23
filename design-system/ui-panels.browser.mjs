@@ -39,6 +39,21 @@ async function demo(slug) {
 }
 
 async function verifyAgenda(d) {
+  const rail = d.locator('[data-slot="agenda-list"] [data-agenda-day]')
+  assert.equal(await rail.count(), 7)
+  await rail.last().press("ArrowRight")
+  await d
+    .getByRole("button", { name: /12월 28일/ })
+    .and(page.locator(":focus"))
+    .waitFor()
+  await page.keyboard.press("ArrowLeft")
+  await d
+    .getByRole("button", { name: /12월 27일/ })
+    .and(page.locator(":focus"))
+    .waitFor()
+  await d.getByRole("button", { name: "달력 열기" }).tap()
+  await page.getByRole("dialog", { name: "날짜 선택" }).waitFor()
+  await page.keyboard.press("Escape")
   await d.getByRole("button", { name: "24일" }).tap()
   await d.getByText("팀 점심").filter({ visible: true }).waitFor()
   await d.getByRole("button", { name: "25일" }).tap()
@@ -312,10 +327,8 @@ async function run() {
       await d.getByRole("button", { name: "폴더 이동" }).tap()
       await page.getByRole("menuitem", { name: "프로젝트" }).tap()
       await d.getByText("프로젝트").waitFor()
-      assert.equal(
-        await d.getByRole("link", { name: "홈" }).getAttribute("href"),
-        "/"
-      )
+      await d.getByRole("button", { name: "홈" }).tap()
+      assert.equal(await d.locator('[aria-current="page"]').innerText(), "처음")
     },
     disclosure: async (d) => {
       await d.getByRole("button", { name: "수수료 내역" }).tap()
@@ -326,11 +339,12 @@ async function run() {
       await d.getByText(/7일 이내/).waitFor()
       await d.getByText(/이틀 안에/).waitFor()
     },
-    link: async (d) =>
-      assert.equal(
-        await d.getByRole("link", { name: /버튼 사용법/ }).getAttribute("href"),
-        "?component=button"
-      ),
+    link: async (d) => {
+      const at = page.url()
+      await d.getByRole("link", { name: /버튼 사용법/ }).tap()
+      await d.getByText(/한 버튼에는 한 가지 행동/).waitFor()
+      assert.equal(page.url(), at)
+    },
     pagination: async (d) => {
       await d.getByRole("link", { name: "다음 페이지" }).tap()
       assert.equal(await d.locator('[aria-current="page"]').innerText(), "2")
@@ -379,7 +393,7 @@ async function run() {
       assert.equal(
         await page
           .getByRole("dialog")
-          .getByRole("link", { name: "컴포넌트" })
+          .getByRole("button", { name: "컴포넌트" })
           .getAttribute("aria-current"),
         "page"
       )
@@ -394,7 +408,7 @@ async function run() {
       await d.getByRole("button", { name: "사이드바 토글" }).tap()
       await page
         .getByRole("dialog")
-        .getByRole("link", { name: "블로그" })
+        .getByRole("button", { name: "블로그" })
         .waitFor()
       await page.keyboard.press("Escape")
     },
@@ -459,7 +473,7 @@ async function run() {
       )
     },
     "hover-card": async (d) => {
-      await d.getByRole("link", { name: "이승민 프로필" }).focus()
+      await d.getByRole("button", { name: "이승민 프로필" }).focus()
       await page.getByText("프론트엔드 엔지니어", { exact: true }).waitFor()
     },
     "item-card": async (d) => {

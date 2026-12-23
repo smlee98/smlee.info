@@ -24,7 +24,10 @@ async function visit(slug) {
   assert.equal(res.status(), 200)
   const demo = page.locator("[data-ui-demo='" + slug + "']")
   // The gallery gates the example on a client intersection; wait past both placeholders.
-  await demo.locator(":scope > :is(div,article,form,section)").first().waitFor()
+  await demo
+    .locator(".showcase-detail > :is(div,article,form,section)")
+    .first()
+    .waitFor()
   if (slug === "audio-player")
     await page.waitForFunction(
       () =>
@@ -158,12 +161,10 @@ try {
   assert.equal(await button("도움이 됨").getAttribute("aria-pressed"), "true")
   await button("다시 생성").click()
   await d.getByText(/바로 실행할 수/).waitFor()
-  await visit("chat-source")
+  d = await visit("chat-source")
   await button("React API").click()
-  assert.equal(
-    await page.getByRole("link", { name: "출처 열기" }).getAttribute("href"),
-    "https://react.dev/reference/react"
-  )
+  await page.getByRole("link", { name: "출처 열기" }).click()
+  await d.getByText(/컴포넌트의 메모리는 상태/).waitFor()
   await page.keyboard.press("Escape")
   await page
     .getByRole("link", { name: "출처 열기" })
@@ -203,12 +204,8 @@ try {
   )
   await button("정지").click()
   d = await visit("markdown")
-  assert.equal(
-    await d
-      .getByRole("link", { name: "공식 문서를 참고해요" })
-      .getAttribute("href"),
-    "https://react.dev"
-  )
+  await d.getByRole("link", { name: "공식 문서를 참고해요" }).click()
+  await d.getByText(/문서 요약:/).waitFor()
   await d
     .getByRole("region", { name: "마크다운 표" })
     .getByRole("table")

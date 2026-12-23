@@ -37,7 +37,7 @@ try {
   await page.evaluate(() => document.fonts.ready)
   const cards = page.locator(".showcase-collection [data-demo]")
   const n = await cards.count()
-  assert.ok(n >= 160)
+  assert.equal(n, 148 - 2 + 12 + 9)
   for (let row = 0; row < n; row += 3) {
     const card = cards.nth(row)
     await card.evaluate((el) =>

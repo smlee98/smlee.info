@@ -43,6 +43,25 @@ const want = [
   "demo-time-field",
   "demo-input-otp",
   "demo-checkbox",
+  "demo-agent-progress",
+  "demo-app-layout",
+  "demo-range-calendar",
+  "demo-emoji-picker",
+  "demo-number-field",
+  "demo-number-stepper",
+  "demo-scenario-motion",
+  "demo-scenario-feedback",
+  "demo-carousel",
+  "demo-agenda",
+  "demo-bottom-tab",
+  "demo-check-result",
+  "demo-flip-card",
+  "demo-text-typing",
+  "demo-text-reveal",
+  "demo-streaming-text",
+  "demo-scroll-header",
+  "demo-scroll-reveal",
+  "demo-marquee",
 ]
 const requests = []
 const errors = []
@@ -206,6 +225,10 @@ try {
     "studio-motion",
     "lab-core-style",
     "lab-feedback-style",
+    "lab-motion-style",
+    "lab-navigation",
+    "lab-text",
+    "lab-motion",
   ])
     assert.ok(requests.includes(name), name + " missing request")
   if (mode === "install") {
@@ -248,6 +271,8 @@ try {
     })
     assert.match(compiled.css, /@keyframes ui-dialog-in/)
     assert.match(compiled.css, /@keyframes lab-dot/)
+    assert.match(compiled.css, /@keyframes lab-check-envelope/)
+    assert.match(compiled.css, /stroke-dasharray:\s*var\(--draw-length\)/)
     assert.match(compiled.css, /--trailing:\s*var\(--tab-trail,\s*440ms\)/)
     assert.match(compiled.css, /\.lab-button/)
     assert.match(compiled.css, /animation:\s*ui-dialog-in/)

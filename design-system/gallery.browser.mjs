@@ -9,6 +9,8 @@ const { chromium } = createRequire(
 const root = process.env.SITE_URL ?? "http://127.0.0.1:3174"
 const dir = ".omx/hero/local"
 const catalog = JSON.parse(fs.readFileSync("src/features/system/catalog.json"))
+const hiddenDetails = 2 // NumberField and NumberStepper remain addressable
+const total = 148 - hiddenDetails + 12 + 9
 fs.mkdirSync(dir, { recursive: true })
 const browser = await chromium.launch({
   executablePath:
@@ -30,7 +32,8 @@ try {
     const errors = new Set()
     page.on("pageerror", (e) => errors.add(e.message.slice(0, 220)))
     page.on("console", (msg) => {
-      if (msg.type() === "error") errors.add(msg.text().slice(-1600))
+      if (msg.type() === "error")
+        errors.add(`${msg.location().url}: ${msg.text().slice(-1600)}`)
     })
     await page.addInitScript((t) => (localStorage.theme = t), scheme)
     await page.goto(root + "/components", {
@@ -53,23 +56,23 @@ try {
     )
     const cards = page.locator("[data-ui-demo]")
     const all = page.locator("[data-demo]")
-    assert.equal(await all.count(), 160)
+    assert.equal(await all.count(), total)
     assert.equal(await page.locator("[data-component-group]").count(), 19)
     assert.equal(await page.locator('a[href*="heroui."]').count(), 0)
     assert.equal(
       await page.getByText(/^(Free|Pro|인터랙션|디자인 시스템)$/).count(),
       0
     )
-    assert.equal(await cards.count(), catalog.length)
+    assert.equal(await cards.count(), catalog.length - hiddenDetails)
     const slugs = await all.evaluateAll((nodes) =>
       nodes.map((n) => n.dataset.demo)
     )
-    assert.equal(new Set(slugs).size, 160)
+    assert.equal(new Set(slugs).size, total)
     assert.deepEqual(slugs.slice(0, 6), [
       "button",
       "switch",
       "tabs",
-      "number-stepper",
+      "number-roll",
       "input",
       "toast",
     ])
@@ -91,7 +94,7 @@ try {
         ),
       ]
     })
-    assert.deepEqual(propagation, [160, true])
+    assert.deepEqual(propagation, [total, true])
     const results = []
     for (const entry of await page
       .locator("[data-demo]:not(:has([data-ui-demo]))")

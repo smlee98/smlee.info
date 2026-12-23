@@ -154,10 +154,8 @@ const cases = {
       await d.getByLabel("저장").getAttribute("aria-pressed"),
       "true"
     )
-    assert.equal(
-      await d.getByRole("link").getAttribute("href"),
-      "?component=button"
-    )
+    await d.getByRole("button", { name: "문서 미리보기" }).click()
+    await d.getByText(/자주 쓰는 버튼과 입력 예제/).waitFor()
   },
   separator: async (d) => {
     assert.equal(await d.getByRole("separator").count(), 1)

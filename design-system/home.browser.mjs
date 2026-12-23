@@ -7,6 +7,7 @@ const { chromium } = createRequire(
 )("playwright-core")
 const site = process.env.SITE_URL ?? "http://127.0.0.1:3174"
 const dir = ".omx/showcase"
+const total = 148 - 2 + 12 + 9
 fs.mkdirSync(dir, { recursive: true })
 const browser = await chromium.launch({
   executablePath:
@@ -22,7 +23,6 @@ const featured = [
   "color-picker",
 ]
 const docs = new Set(["bookmark-button", "number-roll", "progress-ring"])
-const errors = []
 try {
   for (const width of [1440, 360]) {
     for (const theme of ["light", "dark"]) {
@@ -35,9 +35,14 @@ try {
         reducedMotion: mobile ? "reduce" : "no-preference",
       })
       page.setDefaultTimeout(12000)
+      const errors = []
+      page.on("response", (r) => {
+        if (r.status() >= 400) console.error(r.status(), r.url())
+      })
       page.on("pageerror", (e) => errors.push(e.message))
       page.on("console", (m) => {
-        if (m.type() === "error") errors.push(m.text().slice(0, 240))
+        if (m.type() === "error")
+          errors.push(`${m.location().url}: ${m.text().slice(0, 240)}`)
       })
       await page.addInitScript((t) => (localStorage.theme = t), theme)
       await page.goto(site + "/", {
@@ -49,7 +54,14 @@ try {
       const hit = (el) => (mobile ? el.tap() : el.click())
       await home.locator("h2").waitFor({ state: "attached" })
       await page.evaluate(() => document.fonts.ready)
-      assert.match(await home.locator("h2").innerText(), /컴포넌트\s*\(160\)/)
+      assert.equal(
+        await home.locator("[data-preview-mode], [data-previewing]").count(),
+        0
+      )
+      assert.match(
+        await home.locator("h2").innerText(),
+        new RegExp("컴포넌트\\s*\\(" + total + "\\)")
+      )
       assert.deepEqual(
         await home
           .locator("[data-demo]")
@@ -175,11 +187,16 @@ try {
       await hit(home.getByRole("link", { name: "모든 컴포넌트 보기" }))
       await page.waitForURL(site + "/components")
       await page.waitForFunction(
-        () =>
+        (expected) =>
           document.querySelectorAll(".showcase-collection [data-demo]")
-            .length === 160
+            .length === expected,
+        total
       )
-      assert.deepEqual(errors, [])
+      assert.deepEqual(
+        errors,
+        [],
+        `home ${width}px ${theme}: ${errors.join("; ")}`
+      )
       console.log(
         "PASS",
         width,
