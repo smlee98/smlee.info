@@ -11,7 +11,10 @@ const edge = resolve(
 )
 const executablePath =
   process.env.BROWSER_PATH || (existsSync(edge) ? edge : undefined)
-const renders = fileURLToPath(new URL("../renders/v3/", import.meta.url))
+const edition = "v5"
+const renders = fileURLToPath(
+  new URL(`../renders/${edition}/`, import.meta.url)
+)
 const browser = await chromium.launch({ executablePath })
 
 async function open(options) {
@@ -22,6 +25,7 @@ async function open(options) {
   const section = page.locator("#brand-film")
   const video = section.locator("video")
   await section.waitFor()
+  await page.waitForLoadState("networkidle")
   assert.equal(
     await video.count(),
     0,
@@ -52,7 +56,7 @@ async function expectPlayback({ page, video, section, rect }, filename) {
     width: video.videoWidth,
     height: video.videoHeight,
   }))
-  assert.ok(media.src.endsWith(`/brand-film/v3/${filename}`), media.src)
+  assert.ok(media.src.endsWith(`/brand-film/${edition}/${filename}`), media.src)
   const player = await video.boundingBox()
   assert.ok(
     Math.abs(player.height - (player.width * media.height) / media.width) < 0.1,
@@ -113,7 +117,10 @@ async function expectControls({ page, section, video }, touch = false) {
   assert.ok(
     readFileSync(await download.path()).equals(
       readFileSync(
-        new URL("../../../public/brand-film/v3/film.mp4", import.meta.url)
+        new URL(
+          `../../../public/brand-film/${edition}/film.mp4`,
+          import.meta.url
+        )
       )
     )
   )
@@ -270,7 +277,7 @@ try {
   console.log("Data saver: poster only")
 
   const slow = await browser.newPage(devices["Pixel 7"])
-  await slow.route("**/brand-film/v3/*.{mp4,webm}", async (route) => {
+  await slow.route(`**/brand-film/${edition}/*.{mp4,webm}`, async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 900))
     await route.abort()
   })
