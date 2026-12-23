@@ -24,6 +24,7 @@ import { OpenInV0Button } from "@/components/v0-open-button"
 import { Index } from "@/registry/__index__"
 
 export function ComponentPreview({
+  playground,
   className,
   name,
   openInV0Url,
@@ -36,6 +37,7 @@ export function ComponentPreview({
   ...props
 }: React.ComponentProps<"div"> & {
   name: string
+  playground?: React.ReactNode
   openInV0Url?: string
   customizeUrl?: string
   canReplay?: boolean
@@ -73,20 +75,36 @@ export function ComponentPreview({
       )}
       {...props}
     >
-      <Tabs defaultValue="preview" className="gap-0">
+      <Tabs
+        defaultValue={playground ? "playground" : "preview"}
+        className="gap-0"
+      >
         <div className="z-1 px-4">
           <TabsList className="h-10 rounded-none bg-transparent p-0 inset-ring-0 dark:bg-transparent [&_svg]:me-2 [&_svg]:size-4 [&_svg]:text-muted-foreground">
+            {playground && (
+              <TabsTrigger
+                className="h-7 rounded-lg p-0 px-2"
+                value="playground"
+              >
+                직접 써 보기
+              </TabsTrigger>
+            )}
             <TabsTrigger className="h-7 rounded-lg p-0 px-2" value="preview">
-              미리보기
+              {playground ? "기본 예제" : "미리보기"}
             </TabsTrigger>
             <TabsTrigger className="h-7 rounded-lg p-0 px-2" value="code">
-              코드
+              {playground ? "기본 코드" : "코드"}
             </TabsTrigger>
 
             <TabsIndicator className="h-0.5 translate-y-px rounded-none bg-foreground ring-0 dark:bg-foreground" />
           </TabsList>
         </div>
 
+        {playground && (
+          <TabsContent className="min-w-0 px-1 pb-1" value="playground">
+            {playground}
+          </TabsContent>
+        )}
         <TabsContent className="px-1 pb-1" value="preview">
           <div
             data-slot="preview"

@@ -10,7 +10,7 @@ export function SiteFooter() {
 
   return (
     <footer className="max-w-screen overflow-x-clip px-2">
-      <div className="mx-auto border-x border-line group-has-data-[slot=layout-wide]/layout:container md:max-w-3xl">
+      <div className="mx-auto border-x border-line group-has-data-[slot=layout-wide]/layout:max-w-6xl md:max-w-3xl">
         <div className="screen-line-top screen-line-bottom">
           <div className="stripe-divider h-12" />
         </div>

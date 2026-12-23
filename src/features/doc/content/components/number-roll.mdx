@@ -1,0 +1,60 @@
+---
+title: Number Roll
+description: 숫자 값이 바뀌면 달라진 자릿수만 위아래로 굴러가요.
+createdAt: 2026-12-23
+updatedAt: 2026-12-23
+new: true
+---
+
+<ComponentPreview
+  name="number-roll-demo"
+  openInV0Url="https://smlee.info/r/number-roll.json"
+/>
+
+## 설치
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+처음이라면 components.json에 `@smlee` 레지스트리를 한 번만 등록하세요.
+
+```json
+{
+  "registries": {
+    "@smlee": "https://smlee.info/r/{name}.json"
+  }
+}
+```
+
+```bash
+npx shadcn@latest add @smlee/number-roll
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+```bash
+npm install motion
+```
+
+<ComponentSource name="number-roll" title="components/number-roll.tsx" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## 사용법
+
+잔액이나 장바구니 수량처럼 증감이 중요한 값에 사용할 수 있어요. 천 단위마다 쉼표를 넣고 정수로 보여줘요.
+
+```tsx
+import { NumberRoll } from "@/components/number-roll"
+
+;<NumberRoll value={2499} duration={0.4} />
+```
+
+동작 줄이기를 설정했다면 애니메이션 없이 변경된 상태만 보여줘요.

@@ -17,6 +17,7 @@ import {
   TooltipTrigger,
 } from "@/components/base/ui/tooltip"
 import { Prose } from "@/components/base/ui/typography"
+import { ComponentPreview } from "@/components/component-preview"
 import { MDX } from "@/components/mdx"
 import { TOCInline } from "@/components/toc-inline"
 import { TOCMinimap } from "@/components/toc-minimap"
@@ -33,6 +34,8 @@ import {
   getDocBySlug,
 } from "@/features/doc/data/documents"
 import type { Doc } from "@/features/doc/types/document"
+import { catalog } from "@/features/playground/catalog"
+import { DetailPlayground } from "@/features/playground/controls"
 
 export const revalidate = false
 export const dynamic = "force-static"
@@ -284,7 +287,23 @@ export default async function Page({
           <TOCInline className="lg:hidden" items={toc} />
 
           <div>
-            <MDX code={doc.content} />
+            <MDX
+              code={doc.content}
+              overrides={{
+                ComponentPreview: (
+                  props: React.ComponentProps<typeof ComponentPreview>
+                ) => (
+                  <ComponentPreview
+                    {...props}
+                    playground={
+                      catalog[slug] && props.name === `${slug}-demo` ? (
+                        <DetailPlayground slug={slug} />
+                      ) : undefined
+                    }
+                  />
+                ),
+              }}
+            />
           </div>
         </Prose>
 

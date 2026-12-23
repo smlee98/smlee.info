@@ -3,6 +3,50 @@ import type { Registry } from "shadcn/schema"
 
 export const examples: Registry["items"] = [
   {
+    name: "number-roll-demo",
+    type: "registry:example",
+    registryDependencies: [getRegistryItemUrl("number-roll")],
+    files: [
+      {
+        path: "examples/number-roll-demo.tsx",
+        type: "registry:example",
+      },
+    ],
+  },
+  {
+    name: "bookmark-button-demo",
+    type: "registry:example",
+    registryDependencies: [getRegistryItemUrl("bookmark-button")],
+    files: [
+      {
+        path: "examples/bookmark-button-demo.tsx",
+        type: "registry:example",
+      },
+    ],
+  },
+  {
+    name: "progress-ring-demo",
+    type: "registry:example",
+    registryDependencies: [getRegistryItemUrl("progress-ring")],
+    files: [
+      {
+        path: "examples/progress-ring-demo.tsx",
+        type: "registry:example",
+      },
+    ],
+  },
+  {
+    name: "thinking-indicator-demo",
+    type: "registry:example",
+    registryDependencies: [getRegistryItemUrl("thinking-indicator")],
+    files: [
+      {
+        path: "examples/thinking-indicator-demo.tsx",
+        type: "registry:example",
+      },
+    ],
+  },
+  {
     name: "text-flip-demo",
     type: "registry:example",
     registryDependencies: [getRegistryItemUrl("text-flip")],

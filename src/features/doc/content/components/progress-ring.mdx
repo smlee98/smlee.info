@@ -1,0 +1,60 @@
+---
+title: Progress Ring
+description: 지금 얼마나 진행됐는지 원형 막대와 숫자로 보여줘요.
+createdAt: 2026-12-23
+updatedAt: 2026-12-23
+new: true
+---
+
+<ComponentPreview
+  name="progress-ring-demo"
+  openInV0Url="https://smlee.info/r/progress-ring.json"
+/>
+
+## 설치
+
+<CodeTabs>
+
+<TabsListInstallType />
+
+<TabsContent value="cli">
+
+처음이라면 components.json에 `@smlee` 레지스트리를 한 번만 등록하세요.
+
+```json
+{
+  "registries": {
+    "@smlee": "https://smlee.info/r/{name}.json"
+  }
+}
+```
+
+```bash
+npx shadcn@latest add @smlee/progress-ring
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+```bash
+npm install motion
+```
+
+<ComponentSource name="progress-ring" title="components/progress-ring.tsx" />
+
+</TabsContent>
+
+</CodeTabs>
+
+## 사용법
+
+진행률을 알고 있을 때 사용하세요. 향하는 값이 0~100을 벗어나면 범위 안으로 맞춰요. 한 화면에 여러 진행 상태가 있으면 각각 다른 이름을 붙여주세요.
+
+```tsx
+import { ProgressRing } from "@/components/progress-ring"
+
+;<ProgressRing value={68} size={88} label="업로드 진행률" />
+```
+
+동작 줄이기를 설정했다면 애니메이션 없이 변경된 상태만 보여줘요.

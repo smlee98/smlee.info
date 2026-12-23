@@ -1,0 +1,60 @@
+"use client"
+
+import { useState } from "react"
+
+import { Button } from "@/components/ui/button"
+import { ChatAttachment, ChatMessage } from "@/components/ui/chat-content"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible"
+
+export default function Example() {
+  const [file, setFile] = useState(true)
+  const [failed, setFailed] = useState(false)
+  return (
+    <div className="grid w-full max-w-sm gap-2">
+      {file ? (
+        <ChatAttachment
+          name="지난 분기 요약.md"
+          description="텍스트 · 1.2KB"
+          progress={75}
+          error={failed ? "업로드를 완료하지 못했어요." : undefined}
+          onRemove={() => setFile(false)}
+        >
+          <Collapsible>
+            <CollapsibleTrigger className="text-xs underline underline-offset-4">
+              미리보기
+            </CollapsibleTrigger>
+            <CollapsibleContent className="text-xs text-muted-foreground">
+              첫 주 베타 피드백을 반영했어요.
+            </CollapsibleContent>
+          </Collapsible>
+        </ChatAttachment>
+      ) : (
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => {
+            setFile(true)
+            setFailed(false)
+          }}
+        >
+          샘플 복원
+        </Button>
+      )}
+      <ChatMessage speaker="user">이 자료를 한 문단으로 정리해 줘.</ChatMessage>
+      {file && (
+        <Button
+          size="xs"
+          variant="ghost"
+          className="justify-self-end"
+          onClick={() => setFailed((f) => !f)}
+        >
+          {failed ? "진행 상태 보기" : "오류 상태 보기"}
+        </Button>
+      )}
+    </div>
+  )
+}

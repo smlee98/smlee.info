@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useRef } from "react"
+import { useEffect, useRef } from "react"
 
 import { cn } from "@/lib/utils"
 
@@ -59,6 +59,9 @@ export type DotGridSpotlightProps = {
    * Optional CSS class name to apply to the canvas or its wrapper.
    */
   className?: string
+
+  /** 포인터가 없을 때의 조명 위치예요. 각 축은 0~1 사이의 비율이에요. */
+  restingPosition?: { x: number; y: number }
 }
 
 export function DotGridSpotlight({
@@ -71,17 +74,20 @@ export function DotGridSpotlight({
   activeMaxAlpha = 1.0,
   activeMinAlpha = 0.5,
   className,
+  restingPosition,
 }: DotGridSpotlightProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const mouse = useRef({ x: -1000, y: -1000, isActive: false })
+  const restX = restingPosition?.x
+  const restY = restingPosition?.y
 
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
 
     const ctx = canvas.getContext("2d")
-    if (!ctx) return
+    if (!ctx || !Number.isFinite(spacing) || spacing <= 0) return
 
+    let pointer: { x: number; y: number } | undefined
     let width = 0
     let height = 0
     let renderFrameId: number | null = null
@@ -89,20 +95,25 @@ export function DotGridSpotlight({
     const draw = () => {
       ctx.clearRect(0, 0, width, height)
 
+      const center =
+        pointer ??
+        (restX !== undefined && restY !== undefined
+          ? { x: restX * width, y: restY * height }
+          : undefined)
       const offsetX = (width % spacing) / 2
       const offsetY = (height % spacing) / 2
 
       for (let x = offsetX; x <= width; x += spacing) {
         for (let y = offsetY; y <= height; y += spacing) {
-          const dx = x - mouse.current.x
-          const dy = y - mouse.current.y
-          const distance = Math.sqrt(dx * dx + dy * dy)
+          const distance = center
+            ? Math.hypot(x - center.x, y - center.y)
+            : Infinity
 
           let currentRadius = baseRadius
           let currentColor = dotColor
           let currentAlpha = 1.0
 
-          if (mouse.current.isActive && distance < interactionRadius) {
+          if (distance < interactionRadius) {
             const factor = 1 - distance / interactionRadius
             currentRadius = baseRadius + (activeRadius - baseRadius) * factor
             currentColor = activeDotColor
@@ -143,34 +154,28 @@ export function DotGridSpotlight({
       })
     }
 
-    const handleMouseMove = (e: MouseEvent) => {
+    const redraw = () => {
+      if (renderFrameId !== null) return
+      renderFrameId = requestAnimationFrame(() => {
+        draw()
+        renderFrameId = null
+      })
+    }
+
+    const move = (event: PointerEvent) => {
       const rect = canvas.getBoundingClientRect()
-      mouse.current = {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-        isActive: true,
-      }
-
-      if (renderFrameId === null) {
-        renderFrameId = requestAnimationFrame(() => {
-          draw()
-          renderFrameId = null
-        })
-      }
+      pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top }
+      redraw()
     }
 
-    const handleMouseLeave = () => {
-      mouse.current.isActive = false
-      if (renderFrameId === null) {
-        renderFrameId = requestAnimationFrame(() => {
-          draw()
-          renderFrameId = null
-        })
-      }
+    const leave = () => {
+      pointer = undefined
+      redraw()
     }
 
-    canvas.addEventListener("mousemove", handleMouseMove)
-    canvas.addEventListener("mouseleave", handleMouseLeave)
+    canvas.addEventListener("pointermove", move)
+    canvas.addEventListener("pointerdown", move)
+    canvas.addEventListener("pointerleave", leave)
 
     const resizeObserver = new ResizeObserver(() => resizeCanvas())
     if (canvas.parentElement) resizeObserver.observe(canvas.parentElement)
@@ -178,12 +183,15 @@ export function DotGridSpotlight({
     resizeCanvas()
 
     return () => {
-      canvas.removeEventListener("mousemove", handleMouseMove)
-      canvas.removeEventListener("mouseleave", handleMouseLeave)
+      canvas.removeEventListener("pointermove", move)
+      canvas.removeEventListener("pointerdown", move)
+      canvas.removeEventListener("pointerleave", leave)
       resizeObserver.disconnect()
       if (renderFrameId !== null) cancelAnimationFrame(renderFrameId)
     }
   }, [
+    restX,
+    restY,
     spacing,
     baseRadius,
     activeRadius,
@@ -194,21 +202,6 @@ export function DotGridSpotlight({
     activeMinAlpha,
   ])
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const rect = canvasRef.current?.getBoundingClientRect()
-    if (rect) {
-      mouse.current = {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-        isActive: true,
-      }
-    }
-  }
-
-  const handleMouseLeave = () => {
-    mouse.current.isActive = false
-  }
-
   return (
     <canvas
       ref={canvasRef}
@@ -217,8 +210,6 @@ export function DotGridSpotlight({
         "pointer-events-auto absolute inset-0 block opacity-0 transition-opacity! duration-500 data-[ready=true]:opacity-100",
         className
       )}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
     />
   )
 }

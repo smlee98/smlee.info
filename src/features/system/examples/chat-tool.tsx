@@ -1,0 +1,52 @@
+"use client"
+
+import { useState } from "react"
+
+import type { WorkStatus } from "@/components/ui/agent-progress"
+import { Button } from "@/components/ui/button"
+import { ChatMessage, ChatTool } from "@/components/ui/chat-content"
+import { CodeBlock } from "@/components/ui/chat-format"
+
+export default function Example() {
+  const [status, setStatus] = useState<WorkStatus>("complete")
+  return (
+    <div className="grid w-full max-w-xs gap-2">
+      <ChatMessage speaker="assistant">
+        <p>
+          {status === "complete"
+            ? "공개 일정에서 다음 릴리스를 찾았어요."
+            : status === "error"
+              ? "일정을 불러오지 못했어요."
+              : "공개 일정을 확인하고 있어요."}
+        </p>
+        <ChatTool name="일정 조회" status={status}>
+          {status === "complete" && (
+            <CodeBlock
+              language="json"
+              code={'{\n  "release": "2.4",\n  "milestone": "베타"\n}'}
+            />
+          )}
+        </ChatTool>
+      </ChatMessage>
+      <div className="flex flex-wrap gap-1">
+        {(
+          [
+            ["running", "확인 중"],
+            ["complete", "완료"],
+            ["error", "실패"],
+          ] as const
+        ).map(([value, label]) => (
+          <Button
+            size="xs"
+            key={value}
+            variant={status === value ? "secondary" : "ghost"}
+            aria-pressed={status === value}
+            onClick={() => setStatus(value)}
+          >
+            {label}
+          </Button>
+        ))}
+      </div>
+    </div>
+  )
+}

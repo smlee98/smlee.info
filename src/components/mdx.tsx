@@ -111,6 +111,18 @@ const options: MDXRemoteProps["options"] = {
   },
 }
 
-export function MDX({ code }: { code: string }) {
-  return <MDXRemote source={code} components={components} options={options} />
+export function MDX({
+  code,
+  overrides,
+}: {
+  code: string
+  overrides?: MDXRemoteProps["components"]
+}) {
+  return (
+    <MDXRemote
+      source={code}
+      components={{ ...components, ...overrides }}
+      options={options}
+    />
+  )
 }

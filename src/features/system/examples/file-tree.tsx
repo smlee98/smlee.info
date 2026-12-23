@@ -1,0 +1,40 @@
+"use client"
+
+import { useState } from "react"
+
+import { FileTree } from "@/components/ui/interactive-display"
+
+const nodes = [
+  {
+    id: "docs",
+    name: "docs",
+    children: [
+      { id: "start", name: "시작하기.md" },
+      { id: "next", name: "다음 단계.md" },
+    ],
+  },
+  {
+    id: "assets",
+    name: "assets",
+    children: [{ id: "icon", name: "아이콘.svg" }],
+  },
+  { id: "readme", name: "README.md" },
+]
+export default function Example() {
+  const [value, setValue] = useState("readme")
+  return (
+    <div className="grid w-full max-w-64 gap-2">
+      <FileTree nodes={nodes} value={value} onValueChange={setValue} />
+      <output className="min-w-0 truncate px-2 text-xs text-muted-foreground">
+        {(
+          {
+            start: "docs / 시작하기.md",
+            next: "docs / 다음 단계.md",
+            icon: "assets / 아이콘.svg",
+            readme: "README.md",
+          } as Record<string, string>
+        )[value] ?? value}
+      </output>
+    </div>
+  )
+}

@@ -3,6 +3,67 @@ import type { Registry } from "shadcn/schema"
 
 export const components: Registry["items"] = [
   {
+    name: "number-roll",
+    type: "registry:component",
+    description: "Animated integer counter with independently rolling digits.",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/number-roll/number-roll.tsx",
+        type: "registry:component",
+        target: "@components/number-roll.tsx",
+      },
+    ],
+    categories: ["text-effects"],
+    docs: "https://smlee.info/components/number-roll",
+  },
+  {
+    name: "bookmark-button",
+    type: "registry:component",
+    description: "Accessible bookmark button with tactile save feedback.",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/bookmark-button/bookmark-button.tsx",
+        type: "registry:component",
+        target: "@components/bookmark-button.tsx",
+      },
+    ],
+    categories: ["feedback"],
+    docs: "https://smlee.info/components/bookmark-button",
+  },
+  {
+    name: "progress-ring",
+    type: "registry:component",
+    description: "Circular progress indicator with a centered percentage.",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/progress-ring/progress-ring.tsx",
+        type: "registry:component",
+        target: "@components/progress-ring.tsx",
+      },
+    ],
+    categories: ["feedback"],
+    docs: "https://smlee.info/components/progress-ring",
+  },
+  {
+    name: "thinking-indicator",
+    type: "registry:component",
+    description:
+      "AI response preparation indicator with reduced motion support.",
+    dependencies: ["motion"],
+    files: [
+      {
+        path: "components/thinking-indicator/thinking-indicator.tsx",
+        type: "registry:component",
+        target: "@components/thinking-indicator.tsx",
+      },
+    ],
+    categories: ["feedback"],
+    docs: "https://smlee.info/components/thinking-indicator",
+  },
+  {
     name: "text-flip",
     type: "registry:component",
     title: "Text Flip",

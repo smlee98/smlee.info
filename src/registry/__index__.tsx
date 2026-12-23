@@ -24,6 +24,74 @@ export const Index: Record<string, any> = {
     categories: ["utilities"],
     meta: undefined,
   },
+  "number-roll": {
+    name: "number-roll",
+    description: "Animated integer counter with independently rolling digits.",
+    type: "registry:component",
+    files: [{
+      path: "src/registry/transformed/components/number-roll/number-roll.tsx",
+      type: "registry:component",
+      target: "@components/number-roll.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/components/number-roll/number-roll.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["text-effects"],
+    meta: undefined,
+  },
+  "bookmark-button": {
+    name: "bookmark-button",
+    description: "Accessible bookmark button with tactile save feedback.",
+    type: "registry:component",
+    files: [{
+      path: "src/registry/transformed/components/bookmark-button/bookmark-button.tsx",
+      type: "registry:component",
+      target: "@components/bookmark-button.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/components/bookmark-button/bookmark-button.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["feedback"],
+    meta: undefined,
+  },
+  "progress-ring": {
+    name: "progress-ring",
+    description: "Circular progress indicator with a centered percentage.",
+    type: "registry:component",
+    files: [{
+      path: "src/registry/transformed/components/progress-ring/progress-ring.tsx",
+      type: "registry:component",
+      target: "@components/progress-ring.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/components/progress-ring/progress-ring.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["feedback"],
+    meta: undefined,
+  },
+  "thinking-indicator": {
+    name: "thinking-indicator",
+    description: "AI response preparation indicator with reduced motion support.",
+    type: "registry:component",
+    files: [{
+      path: "src/registry/transformed/components/thinking-indicator/thinking-indicator.tsx",
+      type: "registry:component",
+      target: "@components/thinking-indicator.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/components/thinking-indicator/thinking-indicator.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["feedback"],
+    meta: undefined,
+  },
   "text-flip": {
     name: "text-flip",
     description: "Animated text that cycles through items with a smooth flip transition.",
@@ -166,6 +234,74 @@ export const Index: Record<string, any> = {
       return { default: mod.default || mod[exportName] }
     }),
     categories: ["effects"],
+    meta: undefined,
+  },
+  "number-roll-demo": {
+    name: "number-roll-demo",
+    description: "",
+    type: "registry:example",
+    files: [{
+      path: "src/registry/examples/number-roll-demo.tsx",
+      type: "registry:example",
+      target: "",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/examples/number-roll-demo.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "bookmark-button-demo": {
+    name: "bookmark-button-demo",
+    description: "",
+    type: "registry:example",
+    files: [{
+      path: "src/registry/examples/bookmark-button-demo.tsx",
+      type: "registry:example",
+      target: "",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/examples/bookmark-button-demo.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "progress-ring-demo": {
+    name: "progress-ring-demo",
+    description: "",
+    type: "registry:example",
+    files: [{
+      path: "src/registry/examples/progress-ring-demo.tsx",
+      type: "registry:example",
+      target: "",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/examples/progress-ring-demo.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "thinking-indicator-demo": {
+    name: "thinking-indicator-demo",
+    description: "",
+    type: "registry:example",
+    files: [{
+      path: "src/registry/examples/thinking-indicator-demo.tsx",
+      type: "registry:example",
+      target: "",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/examples/thinking-indicator-demo.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
     meta: undefined,
   },
   "text-flip-demo": {

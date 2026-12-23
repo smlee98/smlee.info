@@ -1,0 +1,97 @@
+import { cn } from "@/lib/utils"
+import { Checkbox } from "@/components/ui/checkbox"
+import { DemoSelect } from "@/components/demo-select"
+
+import { options, type Values } from "./options"
+
+const labels: Record<string, string> = {
+  "top-center": "상단",
+  "bottom-center": "하단",
+  sm: "작게",
+  default: "기본",
+  lg: "크게",
+  secondary: "보조",
+  tertiary: "은은하게",
+  outline: "테두리",
+  ghost: "투명",
+  destructive: "위험",
+  "destructive-soft": "위험 · 연하게",
+  link: "링크",
+  horizontal: "가로",
+  vertical: "세로",
+  line: "밑줄",
+  top: "위",
+  bottom: "아래",
+  left: "왼쪽",
+  right: "오른쪽",
+  center: "가운데",
+  start: "시작",
+  end: "끝",
+  blur: "흐림",
+  opaque: "어둡게",
+  transparent: "투명",
+}
+export function Settings({
+  slug,
+  values,
+  change,
+  detail,
+}: {
+  slug: string
+  values: Values
+  change: (next: Values) => void
+  detail: boolean
+}) {
+  const fields = options[slug]
+  if (!fields) return null
+  return (
+    <div
+      role="group"
+      aria-label="예제 설정"
+      data-slot="demo-controls"
+      className={cn(
+        "flex flex-wrap items-center justify-center gap-2 text-xs",
+        detail ? "mt-6 gap-x-4" : ""
+      )}
+    >
+      {Object.entries(fields).map(([key, [label, ...choices]]) => {
+        const current = values[key] ?? choices[0]
+        const update = (value: typeof current) =>
+          change({ ...values, [key]: value })
+        if (typeof current === "boolean")
+          return (
+            <label key={key} className="flex h-8 items-center gap-1.5">
+              <Checkbox
+                checked={current}
+                onCheckedChange={(next) => update(next === true)}
+              />
+              {label}
+            </label>
+          )
+        const unit =
+          key === "delay"
+            ? "ms"
+            : key === "percent" || key === "start"
+              ? "%"
+              : key === "width" || key === "weight"
+                ? "px"
+                : ""
+        return (
+          <div key={key} className="flex min-w-0 items-center gap-1.5">
+            {detail && <span className="text-muted-foreground">{label}</span>}
+            <DemoSelect
+              label={label}
+              value={current}
+              onChange={update}
+              className="max-w-32"
+              choices={choices.map((v) => [
+                v,
+                (labels[String(v)] ?? String(v)) + unit,
+              ])}
+            />
+          </div>
+        )
+      })}
+    </div>
+  )
+}
