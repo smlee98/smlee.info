@@ -51,7 +51,7 @@ describe("portfolio career overview", () => {
           "한국가스기술공사",
         ],
       },
-      { id: "personal", projects: ["krdscn/ui", "smlee.info"] },
+      { id: "personal", projects: ["krdscn/ui", "smlee.info", "Daymark"] },
     ])
   })
 

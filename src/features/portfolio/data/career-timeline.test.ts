@@ -29,7 +29,7 @@ describe("career timeline data", () => {
     ).toEqual(employment)
   })
 
-  it("groups all thirteen projects by route in chronological order", () => {
+  it("groups all fourteen projects by route in chronological order", () => {
     const routes = getCareerTimelineData(asOf)?.routes
 
     expect(routes?.map(({ id }) => id)).toEqual([
@@ -50,7 +50,7 @@ describe("career timeline data", () => {
         "d-corp-custom-genai",
         "g-corp-genai-platform",
       ],
-      ["krdscn-ui", "smlee-info"],
+      ["krdscn-ui", "smlee-info", "daymark"],
     ])
   })
 
@@ -145,6 +145,7 @@ describe("career timeline data", () => {
     expect(open.map(({ id, periodLabel }) => [id, periodLabel])).toEqual([
       ["krdscn-ui", "2026.05–현재"],
       ["smlee-info", "2026.07–현재"],
+      ["daymark", "2026.08–현재"],
     ])
   })
 

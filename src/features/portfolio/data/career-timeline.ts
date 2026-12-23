@@ -62,8 +62,8 @@ const ROUTES = [
     id: "personal",
     label: "개인·오픈소스",
     summary:
-      "공공 프로젝트마다 같은 화면을 다시 만들지 않도록 KRDS 컴포넌트를 공개했어요. 이 포트폴리오에도 직접 만든 컴포넌트를 가져다 쓸 수 있는 레지스트리와 작업을 기록하는 블로그를 넣었어요.",
-    projects: ["krdscn-ui", "smlee-info"],
+      "공공 프로젝트에서 반복하던 화면 작업을 줄이려고 KRDS 컴포넌트를 공개했어요. 이 사이트에 컴포넌트와 작업 기록을 모으고, 사내에서 쓰던 업무 기록 도구는 개인과 팀이 쓸 수 있는 Daymark로 다시 설계했어요.",
+    projects: ["krdscn-ui", "smlee-info", "daymark"],
   },
 ] as const satisfies readonly {
   id: TimelineRoute["id"]

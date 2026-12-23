@@ -31,6 +31,55 @@ export const RAG_CAREER_STORY = Object.values(RAG_CAREER_STAGES).join(" ")
 
 export const PROJECTS: Project[] = [
   {
+    id: "daymark",
+    title: "Daymark",
+    period: {
+      start: "2026.08",
+    },
+    github: "https://github.com/smlee98/daymark",
+    logo: "/images/projects/daymark/symbol.svg",
+    skills: [
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "shadcn/ui",
+      "FastAPI",
+      "PostgreSQL",
+      "Playwright",
+    ],
+    description: `할 일을 끝내고 업무일지를 쓸 때, 방금 처리한 내용을 다시 입력해야 했어요. Daymark에서는 완료한 할 일이나 해결한 이슈에서 바로 일지 초안을 열 수 있어요. 원본과의 연결은 남기고, 일지를 누구에게 보여 줄지는 따로 정해요.
+
+사내에서 쓰던 업무 기록 도구를 개인과 팀이 독립적으로 설치해 쓸 수 있도록 다시 설계했어요. 같은 할 일을 칸반에서는 상태별로, 캘린더에서는 일정별로 볼 수 있게 했어요. 화면 설계부터 프론트엔드, API, 데이터베이스까지 혼자 맡았어요.`,
+    previews: [
+      {
+        src: "/images/projects/daymark/home.png",
+        alt: "오늘 할 일과 마감 일정, 진행 중인 이슈를 나란히 보여 주는 업무 홈",
+        caption: "업무 홈",
+      },
+      {
+        src: "/images/projects/daymark/kanban.png",
+        alt: "할 일을 미시작, 진행 중, 완료로 나눈 칸반 보드",
+        caption: "할 일 · 칸반",
+      },
+      {
+        src: "/images/projects/daymark/schedule.png",
+        alt: "여러 날에 걸친 업무를 막대로 표시한 월간 캘린더",
+        caption: "할 일 · 캘린더",
+      },
+      {
+        src: "/images/projects/daymark/project.png",
+        alt: "모바일 결제 개선 프로젝트의 열린 이슈와 마감 일정, 최근 활동",
+        caption: "프로젝트 개요",
+      },
+      {
+        src: "/images/projects/daymark/search.png",
+        alt: "다크 모드에서 결제를 검색한 업무일지, 이슈, 할 일 결과",
+        caption: "공간 검색",
+      },
+    ],
+    isExpanded: true,
+  },
+  {
     id: "krdscn-ui",
     title: "krdscn/ui",
     period: {

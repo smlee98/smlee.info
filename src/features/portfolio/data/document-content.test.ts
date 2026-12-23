@@ -147,11 +147,11 @@ describe("portfolio document content", () => {
     )
   })
 
-  it("uses fourteen selected source images without editing the original galleries", () => {
+  it("uses fifteen selected source images without editing the original galleries", () => {
     expect(
       documentProjects.flatMap(({ previews }) => previews ?? [])
-    ).toHaveLength(14)
-    expect(source.flatMap(({ previews }) => previews ?? [])).toHaveLength(24)
+    ).toHaveLength(15)
+    expect(source.flatMap(({ previews }) => previews ?? [])).toHaveLength(29)
 
     for (const project of documentProjects) {
       const original = source.find(({ id }) => id === project.id)

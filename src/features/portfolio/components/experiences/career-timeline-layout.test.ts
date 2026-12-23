@@ -181,14 +181,15 @@ describe("career timeline geometry", () => {
     expect(portal.sharesStationWithNext).toBe(false)
   })
 
-  it("shows both open personal starts on one ongoing line ending at today", () => {
+  it("shows all open personal starts on one ongoing line ending at today", () => {
     const personal = route("personal")
-    const [first, second] = personal.milestones
-    expect(first.start.x).toBeCloseTo(expectedX(first.span.start), 8)
-    expect(first.start.y).toBe(personal.y)
-    expect(second.start.x).toBeCloseTo(expectedX(second.span.start), 8)
-    expect(second.start.y).toBe(personal.y)
+    const [first, second, third] = personal.milestones
+    for (const { start, span } of personal.milestones) {
+      expect(start.x).toBeCloseTo(expectedX(span.start), 8)
+      expect(start.y).toBe(personal.y)
+    }
     expect(first.start.x).toBeLessThan(second.start.x)
+    expect(second.start.x).toBeLessThan(third.start.x)
     expect(first.end).toBeUndefined()
     expect(second.end).toBeUndefined()
     expect(personal.segments).toEqual([
@@ -199,9 +200,9 @@ describe("career timeline geometry", () => {
     ])
   })
 
-  it("places all thirteen milestone labels in the plot and staggers close starts", () => {
+  it("places all fourteen milestone labels in the plot and staggers close starts", () => {
     const milestones = layout.routes.flatMap((lane) => lane.milestones)
-    expect(milestones).toHaveLength(13)
+    expect(milestones).toHaveLength(14)
     for (const { span, label } of milestones) {
       if (!label) throw new Error(`Expected visible label for ${span.id}`)
       expect(label.lines.join(" ")).toBe(span.markerLabel ?? span.label)
@@ -212,7 +213,8 @@ describe("career timeline geometry", () => {
     }
 
     const personal = route("personal")
-    const [first, second] = personal.milestones
+    const [first, second, third] = personal.milestones
+    expect(third.label?.x).toBeGreaterThan(first.label!.x)
     expect(second.start.x - first.start.x).toBeLessThan(30)
     expect(first.label?.y).toBeLessThan(personal.y)
     expect(second.label?.y).toBeGreaterThan(personal.y)

@@ -160,7 +160,7 @@ function layoutRoute(
   let priorEnd: Date | undefined
   let openDrawn = false
 
-  const milestones = route.spans.map((span, index) => {
+  const stations = route.spans.map((span, index) => {
     const startX = x(span.start)
     const end = span.end ?? asOf
     const endX = x(end)
@@ -193,9 +193,21 @@ function layoutRoute(
       end: span.end ? { x: endX, y } : undefined,
       sharesStationWithNext,
       anchor,
-      label: placeLabel(span, anchor, placed, index % 2 === 0),
     }
   })
+
+  // Near the right edge, reserve space for the newest personal project first.
+  // Earlier labels can then shift left without crossing the newer markers.
+  const fromRight = route.id === "personal"
+  const ordered = fromRight ? [...stations].reverse() : stations
+  const milestones = ordered.map((station, i) => {
+    const index = fromRight ? stations.length - 1 - i : i
+    return {
+      ...station,
+      label: placeLabel(station.span, station.anchor, placed, index % 2 === 0),
+    }
+  })
+  if (fromRight) milestones.reverse()
 
   const firstYear = route.spans[0].start.getUTCFullYear()
   const lastYear = new Date(lastDate).getUTCFullYear()
