@@ -30,6 +30,7 @@ const nextConfig: NextConfig = {
       : undefined,
   async rewrites() {
     return [
+      { source: "/favicon.ico", destination: "/favicon.svg" },
       {
         source: "/:section(blog|components)/:slug.mdx",
         destination: "/doc.mdx/:slug",
