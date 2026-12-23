@@ -14,7 +14,7 @@
   "files": [
     {
       "path": "src/features/system/examples/card.tsx",
-      "content": "\"use client\"\n\nimport { ArrowUpRight, Bookmark } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Card,\n  CardAction,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\"\nimport { Toggle } from \"@/components/ui/toggle\"\n\nexport default function Example({\n  size = \"sm\",\n}: { size?: \"sm\" | \"default\" } = {}) {\n  return (\n    <Card size={size} className=\"w-full max-w-64\">\n      <CardHeader>\n        <CardTitle>컴포넌트 가이드</CardTitle>\n        <CardDescription>12월 23일 수정</CardDescription>\n        <CardAction>\n          <Toggle aria-label=\"저장\" size=\"sm\" className=\"rounded-full\">\n            <Bookmark />\n          </Toggle>\n        </CardAction>\n      </CardHeader>\n      <CardFooter>\n        <Button asChild size=\"sm\" variant=\"secondary\">\n          <a href=\"?component=button\">\n            문서 열기\n            <ArrowUpRight />\n          </a>\n        </Button>\n      </CardFooter>\n    </Card>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { ArrowUpRight, Bookmark } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\"\nimport { Toggle } from \"@/components/ui/toggle\"\n\nexport default function Example({\n  size = \"sm\",\n}: { size?: \"sm\" | \"default\" } = {}) {\n  const [open, setOpen] = useState(false)\n  return (\n    <Card size={size} className=\"w-full max-w-64\">\n      <CardHeader>\n        <CardTitle>컴포넌트 가이드</CardTitle>\n        <CardDescription>12월 23일 수정</CardDescription>\n        <CardAction>\n          <Toggle aria-label=\"저장\" size=\"sm\" className=\"rounded-full\">\n            <Bookmark />\n          </Toggle>\n        </CardAction>\n      </CardHeader>\n      <CardFooter>\n        <Button\n          type=\"button\"\n          size=\"sm\"\n          variant=\"secondary\"\n          aria-expanded={open}\n          onClick={() => setOpen(!open)}\n        >\n          {open ? \"미리보기 닫기\" : \"문서 미리보기\"}\n          <ArrowUpRight aria-hidden />\n        </Button>\n      </CardFooter>\n      {open && (\n        <CardContent className=\"text-xs leading-5 text-muted-foreground\">\n          자주 쓰는 버튼과 입력 예제를 한곳에서 확인해요.\n        </CardContent>\n      )}\n    </Card>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/card.tsx"
     }
@@ -67,9 +67,18 @@
         "name": "Button",
         "path": "@/components/ui/button",
         "props": [
-          "asChild",
+          "type",
           "size",
-          "variant"
+          "variant",
+          "aria-expanded",
+          "onClick"
+        ]
+      },
+      {
+        "name": "CardContent",
+        "path": "@/components/ui/card",
+        "props": [
+          "className"
         ]
       }
     ]

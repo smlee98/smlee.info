@@ -35,7 +35,7 @@ export default function Example() {
           <Button
             key={label}
             size={expanded ? "sm" : "icon-sm"}
-            className="justify-start"
+            className={expanded ? "justify-start" : undefined}
             variant={active === index ? "secondary" : "ghost"}
             aria-label={label}
             aria-current={active === index ? "page" : undefined}

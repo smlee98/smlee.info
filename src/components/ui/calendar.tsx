@@ -144,7 +144,7 @@ export function Calendar(props: CalendarProps) {
           <ChevronRight className="rtl:rotate-180" />
         </Button>
       </div>
-      <table className="w-full table-fixed text-center text-xs">
+      <table className="w-full table-fixed border-collapse text-center text-xs">
         <thead>
           <tr>
             {days.slice(0, 7).map((day) => (
@@ -162,23 +162,45 @@ export function Calendar(props: CalendarProps) {
           {Array.from({ length: 6 }, (_, week) => (
             <tr key={week}>
               {days.slice(week * 7, week * 7 + 7).map((day) => {
+                const range =
+                  props.mode === "range" ? props.selected : undefined
+                const isStart = !!range && isSameDay(day, range.from)
+                const isEnd = !!range?.to && isSameDay(day, range.to)
                 const isSelected =
                   props.mode === "range"
-                    ? !!props.selected &&
-                      (isSameDay(day, props.selected.from) ||
-                        (!!props.selected.to &&
-                          isSameDay(day, props.selected.to)))
+                    ? isStart || isEnd
                     : !!props.selected && isSameDay(day, props.selected)
                 const middle =
-                  props.mode === "range" &&
-                  props.selected?.to &&
-                  isAfter(day, props.selected.from) &&
-                  isBefore(day, props.selected.to)
+                  !!range?.to &&
+                  isAfter(day, range.from) &&
+                  isBefore(day, range.to)
+                const spansDays =
+                  !!range?.to && !isSameDay(range.from, range.to)
+                const rangePosition = !spansDays
+                  ? undefined
+                  : isStart
+                    ? "start"
+                    : isEnd
+                      ? "end"
+                      : middle
+                        ? "middle"
+                        : undefined
                 return (
-                  <td
-                    key={day.toISOString()}
-                    className={middle ? "bg-accent" : undefined}
-                  >
+                  <td key={day.toISOString()} className="relative py-0.5">
+                    {rangePosition && (
+                      <span
+                        aria-hidden
+                        data-range-band={rangePosition}
+                        className={cn(
+                          "pointer-events-none absolute top-1/2 h-7 -translate-y-1/2 bg-[color-mix(in_srgb,var(--ui-action,var(--primary))_16%,transparent)]",
+                          rangePosition === "start"
+                            ? "start-1/2 end-0"
+                            : rangePosition === "end"
+                              ? "start-0 end-1/2"
+                              : "inset-x-0"
+                        )}
+                      />
+                    )}
                     <button
                       type="button"
                       data-day={format(day, "yyyy-MM-dd")}
@@ -187,14 +209,14 @@ export function Calendar(props: CalendarProps) {
                       aria-current={
                         isSameDay(day, new Date()) ? "date" : undefined
                       }
-                      aria-pressed={isSelected || Boolean(middle)}
+                      aria-pressed={isSelected || middle}
                       aria-label={local(day, { dateStyle: "full" })}
                       aria-disabled={disabled?.(day) ?? false}
                       onClick={() => {
                         if (!disabled?.(day)) select(day)
                       }}
                       className={cn(
-                        "mx-auto grid size-7 place-items-center rounded-lg outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-[var(--ui-focus,var(--ring))] aria-disabled:opacity-40",
+                        "relative mx-auto grid size-7 place-items-center rounded-lg outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-[var(--ui-focus,var(--ring))] aria-disabled:opacity-40",
                         !isSameMonth(day, month) && "text-muted-foreground",
                         isSelected &&
                           "bg-[var(--ui-action,var(--primary))] text-[var(--ui-action-fg,var(--primary-foreground))] hover:bg-[var(--ui-action,var(--primary))]"

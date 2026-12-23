@@ -154,4 +154,13 @@ export const examples: Record<string, ComponentType> = {
   "speech-input": lazy(() => import("./examples/speech-input")),
   "voice-visualizer": lazy(() => import("./examples/voice-visualizer")),
   waveform: lazy(() => import("./examples/waveform")),
+  "bottom-tab": lazy(() => import("./examples/bottom-tab")),
+  "check-result": lazy(() => import("./examples/check-result")),
+  "flip-card": lazy(() => import("./examples/flip-card")),
+  "text-typing": lazy(() => import("./examples/text-typing")),
+  "text-reveal": lazy(() => import("./examples/text-reveal")),
+  "streaming-text": lazy(() => import("./examples/streaming-text")),
+  "scroll-header": lazy(() => import("./examples/scroll-header")),
+  "scroll-reveal": lazy(() => import("./examples/scroll-reveal")),
+  marquee: lazy(() => import("./examples/marquee")),
 }

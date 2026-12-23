@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type KeyboardEvent } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -25,6 +25,54 @@ const defaultItems: EmojiItem[] = [
   { value: "⭐", label: "별 star", category: "기호" },
   { value: "❤️", label: "하트 heart", category: "기호" },
 ]
+function moveResultFocus(event: KeyboardEvent<HTMLUListElement>) {
+  if (
+    ![
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowUp",
+      "ArrowDown",
+      "Home",
+      "End",
+    ].includes(event.key)
+  )
+    return
+  const list = event.currentTarget
+  const cells = Array.from(list.querySelectorAll("button"))
+  const active = cells.indexOf(event.target as HTMLButtonElement)
+  if (active === -1) return
+  const layout = getComputedStyle(list)
+  const columns = layout.gridTemplateColumns.trim().split(/\s+/).length
+  const row = Math.floor(active / columns)
+  const rowStart = row * columns
+  const rowEnd = Math.min(rowStart + columns - 1, cells.length - 1)
+  const inline = layout.direction === "rtl" ? -1 : 1
+  let next = active
+  switch (event.key) {
+    case "ArrowLeft":
+      next = Math.max(rowStart, Math.min(rowEnd, active - inline))
+      break
+    case "ArrowRight":
+      next = Math.max(rowStart, Math.min(rowEnd, active + inline))
+      break
+    case "ArrowUp":
+      if (row > 0) next = active - columns
+      break
+    case "ArrowDown":
+      if (rowStart + columns < cells.length)
+        next = Math.min(cells.length - 1, active + columns)
+      break
+    case "Home":
+      next = rowStart
+      break
+    case "End":
+      next = rowEnd
+      break
+  }
+  event.preventDefault()
+  cells[next]?.focus()
+}
+
 export function EmojiPicker({
   items = defaultItems,
   onValueChange,
@@ -46,7 +94,7 @@ export function EmojiPicker({
       <PopoverTrigger asChild>
         <Button variant="outline">이모지 선택</Button>
       </PopoverTrigger>
-      <PopoverContent aria-label="이모지 선택">
+      <PopoverContent aria-label="이모지 선택" className="w-60 gap-2.5 p-3">
         <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -66,12 +114,17 @@ export function EmojiPicker({
             </Button>
           ))}
         </div>
-        <ul className="grid max-h-48 grid-cols-4 gap-1 overflow-auto">
+        <ul
+          aria-label="이모지 검색 결과"
+          onKeyDown={moveResultFocus}
+          className="grid max-h-48 grid-cols-[repeat(auto-fill,minmax(2rem,1fr))] gap-1 overflow-y-auto px-0.5 py-1"
+        >
           {results.map(({ value, label }) => (
             <li key={value}>
               <Button
                 size="icon-sm"
                 variant="ghost"
+                className="h-8 w-full rounded-lg p-0 text-lg focus-visible:ring-inset"
                 aria-label={label}
                 onClick={() => {
                   onValueChange(value)
@@ -84,7 +137,7 @@ export function EmojiPicker({
           ))}
         </ul>
         {!results.length && (
-          <p role="status" className="text-muted-foreground">
+          <p role="status" className="px-1 pb-1 text-xs text-muted-foreground">
             찾는 이모지가 없어요.
           </p>
         )}

@@ -1170,34 +1170,46 @@
         },
         "@keyframes lab-check-body": {
           "0%": {
-            "scale": "0"
+            "transform": "scale(0)"
           },
-          "52%": {
-            "scale": "1.15"
+          "55%": {
+            "transform": "scale(1.15)"
           },
-          "78%": {
-            "scale": "0.97"
+          "80%": {
+            "transform": "scale(0.97)"
+          },
+          "100%": {
+            "transform": "scale(1)"
           }
         },
         "@keyframes lab-check-envelope": {
           "0%": {
-            "scale": "0.8"
+            "transform": "scale(0.8)"
           },
           "52%": {
-            "scale": "1.15"
+            "transform": "scale(1.15)"
           },
           "78%": {
-            "scale": "0.97"
+            "transform": "scale(0.97)"
+          },
+          "100%": {
+            "transform": "scale(1)"
           }
         },
         "@keyframes lab-check-stroke": {
           "from": {
-            "stroke-dashoffset": "1"
+            "stroke-dashoffset": "var(--draw-length)"
+          },
+          "to": {
+            "stroke-dashoffset": "0"
           }
         },
         "@keyframes lab-check-fill": {
           "from": {
             "opacity": "0"
+          },
+          "to": {
+            "opacity": "1"
           }
         },
         "@keyframes lab-slot": {
@@ -1317,25 +1329,28 @@
             "animation": "lab-reaction-off 300ms cubic-bezier(0.2, 0.8, 0.3, 1)"
           },
           "[data-slot=\"lab-check-result\"][data-variant=\"ring\"]": {
-            "animation": "lab-check-envelope 1050ms ease-in-out"
-          },
-          "[data-slot=\"lab-check-result\"][data-variant=\"pop\"]\n    [data-slot=\"lab-check-plate\"]": {
             "transform-origin": "center",
-            "animation": "lab-check-body 600ms ease-in-out"
+            "animation": "lab-check-envelope 1050ms ease-in-out both"
+          },
+          "[data-slot=\"lab-check-result\"][data-variant=\"pop\"]\n    [data-slot=\"lab-check-body\"]": {
+            "transform-origin": "center",
+            "animation": "lab-check-body 600ms ease-in-out both"
+          },
+          "[data-slot=\"lab-check-outline\"]": {
+            "--draw-length": "1.009",
+            "stroke-dasharray": "var(--draw-length)",
+            "animation": "lab-check-stroke 600ms cubic-bezier(0.65, 0, 0.35, 1) both,\n      lab-check-fill 10ms 550ms linear reverse both"
           },
           "[data-slot=\"lab-check-result\"][data-variant=\"ring\"]\n    [data-slot=\"lab-check-plate\"]": {
-            "animation": "lab-check-fill 350ms 550ms ease-out both"
+            "animation": "lab-check-fill 10ms 550ms linear both"
           },
           "[data-slot=\"lab-check-line\"]": {
-            "stroke-dasharray": "1",
-            "animation": "lab-check-stroke 350ms 550ms cubic-bezier(0.65, 0, 0.35, 1) both"
+            "--draw-length": "1.045",
+            "stroke-dasharray": "var(--draw-length)",
+            "animation": "lab-check-stroke 350ms 550ms\n      linear(0, 0.004, 0.032, 0.108, 0.256, 0.5, 0.744, 0.892, 0.968, 0.996, 1)\n      both"
           },
           "[data-slot=\"lab-check-result\"][data-variant=\"ring\"]\n    [data-slot=\"lab-check-line\"]": {
             "animation-delay": "900ms"
-          },
-          "[data-slot=\"lab-check-outline\"]": {
-            "stroke-dasharray": "1",
-            "animation": "lab-check-stroke 600ms cubic-bezier(0.65, 0, 0.35, 1) both"
           },
           "[data-slot=\"lab-slot-track\"]": {
             "animation": "lab-slot var(--slot-duration) cubic-bezier(0.2, 0.75, 0.2, 1)"
@@ -3408,7 +3423,7 @@
             "name": "BreadcrumbLink",
             "path": "@/components/ui/breadcrumb",
             "props": [
-              "href"
+              "asChild"
             ]
           },
           {
@@ -3718,6 +3733,7 @@
             "props": [
               "orientation",
               "defaultValue",
+              "onValueChange",
               "className"
             ]
           },
@@ -4643,7 +4659,8 @@
             "path": "@/components/ui/switch",
             "props": [
               "size",
-              "defaultChecked"
+              "defaultChecked",
+              "onCheckedChange"
             ]
           }
         ]
@@ -5060,9 +5077,18 @@
             "name": "Button",
             "path": "@/components/ui/button",
             "props": [
-              "asChild",
+              "type",
               "size",
-              "variant"
+              "variant",
+              "aria-expanded",
+              "onClick"
+            ]
+          },
+          {
+            "name": "CardContent",
+            "path": "@/components/ui/card",
+            "props": [
+              "className"
             ]
           }
         ]
@@ -6848,8 +6874,7 @@
       "name": "demo-navbar",
       "title": "Navbar",
       "dependencies": [
-        "lucide-react",
-        "next"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://smlee.info/r/button.json",
@@ -7021,8 +7046,7 @@
       "name": "demo-sidebar",
       "title": "Sidebar",
       "dependencies": [
-        "lucide-react",
-        "next"
+        "lucide-react"
       ],
       "registryDependencies": [
         "https://smlee.info/r/sidebar.json"
@@ -7077,8 +7101,10 @@
             "name": "SidebarMenuButton",
             "path": "@/components/ui/sidebar",
             "props": [
-              "asChild",
-              "isActive"
+              "type",
+              "isActive",
+              "aria-pressed",
+              "onClick"
             ]
           },
           {
@@ -7483,7 +7509,6 @@
       "title": "Agenda",
       "dependencies": [],
       "registryDependencies": [
-        "https://smlee.info/r/button.json",
         "https://smlee.info/r/display.json"
       ],
       "files": [
@@ -7496,24 +7521,14 @@
       "meta": {
         "usage": [
           {
-            "name": "Button",
-            "path": "@/components/ui/button",
-            "props": [
-              "key",
-              "size",
-              "variant",
-              "aria-pressed",
-              "onClick"
-            ]
-          },
-          {
             "name": "Agenda",
             "path": "@/components/ui/display",
             "props": [
               "rows",
               "day",
               "onDayChange",
-              "view"
+              "view",
+              "toolbar"
             ]
           }
         ]
@@ -7543,6 +7558,7 @@
             "name": "Carousel",
             "path": "@/components/ui/display",
             "props": [
+              "pagination",
               "slides",
               "label"
             ]
@@ -7764,9 +7780,7 @@
     {
       "name": "demo-hover-card",
       "title": "HoverCard",
-      "dependencies": [
-        "next"
-      ],
+      "dependencies": [],
       "registryDependencies": [
         "https://smlee.info/r/button.json",
         "https://smlee.info/r/hover-card.json"
@@ -7784,6 +7798,8 @@
             "name": "HoverCard",
             "path": "@/components/ui/hover-card",
             "props": [
+              "open",
+              "onOpenChange",
               "openDelay",
               "closeDelay"
             ]
@@ -7799,8 +7815,11 @@
             "name": "Button",
             "path": "@/components/ui/button",
             "props": [
-              "asChild",
-              "variant"
+              "type",
+              "variant",
+              "aria-label",
+              "aria-expanded",
+              "onClick"
             ]
           },
           {
@@ -8448,7 +8467,9 @@
     {
       "name": "demo-agent-progress",
       "title": "AgentProgress",
-      "dependencies": [],
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
         "https://smlee.info/r/agent-progress.json",
         "https://smlee.info/r/button.json"
@@ -8476,6 +8497,9 @@
             "name": "Button",
             "path": "@/components/ui/button",
             "props": [
+              "ref",
+              "type",
+              "className",
               "size",
               "variant",
               "onClick"
@@ -8896,6 +8920,7 @@
             "name": "ChatSource",
             "path": "@/components/ui/chat-content",
             "props": [
+              "key",
               "href",
               "name"
             ]
@@ -9072,9 +9097,7 @@
           {
             "name": "Markdown",
             "path": "@/components/ui/chat-format",
-            "props": [
-              "className"
-            ]
+            "props": []
           }
         ]
       },
@@ -9511,6 +9534,424 @@
               "value",
               "step",
               "onSeek"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "lab-navigation",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/lab-motion-style.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/lab-navigation.tsx",
+          "type": "registry:ui",
+          "target": "@ui/lab-navigation.tsx"
+        }
+      ],
+      "type": "registry:ui",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-bottom-tab",
+      "title": "BottomTab",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/lab-navigation.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/examples/bottom-tab.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/bottom-tab.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "BottomTab",
+            "path": "@/components/ui/lab-navigation",
+            "props": [
+              "items",
+              "value",
+              "onValueChange",
+              "label"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-check-result",
+      "title": "CheckResult",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/lab-feedback.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/examples/check-result.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/check-result.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "CheckResult",
+            "path": "@/components/ui/lab-feedback",
+            "props": [
+              "key",
+              "variant"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "variant",
+              "size",
+              "className",
+              "onClick"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "lab-motion",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://smlee.info/r/lab-motion-style.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/lab-motion.tsx",
+          "type": "registry:ui",
+          "target": "@ui/lab-motion.tsx"
+        }
+      ],
+      "type": "registry:ui",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-flip-card",
+      "title": "FlipCard",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/lab-motion.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/examples/flip-card.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/flip-card.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "FlipCard",
+            "path": "@/components/ui/lab-motion",
+            "props": [
+              "flipped",
+              "front",
+              "back"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "lab-text",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/lab-motion-style.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/lab-text.tsx",
+          "type": "registry:ui",
+          "target": "@ui/lab-text.tsx"
+        }
+      ],
+      "type": "registry:ui",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-text-typing",
+      "title": "TextTyping",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/lab-text.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/examples/text-typing.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/text-typing.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "TextTyping",
+            "path": "@/components/ui/lab-text",
+            "props": [
+              "key",
+              "text",
+              "active"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "size",
+              "className",
+              "onClick"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-text-reveal",
+      "title": "TextReveal",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/lab-text.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/examples/text-reveal.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/text-reveal.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "TextLineReveal",
+            "path": "@/components/ui/lab-text",
+            "props": [
+              "lines"
+            ]
+          },
+          {
+            "name": "TextStagger",
+            "path": "@/components/ui/lab-text",
+            "props": [
+              "text"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "variant",
+              "className",
+              "onClick"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-streaming-text",
+      "title": "StreamingText",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/lab-text.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/examples/streaming-text.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/streaming-text.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "StreamingText",
+            "path": "@/components/ui/lab-text",
+            "props": [
+              "text"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "ref",
+              "variant",
+              "size",
+              "onClick"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-scroll-header",
+      "title": "ScrollHeader",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://smlee.info/r/lab-motion.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/examples/scroll-header.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/scroll-header.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "ScrollScene",
+            "path": "@/components/ui/lab-motion",
+            "props": [
+              "title",
+              "progress"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-scroll-reveal",
+      "title": "ScrollReveal",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/lab-motion.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/examples/scroll-reveal.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/scroll-reveal.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "ScrollScene",
+            "path": "@/components/ui/lab-motion",
+            "props": [
+              "key",
+              "title"
+            ]
+          },
+          {
+            "name": "ScrollReveal",
+            "path": "@/components/ui/lab-motion",
+            "props": [
+              "key"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "size",
+              "variant",
+              "className",
+              "onClick"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-marquee",
+      "title": "Marquee",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/lab-motion.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/examples/marquee.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/marquee.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Marquee",
+            "path": "@/components/ui/lab-motion",
+            "props": [
+              "paused",
+              "reverse"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "variant",
+              "size",
+              "className",
+              "onClick"
             ]
           }
         ]
@@ -10047,60 +10488,6 @@
         ]
       },
       "type": "registry:block",
-      "author": "smlee98 <https://smlee.info>"
-    },
-    {
-      "name": "lab-motion",
-      "dependencies": [],
-      "registryDependencies": [
-        "https://smlee.info/r/lab-motion-style.json",
-        "https://smlee.info/r/studio-primitives.json"
-      ],
-      "files": [
-        {
-          "path": "src/components/ui/lab-motion.tsx",
-          "type": "registry:ui",
-          "target": "@ui/lab-motion.tsx"
-        }
-      ],
-      "type": "registry:ui",
-      "author": "smlee98 <https://smlee.info>"
-    },
-    {
-      "name": "lab-navigation",
-      "dependencies": [
-        "motion"
-      ],
-      "registryDependencies": [
-        "https://smlee.info/r/lab-motion-style.json",
-        "https://smlee.info/r/studio-primitives.json"
-      ],
-      "files": [
-        {
-          "path": "src/components/ui/lab-navigation.tsx",
-          "type": "registry:ui",
-          "target": "@ui/lab-navigation.tsx"
-        }
-      ],
-      "type": "registry:ui",
-      "author": "smlee98 <https://smlee.info>"
-    },
-    {
-      "name": "lab-text",
-      "dependencies": [
-        "motion"
-      ],
-      "registryDependencies": [
-        "https://smlee.info/r/lab-motion-style.json"
-      ],
-      "files": [
-        {
-          "path": "src/components/ui/lab-text.tsx",
-          "type": "registry:ui",
-          "target": "@ui/lab-text.tsx"
-        }
-      ],
-      "type": "registry:ui",
       "author": "smlee98 <https://smlee.info>"
     },
     {

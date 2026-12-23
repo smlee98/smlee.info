@@ -44,10 +44,21 @@ const slides = [
     ),
   }
 })
-export default function Example() {
+export default function Example({
+  pagination = "thumbnail",
+}: { pagination?: "thumbnail" | "banner" | "card" } = {}) {
+  const thumbnails = pagination === "thumbnail"
   return (
     <div className="w-full max-w-60">
-      <Carousel slides={slides} label="이번 주 추천 장소" />
+      <Carousel
+        pagination={thumbnails ? undefined : pagination}
+        slides={
+          thumbnails
+            ? slides
+            : slides.map(({ id, title, content }) => ({ id, title, content }))
+        }
+        label="이번 주 추천 장소"
+      />
     </div>
   )
 }

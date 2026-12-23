@@ -7,6 +7,15 @@ import { options, type Values } from "./options"
 const labels: Record<string, string> = {
   "top-center": "상단",
   "bottom-center": "하단",
+  ring: "테두리",
+  pop: "팝",
+  forward: "왼쪽",
+  reverse: "오른쪽",
+  cross: "교차",
+  character: "글자",
+  thumbnail: "미리보기",
+  banner: "배너",
+  card: "카드",
   sm: "작게",
   default: "기본",
   lg: "크게",
@@ -86,7 +95,9 @@ export function Settings({
               className="max-w-32"
               choices={choices.map((v) => [
                 v,
-                (labels[String(v)] ?? String(v)) + unit,
+                (slug === "text-reveal" && v === "line"
+                  ? "줄"
+                  : (labels[String(v)] ?? String(v))) + unit,
               ])}
             />
           </div>

@@ -241,15 +241,15 @@ function SlideDemo({ banner = false }: { banner?: boolean }) {
     </Sample>
   )
 }
-export default function Example() {
+export default function Example({
+  sample,
+  renderLink,
+}: { sample?: string; renderLink?: (id: string) => ReactNode } = {}) {
   const [tab, setTab] = useState("home")
   const [flipped, setFlipped] = useState(false)
   const [glow, setGlow] = useState(0)
-  return (
-    <div
-      className="grid w-full min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-      data-slot="lab-motion-gallery"
-    >
+  const cards: Record<string, ReactNode> = {
+    BottomTab: (
       <Sample id="BottomTab" title="하단 내비게이션">
         <BottomTab
           label="예제 내비게이션"
@@ -258,33 +258,47 @@ export default function Example() {
           onValueChange={setTab}
         />
       </Sample>
+    ),
+    TextTyping: (
       <TextSample
         id="TextTyping"
         title="타이핑"
         render={() => <TextTyping text={lines.join("\n")} />}
       />
+    ),
+    TextLineReveal: (
       <TextSample
         id="TextLineReveal"
         title="줄 단위 등장"
         render={() => <TextLineReveal lines={lines} />}
       />
+    ),
+    TextStagger: (
       <TextSample
         id="TextStagger"
         title="글자 단위 등장"
         render={() => <TextStagger text="사소한 차이가 남아요." />}
       />
+    ),
+    StreamingText: (
       <TextSample
         id="StreamingText"
         title="점진적 응답"
         render={() => <StreamingText text={response} initialSequence />}
       />
-      <SlideDemo banner />
-      <SlideDemo />
+    ),
+    BannerSlide: <SlideDemo banner />,
+    CardSlide: <SlideDemo />,
+    StickyNavigation: (
       <ScrollDemo id="StickyNavigation" title="스크롤 고정 제목" />
+    ),
+    ScrollProgress: (
       <ScrollDemo id="ScrollProgress" title="읽기 진행률" progress />
-      <ScrollDemo id="ScrollReveal" title="목록 행 등장" reveal />
-      <MarqueeDemo />
-      <MarqueeDemo cross />
+    ),
+    ScrollReveal: <ScrollDemo id="ScrollReveal" title="목록 행 등장" reveal />,
+    MarqueeSlide: <MarqueeDemo />,
+    MarqueeCross: <MarqueeDemo cross />,
+    CardFlip: (
       <Sample id="CardFlip" title="양면 카드">
         <button
           className="mx-auto block rounded-[20px] outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
@@ -320,6 +334,8 @@ export default function Example() {
           />
         </button>
       </Sample>
+    ),
+    Tilt3D: (
       <Sample id="Tilt3D" title="포인터에 반응하는 카드">
         <TiltCard className="mx-auto w-full max-w-48">
           <article className="flex min-h-28 flex-col justify-between gap-4 bg-linear-to-br from-indigo-600 via-indigo-800 to-blue-900 p-3.5 text-white">
@@ -333,6 +349,8 @@ export default function Example() {
           </article>
         </TiltCard>
       </Sample>
+    ),
+    FloatingMark: (
       <Sample id="FloatingMark" title="심벌 부유">
         <div className="grid place-items-center py-4">
           <FloatingMark>
@@ -342,6 +360,8 @@ export default function Example() {
           </FloatingMark>
         </div>
       </Sample>
+    ),
+    EdgeGlow: (
       <Sample
         id="EdgeGlow"
         title="외곽 빛"
@@ -357,6 +377,20 @@ export default function Example() {
           </EdgeGlow>
         </div>
       </Sample>
+    ),
+  }
+  if (sample) return cards[sample] ?? null
+  return (
+    <div
+      className="grid w-full min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      data-slot="lab-motion-gallery"
+    >
+      {Object.entries(cards).map(([id, card]) => (
+        <div key={id} className="grid min-w-0 grid-rows-[1fr_auto] gap-1">
+          {card}
+          {renderLink?.(id)}
+        </div>
+      ))}
     </div>
   )
 }

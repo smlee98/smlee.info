@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import { useState } from "react"
 import { Blocks, NotebookText } from "lucide-react"
 
 import {
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/sidebar"
 
 export default function Example() {
+  const [section, select] = useState("컴포넌트")
   return (
     <SidebarProvider
       defaultOpen={false}
@@ -30,19 +31,25 @@ export default function Example() {
         <SidebarContent>
           <SidebarMenu className="p-2">
             <SidebarMenuItem>
-              <SidebarMenuButton asChild isActive>
-                <Link href="/components">
-                  <Blocks />
-                  <span>컴포넌트</span>
-                </Link>
+              <SidebarMenuButton
+                type="button"
+                isActive={section === "컴포넌트"}
+                aria-pressed={section === "컴포넌트"}
+                onClick={() => select("컴포넌트")}
+              >
+                <Blocks />
+                <span>컴포넌트</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
-                <Link href="/blog">
-                  <NotebookText />
-                  <span>블로그</span>
-                </Link>
+              <SidebarMenuButton
+                type="button"
+                isActive={section === "블로그"}
+                aria-pressed={section === "블로그"}
+                onClick={() => select("블로그")}
+              >
+                <NotebookText />
+                <span>블로그</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -54,9 +61,11 @@ export default function Example() {
           작업실
         </div>
         <div className="grid gap-1 p-2 pt-4 text-sm">
-          <strong>내 문서</strong>
+          <strong>{section === "블로그" ? "블로그 초안" : "내 문서"}</strong>
           <span className="text-xs text-muted-foreground">
-            최근에 편집한 파일 3개
+            {section === "블로그"
+              ? "발행을 기다리는 글 2개"
+              : "최근에 편집한 파일 3개"}
           </span>
         </div>
       </div>

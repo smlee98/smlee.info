@@ -5,14 +5,19 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 export default function Example({
   variant = "line",
   orientation = "horizontal",
+  selected = "overview",
+  onEdit,
 }: {
+  selected?: string
+  onEdit?: (next: { selected: string }) => void
   variant?: "default" | "line"
   orientation?: "horizontal" | "vertical"
 } = {}) {
   return (
     <Tabs
       orientation={orientation}
-      defaultValue="overview"
+      defaultValue={selected}
+      onValueChange={(selected) => onEdit?.({ selected })}
       className="w-full max-w-72"
     >
       <TabsList variant={variant} aria-label="프로젝트 메뉴">

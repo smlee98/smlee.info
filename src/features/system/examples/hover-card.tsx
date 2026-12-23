@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -10,13 +10,23 @@ import {
 } from "@/components/ui/hover-card"
 
 export default function Example() {
+  const [open, setOpen] = useState(false)
   return (
-    <HoverCard openDelay={240} closeDelay={100}>
+    <HoverCard
+      open={open}
+      onOpenChange={setOpen}
+      openDelay={240}
+      closeDelay={100}
+    >
       <HoverCardTrigger asChild>
-        <Button asChild variant="outline">
-          <Link href="/" aria-label="이승민 프로필">
-            이승민
-          </Link>
+        <Button
+          type="button"
+          variant="outline"
+          aria-label="이승민 프로필"
+          aria-expanded={open}
+          onClick={() => setOpen(true)}
+        >
+          이승민
         </Button>
       </HoverCardTrigger>
       <HoverCardContent className="flex w-60 items-center gap-2 rounded-3xl p-3">

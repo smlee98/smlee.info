@@ -81,7 +81,7 @@ export type AgendaEntry = {
   title: string
   detail?: string
   durationMinutes?: number
-  tone?: "blue" | "mint" | "violet" | "amber"
+  tone?: "blue" | "mint" | "violet" | "amber" | "slate"
 }
 function shiftDay(day: string, amount: number) {
   const date = new Date(day + "T00:00:00Z")
@@ -91,12 +91,12 @@ function shiftDay(day: string, amount: number) {
 }
 
 const agendaTones = {
-  blue: "border-blue-500/45 bg-blue-100 text-blue-950 dark:bg-blue-950 dark:text-blue-100",
-  mint: "border-emerald-500/45 bg-emerald-100 text-emerald-950 dark:bg-emerald-950 dark:text-emerald-100",
-  violet:
-    "border-violet-500/45 bg-violet-100 text-violet-950 dark:bg-violet-950 dark:text-violet-100",
-  amber:
-    "border-amber-500/45 bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-100",
+  blue: "[--event-color:var(--ui-action,var(--primary))]",
+  slate:
+    "[--event-color:var(--color-slate-500)] dark:[--event-color:var(--color-slate-400)]",
+  mint: "[--event-color:var(--color-emerald-500)]",
+  violet: "[--event-color:var(--color-violet-500)]",
+  amber: "[--event-color:var(--color-amber-500)]",
 }
 
 function minutesOf(time: string) {
@@ -143,88 +143,96 @@ function agendaSlots(rows: AgendaEntry[]) {
   return dated
 }
 
-function AgendaWeek({
-  rows,
-  day,
-  onDayChange,
-  locale,
-}: {
-  rows: AgendaEntry[]
+type AgendaNavigation = {
   day: string
   onDayChange: (value: string) => void
   locale: string
-}) {
-  const id = useId()
+  toolbar?: ReactNode
+}
+
+function agendaDate(
+  locale: string,
+  value: string,
+  options: Intl.DateTimeFormatOptions
+) {
+  return new Date(value + "T00:00:00Z").toLocaleDateString(locale, {
+    timeZone: "UTC",
+    ...options,
+  })
+}
+
+function weekOf(day: string) {
   const selected = new Date(day + "T00:00:00Z")
   const monday = shiftDay(day, -((selected.getUTCDay() + 6) % 7))
-  const week = Array.from({ length: 7 }, (_, index) => shiftDay(monday, index))
-  const formatted = (value: string, options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(locale, { timeZone: "UTC", ...options }).format(
-      new Date(value + "T00:00:00Z")
-    )
-  const columns = week.map((value) => ({
-    value,
-    slots: agendaSlots(rows.filter((entry) => entry.day === value)),
-  }))
-  const slots = columns.flatMap((column) => column.slots)
-  const first =
-    Math.floor(Math.min(480, ...slots.map((slot) => slot.minute)) / 60) * 60
-  const last =
-    Math.ceil(Math.max(1080, ...slots.map((slot) => slot.end)) / 60) * 60
-  const span = last - first
-  const step = span > 720 ? 180 : 120
-  const times = Array.from(
-    { length: Math.floor(span / step) + 1 },
-    (_, i) => first / 60 + (i * step) / 60
-  )
-  if (times.at(-1) !== last / 60) times.push(last / 60)
-  const heights = { height: Math.max(256, span * 0.44) }
-  const position = (minute: number) => (100 * (minute - first)) / span + "%"
+  return Array.from({ length: 7 }, (_, index) => shiftDay(monday, index))
+}
+
+function AgendaHeader({
+  day,
+  onDayChange,
+  locale,
+  toolbar,
+  weekly = false,
+}: AgendaNavigation & { weekly?: boolean }) {
+  const id = useId()
+  const week = weekOf(day)
+  const step = weekly ? 7 : 1
+
   return (
-    <section
-      data-slot="agenda-week"
-      aria-label="주간 시간표"
-      className="hidden overflow-hidden rounded-2xl border @min-[34rem]/agenda:block"
-    >
-      <div className="flex items-center justify-between gap-3 px-4 py-3">
-        <div className="min-w-0">
-          <h2 className="truncate text-sm font-semibold">
-            {formatted(day, { year: "numeric", month: "long" })}
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            {formatted(week[0], { month: "short", day: "numeric" })} –{" "}
-            {formatted(week[6], { month: "short", day: "numeric" })}
-          </p>
-        </div>
-        <div className="flex items-center gap-1">
+    <nav aria-label={weekly ? "주간 탐색" : "날짜 탐색"}>
+      <div className="flex items-center justify-between gap-2 px-3 pt-3 pb-1 @min-[34rem]/agenda:px-5 @min-[34rem]/agenda:pt-4">
+        <div className="flex min-w-0 flex-1 items-center gap-1">
+          {weekly ? (
+            <h2 className="me-2 truncate text-lg font-semibold tracking-tight">
+              {agendaDate(locale, day, { year: "numeric", month: "long" })}
+            </h2>
+          ) : (
+            <div className="me-auto w-36 min-w-0 @min-[34rem]/agenda:me-2">
+              <DatePicker
+                label=""
+                className="h-9 rounded-lg border-transparent bg-transparent ps-1 text-base font-semibold tracking-tight hover:bg-muted md:text-base"
+                value={day}
+                onValueChange={(next) => {
+                  if (next) onDayChange(next)
+                }}
+                aria-label="일정 날짜"
+                locale={locale}
+              />
+            </div>
+          )}
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="이전 주"
-            onClick={() => onDayChange(shiftDay(day, -7))}
+            aria-label={weekly ? "이전 주" : "이전 날짜"}
+            onClick={() => onDayChange(shiftDay(day, -step))}
           >
-            <ChevronLeft />
+            <ChevronLeft className="rtl:rotate-180" />
           </Button>
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="다음 주"
-            onClick={() => onDayChange(shiftDay(day, 7))}
+            aria-label={weekly ? "다음 주" : "다음 날짜"}
+            onClick={() => onDayChange(shiftDay(day, step))}
           >
-            <ChevronRight />
+            <ChevronRight className="rtl:rotate-180" />
           </Button>
         </div>
+        {toolbar}
       </div>
-      <div className="grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))] border-t">
-        <span className="flex items-center justify-center bg-muted/35 text-[10px] text-muted-foreground">
-          시간
-        </span>
+      <div
+        className={cn(
+          "grid grid-cols-7",
+          weekly
+            ? "ms-14 me-5 mb-3"
+            : "mx-2 border-b border-border/60 pb-1 @min-[34rem]/agenda:mx-5"
+        )}
+      >
         {week.map((value) => (
           <button
             type="button"
             id={id + value}
             key={value}
-            aria-label={formatted(value, {
+            aria-label={agendaDate(locale, value, {
               month: "long",
               day: "numeric",
               weekday: "long",
@@ -232,7 +240,7 @@ function AgendaWeek({
             aria-pressed={value === day}
             tabIndex={value === day ? 0 : -1}
             data-agenda-day={value}
-            className="flex min-w-0 flex-col items-center gap-0.5 border-s bg-muted/35 py-2 text-[11px] text-muted-foreground outline-none hover:bg-muted focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-pressed:bg-blue-500/8 aria-pressed:text-blue-800 dark:aria-pressed:text-blue-300"
+            className="group flex min-w-0 flex-col items-center gap-1 rounded-lg py-1.5 text-xs text-muted-foreground outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             onClick={() => onDayChange(value)}
             onKeyDown={(event) => {
               const rtl =
@@ -264,28 +272,63 @@ function AgendaWeek({
                 )
             }}
           >
-            <span>{formatted(value, { weekday: "short" })}</span>
+            <span>{agendaDate(locale, value, { weekday: "short" })}</span>
             <span
               className={cn(
-                "grid size-6 place-items-center rounded-full text-xs font-semibold tabular-nums",
+                "grid size-7 place-items-center rounded-full text-sm font-semibold text-foreground tabular-nums transition-colors group-hover:bg-muted motion-reduce:transition-none",
                 value === day &&
-                  "bg-[var(--ui-action,var(--primary))] text-[var(--ui-action-fg,var(--primary-foreground))]"
+                  "bg-[var(--ui-action,var(--primary))] text-[var(--ui-action-fg,var(--primary-foreground))] group-hover:bg-[var(--ui-action,var(--primary))]"
               )}
             >
-              {formatted(value, { day: "numeric" }).replace(/일$/, "")}
+              {agendaDate(locale, value, { day: "numeric" }).replace(/일$/, "")}
             </span>
           </button>
         ))}
-        <div
-          style={heights}
-          aria-hidden
-          className="relative border-t bg-muted/25"
-        >
+      </div>
+    </nav>
+  )
+}
+
+function AgendaWeek({
+  rows,
+  ...navigation
+}: AgendaNavigation & { rows: AgendaEntry[] }) {
+  const { day, locale } = navigation
+  const week = weekOf(day)
+  const columns = week.map((value) => ({
+    value,
+    slots: agendaSlots(rows.filter((entry) => entry.day === value)),
+  }))
+  const slots = columns.flatMap((column) => column.slots)
+  const first =
+    Math.floor(Math.min(480, ...slots.map((slot) => slot.minute)) / 60) * 60
+  const last =
+    Math.ceil(Math.max(1080, ...slots.map((slot) => slot.end)) / 60) * 60
+  const span = last - first
+  const step = span > 720 ? 180 : 120
+  const times = Array.from(
+    { length: Math.floor(span / step) + 1 },
+    (_, i) => first / 60 + (i * step) / 60
+  )
+  if (times.at(-1) !== last / 60) times.push(last / 60)
+  const pixelsPerMinute = 0.56
+  const heights = { height: span * pixelsPerMinute }
+  const position = (minute: number) => (100 * (minute - first)) / span + "%"
+
+  return (
+    <section
+      data-slot="agenda-week"
+      aria-label="주간 시간표"
+      className="hidden pb-5 @min-[34rem]/agenda:block"
+    >
+      <AgendaHeader {...navigation} weekly />
+      <div className="me-5 grid grid-cols-[3.5rem_repeat(7,minmax(0,1fr))] border-e border-border/40">
+        <div style={heights} aria-hidden className="relative">
           {times.map((hour) => (
             <time
               key={hour}
               style={{ top: position(hour * 60) }}
-              className="absolute end-2 -translate-y-1/2 rounded-sm bg-popover px-0.5 text-[10px] text-muted-foreground tabular-nums first:translate-y-0 last:-translate-y-full"
+              className="absolute end-3 -translate-y-1/2 text-[11px] text-muted-foreground tabular-nums"
             >
               {String(hour).padStart(2, "0")}:00
             </time>
@@ -295,22 +338,19 @@ function AgendaWeek({
           <section
             key={value}
             style={heights}
-            aria-label={formatted(value, {
+            aria-label={agendaDate(locale, value, {
               weekday: "long",
               month: "long",
               day: "numeric",
             })}
-            className={cn(
-              "relative min-w-0 border-s border-t",
-              value === day && "bg-blue-500/4"
-            )}
+            className="relative min-w-0 border-s border-border/40"
           >
             {times.map((hour) => (
               <span
                 key={hour}
                 aria-hidden
                 style={{ top: position(hour * 60) }}
-                className="pointer-events-none absolute inset-x-0 border-t border-border/60 first:hidden last:hidden"
+                className="pointer-events-none absolute inset-x-0 border-t border-border/60"
               />
             ))}
             <ul className="absolute inset-0 list-none">
@@ -327,19 +367,22 @@ function AgendaWeek({
                     .filter(Boolean)
                     .join(" · ")}
                   className={cn(
-                    "absolute overflow-hidden rounded-md border-s-2 px-1 py-0.5 text-[11px] leading-tight",
+                    "absolute flex flex-col justify-center overflow-hidden rounded-md bg-[color-mix(in_oklab,var(--event-color)_11%,var(--popover))] px-1.5 text-[11px] leading-snug before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-full before:bg-[var(--event-color)] @min-[48rem]/agenda:px-2.5 @min-[48rem]/agenda:text-[13px] dark:bg-[color-mix(in_oklab,var(--event-color)_17%,var(--popover))]",
                     agendaTones[entry.tone ?? "blue"]
                   )}
                 >
+                  <strong className="block shrink-0 truncate font-semibold tracking-tight">
+                    {entry.title}
+                  </strong>
                   <time
                     dateTime={entry.time}
-                    className="block text-[10px] tabular-nums opacity-85"
+                    className={cn(
+                      "shrink-0 text-[11px] text-foreground/65 tabular-nums",
+                      (end - minute) * pixelsPerMinute < 36 && "sr-only"
+                    )}
                   >
                     {entry.time}
                   </time>
-                  <strong className="block truncate font-semibold">
-                    {entry.title}
-                  </strong>
                   {entry.detail && (
                     <span className="sr-only">{entry.detail}</span>
                   )}
@@ -366,23 +409,23 @@ export function Agenda({
   onDayChange,
   locale = "ko-KR",
   view = "list",
+  toolbar,
 }: {
   rows: AgendaEntry[]
   day?: string
   onDayChange?: (value: string) => void
   locale?: string
   view?: "list" | "week"
+  toolbar?: ReactNode
 }) {
-  const showWeek =
-    view === "week" &&
-    day &&
-    onDayChange &&
-    !Number.isNaN(new Date(day + "T00:00:00Z").valueOf())
+  const canNavigate =
+    day && onDayChange && !Number.isNaN(new Date(day + "T00:00:00Z").valueOf())
+  const showWeek = view === "week" && canNavigate
   const days = Array.from(new Set(rows.map((row) => row.day))).sort()
   const active = day ? days.filter((entry) => entry === day) : days
   return (
     <section
-      className="@container/agenda w-full rounded-2xl border border-border/70 bg-popover p-3"
+      className="@container/agenda w-full rounded-2xl border border-border/50 bg-popover"
       aria-label="일정"
     >
       {showWeek && (
@@ -391,88 +434,71 @@ export function Agenda({
           day={day}
           onDayChange={onDayChange}
           locale={locale}
+          toolbar={toolbar}
         />
       )}
       <div
         className={showWeek ? "@min-[34rem]/agenda:hidden" : undefined}
         data-slot="agenda-list"
       >
-        {day && onDayChange && (
-          <nav
-            aria-label="날짜 탐색"
-            className="mb-3 flex items-center justify-between gap-1"
-          >
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              aria-label="이전 날짜"
-              onClick={() => onDayChange(shiftDay(day, -1))}
-            >
-              <ChevronLeft />
-            </Button>
-            <div className="min-w-0 flex-1">
-              <DatePicker
-                label=""
-                value={day}
-                onValueChange={(next) => {
-                  if (next) onDayChange(next)
-                }}
-                aria-label="일정 날짜"
-                locale={locale}
-              />
-            </div>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              aria-label="다음 날짜"
-              onClick={() => onDayChange(shiftDay(day, 1))}
-            >
-              <ChevronRight />
-            </Button>
-          </nav>
+        {canNavigate && (
+          <AgendaHeader
+            day={day}
+            onDayChange={onDayChange}
+            locale={locale}
+            toolbar={toolbar}
+          />
         )}
         {active.length === 0 ? (
-          <EmptyState
-            title="일정이 없어요"
-            description="다른 날짜를 확인해 보세요."
-          />
+          <p
+            role="status"
+            className="py-10 text-center text-sm text-muted-foreground"
+          >
+            일정이 없어요
+          </p>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-3 px-4 pb-2 @min-[34rem]/agenda:px-6">
             {active.map((day) => (
               <section key={day}>
-                <h3 className="text-xs font-semibold text-muted-foreground">
+                <h3
+                  className={
+                    canNavigate ? "sr-only" : "pt-4 text-sm font-semibold"
+                  }
+                >
                   <time dateTime={day}>
-                    {new Date(day + "T00:00:00Z").toLocaleDateString(locale, {
+                    {agendaDate(locale, day, {
                       month: "long",
                       day: "numeric",
                       weekday: "short",
-                      timeZone: "UTC",
                     })}
                   </time>
                 </h3>
-                <ul className="mt-1 grid gap-1">
+                <ul className="divide-y divide-border/55">
                   {rows
                     .filter((row) => row.day === day)
                     .sort((a, b) => a.time.localeCompare(b.time))
                     .map((row) => (
                       <li
-                        className="flex items-start gap-2.5 rounded-xl border bg-muted/40 px-2.5 py-2 text-sm"
+                        className="flex items-baseline gap-3 py-3.5 text-sm"
                         key={row.id}
                       >
                         <time
                           dateTime={row.time}
-                          className="mt-0.5 text-xs text-muted-foreground tabular-nums"
+                          className="w-10 shrink-0 text-[13px] text-muted-foreground tabular-nums"
                         >
                           {row.time}
                         </time>
                         <span
-                          className="mt-1 h-3 w-0.5 shrink-0 rounded-full bg-[var(--ui-action,var(--primary))]"
+                          className={cn(
+                            "mt-1.5 size-1.5 shrink-0 self-start rounded-full bg-[var(--event-color)]",
+                            agendaTones[row.tone ?? "blue"]
+                          )}
                           aria-hidden
                         />
                         <span className="min-w-0">
-                          <span className="font-medium">{row.title}</span>
+                          <span className="font-semibold">{row.title}</span>
                           {row.detail && (
-                            <span className="block text-[11px] text-muted-foreground">
+                            <span className="mt-0.5 block text-xs text-muted-foreground">
                               {row.detail}
                             </span>
                           )}

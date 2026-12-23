@@ -1,0 +1,71 @@
+/* Brief visual cues on the list only. The example always owns its actual state. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-previewing][data-demo="switch"]
+    label:first-child
+    [data-slot="switch-thumb"]::before {
+    animation: preview-switch 880ms cubic-bezier(0.22, 0.76, 0.27, 1);
+  }
+  [data-previewing][data-demo="tabs"]
+    [data-variant="line"][data-orientation="horizontal"]
+    > [data-slot="tabs-indicator"] {
+    transform-origin: left;
+    animation: preview-tabs 880ms cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  [data-previewing][data-demo="number-roll"]
+    [aria-live="polite"]
+    [aria-hidden="true"]
+    > :last-child
+    > .absolute {
+    text-shadow: 0 1lh currentColor;
+    animation: preview-digit 480ms cubic-bezier(0.35, 0, 0.18, 1);
+  }
+  [data-previewing] [data-slot="carousel-track"] {
+    animation: preview-carousel 900ms cubic-bezier(0.32, 0, 0.18, 1);
+  }
+  [data-previewing] [data-slot="scroll-shadow"] > div {
+    animation: preview-scroll 960ms cubic-bezier(0.32, 0, 0.18, 1);
+  }
+  [data-previewing] [data-slot="holo-card"] {
+    animation: preview-tilt 980ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+}
+@keyframes preview-switch {
+  35% {
+    width: var(--switch-pressed);
+  }
+  70% {
+    width: calc(var(--switch-thumb) - 1px);
+  }
+}
+@keyframes preview-tabs {
+  38% {
+    scale: 1.32 1;
+    translate: 2px 0;
+  }
+  76% {
+    scale: 0.97 1;
+  }
+}
+@keyframes preview-digit {
+  to {
+    translate: 0 -100%;
+  }
+}
+@keyframes preview-carousel {
+  42% {
+    translate: -9px 0;
+  }
+}
+@keyframes preview-scroll {
+  42% {
+    translate: 0 -9px;
+  }
+}
+@keyframes preview-tilt {
+  40% {
+    transform: perspective(760px) rotateX(4deg) rotateY(-6deg);
+  }
+  75% {
+    transform: perspective(760px) rotateX(-1deg) rotateY(1deg);
+  }
+}

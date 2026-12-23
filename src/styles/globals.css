@@ -6,6 +6,8 @@
 @import "./style-preview.css";
 @import "./primitives.css";
 @import "./system.css";
+@import "./showcase-detail.css";
+@import "./showcase-hints.css";
 @import "./panels.css";
 @import "./floating-panels.css";
 @import "./lab-core.css";
@@ -477,7 +479,7 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased break-keep text-pretty;
+    @apply bg-background text-pretty break-keep text-foreground antialiased;
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
   }

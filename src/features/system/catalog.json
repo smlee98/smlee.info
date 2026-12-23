@@ -578,7 +578,7 @@
     "keywords": "카드",
     "title": "문서 카드",
     "behavior": "설명",
-    "verify": "문서 제목과 수정일, 우측 메뉴를 구분해 카드 열기와 메뉴 열기를 분리한다",
+    "verify": "문서 미리보기를 펼치고 저장 상태를 별도로 바꾼다",
     "frame": "scene",
     "playback": "interactive"
   },
@@ -974,7 +974,7 @@
     "keywords": "내비게이션바 네비게이션",
     "title": "상단 탐색",
     "behavior": "탐색",
-    "verify": "넓은 화면의 링크가 좁은 화면에서 메뉴로 전환된다",
+    "verify": "넓은 화면에서는 직접, 좁은 화면에서는 메뉴를 열어 미리보기 영역을 바꾼다",
     "frame": "group",
     "playback": "interactive"
   },
@@ -1370,7 +1370,7 @@
     "keywords": "에이전트 진행",
     "title": "작업 단계 표시",
     "behavior": "피드백",
-    "verify": "자료 확인·정리·완료 중 현재 단계 하나에만 움직임을 둔다",
+    "verify": "릴리스 노트 준비를 시작하고 중단·재시도 후 검토 요청까지 마친다",
     "frame": "scene",
     "playback": "interactive"
   },
@@ -1624,6 +1624,105 @@
     "title": "파형 탐색",
     "behavior": "수치",
     "verify": "파형 위 재생 위치를 옮기면 시간 표시가 동기화된다",
+    "frame": "single",
+    "playback": "interactive"
+  },
+  {
+    "name": "BottomTab",
+    "slug": "bottom-tab",
+    "group": "탐색",
+    "keywords": "하단바 하단탭 내비게이션 네비게이션 bottom navigation",
+    "title": "하단 내비게이션",
+    "behavior": "선택",
+    "verify": "탭을 누르거나 드래그한 뒤 놓으면 선택이 한 번만 바뀐다",
+    "frame": "single",
+    "playback": "interactive"
+  },
+  {
+    "name": "CheckResult",
+    "slug": "check-result",
+    "group": "피드백",
+    "keywords": "성공 체크 애니메이션",
+    "title": "완료 표시",
+    "behavior": "피드백",
+    "verify": "두 종류의 완료 표시를 직접 재생하고 정지 상태를 확인한다",
+    "frame": "single",
+    "playback": "interactive"
+  },
+  {
+    "name": "FlipCard",
+    "slug": "flip-card",
+    "group": "데이터 표시",
+    "keywords": "뒤집기 앞면 뒷면",
+    "title": "양면 카드",
+    "behavior": "선택",
+    "verify": "키보드와 터치로 카드를 뒤집어 다시 앞면으로 돌아온다",
+    "frame": "scene",
+    "playback": "interactive"
+  },
+  {
+    "name": "TextTyping",
+    "slug": "text-typing",
+    "group": "타이포그래피",
+    "keywords": "자모 타자기 한 줄 두 줄",
+    "title": "한글 타이핑",
+    "behavior": "피드백",
+    "verify": "한글이 조합되고 줄이 바뀌면서 입력이 완성된다",
+    "frame": "single",
+    "playback": "interactive"
+  },
+  {
+    "name": "TextReveal",
+    "slug": "text-reveal",
+    "group": "타이포그래피",
+    "keywords": "텍스트 글자 줄 단위 등장",
+    "title": "문구 등장",
+    "behavior": "피드백",
+    "verify": "한 문구를 줄이나 글자 단위로 나누어 재생한다",
+    "frame": "single",
+    "playback": "interactive"
+  },
+  {
+    "name": "StreamingText",
+    "slug": "streaming-text",
+    "group": "AI",
+    "keywords": "스트리밍 단어 응답 생성",
+    "title": "점진적 응답",
+    "behavior": "피드백",
+    "verify": "추가되는 단어를 읽고 중단한 뒤 다시 재생한다",
+    "frame": "group",
+    "playback": "interactive"
+  },
+  {
+    "name": "ScrollHeader",
+    "slug": "scroll-header",
+    "group": "탐색",
+    "keywords": "ScrollScene 읽기 진행률 고정 헤더 스크롤",
+    "title": "스크롤 고정 제목",
+    "behavior": "탐색",
+    "verify": "스크롤한 위치에 따라 제목과 읽기 진행률이 바뀐다",
+    "frame": "scene",
+    "playback": "interactive"
+  },
+  {
+    "name": "ScrollReveal",
+    "slug": "scroll-reveal",
+    "group": "유틸리티",
+    "keywords": "목록 행 등장 스크롤",
+    "title": "스크롤 등장",
+    "behavior": "탐색",
+    "verify": "화면에 들어온 항목부터 나타나고 위로 돌아와도 유지된다",
+    "frame": "scene",
+    "playback": "interactive"
+  },
+  {
+    "name": "Marquee",
+    "slug": "marquee",
+    "group": "데이터 표시",
+    "keywords": "교차 마키 마퀴 무한 스크롤",
+    "title": "흐르는 목록",
+    "behavior": "피드백",
+    "verify": "흐르는 방향을 바꾸고 정지하거나 다시 재생한다",
     "frame": "single",
     "playback": "interactive"
   }

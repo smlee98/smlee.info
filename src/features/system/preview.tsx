@@ -35,14 +35,17 @@ export function PreviewFrame({
   return (
     <div
       ref={ref}
-      data-ui-demo={slug}
-      data-detail={detail}
+      data-ui-demo={detail ? undefined : slug}
       data-configurable={configurable}
       className={detail ? "showcase-detail" : "showcase-frame"}
     >
       <Suspense
         fallback={
-          <span role="status" className="text-sm text-muted-foreground">
+          <span
+            data-preview-loading=""
+            role="status"
+            className="text-sm text-muted-foreground"
+          >
             불러오는 중…
           </span>
         }
@@ -63,9 +66,11 @@ export function PreviewFrame({
 export function PreviewCollection({
   children,
   inventory,
+  connect,
 }: {
   children: ReactNode
   inventory: readonly unknown[]
+  connect?: (root: HTMLElement) => (() => void) | undefined
 }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -82,13 +87,15 @@ export function PreviewCollection({
     function syncVisibility() {
       root?.toggleAttribute("data-paused", document.hidden)
     }
+    const disconnect = connect?.(root)
     syncVisibility()
     document.addEventListener("visibilitychange", syncVisibility)
     return () => {
+      disconnect?.()
       observer.disconnect()
       document.removeEventListener("visibilitychange", syncVisibility)
     }
-  }, [inventory])
+  }, [connect, inventory])
   return (
     <div className="showcase-collection" ref={ref}>
       {children}

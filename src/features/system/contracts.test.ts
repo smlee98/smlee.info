@@ -12,14 +12,41 @@ import catalog from "./catalog.json"
 import { examples } from "./examples"
 import { groupComponents, groups, showcaseSections } from "./groups"
 import { exampleSource, options } from "./options"
+import { numberExamples, promoted, samples } from "./samples"
 import { scenarios } from "./scenarios"
 
 describe("studio component contracts", () => {
-  it("keeps the 148 slugs unique and resolves each preview", () => {
-    expect(catalog).toHaveLength(148)
+  it("keeps the 148 original and nine promoted slugs unique and resolves each preview", () => {
+    expect(catalog).toHaveLength(148 + 9)
     expect(Object.keys(examples).sort()).toEqual(
       catalog.map((r) => r.slug).sort()
     )
+  })
+  it("connects each public lab to a searchable destination and keeps native matches first", () => {
+    const entries = Object.keys(playground).map((slug) => ({
+      slug,
+      title: slug,
+    }))
+    const search = (q: string) =>
+      groupComponents(entries, "", q).flatMap((section) =>
+        section.items.map((item) => item.slug)
+      )
+    expect(promoted.size).toBe(9)
+    expect(samples.filter((item) => promoted.has(item.slug))).toHaveLength(13)
+    expect(new Set(samples.map((item) => item.id)).size).toBe(33)
+    expect(samples).toHaveLength(33)
+    for (const { id, label, slug, alias, scenario } of samples) {
+      expect(scenarios[scenario]).toBeDefined()
+      for (const term of [id, label, alias]) {
+        if (term) expect(search(term)).toContain(slug)
+      }
+    }
+    expect(search("NumberRoll").slice(0, 2)).toEqual([
+      "number-roll",
+      "number-value",
+    ])
+    expect(search("NumberField")).toEqual(["number-value"])
+    expect(search("NumberStepper")).toEqual(["number-roll"])
   })
   it("mixes existing and new examples once in each functional group", () => {
     const entries = Object.keys(playground).map((slug) => ({
@@ -31,7 +58,7 @@ describe("studio component contracts", () => {
     const all = sections.flatMap((section) =>
       section.items.map((item) => item.slug)
     )
-    expect(all).toHaveLength(160)
+    expect(all).toHaveLength(148 + 12 + 9 - 2)
     expect(new Set(all).size).toEqual(all.length)
     const buttons = groupComponents(entries, "버튼", "")[0].items.map(
       (item) => item.slug
@@ -60,13 +87,16 @@ describe("studio component contracts", () => {
       "button",
       "switch",
       "tabs",
-      "number-stepper",
+      "number-roll",
       "input",
       "toast",
     ])
     const all = [first, ...rest].flatMap((section) => section.items)
     expect(all.map((i) => i.slug).sort()).toEqual(
-      [...catalog, ...entries].map((i) => i.slug).sort()
+      [...catalog, ...entries]
+        .map((i) => i.slug)
+        .filter((slug) => !numberExamples.some((n) => n.slug === slug))
+        .sort()
     )
     for (const item of all) {
       expect(["single", "group", "scene", "wide"]).toContain(item.frame)

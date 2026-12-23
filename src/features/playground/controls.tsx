@@ -9,6 +9,7 @@ import { ColorSwatchPicker } from "@/components/ui/color-picker"
 import { Input } from "@/components/ui/input"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { DemoSelect } from "@/components/demo-select"
+import { RelatedSamples } from "@/features/system/related-samples"
 
 import { catalog, quickFields, settings, type Values } from "./catalog"
 import { Demo } from "./demo"
@@ -229,13 +230,28 @@ export function DetailPlayground({ slug }: { slug: string }) {
   const state = useSettings(slug)
   const { values, revision, update } = state
   return (
-    <div className="flex min-w-0 flex-col">
-      <div className="relative flex h-60 items-center justify-center overflow-hidden rounded-xl border bg-background px-4">
-        <Demo slug={slug} values={values} update={update} key={revision} />
-      </div>
-      <div className="flex flex-wrap items-end gap-3 p-3 *:first:flex-1 [&_label]:min-w-28">
-        <Settings state={state} />
-      </div>
+    <div className="showcase-doc flex min-w-0 flex-col gap-4">
+      <section aria-label="미리보기" className="showcase-doc-stage">
+        <p className="showcase-doc-stage-label" aria-hidden="true">
+          미리보기
+        </p>
+        <div className="showcase-detail overflow-hidden">
+          <Demo slug={slug} values={values} update={update} key={revision} />
+        </div>
+        <div className="showcase-doc-controls" data-layout="playground">
+          <span className="showcase-doc-controls-title" aria-hidden="true">
+            예제 설정
+          </span>
+          <div
+            className="showcase-doc-fields"
+            role="group"
+            aria-label="예제 설정"
+          >
+            <Settings state={state} />
+          </div>
+        </div>
+      </section>
+      <RelatedSamples slug={slug} />
       <ExamplePanel slug={slug} values={values} />
     </div>
   )
@@ -244,19 +260,15 @@ export function DetailPlayground({ slug }: { slug: string }) {
 function ExamplePanel({ slug, values }: { slug: string; values: Values }) {
   const code = primaryCode(slug, values) ?? secondaryCode(slug, values)
   return (
-    <div className="min-w-0 rounded-xl border bg-background">
-      <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
+    <div className="showcase-doc-panel">
+      <div className="showcase-doc-panel-header">
         <span className="flex items-center gap-1.5 text-sm font-medium">
           <Code2 className="size-4" />
           사용 예제
         </span>
         <CopyExample getCode={() => code} />
       </div>
-      <pre
-        tabIndex={0}
-        data-example=""
-        className="max-h-72 overflow-auto p-4 font-mono text-[13px]/6 text-foreground"
-      >
+      <pre tabIndex={0} data-example="" className="showcase-doc-snippet">
         {code}
       </pre>
     </div>

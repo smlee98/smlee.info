@@ -52,8 +52,8 @@ export function UsageGuide({
   slug: string
 }) {
   return (
-    <details className="rounded-2xl border px-4 text-sm">
-      <summary className="cursor-pointer py-3 font-medium">
+    <details className="showcase-doc-panel px-4 text-sm">
+      <summary className="showcase-doc-summary cursor-pointer font-medium">
         사용한 Props와 접근성
       </summary>
       {usage.length > 0 && (

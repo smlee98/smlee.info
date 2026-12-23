@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/markdown.tsx",
-      "content": "\"use client\"\n\nimport { Markdown } from \"@/components/ui/chat-format\"\n\nconst text = [\n  \"### 바로 실행할 수 있는 요약\",\n  \"\",\n  \"- **작게 테스트해요.**\",\n  \"- `aria-label`로 버튼의 이름을 추가해요.\",\n  \"\",\n  \"[공식 문서를 참고해요](https://react.dev).\",\n  \"\",\n  \"| 작업 | 상태 |\",\n  \"| --- | --- |\",\n  \"| 예제 작성 | 완료 |\",\n  \"\",\n  \"```tsx\",\n  \"const title = '다음 릴리스';\",\n  \"```\",\n].join(\"\\n\")\nexport default function Example() {\n  return <Markdown className=\"w-full max-w-md\">{text}</Markdown>\n}\n",
+      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\n\nimport { Markdown } from \"@/components/ui/chat-format\"\n\nconst text = [\n  \"### 바로 실행할 수 있는 요약\",\n  \"\",\n  \"- **작게 테스트해요.**\",\n  \"- `aria-label`로 버튼의 이름을 추가해요.\",\n  \"\",\n  \"[공식 문서를 참고해요](SOURCE).\",\n  \"\",\n  \"| 작업 | 상태 |\",\n  \"| --- | --- |\",\n  \"| 예제 작성 | 완료 |\",\n  \"\",\n  \"```tsx\",\n  \"const title = '다음 릴리스';\",\n  \"```\",\n].join(\"\\n\")\nexport default function Example() {\n  const id = useId()\n  const [shown, show] = useState(false)\n  const target = \"#\" + id\n  return (\n    <div\n      className=\"w-full max-w-md\"\n      onClick={(event) => {\n        if (\n          !(event.target instanceof Element) ||\n          event.target.closest(\"a\")?.getAttribute(\"href\") !== target\n        )\n          return\n        event.preventDefault()\n        show(true)\n      }}\n    >\n      <Markdown>{text.replace(\"SOURCE\", target)}</Markdown>\n      <p\n        id={id}\n        hidden={!shown}\n        role=\"status\"\n        className=\"mt-2 rounded-xl bg-muted/70 px-3 py-2 text-xs leading-5 text-muted-foreground\"\n      >\n        문서 요약: 버튼은 키보드로도 실행할 수 있어야 해요.\n      </p>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/markdown.tsx"
     }
@@ -20,9 +20,7 @@
       {
         "name": "Markdown",
         "path": "@/components/ui/chat-format",
-        "props": [
-          "className"
-        ]
+        "props": []
       }
     ]
   },

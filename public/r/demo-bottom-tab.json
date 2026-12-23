@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-bottom-tab",
+  "title": "BottomTab",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/lab-navigation.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/bottom-tab.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Bookmark, Compass, House, UserRound } from \"lucide-react\"\n\nimport { BottomTab } from \"@/components/ui/lab-navigation\"\n\nconst destinations = [\n  { value: \"home\", label: \"홈\", icon: <House size={20} /> },\n  { value: \"explore\", label: \"둘러보기\", icon: <Compass size={20} /> },\n  { value: \"saved\", label: \"저장 목록\", icon: <Bookmark size={20} /> },\n  { value: \"profile\", label: \"내 정보\", icon: <UserRound size={20} /> },\n]\n\nexport default function Example() {\n  const [value, setValue] = useState(\"home\")\n  const current = destinations.find((item) => item.value === value)!\n  return (\n    <div className=\"grid w-full max-w-[260px] min-w-0 gap-4\">\n      <div className=\"grid min-h-16 place-content-center gap-1.5 text-center\">\n        <span className=\"text-xs font-medium text-muted-foreground\">\n          현재 위치\n        </span>\n        <p className=\"text-xl font-semibold tracking-tight\">{current.label}</p>\n      </div>\n      <BottomTab\n        items={destinations}\n        value={value}\n        onValueChange={setValue}\n        label=\"작업실 내비게이션\"\n      />\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/bottom-tab.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "BottomTab",
+        "path": "@/components/ui/lab-navigation",
+        "props": [
+          "items",
+          "value",
+          "onValueChange",
+          "label"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

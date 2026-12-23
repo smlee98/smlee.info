@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 
-import { Button } from "@/components/ui/button"
 import { Agenda, type AgendaEntry } from "@/components/ui/display"
 
 const rows: AgendaEntry[] = [
@@ -21,7 +20,7 @@ const rows: AgendaEntry[] = [
     title: "컴포넌트 검토",
     detail: "디자인 시스템",
     durationMinutes: 90,
-    tone: "violet",
+    tone: "slate",
   },
   {
     id: "3",
@@ -30,7 +29,7 @@ const rows: AgendaEntry[] = [
     title: "팀 점심",
     detail: "1층 라운지",
     durationMinutes: 90,
-    tone: "amber",
+    tone: "slate",
   },
   {
     id: "4",
@@ -38,7 +37,7 @@ const rows: AgendaEntry[] = [
     time: "09:00",
     title: "한 주 계획",
     durationMinutes: 90,
-    tone: "mint",
+    tone: "slate",
   },
   {
     id: "5",
@@ -46,7 +45,6 @@ const rows: AgendaEntry[] = [
     time: "14:00",
     title: "피드백 정리",
     durationMinutes: 120,
-    tone: "violet",
   },
   {
     id: "6",
@@ -54,7 +52,7 @@ const rows: AgendaEntry[] = [
     time: "11:30",
     title: "화면 리뷰",
     durationMinutes: 90,
-    tone: "mint",
+    tone: "slate",
   },
   {
     id: "7",
@@ -69,7 +67,7 @@ const rows: AgendaEntry[] = [
     time: "10:30",
     title: "작업 노트",
     durationMinutes: 90,
-    tone: "violet",
+    tone: "slate",
   },
   {
     id: "9",
@@ -77,58 +75,40 @@ const rows: AgendaEntry[] = [
     time: "13:00",
     title: "다음 주 준비",
     durationMinutes: 90,
-    tone: "mint",
+    tone: "slate",
   },
 ]
 export default function Example() {
   const [day, setDay] = useState("2026-12-23")
   const [view, setView] = useState<"week" | "list">("week")
+
   return (
-    <div className="@container/agenda-demo grid w-full max-w-5xl gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div
-          className={
-            view === "week"
-              ? "flex gap-1 @min-[36rem]/agenda-demo:hidden"
-              : "flex gap-1"
-          }
-        >
-          {["23", "24", "25"].map((value) => (
-            <Button
-              key={value}
-              size="xs"
-              variant={day === "2026-12-" + value ? "default" : "outline"}
-              aria-pressed={day === "2026-12-" + value}
-              onClick={() => setDay("2026-12-" + value)}
-            >
-              {value}일
-            </Button>
-          ))}
-        </div>
-        <div
-          role="group"
-          aria-label="일정 표시 방식"
-          className="hidden w-fit gap-1 rounded-full border bg-popover p-0.5 @min-[36rem]/agenda-demo:flex"
-        >
-          <Button
-            size="xs"
-            variant={view === "week" ? "secondary" : "ghost"}
-            aria-pressed={view === "week"}
-            onClick={() => setView("week")}
+    <div className="w-full max-w-5xl">
+      <Agenda
+        rows={rows}
+        day={day}
+        onDayChange={setDay}
+        view={view}
+        toolbar={
+          <div
+            role="group"
+            aria-label="일정 표시 방식"
+            className="hidden rounded-[10px] bg-muted p-0.5 @min-[34rem]/agenda:flex"
           >
-            주간
-          </Button>
-          <Button
-            size="xs"
-            variant={view === "list" ? "secondary" : "ghost"}
-            aria-pressed={view === "list"}
-            onClick={() => setView("list")}
-          >
-            목록
-          </Button>
-        </div>
-      </div>
-      <Agenda rows={rows} day={day} onDayChange={setDay} view={view} />
+            {(["week", "list"] as const).map((mode) => (
+              <button
+                type="button"
+                key={mode}
+                aria-pressed={mode === view}
+                onClick={() => setView(mode)}
+                className="rounded-lg px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-ring aria-pressed:bg-popover aria-pressed:text-foreground aria-pressed:shadow-xs motion-reduce:transition-none"
+              >
+                {mode === "week" ? "주간" : "목록"}
+              </button>
+            ))}
+          </div>
+        }
+      />
     </div>
   )
 }

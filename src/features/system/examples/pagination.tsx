@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useId, useState } from "react"
 
 import {
   Pagination,
@@ -12,9 +12,10 @@ import {
 } from "@/components/ui/pagination"
 
 export default function Example() {
+  const id = useId()
   const [page, setPage] = useState(1)
   const link = (value: number) => ({
-    href: `?page=${value}`,
+    href: "#" + id,
     onClick: (e: React.MouseEvent) => {
       e.preventDefault()
       setPage(Math.max(1, Math.min(4, value)))
@@ -22,7 +23,7 @@ export default function Example() {
   })
   return (
     <div className="flex flex-col items-center gap-3">
-      <ul className="grid w-full gap-2.5 px-2 text-sm">
+      <ul id={id} className="grid w-full gap-2.5 px-2 text-sm">
         {[
           "시작하기",
           "첫 화면",

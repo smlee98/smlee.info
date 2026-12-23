@@ -401,7 +401,14 @@ export function DatePicker({
   ...props
 }: Pick<
   FieldProps,
-  "name" | "min" | "max" | "disabled" | "readOnly" | "aria-label" | "locale"
+  | "name"
+  | "min"
+  | "max"
+  | "disabled"
+  | "readOnly"
+  | "aria-label"
+  | "locale"
+  | "className"
 > & {
   value: string
   onValueChange: (value: string) => void

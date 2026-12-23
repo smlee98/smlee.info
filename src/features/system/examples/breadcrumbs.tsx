@@ -25,7 +25,11 @@ export default function Example() {
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink href="/">홈</BreadcrumbLink>
+          <BreadcrumbLink asChild>
+            <button type="button" onClick={() => select("처음")}>
+              홈
+            </button>
+          </BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>

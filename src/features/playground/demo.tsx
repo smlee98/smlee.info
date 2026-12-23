@@ -155,6 +155,7 @@ function Animated({ slug, values }: { slug: string; values: Values }) {
       {!reduce && !(slug === "text-flip" && words.length < 2) && (
         <Button
           data-slot="playback"
+          data-preview-playing={play ? "" : undefined}
           size="sm"
           variant="secondary"
           className="min-w-24 rounded-full"

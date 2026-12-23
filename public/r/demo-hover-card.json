@@ -3,9 +3,7 @@
   "name": "demo-hover-card",
   "title": "HoverCard",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "next"
-  ],
+  "dependencies": [],
   "registryDependencies": [
     "https://smlee.info/r/button.json",
     "https://smlee.info/r/hover-card.json"
@@ -13,7 +11,7 @@
   "files": [
     {
       "path": "src/features/system/examples/hover-card.tsx",
-      "content": "\"use client\"\n\nimport Link from \"next/link\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  HoverCard,\n  HoverCardContent,\n  HoverCardTrigger,\n} from \"@/components/ui/hover-card\"\n\nexport default function Example() {\n  return (\n    <HoverCard openDelay={240} closeDelay={100}>\n      <HoverCardTrigger asChild>\n        <Button asChild variant=\"outline\">\n          <Link href=\"/\" aria-label=\"이승민 프로필\">\n            이승민\n          </Link>\n        </Button>\n      </HoverCardTrigger>\n      <HoverCardContent className=\"flex w-60 items-center gap-2 rounded-3xl p-3\">\n        <span\n          aria-hidden\n          className=\"grid size-9 place-items-center rounded-full bg-muted\"\n        >\n          승\n        </span>\n        <div>\n          <p className=\"text-sm font-semibold\">이승민</p>\n          <p className=\"text-xs text-muted-foreground\">프론트엔드 엔지니어</p>\n        </div>\n      </HoverCardContent>\n    </HoverCard>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  HoverCard,\n  HoverCardContent,\n  HoverCardTrigger,\n} from \"@/components/ui/hover-card\"\n\nexport default function Example() {\n  const [open, setOpen] = useState(false)\n  return (\n    <HoverCard\n      open={open}\n      onOpenChange={setOpen}\n      openDelay={240}\n      closeDelay={100}\n    >\n      <HoverCardTrigger asChild>\n        <Button\n          type=\"button\"\n          variant=\"outline\"\n          aria-label=\"이승민 프로필\"\n          aria-expanded={open}\n          onClick={() => setOpen(true)}\n        >\n          이승민\n        </Button>\n      </HoverCardTrigger>\n      <HoverCardContent className=\"flex w-60 items-center gap-2 rounded-3xl p-3\">\n        <span\n          aria-hidden\n          className=\"grid size-9 place-items-center rounded-full bg-muted\"\n        >\n          승\n        </span>\n        <div>\n          <p className=\"text-sm font-semibold\">이승민</p>\n          <p className=\"text-xs text-muted-foreground\">프론트엔드 엔지니어</p>\n        </div>\n      </HoverCardContent>\n    </HoverCard>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/hover-card.tsx"
     }
@@ -24,6 +22,8 @@
         "name": "HoverCard",
         "path": "@/components/ui/hover-card",
         "props": [
+          "open",
+          "onOpenChange",
           "openDelay",
           "closeDelay"
         ]
@@ -39,8 +39,11 @@
         "name": "Button",
         "path": "@/components/ui/button",
         "props": [
-          "asChild",
-          "variant"
+          "type",
+          "variant",
+          "aria-label",
+          "aria-expanded",
+          "onClick"
         ]
       },
       {

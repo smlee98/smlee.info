@@ -2,7 +2,9 @@
 
 import {
   memo,
+  useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -35,6 +37,9 @@ import { examples } from "./examples"
 import { groups, showcaseSections } from "./groups"
 import { exampleSource, options, type Values } from "./options"
 import { PreviewCollection, PreviewFrame } from "./preview"
+import { observeHints, previewMode } from "./preview-motion"
+import { RelatedSamples, sampleLink } from "./related-samples"
+import { numberExamples } from "./samples"
 import { flows, scenarios } from "./scenarios"
 import { Settings } from "./settings"
 import { UsageGuide, type Usage } from "./usage"
@@ -54,6 +59,13 @@ type Item = Pick<
   "name" | "slug" | "group" | "keywords"
 > & { title?: string; frame?: string }
 
+function renderLink(id: string) {
+  return sampleLink(
+    id,
+    (slug) => catalog.find((item) => item.slug === slug)?.title
+  )
+}
+
 type PreviewProps = {
   item: Item
   detail?: boolean
@@ -69,6 +81,10 @@ function Example({
   change,
 }: PreviewProps) {
   const View = examples[item.slug] ?? scenarios[item.slug]?.view
+  const selection =
+    item.slug === "switch" || item.slug === "tabs"
+      ? { onEdit: (next: Values) => change({ ...values, ...next }) }
+      : undefined
   return (
     <PreviewFrame
       slug={item.slug}
@@ -78,14 +94,21 @@ function Example({
     >
       <View
         {...values}
+        {...selection}
+        {...(item.slug === "scenario-motion" ||
+        item.slug === "scenario-feedback"
+          ? { renderLink }
+          : {})}
         key={item.slug === "progress-bar" ? String(values.start) : item.slug}
       />
-      <Settings
-        slug={item.slug}
-        values={values}
-        change={change}
-        detail={detail}
-      />
+      {!detail && (
+        <Settings
+          slug={item.slug}
+          values={values}
+          change={change}
+          detail={false}
+        />
+      )}
     </PreviewFrame>
   )
 }
@@ -119,21 +142,23 @@ function Install({ item }: { item: Item }) {
   const command =
     "npx shadcn@latest add " + getRegistryItemUrl("demo-" + item.slug)
   return (
-    <section className="flex flex-wrap items-center gap-3 rounded-2xl bg-muted/60 px-4 py-3 text-sm">
-      <code className="min-w-0 flex-1 text-xs leading-5 wrap-anywhere">
-        {command}
-      </code>
-      <button
-        type="button"
-        className="font-medium"
-        onClick={() => copy(command)}
-      >
-        {state === "done"
-          ? "복사했어요"
-          : state === "error"
-            ? "복사 실패"
-            : "설치 명령 복사"}
-      </button>
+    <section className="showcase-doc-panel">
+      <div className="showcase-doc-panel-header">
+        <h3>설치</h3>
+        <button
+          type="button"
+          className="showcase-doc-action"
+          aria-live="polite"
+          onClick={() => copy(command)}
+        >
+          {state === "done"
+            ? "복사했어요"
+            : state === "error"
+              ? "복사 실패"
+              : "설치 명령 복사"}
+        </button>
+      </div>
+      <code className="showcase-doc-snippet wrap-anywhere">{command}</code>
     </section>
   )
 }
@@ -167,50 +192,70 @@ function Detail({
     return () => controller.abort()
   }, [item.slug])
   return (
-    <article className="space-y-5">
-      <button
-        type="button"
-        className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-        onClick={back}
-      >
-        <ArrowLeft size={16} />
+    <article className="showcase-doc">
+      <button type="button" className="showcase-doc-back" onClick={back}>
+        <ArrowLeft size={16} aria-hidden="true" />
         목록으로
       </button>
-      <div className="flex items-center justify-between">
+      <header className="showcase-doc-heading">
         <h2
           id="component-heading"
           tabIndex={-1}
-          className="text-2xl font-semibold outline-none"
+          className="showcase-doc-title outline-none"
         >
           {item.title ?? item.name}
-          {item.title && (
-            <span className="ms-3 text-base font-normal text-muted-foreground">
-              {item.name}
-            </span>
-          )}
+          {item.title && <span lang="en">{item.name}</span>}
         </h2>
-      </div>
-      <Example item={item} values={values} change={change} detail />
-      <Install item={item} />
-      <UsageGuide usage={usage} group={item.group} slug={item.slug} />
-      <section className="overflow-hidden rounded-2xl border">
-        <div className="flex items-center justify-between border-b px-4 py-3 text-sm font-medium">
-          사용 예제
-          <button disabled={!code} onClick={() => code && copy(code)}>
-            {state === "done"
-              ? "복사했어요"
-              : state === "error"
-                ? "복사 실패"
-                : "코드 복사"}
-          </button>
-        </div>
-        <pre
-          tabIndex={0}
-          className="max-h-[32rem] overflow-auto bg-surface p-4 text-[13px]/6"
-        >
-          {code === null ? "예제를 불러오지 못했어요." : code || "불러오는 중…"}
-        </pre>
+      </header>
+      <section
+        aria-label="미리보기"
+        className="showcase-doc-stage"
+        data-shape={item.frame ?? "wide"}
+        data-ui-demo={item.slug}
+        data-detail="true"
+      >
+        <p className="showcase-doc-stage-label" aria-hidden="true">
+          미리보기
+        </p>
+        <Example item={item} values={values} change={change} detail />
+        {options[item.slug] && (
+          <div className="showcase-doc-controls">
+            <span className="showcase-doc-controls-title" aria-hidden="true">
+              예제 설정
+            </span>
+            <Settings slug={item.slug} values={values} change={change} detail />
+          </div>
+        )}
       </section>
+      <RelatedSamples slug={item.slug} />
+      <div className="showcase-doc-resources">
+        <p className="showcase-doc-reference">프로젝트에서 사용하기</p>
+        <Install item={item} />
+        <UsageGuide usage={usage} group={item.group} slug={item.slug} />
+        <section className="showcase-doc-panel">
+          <div className="showcase-doc-panel-header">
+            <h3>사용 예제</h3>
+            <button
+              type="button"
+              disabled={!code}
+              className="showcase-doc-action"
+              aria-live="polite"
+              onClick={() => code && copy(code)}
+            >
+              {state === "done"
+                ? "복사했어요"
+                : state === "error"
+                  ? "복사 실패"
+                  : "코드 복사"}
+            </button>
+          </div>
+          <pre tabIndex={0} className="showcase-doc-snippet">
+            {code === null
+              ? "예제를 불러오지 못했어요."
+              : code || "불러오는 중…"}
+          </pre>
+        </section>
+      </div>
     </article>
   )
 }
@@ -239,6 +284,11 @@ export function SystemGallery({ entries }: { entries: Entry[] }) {
     }
   }, [accent])
   const [reduce, setReduce] = useState(false)
+  const [seen] = useState(() => new Set<string>())
+  const connect = useCallback(
+    (root: HTMLElement) => observeHints(root, seen, reduce),
+    [seen, reduce]
+  )
   const scenario = Object.hasOwn(scenarios, component)
     ? scenarios[component]
     : undefined
@@ -251,16 +301,23 @@ export function SystemGallery({ entries }: { entries: Entry[] }) {
   )
   const flowSelect = useRef<HTMLButtonElement>(null)
   const previousDetail = useRef<string | undefined>(undefined)
-  useEffect(() => {
-    const previous = previousDetail.current
-    previousDetail.current = active?.slug
+  useLayoutEffect(() => {
     if (active) {
+      previousDetail.current = active.slug
       document
         .getElementById("component-heading")
         ?.focus({ preventScroll: true })
-    } else if (previous) {
+    } else if (
+      previousDetail.current &&
+      document.activeElement === document.body
+    ) {
+      // Suspense can hide the gallery while the URL updates, releasing focus.
+      // Restore it on reveal too, without overriding focus on another control.
+      const previous = previousDetail.current
+      const owner =
+        numberExamples.find((row) => row.slug === previous)?.owner ?? previous
       const card = document.querySelector<HTMLElement>(
-        '[data-demo="' + previous + '"]'
+        '[data-demo="' + owner + '"]'
       )
       if (!card) {
         flowSelect.current?.focus()
@@ -268,7 +325,7 @@ export function SystemGallery({ entries }: { entries: Entry[] }) {
       }
       card.scrollIntoView({ block: "center", behavior: "instant" })
       card
-        ?.querySelector<HTMLButtonElement>("[data-show-code]")
+        .querySelector<HTMLElement>(".showcase-caption")
         ?.focus({ preventScroll: true })
     }
   }, [active])
@@ -396,7 +453,7 @@ export function SystemGallery({ entries }: { entries: Entry[] }) {
             검색 결과 {count}개
           </span>
           <ReducePreviewMotion.Provider value={reduce}>
-            <PreviewCollection inventory={sections}>
+            <PreviewCollection inventory={sections} connect={connect}>
               {sections.map(({ group, items }) => (
                 <section
                   data-component-group={group}
@@ -417,6 +474,10 @@ export function SystemGallery({ entries }: { entries: Entry[] }) {
                         data-frame={item.frame}
                         data-behavior={item.behavior}
                         data-playback={item.playback}
+                        data-preview-mode={previewMode(
+                          item.slug,
+                          item.playback
+                        )}
                         key={item.slug}
                         data-demo={item.slug}
                       >

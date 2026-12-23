@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-marquee",
+  "title": "Marquee",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react",
+    "motion"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/lab-motion.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/marquee.tsx",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport {\n  BookOpen,\n  Layers,\n  Pause,\n  Play,\n  Search,\n  WandSparkles,\n} from \"lucide-react\"\nimport { useInView, usePageInView } from \"motion/react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Marquee } from \"@/components/ui/lab-motion\"\n\nconst topics = [\n  { name: \"탐색\", Icon: Search },\n  { name: \"컴포넌트\", Icon: Layers },\n  { name: \"모션\", Icon: WandSparkles },\n  { name: \"문서\", Icon: BookOpen },\n]\nconst trail = [topics[2], topics[3], topics[0], topics[1]]\n\nfunction tags(items: typeof topics) {\n  return items.map(({ name, Icon }) => (\n    <span\n      key={name}\n      className=\"inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-popover px-3 py-1.5 text-xs font-medium whitespace-nowrap\"\n    >\n      <Icon\n        aria-hidden\n        className=\"size-3.5 text-[color:var(--ui-action,var(--primary))]\"\n      />\n      {name}\n    </span>\n  ))\n}\n\nexport default function Example({\n  direction = \"forward\",\n}: { direction?: \"forward\" | \"reverse\" | \"cross\" } = {}) {\n  const [playing, setPlaying] = useState(false)\n  const region = useRef<HTMLDivElement>(null)\n  const inView = useInView(region)\n  const pageInView = usePageInView()\n  const moving = playing && inView && pageInView\n  return (\n    <div ref={region} className=\"grid w-full max-w-72 min-w-0 gap-3\">\n      <div\n        className=\"grid min-w-0 gap-2 [mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)]\"\n        role=\"group\"\n        aria-label=\"문서 주제\"\n      >\n        <Marquee paused={!moving} reverse={direction === \"reverse\"}>\n          {tags(topics)}\n        </Marquee>\n        {direction === \"cross\" && (\n          <Marquee paused={!moving} reverse>\n            {tags(trail)}\n          </Marquee>\n        )}\n      </div>\n      <Button\n        variant=\"ghost\"\n        size=\"sm\"\n        className=\"justify-self-center motion-reduce:hidden [[data-ui-motion=reduce]_&]:hidden\"\n        onClick={() => setPlaying((previous) => !previous)}\n      >\n        {playing ? <Pause aria-hidden /> : <Play aria-hidden />}\n        {playing ? \"일시 정지\" : \"흐름 재생\"}\n      </Button>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/marquee.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Marquee",
+        "path": "@/components/ui/lab-motion",
+        "props": [
+          "paused",
+          "reverse"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant",
+          "size",
+          "className",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

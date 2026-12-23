@@ -233,40 +233,62 @@ function Numbers({
   )
 }
 
-export default function Example() {
-  return (
-    <div className="grid w-full max-w-4xl min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+export default function Example({
+  sample,
+  renderLink,
+}: { sample?: string; renderLink?: (id: string) => ReactNode } = {}) {
+  const cards: Record<string, ReactNode> = {
+    DotLoader: (
       <Loader name="DotLoader">
         <LoadingDots size="display" />
       </Loader>
-      <ButtonLoader />
+    ),
+    ButtonLoader: <ButtonLoader />,
+    RadialDotLoader: (
       <Loader name="RadialDotLoader">
         <OrbitLoader />
       </Loader>
+    ),
+    SpinnerLoader: (
       <Loader name="SpinnerLoader">
         <Spinner className="size-[50px]" strokeWidth={3.8} />
       </Loader>
-      <SkeletonCard />
+    ),
+    Skeleton: <SkeletonCard />,
+    SearchLoader: (
       <Loader name="SearchLoader">
         <SearchLoader />
       </Loader>
+    ),
+    ThinkingIndicator: (
       <Loader name="ThinkingIndicator">
         <span className="flex items-center gap-1.5 text-sm">
           <OrbitLoader variant="thinking" className="size-6" />
           <span className="text-muted-foreground">AI가 생각 중</span>
         </span>
       </Loader>
-      <ProgressDemo />
-      <ProgressDemo circle />
-      <ReactionDemo name="BookmarkClick" kind="bookmark" />
-      <ReactionDemo name="LikeClick" kind="like" />
-      <ReactionDemo name="GoodClick" kind="good" />
-      <ReactionDemo name="ClickCountUp" kind="like" count />
-      <CheckDemo ring />
-      <CheckDemo />
-      <Numbers mode="NumberCountUp" />
-      <Numbers mode="NumberRoll" />
-      <Numbers mode="NumberSlot" />
+    ),
+    ProgressBar: <ProgressDemo />,
+    ProgressOval: <ProgressDemo circle />,
+    BookmarkClick: <ReactionDemo name="BookmarkClick" kind="bookmark" />,
+    LikeClick: <ReactionDemo name="LikeClick" kind="like" />,
+    GoodClick: <ReactionDemo name="GoodClick" kind="good" />,
+    ClickCountUp: <ReactionDemo name="ClickCountUp" kind="like" count />,
+    CheckRing: <CheckDemo ring />,
+    CheckPop: <CheckDemo />,
+    NumberCountUp: <Numbers mode="NumberCountUp" />,
+    NumberRoll: <Numbers mode="NumberRoll" />,
+    NumberSlot: <Numbers mode="NumberSlot" />,
+  }
+  if (sample) return cards[sample] ?? null
+  return (
+    <div className="grid w-full max-w-4xl min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {Object.entries(cards).map(([id, card]) => (
+        <div key={id} className="grid min-w-0 grid-rows-[1fr_auto] gap-1">
+          {card}
+          {renderLink?.(id)}
+        </div>
+      ))}
     </div>
   )
 }

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-text-reveal",
+  "title": "TextReveal",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/lab-text.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/text-reveal.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Play } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { TextLineReveal, TextStagger } from \"@/components/ui/lab-text\"\n\nconst lines = [\"작은 변화가\", \"기분 좋은 하루를 만들어요.\"]\n\nfunction RevealPreview({ unit }: { unit: \"line\" | \"character\" }) {\n  const [run, replay] = useState(0)\n  return (\n    <div className=\"grid w-full max-w-64 gap-3\">\n      <div className=\"rounded-2xl border bg-background px-4 py-4 shadow-xs\">\n        <p className=\"mb-2 text-xs font-medium text-muted-foreground\">\n          오늘의 문장\n        </p>\n        <div\n          key={run}\n          className=\"min-h-14 text-lg leading-7 font-semibold tracking-tight\"\n        >\n          {run === 0 ? (\n            lines.map((line) => (\n              <p key={line} className=\"py-[.08em]\">\n                {line}\n              </p>\n            ))\n          ) : unit === \"line\" ? (\n            <TextLineReveal lines={lines} />\n          ) : (\n            lines.map((line) => (\n              <p key={line} className=\"py-[.08em]\">\n                <TextStagger text={line} />\n              </p>\n            ))\n          )}\n        </div>\n      </div>\n      <Button\n        type=\"button\"\n        size=\"sm\"\n        variant=\"secondary\"\n        className=\"mx-auto motion-reduce:hidden [[data-ui-motion=reduce]_&]:hidden\"\n        onClick={() => replay((n) => n + 1)}\n      >\n        <Play aria-hidden />\n        {run > 0 ? \"문구 다시 재생\" : \"문구 재생\"}\n      </Button>\n    </div>\n  )\n}\n\nexport default function Example({\n  unit = \"line\",\n}: { unit?: \"line\" | \"character\" } = {}) {\n  return <RevealPreview key={unit} unit={unit} />\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/text-reveal.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "TextLineReveal",
+        "path": "@/components/ui/lab-text",
+        "props": [
+          "lines"
+        ]
+      },
+      {
+        "name": "TextStagger",
+        "path": "@/components/ui/lab-text",
+        "props": [
+          "text"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "size",
+          "variant",
+          "className",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -1,47 +1,103 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
+import { ArrowRight } from "lucide-react"
 
 import { AgentProgress, type WorkStatus } from "@/components/ui/agent-progress"
 import { Button } from "@/components/ui/button"
 
 export default function Example() {
   const [status, setStatus] = useState<WorkStatus>("pending")
+  const [draft, setDraft] = useState(false)
+  const next = useRef<HTMLButtonElement>(null)
+  const description =
+    status === "pending"
+      ? "모아 둔 변경 사항을 배포 노트로 정리해요."
+      : status === "stopped"
+        ? "이어서 작업할 수 있어요."
+        : status === "error"
+          ? "저장하지 못했어요. 다시 시도해 주세요."
+          : status === "complete"
+            ? "검토할 수 있도록 배포 노트를 전달했어요."
+            : draft
+              ? "초안을 만들었어요. 검토를 요청해 보세요."
+              : "변경 사항을 바탕으로 초안을 정리해요."
+  const action =
+    status === "pending"
+      ? "작업 시작"
+      : status === "stopped"
+        ? "이어서 작업"
+        : status === "error"
+          ? "다시 시도"
+          : status === "complete"
+            ? "처음부터"
+            : draft
+              ? "검토 요청"
+              : "초안 작성 완료"
+
   return (
-    <div className="w-full max-w-sm space-y-2">
+    <div className="w-full max-w-88 min-w-0">
+      <p className="text-xs font-medium text-muted-foreground">다음 배포</p>
       <AgentProgress
-        label="다음 릴리스 준비"
+        label="릴리스 노트 준비"
         status={status}
-        onCancel={() => setStatus("stopped")}
+        onCancel={() => {
+          setStatus("stopped")
+          next.current?.focus({ preventScroll: true })
+        }}
         steps={[
           { id: "one", label: "변경 사항 수집", status: "complete" },
-          { id: "two", label: "릴리스 노트 작성", status },
+          {
+            id: "two",
+            label: "릴리스 노트 작성",
+            status: draft ? "complete" : status,
+          },
           {
             id: "three",
             label: "검토 요청",
-            status: status === "complete" ? "complete" : "pending",
+            status: draft ? status : "pending",
           },
         ]}
       />
-      <div className="flex flex-wrap justify-end gap-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-3">
+        <p className="text-xs leading-5 text-muted-foreground">{description}</p>
         <Button
-          size="xs"
-          variant="outline"
-          onClick={() => setStatus("running")}
-        >
-          {status === "pending" ? "작업 시작" : "재개"}
-        </Button>
-        <Button size="xs" variant="outline" onClick={() => setStatus("error")}>
-          오류 표시
-        </Button>
-        <Button
-          size="xs"
+          ref={next}
+          type="button"
+          className="ms-auto"
+          size="sm"
           variant="secondary"
-          onClick={() => setStatus("complete")}
+          onClick={() => {
+            if (status === "complete") {
+              setDraft(false)
+              setStatus("pending")
+            } else if (status !== "running") {
+              setStatus("running")
+            } else if (!draft) {
+              setDraft(true)
+            } else {
+              setStatus("complete")
+            }
+          }}
         >
-          완료 표시
+          {action}
+          <ArrowRight aria-hidden />
         </Button>
       </div>
+      {status === "stopped" && (
+        <Button
+          type="button"
+          variant="link"
+          size="xs"
+          className="mt-1 px-0 text-muted-foreground"
+          onClick={() => {
+            setStatus("error")
+            next.current?.focus({ preventScroll: true })
+          }}
+        >
+          오류 표시
+        </Button>
+      )}
     </div>
   )
 }

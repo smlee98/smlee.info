@@ -1,0 +1,44 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-check-result",
+  "title": "CheckResult",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/lab-feedback.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/check-result.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { RotateCcw } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { CheckResult } from \"@/components/ui/lab-feedback\"\n\nexport default function Example({\n  variant = \"ring\",\n}: { variant?: \"ring\" | \"pop\" } = {}) {\n  const [run, replay] = useState(0)\n  const [previous, setPrevious] = useState(variant)\n  // Stay still on mount, but show the new motion when the visitor selects it.\n  if (previous !== variant) {\n    setPrevious(variant)\n    replay(run + 1)\n  }\n  return (\n    <div className=\"grid justify-items-center gap-3 text-center\">\n      <div className={!run ? \"[&_*]:animate-none!\" : undefined}>\n        <CheckResult key={run} variant={variant} />\n      </div>\n      <strong className=\"text-sm font-semibold\">업로드를 마쳤어요</strong>\n      <Button\n        variant=\"ghost\"\n        size=\"sm\"\n        className=\"motion-reduce:hidden [[data-ui-motion=reduce]_&]:hidden\"\n        onClick={() => replay((n) => n + 1)}\n      >\n        <RotateCcw aria-hidden /> 모션 재생\n      </Button>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/check-result.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "CheckResult",
+        "path": "@/components/ui/lab-feedback",
+        "props": [
+          "key",
+          "variant"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant",
+          "size",
+          "className",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

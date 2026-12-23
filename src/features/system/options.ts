@@ -2,6 +2,13 @@ export type Value = string | number | boolean
 export type Values = Record<string, Value>
 export type Fields = Record<string, [label: string, initial: Value, ...Value[]]>
 export const options: Record<string, Fields> = {
+  "check-result": { variant: ["완료 효과", "ring", "pop"] },
+  "scroll-header": { progress: ["읽기 진행률", true, false] },
+  marquee: { direction: ["방향", "forward", "reverse", "cross"] },
+  "text-reveal": { unit: ["등장 단위", "line", "character"] },
+  "text-typing": { message: ["문구", "한 줄 알림", "두 줄 안내"] },
+  "streaming-text": { pace: ["응답 속도", "차분하게", "빠르게"] },
+  carousel: { pagination: ["이동 방식", "thumbnail", "banner", "card"] },
   button: {
     variant: [
       "버튼 스타일",

@@ -1,0 +1,46 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-text-typing",
+  "title": "TextTyping",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/lab-text.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/text-typing.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Play } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { TextTyping } from \"@/components/ui/lab-text\"\n\nconst messages = {\n  \"한 줄 알림\": \"저장했어요.\",\n  \"두 줄 안내\": \"준비됐어요.\\n이어서 시작해요.\",\n}\n\nfunction TypingPreview({ text }: { text: string }) {\n  const [run, replay] = useState(0)\n  return (\n    <div className=\"grid w-full max-w-60 gap-3\">\n      <div className=\"rounded-2xl border bg-background px-4 py-3.5 shadow-xs\">\n        <p className=\"text-xs font-medium text-muted-foreground\">저장 알림</p>\n        <p className=\"mt-1.5 min-h-[2lh] text-lg leading-7 font-semibold tracking-tight whitespace-pre-wrap\">\n          <TextTyping key={run} text={text} active={run > 0} />\n        </p>\n      </div>\n      <Button\n        type=\"button\"\n        variant=\"secondary\"\n        size=\"sm\"\n        className=\"mx-auto motion-reduce:hidden [[data-ui-motion=reduce]_&]:hidden\"\n        onClick={(event) => {\n          if (!event.currentTarget.closest('[data-ui-motion=\"reduce\"]'))\n            replay((n) => n + 1)\n        }}\n      >\n        <Play aria-hidden />\n        {run > 0 ? \"타이핑 다시 재생\" : \"타이핑 재생\"}\n      </Button>\n    </div>\n  )\n}\n\nexport default function Example({\n  message = \"한 줄 알림\",\n}: { message?: keyof typeof messages } = {}) {\n  return <TypingPreview key={message} text={messages[message]} />\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/text-typing.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "TextTyping",
+        "path": "@/components/ui/lab-text",
+        "props": [
+          "key",
+          "text",
+          "active"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "variant",
+          "size",
+          "className",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

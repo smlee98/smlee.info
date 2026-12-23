@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-scroll-header",
+  "title": "ScrollHeader",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/lab-motion.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/scroll-header.tsx",
+      "content": "\"use client\"\n\nimport { ScrollScene } from \"@/components/ui/lab-motion\"\n\nconst sections = [\n  [\"출발\", \"오전 10시에 작업실 앞에서 만나요.\"],\n  [\"이동\", \"강변 산책로를 따라 북쪽으로 걸어요.\"],\n  [\"점심\", \"공원 근처에서 잠깐 쉬어 가요.\"],\n  [\"복귀\", \"가까운 역에서 각자 돌아가요.\"],\n]\n\nexport default function Example({\n  progress = true,\n}: { progress?: boolean } = {}) {\n  return (\n    <div className=\"w-full max-w-80\">\n      <ScrollScene title=\"주말 산책 계획\" progress={progress}>\n        {sections.map(([heading, copy], index) => (\n          <section\n            key={heading}\n            className=\"grid gap-1 rounded-xl bg-muted/70 p-3\"\n          >\n            <h4 className=\"flex items-center gap-2 text-sm font-semibold\">\n              <span className=\"text-xs font-medium text-muted-foreground tabular-nums\">\n                0{index + 1}\n              </span>\n              {heading}\n            </h4>\n            <p className=\"text-xs leading-relaxed text-muted-foreground\">\n              {copy}\n            </p>\n          </section>\n        ))}\n      </ScrollScene>\n    </div>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/scroll-header.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "ScrollScene",
+        "path": "@/components/ui/lab-motion",
+        "props": [
+          "title",
+          "progress"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

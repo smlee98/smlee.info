@@ -200,53 +200,67 @@ export function CheckResult({
     <svg
       role="img"
       aria-label="완료"
-      viewBox="0 0 56 56"
+      viewBox="0 0 60 60"
       data-slot="lab-check-result"
       data-variant={variant}
       className={cn(
-        "size-14 overflow-visible text-[color:var(--ui-action,var(--primary))]",
+        "size-15 overflow-visible text-[color:var(--ui-action,var(--primary))]",
         className
       )}
     >
       <defs>
-        <linearGradient id={paint} x1="0" x2="0" y1="0" y2="100%">
-          <stop offset=".3" stopColor="currentColor" />
+        <linearGradient
+          id={paint}
+          gradientUnits="userSpaceOnUse"
+          x1="30"
+          x2="30"
+          y1="9"
+          y2="51"
+        >
+          <stop
+            offset=".3"
+            stopColor="color-mix(in srgb, currentColor 79%, white)"
+          />
           <stop
             offset="1"
-            stopColor="color-mix(in srgb,currentColor,white 54%)"
+            stopColor="color-mix(in srgb, currentColor 28%, white)"
           />
         </linearGradient>
       </defs>
-      <circle
-        data-slot="lab-check-plate"
-        cx="28"
-        cy="28"
-        r="27"
-        fill={`url(#${paint})`}
-      />
       {variant === "ring" && (
         <circle
           data-slot="lab-check-outline"
-          cx="28"
-          cy="28"
-          r="27"
+          cx="30"
+          cy="30"
+          r="18"
           fill="none"
+          opacity="0"
           stroke={`url(#${paint})`}
           pathLength="1"
-          strokeWidth="4"
-          transform="rotate(-90 28 28)"
+          strokeWidth="6"
+          strokeLinecap="round"
+          transform="rotate(-90 30 30)"
         />
       )}
-      <polyline
-        data-slot="lab-check-line"
-        points="17,28 24,35 39,21"
-        fill="none"
-        stroke="var(--ui-action-fg, white)"
-        pathLength="1"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <g data-slot="lab-check-body">
+        <circle
+          data-slot="lab-check-plate"
+          cx="30"
+          cy="30"
+          r="21"
+          fill={`url(#${paint})`}
+        />
+        <path
+          data-slot="lab-check-line"
+          d="M22 31 26.8 35.5 38.2 24.8"
+          fill="none"
+          stroke="white"
+          pathLength="1"
+          strokeWidth="5.6"
+          strokeLinecap="round"
+          strokeLinejoin="miter"
+        />
+      </g>
     </svg>
   )
 }

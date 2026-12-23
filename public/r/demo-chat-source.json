@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/chat-source.tsx",
-      "content": "\"use client\"\n\nimport { ChatSource } from \"@/components/ui/chat-content\"\n\nexport default function Example() {\n  return (\n    <div className=\"flex flex-wrap gap-1.5\">\n      <ChatSource href=\"https://react.dev/reference/react\" name=\"React API\">\n        React 공식 문서\n      </ChatSource>\n      <ChatSource\n        href=\"https://www.radix-ui.com/primitives/docs/overview/introduction\"\n        name=\"Radix Primitives\"\n      >\n        접근 가능한 UI 프리미티브\n      </ChatSource>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\n\nimport { ChatSource } from \"@/components/ui/chat-content\"\n\nconst sources = [\n  {\n    name: \"React API\",\n    description: \"React 공식 문서\",\n    note: \"컴포넌트의 메모리는 상태로 관리해요.\",\n  },\n  {\n    name: \"Radix Primitives\",\n    description: \"접근 가능한 UI 프리미티브\",\n    note: \"기본 프리미티브가 키보드와 초점 이동을 관리해요.\",\n  },\n]\n\nexport default function Example() {\n  const id = useId()\n  const [selected, select] = useState<number>()\n  return (\n    <div\n      className=\"grid min-w-0 gap-2\"\n      onClick={(event) => {\n        if (!(event.target instanceof Element)) return\n        const href = event.target.closest(\"a\")?.getAttribute(\"href\")\n        const index = sources.findIndex((_, i) => href === \"#\" + id + \"-\" + i)\n        if (index < 0) return\n        event.preventDefault()\n        select(index)\n      }}\n    >\n      <div className=\"flex flex-wrap gap-1.5\">\n        {sources.map(({ name, description }, i) => (\n          <ChatSource key={name} href={\"#\" + id + \"-\" + i} name={name}>\n            {description}\n          </ChatSource>\n        ))}\n      </div>\n      {sources.map(({ name, note }, i) => (\n        <p\n          key={name}\n          id={id + \"-\" + i}\n          hidden={selected !== i}\n          role=\"status\"\n          className=\"max-w-56 rounded-xl bg-muted/70 px-3 py-2 text-xs leading-5 text-muted-foreground\"\n        >\n          {note}\n        </p>\n      ))}\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/chat-source.tsx"
     }
@@ -21,6 +21,7 @@
         "name": "ChatSource",
         "path": "@/components/ui/chat-content",
         "props": [
+          "key",
           "href",
           "name"
         ]

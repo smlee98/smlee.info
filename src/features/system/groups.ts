@@ -4,6 +4,7 @@ import {
 } from "@/features/playground/catalog"
 
 import catalog from "./catalog.json"
+import { numberExamples, samples } from "./samples"
 
 export const groups = [
   "버튼",
@@ -152,16 +153,43 @@ function normalize(text: string) {
     .replace(/[\s_-]/g, "")
 }
 
+const searchAliases = new Map<string, string[]>()
+for (const { id, slug, label, alias } of samples) {
+  const terms = searchAliases.get(slug) ?? []
+  terms.push(normalize(id), normalize(label))
+  if (alias) terms.push(normalize(alias))
+  searchAliases.set(slug, terms)
+}
+
+for (const { slug, owner } of numberExamples) {
+  const item = catalog.find((row) => row.slug === slug)
+  if (!item) continue
+  searchAliases.set(owner, [
+    ...(searchAliases.get(owner) ?? []),
+    normalize(item.name),
+    normalize(item.title),
+    normalize(item.keywords),
+  ])
+}
+
+const visibleCatalog = catalog
+  .filter((item) => !numberExamples.some((entry) => entry.slug === item.slug))
+  .map((item) => ({ ...item, kind: "system" as const }))
+
 export function groupComponents(
   entries: Entry[],
   filter: string,
   search: string
 ) {
-  const items = [
-    ...catalog.map((item) => ({ ...item, kind: "system" as const })),
-    ...entries.map(extra),
-  ].sort((a, b) => a.name.localeCompare(b.name, "en"))
   const query = normalize(search)
+  // Prefer a direct slug match over an identically named sample.
+  const items = [...visibleCatalog, ...entries.map(extra)].sort(
+    (a, b) =>
+      (query
+        ? Number(normalize(b.slug) === query) -
+          Number(normalize(a.slug) === query)
+        : 0) || a.name.localeCompare(b.name, "en")
+  )
   return groups
     .filter((g) => !filter || g === filter)
     .map((group) => ({
@@ -169,15 +197,16 @@ export function groupComponents(
       items: items.filter(
         (item) =>
           item.group === group &&
-          [item.name, item.slug, item.keywords, item.title, group].some((s) =>
+          ([item.name, item.slug, item.keywords, item.title, group].some((s) =>
             normalize(s).includes(query)
-          )
+          ) ||
+            searchAliases.get(item.slug)?.some((term) => term.includes(query)))
       ),
     }))
     .filter((section) => section.items.length)
 }
 
-const opening = ["button", "switch", "tabs", "number-stepper", "input", "toast"]
+const opening = ["button", "switch", "tabs", "number-roll", "input", "toast"]
 
 // Only the unfiltered index is curated. Category and search results retain their own taxonomy.
 export function showcaseSections(
