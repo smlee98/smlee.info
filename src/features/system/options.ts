@@ -89,6 +89,12 @@ export const options: Record<string, Fields> = {
   },
 }
 
+// Changes made inside the preview, separate from the settings controls.
+const previewStates: Record<string, Fields> = {
+  switch: { comments: ["", true, false], digest: ["", false, true] },
+  tabs: { selected: ["", "overview", "activity", "people"] },
+}
+
 // Only substitute the whitelisted defaults in the destructured Example props.
 // All values are chosen from the same options that drive the running preview.
 export function exampleSource(source: string, slug: string, values: Values) {
@@ -98,7 +104,10 @@ export function exampleSource(source: string, slug: string, values: Values) {
   const end = source.indexOf("}", start)
   if (start === -1 || end === -1) return source
   let params = source.slice(start, end)
-  for (const [name, [, initial, ...rest]] of Object.entries(fields)) {
+  for (const [name, [, initial, ...rest]] of Object.entries({
+    ...fields,
+    ...previewStates[slug],
+  })) {
     const next = values[name] ?? initial
     if (![initial, ...rest].includes(next)) continue
     const from = JSON.stringify(initial)

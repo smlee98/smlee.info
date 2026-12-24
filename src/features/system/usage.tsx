@@ -46,10 +46,12 @@ export function UsageGuide({
   usage,
   group,
   slug,
+  note,
 }: {
   usage: Usage[]
   group: string
   slug: string
+  note?: string
 }) {
   return (
     <details className="showcase-doc-panel px-4 text-sm">
@@ -86,7 +88,7 @@ export function UsageGuide({
         </dl>
       )}
       <p className="mb-4 rounded-xl bg-muted/60 p-3 leading-relaxed">
-        {flowNotes[slug] ?? notes[group as keyof typeof notes]}
+        {note ?? flowNotes[slug] ?? notes[group as keyof typeof notes]}
       </p>
     </details>
   )
