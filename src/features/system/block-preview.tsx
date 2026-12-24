@@ -2,6 +2,7 @@
 
 import {
   lazy,
+  memo,
   useLayoutEffect,
   useRef,
   useState,
@@ -10,14 +11,17 @@ import {
 import Link from "next/link"
 import {
   ArrowUpRight,
+  ExternalLink,
   Maximize2,
   Minimize2,
   Monitor,
+  RotateCcw,
   Scaling,
   Smartphone,
   Tablet,
 } from "lucide-react"
 
+import { Slider } from "@/components/ui/slider"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 
 import { usedComponents } from "./block-usage"
@@ -91,10 +95,10 @@ const views: Record<Block["slug"], ComponentType> = {
   "block-section-nav": lazy(() => import("./blocks/section-nav")),
 }
 
-export function BlockView({ item }: { item: Block }) {
+export const BlockView = memo(function BlockView({ item }: { item: Block }) {
   const View = views[item.slug]
   return <View />
-}
+})
 
 const sizes = [
   { label: "자동 맞춤", width: 0, icon: Scaling },
@@ -102,22 +106,66 @@ const sizes = [
   { label: "태블릿", width: 768, icon: Tablet },
   { label: "모바일", width: 375, icon: Smartphone },
 ]
+const minimum = 320
 
 // Keep one mounted example across viewport changes and enlargement. Portals
 // for menus and dialogs remain in the document, above the enlarged surface.
 export function BlockStage({
   item,
-  revision,
+  revision = 0,
+  accent,
+  reduce,
+  detached = false,
 }: {
   item: Block
-  revision: number
+  revision?: number
+  accent?: string
+  reduce?: boolean
+  detached?: boolean
 }) {
   const [size, resize] = useState(0)
+  const [available, measure] = useState(0)
+  const [actual, report] = useState(0)
+  const [resizing, setResizing] = useState(false)
+  const [reset, setReset] = useState(0)
   const [expanded, expand] = useState(false)
   const root = useRef<HTMLElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
+  const canvas = useRef<HTMLDivElement>(null)
+  const drag = useRef<{ x: number; width: number } | null>(null)
   const wasExpanded = useRef(false)
+  const maximum = Math.max(1440, available, size)
+  const lower = Math.min(minimum, available || minimum)
+  const width = size || available
+  const preview = new URLSearchParams()
+  if (accent) preview.set("accent", accent)
+  if (reduce) preview.set("reduce", "1")
+
+  useLayoutEffect(() => {
+    const outer = viewport.current
+    const inner = canvas.current
+    if (!outer || !inner) return
+    const observer = new ResizeObserver(() => {
+      measure(outer.clientWidth)
+      report(inner.clientWidth)
+    })
+    observer.observe(outer)
+    observer.observe(inner)
+    return () => observer.disconnect()
+  }, [])
+
+  function select(next: number) {
+    setResizing(false)
+    resize(next)
+    if (viewport.current) viewport.current.scrollLeft = 0
+  }
+
+  function adjust(next: number) {
+    setResizing(true)
+    resize(Math.min(maximum, Math.max(lower, next)))
+  }
+
   useLayoutEffect(() => {
     if (!expanded) {
       if (wasExpanded.current) trigger.current?.focus({ preventScroll: true })
@@ -169,29 +217,35 @@ export function BlockStage({
       aria-label={item.title + " 미리보기"}
       className="block-studio"
       data-expanded={expanded}
+      data-detached={detached}
+      data-resizing={resizing}
       role={expanded ? "dialog" : "region"}
       aria-modal={expanded || undefined}
     >
       <div className="block-tools">
-        <span className="hidden text-sm font-medium sm:inline">
-          {expanded ? item.title : "미리보기"}
+        <span className="block-label text-sm font-medium">
+          {expanded || detached ? item.title : "미리보기"}
         </span>
-        <div className="flex min-w-0 items-center gap-2">
-          <span
-            aria-live="polite"
-            className="hidden text-xs text-muted-foreground tabular-nums sm:inline"
-          >
-            {size ? size + "px" : null}
+        <div className="block-sizing">
+          <Slider
+            className="block-range"
+            labels={["미리보기 너비 조절 (픽셀)"]}
+            min={lower}
+            max={maximum}
+            value={[Math.max(lower, width)]}
+            onValueChange={([next]) => adjust(next)}
+          />
+          <span className="block-width text-xs text-muted-foreground tabular-nums">
+            {actual || "–"}px
           </span>
+        </div>
+        <div className="block-actions">
           <ToggleGroup
             type="single"
             aria-label="미리보기 너비"
             value={String(size)}
             onValueChange={(next) => {
-              if (next) {
-                resize(Number(next))
-                if (viewport.current) viewport.current.scrollLeft = 0
-              }
+              if (next) select(Number(next))
             }}
           >
             {sizes.map(({ label, width, icon: Icon }) => (
@@ -199,36 +253,107 @@ export function BlockStage({
                 key={width}
                 value={String(width)}
                 aria-label={label}
+                aria-description={width ? width + "픽셀" : "사용 가능한 너비"}
                 title={width ? label + " · " + width + "px" : label}
                 className="size-9 min-w-0 px-0"
               >
                 <Icon aria-hidden className="size-4" />
+                <span className="block-preset-label">{label}</span>
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
+          {(expanded || detached) && (
+            <button
+              type="button"
+              className="block-tool"
+              title="예제 초기화"
+              aria-label="예제 초기화"
+              onClick={() => setReset((count) => count + 1)}
+            >
+              <RotateCcw size={16} aria-hidden />
+            </button>
+          )}
+          <span aria-live="polite" className="sr-only">
+            {reset > 0 && <span key={reset}>예제를 초기화했어요.</span>}
+          </span>
+          {!detached && (
+            <>
+              <a
+                className="block-tool"
+                href={
+                  "/block-preview/" +
+                  item.slug.slice(6) +
+                  (preview.size ? "?" + preview : "")
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                title="새 창에서 미리보기"
+                aria-label="새 창에서 미리보기"
+              >
+                <ExternalLink size={16} aria-hidden />
+              </a>
+              <button
+                type="button"
+                ref={trigger}
+                className="block-tool"
+                onClick={() => expand(!expanded)}
+                aria-label={expanded ? "확대 닫기" : "크게 보기"}
+                title={expanded ? "확대 닫기" : "크게 보기"}
+              >
+                {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+              </button>
+            </>
+          )}
         </div>
-        <button
-          type="button"
-          ref={trigger}
-          className="block-tool"
-          onClick={() => expand(!expanded)}
-          aria-label={expanded ? "확대 닫기" : "크게 보기"}
-          title={expanded ? "확대 닫기" : "크게 보기"}
-        >
-          {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
-        </button>
       </div>
       <div className="block-viewport" ref={viewport}>
         <div
-          className="block-canvas"
-          style={{ width: size || "100%" }}
-          data-width={size || "auto"}
-          data-ui-demo={item.slug}
-          data-detail="true"
+          className="block-resizer"
+          style={{ width: width || "100%" }}
+          data-fixed={size !== 0}
         >
-          <PreviewFrame slug={item.slug} detail>
-            <BlockView key={revision} item={item} />
-          </PreviewFrame>
+          <div
+            className="block-canvas"
+            ref={canvas}
+            data-width={size || "auto"}
+            data-ui-demo={item.slug}
+            data-detail="true"
+          >
+            <PreviewFrame slug={item.slug} detail>
+              <BlockView key={revision + reset} item={item} />
+            </PreviewFrame>
+          </div>
+          <div
+            aria-hidden
+            className="block-grip"
+            data-spaced={available - actual >= 48}
+            onPointerDown={(event) => {
+              if (!event.isPrimary || event.button !== 0) return
+              event.currentTarget.setPointerCapture(event.pointerId)
+              drag.current = { x: event.clientX, width: actual }
+              setResizing(true)
+            }}
+            onPointerMove={(event) => {
+              if (
+                !drag.current ||
+                !event.currentTarget.hasPointerCapture(event.pointerId)
+              )
+                return
+              const { x, width: initial } = drag.current
+              // A centered canvas moves both edges until it fills the viewport.
+              const delta = event.clientX - x
+              const edge = Math.max(0, (available - initial) / 2)
+              adjust(
+                Math.min(
+                  available,
+                  Math.round(initial + delta + Math.min(delta, edge))
+                )
+              )
+            }}
+            onLostPointerCapture={() => {
+              drag.current = null
+            }}
+          />
         </div>
       </div>
     </section>

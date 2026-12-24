@@ -178,6 +178,13 @@ async function detail(page, id, compact) {
       .getByLabel(label, { exact: true })
       .click()
     await stage.locator('[data-width="' + size + '"]').waitFor()
+    if (size !== "auto") {
+      await page.waitForFunction(
+        (width) =>
+          document.querySelector(".block-canvas")?.clientWidth === width,
+        size
+      )
+    }
     const [actual, overflow, outer] = await canvas.evaluate((el) => [
       el.clientWidth,
       el.scrollWidth - el.clientWidth,
