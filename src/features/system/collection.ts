@@ -2,9 +2,10 @@ import type { Route } from "next"
 
 import { getComponentDocs } from "@/features/doc/data/documents"
 
+import { detailPath } from "./detail-path"
 import { groupComponents } from "./groups"
 
-// Keep document routes and query-based previews in a single server-side inventory.
+// Keep document routes and showcase previews in a single server-side inventory.
 export function getComponentCollection() {
   const entries = getComponentDocs().map(({ slug, metadata }) => ({
     slug,
@@ -18,9 +19,10 @@ export function getComponentCollection() {
       title,
       name,
       frame,
-      href: (kind === "playground"
-        ? `/components/${slug}`
-        : `/components?component=${slug}`) as Route,
+      href:
+        kind === "playground"
+          ? (`/components/${slug}` as Route)
+          : detailPath("components", slug),
     }))
   )
   return { entries, items }

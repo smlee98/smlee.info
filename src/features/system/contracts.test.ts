@@ -9,13 +9,65 @@ import { Progress, ProgressCircle } from "@/components/ui/progress"
 import { catalog as playground } from "@/features/playground/catalog"
 
 import catalog from "./catalog.json"
+import { detailPath } from "./detail-path"
 import { examples } from "./examples"
-import { groupComponents, groups, showcaseSections } from "./groups"
+import {
+  groupComponents,
+  groupKey,
+  groups,
+  resolveGroup,
+  showcaseSections,
+} from "./groups"
 import { exampleSource, options } from "./options"
 import { numberExamples, promoted, samples } from "./samples"
 import { scenarios } from "./scenarios"
+import { blockGroups, exhibitItems, exhibits, patterns } from "./showcase"
 
 describe("studio component contracts", () => {
+  it("keeps showcase routes distinct from MDX pages and resolves each pattern", () => {
+    expect(new Set(exhibits.map(({ path }) => path)).size).toBe(3)
+    for (const { id, path } of exhibits.slice(1)) {
+      expect(playground).not.toHaveProperty(id)
+      for (const item of exhibitItems(id))
+        expect(item.href.startsWith(path + (id === "blocks" ? "/" : "?"))).toBe(
+          true
+        )
+    }
+    expect(
+      exhibits.filter((item) => item.ready).map((item) => item.id)
+    ).toEqual(["components", "blocks"])
+    expect(patterns.blocks).toHaveLength(62)
+    expect(patterns.templates).toHaveLength(3)
+    const items = [...patterns.blocks, ...patterns.templates]
+    expect(new Set(items.map(({ slug }) => slug)).size).toBe(items.length)
+    for (const { slug } of patterns.templates)
+      expect(examples[slug] ?? scenarios[slug]?.view).toBeDefined()
+    for (const { slug } of patterns.blocks)
+      expect(
+        readFileSync(
+          "src/features/system/blocks/" + slug.slice(6) + ".tsx",
+          "utf8"
+        )
+      ).toContain("export default function Example")
+  })
+  it("keeps all detail paths unique and separate from document and collection routes", () => {
+    const paths = [
+      ...catalog.map(({ slug }) => detailPath("components", slug)),
+      ...patterns.blocks.map(({ slug }) => detailPath("blocks", slug)),
+      ...Object.keys(playground).map((slug) => "/components/" + slug),
+      ...exhibits.map(({ path }) => path),
+    ]
+    expect(new Set(paths).size).toBe(paths.length)
+    for (const { slug } of catalog)
+      expect(detailPath("components", slug)).toBe("/components/view/" + slug)
+    for (const { slug } of patterns.blocks)
+      expect(detailPath("blocks", slug)).toBe(
+        "/components/blocks/" + slug.slice(6)
+      )
+    expect(exhibitItems("blocks").map(({ href }) => href)).toEqual(
+      patterns.blocks.map(({ slug }) => detailPath("blocks", slug))
+    )
+  })
   it("keeps the 148 original and nine promoted slugs unique and resolves each preview", () => {
     expect(catalog).toHaveLength(148 + 9)
     expect(Object.keys(examples).sort()).toEqual(
@@ -77,12 +129,26 @@ describe("studio component contracts", () => {
       groupComponents(entries, "폼", "체크박스".normalize("NFD"))[0].items
     ).toHaveLength(3)
   })
+  it("uses unique stable group keys and still reads Korean bookmarks", () => {
+    const labels = [...new Set([...groups, ...blockGroups])]
+    const keys = labels.map(groupKey)
+    expect(new Set(keys).size).toBe(labels.length)
+    for (const label of labels) {
+      const key = groupKey(label)!
+      expect(key).toMatch(/^[a-z]+(-[a-z]+)*$/)
+      expect(resolveGroup(labels, key)).toBe(label)
+      expect(resolveGroup(labels, label)).toBe(label)
+    }
+    expect(resolveGroup(groups, "analytics")).toBe("")
+    expect(resolveGroup(blockGroups, "analytics")).toBe("분석")
+  })
   it("curates six real demos once without changing the category inventory", () => {
     const entries = Object.keys(playground).map((slug) => ({
       slug,
       title: slug,
     }))
-    const [first, ...rest] = showcaseSections(entries, "", "")
+    const inventory = groupComponents(entries, "", "")
+    const [first, ...rest] = showcaseSections(inventory, "", "")
     expect(first.items.map((i) => i.slug)).toEqual([
       "button",
       "switch",
@@ -105,7 +171,7 @@ describe("studio component contracts", () => {
       ).toBeTruthy()
     }
     for (const group of groups)
-      expect(showcaseSections(entries, group, "")).toEqual(
+      expect(showcaseSections(inventory, group, "")).toEqual(
         groupComponents(entries, group, "")
       )
   })
@@ -235,6 +301,7 @@ describe("studio component contracts", () => {
       }
     }
     for (const { slug } of catalog) verify("demo-" + slug, [])
+    for (const { slug } of patterns.blocks) verify("demo-" + slug, [])
     for (const slug of Object.keys(scenarios)) verify("demo-" + slug, [])
   })
 })

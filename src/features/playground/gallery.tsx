@@ -3,6 +3,8 @@
 import type { Route } from "next"
 import Link from "next/link"
 
+import { PreviewFrame } from "@/features/system/preview"
+
 import { catalog } from "./catalog"
 import { CardPreview } from "./controls"
 
@@ -21,7 +23,13 @@ export function PlaygroundCard({
   return (
     <>
       {catalog[slug] ? (
-        <CardPreview accent={accent} slug={slug} title={title} />
+        <PreviewFrame
+          slug={slug}
+          configurable
+          className="showcase-frame overflow-hidden"
+        >
+          <CardPreview accent={accent} slug={slug} title={title} />
+        </PreviewFrame>
       ) : (
         <div className="grid min-h-56 flex-1 place-items-center rounded-2xl bg-muted">
           {title}
@@ -30,11 +38,9 @@ export function PlaygroundCard({
       <Link
         href={`/components/${slug}` as Route}
         prefetch={false}
-        aria-label={title}
-        aria-describedby={`caption-${slug}`}
         className="showcase-caption"
       >
-        <span id={`caption-${slug}`}>{caption}</span>
+        <span>{caption}</span>
         <span lang="en">{title}</span>
       </Link>
     </>

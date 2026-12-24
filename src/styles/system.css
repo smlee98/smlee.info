@@ -73,6 +73,10 @@
 .showcase-collection > section {
   min-width: 0;
 }
+/* Leave room for both the site header and the sticky filters during keyboard navigation. */
+[data-ui-theme="studio"] .showcase-collection :focus-visible {
+  scroll-margin-block: var(--gallery-scroll-offset) 5rem;
+}
 .showcase-heading {
   margin: 0 0 16px 2px;
   font-size: 1.25rem;
@@ -148,7 +152,8 @@
   justify-content: space-between;
   text-align: start;
   gap: 8px;
-  padding: var(--show-caption) 5px 2px;
+  min-height: 44px;
+  padding: var(--show-caption) 5px 6px;
   font-size: 15px;
   line-height: 1.45;
   font-weight: 600;
@@ -162,9 +167,16 @@
   letter-spacing: -0.012em;
   color: var(--muted-foreground);
   overflow-wrap: anywhere;
+  transition: color var(--ui-enter) var(--ui-ease);
+}
+.showcase-caption:active {
+  opacity: 0.72;
 }
 .showcase-caption:is(:hover, :focus-visible) {
   color: var(--ui-secondary-fg);
+}
+.showcase-caption:is(:hover, :focus-visible) [lang] {
+  color: inherit;
 }
 .showcase-caption:focus-visible {
   outline: 2px solid var(--ui-focus);
@@ -214,7 +226,9 @@
   }
 }
 [data-demo][data-offscreen] *,
-.showcase-collection[data-paused] [data-demo] * {
+.showcase-collection[data-paused] [data-demo] *,
+[data-showcase-item][data-offscreen] *,
+.block-collection[data-paused] [data-showcase-item] * {
   animation-play-state: paused !important;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -243,4 +257,119 @@
 }
 [data-ui-motion="reduce"] [data-slot="progress-indicator"] {
   animation: none !important;
+}
+
+/* Small secondary labels also appear on tinted stages and table headers. */
+:root:not(.dark) .showcase-browser {
+  --muted-foreground: oklch(0.51 0.016 285.938);
+}
+
+/* On small screens let the search and appearance controls scroll away
+   between the two pinned tab rows. The border belongs to the first row. */
+.showcase-browser {
+  --gallery-tab-height: 3rem;
+  --gallery-category-top: calc(
+    var(--header-height) + var(--gallery-tab-height) + 1px
+  );
+  --gallery-scroll-offset: calc(var(--gallery-category-top) + 5rem);
+}
+@media (width < 48rem) {
+  .showcase-toolbar > [data-showcase-nav] {
+    position: sticky;
+    top: var(--header-height);
+    z-index: 31;
+    background: var(--background);
+  }
+}
+@media (width >= 48rem) {
+  .showcase-browser {
+    --gallery-tab-height: 3.5rem;
+  }
+  .showcase-toolbar {
+    position: sticky;
+    top: var(--header-height);
+    z-index: 31;
+    background: var(--background);
+  }
+}
+.showcase-categories {
+  position: sticky;
+  top: var(--gallery-category-top);
+  z-index: 30;
+  padding-block: 14px;
+  background: color-mix(in srgb, var(--background) 96%, transparent);
+  backdrop-filter: blur(14px);
+}
+.category-rail {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-padding-inline: 40px;
+  mask-image: linear-gradient(
+    to right,
+    transparent max(0px, var(--rail-left, 0px) - 18px),
+    black var(--rail-left, 0px),
+    black calc(100% - var(--rail-right, 0px)),
+    transparent min(100%, 100% - var(--rail-right, 0px) + 18px)
+  );
+}
+.showcase-categories[data-start="true"] .category-rail {
+  --rail-left: 50px;
+}
+.showcase-categories[data-end="true"] .category-rail {
+  --rail-right: 50px;
+}
+.category-rail > [data-slot="tabs-list"] {
+  flex: none;
+}
+.category-rail
+  > [data-slot="tabs-list"][data-variant="default"]
+  > [data-slot="tabs-indicator"]:not([hidden]) {
+  background: color-mix(
+    in oklab,
+    var(--ui-action, var(--primary)) 11%,
+    var(--background)
+  );
+  box-shadow: none;
+}
+.category-page:not([hidden]) {
+  position: absolute;
+  display: grid;
+  top: 50%;
+  translate: 0 -50%;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--show-line);
+  border-radius: 50%;
+  background: var(--background);
+  color: var(--muted-foreground);
+  box-shadow: var(--ui-shadow-field);
+}
+.category-page:hover {
+  color: var(--foreground);
+  background: var(--muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-ui-motion="auto"] .category-rail {
+    scroll-behavior: smooth;
+  }
+}
+@media (max-width: 639px) {
+  .showcase-categories {
+    padding-block: 10px;
+  }
+}
+
+/* Reading position is a quiet underline, not a second selected pill. */
+.category-rail [data-reading]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 34%;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ui-secondary-fg, var(--foreground));
+  opacity: 0.6;
 }

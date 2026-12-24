@@ -1,14 +1,14 @@
 "use client"
 
 import { useState, useSyncExternalStore } from "react"
-import { Check, Code2, Copy, RotateCcw } from "lucide-react"
+import { RotateCcw } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 import { ColorSwatchPicker } from "@/components/ui/color-picker"
 import { Input } from "@/components/ui/input"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { DemoSelect } from "@/components/demo-select"
+import { ExamplePanel } from "@/features/system/example-panel"
 import { RelatedSamples } from "@/features/system/related-samples"
 
 import { catalog, quickFields, settings, type Values } from "./catalog"
@@ -174,31 +174,6 @@ function Settings({
   )
 }
 
-const action =
-  "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border bg-background px-2.5 text-xs font-medium shadow-xs hover:bg-muted"
-function CopyExample({ getCode }: { getCode: () => string }) {
-  const { copy, state } = useCopyToClipboard()
-  return (
-    <button
-      type="button"
-      className={action}
-      aria-live="polite"
-      onClick={() => copy(getCode)}
-    >
-      {state === "done" ? (
-        <Check className="size-4 text-green-600" />
-      ) : (
-        <Copy className="size-3.5" />
-      )}
-      {state === "done"
-        ? "복사했어요"
-        : state === "error"
-          ? "복사 실패"
-          : "코드 복사"}
-    </button>
-  )
-}
-
 export function CardPreview({
   slug,
   title,
@@ -212,7 +187,7 @@ export function CardPreview({
   const { revision, update } = state
   const values = { ...state.values, color: accent }
   return (
-    <div className="showcase-frame overflow-hidden" data-configurable="true">
+    <>
       <Demo slug={slug} values={values} update={update} key={revision} />
       <div
         role="group"
@@ -222,7 +197,7 @@ export function CardPreview({
       >
         <Settings state={state} compact />
       </div>
-    </div>
+    </>
   )
 }
 
@@ -252,25 +227,9 @@ export function DetailPlayground({ slug }: { slug: string }) {
         </div>
       </section>
       <RelatedSamples slug={slug} />
-      <ExamplePanel slug={slug} values={values} />
-    </div>
-  )
-}
-
-function ExamplePanel({ slug, values }: { slug: string; values: Values }) {
-  const code = primaryCode(slug, values) ?? secondaryCode(slug, values)
-  return (
-    <div className="showcase-doc-panel">
-      <div className="showcase-doc-panel-header">
-        <span className="flex items-center gap-1.5 text-sm font-medium">
-          <Code2 className="size-4" />
-          사용 예제
-        </span>
-        <CopyExample getCode={() => code} />
-      </div>
-      <pre tabIndex={0} data-example="" className="showcase-doc-snippet">
-        {code}
-      </pre>
+      <ExamplePanel
+        code={primaryCode(slug, values) ?? secondaryCode(slug, values)}
+      />
     </div>
   )
 }

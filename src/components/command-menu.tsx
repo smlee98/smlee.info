@@ -70,6 +70,13 @@ const MENU_LINKS: CommandLinkItem[] = [
     shortcut: "GC",
   },
   {
+    title: "블록",
+    keywords: ["blocks", "컴포넌트"],
+    href: "/components/blocks",
+    kind: "page",
+    icon: <LayersIcon />,
+  },
+  {
     title: "블로그",
     keywords: ["blog"],
     href: "/blog",

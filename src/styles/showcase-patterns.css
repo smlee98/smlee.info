@@ -1,0 +1,144 @@
+.block-collection {
+  display: grid;
+  gap: clamp(40px, 5vw, 64px);
+}
+.block-collection > section {
+  min-width: 0;
+}
+.block-collection-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  margin: 0 2px 16px;
+  line-height: 1.4;
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  scroll-margin-top: var(--gallery-scroll-offset);
+}
+.block-collection-heading > span {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+}
+.block-collection :focus-visible {
+  scroll-margin-block: var(--gallery-scroll-offset) 5rem;
+}
+.showcase-pattern-block {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.showcase-pattern-block > .showcase-frame,
+.block-canvas > .showcase-detail {
+  container-type: inline-size;
+  padding: clamp(10px, 3.55cqw, 42px);
+  background: color-mix(
+    in oklab,
+    var(--show-stage),
+    var(--ui-action, var(--primary)) 1.25%
+  );
+  box-shadow: none;
+  min-height: 20rem;
+}
+.showcase-pattern-block > .showcase-frame {
+  border-radius: clamp(18px, 3cqw, 26px);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--foreground) 4%, transparent);
+}
+.showcase-pattern[data-wide="true"],
+.showcase-pattern:only-child {
+  grid-column: 1 / -1;
+}
+.showcase-pattern[data-wide="true"] .showcase-frame {
+  min-height: 24rem;
+}
+.showcase-pattern:has(.showcase-pattern-block) > .showcase-caption {
+  align-items: flex-start;
+}
+.block-studio {
+  background: var(--show-stage);
+  border-radius: var(--doc-radius);
+  min-width: 0;
+  border: 1px solid var(--doc-line);
+  overflow: hidden;
+}
+.block-studio[data-expanded="true"] {
+  position: fixed;
+  inset: 0;
+  /* Above the site header and bottom fade inside the isolated layout;
+     Radix portals still render outside it. */
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  border-radius: 0;
+  border: 0;
+}
+.block-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--background);
+  padding: 10px clamp(10px, 2vw, 20px);
+  border-bottom: 1px solid var(--doc-line);
+  gap: 10px;
+}
+.block-tools > span:first-child {
+  margin-inline-end: auto;
+}
+.block-tool {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  transition:
+    background-color var(--ui-enter) var(--ui-ease),
+    color var(--ui-enter) var(--ui-ease);
+  color: var(--muted-foreground);
+}
+.block-tool:is(:hover, :focus-visible) {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.block-viewport {
+  overflow: auto;
+  flex: 1;
+}
+.block-canvas {
+  margin-inline: auto;
+  container-type: inline-size;
+}
+.block-studio[data-expanded="true"] .block-canvas,
+.block-studio[data-expanded="true"] .showcase-detail {
+  min-height: 100%;
+}
+.block-studio[data-expanded="true"] .block-canvas {
+  display: grid;
+}
+.block-studio .showcase-detail {
+  padding-inline: clamp(10px, 3cqw, 32px);
+}
+.showcase-pattern-shell > .showcase-frame {
+  min-height: 8rem;
+  padding: clamp(0.75rem, 2cqw, 1rem);
+  border-radius: 0 0 var(--ui-radius-surface) var(--ui-radius-surface);
+  background: var(--card);
+  box-shadow: none;
+}
+.showcase-pattern > .showcase-caption {
+  align-items: center;
+  padding-block: 0.625rem;
+}
+[data-ui-motion="reduce"]
+  :is(.showcase-pattern > .showcase-caption, .block-tool) {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .showcase-pattern > .showcase-caption,
+  .block-tool {
+    transition: none;
+  }
+}

@@ -6,8 +6,8 @@ import Link from "next/link"
 import { getRegistryItemUrl } from "@/utils/registry"
 import { ArrowUpRight, ChevronDown } from "lucide-react"
 
-import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
-
+import { detailPath } from "./detail-path"
+import { CopyAction } from "./example-panel"
 import { examples } from "./examples"
 import { numberExamples, promoted, samples } from "./samples"
 import { scenarios } from "./scenarios"
@@ -27,9 +27,10 @@ const documents: Record<string, string> = {
 }
 
 function componentHref(slug: string) {
-  return (
-    documents[slug] ? "/components/" + slug : "/components?component=" + slug
-  ) as Route
+  if (documents[slug]) return ("/components/" + slug) as Route
+  if (Object.hasOwn(scenarios, slug))
+    return ("/components?component=" + slug) as Route
+  return detailPath("components", slug)
 }
 
 // The scenario mounts after the URL has changed. Resolve the fragment when
@@ -76,23 +77,11 @@ function SamplePreview({ scenario, id }: Sample) {
 }
 
 function SampleCode({ title, code }: { title: string; code: string }) {
-  const { copy, state } = useCopyToClipboard()
   return (
     <div className="min-w-0">
       <div className="showcase-doc-panel-header">
         <span className="text-sm font-medium">{title}</span>
-        <button
-          type="button"
-          className="showcase-doc-action"
-          aria-live="polite"
-          onClick={() => copy(code)}
-        >
-          {state === "done"
-            ? "복사했어요"
-            : state === "error"
-              ? "복사 실패"
-              : title + " 복사"}
-        </button>
+        <CopyAction text={code} label={title + " 복사"} />
       </div>
       <pre className="showcase-doc-snippet" tabIndex={0}>
         {code}

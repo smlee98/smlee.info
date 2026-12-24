@@ -27,6 +27,51 @@ export const groups = [
   "음성",
 ] as const
 
+// URLs stay stable when display labels change. Accept old, already decoded links too.
+const groupKeys = new Map(
+  Object.entries({
+    버튼: "buttons",
+    폼: "forms",
+    "날짜와 시간": "date-time",
+    탐색: "navigation",
+    오버레이: "overlays",
+    컬렉션: "collections",
+    컨트롤: "controls",
+    피드백: "feedback",
+    레이아웃: "layout",
+    미디어: "media",
+    선택: "selection",
+    타이포그래피: "typography",
+    "데이터 표시": "data-display",
+    차트: "charts",
+    AI: "ai",
+    색상: "colors",
+    유틸리티: "utilities",
+    음성: "voice",
+    분석: "analytics",
+    인증: "auth",
+    설정: "settings",
+    "데이터 관리": "data-management",
+    프로필: "profile",
+    시작하기: "onboarding",
+    입력: "input",
+    업무: "work",
+    소통: "communication",
+    결제: "billing",
+  })
+)
+
+export function groupKey(group: string) {
+  return groupKeys.get(group) ?? null
+}
+
+export function resolveGroup(categories: readonly string[], value: string) {
+  return (
+    categories.find((label) => label === value || groupKey(label) === value) ??
+    ""
+  )
+}
+
 type Extra = [
   group: (typeof groups)[number],
   title: string,
@@ -146,7 +191,7 @@ function extra({ title, slug }: Entry) {
   }
 }
 
-function normalize(text: string) {
+export function normalize(text: string) {
   return text
     .normalize("NFC")
     .toLowerCase()
@@ -210,12 +255,12 @@ const opening = ["button", "switch", "tabs", "number-roll", "input", "toast"]
 
 // Only the unfiltered index is curated. Category and search results retain their own taxonomy.
 export function showcaseSections(
-  entries: Entry[],
+  sections: ReturnType<typeof groupComponents>,
   filter: string,
   search: string
 ) {
-  const sections = groupComponents(entries, filter, search)
-  if (filter || normalize(search)) return sections
+  if (filter) return sections.filter(({ group }) => group === filter)
+  if (normalize(search)) return sections
   const byId = new Map(
     sections.flatMap(({ items }) =>
       items.map((item) => [item.slug, item] as const)

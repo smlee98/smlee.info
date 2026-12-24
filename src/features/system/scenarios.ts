@@ -39,15 +39,3 @@ export const scenarios: Record<
     view: lazy(() => import("./scenarios/preferences")),
   },
 }
-export const flows = [
-  ["scenario-account", "로그인과 회원가입"],
-  ["form", "프로필 수정"],
-  ["scenario-dashboard", "프로젝트 대시보드"],
-  ["table", "기간별 작업 내역"],
-  ["kanban", "칸반 보드"],
-  ["scenario-assistant", "AI 어시스턴트"],
-  ["scenario-preferences", "모바일 알림 설정"],
-  ["scenario-save", "저장과 확인"],
-  ["scenario-feedback", "로딩과 피드백"],
-  ["scenario-motion", "텍스트와 움직임"],
-] as const

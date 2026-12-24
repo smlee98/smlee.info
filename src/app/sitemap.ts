@@ -2,6 +2,8 @@ import type { MetadataRoute } from "next"
 
 import { SITE_INFO } from "@/config/site"
 import { getBlogPosts, getComponentDocs } from "@/features/doc/data/documents"
+import { getComponentCollection } from "@/features/system/collection"
+import { exhibitItems, exhibits } from "@/features/system/showcase"
 
 export const revalidate = false
 export const dynamic = "force-static"
@@ -17,10 +19,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: new Date(doc.metadata.updatedAt).toISOString(),
   }))
 
-  const routes = ["", "/blog", "/components"].map((route) => ({
+  const routes = [
+    "",
+    "/blog",
+    ...exhibits.filter((entry) => entry.ready).map((entry) => entry.path),
+  ].map((route) => ({
     url: `${SITE_INFO.url}${route}`,
     lastModified: new Date().toISOString(),
   }))
 
-  return [...routes, ...posts, ...components]
+  const details = [
+    ...getComponentCollection().items.filter((item) => item.kind === "system"),
+    ...exhibitItems("blocks"),
+  ].map(({ href }) => ({ url: SITE_INFO.url + href }))
+
+  return [...routes, ...posts, ...components, ...details]
 }

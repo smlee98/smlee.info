@@ -1,0 +1,35 @@
+import type { Metadata } from "next"
+import { notFound } from "next/navigation"
+
+import catalog from "@/features/system/catalog.json"
+import { detailPath } from "@/features/system/detail-path"
+import { patterns } from "@/features/system/showcase"
+
+type Tab = "components" | "blocks"
+
+export function detailParams(tab: Tab) {
+  const items = tab === "blocks" ? patterns.blocks : catalog
+  return items.map(({ slug }) => ({
+    slug: tab === "blocks" ? slug.slice("block-".length) : slug,
+  }))
+}
+
+export function detailMetadata(tab: Tab, slug: string): Metadata {
+  const item =
+    tab === "blocks"
+      ? patterns.blocks.find((block) => block.slug === "block-" + slug)
+      : catalog.find((component) => component.slug === slug)
+  if (!item) notFound()
+  const path = detailPath(tab, item.slug)
+  const title = item.title + " · " + item.name
+  const description =
+    "description" in item
+      ? item.description
+      : item.title + " 예제를 직접 조작하고 사용법과 코드를 확인해 보세요."
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: { title, description, url: path, type: "website" },
+  }
+}

@@ -4,45 +4,67 @@ import {
   memo,
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
-  useRef,
   useState,
   type Dispatch,
+  type ReactNode,
   type SetStateAction,
 } from "react"
+import Link from "next/link"
+import { useParams, useSelectedLayoutSegment } from "next/navigation"
 import { getRegistryItemUrl } from "@/utils/registry"
-import { ArrowLeft, Search } from "lucide-react"
+import { ArrowLeft, Maximize2, RotateCcw, Search } from "lucide-react"
 import { parseAsString, useQueryStates } from "nuqs"
 
 import { cn } from "@/lib/utils"
-import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 import { useIsClient } from "@/hooks/use-is-client"
+import { Button } from "@/components/ui/button"
 import { ColorSwatchPicker } from "@/components/ui/color-picker"
-import { Input } from "@/components/ui/input"
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import type { Entry } from "@/features/playground/catalog"
 import { ReducePreviewMotion } from "@/features/playground/demo"
 import { PlaygroundCard } from "@/features/playground/gallery"
 
+import { BlockLinks, BlockStage } from "./block-preview"
 import catalog from "./catalog.json"
+import { CategoryTabs } from "./category-tabs"
+import { DetailNeighbors, ShareDetail } from "./detail-navigation"
+import { ExamplePanel, InstallPanel } from "./example-panel"
 import { examples } from "./examples"
-import { groups, showcaseSections } from "./groups"
+import {
+  groupComponents,
+  groupKey,
+  groups,
+  normalize,
+  resolveGroup,
+  showcaseSections,
+} from "./groups"
 import { exampleSource, options, type Values } from "./options"
+import { PatternGrid } from "./pattern-grid"
 import { PreviewCollection, PreviewFrame } from "./preview"
 import { observeHints, previewMode } from "./preview-motion"
+import { RelatedBlocks } from "./related-blocks"
 import { RelatedSamples, sampleLink } from "./related-samples"
-import { numberExamples } from "./samples"
-import { flows, scenarios } from "./scenarios"
+import { scenarios } from "./scenarios"
 import { Settings } from "./settings"
+import {
+  archivedBlocks,
+  blockGroups,
+  exhibits,
+  patterns,
+  type Block,
+  type Exhibit,
+} from "./showcase"
 import { UsageGuide, type Usage } from "./usage"
+import { useGalleryNavigation } from "./use-gallery-navigation"
 
 const palette: Record<string, string> = {
   "#0084ff": "파랑",
@@ -52,12 +74,10 @@ const palette: Record<string, string> = {
   "#414757": "차콜",
 }
 const swatches = Object.keys(palette)
-const filterStyle =
-  "w-full min-w-0 gap-1.5 border-transparent bg-muted/70 shadow-none data-[size=default]:h-10 data-placeholder:text-foreground sm:w-34"
 type Item = Pick<
   (typeof catalog)[number],
   "name" | "slug" | "group" | "keywords"
-> & { title?: string; frame?: string }
+> & { title?: string; frame?: string; block?: Block }
 
 function renderLink(id: string) {
   return sampleLink(
@@ -137,41 +157,11 @@ const ListPreview = memo(function ListPreview({
   )
 })
 
-function Install({ item }: { item: Item }) {
-  const { copy, state } = useCopyToClipboard()
-  const command =
-    "npx shadcn@latest add " + getRegistryItemUrl("demo-" + item.slug)
-  return (
-    <section className="showcase-doc-panel">
-      <div className="showcase-doc-panel-header">
-        <h3>설치</h3>
-        <button
-          type="button"
-          className="showcase-doc-action"
-          aria-live="polite"
-          onClick={() => copy(command)}
-        >
-          {state === "done"
-            ? "복사했어요"
-            : state === "error"
-              ? "복사 실패"
-              : "설치 명령 복사"}
-        </button>
-      </div>
-      <code className="showcase-doc-snippet wrap-anywhere">{command}</code>
-    </section>
-  )
-}
-function Detail({
-  item,
-  back,
-  values,
-  change,
-}: PreviewProps & { back: () => void }) {
+function Resources({ item, values }: Pick<PreviewProps, "item" | "values">) {
   const [raw, setCode] = useState<string | null>("")
   const [usage, setUsage] = useState<Usage[]>([])
   const code = raw && exampleSource(raw, item.slug, values)
-  const { copy, state } = useCopyToClipboard()
+  const [attempt, retry] = useState(0)
   useEffect(() => {
     const controller = new AbortController()
     fetch("/r/demo-" + item.slug + ".json", { signal: controller.signal })
@@ -183,85 +173,337 @@ function Detail({
         }>
       })
       .then((data) => {
-        setCode(data.files[0].content)
+        const content = data.files[0]?.content
+        if (!content) throw new Error("빈 예제")
+        setCode(content)
         setUsage(data.meta?.usage ?? [])
       })
       .catch(() => {
         if (!controller.signal.aborted) setCode(null)
       })
     return () => controller.abort()
-  }, [item.slug])
+  }, [item.slug, attempt])
+
+  return (
+    <div className="showcase-doc-resources">
+      <h3 className="showcase-doc-reference">프로젝트에서 사용하기</h3>
+      <InstallPanel
+        command={
+          "npx shadcn@latest add " + getRegistryItemUrl("demo-" + item.slug)
+        }
+      />
+      {item.block && <BlockLinks usage={usage} />}
+      <UsageGuide
+        usage={usage}
+        group={item.group}
+        slug={item.slug}
+        note={item.block?.note}
+      />
+      <ExamplePanel
+        code={code}
+        retry={() => {
+          setCode("")
+          retry((n) => n + 1)
+        }}
+      />
+    </div>
+  )
+}
+function Detail({
+  appearance,
+  related,
+  neighbors,
+  expanded,
+  item,
+  back,
+  values,
+  change,
+}: PreviewProps & {
+  back: () => void
+  expanded?: boolean
+  appearance: ReactNode
+  related?: string[]
+  neighbors: ReactNode
+}) {
+  const [revision, reset] = useState(0)
   return (
     <article className="showcase-doc">
-      <button type="button" className="showcase-doc-back" onClick={back}>
-        <ArrowLeft size={16} aria-hidden="true" />
-        목록으로
-      </button>
-      <header className="showcase-doc-heading">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <button type="button" className="showcase-doc-back" onClick={back}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          목록으로
+        </button>
+        {appearance}
+      </div>
+      <header className="showcase-doc-heading flex items-center justify-between gap-2">
         <h2
           id="component-heading"
           tabIndex={-1}
-          className="showcase-doc-title outline-none"
+          className="showcase-doc-title min-w-0 wrap-anywhere break-keep outline-none"
         >
           {item.title ?? item.name}
           {item.title && <span lang="en">{item.name}</span>}
         </h2>
+        <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+          {!expanded && (item.block || item.title) && (
+            <ShareDetail slug={item.slug} block={!!item.block} />
+          )}
+          <button
+            type="button"
+            className="showcase-reset"
+            title="예제 초기화"
+            onClick={() => {
+              change({})
+              reset((v) => v + 1)
+            }}
+          >
+            <RotateCcw aria-hidden size={16} />
+            <span className="max-sm:sr-only">예제 초기화</span>
+          </button>
+          <span aria-live="polite" className="sr-only">
+            {revision > 0 && <span key={revision}>예제를 초기화했어요.</span>}
+          </span>
+          {expanded && (
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button size="sm" variant="secondary">
+                  <Maximize2 className="size-3.5" />
+                  크게 보기
+                </Button>
+              </DialogTrigger>
+              <DialogContent
+                aria-describedby={undefined}
+                className="h-[min(94dvh,60rem)] w-[96vw] max-w-none grid-rows-[auto_1fr] p-4 sm:max-w-7xl sm:p-7"
+              >
+                <DialogTitle className="pe-8">
+                  {item.title ?? item.name}
+                </DialogTitle>
+                <div
+                  data-ui-theme="studio"
+                  className="grid min-w-0 items-center"
+                >
+                  <Example item={item} values={values} change={change} detail />
+                </div>
+              </DialogContent>
+            </Dialog>
+          )}
+        </div>
       </header>
-      <section
-        aria-label="미리보기"
-        className="showcase-doc-stage"
-        data-shape={item.frame ?? "wide"}
-        data-ui-demo={item.slug}
-        data-detail="true"
-      >
-        <p className="showcase-doc-stage-label" aria-hidden="true">
-          미리보기
-        </p>
-        <Example item={item} values={values} change={change} detail />
-        {options[item.slug] && (
-          <div className="showcase-doc-controls">
-            <span className="showcase-doc-controls-title" aria-hidden="true">
-              예제 설정
-            </span>
-            <Settings slug={item.slug} values={values} change={change} detail />
-          </div>
-        )}
-      </section>
-      <RelatedSamples slug={item.slug} />
-      <div className="showcase-doc-resources">
-        <p className="showcase-doc-reference">프로젝트에서 사용하기</p>
-        <Install item={item} />
-        <UsageGuide usage={usage} group={item.group} slug={item.slug} />
-        <section className="showcase-doc-panel">
-          <div className="showcase-doc-panel-header">
-            <h3>사용 예제</h3>
-            <button
-              type="button"
-              disabled={!code}
-              className="showcase-doc-action"
-              aria-live="polite"
-              onClick={() => code && copy(code)}
-            >
-              {state === "done"
-                ? "복사했어요"
-                : state === "error"
-                  ? "복사 실패"
-                  : "코드 복사"}
-            </button>
-          </div>
-          <pre tabIndex={0} className="showcase-doc-snippet">
-            {code === null
-              ? "예제를 불러오지 못했어요."
-              : code || "불러오는 중…"}
-          </pre>
+      {item.block ? (
+        <BlockStage item={item.block} revision={revision} />
+      ) : (
+        <section
+          aria-label="미리보기"
+          className="showcase-doc-stage"
+          data-shape={item.frame ?? "wide"}
+          data-ui-demo={item.slug}
+          data-detail="true"
+        >
+          <p className="showcase-doc-stage-label" aria-hidden="true">
+            미리보기
+          </p>
+          <Example
+            key={revision}
+            item={item}
+            values={values}
+            change={change}
+            detail
+          />
+          {options[item.slug] && (
+            <div className="showcase-doc-controls">
+              <span className="showcase-doc-controls-title" aria-hidden="true">
+                예제 설정
+              </span>
+              <Settings
+                slug={item.slug}
+                values={values}
+                change={change}
+                detail
+              />
+            </div>
+          )}
         </section>
-      </div>
+      )}
+      <RelatedSamples slug={item.slug} />
+      <Resources item={item} values={values} />
+      <RelatedBlocks slugs={related} />
+      {neighbors}
     </article>
   )
 }
 
-export function SystemGallery({ entries }: { entries: Entry[] }) {
-  const [{ q, group, component }, set] = useQueryStates({
+function ComponentGrid({
+  sections,
+  accent,
+  edits,
+  update,
+  connect,
+  navigation,
+  filtered,
+}: {
+  sections: ReturnType<typeof showcaseSections>
+  accent: string
+  edits: Edits
+  update: Dispatch<SetStateAction<Edits>>
+  connect: (root: HTMLElement) => ReturnType<typeof observeHints>
+  navigation: Pick<ReturnType<typeof useGalleryNavigation>, "href" | "remember">
+  filtered: boolean
+}) {
+  return (
+    <PreviewCollection inventory={sections} connect={connect}>
+      {sections.map(({ group, items }) => (
+        <section data-component-group={group} aria-label={group} key={group}>
+          <h2
+            className={
+              filtered || group === "주요 컴포넌트"
+                ? "sr-only"
+                : "showcase-heading"
+            }
+          >
+            {group}
+          </h2>
+          <ul className="showcase-grid">
+            {items.map((item) => (
+              <li
+                className="group/card flex min-w-0 flex-col"
+                data-frame={item.frame}
+                data-behavior={item.behavior}
+                data-playback={item.playback}
+                data-preview-mode={previewMode(item.slug, item.playback)}
+                key={item.slug}
+                data-demo={item.slug}
+              >
+                {item.kind === "playground" ? (
+                  <PlaygroundCard
+                    accent={accent}
+                    slug={item.slug}
+                    title={item.name}
+                    caption={item.title}
+                  />
+                ) : (
+                  <>
+                    <ListPreview
+                      item={item}
+                      eager={group === "주요 컴포넌트"}
+                      values={edits[item.slug]}
+                      update={update}
+                    />
+                    <Link
+                      href={navigation.href(item.slug)}
+                      prefetch={false}
+                      scroll={false}
+                      data-show-code=""
+                      className="showcase-caption"
+                      onNavigate={() => navigation.remember(item.slug)}
+                    >
+                      <span>{item.title}</span>
+                      <span lang="en">{item.name}</span>
+                    </Link>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </PreviewCollection>
+  )
+}
+
+const publicTabs = exhibits.filter((entry) => entry.ready)
+
+function ExhibitTabs({
+  tab,
+  totals,
+  switchTab,
+  tools,
+  children,
+}: {
+  tab: Exhibit
+  switchTab: (next: string) => void
+  totals: Record<Exhibit, number>
+  tools: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <Tabs
+      value={tab}
+      activationMode="manual"
+      onValueChange={switchTab}
+      className="showcase-browser min-w-0 gap-0"
+    >
+      <div className="showcase-toolbar contents min-w-0 items-center justify-between gap-x-6 md:flex md:border-b md:border-border/65">
+        <TabsList
+          data-showcase-nav=""
+          variant="line"
+          aria-label="전시 유형"
+          className="w-full shrink-0 gap-1 border-b border-border/65 md:w-fit md:gap-5 md:border-0"
+        >
+          {publicTabs.map((entry) => (
+            <TabsTrigger
+              key={entry.id}
+              value={entry.id}
+              aria-description={totals[entry.id] + "개"}
+              className="h-(--gallery-tab-height)! flex-1 gap-1.5 px-0! pb-2! text-base font-semibold tracking-tight data-[state=inactive]:text-muted-foreground! data-[state=inactive]:hover:text-foreground! md:flex-none md:px-1! md:text-xl"
+            >
+              {entry.title}
+              <span
+                aria-hidden="true"
+                className="text-xs font-medium tracking-normal text-muted-foreground tabular-nums md:text-sm"
+              >
+                {totals[entry.id]}
+              </span>
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {tools}
+      </div>
+      {publicTabs.map(({ id }) => (
+        <TabsContent key={id} value={id} tabIndex={-1}>
+          {id === tab && children}
+        </TabsContent>
+      ))}
+      {!publicTabs.some((entry) => entry.id === tab) && children}
+    </Tabs>
+  )
+}
+
+function resolveDetail(tab: Exhibit, component: string): Item | undefined {
+  if (!component) return
+  if (tab === "blocks") {
+    const block = patterns.blocks.find((row) => row.slug === component)
+    if (block) return { ...block, frame: "wide", block }
+    if (!archivedBlocks.has(component)) return
+  }
+  const pattern =
+    tab === "templates"
+      ? patterns.templates.find((item) => item.slug === component)
+      : undefined
+  if (tab === "templates" && !pattern) return
+  if (Object.hasOwn(scenarios, component))
+    return {
+      name: scenarios[component].name,
+      slug: component,
+      group: "",
+      keywords: "",
+    }
+  const item = catalog.find((item) => item.slug === component)
+  if (item && pattern) return { ...item, title: pattern.title, frame: "wide" }
+  return item
+}
+
+export function SystemGallery({
+  entries,
+  relatedBlocks,
+}: {
+  entries: Entry[]
+  relatedBlocks: Record<string, string[]>
+}) {
+  const segment = useSelectedLayoutSegment()
+  const { slug } = useParams<{ slug?: string }>()
+  const exhibit = exhibits.find((entry) => entry.id === segment) ?? exhibits[0]
+  const tab = exhibit.id
+  const [{ q, group: requestedGroup, component }, set] = useQueryStates({
     q: parseAsString.withDefault(""),
     group: parseAsString.withDefault(""),
     component: parseAsString.withDefault(""),
@@ -289,254 +531,261 @@ export function SystemGallery({ entries }: { entries: Entry[] }) {
     (root: HTMLElement) => observeHints(root, seen, reduce),
     [seen, reduce]
   )
-  const scenario = Object.hasOwn(scenarios, component)
-    ? scenarios[component]
-    : undefined
-  const active = useMemo(
+
+  // Legacy ?component= links keep working alongside the public detail paths.
+  const current = resolveDetail(
+    tab,
+    slug ? (tab === "blocks" ? "block-" + slug : slug) : component
+  )
+  const isComponentList = tab === "components"
+  const categories: readonly string[] = isComponentList
+    ? groups
+    : tab === "blocks"
+      ? blockGroups
+      : []
+  const group = resolveGroup(categories, requestedGroup)
+  useEffect(() => {
+    const key = groupKey(group)
+    if (key && key !== requestedGroup)
+      void set({ group: key }, { history: "replace", scroll: false })
+  }, [group, requestedGroup, set])
+
+  const inventory = useMemo(() => groupComponents(entries, "", ""), [entries])
+  const query = normalize(q)
+  const found = useMemo(
     () =>
-      scenario
-        ? { name: scenario.name, slug: component, group: "", keywords: "" }
-        : catalog.find((item) => item.slug === component),
-    [component, scenario]
+      !isComponentList
+        ? []
+        : query
+          ? groupComponents(entries, "", query)
+          : inventory,
+    [entries, inventory, isComponentList, query]
   )
-  const flowSelect = useRef<HTMLButtonElement>(null)
-  const previousDetail = useRef<string | undefined>(undefined)
-  useLayoutEffect(() => {
-    if (active) {
-      previousDetail.current = active.slug
-      document
-        .getElementById("component-heading")
-        ?.focus({ preventScroll: true })
-    } else if (
-      previousDetail.current &&
-      document.activeElement === document.body
-    ) {
-      // Suspense can hide the gallery while the URL updates, releasing focus.
-      // Restore it on reveal too, without overriding focus on another control.
-      const previous = previousDetail.current
-      const owner =
-        numberExamples.find((row) => row.slug === previous)?.owner ?? previous
-      const card = document.querySelector<HTMLElement>(
-        '[data-demo="' + owner + '"]'
-      )
-      if (!card) {
-        flowSelect.current?.focus()
-        return
-      }
-      card.scrollIntoView({ block: "center", behavior: "instant" })
-      card
-        .querySelector<HTMLElement>(".showcase-caption")
-        ?.focus({ preventScroll: true })
-    }
-  }, [active])
   const sections = useMemo(
-    () => showcaseSections(entries, group, q),
-    [entries, group, q]
+    () => (isComponentList ? showcaseSections(found, group, query) : []),
+    [found, group, query, isComponentList]
   )
-  const count = sections.reduce(
-    (total, section) => total + section.items.length,
-    0
+  const patternItems = tab === "components" ? null : patterns[tab]
+  const results = useMemo(
+    () =>
+      !patternItems
+        ? []
+        : patternItems.filter((item) => {
+            if (!query) return true
+            const block = "group" in item ? item : undefined
+            return normalize(
+              [
+                item.title,
+                item.description,
+                item.slug,
+                block?.name,
+                block?.group,
+                block?.keywords,
+              ].join(" ")
+            ).includes(query)
+          }),
+    [patternItems, query]
   )
+  const matches = useMemo(
+    () =>
+      group
+        ? results.filter((item) => "group" in item && item.group === group)
+        : results,
+    [results, group]
+  )
+  const order = useMemo(() => {
+    if (isComponentList) return sections.flatMap((section) => section.items)
+    return blockGroups.flatMap((name) =>
+      matches.filter((item) => "group" in item && item.group === name)
+    )
+  }, [isComponentList, sections, matches])
+  // Count the search results before selecting a category or curating the opening row.
+  const counts = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const section of found) counts.set(section.group, section.items.length)
+    for (const item of results) {
+      if ("group" in item)
+        counts.set(item.group, (counts.get(item.group) ?? 0) + 1)
+    }
+    counts.set(
+      "all",
+      found.reduce((sum, section) => sum + section.items.length, 0) +
+        results.length
+    )
+    return counts
+  }, [found, results])
+  const count = counts.get(group || "all") ?? 0
+  const appearance = (
+    <div
+      className={cn(
+        "flex items-center justify-between gap-2 text-xs text-muted-foreground md:gap-5",
+        current ? "max-[440px]:w-full" : "w-full shrink-0 sm:w-auto"
+      )}
+    >
+      <ColorSwatchPicker
+        label="강조 색상"
+        size="sm"
+        colors={swatches}
+        labels={palette}
+        value={accent}
+        onValueChange={setAccent}
+      />
+      <label className="flex items-center gap-1.5">
+        <Switch size="sm" checked={reduce} onCheckedChange={setReduce} />
+        동작 줄이기
+      </label>
+    </div>
+  )
+  const navigation = useGalleryNavigation(
+    tab,
+    current?.slug,
+    q,
+    groupKey(group)
+  )
+  const { gallery } = navigation
+  function search(value: string) {
+    // Start at the first result without moving an already pinned search field.
+    const root = gallery.current
+    if (
+      root &&
+      root.getBoundingClientRect().top <
+        parseFloat(getComputedStyle(root).scrollMarginTop)
+    ) {
+      root.scrollIntoView({ block: "start", behavior: "instant" })
+    }
+    void set({ q: value || null })
+  }
+  const searchLabel = exhibit.title + " 검색"
+  const tools = !current && (
+    <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-1.5 pt-3 sm:gap-4 md:w-auto md:flex-1 md:flex-nowrap md:pt-0 md:pb-2">
+      {" "}
+      <label className="flex h-10 min-w-0 flex-1 basis-full items-center gap-2 rounded-full border border-foreground/10 bg-background px-3.5 text-muted-foreground focus-within:ring-2 focus-within:ring-ring max-[380px]:gap-1.5 max-[380px]:px-2.5 sm:basis-0 md:max-w-64">
+        <Search aria-hidden className="size-4 shrink-0" />
+        <Input
+          type="search"
+          aria-label={searchLabel}
+          placeholder={searchLabel}
+          className="flex-1 border-none bg-transparent px-0 shadow-none placeholder:text-sm focus-visible:ring-0"
+          value={q}
+          onChange={(e) => search(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && !e.nativeEvent.isComposing) search("")
+          }}
+        />
+      </label>
+      {appearance}
+    </div>
+  )
+
   return (
     <div
       data-ui-theme="studio"
+      ref={gallery}
+      className="scroll-mt-(--header-height)"
       data-gallery-ready={useIsClient()}
       data-studio-blue={accent === swatches[0]}
       data-ui-motion={reduce ? "reduce" : "auto"}
     >
-      <div
-        className={cn(
-          "mb-5 flex flex-wrap items-center gap-2.5 sm:gap-3",
-          !active &&
-            "top-(--header-height) z-30 -mt-2 bg-background/95 py-2 backdrop-blur-md sm:sticky"
-        )}
+      <ExhibitTabs
+        tab={tab}
+        switchTab={navigation.switchTab}
+        tools={tools}
+        totals={{
+          components: inventory.reduce(
+            (sum, section) => sum + section.items.length,
+            0
+          ),
+          blocks: patterns.blocks.length,
+          templates: patterns.templates.length,
+        }}
       >
-        {!active && (
-          <>
-            <label className="flex h-10 min-w-0 flex-1 basis-full items-center gap-2 rounded-full border border-foreground/10 bg-background px-3.5 text-muted-foreground focus-within:ring-2 focus-within:ring-ring sm:max-w-76 sm:basis-48">
-              <Search className="size-4 shrink-0" />
-              <Input
-                type="search"
-                aria-label="컴포넌트 검색"
-                placeholder="컴포넌트 검색"
-                className="flex-1 border-none bg-transparent px-0 shadow-none focus-visible:ring-0"
-                value={q}
-                onChange={(e) => set({ q: e.target.value })}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape" && !e.nativeEvent.isComposing)
-                    set({ q: null })
-                }}
-              />
-            </label>
-            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:gap-3">
-              <Select
-                value={group || "all"}
-                onValueChange={(value) =>
-                  set(
-                    { group: value === "all" ? null : value },
-                    { scroll: true }
-                  )
-                }
-              >
-                <SelectTrigger
-                  aria-label="컴포넌트 분류"
-                  className={filterStyle}
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent
-                  position="popper"
-                  align="start"
-                  className="max-h-[min(22rem,var(--radix-select-content-available-height))] min-w-44"
-                >
-                  <SelectItem value="all">모든 분류</SelectItem>
-                  {groups.map((name) => (
-                    <SelectItem key={name} value={name}>
-                      {name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select
-                value=""
-                onValueChange={(slug) =>
-                  set({ component: slug }, { history: "push", scroll: true })
-                }
-              >
-                <SelectTrigger
-                  ref={flowSelect}
-                  aria-label="화면 예제"
-                  className={filterStyle}
-                >
-                  <SelectValue placeholder="화면 예제" />
-                </SelectTrigger>
-                <SelectContent
-                  position="popper"
-                  align="start"
-                  className="min-w-48"
-                >
-                  {flows.map(([slug, title]) => (
-                    <SelectItem key={slug} value={slug}>
-                      {title}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </>
-        )}
-        <div className="flex w-full items-center justify-between gap-2 text-xs text-muted-foreground min-[980px]:ml-auto min-[980px]:w-auto sm:justify-start sm:gap-5">
-          <ColorSwatchPicker
-            label="강조 색상"
-            size="sm"
-            colors={swatches}
-            labels={palette}
-            value={accent}
-            onValueChange={setAccent}
-          />
-          <label className="flex items-center gap-1.5">
-            <Switch size="sm" checked={reduce} onCheckedChange={setReduce} />
-            동작 줄이기
-          </label>
-        </div>
-      </div>
-      {active ? (
-        <Detail
-          {...previewProps(active.slug)}
-          key={active.slug}
-          item={active}
-          back={() => set({ component: null })}
-        />
-      ) : (
-        <>
-          <span className="sr-only" role="status">
-            검색 결과 {count}개
-          </span>
-          <ReducePreviewMotion.Provider value={reduce}>
-            <PreviewCollection inventory={sections} connect={connect}>
-              {sections.map(({ group, items }) => (
-                <section
-                  data-component-group={group}
-                  aria-label={group}
-                  key={group}
-                >
-                  <h2
-                    className={
-                      group === "주요 컴포넌트" ? "sr-only" : "showcase-heading"
-                    }
-                  >
-                    {group}
-                  </h2>
-                  <ul className="showcase-grid">
-                    {items.map((item) => (
-                      <li
-                        className="group/card flex min-w-0 flex-col"
-                        data-frame={item.frame}
-                        data-behavior={item.behavior}
-                        data-playback={item.playback}
-                        data-preview-mode={previewMode(
-                          item.slug,
-                          item.playback
-                        )}
-                        key={item.slug}
-                        data-demo={item.slug}
+        <ReducePreviewMotion.Provider value={reduce}>
+          {current ? (
+            <Detail
+              {...previewProps(current.slug)}
+              key={current.slug}
+              item={current}
+              expanded={tab === "templates"}
+              back={
+                !slug && component
+                  ? () => void set({ component: null })
+                  : navigation.back
+              }
+              related={
+                isComponentList ? relatedBlocks[current.slug] : undefined
+              }
+              neighbors={
+                <DetailNeighbors
+                  items={order}
+                  slug={current.slug}
+                  href={navigation.href}
+                />
+              }
+              appearance={appearance}
+            />
+          ) : (
+            <CategoryTabs
+              label={exhibit.title + " 분류"}
+              categories={categories}
+              counts={counts}
+              value={group}
+              onChange={(next) =>
+                set({ group: next ? groupKey(next) : null }, { scroll: true })
+              }
+            >
+              <span className="sr-only" role="status">
+                검색 결과 {count}개
+              </span>
+              {isComponentList ? (
+                <ComponentGrid
+                  sections={sections}
+                  accent={accent}
+                  edits={edits}
+                  update={update}
+                  connect={connect}
+                  navigation={navigation}
+                  filtered={Boolean(group)}
+                />
+              ) : (
+                <PatternGrid
+                  items={matches}
+                  templates={tab === "templates"}
+                  navigation={navigation}
+                  filtered={Boolean(group)}
+                />
+              )}
+              {!count && (
+                <div className="grid justify-items-center gap-3 py-20 text-sm">
+                  <p>
+                    조건에 맞는 {exhibit.title}
+                    {isComponentList ? "가" : "이"} 없어요.
+                  </p>
+                  <div className="flex items-center gap-2">
+                    {q && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => search("")}
                       >
-                        {item.kind === "playground" ? (
-                          <PlaygroundCard
-                            accent={accent}
-                            slug={item.slug}
-                            title={item.name}
-                            caption={item.title}
-                          />
-                        ) : (
-                          <>
-                            <ListPreview
-                              item={item}
-                              eager={group === "주요 컴포넌트"}
-                              values={edits[item.slug]}
-                              update={update}
-                            />
-                            <button
-                              type="button"
-                              data-show-code=""
-                              aria-label={item.name}
-                              aria-describedby={`caption-${item.slug}`}
-                              className="showcase-caption"
-                              onClick={() =>
-                                set(
-                                  { component: item.slug },
-                                  { history: "push", scroll: true }
-                                )
-                              }
-                            >
-                              <span id={`caption-${item.slug}`}>
-                                {item.title}
-                              </span>
-                              <span lang="en">{item.name}</span>
-                            </button>
-                          </>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
-            </PreviewCollection>
-          </ReducePreviewMotion.Provider>
-          {!count && (
-            <div className="grid justify-items-center gap-3 py-20 text-sm">
-              <p>조건에 맞는 컴포넌트가 없어요.</p>
-              <button
-                type="button"
-                className="font-medium text-blue-600 dark:text-blue-400"
-                onClick={() => set({ q: null, group: null })}
-              >
-                전체 보기
-              </button>
-            </div>
+                        검색어 지우기
+                      </Button>
+                    )}
+                    {(!q || Boolean(group)) && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => set({ q: null, group: null })}
+                      >
+                        전체 보기
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </CategoryTabs>
           )}
-        </>
-      )}
+        </ReducePreviewMotion.Provider>
+      </ExhibitTabs>
     </div>
   )
 }

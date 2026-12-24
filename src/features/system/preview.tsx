@@ -4,14 +4,41 @@ import { Suspense, useEffect, useRef, useState, type ReactNode } from "react"
 
 import { useIsClient } from "@/hooks/use-is-client"
 
+// All cards use the same preload distance. Stop observing each one after it mounts.
+const waiting = new Map<Element, () => void>()
+let preload: IntersectionObserver | undefined
+
+function observePreview(node: Element, reveal: () => void) {
+  preload ??= new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) waiting.get(entry.target)?.()
+      }
+    },
+    { rootMargin: "680px 0px" }
+  )
+  waiting.set(node, reveal)
+  preload.observe(node)
+  return () => {
+    waiting.delete(node)
+    preload?.unobserve(node)
+    if (!waiting.size) {
+      preload?.disconnect()
+      preload = undefined
+    }
+  }
+}
+
 export function PreviewFrame({
   slug,
+  className,
   detail = false,
   eager = false,
   configurable = false,
   children,
 }: {
   slug: string
+  className?: string
   detail?: boolean
   eager?: boolean
   configurable?: boolean
@@ -23,30 +50,35 @@ export function PreviewFrame({
   const visible = hydrated && (detail || eager || near)
   useEffect(() => {
     if (detail || eager || near || !ref.current) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setNear(true)
-      },
-      { rootMargin: "680px 0px" }
-    )
-    observer.observe(ref.current)
-    return () => observer.disconnect()
+    return observePreview(ref.current, () => setNear(true))
   }, [detail, eager, near])
   return (
     <div
       ref={ref}
       data-ui-demo={detail ? undefined : slug}
       data-configurable={configurable}
-      className={detail ? "showcase-detail" : "showcase-frame"}
+      className={detail ? "showcase-detail" : (className ?? "showcase-frame")}
     >
       <Suspense
         fallback={
           <span
             data-preview-loading=""
-            role="status"
-            className="text-sm text-muted-foreground"
+            role={detail ? "status" : undefined}
+            className="flex gap-1 text-muted-foreground"
           >
-            불러오는 중…
+            <span className="sr-only">불러오는 중…</span>
+            <span
+              aria-hidden
+              className="size-1.5 rounded-full bg-current opacity-30"
+            />
+            <span
+              aria-hidden
+              className="size-1.5 rounded-full bg-current opacity-50"
+            />
+            <span
+              aria-hidden
+              className="size-1.5 rounded-full bg-current opacity-30"
+            />
           </span>
         }
       >
@@ -64,11 +96,13 @@ export function PreviewFrame({
 }
 
 export function PreviewCollection({
+  className = "showcase-collection",
   children,
   inventory,
   connect,
 }: {
   children: ReactNode
+  className?: string
   inventory: readonly unknown[]
   connect?: (root: HTMLElement) => (() => void) | undefined
 }) {
@@ -82,7 +116,7 @@ export function PreviewCollection({
       }
     })
     root
-      .querySelectorAll("[data-demo]")
+      .querySelectorAll("[data-demo], [data-showcase-item]")
       .forEach((node) => observer.observe(node))
     function syncVisibility() {
       root?.toggleAttribute("data-paused", document.hidden)
@@ -97,7 +131,7 @@ export function PreviewCollection({
     }
   }, [connect, inventory])
   return (
-    <div className="showcase-collection" ref={ref}>
+    <div className={className} ref={ref}>
       {children}
     </div>
   )
