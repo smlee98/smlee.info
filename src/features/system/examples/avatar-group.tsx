@@ -22,14 +22,14 @@ function portrait(name: string, i: number) {
     </Avatar>
   )
 }
-export default function Example() {
+export default function Example({ max = 3 }: { max?: 3 | 2 | 4 | 5 } = {}) {
   return (
     <Popover>
       <PopoverTrigger
         aria-label="참여자 5명 보기"
         className="rounded-full outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring"
       >
-        <AvatarGroup max={3}>{people.map(portrait)}</AvatarGroup>
+        <AvatarGroup max={max}>{people.map(portrait)}</AvatarGroup>
       </PopoverTrigger>
       <PopoverContent aria-label="참여자" className="w-48 gap-2 p-3">
         <ul className="space-y-2">

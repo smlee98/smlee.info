@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/accordion.tsx",
-      "content": "\"use client\"\n\nimport {\n  Accordion,\n  AccordionContent,\n  AccordionItem,\n  AccordionTrigger,\n} from \"@/components/ui/accordion\"\n\nexport default function Example() {\n  return (\n    <Accordion type=\"single\" collapsible className=\"grid w-full max-w-64 gap-2\">\n      <AccordionItem appearance=\"box\" value=\"one\">\n        <AccordionTrigger>공유 링크는 누가 볼 수 있나요?</AccordionTrigger>\n        <AccordionContent>링크를 가진 멤버만 볼 수 있어요.</AccordionContent>\n      </AccordionItem>\n      <AccordionItem appearance=\"box\" value=\"two\">\n        <AccordionTrigger>공유를 중단할 수 있나요?</AccordionTrigger>\n        <AccordionContent>설정에서 링크를 끌 수 있어요.</AccordionContent>\n      </AccordionItem>\n    </Accordion>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport {\n  Accordion,\n  AccordionContent,\n  AccordionItem,\n  AccordionTrigger,\n} from \"@/components/ui/accordion\"\n\nexport default function Example({\n  appearance = \"box\",\n}: { appearance?: \"box\" | \"list\" } = {}) {\n  return (\n    <Accordion type=\"single\" collapsible className=\"grid w-full max-w-64 gap-2\">\n      <AccordionItem appearance={appearance} value=\"one\">\n        <AccordionTrigger>공유 링크는 누가 볼 수 있나요?</AccordionTrigger>\n        <AccordionContent>링크를 가진 멤버만 볼 수 있어요.</AccordionContent>\n      </AccordionItem>\n      <AccordionItem appearance={appearance} value=\"two\">\n        <AccordionTrigger>공유를 중단할 수 있나요?</AccordionTrigger>\n        <AccordionContent>설정에서 링크를 끌 수 있어요.</AccordionContent>\n      </AccordionItem>\n    </Accordion>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/accordion.tsx"
     }

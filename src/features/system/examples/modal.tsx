@@ -19,9 +19,11 @@ import { Input } from "@/components/ui/input"
 export default function Example({
   backdrop = "opaque",
   width = 360,
+  placement = "center",
 }: {
   backdrop?: "opaque" | "blur" | "transparent"
   width?: 360 | 420 | 512
+  placement?: "center" | "top" | "bottom"
 } = {}) {
   const [name, setName] = useState("이승민")
   const [open, setOpen] = useState(false)
@@ -55,6 +57,13 @@ export default function Example({
       </DialogTrigger>
       <DialogContent
         overlayVariant={backdrop}
+        className={
+          placement === "center"
+            ? undefined
+            : placement === "top"
+              ? "top-4 translate-y-0"
+              : "top-auto bottom-4 translate-y-0"
+        }
         style={{ maxWidth: "min(calc(100% - 2rem), " + width + "px)" }}
       >
         <DialogHeader>

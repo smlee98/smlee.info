@@ -6,11 +6,13 @@ export default function Example({
   size = "default",
   comments = true,
   digest = false,
+  disabled = false,
   onEdit,
 }: {
   size?: "default" | "sm" | "lg"
   comments?: boolean
   digest?: boolean
+  disabled?: boolean
   onEdit?: (next: { comments: boolean } | { digest: boolean }) => void
 } = {}) {
   return (
@@ -19,6 +21,8 @@ export default function Example({
         새 댓글 알림
         <Switch
           size={size}
+          disabled={disabled}
+          checked={onEdit ? comments : undefined}
           defaultChecked={comments}
           onCheckedChange={(comments) => onEdit?.({ comments })}
         />
@@ -27,6 +31,8 @@ export default function Example({
         이메일 요약
         <Switch
           size="sm"
+          disabled={disabled}
+          checked={onEdit ? digest : undefined}
           defaultChecked={digest}
           onCheckedChange={(digest) => onEdit?.({ digest })}
         />

@@ -12,7 +12,7 @@
   "files": [
     {
       "path": "src/features/system/examples/progress-bar.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { useAnimatedValue } from \"@/components/ui/lab-feedback\"\nimport { Progress } from \"@/components/ui/progress\"\n\nexport default function Example({\n  start = 60,\n}: {\n  start?: 60 | 0 | 20 | 40 | 80 | 100\n} = {}) {\n  const [value, setValue] = useState<number | null>(start)\n  const sample = useAnimatedValue(value ?? 0)\n  return (\n    <div className=\"grid w-full max-w-64 gap-2 text-sm\">\n      <div className=\"flex items-center justify-between\">\n        <span>업로드</span>\n        <span>{value === null ? \"준비 중\" : Math.round(sample) + \"%\"}</span>\n      </div>\n      <Progress\n        indicatorClassName=\"motion-safe:transition-none!\"\n        aria-label=\"업로드\"\n        aria-valuenow={value ?? undefined}\n        value={value === null ? null : sample}\n      />\n      <Button\n        className=\"justify-self-center\"\n        size=\"sm\"\n        variant=\"ghost\"\n        onClick={() =>\n          setValue(value === 100 ? null : Math.min(100, (value ?? 0) + 20))\n        }\n      >\n        {value === 100 ? \"다시 시작\" : \"다음 단계\"}\n      </Button>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { useAnimatedValue } from \"@/components/ui/lab-feedback\"\nimport { Progress } from \"@/components/ui/progress\"\n\nexport default function Example({\n  start = 60,\n  size = 8,\n  indeterminate = false,\n  onEdit,\n}: {\n  start?: 60 | 0 | 20 | 40 | 80 | 100\n  size?: 8 | 4 | 12\n  indeterminate?: boolean\n  onEdit?: (next: { start: number; indeterminate: boolean }) => void\n} = {}) {\n  const [local, setValue] = useState<number | null>(\n    indeterminate ? null : start\n  )\n  const value = onEdit ? (indeterminate ? null : start) : local\n  const sample = useAnimatedValue(value ?? 0)\n  return (\n    <div className=\"grid w-full max-w-64 gap-2 text-sm\">\n      <div className=\"flex items-center justify-between\">\n        <span>업로드</span>\n        <span>{value === null ? \"준비 중\" : Math.round(sample) + \"%\"}</span>\n      </div>\n      <Progress\n        style={{ height: size }}\n        indicatorClassName=\"motion-safe:transition-none!\"\n        aria-label=\"업로드\"\n        aria-valuenow={value ?? undefined}\n        value={value === null ? null : sample}\n      />\n      <Button\n        className=\"justify-self-center\"\n        size=\"sm\"\n        variant=\"ghost\"\n        onClick={() => {\n          const next = value === 100 ? null : Math.min(100, (value ?? 0) + 20)\n          if (onEdit)\n            onEdit({ start: next ?? start, indeterminate: next === null })\n          else setValue(next)\n        }}\n      >\n        {value === 100 ? \"다시 시작\" : \"다음 단계\"}\n      </Button>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/progress-bar.tsx"
     }
@@ -23,6 +23,7 @@
         "name": "Progress",
         "path": "@/components/ui/progress",
         "props": [
+          "style",
           "indicatorClassName",
           "aria-label",
           "aria-valuenow",

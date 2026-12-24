@@ -9,11 +9,15 @@ export default function Example({
   variant = "default",
   size = "lg",
   loading = false,
+  radius = "default",
+  disabled = false,
   onLoadingChange,
 }: {
   variant?: React.ComponentProps<typeof Button>["variant"]
   size?: "sm" | "default" | "lg"
   loading?: boolean
+  radius?: "default" | "round" | "square"
+  disabled?: boolean
   onLoadingChange?: (next: boolean) => void
 } = {}) {
   const [pending, setPending] = useState(false)
@@ -50,8 +54,12 @@ export default function Example({
         variant={variant}
         size={size}
         className={size === "lg" ? "h-11 min-w-40 text-sm" : "min-w-36"}
+        style={{
+          borderRadius:
+            radius === "round" ? 999 : radius === "square" ? 4 : undefined,
+        }}
         aria-busy={pending || loading}
-        disabled={pending}
+        disabled={disabled || pending}
         loading={showLoader || loading}
         onClick={save}
       >

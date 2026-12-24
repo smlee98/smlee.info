@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/input-otp.tsx",
-      "content": "\"use client\"\n\nimport { InputOTP } from \"@/components/ui/input-otp\"\n\nexport default function Example() {\n  return (\n    <label className=\"grid gap-2 text-sm\">\n      인증 코드\n      <InputOTP\n        aria-label=\"6자리 인증 코드\"\n        name=\"code\"\n        placeholder=\"000000\"\n        pattern=\"[0-9]{6}\"\n      />\n    </label>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { InputOTP } from \"@/components/ui/input-otp\"\n\nexport default function Example({\n  length = 6,\n  disabled = false,\n}: { length?: 6 | 4; disabled?: boolean } = {}) {\n  const [code, setCode] = useState(\"\")\n  return (\n    <label className=\"grid gap-2 text-sm\">\n      인증 코드\n      <InputOTP\n        aria-label={length + \"자리 인증 코드\"}\n        disabled={disabled}\n        value={code.slice(0, length)}\n        onChange={setCode}\n        maxLength={length}\n        name=\"code\"\n        placeholder={\"0\".repeat(length)}\n        pattern={\"[0-9]{\" + length + \"}\"}\n      />\n    </label>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/input-otp.tsx"
     }
@@ -22,6 +22,10 @@
         "path": "@/components/ui/input-otp",
         "props": [
           "aria-label",
+          "disabled",
+          "value",
+          "onChange",
+          "maxLength",
           "name",
           "placeholder",
           "pattern"

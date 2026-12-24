@@ -13,7 +13,7 @@
   "files": [
     {
       "path": "src/features/system/examples/badge.tsx",
-      "content": "\"use client\"\n\nimport { Bell } from \"lucide-react\"\n\nimport { Avatar, AvatarFallback } from \"@/components/ui/avatar\"\nimport { NotificationBadge } from \"@/components/ui/badge\"\n\nexport default function Example({\n  count = 8,\n}: { count?: 8 | 9 | 10 | 42 | 100 | 0 } = {}) {\n  return (\n    <div className=\"flex items-center gap-5\">\n      <NotificationBadge count={count} aria-label={\"새 소식 \" + count + \"개\"}>\n        <Avatar>\n          <AvatarFallback className=\"bg-background text-muted-foreground\">\n            <Bell size={18} />\n          </AvatarFallback>\n        </Avatar>\n      </NotificationBadge>\n      <NotificationBadge\n        placement=\"bottom\"\n        className=\"end-0 bottom-0 bg-emerald-500\"\n        aria-label=\"접속 중\"\n      >\n        <Avatar>\n          <AvatarFallback className=\"bg-blue-200 text-blue-900\">\n            민\n          </AvatarFallback>\n        </Avatar>\n      </NotificationBadge>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Bell } from \"lucide-react\"\n\nimport { Avatar, AvatarFallback } from \"@/components/ui/avatar\"\nimport { NotificationBadge } from \"@/components/ui/badge\"\n\nexport default function Example({\n  count = 8,\n  variant = \"destructive\",\n  size = \"default\",\n  placement = \"top\",\n}: {\n  count?: 8 | 9 | 10 | 42 | 100 | 0\n  variant?:\n    \"destructive\" | \"default\" | \"success\" | \"warning\" | \"info\" | \"outline\"\n  size?: \"sm\" | \"default\" | \"lg\"\n  placement?: \"top\" | \"bottom\"\n} = {}) {\n  return (\n    <div className=\"flex items-center gap-5\">\n      <NotificationBadge\n        count={count}\n        variant={variant}\n        placement={placement}\n        className={\n          size === \"sm\"\n            ? \"h-3.5 min-w-3.5 text-[9px]\"\n            : size === \"lg\"\n              ? \"h-5 min-w-5 text-xs\"\n              : undefined\n        }\n        aria-label={\"새 소식 \" + count + \"개\"}\n      >\n        <Avatar>\n          <AvatarFallback className=\"bg-background text-muted-foreground\">\n            <Bell size={18} />\n          </AvatarFallback>\n        </Avatar>\n      </NotificationBadge>\n      <NotificationBadge\n        placement=\"bottom\"\n        className=\"end-0 bottom-0 bg-emerald-500\"\n        aria-label=\"접속 중\"\n      >\n        <Avatar>\n          <AvatarFallback className=\"bg-blue-200 text-blue-900\">\n            민\n          </AvatarFallback>\n        </Avatar>\n      </NotificationBadge>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/badge.tsx"
     }
@@ -25,9 +25,10 @@
         "path": "@/components/ui/badge",
         "props": [
           "count",
-          "aria-label",
+          "variant",
           "placement",
-          "className"
+          "className",
+          "aria-label"
         ]
       },
       {

@@ -2,9 +2,26 @@ import { cn } from "@/lib/utils"
 import { Checkbox } from "@/components/ui/checkbox"
 import { DemoSelect } from "@/components/demo-select"
 
-import { options, type Values } from "./options"
+import { settingFields, type Values } from "./options"
 
 const labels: Record<string, string> = {
+  auto: "자동",
+  manual: "직접",
+  round: "둥글게",
+  square: "각지게",
+  none: "없음",
+  online: "온라인",
+  away: "자리 비움",
+  success: "성공",
+  warning: "주의",
+  info: "정보",
+  compact: "좁게",
+  relaxed: "넓게",
+  box: "상자",
+  list: "목록",
+  overview: "홈",
+  activity: "최근 본 프로젝트",
+  people: "설정",
   "top-center": "상단",
   "bottom-center": "하단",
   ring: "테두리",
@@ -40,6 +57,18 @@ const labels: Record<string, string> = {
   opaque: "어둡게",
   transparent: "투명",
 }
+const units: Record<string, string> = {
+  delay: "ms",
+  percent: "%",
+  start: "%",
+  width: "px",
+  weight: "px",
+  size: "px",
+  pageSize: "행",
+  length: "자리",
+  maxLength: "자",
+}
+
 export function Settings({
   slug,
   values,
@@ -51,8 +80,8 @@ export function Settings({
   change: (next: Values) => void
   detail: boolean
 }) {
-  const fields = options[slug]
-  if (!fields) return null
+  const fields = settingFields(slug, detail)
+  if (!fields.length) return null
   return (
     <div
       role="group"
@@ -63,10 +92,16 @@ export function Settings({
         detail ? "mt-6 gap-x-4" : ""
       )}
     >
-      {Object.entries(fields).map(([key, [label, ...choices]]) => {
+      {fields.map(([key, [label, ...choices]]) => {
         const current = values[key] ?? choices[0]
         const update = (value: typeof current) =>
-          change({ ...values, [key]: value })
+          change({
+            ...values,
+            [key]: value,
+            ...(key === "percent" || key === "start"
+              ? { indeterminate: false }
+              : {}),
+          })
         if (typeof current === "boolean")
           return (
             <label key={key} className="flex h-8 items-center gap-1.5">
@@ -77,14 +112,7 @@ export function Settings({
               {label}
             </label>
           )
-        const unit =
-          key === "delay"
-            ? "ms"
-            : key === "percent" || key === "start"
-              ? "%"
-              : key === "width" || key === "weight"
-                ? "px"
-                : ""
+        const unit = typeof current === "number" ? (units[key] ?? "") : ""
         return (
           <div key={key} className="flex min-w-0 items-center gap-1.5">
             {detail && <span className="text-muted-foreground">{label}</span>}

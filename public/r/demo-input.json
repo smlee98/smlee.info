@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/input.tsx",
-      "content": "import { FloatingField } from \"@/components/ui/floating-field\"\n\nexport default function Example({\n  variant = \"default\",\n  invalid = false,\n  readOnly = false,\n}: {\n  variant?: \"default\" | \"secondary\"\n  invalid?: boolean\n  readOnly?: boolean\n} = {}) {\n  return (\n    <div className=\"grid w-full max-w-64 gap-3\">\n      <FloatingField\n        label=\"이름\"\n        variant={variant}\n        aria-invalid={invalid}\n        readOnly={readOnly}\n        autoComplete=\"name\"\n        defaultValue=\"이수현\"\n      />\n    </div>\n  )\n}\n",
+      "content": "import { FloatingField } from \"@/components/ui/floating-field\"\n\nexport default function Example({\n  variant = \"default\",\n  invalid = false,\n  readOnly = false,\n  disabled = false,\n  size = \"default\",\n  clearable = true,\n}: {\n  variant?: \"default\" | \"secondary\"\n  invalid?: boolean\n  readOnly?: boolean\n  disabled?: boolean\n  size?: \"default\" | \"sm\" | \"lg\"\n  clearable?: boolean\n} = {}) {\n  return (\n    <div className=\"grid w-full max-w-64 gap-3\">\n      <FloatingField\n        label=\"이름\"\n        disabled={disabled}\n        className={[\n          size === \"sm\" ? \"h-11!\" : size === \"lg\" ? \"h-14!\" : \"\",\n          clearable ? \"\" : \"[&>button]:hidden!\",\n        ].join(\" \")}\n        variant={variant}\n        aria-invalid={invalid}\n        readOnly={readOnly}\n        autoComplete=\"name\"\n        defaultValue=\"이수현\"\n      />\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/input.tsx"
     }
@@ -22,6 +22,8 @@
         "path": "@/components/ui/floating-field",
         "props": [
           "label",
+          "disabled",
+          "className",
           "variant",
           "aria-invalid",
           "readOnly",

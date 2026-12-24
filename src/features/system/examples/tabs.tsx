@@ -16,6 +16,7 @@ export default function Example({
   return (
     <Tabs
       orientation={orientation}
+      value={onEdit ? selected : undefined}
       defaultValue={selected}
       onValueChange={(selected) => onEdit?.({ selected })}
       className="w-full max-w-72"

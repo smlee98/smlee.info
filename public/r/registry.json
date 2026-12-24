@@ -1728,6 +1728,7 @@
               "variant",
               "size",
               "className",
+              "style",
               "aria-busy",
               "disabled",
               "loading",
@@ -1971,6 +1972,10 @@
             "path": "@/components/ui/toggle",
             "props": [
               "size",
+              "disabled",
+              "pressed",
+              "defaultPressed",
+              "onPressedChange",
               "variant",
               "className"
             ]
@@ -2588,6 +2593,8 @@
             "path": "@/components/ui/floating-field",
             "props": [
               "label",
+              "disabled",
+              "className",
               "variant",
               "aria-invalid",
               "readOnly",
@@ -2729,6 +2736,10 @@
             "path": "@/components/ui/input-otp",
             "props": [
               "aria-label",
+              "disabled",
+              "value",
+              "onChange",
+              "maxLength",
               "name",
               "placeholder",
               "pattern"
@@ -2869,6 +2880,7 @@
             "name": "RadioGroup",
             "path": "@/components/ui/radio-group",
             "props": [
+              "disabled",
               "value",
               "onValueChange",
               "aria-label",
@@ -2967,6 +2979,7 @@
             "path": "@/components/ui/textarea",
             "props": [
               "value",
+              "disabled",
               "onChange",
               "placeholder",
               "rows",
@@ -3755,6 +3768,7 @@
             "path": "@/components/ui/tabs",
             "props": [
               "orientation",
+              "value",
               "defaultValue",
               "onValueChange",
               "className"
@@ -4042,6 +4056,7 @@
             "path": "@/components/ui/dialog",
             "props": [
               "overlayVariant",
+              "className",
               "style"
             ]
           },
@@ -4688,6 +4703,8 @@
             "path": "@/components/ui/switch",
             "props": [
               "size",
+              "disabled",
+              "checked",
               "defaultChecked",
               "onCheckedChange"
             ]
@@ -4855,6 +4872,7 @@
             "name": "Progress",
             "path": "@/components/ui/progress",
             "props": [
+              "style",
               "indicatorClassName",
               "aria-label",
               "aria-valuenow",
@@ -5695,9 +5713,10 @@
             "path": "@/components/ui/badge",
             "props": [
               "count",
-              "aria-label",
+              "variant",
               "placement",
-              "className"
+              "className",
+              "aria-label"
             ]
           },
           {
@@ -5833,7 +5852,8 @@
             "props": [
               "size",
               "variant",
-              "onClick"
+              "onClick",
+              "disabled"
             ]
           },
           {

@@ -7,10 +7,31 @@ import { NotificationBadge } from "@/components/ui/badge"
 
 export default function Example({
   count = 8,
-}: { count?: 8 | 9 | 10 | 42 | 100 | 0 } = {}) {
+  variant = "destructive",
+  size = "default",
+  placement = "top",
+}: {
+  count?: 8 | 9 | 10 | 42 | 100 | 0
+  variant?:
+    "destructive" | "default" | "success" | "warning" | "info" | "outline"
+  size?: "sm" | "default" | "lg"
+  placement?: "top" | "bottom"
+} = {}) {
   return (
     <div className="flex items-center gap-5">
-      <NotificationBadge count={count} aria-label={"새 소식 " + count + "개"}>
+      <NotificationBadge
+        count={count}
+        variant={variant}
+        placement={placement}
+        className={
+          size === "sm"
+            ? "h-3.5 min-w-3.5 text-[9px]"
+            : size === "lg"
+              ? "h-5 min-w-5 text-xs"
+              : undefined
+        }
+        aria-label={"새 소식 " + count + "개"}
+      >
         <Avatar>
           <AvatarFallback className="bg-background text-muted-foreground">
             <Bell size={18} />

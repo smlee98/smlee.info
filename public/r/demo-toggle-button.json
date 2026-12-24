@@ -12,7 +12,7 @@
   "files": [
     {
       "path": "src/features/system/examples/toggle-button.tsx",
-      "content": "\"use client\"\n\nimport { Heart } from \"lucide-react\"\n\nimport { Toggle } from \"@/components/ui/toggle\"\n\nexport default function Example({\n  variant = \"default\",\n  size = \"default\",\n}: { variant?: \"default\" | \"outline\"; size?: \"default\" | \"sm\" | \"lg\" } = {}) {\n  return (\n    <Toggle\n      size={size}\n      variant={variant}\n      className=\"data-[state=on]:bg-rose-600 data-[state=on]:text-white data-[state=on]:[&_svg]:fill-current\"\n    >\n      <Heart />\n      좋아요\n    </Toggle>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Heart } from \"lucide-react\"\n\nimport { Toggle } from \"@/components/ui/toggle\"\n\nexport default function Example({\n  variant = \"default\",\n  size = \"default\",\n  pressed = false,\n  disabled = false,\n  onEdit,\n}: {\n  variant?: \"default\" | \"outline\"\n  size?: \"default\" | \"sm\" | \"lg\"\n  pressed?: boolean\n  disabled?: boolean\n  onEdit?: (next: { pressed: boolean }) => void\n} = {}) {\n  return (\n    <Toggle\n      size={size}\n      disabled={disabled}\n      pressed={onEdit ? pressed : undefined}\n      defaultPressed={pressed}\n      onPressedChange={(pressed) => onEdit?.({ pressed })}\n      variant={variant}\n      className=\"data-[state=on]:bg-rose-600 data-[state=on]:text-white data-[state=on]:[&_svg]:fill-current\"\n    >\n      <Heart />\n      좋아요\n    </Toggle>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/toggle-button.tsx"
     }
@@ -24,6 +24,10 @@
         "path": "@/components/ui/toggle",
         "props": [
           "size",
+          "disabled",
+          "pressed",
+          "defaultPressed",
+          "onPressedChange",
           "variant",
           "className"
         ]
