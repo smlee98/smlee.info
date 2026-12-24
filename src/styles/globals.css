@@ -218,7 +218,8 @@
   }
 }
 
-:root {
+:root,
+[data-foundation-theme="light"] {
   /* white */
   --background: oklch(1 0 0);
 
@@ -357,7 +358,8 @@
   --fade-bottom-height: --spacing(24);
 }
 
-.dark {
+.dark,
+[data-foundation-theme="dark"] {
   /* zinc-950 */
   --background: oklch(0.141 0.005 285.823);
 

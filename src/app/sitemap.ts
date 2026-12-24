@@ -22,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routes = [
     "",
     "/blog",
+    "/foundations",
     ...exhibits.filter((entry) => entry.ready).map((entry) => entry.path),
   ].map((route) => ({
     url: `${SITE_INFO.url}${route}`,

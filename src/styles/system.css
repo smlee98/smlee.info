@@ -1,6 +1,7 @@
 /* Semantic aliases are set on the document while the lab is active so portals inherit them. */
 :root:has([data-ui-theme="studio"]),
-[data-ui-theme="featured"] {
+[data-ui-theme="featured"],
+[data-foundation-theme] {
   --ui-action: var(--studio-accent, #0084ff);
   --ui-action-fg: #fff;
   --ui-switch-off: #e6e9ef;
@@ -10,17 +11,20 @@
   --ui-secondary-fg: color-mix(in srgb, var(--ui-action), black 22%);
 }
 :root.dark:has([data-ui-theme="studio"]),
-.dark [data-ui-theme="featured"] {
+.dark [data-ui-theme="featured"],
+[data-foundation-theme="dark"] {
   --ui-focus: color-mix(in srgb, var(--ui-action), white 45%);
   --ui-secondary-fg: color-mix(in srgb, var(--ui-action), white 60%);
   --ui-field: #27272a;
 }
 :root:has([data-studio-blue="true"]),
-[data-ui-theme="featured"] {
+[data-ui-theme="featured"],
+[data-foundation-theme][data-foundation-blue="true"] {
   --ui-solid: #0666cf;
 }
 :root.dark:has([data-studio-blue="true"]),
-.dark [data-ui-theme="featured"] {
+.dark [data-ui-theme="featured"],
+[data-foundation-theme="dark"][data-foundation-blue="true"] {
   --ui-action: #56adff;
   --ui-solid: #56adff;
   --ui-action-fg: #132336;
