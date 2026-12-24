@@ -271,11 +271,87 @@
 code.showcase-doc-snippet {
   user-select: all;
 }
-@media (max-width: 639px) {
-  pre.showcase-doc-snippet {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+
+.code-panel {
+  container-type: inline-size;
+}
+.code-panel .showcase-doc-panel-header {
+  gap: 6px;
+}
+.source-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+.source-tools button:not(.showcase-doc-action) {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--muted-foreground);
+  transition: background-color var(--ui-enter) var(--ui-ease);
+}
+.source-tools button:is(:hover, [aria-pressed="true"], [aria-expanded="true"]) {
+  color: var(--foreground);
+  background: var(--muted);
+}
+.source-tools .showcase-doc-action {
+  margin-left: 6px;
+  min-width: 6.5rem;
+}
+@container (max-width:330px) {
+  .code-panel .showcase-doc-panel-header h3 svg {
+    display: none;
   }
+  .source-tools .showcase-doc-action {
+    padding-inline: 7px;
+    min-width: 5.5rem;
+  }
+  .source-tools button:not(.showcase-doc-action) {
+    width: 32px;
+  }
+}
+pre.showcase-doc-snippet[data-wrap="true"] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+pre.showcase-doc-snippet[data-expanded="true"] {
+  max-height: none;
+}
+pre.showcase-doc-snippet {
+  padding-inline-start: 0;
+}
+pre.showcase-doc-snippet code {
+  display: block;
+  min-width: 100%;
+  width: max-content;
+  padding-inline-start: 3.75em;
+}
+pre.showcase-doc-snippet[data-wrap="true"] code {
+  width: 100%;
+}
+.source-line::before {
+  content: attr(data-number) / "";
+  position: sticky;
+  left: 0;
+  display: inline-block;
+  width: 3.75em;
+  padding-right: 1.25em;
+  margin-left: -3.75em;
+  background: var(--doc-code-bg);
+  color: var(--muted-foreground);
+  text-align: end;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+.source-line > span {
+  color: color-mix(in srgb, var(--token) 74%, #111827);
+}
+.dark .source-line > span {
+  color: color-mix(in srgb, var(--night-token) 83%, white);
 }
 pre.showcase-doc-snippet:focus-visible {
   outline: 2px solid var(--ui-focus, var(--ring));
