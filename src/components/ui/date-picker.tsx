@@ -40,6 +40,19 @@ type Bounds = Pick<FieldProps, "min" | "max" | "step"> & {
   stepBase?: string | number
 }
 
+const clockParts = (length: number) =>
+  Array.from({ length }, (_, i) => String(i).padStart(2, "0"))
+
+function focusCalendarDay(event: Event) {
+  const panel = event.currentTarget as HTMLElement | null
+  const day = panel?.querySelector<HTMLButtonElement>(
+    '[data-day][tabindex="0"]'
+  )
+  if (!day) return
+  event.preventDefault()
+  day.focus()
+}
+
 function ClockPicker({
   initial,
   bounds,
@@ -49,68 +62,99 @@ function ClockPicker({
   bounds: Bounds
   onSelect: (value: string) => void
 }) {
-  const [hour, setHour] = useState(initial.slice(0, 2) || "09")
-  const [minute, setMinute] = useState(initial.slice(3, 5) || "00")
-  const candidate = hour + ":" + minute
-  const error = temporalError("time", candidate, bounds)
-  const options = (length: number) =>
-    Array.from({ length }, (_, i) => String(i).padStart(2, "0"))
-  const hours = options(24),
-    minutes = options(60)
+  const minutes = clockParts(60)
+  const hours = clockParts(24).map((value) => ({
+    value,
+    minutes: minutes.filter(
+      (minute) => !temporalError("time", value + ":" + minute, bounds)
+    ),
+  }))
+  const hourHint = initial.slice(0, 2) || "09"
+  const minuteHint = initial.slice(3, 5) || "00"
+  const [selection, select] = useState({ hour: hourHint, minute: minuteHint })
+  const hour =
+    hours.find(
+      ({ value, minutes }) => value === selection.hour && minutes.length
+    ) ?? hours.find(({ minutes }) => minutes.length)
+  const minute = hour?.minutes.includes(selection.minute)
+    ? selection.minute
+    : hour?.minutes[0]
   return (
-    <div className="grid gap-3 p-1">
-      <p className="text-sm font-semibold">
-        시간 선택{" "}
-        <span className="ml-1 text-xs font-normal text-muted-foreground">
-          24시간제
-        </span>
-      </p>
-      <div className="flex items-center gap-2">
-        <Select value={hour} onValueChange={setHour}>
-          <SelectTrigger aria-label="시" className="flex-1">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent
-            position="popper"
-            className="max-h-[min(16rem,var(--radix-select-content-available-height))] min-w-24"
-          >
-            {hours.map((value) => (
-              <SelectItem key={value} value={value}>
-                {value}시
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <span aria-hidden className="text-muted-foreground">
-          :
-        </span>
-        <Select value={minute} onValueChange={setMinute}>
-          <SelectTrigger aria-label="분" className="flex-1">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent
-            position="popper"
-            className="max-h-[min(16rem,var(--radix-select-content-available-height))] min-w-24"
-          >
-            {minutes.map((value) => (
-              <SelectItem key={value} value={value}>
-                {value}분
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+    <div className="grid gap-3 p-0.5">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-semibold tracking-tight">시간 선택</p>
+        <span className="text-xs text-muted-foreground">24시간제</span>
       </div>
-      <Button
-        type="button"
-        disabled={Boolean(error)}
-        onClick={() => onSelect(candidate)}
-      >
-        적용
-      </Button>
-      {error && (
-        <p role="status" className="text-xs text-muted-foreground">
-          {error}
+      {!hour || minute === undefined ? (
+        <p className="text-sm break-keep text-muted-foreground">
+          선택할 수 있는 시·분이 없어요. 입력란에 직접 입력해 주세요.
         </p>
+      ) : (
+        <>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+            <Select
+              value={hour.value}
+              onValueChange={(value) => select({ hour: value, minute })}
+            >
+              <SelectTrigger
+                aria-label="시"
+                className="w-full font-medium tabular-nums"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent
+                position="popper"
+                className="max-h-[min(16rem,var(--radix-select-content-available-height))] min-w-24 tabular-nums"
+              >
+                {hours.map(({ value, minutes }) => (
+                  <SelectItem
+                    key={value}
+                    value={value}
+                    disabled={!minutes.length}
+                  >
+                    {value}시
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <span aria-hidden className="text-muted-foreground">
+              :
+            </span>
+            <Select
+              value={minute}
+              onValueChange={(value) =>
+                select({ hour: hour.value, minute: value })
+              }
+            >
+              <SelectTrigger
+                aria-label="분"
+                className="w-full font-medium tabular-nums"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent
+                position="popper"
+                className="max-h-[min(16rem,var(--radix-select-content-available-height))] min-w-24 tabular-nums"
+              >
+                {minutes.map((value) => (
+                  <SelectItem
+                    key={value}
+                    value={value}
+                    disabled={!hour.minutes.includes(value)}
+                  >
+                    {value}분
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <Button
+            type="button"
+            onClick={() => onSelect(hour.value + ":" + minute)}
+          >
+            적용
+          </Button>
+        </>
       )}
     </div>
   )
@@ -313,16 +357,7 @@ function TemporalField({
                   : "w-56 rounded-[20px] p-3"
               }
               aria-label={date ? "날짜 선택" : "시간 선택"}
-              onOpenAutoFocus={(event) => {
-                const panel = event.currentTarget as HTMLElement | null
-                const initial = panel?.querySelector<HTMLButtonElement>(
-                  '[data-day][aria-pressed="true"]:not([aria-disabled="true"])'
-                )
-                if (initial) {
-                  event.preventDefault()
-                  initial.focus()
-                }
-              }}
+              onOpenAutoFocus={date ? focusCalendarDay : undefined}
             >
               {date ? (
                 <Calendar
@@ -432,6 +467,7 @@ export function DateRangePicker({
   onValueChange: (range: DateRange | undefined) => void
 }) {
   const [open, setOpen] = useState(false)
+  const [month, setMonth] = useState<Date>()
   const text = value
     ? [value.from, value.to]
         .filter((date): date is Date => Boolean(date))
@@ -439,21 +475,33 @@ export function DateRangePicker({
         .join(" – ")
     : "기간 선택"
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        if (next) setMonth(value?.from)
+        setOpen(next)
+      }}
+    >
       <PopoverTrigger asChild>
         <Button type="button" variant="outline">
           <CalendarDays />
           {text}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-72 rounded-[20px] p-0.5">
-        <div className="grid grid-cols-2 gap-2 p-2.5">
+      <PopoverContent
+        align="start"
+        aria-label="기간 선택"
+        className="w-72 gap-0 rounded-[20px] p-0.5"
+        onOpenAutoFocus={focusCalendarDay}
+      >
+        <div className="grid grid-cols-2 items-start gap-2 border-b border-border/70 px-2.5 pt-2.5 pb-3">
           <EditableDate
             picker={false}
             label="시작일"
             value={value ? format(value.from, "yyyy-MM-dd") : ""}
             onValueChange={(valueText) => {
               const from = parse(valueText)
+              if (from) setMonth(from)
               onValueChange(
                 from
                   ? {
@@ -473,6 +521,7 @@ export function DateRangePicker({
             onValueChange={(valueText) => {
               if (!value) return
               const day = parse(valueText)
+              if (day) setMonth(day)
               if (!day || day >= value.from)
                 onValueChange({ from: value.from, to: day })
             }}
@@ -480,6 +529,8 @@ export function DateRangePicker({
         </div>
         <Calendar
           mode="range"
+          month={month}
+          onMonthChange={setMonth}
           selected={value}
           onSelect={(range) => {
             onValueChange(range)

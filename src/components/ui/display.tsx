@@ -888,7 +888,7 @@ export function ListView({
         <label
           key={item.id}
           className={cn(
-            "relative flex gap-2 p-2.5 text-sm transition-colors focus-within:ring-2 focus-within:ring-[var(--ui-focus,var(--ring))] focus-within:ring-inset motion-reduce:transition-none",
+            "relative flex gap-2 p-2.5 text-sm transition-colors first:rounded-t-[inherit] last:rounded-b-[inherit] focus-within:ring-2 focus-within:ring-[var(--ui-focus,var(--ring))] focus-within:ring-inset motion-reduce:transition-none",
             item.disabled ? "opacity-50" : "cursor-pointer hover:bg-muted/50",
             value === item.id && "bg-muted"
           )}

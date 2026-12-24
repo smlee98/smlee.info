@@ -69,10 +69,8 @@ try {
       .filter({ hasText: "응답을 중지했어요." })
       .waitFor()
     assert.equal(await app.getByRole("radio").count(), 0)
-    await button("다시 생성").click()
-    await app
-      .getByRole("heading", { name: "회의 내용을 이렇게 정리해요." })
-      .waitFor()
+    await button("다시 시도").click()
+    await app.getByRole("heading", { name: "회의에서 정한 세 가지" }).waitFor()
     await app
       .getByRole("status")
       .filter({ hasText: "응답을 마쳤어요." })
@@ -81,9 +79,36 @@ try {
       await app.getByRole("article", { name: "나", exact: true }).count(),
       1
     )
-    await app.getByRole("radio", { name: /결론만 남기기/ }).check()
+    await button("응답 복사").click()
+    await button("응답 복사")
+      .and(page.locator('[title="복사했어요."]'))
+      .waitFor()
+    assert.match(
+      await page.evaluate(() => navigator.clipboard.readText()),
+      /주문서에 최근 배송지/
+    )
+    await button("도움이 됨").click()
+    assert.equal(await button("도움이 됨").getAttribute("aria-pressed"), "true")
+    await button("다시 생성").click()
+    await button("응답 중지").waitFor()
+    await button("계속").waitFor()
+    assert.equal(
+      await button("도움이 됨").getAttribute("aria-pressed"),
+      "false"
+    )
+    assert.equal(
+      await app.getByRole("article", { name: "나", exact: true }).count(),
+      1
+    )
+    await app.getByRole("radio", { name: "첫 문장만 남기기" }).check()
     await button("계속").click()
-    await app.getByRole("status").filter({ hasText: "승인됨" }).waitFor()
+    const saved = app
+      .getByRole("status")
+      .filter({ hasText: "이 대화에 남긴 초안" })
+    await saved.getByRole("button").click()
+    await saved.getByText(/주문서에 최근 배송지/).waitFor()
+    assert.doesNotMatch(await saved.innerText(), /디자인팀/)
+    assert.equal(await app.getByRole("radio").count(), 0)
     assert.equal(await page.evaluate(() => window.testMicAccess), 0)
     assert.ok(await demo.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
     assert.equal(

@@ -14,9 +14,11 @@ export default function Example() {
   const [text, setText] = useState("")
   const [sent, setSent] = useState("")
   return (
-    <div className="grid w-full max-w-xl min-w-0 gap-2">
-      <p className="text-sm font-semibold">무엇부터 시작할까요?</p>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-1.5">
+    <div className="grid w-full max-w-xl min-w-0 gap-3">
+      <p className="px-1 text-base font-semibold tracking-tight">
+        무엇부터 시작할까요?
+      </p>
+      <div className="flex flex-wrap gap-1.5">
         {options.map((item) => (
           <PromptSuggestion key={item} onClick={() => setText(item)}>
             {item}

@@ -29,7 +29,7 @@ export default function Example() {
   const [active, setActive] = useState("one")
   return (
     <ChatListView
-      className="max-w-md"
+      className="max-w-sm"
       items={items}
       active={active}
       onSelect={setActive}

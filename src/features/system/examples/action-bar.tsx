@@ -1,54 +1,119 @@
 "use client"
 
-import { useState } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ActionBar } from "@/components/ui/display"
 
+const documents = [
+  { name: "메모", date: "오늘" },
+  { name: "회의록", date: "어제" },
+]
+
 export default function Example() {
-  const [items, setItems] = useState(["메모", "회의록"])
-  const [selected, setSelected] = useState<string[]>([])
+  const [archived, setArchived] = useState<string[]>([])
+  const [selection, setSelection] = useState<string[]>([])
+  const [batch, setBatch] = useState<string[]>([])
+  const heading = useRef<HTMLHeadingElement>(null)
+  const restoreFocus = useRef(false)
+  const items = documents.filter(({ name }) => !archived.includes(name))
+
+  useLayoutEffect(() => {
+    if (!restoreFocus.current) return
+    restoreFocus.current = false
+    heading.current?.focus()
+  }, [archived, selection])
+
+  function clear() {
+    restoreFocus.current = true
+    setSelection([])
+  }
+
   return (
-    <div className="grid w-full max-w-64 gap-2">
-      {items.map((item) => (
-        <label
-          key={item}
-          className="flex min-h-10 cursor-pointer items-center gap-2 rounded-xl bg-popover px-3 text-sm transition-colors has-[[data-state=checked]]:bg-muted"
-        >
-          <Checkbox
-            checked={selected.includes(item)}
-            onCheckedChange={(checked) =>
-              setSelected(
-                checked
-                  ? [...selected, item]
-                  : selected.filter((i) => i !== item)
-              )
-            }
-          />
-          {item}
-        </label>
-      ))}
-      <ActionBar count={selected.length} onClear={() => setSelected([])}>
-        <Button
-          size="xs"
-          onClick={() => {
-            setItems(items.filter((item) => !selected.includes(item)))
-            setSelected([])
-          }}
-        >
-          보관
-        </Button>
-      </ActionBar>
-      {!items.length && (
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setItems(["메모", "회의록"])}
-        >
-          예시 다시 시작
-        </Button>
-      )}
+    <div className="grid w-full max-w-68 gap-2.5">
+      <div className="grid overflow-hidden rounded-2xl border border-border/70 bg-popover shadow-(--ui-shadow-card)">
+        <div className="flex items-center justify-between gap-2 px-3 py-2.5">
+          <h3
+            ref={heading}
+            tabIndex={-1}
+            className="rounded-sm text-sm font-semibold"
+          >
+            최근 문서
+          </h3>
+          <span className="text-xs text-muted-foreground" role="status">
+            {items.length}개
+          </span>
+        </div>
+        <div className="min-h-21 border-t border-border/70">
+          {items.map(({ name, date }) => (
+            <label
+              key={name}
+              className="flex min-h-10.5 cursor-pointer items-center gap-2.5 border-b border-border/70 px-3 text-sm transition-colors last:border-b-0 hover:bg-muted/50 has-[[data-state=checked]]:bg-muted motion-reduce:transition-none"
+            >
+              <Checkbox
+                aria-label={name}
+                checked={selection.includes(name)}
+                onCheckedChange={(checked) =>
+                  setSelection((current) =>
+                    checked === true
+                      ? [...current, name]
+                      : current.filter((item) => item !== name)
+                  )
+                }
+              />
+              {name}
+              <span className="ms-auto text-xs text-muted-foreground">
+                {date}
+              </span>
+            </label>
+          ))}
+          {items.length === 0 && (
+            <p className="grid min-h-21 place-items-center text-sm text-muted-foreground">
+              보관할 문서가 없어요
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="grid min-h-13 content-center">
+        {selection.length > 0 ? (
+          <ActionBar count={selection.length} onClear={clear}>
+            <Button
+              size="xs"
+              onClick={() => {
+                setBatch(selection)
+                setArchived((current) => [...current, ...selection])
+                clear()
+              }}
+            >
+              보관
+            </Button>
+          </ActionBar>
+        ) : batch.length > 0 ? (
+          <div className="flex items-center justify-between gap-1 rounded-xl border border-border/70 bg-popover px-2 py-1.5">
+            <span role="status" className="text-xs text-muted-foreground">
+              {batch.length}개 보관했어요
+            </span>
+            <Button
+              variant="ghost"
+              size="xs"
+              onClick={() => {
+                restoreFocus.current = true
+                setArchived((current) =>
+                  current.filter((item) => !batch.includes(item))
+                )
+                setBatch([])
+              }}
+            >
+              되돌리기
+            </Button>
+          </div>
+        ) : (
+          <p className="px-1 text-xs text-muted-foreground">
+            문서를 선택해 한 번에 보관하세요.
+          </p>
+        )}
+      </div>
     </div>
   )
 }

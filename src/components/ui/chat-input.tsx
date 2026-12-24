@@ -9,7 +9,6 @@ import {
 } from "react"
 import {
   ArrowUp,
-  Bot,
   Check,
   ChevronDown,
   MessageCircle,
@@ -36,6 +35,7 @@ function PromptInput({
   onAttach,
   streaming,
   disabled,
+  leadingTools,
   tools,
   children,
   label = "무엇이든 물어보세요",
@@ -48,6 +48,7 @@ function PromptInput({
   onAttach?: () => void
   streaming?: boolean
   disabled?: boolean
+  leadingTools?: ReactNode
   tools?: ReactNode
   children?: ReactNode
   label?: string
@@ -65,7 +66,7 @@ function PromptInput({
       data-slot="prompt-input"
       aria-label="메시지 작성"
       className={cn(
-        "w-full rounded-2xl border border-border/70 bg-card p-2 transition-[border-color,box-shadow] duration-(--ui-enter) focus-within:border-[var(--ui-focus,var(--ring))] focus-within:ring-2 focus-within:ring-[var(--ui-focus,var(--ring))]/25 motion-reduce:transition-none",
+        "grid w-full min-w-0 gap-1 rounded-[var(--ui-radius-surface,18px)] border border-input/70 bg-[var(--ui-field,var(--card))] p-2 transition-[border-color,box-shadow] duration-(--ui-enter) ease-(--ui-ease) focus-within:border-[var(--ui-focus,var(--ring))] has-[textarea:focus-visible]:ring-2 has-[textarea:focus-visible]:ring-[var(--ui-focus,var(--ring))]/20 motion-reduce:transition-none",
         className
       )}
       onSubmit={async (e) => {
@@ -84,15 +85,19 @@ function PromptInput({
         }
       }}
     >
-      {children}
+      {children && (
+        <div className="flex min-w-0 flex-wrap gap-1.5 px-1 pt-1">
+          {children}
+        </div>
+      )}
       <textarea
-        className="block min-h-12 w-full resize-y rounded-xl bg-transparent px-2 py-1.5 text-base leading-relaxed outline-none placeholder:text-muted-foreground sm:text-sm"
+        className="block field-sizing-content max-h-40 min-h-11 w-full min-w-0 resize-none overflow-y-auto overscroll-contain rounded-[var(--ui-radius-control,12px)] bg-transparent px-2.5 py-2 text-base/6 wrap-anywhere outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60 md:text-sm/6"
         value={value}
         onChange={(e) => onValueChange(e.target.value)}
         aria-label={label}
         placeholder={label}
         disabled={disabled}
-        rows={2}
+        rows={1}
         onCompositionStart={() => {
           compose.current = true
         }}
@@ -115,44 +120,50 @@ function PromptInput({
           if (!e.repeat && !blocked) ref.current?.requestSubmit()
         }}
       />
-      <div className="flex flex-wrap items-center justify-end gap-1">
-        {onAttach && (
-          <Button
-            type="button"
-            variant="tertiary"
-            size="icon-sm"
-            aria-label="파일 첨부"
-            disabled={disabled}
-            className="me-auto"
-            onClick={onAttach}
-          >
-            <Paperclip />
-          </Button>
-        )}
-        {tools}
-        {streaming && onStop ? (
-          <Button
-            key="stop"
-            type="button"
-            variant="tertiary"
-            size="icon-sm"
-            aria-label="응답 중지"
-            onClick={onStop}
-          >
-            <Square />
-          </Button>
-        ) : (
-          <Button
-            key="send"
-            type="submit"
-            size="icon-sm"
-            aria-label="메시지 보내기"
-            loading={pending}
-            disabled={blocked}
-          >
-            <ArrowUp />
-          </Button>
-        )}
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-0.5">
+          {onAttach && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="파일 첨부"
+              disabled={disabled}
+              className="text-muted-foreground hover:text-foreground"
+              onClick={onAttach}
+            >
+              <Paperclip />
+            </Button>
+          )}
+          {leadingTools}
+        </div>
+        <div className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-1">
+          {tools}
+          {streaming && onStop ? (
+            <Button
+              key="stop"
+              type="button"
+              variant="tertiary"
+              size="icon-sm"
+              aria-label="응답 중지"
+              onClick={onStop}
+            >
+              <Square className="size-3 fill-current" />
+            </Button>
+          ) : (
+            <Button
+              key="send"
+              type="submit"
+              variant={blocked && !pending ? "tertiary" : "default"}
+              size="icon-sm"
+              aria-label="메시지 보내기"
+              loading={pending}
+              disabled={blocked}
+            >
+              <ArrowUp />
+            </Button>
+          )}
+        </div>
       </div>
       {error && (
         <p className="px-2 pt-1 text-xs text-destructive" role="status">
@@ -172,7 +183,7 @@ function PromptSuggestion({
       type="button"
       variant="outline"
       className={cn(
-        "h-auto min-h-10 min-w-0 justify-start rounded-xl px-3 py-2 text-start text-xs leading-relaxed wrap-anywhere whitespace-normal",
+        "h-auto min-h-9 min-w-0 justify-start border-border/80 bg-card/50 px-3 py-1.5 text-start text-[13px] leading-relaxed wrap-anywhere whitespace-normal",
         className
       )}
       {...props}
@@ -220,26 +231,27 @@ function ModelSelector({
           type="button"
           variant="ghost"
           size="sm"
-          className="max-w-full"
+          className="max-w-full min-w-0 gap-1.5 px-2 text-muted-foreground hover:text-foreground"
           aria-label={"모델: " + (selected?.name ?? "선택")}
         >
-          <Bot className="text-[var(--ui-action,var(--primary))]" />
           <span className="truncate">{selected?.name ?? "모델 선택"}</span>
-          <ChevronDown />
+          <ChevronDown className="size-3" />
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className="max-w-[min(20rem,85vw)] space-y-2 rounded-2xl p-2"
+        align="start"
+        className="grid max-h-(--radix-popover-content-available-height) w-72 max-w-[calc(100vw-2rem)] grid-rows-[auto_minmax(0,1fr)] gap-1.5 rounded-[var(--ui-radius-floating,20px)] p-2"
         aria-label="모델 선택"
       >
         <Input
           type="search"
           aria-label="모델 검색"
           placeholder="모델 검색"
+          variant="secondary"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <div className="max-h-52 overflow-auto">
+        <div className="max-h-56 space-y-1 overflow-y-auto overscroll-contain">
           {groups.map((group, index) => (
             <div
               role="group"
@@ -260,14 +272,14 @@ function ModelSelector({
                     type="button"
                     disabled={m.disabled}
                     aria-pressed={value === m.id}
-                    className="flex w-full items-center justify-between gap-1 rounded-lg p-2 text-start text-sm hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:opacity-50"
+                    className="flex min-h-10 w-full items-center justify-between gap-2 rounded-[var(--ui-radius-control,12px)] px-2.5 py-1.5 text-start text-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--ui-focus,var(--ring))] focus-visible:ring-inset enabled:hover:bg-muted disabled:cursor-not-allowed disabled:opacity-60 aria-pressed:bg-secondary"
                     onClick={() => {
                       onValueChange(m.id)
                       setOpen(false)
                       setQuery("")
                     }}
                   >
-                    <span className="grid gap-0.5">
+                    <span className="grid min-w-0 gap-0.5 wrap-anywhere">
                       {m.name}
                       {m.description && (
                         <span className="text-xs text-muted-foreground">
@@ -275,7 +287,12 @@ function ModelSelector({
                         </span>
                       )}
                     </span>
-                    {value === m.id && <Check className="size-4 shrink-0" />}
+                    {value === m.id && (
+                      <Check
+                        className="size-4 shrink-0 text-[var(--ui-solid,var(--primary))]"
+                        aria-hidden
+                      />
+                    )}
                   </button>
                 ))}
             </div>
@@ -306,39 +323,51 @@ function ChatListView({
   className?: string
 }) {
   const [query, setQuery] = useState("")
+  const search = useRef<HTMLInputElement>(null)
   const normalize = (s: string) => s.trim().normalize("NFC").toLocaleLowerCase()
   const results = items.filter((x) =>
     normalize(x.title + " " + (x.excerpt ?? "")).includes(normalize(query))
   )
   return (
     <div data-slot="chat-list-view" className={cn("w-full min-w-0", className)}>
-      <label className="mb-2 flex items-center gap-2 rounded-xl border bg-card px-2.5 focus-within:ring-2 focus-within:ring-ring">
+      <label className="mb-2 flex items-center gap-2 rounded-[var(--ui-radius-control,12px)] border border-input/70 bg-[var(--ui-field,var(--card))] px-3 transition-[border-color,box-shadow] duration-(--ui-enter) focus-within:border-[var(--ui-focus,var(--ring))] focus-within:ring-2 focus-within:ring-[var(--ui-focus,var(--ring))]/20 motion-reduce:transition-none">
         <Search
           aria-hidden="true"
           className="size-4 shrink-0 text-muted-foreground"
         />
         <input
           type="search"
+          ref={search}
           aria-label="대화 검색"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="대화 검색"
-          className="h-9 w-full min-w-0 text-sm outline-none"
+          className="h-(--ui-size-control) w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-sm"
         />
       </label>
       {results.length ? (
-        <ul className="divide-y">
+        <ul className="grid gap-0.5">
           {results.map((item) => (
-            <li key={item.id} className="flex items-center gap-1">
+            <li key={item.id} className="relative min-w-0">
               <button
                 type="button"
                 aria-current={active === item.id ? "true" : undefined}
-                className="flex min-w-0 flex-1 items-start gap-2 rounded-xl px-2 py-2 text-start hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-current:bg-muted aria-current:text-[var(--ui-secondary-fg,var(--foreground))]"
+                className={cn(
+                  "flex w-full min-w-0 items-start gap-2.5 rounded-[var(--ui-radius-control,12px)] px-2.5 py-2.5 text-start transition-colors duration-(--ui-enter) outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-[var(--ui-focus,var(--ring))] focus-visible:ring-inset aria-current:bg-secondary motion-reduce:transition-none",
+                  onRemove && "pe-10"
+                )}
                 onClick={() => onSelect(item.id)}
               >
-                <MessageCircle className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                <span className="grid min-w-0 flex-1">
-                  <span className="truncate text-xs font-medium">
+                <MessageCircle
+                  aria-hidden="true"
+                  className={cn(
+                    "mt-0.5 size-4 shrink-0 text-muted-foreground",
+                    active === item.id &&
+                      "text-[var(--ui-solid,var(--primary))]"
+                  )}
+                />
+                <span className="grid min-w-0 flex-1 gap-0.5">
+                  <span className="truncate text-[13px] leading-5 font-medium">
                     {item.title}
                   </span>
                   {item.excerpt && (
@@ -348,7 +377,7 @@ function ChatListView({
                   )}
                 </span>
                 {item.time && (
-                  <span className="max-w-[3rem] shrink-0 truncate text-[10px] text-muted-foreground">
+                  <span className="max-w-[4rem] shrink-0 truncate pt-0.5 text-[11px] text-muted-foreground">
                     {item.time}
                   </span>
                 )}
@@ -357,9 +386,13 @@ function ChatListView({
                 <Button
                   variant="ghost"
                   type="button"
-                  size="icon-xs"
+                  size="icon-sm"
+                  className="absolute end-1 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   aria-label={item.title + " 제거"}
-                  onClick={() => onRemove(item.id)}
+                  onClick={(event) => {
+                    if (event.detail === 0) search.current?.focus()
+                    onRemove(item.id)
+                  }}
                 >
                   <X />
                 </Button>
@@ -368,7 +401,10 @@ function ChatListView({
           ))}
         </ul>
       ) : (
-        <p className="py-5 text-center text-xs text-muted-foreground">
+        <p
+          role="status"
+          className="py-6 text-center text-sm text-muted-foreground"
+        >
           대화가 없어요.
         </p>
       )}

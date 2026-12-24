@@ -188,7 +188,8 @@
     animation: lab-glyph-show 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
   [data-slot="lab-stream-word"] {
-    animation: lab-word-show 400ms ease-out var(--word-delay, 0ms) both;
+    animation: lab-word-show var(--ui-enter, 170ms) var(--ui-ease, ease-out)
+      var(--word-delay, 0ms) both;
   }
   [data-slot="lab-scroll-reveal"][data-revealed] {
     animation: lab-scroll-show 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -225,7 +226,7 @@
 }
 @keyframes lab-word-show {
   from {
-    opacity: 0;
+    opacity: 0.35;
   }
 }
 @keyframes lab-scroll-show {

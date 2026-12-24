@@ -7,6 +7,7 @@ import type { WorkStatus } from "@/components/ui/agent-progress"
 type AssistantAttachment = Pick<File, "name" | "size" | "type">
 type AssistantRequest = {
   prompt: string
+  model?: string
   attachments: readonly AssistantAttachment[]
   previousMessages?: readonly { speaker: "user" | "assistant"; text: string }[]
 }

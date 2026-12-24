@@ -52,13 +52,13 @@ export default function Example({
   }, [count, pace, running])
 
   return (
-    <div className="grid w-full max-w-64 gap-3">
-      <div className="rounded-2xl border bg-background px-4 py-3.5 shadow-xs">
-        <div className="mb-2 flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
+    <div className="grid w-full max-w-xs gap-3">
+      <div className="border-s-2 border-border/75 ps-3">
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 text-xs font-medium text-muted-foreground">
           <span>작업 요약</span>
           <span role="status">{status}</span>
         </div>
-        <div className="relative text-sm leading-6 font-medium">
+        <div className="relative text-sm leading-6">
           <p className="invisible" aria-hidden>
             {fullText}
           </p>
@@ -73,7 +73,7 @@ export default function Example({
           </p>
         </div>
       </div>
-      <div className="flex flex-wrap justify-center gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button
           type="button"
           ref={start}

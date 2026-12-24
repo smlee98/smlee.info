@@ -83,7 +83,7 @@ export default function Example() {
 
   return (
     <form
-      className="grid w-full max-w-sm gap-3 rounded-[22px] border border-border/70 bg-card px-4 py-5 text-sm sm:px-5"
+      className="@container/save grid w-full max-w-sm min-w-0 grid-cols-1 gap-3 rounded-[22px] border border-border/70 bg-card px-4 py-5 text-sm sm:px-5"
       onSubmit={(event) => {
         event.preventDefault()
         save()
@@ -98,9 +98,14 @@ export default function Example() {
         </p>
       </div>
       <Tabs value={channel} onValueChange={(value) => select(value as Channel)}>
-        <TabsList variant="line" aria-label="알림 채널">
+        <TabsList
+          variant="line"
+          aria-label="알림 채널"
+          className="@max-[16rem]/save:gap-1.5"
+        >
           {channels.map(({ value, label }) => (
             <TabsTrigger
+              className="@max-[16rem]/save:px-2!"
               key={value}
               value={value}
               id={id + "-channel-" + value}

@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/model-selector.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ModelSelector, PromptInput } from \"@/components/ui/chat-input\"\n\nconst models = [\n  {\n    id: \"fast\",\n    name: \"Compass Fast\",\n    description: \"일상적인 질문을 빠르게\",\n    group: \"Compass\",\n  },\n  {\n    id: \"max\",\n    name: \"Compass Max\",\n    description: \"복잡한 분석에 적합\",\n    group: \"Compass\",\n  },\n  {\n    id: \"local\",\n    name: \"Offline\",\n    description: \"지금은 사용할 수 없어요.\",\n    group: \"기기\",\n    disabled: true,\n  },\n]\nexport default function Example() {\n  const [model, setModel] = useState(\"fast\")\n  const [text, setText] = useState(\"\")\n  const [sent, setSent] = useState(\"\")\n  return (\n    <div className=\"grid w-full max-w-lg gap-1.5\">\n      <PromptInput\n        value={text}\n        onValueChange={setText}\n        onSend={(value) => {\n          setSent(value)\n          setText(\"\")\n        }}\n        tools={\n          <ModelSelector\n            models={models}\n            value={model}\n            onValueChange={setModel}\n          />\n        }\n      />\n      {sent && (\n        <p\n          role=\"status\"\n          className=\"px-1 text-xs wrap-anywhere text-muted-foreground\"\n        >\n          로컬 입력: {sent}\n        </p>\n      )}\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ModelSelector, PromptInput } from \"@/components/ui/chat-input\"\n\nconst models = [\n  {\n    id: \"fast\",\n    name: \"Compass Fast\",\n    description: \"일상적인 질문을 빠르게\",\n    group: \"Compass\",\n  },\n  {\n    id: \"max\",\n    name: \"Compass Max\",\n    description: \"복잡한 분석에 적합\",\n    group: \"Compass\",\n  },\n  {\n    id: \"local\",\n    name: \"Offline\",\n    description: \"지금은 사용할 수 없어요.\",\n    group: \"기기\",\n    disabled: true,\n  },\n]\nexport default function Example() {\n  const [model, setModel] = useState(\"fast\")\n  const [text, setText] = useState(\"\")\n  const [sent, setSent] = useState(\"\")\n  return (\n    <div className=\"grid w-full max-w-lg gap-1.5\">\n      <PromptInput\n        value={text}\n        onValueChange={setText}\n        onSend={(value) => {\n          setSent(value)\n          setText(\"\")\n        }}\n        leadingTools={\n          <ModelSelector\n            models={models}\n            value={model}\n            onValueChange={setModel}\n          />\n        }\n      />\n      {sent && (\n        <p\n          role=\"status\"\n          className=\"px-1 text-xs wrap-anywhere text-muted-foreground\"\n        >\n          로컬 입력: {sent}\n        </p>\n      )}\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/model-selector.tsx"
     }
@@ -24,7 +24,7 @@
           "value",
           "onValueChange",
           "onSend",
-          "tools"
+          "leadingTools"
         ]
       },
       {

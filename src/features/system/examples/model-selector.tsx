@@ -38,7 +38,7 @@ export default function Example() {
           setSent(value)
           setText("")
         }}
-        tools={
+        leadingTools={
           <ModelSelector
             models={models}
             value={model}

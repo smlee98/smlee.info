@@ -8,7 +8,10 @@ import { Input } from "@/components/ui/input"
 
 export default function Example() {
   const address = useRef<HTMLInputElement>(null)
-  const [failed, setFailed] = useState(true)
+  const [state, setState] = useState<"invalid" | "editing" | "verified">(
+    "invalid"
+  )
+  const failed = state === "invalid"
   return (
     <Field className="max-w-64 gap-1.5">
       <FieldLabel htmlFor="invalid-address">이메일</FieldLabel>
@@ -18,6 +21,7 @@ export default function Example() {
         ref={address}
         required
         defaultValue="hello@"
+        onChange={() => setState("editing")}
         aria-invalid={failed}
         aria-describedby={failed ? "invalid-address-error" : undefined}
       />
@@ -25,6 +29,10 @@ export default function Example() {
         <FieldError id="invalid-address-error">
           이메일 주소를 끝까지 입력해 주세요.
         </FieldError>
+      ) : state === "editing" ? (
+        <p className="text-xs text-muted-foreground">
+          확인할 이메일 주소를 입력해 주세요.
+        </p>
       ) : (
         <p role="status" className="text-xs text-muted-foreground">
           이메일 주소를 확인했어요.
@@ -38,10 +46,10 @@ export default function Example() {
           const input = address.current
           if (!input?.value || !input.checkValidity()) {
             input?.focus()
-            setFailed(true)
+            setState("invalid")
             return
           }
-          setFailed(false)
+          setState("verified")
         }}
       >
         다시 확인

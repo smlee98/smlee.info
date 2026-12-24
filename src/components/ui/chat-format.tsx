@@ -25,36 +25,49 @@ function CodeBlock({
   className?: string
 }) {
   const [status, setStatus] = useState<"idle" | "done" | "error">("idle")
+  const reset = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(reset.current), [])
+
   return (
     <section
       data-slot="code-sample"
       className={cn(
-        "min-w-0 overflow-hidden rounded-xl border bg-muted/65",
+        "min-w-0 overflow-hidden rounded-(--ui-radius-control) border border-border/70 bg-muted/45",
         className
       )}
     >
-      <div className="flex items-center justify-between border-b px-3 py-1 text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
-        {language}
+      <div className="flex items-center justify-between gap-2 border-b border-border/65 px-2.5 py-1.5 sm:px-3">
+        <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">
+          {language}
+        </span>
         <Button
           variant="ghost"
-          size="icon-xs"
+          size="sm"
+          className="min-w-24 shrink-0 px-2 text-muted-foreground hover:text-foreground"
           type="button"
           aria-label="코드 복사"
           onClick={async () => {
+            window.clearTimeout(reset.current)
             try {
               await navigator.clipboard.writeText(code)
               setStatus("done")
             } catch {
               setStatus("error")
             }
+            reset.current = window.setTimeout(() => setStatus("idle"), 2000)
           }}
         >
           {status === "done" ? <Check /> : <Copy />}
+          {status === "done"
+            ? "복사했어요"
+            : status === "error"
+              ? "다시 복사"
+              : "복사"}
         </Button>
       </div>
       <pre
         tabIndex={0}
-        className="overflow-auto p-3 text-xs/6 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        className="overflow-auto px-3 py-3 font-mono text-xs/[1.7] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:px-4"
       >
         <code>{code}</code>
       </pre>
@@ -80,7 +93,7 @@ function Markdown({
     <div
       data-slot="chat-markdown"
       className={cn(
-        "min-w-0 space-y-2.5 text-sm/6 wrap-anywhere [&_:is(h1,h2)]:font-semibold [&_a]:underline [&_a]:underline-offset-4 [&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_code]:font-mono [&_h1]:text-lg [&_h2]:text-base [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5",
+        "min-w-0 space-y-3 text-sm/6 wrap-anywhere [&_:is(h1,h2,h3,h4,h5,h6)]:leading-snug [&_:is(h1,h2,h3,h4,h5,h6)]:font-semibold [&_:is(h1,h2,h3,h4,h5,h6)]:tracking-tight [&_a]:rounded-sm [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:decoration-foreground/45 [&_a]:underline-offset-4 [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-ring [&_a:hover]:decoration-current [&_blockquote]:border-s-2 [&_blockquote]:border-border [&_blockquote]:ps-3 [&_blockquote]:text-muted-foreground [&_h1]:text-xl [&_h2]:text-lg [&_h3]:text-base [&_hr]:border-border/70 [&_li+li]:mt-0.5 [&_li::marker]:text-muted-foreground [&_ol]:list-decimal [&_ol]:ps-5 [&_ul]:list-disc [&_ul]:ps-5",
         className
       )}
     >
@@ -92,12 +105,12 @@ function Markdown({
           table({ children: contents }) {
             return (
               <div
-                className="overflow-auto rounded-xl border"
+                className="overflow-auto rounded-(--ui-radius-control) border border-border/70 outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 tabIndex={0}
                 aria-label="마크다운 표"
                 role="region"
               >
-                <table className="min-w-full text-xs [&_td]:border-t [&_td]:p-2 [&_th]:bg-muted/70 [&_th]:p-2 [&_th]:text-start">
+                <table className="min-w-full text-xs/5 [&_td]:border-t [&_td]:border-border/75 [&_td]:px-3 [&_td]:py-2 [&_th]:bg-muted/65 [&_th]:px-3 [&_th]:py-2 [&_th]:text-start [&_th]:font-semibold">
                   {contents}
                 </table>
               </div>
@@ -122,7 +135,10 @@ function Markdown({
           code({ children: contents, className: name }) {
             return (
               <code
-                className={cn(name, "rounded-sm bg-muted px-1 py-0.5 text-xs")}
+                className={cn(
+                  name,
+                  "rounded-sm bg-muted px-1.5 py-0.5 text-[0.85em]"
+                )}
               >
                 {contents}
               </code>
@@ -135,6 +151,8 @@ function Markdown({
     </div>
   )
 }
+
+const quietMotion = "[[data-ui-motion=reduce]_&]:animate-none"
 
 function Loader({
   variant = "ring",
@@ -165,8 +183,9 @@ function Loader({
         <LoaderCircle
           aria-hidden="true"
           className={cn(
-            "text-[var(--ui-action,var(--primary))]",
-            active && "motion-safe:animate-spin",
+            "stroke-[1.7]",
+            active && "motion-safe:animate-[spin_1.1s_linear_infinite]",
+            quietMotion,
             size === "lg" ? "size-6" : "size-4"
           )}
         />
@@ -174,8 +193,9 @@ function Loader({
         <span
           aria-hidden="true"
           className={cn(
-            "grid w-36 gap-1.5",
-            active && "motion-safe:animate-pulse"
+            "grid w-36 max-w-full gap-1.5",
+            active && "motion-safe:animate-pulse",
+            quietMotion
           )}
         >
           <span className="h-2 rounded-full bg-foreground/10" />
@@ -183,12 +203,14 @@ function Loader({
         </span>
       ) : (
         <span aria-hidden="true" className="inline-flex items-center gap-1">
-          {(variant === "dots" ? [0, 130, 260] : [0]).map((n) => (
+          {(variant === "dots" ? [0, 160, 320] : [0]).map((n) => (
             <span
               key={n}
               className={cn(
-                "rounded-full bg-[var(--ui-action,var(--primary))]",
-                active && "motion-safe:animate-pulse",
+                "rounded-full bg-current",
+                active &&
+                  "motion-safe:animate-[pulse_1.65s_ease-in-out_infinite]",
+                quietMotion,
                 size === "lg" ? "size-2.5" : "size-1.5"
               )}
               style={{ animationDelay: n + "ms" }}
@@ -225,7 +247,7 @@ function TextShimmer({
       ) {
         animation = node.animate(
           [{ backgroundPosition: "100% 0" }, { backgroundPosition: "0% 0" }],
-          { duration: 1800, iterations: Infinity, easing: "linear" }
+          { duration: 2100, iterations: Infinity, easing: "linear" }
         )
       }
     }
@@ -250,7 +272,7 @@ function TextShimmer({
       className={cn(
         "inline-block text-foreground",
         active &&
-          "bg-linear-to-r from-foreground/80 via-foreground to-foreground/80 bg-size-[250%_100%] bg-clip-text text-transparent motion-reduce:bg-none motion-reduce:text-foreground forced-colors:bg-none forced-colors:text-foreground [[data-ui-motion=reduce]_&]:bg-none [[data-ui-motion=reduce]_&]:text-foreground",
+          "bg-linear-to-r from-foreground/75 via-foreground to-foreground/75 bg-size-[260%_100%] bg-clip-text [background-position:100%_0] text-transparent motion-reduce:bg-none motion-reduce:text-foreground forced-colors:bg-none forced-colors:text-foreground [[data-ui-motion=reduce]_&]:bg-none [[data-ui-motion=reduce]_&]:text-foreground",
         className
       )}
     >

@@ -324,8 +324,9 @@ try {
   assert.deepEqual(errors, [])
   console.log(
     process.argv.includes("--interactions-only")
-      ? "24 samples: interaction and keyboard assertions passed."
-      : "24 samples in both themes: rendering, registry, interaction and keyboard assertions passed."
+      ? catalog.length + " samples: interaction and keyboard assertions passed."
+      : catalog.length +
+          " samples in both themes: rendering, registry, interaction and keyboard assertions passed."
   )
 } finally {
   await browser.close()

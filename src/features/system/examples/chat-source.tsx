@@ -32,7 +32,7 @@ export default function Example() {
         select(index)
       }}
     >
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
         {sources.map(({ name, description }, i) => (
           <ChatSource key={name} href={"#" + id + "-" + i} name={name}>
             {description}
@@ -45,7 +45,7 @@ export default function Example() {
           id={id + "-" + i}
           hidden={selected !== i}
           role="status"
-          className="max-w-56 rounded-xl bg-muted/70 px-3 py-2 text-xs leading-5 text-muted-foreground"
+          className="max-w-60 border-s-2 border-border ps-2.5 text-[13px] leading-5 text-muted-foreground"
         >
           {note}
         </p>

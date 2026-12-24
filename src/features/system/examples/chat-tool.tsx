@@ -20,15 +20,25 @@ export default function Example() {
               : "공개 일정을 확인하고 있어요."}
         </p>
         <ChatTool name="일정 조회" status={status}>
-          {status === "complete" && (
+          {status === "complete" ? (
             <CodeBlock
               language="json"
               code={'{\n  "release": "2.4",\n  "milestone": "베타"\n}'}
             />
+          ) : (
+            <p className="text-[13px]">
+              {status === "error"
+                ? "공개 일정에 연결하지 못했어요."
+                : "공개 일정에서 다음 배포일을 찾고 있어요."}
+            </p>
           )}
         </ChatTool>
       </ChatMessage>
-      <div className="flex flex-wrap gap-1">
+      <div
+        role="group"
+        aria-label="도구 실행 상태 바꾸기"
+        className="flex flex-wrap gap-1 border-t border-border/70 pt-2"
+      >
         {(
           [
             ["running", "확인 중"],

@@ -5,7 +5,7 @@ import { ApprovalCard } from "@/components/ui/agent-progress"
 export default function Example() {
   return (
     <ApprovalCard
-      title="어떤 로그인 방식을 쓸까요?"
+      title="도움말에 어떤 로그인 방식을 안내할까요?"
       options={[
         {
           id: "passkey",

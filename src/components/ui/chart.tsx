@@ -28,6 +28,8 @@ type ChartProps = {
   className?: string
   tooltip?: ComponentType<ChartTooltipProps>
   showLegend?: boolean
+  /** Cartesian plot width in SVG units, including axes. Defaults to 292. */
+  plotWidth?: number
   stacked?: boolean
   innerRadius?: number
   interactiveLegend?: boolean
@@ -36,7 +38,7 @@ type ChartProps = {
 }
 type Mode = "area" | "bar" | "line" | "composed" | "pie" | "radar" | "radial"
 
-const colors = [
+export const chartColors = [
   "var(--ui-solid,var(--ui-action,#2563eb))",
   "#0d9f89",
   "#ee901e",
@@ -76,6 +78,12 @@ export function ChartTooltip({ label, items }: ChartTooltipProps) {
   )
 }
 
+type SliceSelection = {
+  /** Index in the original data (before legend filtering). */
+  selectedSlice?: number
+  onSliceSelect?: (index: number) => void
+}
+
 function Chart({
   data: originalData,
   series: originalSeries,
@@ -86,13 +94,16 @@ function Chart({
   className,
   tooltip: Tooltip = ChartTooltip,
   showLegend = true,
+  plotWidth = 292,
   stacked = false,
   innerRadius = 40,
   interactiveLegend = true,
   loading = false,
   error,
   mode,
-}: ChartProps & { mode: Mode }) {
+  selectedSlice,
+  onSliceSelect,
+}: ChartProps & SliceSelection & { mode: Mode }) {
   const titleId = useId()
   const [current, setActive] = useState<number | undefined>(defaultActive)
   const [hidden, setHidden] = useState<string[]>([])
@@ -106,7 +117,7 @@ function Chart({
   const active =
     current !== undefined && current < data.length ? current : undefined
   const colorOf = (item: ChartSeries) =>
-    item.color ?? colors[originalSeries.indexOf(item) % colors.length]
+    item.color ?? chartColors[originalSeries.indexOf(item) % chartColors.length]
   const seriesColor = (i: number) => colorOf(series[i])
   const raw = (i: number, j: number) => chartNumber(data[i]?.[series[j].key])
   const hasValues = data.some((_, i) =>
@@ -115,7 +126,7 @@ function Chart({
   const selected = active === undefined ? undefined : data[active]
   const polar = mode === "pie" || mode === "radial" || mode === "radar"
   const colorAt = (i: number) =>
-    colors[originalData.indexOf(data[i]) % colors.length]
+    chartColors[originalData.indexOf(data[i]) % chartColors.length]
   const positive = (i: number) => Math.max(0, raw(i, 0) ?? 0)
   const maxBands = stacked
     ? data.map((_, i) =>
@@ -136,8 +147,11 @@ function Chart({
   const ceil = Math.ceil(max / step) * step || step,
     floor = Math.floor(min / step) * step
   const y = (value: number) => 133 - ((value - floor) / (ceil - floor)) * 105
-  const width = 238
+  const viewWidth =
+    !polar && Number.isFinite(plotWidth) ? Math.max(216, plotWidth) : 292
+  const width = viewWidth - 54
   const band = width / Math.max(data.length, 1)
+  const maxTicks = viewWidth < 240 ? 4 : 7
   const x = (i: number) => 39 + band * (i + 0.5)
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
   const style = (j: number) => seriesColor(j)
@@ -162,7 +176,7 @@ function Chart({
           <g key={t}>
             <line
               x1={39}
-              x2={277}
+              x2={39 + width}
               y1={y(t)}
               y2={y(t)}
               className="stroke-border"
@@ -264,7 +278,7 @@ function Chart({
                       strokeLinejoin="round"
                     />
                     {indices
-                      .filter((i) => i === active)
+                      .filter((i) => i === active || indices.length === 1)
                       .map((i) => (
                         <circle
                           key={i}
@@ -295,7 +309,8 @@ function Chart({
         )}
         {data.map((row, i) => (
           <g key={i}>
-            {(data.length < 9 || i % Math.ceil(data.length / 7) === 0) && (
+            {((viewWidth >= 240 && data.length < 9) ||
+              i % Math.ceil(data.length / maxTicks) === 0) && (
               <text
                 x={x(i)}
                 y={151}
@@ -326,6 +341,11 @@ function Chart({
       Math.min(59, Number.isFinite(innerRadius) ? innerRadius : 40)
     )
     const outer = 66
+    const highlight =
+      active ??
+      (selectedSlice === undefined
+        ? undefined
+        : data.indexOf(originalData[selectedSlice]))
     let angle = 0
     return (
       <>
@@ -352,11 +372,23 @@ function Chart({
                   : arc(146, 84, (outer + inner) / 2, start, end)
               }
               stroke={inner === 0 ? undefined : colorAt(i)}
-              opacity={active === undefined || active === i ? 1 : 0.65}
+              opacity={
+                highlight === undefined || highlight < 0 || highlight === i
+                  ? 1
+                  : 0.65
+              }
+              className={
+                onSliceSelect
+                  ? "cursor-pointer motion-safe:transition-opacity"
+                  : undefined
+              }
               strokeWidth={outer - inner}
               fill={inner === 0 ? colorAt(i) : "none"}
               onPointerMove={() => setActive(i)}
-              onClick={() => setActive(i)}
+              onClick={() => {
+                setActive(i)
+                onSliceSelect?.(originalData.indexOf(row))
+              }}
             />
           )
         })}
@@ -541,6 +573,15 @@ function Chart({
           onBlur={() => setActive(undefined)}
           onKeyDown={(e) => {
             if (
+              onSliceSelect &&
+              selected &&
+              (e.key === "Enter" || e.key === " ")
+            ) {
+              e.preventDefault()
+              onSliceSelect(originalData.indexOf(selected))
+              return
+            }
+            if (
               !["ArrowLeft", "ArrowRight", "Home", "End", "Escape"].includes(
                 e.key
               )
@@ -563,7 +604,7 @@ function Chart({
         >
           <svg
             aria-hidden="true"
-            viewBox="0 0 292 160"
+            viewBox={`0 0 ${viewWidth} 160`}
             className="block w-full"
           >
             {mode === "pie"
@@ -612,7 +653,7 @@ function Chart({
             ? originalData.map(({ label }, i) => ({
                 key: String(i),
                 label,
-                color: colors[i % colors.length],
+                color: chartColors[i % chartColors.length],
               }))
             : originalSeries.map((s) => ({
                 key: s.key,
@@ -666,6 +707,7 @@ function Chart({
       <div className="sr-only">
         <p id={titleId + "-keys"}>
           왼쪽·오른쪽 화살표로 값을 확인하고 Escape로 닫으세요.
+          {onSliceSelect && " Enter로 현재 항목을 선택하세요."}
         </p>
         <table>
           <caption>{title} 데이터</caption>
@@ -710,7 +752,7 @@ export function ComposedChart(props: ChartProps) {
 export function LineChart(props: ChartProps) {
   return <Chart {...props} mode="line" />
 }
-export function PieChart(props: ChartProps) {
+export function PieChart(props: ChartProps & SliceSelection) {
   return <Chart {...props} mode="pie" />
 }
 export function RadarChart(props: ChartProps) {

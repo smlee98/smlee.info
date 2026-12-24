@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/chain-of-thought.tsx",
-      "content": "\"use client\"\n\nimport { AgentProgress } from \"@/components/ui/agent-progress\"\n\nexport default function Example() {\n  return (\n    <AgentProgress\n      defaultOpen={false}\n      label=\"공개 작업 단계\"\n      status=\"complete\"\n      steps={[\n        { id: \"load\", label: \"요청을 받았어요.\", status: \"complete\" },\n        { id: \"draft\", label: \"공개 문서를 찾았어요.\", status: \"complete\" },\n        {\n          id: \"draft-final\",\n          label: \"검색 결과에 출처를 표시했어요.\",\n          status: \"complete\",\n        },\n      ]}\n    />\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { WorkDisclosure } from \"@/components/ui/agent-progress\"\n\nconst activity = [\n  \"요청을 받았어요.\",\n  \"공개 문서를 찾았어요.\",\n  \"검색 결과에 출처를 표시했어요.\",\n]\n\nexport default function Example() {\n  return (\n    <div className=\"w-full max-w-sm\">\n      <p className=\"px-2 pb-1 text-sm font-medium\">관련 자료 3개를 찾았어요.</p>\n      <WorkDisclosure label=\"공개 작업 단계\" status=\"complete\">\n        <ol className=\"list-decimal space-y-1.5 ps-4 text-[13px] marker:text-muted-foreground\">\n          {activity.map((step) => (\n            <li key={step} className=\"ps-1\">\n              {step}\n            </li>\n          ))}\n        </ol>\n      </WorkDisclosure>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/chain-of-thought.tsx"
     }
@@ -18,13 +18,11 @@
   "meta": {
     "usage": [
       {
-        "name": "AgentProgress",
+        "name": "WorkDisclosure",
         "path": "@/components/ui/agent-progress",
         "props": [
-          "defaultOpen",
           "label",
-          "status",
-          "steps"
+          "status"
         ]
       }
     ]

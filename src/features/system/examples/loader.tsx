@@ -10,7 +10,7 @@ const variants = [
   ["ring", "링"],
   ["dots", "점"],
   ["pulse", "펄스"],
-  ["skeleton", "골격"],
+  ["skeleton", "스켈레톤"],
 ] as const
 type Variant = (typeof variants)[number][0]
 
@@ -18,8 +18,8 @@ export default function Example() {
   const [variant, setVariant] = useState<Variant>("dots")
   const [active, setActive] = useState(false)
   return (
-    <div className="grid w-full max-w-64 justify-items-center gap-3">
-      <div className="grid h-12 place-items-center">
+    <div className="grid w-full max-w-68 justify-items-center gap-2.5">
+      <div className="grid h-16 w-full place-items-center border-b border-border/65">
         <Loader
           active={active}
           variant={variant}
@@ -42,7 +42,7 @@ export default function Example() {
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <Button size="xs" variant="ghost" onClick={() => setActive(!active)}>
+      <Button size="xs" variant="secondary" onClick={() => setActive(!active)}>
         {active ? "정지" : "시연 시작"}
       </Button>
     </div>

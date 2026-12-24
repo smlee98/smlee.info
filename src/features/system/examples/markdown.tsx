@@ -5,10 +5,10 @@ import { useId, useState } from "react"
 import { Markdown } from "@/components/ui/chat-format"
 
 const text = [
-  "### 바로 실행할 수 있는 요약",
+  "### 출시 전, 두 가지만 확인해요",
   "",
-  "- **작게 테스트해요.**",
-  "- `aria-label`로 버튼의 이름을 추가해요.",
+  "- **버튼을 눌러 봐요.** 요청이 끝나면 완료 표시가 나오는지 확인해요.",
+  "- 아이콘 버튼에 `aria-label`을 추가해요.",
   "",
   "[공식 문서를 참고해요](SOURCE).",
   "",

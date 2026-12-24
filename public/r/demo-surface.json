@@ -3,14 +3,16 @@
   "name": "demo-surface",
   "title": "Surface",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
+  "dependencies": [
+    "lucide-react"
+  ],
   "registryDependencies": [
     "https://smlee.info/r/surface.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/surface.tsx",
-      "content": "\"use client\"\n\nimport { Surface } from \"@/components/ui/surface\"\n\nexport default function Example() {\n  return (\n    <Surface className=\"w-full max-w-64 space-y-3 font-medium\">\n      공유 범위\n      <Surface\n        level=\"secondary\"\n        className=\"flex items-center justify-between rounded-xl p-3\"\n      >\n        내 팀\n        <Surface level=\"tertiary\" className=\"rounded-lg px-2 py-1 text-xs\">\n          편집 가능\n        </Surface>\n      </Surface>\n    </Surface>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Users } from \"lucide-react\"\n\nimport { Surface } from \"@/components/ui/surface\"\n\nexport default function Example() {\n  return (\n    <Surface className=\"w-full max-w-68 space-y-3 border border-border/70\">\n      <div className=\"space-y-1\">\n        <h3 className=\"font-semibold\">공유 범위</h3>\n        <p className=\"text-xs leading-5 text-muted-foreground\">\n          이 문서에 접근할 수 있는 사람\n        </p>\n      </div>\n      <Surface\n        level=\"secondary\"\n        className=\"flex flex-wrap items-center justify-between gap-2 rounded-xl p-2.5\"\n      >\n        <span className=\"flex items-center gap-2 text-xs font-medium\">\n          <Users className=\"size-4 text-muted-foreground\" aria-hidden />\n          우리 팀 전체\n        </span>\n        <Surface level=\"tertiary\" className=\"rounded-lg px-2 py-1 text-xs\">\n          편집 가능\n        </Surface>\n      </Surface>\n    </Surface>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/surface.tsx"
     }

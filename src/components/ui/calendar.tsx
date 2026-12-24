@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type KeyboardEvent } from "react"
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react"
 import {
   addDays,
   addMonths,
@@ -53,8 +53,18 @@ export function Calendar(props: CalendarProps) {
       new Date()
   )
   const [focused, setFocused] = useState<Date>()
+  const target = useRef<HTMLButtonElement>(null)
+  const pendingFocus = useRef(false)
+  // Move only after React has committed the new grid, including across months.
+  useLayoutEffect(() => {
+    if (!pendingFocus.current) return
+    pendingFocus.current = false
+    target.current?.focus()
+  }, [focused])
   const month = startOfMonth(props.month ?? initial)
-  const current = focused && isSameMonth(focused, month) ? focused : month
+  const selected =
+    props.mode === "range" ? props.selected?.from : props.selected
+  const today = new Date()
   function move(date: Date) {
     setFocused(date)
     if (!isSameMonth(date, month)) {
@@ -80,10 +90,20 @@ export function Calendar(props: CalendarProps) {
       }
     } else props.onSelect?.(date)
   }
-  const local = (date: Date, options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(locale, options).format(date)
+  const monthText = new Intl.DateTimeFormat(locale, {
+    year: "numeric",
+    month: "long",
+  })
+  const weekdayText = new Intl.DateTimeFormat(locale, { weekday: "short" })
+  const dayText = new Intl.DateTimeFormat(locale, { dateStyle: "full" })
   const start = startOfWeek(month, { weekStartsOn })
   const days = Array.from({ length: 42 }, (_, i) => addDays(start, i))
+  const current =
+    [focused, selected, today].find(
+      (day) => day && isSameMonth(day, month) && !disabled?.(day)
+    ) ??
+    days.find((day) => isSameMonth(day, month) && !disabled?.(day)) ??
+    month
   function keydown(event: KeyboardEvent<HTMLButtonElement>, day: Date) {
     const offsets: Record<string, number> = {
       ArrowLeft: dir === "rtl" ? 1 : -1,
@@ -104,13 +124,8 @@ export function Calendar(props: CalendarProps) {
       )
     if (!next) return
     event.preventDefault()
-    const grid = event.currentTarget.closest("[data-slot=calendar]")
+    pendingFocus.current = true
     move(next)
-    const nextButton = () =>
-      grid?.querySelector<HTMLElement>(
-        '[data-day="' + format(next!, "yyyy-MM-dd") + '"]'
-      )
-    requestAnimationFrame(() => nextButton()?.focus())
   }
   return (
     <div
@@ -132,7 +147,7 @@ export function Calendar(props: CalendarProps) {
           <ChevronLeft className="rtl:rotate-180" />
         </Button>
         <span aria-live="polite" className="text-sm font-semibold">
-          {local(month, { year: "numeric", month: "long" })}
+          {monthText.format(month)}
         </span>
         <Button
           aria-label="다음 달"
@@ -153,7 +168,7 @@ export function Calendar(props: CalendarProps) {
                 key={day.toISOString()}
                 className="h-6 font-medium text-muted-foreground"
               >
-                {local(day, { weekday: "short" })}
+                {weekdayText.format(day)}
               </th>
             ))}
           </tr>
@@ -161,7 +176,7 @@ export function Calendar(props: CalendarProps) {
         <tbody>
           {Array.from({ length: 6 }, (_, week) => (
             <tr key={week}>
-              {days.slice(week * 7, week * 7 + 7).map((day) => {
+              {days.slice(week * 7, week * 7 + 7).map((day, column) => {
                 const range =
                   props.mode === "range" ? props.selected : undefined
                 const isStart = !!range && isSameDay(day, range.from)
@@ -185,6 +200,8 @@ export function Calendar(props: CalendarProps) {
                       : middle
                         ? "middle"
                         : undefined
+                const isToday = isSameDay(day, today)
+                const unavailable = disabled?.(day) ?? false
                 return (
                   <td key={day.toISOString()} className="relative py-0.5">
                     {rangePosition && (
@@ -192,34 +209,48 @@ export function Calendar(props: CalendarProps) {
                         aria-hidden
                         data-range-band={rangePosition}
                         className={cn(
-                          "pointer-events-none absolute top-1/2 h-7 -translate-y-1/2 bg-[color-mix(in_srgb,var(--ui-action,var(--primary))_16%,transparent)]",
+                          "pointer-events-none absolute inset-y-0.5 bg-[color-mix(in_srgb,var(--ui-action,var(--primary))_16%,transparent)]",
                           rangePosition === "start"
                             ? "start-1/2 end-0"
                             : rangePosition === "end"
                               ? "start-0 end-1/2"
-                              : "inset-x-0"
+                              : "inset-x-0",
+                          column === 0 && "rounded-s-lg",
+                          column === 6 && "rounded-e-lg"
                         )}
                       />
                     )}
                     <button
                       type="button"
+                      ref={
+                        focused && isSameDay(day, focused) ? target : undefined
+                      }
                       data-day={format(day, "yyyy-MM-dd")}
                       tabIndex={isSameDay(day, current) ? 0 : -1}
                       onKeyDown={(e) => keydown(e, day)}
-                      aria-current={
-                        isSameDay(day, new Date()) ? "date" : undefined
-                      }
+                      aria-current={isToday ? "date" : undefined}
                       aria-pressed={isSelected || middle}
-                      aria-label={local(day, { dateStyle: "full" })}
-                      aria-disabled={disabled?.(day) ?? false}
+                      aria-label={dayText.format(day)}
+                      aria-disabled={unavailable}
                       onClick={() => {
-                        if (!disabled?.(day)) select(day)
+                        if (!unavailable) select(day)
                       }}
                       className={cn(
-                        "relative mx-auto grid size-7 place-items-center rounded-lg outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-[var(--ui-focus,var(--ring))] aria-disabled:opacity-40",
-                        !isSameMonth(day, month) && "text-muted-foreground",
-                        isSelected &&
-                          "bg-[var(--ui-action,var(--primary))] text-[var(--ui-action-fg,var(--primary-foreground))] hover:bg-[var(--ui-action,var(--primary))]"
+                        "relative mx-auto grid h-8 w-8 max-w-full place-items-center rounded-lg pt-px font-medium tabular-nums transition-colors outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-(--ui-focus,var(--ring)) focus-visible:ring-inset motion-reduce:transition-none",
+                        unavailable
+                          ? "cursor-not-allowed opacity-40"
+                          : "cursor-pointer",
+                        isSelected
+                          ? "bg-(--ui-solid,var(--primary)) font-semibold text-(--ui-action-fg,var(--primary-foreground)) focus-visible:ring-current"
+                          : !unavailable && "hover:bg-accent",
+                        !isSelected &&
+                          !isSameMonth(day, month) &&
+                          "text-muted-foreground",
+                        isToday &&
+                          "after:absolute after:inset-x-0 after:bottom-1 after:mx-auto after:size-0.5 after:rounded-full after:bg-current",
+                        isToday &&
+                          !isSelected &&
+                          "font-semibold text-(--ui-secondary-fg,var(--foreground))"
                       )}
                     >
                       {day.getDate()}

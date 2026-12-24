@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/approval-card.tsx",
-      "content": "\"use client\"\n\nimport { ApprovalCard } from \"@/components/ui/agent-progress\"\n\nexport default function Example() {\n  return (\n    <ApprovalCard\n      title=\"어떤 로그인 방식을 쓸까요?\"\n      options={[\n        {\n          id: \"passkey\",\n          label: \"패스키\",\n          description: \"기기의 잠금 해제로 로그인해요.\",\n        },\n        {\n          id: \"email\",\n          label: \"이메일 링크\",\n          description: \"메일함으로 일회용 링크를 보내요.\",\n        },\n        {\n          id: \"social\",\n          label: \"소셜 로그인\",\n          description: \"기존 계정을 사용해요.\",\n        },\n      ]}\n      onDecision={() =>\n        new Promise<void>((resolve) => setTimeout(resolve, 350))\n      }\n    />\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { ApprovalCard } from \"@/components/ui/agent-progress\"\n\nexport default function Example() {\n  return (\n    <ApprovalCard\n      title=\"도움말에 어떤 로그인 방식을 안내할까요?\"\n      options={[\n        {\n          id: \"passkey\",\n          label: \"패스키\",\n          description: \"기기의 잠금 해제로 로그인해요.\",\n        },\n        {\n          id: \"email\",\n          label: \"이메일 링크\",\n          description: \"메일함으로 일회용 링크를 보내요.\",\n        },\n        {\n          id: \"social\",\n          label: \"소셜 로그인\",\n          description: \"기존 계정을 사용해요.\",\n        },\n      ]}\n      onDecision={() =>\n        new Promise<void>((resolve) => setTimeout(resolve, 350))\n      }\n    />\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/approval-card.tsx"
     }

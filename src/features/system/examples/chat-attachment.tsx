@@ -3,7 +3,7 @@
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
-import { ChatAttachment, ChatMessage } from "@/components/ui/chat-content"
+import { ChatAttachment } from "@/components/ui/chat-content"
 import {
   Collapsible,
   CollapsibleContent,
@@ -14,9 +14,10 @@ export default function Example() {
   const [file, setFile] = useState(true)
   const [failed, setFailed] = useState(false)
   return (
-    <div className="grid w-full max-w-sm gap-2">
+    <div className="grid w-full max-w-xs gap-1">
       {file ? (
         <ChatAttachment
+          className="w-full bg-card p-3 shadow-(--ui-shadow-field)"
           name="지난 분기 요약.md"
           description="텍스트 · 1.2KB"
           progress={75}
@@ -24,7 +25,7 @@ export default function Example() {
           onRemove={() => setFile(false)}
         >
           <Collapsible>
-            <CollapsibleTrigger className="text-xs underline underline-offset-4">
+            <CollapsibleTrigger className="my-0.5 w-fit rounded text-xs font-medium text-[var(--ui-secondary-fg,var(--foreground))] hover:underline">
               미리보기
             </CollapsibleTrigger>
             <CollapsibleContent className="text-xs text-muted-foreground">
@@ -44,12 +45,11 @@ export default function Example() {
           샘플 복원
         </Button>
       )}
-      <ChatMessage speaker="user">이 자료를 한 문단으로 정리해 줘.</ChatMessage>
       {file && (
         <Button
           size="xs"
           variant="ghost"
-          className="justify-self-end"
+          className="justify-self-end text-muted-foreground"
           onClick={() => setFailed((f) => !f)}
         >
           {failed ? "진행 상태 보기" : "오류 상태 보기"}

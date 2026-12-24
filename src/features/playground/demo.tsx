@@ -92,7 +92,7 @@ function Spotlight({ values }: { values: Values }) {
   return (
     <button
       type="button"
-      className="absolute inset-0 focus-visible:-outline-offset-4"
+      className="absolute inset-0 focus-visible:-outline-offset-4 [&_canvas]:max-w-full"
       aria-label="점 위에서 움직이거나 눌러 보세요"
       onClick={(event) => {
         const rect = event.currentTarget.getBoundingClientRect()

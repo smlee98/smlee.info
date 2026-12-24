@@ -1,9 +1,10 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { Sparkles } from "lucide-react"
+import { ChevronDown, RotateCcw } from "lucide-react"
 
-import { ApprovalCard } from "@/components/ui/agent-progress"
+import { ApprovalCard, WorkDisclosure } from "@/components/ui/agent-progress"
+import { Button } from "@/components/ui/button"
 import {
   ChatAttachment,
   ChatConversation,
@@ -11,8 +12,17 @@ import {
   ChatMessageActions,
   ChatTool,
 } from "@/components/ui/chat-content"
-import { Loader, Markdown } from "@/components/ui/chat-format"
-import { PromptInput, PromptSuggestion } from "@/components/ui/chat-input"
+import { Markdown } from "@/components/ui/chat-format"
+import {
+  ModelSelector,
+  PromptInput,
+  PromptSuggestion,
+} from "@/components/ui/chat-input"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import {
   useAssistantStream,
   type AssistantAdapter,
@@ -33,58 +43,86 @@ function delay(ms: number, signal: AbortSignal) {
     signal.addEventListener("abort", cancel, { once: true })
   })
 }
-const localAssistant: AssistantAdapter = {
-  async *stream(request, signal) {
-    yield { kind: "public-status", text: "요청을 정리하고 있어요." }
-    yield {
-      kind: "tool",
-      id: "outline",
-      name: "샘플 자료 확인",
-      status: "running",
-    }
-    await delay(380, signal)
-    yield {
-      kind: "tool",
-      id: "outline",
-      name: "샘플 자료 확인",
-      status: "complete",
-      summary: request.attachments.length
-        ? "첨부 이름과 형식만 확인했어요. 파일 내용은 읽거나 전송하지 않았어요."
-        : "현재 대화만 사용했어요.",
-    }
-    const draft = [
-      "### 회의 내용을 이렇게 정리해요.\n\n",
-      "1. **결론**을 한 줄로 적어요.\n",
-      "2. 담당자와 기한을 붙여요.\n",
-      "3. 다음에 확인할 질문을 남겨요.\n\n",
-      "이 답변은 로컬 시연용이에요.",
-    ]
-    for (const part of draft) {
-      await delay(300, signal)
-      yield { kind: "delta", text: part }
-    }
-    yield {
-      kind: "approval",
-      id: "save-draft",
-      title: "시연용 초안을 남길까요?",
-      options: [
-        {
-          id: "outline",
-          label: "결론만 남기기",
-          description: "화면에 선택 결과만 표시해요.",
-        },
-        {
-          id: "all",
-          label: "전체 초안 남기기",
-          description: "계정이나 외부 서비스에는 저장하지 않아요.",
-        },
-      ],
-    }
-  },
-  async decide(_id, _choice, signal) {
-    await delay(320, signal)
-  },
+
+const models = [
+  { id: "fast", name: "Fast", description: "핵심만 간결하게" },
+  { id: "max", name: "Max", description: "배경과 다음 할 일까지" },
+]
+const suggestions = [
+  "회의 결과를 세 단계로 정리해 줘",
+  "이번 주 배포 공지를 써 줘",
+]
+
+function createLocalAssistant() {
+  let offline = false
+  const adapter: AssistantAdapter = {
+    async *stream(request, signal) {
+      const release = request.prompt.includes("배포")
+      const detailed = request.model === "max"
+      const name = release ? "변경 내역 확인" : "회의 메모 확인"
+      yield { kind: "public-status", text: "자료를 확인하고 있어요." }
+      yield {
+        kind: "tool",
+        id: "outline",
+        name,
+        status: "running",
+      }
+      const simulateError = offline
+      offline = false
+      await delay(540, signal)
+      if (simulateError) {
+        throw new Error("Simulated connection failure")
+      }
+      yield {
+        kind: "tool",
+        id: "outline",
+        name,
+        status: "complete",
+        summary: request.attachments.length
+          ? "예제 자료만 사용했어요. 첨부한 파일은 이름과 형식만 확인했어요."
+          : "이 화면에 준비된 예제 자료를 사용했어요.",
+      }
+      yield { kind: "public-status", text: "초안을 작성하고 있어요." }
+      const draft = release
+        ? [
+            "### 이번 주 달라진 점",
+            "배송지를 다시 입력할 필요가 없어요. 이제 주문할 때 최근 배송지를 바로 선택할 수 있어요.",
+            "주소를 바꾸고 싶다면 주문서에서 **배송지 변경**을 눌러 주세요.",
+          ]
+        : [
+            "### 회의에서 정한 세 가지",
+            "1. **결정** · 주문서에 최근 배송지를 먼저 보여줘요.\n2. **담당** · 디자인팀이 수요일까지 시안을 공유해요.\n3. **다음 회의** · 금요일에 테스트 결과를 함께 봐요.",
+          ]
+      if (detailed)
+        draft.push(
+          "다음에는 주소 입력에 걸리는 시간과 잘못 선택한 횟수를 비교해 보세요."
+        )
+      for (const chunk of draft.join("\n\n").match(/\S+\s*/g) ?? []) {
+        await delay(54, signal)
+        yield { kind: "delta", text: chunk }
+      }
+      yield {
+        kind: "approval",
+        id: "save-draft",
+        title: "시연용 초안을 남길까요?",
+        options: [
+          { id: "outline", label: "첫 문장만 남기기" },
+          { id: "all", label: "전체 초안 남기기" },
+        ],
+      }
+    },
+    async decide(_id, _choice, signal) {
+      await delay(320, signal)
+    },
+  }
+  return {
+    adapter,
+    failOnce: () => {
+      offline = true
+    },
+  }
 }
+
 const localVoice: SpeechAdapter = {
   async start(signal) {
     await delay(250, signal)
@@ -97,18 +135,48 @@ const localVoice: SpeechAdapter = {
     }
   },
 }
-type Message = { id: number; speaker: "user" | "assistant"; text: string }
+type Message = {
+  id: number
+  speaker: "user" | "assistant"
+  text: string
+  attachment?: string
+  saved?: string
+}
 const fileLimit = 5 * 1024 * 1024
+function SavedDraft({ text }: { text: string }) {
+  return (
+    <WorkDisclosure label="이 대화에 남긴 초안" status="complete">
+      <Markdown>{text}</Markdown>
+    </WorkDisclosure>
+  )
+}
+
 export default function Example() {
+  const [session, setSession] = useState(0)
+  return (
+    <Conversation
+      key={session}
+      onReset={() => setSession((value) => value + 1)}
+    />
+  )
+}
+
+function Conversation({ onReset }: { onReset: () => void }) {
   const [text, setText] = useState("")
   const [file, setFile] = useState<File | null>(null)
   const [fileError, setFileError] = useState("")
-  const [submittedFile, setSubmittedFile] = useState("")
+  const [assistant] = useState(createLocalAssistant)
+  const [model, setModel] = useState(models[0].id)
+  const [menu, setMenu] = useState(false)
+  const [decision, setDecision] = useState<string | null>()
+  const composer = useRef<HTMLDivElement>(null)
   const [history, setHistory] = useState<Message[]>([])
   const [feedback, setFeedback] = useState<"up" | "down" | null>(null)
   const ids = useRef(0)
   const input = useRef<HTMLInputElement>(null)
-  const { reply, run, retry, stop, decide } = useAssistantStream(localAssistant)
+  const { reply, run, retry, stop, decide } = useAssistantStream(
+    assistant.adapter
+  )
   const busy = reply.phase === "streaming"
   const output = reply.phase !== "idle"
   const status = busy
@@ -122,6 +190,12 @@ export default function Example() {
           : ""
   const speak = (transcript: string) =>
     setText((value) => [value.trim(), transcript].filter(Boolean).join(" "))
+  const saved =
+    decision === "all"
+      ? reply.text
+      : decision === "outline"
+        ? reply.text.split("\n").find((line) => line && !line.startsWith("#"))
+        : undefined
   const send = (prompt: string) => {
     if (busy) return
     const previous = reply.text
@@ -131,14 +205,20 @@ export default function Example() {
             id: ++ids.current,
             speaker: "assistant" as const,
             text: reply.text,
+            saved,
           },
         ]
       : history
     setHistory([
       ...previous,
-      { id: ++ids.current, speaker: "user", text: prompt },
+      {
+        id: ++ids.current,
+        speaker: "user",
+        text: prompt,
+        attachment: file?.name,
+      },
     ])
-    setSubmittedFile(file?.name ?? "")
+    setDecision(undefined)
     const attachments = file
       ? [{ name: file.name, size: file.size, type: file.type }]
       : []
@@ -148,6 +228,7 @@ export default function Example() {
     setFeedback(null)
     void run({
       prompt,
+      model,
       attachments,
       previousMessages: previous.map(({ speaker, text }) => ({
         speaker,
@@ -155,139 +236,222 @@ export default function Example() {
       })),
     })
   }
+
+  const retryReply = () => {
+    setDecision(undefined)
+    setFeedback(null)
+    void retry()
+  }
+  const approval = reply.approval
+  const turn = history.at(-1)?.id
   return (
     <section
       aria-label="로컬 AI 대화"
-      className="grid w-full max-w-2xl min-w-0 gap-3"
+      className="grid w-full max-w-2xl min-w-0 gap-4"
     >
-      <header className="flex items-center gap-2 px-1">
-        <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-[var(--ui-action,var(--primary))]/10 text-[var(--ui-action,var(--primary))]">
-          <Sparkles className="size-4" />
-        </span>
-        <div className="min-w-0">
-          <h3 className="text-sm font-semibold">AI 작업 공간</h3>
-          <p className="text-xs text-muted-foreground">
-            파일·음성·승인은 이 화면에서만 시연해요.
-          </p>
-        </div>
-      </header>
-      <ChatConversation label="AI 작업 공간 대화">
-        {!history.length && (
-          <ChatMessage speaker="assistant">
-            결론부터 간단히 정리해 볼까요?
-          </ChatMessage>
-        )}
-        {history.map((message, index) => (
-          <ChatMessage key={message.id} speaker={message.speaker}>
-            {message.speaker === "assistant" ? (
-              <Markdown>{message.text}</Markdown>
-            ) : (
-              message.text
-            )}
-            {index === history.length - 1 && submittedFile && (
-              <ChatAttachment
-                name={submittedFile}
-                description="이름과 형식만 사용했어요."
-              />
-            )}
-          </ChatMessage>
-        ))}
-        {output && (
-          <ChatMessage
-            speaker="assistant"
-            streaming={busy}
-            failed={reply.phase === "error"}
-          >
+      {!output ? (
+        <h3 className="px-1 text-xl font-semibold tracking-tight sm:text-2xl">
+          무엇을 같이 정리할까요?
+        </h3>
+      ) : (
+        <ChatConversation
+          label="AI 작업 공간 대화"
+          turnId={turn}
+          viewportClassName="min-h-64 max-h-[clamp(20rem,60svh,38rem)]"
+        >
+          {history.map((message) => (
+            <ChatMessage key={message.id} speaker={message.speaker}>
+              {message.attachment && (
+                <ChatAttachment name={message.attachment} />
+              )}
+              {message.speaker === "assistant" ? (
+                <Markdown>{message.text}</Markdown>
+              ) : (
+                message.text
+              )}
+              {message.saved && <SavedDraft text={message.saved} />}
+            </ChatMessage>
+          ))}
+          <ChatMessage speaker="assistant" key={turn} streaming={busy}>
             {reply.tools.map((tool) => (
               <ChatTool key={tool.id} name={tool.name} status={tool.status}>
-                <p className="text-xs text-muted-foreground">
-                  {tool.summary ?? "공개 상태를 받아오는 중이에요."}
-                </p>
+                {tool.summary ??
+                  (tool.status === "error"
+                    ? "연결이 끊겼어요."
+                    : tool.status === "stopped"
+                      ? "자료 확인을 멈췄어요."
+                      : "예제 자료를 확인하고 있어요.")}
               </ChatTool>
             ))}
-            {reply.text ? (
-              <Markdown>{reply.text}</Markdown>
-            ) : busy ? (
-              <Loader variant="dots" decorative />
-            ) : null}
-            {reply.approval && reply.phase === "complete" && (
-              <ApprovalCard
-                key={reply.approval.id}
-                title={reply.approval.title}
-                options={reply.approval.options}
-                onDecision={(value) => decide(reply.approval!.id, value)}
-              />
-            )}
-            {!busy && (
+            {reply.text && <Markdown>{reply.text}</Markdown>}
+            {reply.phase === "complete" && (
               <ChatMessageActions
                 text={reply.text}
-                onRetry={() => {
-                  setFeedback(null)
-                  void retry()
-                }}
+                onRetry={retryReply}
                 feedback={feedback}
                 onFeedback={setFeedback}
               />
             )}
+            {approval &&
+              reply.phase === "complete" &&
+              (decision === undefined ? (
+                <ApprovalCard
+                  title={approval.title}
+                  options={approval.options}
+                  onDecision={async (value) => {
+                    await decide(approval.id, value)
+                    setDecision(value)
+                    composer.current
+                      ?.querySelector("textarea")
+                      ?.focus({ preventScroll: true })
+                  }}
+                />
+              ) : (
+                <div role="status" className="text-xs text-muted-foreground">
+                  {saved ? (
+                    <SavedDraft text={saved} />
+                  ) : (
+                    "초안을 남기지 않았어요."
+                  )}
+                </div>
+              ))}
+            {(reply.phase === "error" || reply.phase === "stopped") && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[13px] text-muted-foreground">
+                  {status}
+                </span>
+                <Button size="sm" variant="secondary" onClick={retryReply}>
+                  <RotateCcw className="size-3.5" />
+                  다시 시도
+                </Button>
+              </div>
+            )}
           </ChatMessage>
-        )}
-      </ChatConversation>
-      {!output && (
-        <PromptSuggestion
-          className="justify-self-start"
-          onClick={() => setText("회의 결과를 세 단계로 정리해 줘.")}
-        >
-          회의 결과를 세 단계로 정리해 줘
-        </PromptSuggestion>
+        </ChatConversation>
       )}
-      <input
-        ref={input}
-        type="file"
-        hidden
-        onChange={(e) => {
-          const next = e.currentTarget.files?.[0]
-          if (next?.size && next.size > fileLimit) {
-            setFileError("5MB 이하 파일만 첨부할 수 있어요.")
-          } else if (next) {
-            setFile(next)
-            setFileError("")
-          }
-          e.currentTarget.value = ""
-        }}
-      />
-      <PromptInput
-        value={text}
-        onValueChange={setText}
-        onSend={send}
-        streaming={busy}
-        onStop={stop}
-        onAttach={() => input.current?.click()}
-        tools={
-          <SpeechInput
-            adapter={localVoice}
-            disabled={busy}
-            onTranscript={speak}
-          />
-        }
-      >
-        {file && (
-          <ChatAttachment
-            name={file.name}
-            description="로컬 첨부 · 파일 내용은 읽지 않아요."
-            onRemove={() => {
+      <div ref={composer} className="min-w-0">
+        <input
+          ref={input}
+          type="file"
+          hidden
+          onChange={(e) => {
+            const next = e.currentTarget.files?.[0]
+            if (next?.size && next.size > fileLimit) {
               setFile(null)
+              setFileError("5MB 이하 파일만 첨부할 수 있어요.")
+            } else if (next) {
+              setFile(next)
               setFileError("")
-            }}
-          />
+            }
+            e.currentTarget.value = ""
+          }}
+        />
+        <PromptInput
+          value={text}
+          onValueChange={setText}
+          onSend={send}
+          streaming={busy}
+          onStop={stop}
+          onAttach={() => input.current?.click()}
+          leadingTools={
+            <ModelSelector
+              models={models}
+              value={model}
+              onValueChange={setModel}
+            />
+          }
+          tools={
+            <SpeechInput
+              className="text-muted-foreground [&_button[data-variant=tertiary]]:[--ui-button-face:transparent]"
+              adapter={localVoice}
+              disabled={busy}
+              onTranscript={speak}
+            />
+          }
+        >
+          {file && (
+            <ChatAttachment
+              name={file.name}
+              description={
+                Math.max(1, Math.ceil(file.size / 1024)).toLocaleString(
+                  "ko-KR"
+                ) + " KB · 로컬 파일"
+              }
+              onRemove={() => {
+                setFile(null)
+                setFileError("")
+              }}
+            />
+          )}
+        </PromptInput>
+
+        {fileError && (
+          <p className="px-2 pt-1.5 text-xs text-destructive" role="status">
+            {fileError}
+          </p>
         )}
-      </PromptInput>
-      <div className="min-h-4 px-1 text-xs text-muted-foreground">
-        <p className="text-destructive" role="status">
-          {fileError}
-        </p>
-        <p role="status" aria-atomic="true">
+      </div>
+      {!output && (
+        <div className="flex flex-wrap gap-2">
+          {suggestions.map((prompt) => (
+            <PromptSuggestion
+              key={prompt}
+              onClick={() => {
+                setText(prompt)
+                composer.current?.querySelector("textarea")?.focus()
+              }}
+            >
+              {prompt}
+            </PromptSuggestion>
+          ))}
+        </div>
+      )}
+      <div className="-mt-2 flex flex-wrap items-center justify-between gap-1">
+        <p role="status" aria-atomic="true" className="sr-only">
           {status}
         </p>
+        <Popover open={menu} onOpenChange={setMenu}>
+          <PopoverTrigger asChild>
+            <Button variant="ghost" size="xs" className="text-muted-foreground">
+              {reply.phase === "complete"
+                ? "이 답변은 로컬 시연용이에요."
+                : "로컬 예제 안내"}{" "}
+              <ChevronDown />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent
+            align="start"
+            className="max-w-[85vw] text-[13px] leading-5"
+          >
+            <p>
+              준비된 회의 메모와 배포 공지로 답변을 보여드려요. 파일과 음성은
+              외부로 보내지 않아요.
+            </p>
+            <Button
+              className="mt-3"
+              variant="secondary"
+              size="sm"
+              disabled={busy}
+              onClick={() => {
+                setMenu(false)
+                assistant.failOnce()
+                send(text.trim() || suggestions[0])
+              }}
+            >
+              연결 오류 시연
+            </Button>
+          </PopoverContent>
+        </Popover>
+        {output && (
+          <Button
+            variant="ghost"
+            size="xs"
+            className="shrink-0 text-muted-foreground"
+            onClick={onReset}
+          >
+            새 대화
+          </Button>
+        )}
       </div>
     </section>
   )

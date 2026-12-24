@@ -14,7 +14,7 @@ export default function Example() {
   const timer = useRef<number>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
   return (
-    <div className="w-full max-w-lg space-y-2">
+    <div className="grid w-full max-w-lg min-w-0 gap-2">
       <input
         type="file"
         ref={input}
@@ -55,7 +55,7 @@ export default function Example() {
       </PromptInput>
       <p
         role="status"
-        className="px-1 text-xs wrap-anywhere text-muted-foreground"
+        className="min-h-4 px-1 text-xs wrap-anywhere text-muted-foreground"
       >
         {sent}
       </p>

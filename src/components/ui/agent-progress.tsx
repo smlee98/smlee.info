@@ -41,6 +41,12 @@ const icons = {
   stopped: CirclePause,
 }
 
+const disclosureMotion =
+  "overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down duration-[var(--ui-enter,170ms)] ease-[var(--ui-ease,ease-out)] motion-reduce:animate-none! [[data-ui-motion=reduce]_&]:animate-none!"
+
+const disclosureChevron =
+  "size-3.5 shrink-0 text-muted-foreground transition-transform duration-[var(--ui-enter,170ms)] ease-[var(--ui-ease,ease-out)] group-data-[state=open]/work:rotate-180 motion-reduce:transition-none [[data-ui-motion=reduce]_&]:transition-none"
+
 function WorkStatusIcon({ status }: { status: WorkStatus }) {
   const Icon = icons[status]
   return (
@@ -49,8 +55,7 @@ function WorkStatusIcon({ status }: { status: WorkStatus }) {
       className={cn(
         "size-4 shrink-0 text-muted-foreground",
         status === "running" &&
-          "text-[var(--ui-action,var(--primary))] motion-safe:animate-spin",
-        status === "complete" && "text-emerald-600 dark:text-emerald-400",
+          "motion-safe:animate-spin [[data-ui-motion=reduce]_&]:animate-none",
         status === "error" && "text-destructive"
       )}
     />
@@ -71,26 +76,22 @@ function WorkDisclosure({
   return (
     <Collapsible
       data-slot="work-disclosure"
-      className={cn(
-        "group/work w-full min-w-0 overflow-hidden rounded-2xl border bg-card",
-        className
-      )}
+      className={cn("group/work w-full min-w-0", className)}
       defaultOpen={defaultOpen}
       {...props}
     >
-      <CollapsibleTrigger className="flex w-full items-center gap-2 px-3 py-2.5 text-start text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+      <CollapsibleTrigger className="flex min-h-9 w-fit max-w-full items-center gap-2 rounded-[var(--ui-radius-control,0.75rem)] px-2 py-1.5 text-start text-sm text-muted-foreground transition-colors duration-[var(--ui-enter,170ms)] hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ui-focus,var(--ring))] data-[state=open]:text-foreground motion-reduce:transition-none [[data-ui-motion=reduce]_&]:transition-none">
         <WorkStatusIcon status={status} />
-        <span className="min-w-0 flex-1 font-medium wrap-anywhere">
+        <span className="min-w-0 font-medium wrap-anywhere">
           {label}
           <span className="sr-only"> · {labels[status]}</span>
         </span>
-        <ChevronDown
-          aria-hidden="true"
-          className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]/work:rotate-180 motion-reduce:transition-none"
-        />
+        <ChevronDown aria-hidden="true" className={disclosureChevron} />
       </CollapsibleTrigger>
-      <CollapsibleContent className="border-t px-3 py-2.5 text-sm">
-        {children}
+      <CollapsibleContent className={disclosureMotion}>
+        <div className="ms-4 mt-1 mb-2 min-w-0 border-s border-border ps-3 text-sm leading-relaxed text-muted-foreground">
+          {children}
+        </div>
       </CollapsibleContent>
     </Collapsible>
   )
@@ -134,86 +135,85 @@ function AgentProgress({
               {steps.length}단계 중 {complete}단계 완료 · {labels[status]}
             </span>
           </span>
-          <ChevronDown
-            aria-hidden
-            className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]/work:rotate-180 motion-reduce:transition-none [[data-ui-motion=reduce]_&]:transition-none"
-          />
+          <ChevronDown aria-hidden className={disclosureChevron} />
         </CollapsibleTrigger>
       </div>
-      <CollapsibleContent className="py-2">
-        <ol className="grid">
-          {steps.map((step, index) => (
-            <li
-              key={step.id}
-              data-step-status={step.status}
-              aria-current={step.status === "running" ? "step" : undefined}
-              className={cn(
-                "relative grid min-h-9 min-w-0 grid-cols-[1.125rem_minmax(0,1fr)_auto] items-center gap-x-2.5 py-1 text-[13px] leading-5",
-                step.status === "pending"
-                  ? "text-muted-foreground"
-                  : "font-medium text-foreground"
-              )}
-            >
-              {index < steps.length - 1 && (
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute top-[calc(50%+11px)] bottom-[calc(-50%+11px)] left-[8px] border-l border-border"
-                />
-              )}
-              <span
-                aria-hidden
+      <CollapsibleContent className={disclosureMotion}>
+        <div className="py-2">
+          <ol className="grid">
+            {steps.map((step, index) => (
+              <li
+                key={step.id}
+                data-step-status={step.status}
+                aria-current={step.status === "running" ? "step" : undefined}
                 className={cn(
-                  "grid size-[18px] place-items-center text-xs leading-none tabular-nums",
-                  step.status === "complete" &&
-                    "text-[var(--ui-secondary-fg,var(--foreground))]",
-                  step.status === "running" &&
-                    "rounded-full bg-[var(--ui-action,var(--primary))] text-[var(--ui-action-fg,var(--primary-foreground))]",
-                  step.status === "error" && "text-destructive"
+                  "relative grid min-h-9 min-w-0 grid-cols-[1.125rem_minmax(0,1fr)_auto] items-center gap-x-2.5 py-1 text-[13px] leading-5",
+                  step.status === "pending"
+                    ? "text-muted-foreground"
+                    : "font-medium text-foreground"
                 )}
               >
-                {step.status === "complete" ? (
-                  <Check className="size-3.5" />
-                ) : step.status === "error" ? (
-                  <CircleAlert className="size-3.5" />
-                ) : step.status === "running" ? (
-                  <span className="size-1 rounded-full bg-current" />
-                ) : (
-                  String(index + 1).padStart(2, "0")
+                {index < steps.length - 1 && (
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute start-2 top-[calc(50%+11px)] bottom-[calc(-50%+11px)] border-s border-border"
+                  />
                 )}
-              </span>
-              <span className="wrap-anywhere">
-                <span>{step.label}</span>
-                <span className="sr-only"> · {labels[step.status]}</span>
-              </span>
-              {step.status !== "pending" && (
                 <span
                   aria-hidden
                   className={cn(
-                    "text-xs font-normal",
-                    step.status === "running"
-                      ? "text-[var(--ui-secondary-fg,var(--foreground))]"
-                      : step.status === "error"
-                        ? "text-destructive"
-                        : "text-muted-foreground"
+                    "grid size-[18px] place-items-center text-xs leading-none tabular-nums",
+                    step.status === "complete" &&
+                      "text-[var(--ui-secondary-fg,var(--foreground))]",
+                    step.status === "running" &&
+                      "rounded-full bg-[var(--ui-action,var(--primary))] text-[var(--ui-action-fg,var(--primary-foreground))]",
+                    step.status === "error" && "text-destructive"
                   )}
                 >
-                  {labels[step.status]}
+                  {step.status === "complete" ? (
+                    <Check className="size-3.5" />
+                  ) : step.status === "error" ? (
+                    <CircleAlert className="size-3.5" />
+                  ) : step.status === "running" ? (
+                    <span className="size-1 rounded-full bg-current" />
+                  ) : (
+                    String(index + 1).padStart(2, "0")
+                  )}
                 </span>
-              )}
-            </li>
-          ))}
-        </ol>
-        {onCancel && status === "running" && (
-          <Button
-            className="ms-6 mt-1"
-            type="button"
-            variant="ghost"
-            size="xs"
-            onClick={onCancel}
-          >
-            중단
-          </Button>
-        )}
+                <span className="wrap-anywhere">
+                  <span>{step.label}</span>
+                  <span className="sr-only"> · {labels[step.status]}</span>
+                </span>
+                {step.status !== "pending" && (
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "text-xs font-normal",
+                      step.status === "running"
+                        ? "text-[var(--ui-secondary-fg,var(--foreground))]"
+                        : step.status === "error"
+                          ? "text-destructive"
+                          : "text-muted-foreground"
+                    )}
+                  >
+                    {labels[step.status]}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
+          {onCancel && status === "running" && (
+            <Button
+              className="ms-6 mt-1"
+              type="button"
+              variant="ghost"
+              size="xs"
+              onClick={onCancel}
+            >
+              중단
+            </Button>
+          )}
+        </div>
       </CollapsibleContent>
     </Collapsible>
   )
@@ -227,8 +227,8 @@ function Reasoning({
   summary: string
 }) {
   return (
-    <WorkDisclosure className="border-transparent bg-transparent" {...props}>
-      <p className="wrap-anywhere text-muted-foreground">{summary}</p>
+    <WorkDisclosure {...props}>
+      <p className="max-w-prose wrap-anywhere">{summary}</p>
     </WorkDisclosure>
   )
 }
@@ -270,7 +270,7 @@ function ApprovalCard({
     <form
       data-slot="approval-card"
       className={cn(
-        "w-full max-w-sm rounded-2xl border border-border/70 bg-card p-3.5",
+        "w-full max-w-sm rounded-[var(--ui-radius-surface,1.125rem)] border border-border/70 bg-card p-3 sm:p-4",
         className
       )}
       {...props}
@@ -282,9 +282,12 @@ function ApprovalCard({
     >
       <fieldset
         disabled={disabled || settled || state === "pending"}
-        className="min-w-0 space-y-1.5"
+        className="min-w-0"
       >
-        <legend id={id + "-title"} className="mb-2 text-sm font-semibold">
+        <legend
+          id={id + "-title"}
+          className="mb-1 text-sm font-semibold tracking-tight wrap-anywhere"
+        >
           {title}
         </legend>
         <RadioGroup
@@ -293,24 +296,26 @@ function ApprovalCard({
           value={value ?? ""}
           onValueChange={setValue}
           disabled={disabled || settled || state === "pending"}
-          className="gap-1"
+          className="gap-0.5"
         >
           {options.map((o) => (
             <label
               key={o.id}
-              className="flex cursor-pointer items-start gap-2 rounded-xl px-2 py-1.5 transition-colors hover:bg-muted/60 has-[[data-state=checked]]:bg-muted motion-reduce:transition-none"
+              className="flex min-h-10 cursor-pointer items-start gap-2.5 rounded-[var(--ui-radius-control,0.75rem)] px-2.5 py-2 transition-colors duration-[var(--ui-enter,170ms)] hover:bg-muted/60 has-[:disabled]:cursor-default has-[[data-state=checked]]:bg-muted motion-reduce:transition-none [[data-ui-motion=reduce]_&]:transition-none"
             >
               <RadioGroupItem value={o.id} className="mt-0.5" />
-              <span className="grid min-w-0 gap-0.5 text-xs">
+              <span className="grid min-w-0 gap-0.5 text-sm leading-5 wrap-anywhere">
                 <span className="font-medium">{o.label}</span>
                 {o.description && (
-                  <span className="text-muted-foreground">{o.description}</span>
+                  <span className="text-xs leading-relaxed text-muted-foreground">
+                    {o.description}
+                  </span>
                 )}
               </span>
             </label>
           ))}
         </RadioGroup>
-        <div className="flex justify-end gap-1">
+        <div className="mt-2 flex flex-wrap justify-end gap-1 border-t border-border/70 pt-2">
           <Button
             type="button"
             variant="ghost"
@@ -329,7 +334,14 @@ function ApprovalCard({
           </Button>
         </div>
       </fieldset>
-      <span role="status" className="text-xs text-muted-foreground">
+      <span
+        role="status"
+        className={cn(
+          "block text-xs leading-relaxed text-muted-foreground",
+          state !== "idle" && "mt-2",
+          state === "error" && "text-destructive"
+        )}
+      >
         {state === "approved"
           ? "승인됨"
           : state === "rejected"

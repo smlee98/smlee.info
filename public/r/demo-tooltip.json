@@ -13,7 +13,7 @@
   "files": [
     {
       "path": "src/features/system/examples/tooltip.tsx",
-      "content": "\"use client\"\n\nimport { CloudCheck } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Tooltip,\n  TooltipContent,\n  TooltipProvider,\n  TooltipTrigger,\n} from \"@/components/ui/tooltip\"\n\nexport default function Example({\n  side = \"top\",\n  delay = 0,\n}: { side?: \"top\" | \"right\" | \"bottom\" | \"left\"; delay?: 0 | 300 | 700 } = {}) {\n  return (\n    <TooltipProvider delayDuration={delay}>\n      <Tooltip>\n        <TooltipTrigger asChild>\n          <Button variant=\"tertiary\" size=\"icon-lg\" aria-label=\"자동 저장\">\n            <CloudCheck className=\"size-5\" />\n          </Button>\n        </TooltipTrigger>\n        <TooltipContent side={side}>편집할 때마다 저장해요.</TooltipContent>\n      </Tooltip>\n    </TooltipProvider>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { CloudCheck } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Tooltip,\n  TooltipContent,\n  TooltipProvider,\n  TooltipTrigger,\n} from \"@/components/ui/tooltip\"\n\nexport default function Example({\n  side = \"top\",\n  delay = 0,\n}: { side?: \"top\" | \"right\" | \"bottom\" | \"left\"; delay?: 0 | 300 | 700 } = {}) {\n  const [open, setOpen] = useState(false)\n  const tap = useRef<boolean | null>(null)\n  return (\n    <TooltipProvider delayDuration={delay}>\n      <Tooltip open={open} onOpenChange={setOpen}>\n        <TooltipTrigger asChild>\n          <Button\n            variant=\"tertiary\"\n            size=\"icon-lg\"\n            aria-label=\"자동 저장\"\n            onPointerDown={(e) => {\n              tap.current = e.pointerType === \"touch\" ? !open : null\n            }}\n            onPointerCancel={() => {\n              tap.current = null\n            }}\n            onClick={(e) => {\n              if (tap.current === null || !e.detail) return\n              // Radix normally dismisses the tooltip on click. A touch has no preceding hover.\n              e.preventDefault()\n              setOpen(tap.current)\n              tap.current = null\n            }}\n          >\n            <CloudCheck className=\"size-5\" />\n          </Button>\n        </TooltipTrigger>\n        <TooltipContent side={side}>편집할 때마다 저장해요.</TooltipContent>\n      </Tooltip>\n    </TooltipProvider>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/tooltip.tsx"
     }
@@ -30,7 +30,10 @@
       {
         "name": "Tooltip",
         "path": "@/components/ui/tooltip",
-        "props": []
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
       },
       {
         "name": "TooltipTrigger",
@@ -45,7 +48,10 @@
         "props": [
           "variant",
           "size",
-          "aria-label"
+          "aria-label",
+          "onPointerDown",
+          "onPointerCancel",
+          "onClick"
         ]
       },
       {

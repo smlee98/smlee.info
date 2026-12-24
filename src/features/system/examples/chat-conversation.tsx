@@ -12,7 +12,13 @@ export default function Example() {
   const [draft, setDraft] = useState("")
   const [messages, setMessages] = useState<
     { id: number; speaker: "assistant" | "user"; text: string }[]
-  >([{ id: 0, speaker: "assistant", text: "무엇을 같이 정리해 볼까요?" }])
+  >([
+    {
+      id: 0,
+      speaker: "assistant",
+      text: "결론과 다음 할 일을 나눠서 정리해 볼까요?",
+    },
+  ])
   const [streaming, setStreaming] = useState(false)
   const [pages, setPages] = useState(0)
   const timer = useRef<number>(undefined)
@@ -39,8 +45,11 @@ export default function Example() {
     }, 45)
   }
   return (
-    <div className="grid w-full max-w-xl min-w-0 gap-2">
+    <div className="grid w-full max-w-xl min-w-0 gap-3">
       <ChatConversation
+        turnId={
+          messages.at(-1)?.speaker === "user" ? messages.at(-1)?.id : undefined
+        }
         onLoadEarlier={
           pages < 2
             ? () => {

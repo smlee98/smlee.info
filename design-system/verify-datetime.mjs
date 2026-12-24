@@ -15,7 +15,7 @@ await fs.mkdir(dir, { recursive: true })
 try {
   for (const dark of [false, true]) {
     const page = await browser.newPage({
-      viewport: { width: dark ? 360 : 1440, height: 900 },
+      viewport: { width: dark ? 320 : 1440, height: 900 },
       colorScheme: dark ? "dark" : "light",
       reducedMotion: dark ? "reduce" : "no-preference",
       hasTouch: dark,
@@ -26,14 +26,14 @@ try {
     )
     const errors = []
     page.on("pageerror", (e) => errors.push(String(e)))
-    const open = async (slug) => {
+    const open = async (slug, role = "textbox") => {
       await page.goto(
         (process.env.SITE_URL ?? "http://127.0.0.1:3174") +
           "/components?component=" +
           slug
       )
       const demo = page.locator('[data-ui-demo="' + slug + '"]')
-      await demo.getByRole("textbox").waitFor()
+      await demo.getByRole(role).first().waitFor()
       assert.equal(
         await demo.locator('input:is([type="date"],[type="time"])').count(),
         0
@@ -62,6 +62,52 @@ try {
     await calendar.click()
     await page.keyboard.press("Escape")
     await calendar.and(page.locator(":focus")).waitFor()
+
+    const range = await open("date-range-picker", "button")
+    await range.getByRole("button", { name: "기간 선택" }).press("Enter")
+    const rangePanel = page.getByRole("dialog", { name: "기간 선택" })
+    await rangePanel.locator("[data-day]:focus").waitFor()
+    const start = rangePanel.getByRole("textbox", { name: "시작일" })
+    const end = rangePanel.getByRole("textbox", { name: "종료일" })
+    await start.fill("2030-04-08")
+    await end.fill("2030-04-06")
+    await end.blur()
+    assert.equal(await end.getAttribute("aria-invalid"), "true")
+    await end.fill("2030-04-10")
+    assert.equal(await end.getAttribute("aria-invalid"), null)
+    assert.deepEqual(
+      await rangePanel
+        .locator("[data-day][aria-pressed=true]")
+        .evaluateAll((days) => days.map((day) => day.dataset.day)),
+      ["2030-04-08", "2030-04-09", "2030-04-10"]
+    )
+    const { bands, focusBg, action } = await rangePanel.evaluate((panel) => ({
+      bands: [...panel.querySelectorAll("[data-range-band]")].map((element) => {
+        const { left, right } = element.getBoundingClientRect()
+        return { left, right }
+      }),
+      focusBg: getComputedStyle(panel.querySelector('[data-day="2030-04-08"]'))
+        .backgroundColor,
+      action: getComputedStyle(panel).getPropertyValue("--ui-solid").trim(),
+    }))
+    for (let i = 1; i < bands.length; i++)
+      assert.ok(Math.abs(bands[i - 1].right - bands[i].left) < 0.5)
+    assert.equal(
+      focusBg,
+      dark ? "rgb(86, 173, 255)" : "rgb(6, 102, 207)",
+      action
+    )
+    await rangePanel.screenshot({ path: dir + "/range-" + dark + ".png" })
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      dark ? 320 : 1440
+    )
+    await page.keyboard.press("Escape")
+    await range
+      .getByRole("button", { name: "2030.04.08 – 2030.04.10" })
+      .and(page.locator(":focus"))
+      .waitFor()
+
     const time = await open("time-field")
     const clock = time.getByRole("textbox")
     await clock.press("ArrowUp")
@@ -75,10 +121,17 @@ try {
     const toggle = time.getByRole("button", { name: "시간 선택 열기" })
     await toggle.press("Enter")
     const panel = page.getByRole("dialog", { name: "시간 선택" })
+    assert.ok(await panel.getByRole("button", { name: "적용" }).isEnabled())
     await panel.screenshot({ path: dir + "/clock-" + dark + ".png" })
     await panel
       .getByRole("combobox", { name: "시", exact: true })
       .press("Enter")
+    assert.equal(
+      await page
+        .getByRole("option", { name: "23시", exact: true })
+        .getAttribute("aria-disabled"),
+      "true"
+    )
     await page.getByRole("option", { name: "13시", exact: true }).click()
     await panel
       .getByRole("combobox", { name: "분", exact: true })
@@ -96,7 +149,7 @@ try {
     assert.equal(await clock.evaluate((e) => e.checkValidity()), true)
     assert.deepEqual(errors, [])
     console.log(
-      "통과: 날짜 윤일·키보드 및 패널 포커스, 시간 범위·시간/분 선택과 제출·리셋",
+      "통과: 날짜 윤일·키보드·패널 포커스, 범위 입력·연속 선택 표시, 시간 범위·시간/분 선택과 제출·리셋",
       dark ? "다크/좁은 화면/모션 감소" : "라이트"
     )
     await page.close()

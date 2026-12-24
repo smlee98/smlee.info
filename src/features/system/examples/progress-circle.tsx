@@ -15,14 +15,16 @@ export default function Example({
         strokeWidth={weight}
         indicatorClassName="motion-safe:transition-none!"
         value={sample}
-        aria-label="다운로드"
+        aria-label="월간 목표 달성률"
         aria-valuenow={percent}
       >
         {Math.round(sample)}%
       </ProgressCircle>
       <div className="text-sm font-medium">
         월간 목표
-        <p className="text-xs text-muted-foreground">완료한 작업 비율</p>
+        <p className="text-xs text-muted-foreground">
+          20개 중 {Math.round(percent / 5)}개 완료
+        </p>
       </div>
     </div>
   )
