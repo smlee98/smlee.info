@@ -122,9 +122,12 @@ const newPage = async () => {
   return p
 }
 async function open(page, params = {}) {
-  const url = new URL("/components", site)
+  const url = new URL(
+    params.component ? "/components/view/" + params.component : "/components",
+    site
+  )
   for (const [key, value] of Object.entries(params))
-    url.searchParams.set(key, value)
+    if (key !== "component") url.searchParams.set(key, value)
   const response = await page.goto(url.href, {
     waitUntil: "domcontentloaded",
     timeout: 60000,
@@ -189,7 +192,7 @@ try {
       nodes.map((node) => [
         node.dataset.demo,
         node.querySelector(".showcase-caption > span")?.textContent,
-        node.querySelector("[data-show-code]")?.getAttribute("aria-label") ??
+        node.querySelector("[data-show-code] [lang=en]")?.textContent ??
           node.querySelector("a[href^='/components/']")?.getAttribute("href"),
       ])
     )
@@ -204,10 +207,9 @@ try {
     if (Object.hasOwn(extras, slug)) summary.details.legacy++
     if (promoted.has(slug)) assert.equal(title, promoted.get(slug).title)
   }
-  const filter = page.getByRole("combobox", { name: "컴포넌트 분류" })
+  const filter = page.getByRole("tablist", { name: "컴포넌트 분류" })
   for (const [group, slugs] of groups) {
-    await filter.click()
-    await page.getByRole("option", { name: group, exact: true }).click()
+    await filter.getByRole("tab", { name: group, exact: true }).click()
     await assertCards(page, slugs, group)
     assert.deepEqual(
       await page
@@ -224,8 +226,7 @@ try {
       total: slugs.length,
     }
   }
-  await filter.click()
-  await page.getByRole("option", { name: "모든 분류", exact: true }).click()
+  await filter.getByRole("tab", { name: "전체", exact: true }).click()
   await assertCards(page, expected.keys(), "restored")
   const search = page.getByRole("searchbox", { name: "컴포넌트 검색" })
   for (const [query, slug] of [
@@ -266,7 +267,7 @@ try {
   await search.clear()
   await assertCards(page, expected.keys(), "search cleared")
   await page.locator('[data-demo="button"] [data-show-code]').click()
-  await page.waitForURL((url) => url.searchParams.get("component") === "button")
+  await page.waitForURL((url) => url.pathname === "/components/view/button")
   await page.getByRole("button", { name: "목록으로" }).click()
   await assertCards(page, expected.keys(), "detail back")
   await page.close()

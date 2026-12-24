@@ -84,7 +84,7 @@ try {
           .waitFor()
         const href = docs.has(slug)
           ? "/components/" + slug
-          : "/components?component=" + slug
+          : "/components/view/" + slug
         assert.equal(
           await item.locator(".showcase-caption").getAttribute("href"),
           href

@@ -97,6 +97,7 @@ try {
             y,
             right: x + width,
             height,
+            buttonHeight: button.height,
             kind: node.dataset.rangeBand,
             center: button.x + button.width / 2,
             cellX: cell.x,
@@ -120,7 +121,14 @@ try {
     close(monday.right, tuesday.x)
     close(tuesday.right, end.x)
     close(end.right, end.center)
-    assert.ok(bands.every((band) => band.height === 28 && band.bg === start.bg))
+    assert.ok(
+      bands.every(
+        (band) =>
+          band.height === band.buttonHeight &&
+          band.height === 32 &&
+          band.bg === start.bg
+      )
+    )
     await calendar.screenshot({ path: out + "/range-" + theme + ".png" })
     await date(23).press("ArrowLeft")
     assert.equal(await date(22).evaluate((el) => el.matches(":focus")), true)

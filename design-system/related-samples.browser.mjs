@@ -38,7 +38,12 @@ const promoted = [
   "marquee",
 ]
 const legacy = new Set(["bookmark-button", "thinking-indicator"])
-const route = (slug) => (legacy.has(slug) ? "/" + slug : "?component=" + slug)
+const route = (slug) =>
+  legacy.has(slug)
+    ? "/" + slug
+    : slug.startsWith("scenario-")
+      ? "?component=" + slug
+      : "/view/" + slug
 const errors = []
 try {
   const page = await browser.newPage({

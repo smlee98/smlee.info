@@ -1,0 +1,154 @@
+// Exercise navigation with actual pointer/touch interactions, including a lazy,
+// variable-height card above the viewport on the way back.
+import assert from "node:assert/strict"
+import { createRequire } from "node:module"
+
+const { chromium } = createRequire(
+  new URL("../apps/brand-film/package.json", import.meta.url)
+)("playwright-core")
+const base = (process.env.SITE_URL ?? "http://127.0.0.1:3174") + "/components"
+const browser = await chromium.launch({
+  executablePath:
+    process.env.CHROME_PATH ??
+    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+})
+const errors = []
+try {
+  for (const width of [1440, 768, 390, 320]) {
+    const mobile = width < 600
+    const p = await browser.newPage({
+      viewport: { width, height: 860 },
+      isMobile: mobile,
+      hasTouch: mobile,
+      reducedMotion: mobile ? "reduce" : "no-preference",
+      colorScheme: mobile ? "dark" : "light",
+    })
+    p.setDefaultTimeout(16000)
+    p.on("pageerror", (error) => errors.push(error.message))
+    const tab = (name) =>
+      p.locator("[data-showcase-nav]").getByRole("tab", { name, exact: true })
+    const rail = p.locator(".category-rail")
+    const category = (name) => rail.getByRole("tab", { name, exact: true })
+    const press = (target) => (mobile ? target.tap() : target.click())
+    await p.goto(base, { waitUntil: "domcontentloaded", timeout: 60000 })
+    await p.locator('[data-gallery-ready="true"]').waitFor()
+    assert.equal(await rail.locator("[data-reading]").count(), 0)
+    const anchor = p
+      .locator('[data-component-group="폼"] li[data-demo]')
+      .first()
+    await anchor.evaluate((el) =>
+      el.scrollIntoView({ block: "center", behavior: "instant" })
+    )
+    await anchor
+      .locator(".showcase-frame > :not([data-preview-loading])")
+      .first()
+      .waitFor()
+    await anchor.evaluate((el) =>
+      window.scrollBy({
+        top: el.getBoundingClientRect().top - 180,
+        behavior: "instant",
+      })
+    )
+    await category("폼")
+      .and(p.locator("[data-reading]"))
+      .waitFor({ state: "attached" })
+    assert.equal(await category("전체").getAttribute("aria-selected"), "true")
+    assert.equal(p.url(), base)
+    await rail.evaluate((el) => el.scrollTo({ left: 160, behavior: "instant" }))
+    const left = await rail.evaluate((el) => el.scrollLeft)
+    // Playwright scrolls the sticky target into view before dispatching a click.
+    // Compare against what the visitor sees at pointerdown, not before auto-scroll.
+    const offset = anchor.evaluate(
+      (el) =>
+        new Promise((resolve) => {
+          window.addEventListener(
+            "pointerdown",
+            () => resolve(el.getBoundingClientRect().top),
+            { once: true }
+          )
+        })
+    )
+    await press(tab("블록"))
+    await p.waitForURL(base + "/blocks")
+    const search = p.getByRole("searchbox", { name: "블록 검색" })
+    if (width === 1440) {
+      await search.fill("설정")
+      await p.waitForURL((url) => url.searchParams.get("q") === "설정")
+      await p
+        .locator(
+          "[data-showcase-item] .showcase-frame > :not([data-preview-loading])"
+        )
+        .first()
+        .waitFor()
+      await p.evaluate(() =>
+        window.scrollTo({ top: 1080, behavior: "instant" })
+      )
+      await p.goBack()
+      await p.waitForURL(base)
+      await anchor.waitFor()
+      await p.goForward()
+      await p.waitForURL((url) => url.searchParams.get("q") === "설정")
+      await search.waitFor()
+      await p.waitForLoadState("networkidle")
+      assert.ok(Math.abs((await p.evaluate(() => scrollY)) - 1080) < 50)
+      await search.clear()
+      await p.waitForURL(base + "/blocks")
+    }
+    await press(category("분석"))
+    await p.waitForURL(base + "/blocks?group=analytics")
+    assert.equal(await p.locator(".block-collection-heading").count(), 0)
+    await p
+      .locator("[data-block-group] h2.sr-only")
+      .waitFor({ state: "attached" })
+    await search.fill("검색결과가없는문구")
+    await press(p.getByRole("button", { name: "검색어 지우기" }))
+    await p.waitForURL(base + "/blocks?group=analytics")
+    assert.equal(await search.inputValue(), "")
+    assert.equal(await p.locator("[data-showcase-item]").count(), 5)
+    await search.fill("활동")
+    await p.waitForURL((url) => url.searchParams.get("q") === "활동")
+    await press(tab("컴포넌트"))
+    await p.waitForURL(base)
+    await p.waitForFunction(
+      (y) => {
+        const first = document.querySelector(
+          '[data-component-group="폼"] li[data-demo]'
+        )
+        return first && Math.abs(first.getBoundingClientRect().top - y) < 8
+      },
+      await offset
+    )
+    assert.ok(Math.abs((await rail.evaluate((el) => el.scrollLeft)) - left) < 2)
+    await press(tab("블록"))
+    await p.waitForURL(
+      (url) =>
+        url.searchParams.get("group") === "analytics" &&
+        url.searchParams.get("q") === "활동"
+    )
+    assert.equal(await search.inputValue(), "활동")
+    const caption = p.locator(
+      '[data-showcase-item="block-analytics"] .showcase-caption'
+    )
+    await press(caption)
+    await p.waitForURL((url) => url.pathname === "/components/blocks/analytics")
+    await p
+      .locator('link[rel="canonical"][href$="/components/blocks/analytics"]')
+      .waitFor({ state: "attached" })
+    await press(p.getByRole("button", { name: "목록으로", exact: true }))
+    await caption.and(p.locator(":focus")).waitFor()
+    assert.equal(await search.inputValue(), "활동")
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth + 1
+      )
+    )
+    console.log(
+      "PASS reading location, filter recovery, tab and detail restoration",
+      width
+    )
+    await p.close()
+  }
+  assert.deepEqual(errors, [])
+} finally {
+  await browser.close()
+}

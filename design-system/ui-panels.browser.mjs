@@ -433,7 +433,22 @@ async function run() {
       await d.getByRole("checkbox", { name: "메모", exact: true }).tap()
       await d.getByRole("checkbox", { name: "회의록", exact: true }).tap()
       await d.getByRole("button", { name: "보관" }).tap()
-      await d.getByRole("button", { name: "예시 다시 시작" }).waitFor()
+      await d.getByRole("status").getByText("2개 보관했어요").waitFor()
+      assert.equal(await d.getByRole("checkbox").count(), 0)
+      assert.equal(
+        await d
+          .getByRole("heading", { name: "최근 문서" })
+          .evaluate((node) => node === document.activeElement),
+        true
+      )
+      await d.getByRole("button", { name: "되돌리기" }).tap()
+      assert.equal(await d.getByRole("checkbox").count(), 2)
+      assert.equal(
+        await d
+          .getByRole("checkbox", { name: "메모", exact: true })
+          .isChecked(),
+        false
+      )
     },
     agenda: verifyAgenda,
     carousel: async (d) => {
@@ -463,6 +478,11 @@ async function run() {
       const link = d.getByRole("link", { name: "사용 방법" })
       await link.tap()
       assert.equal(await link.getAttribute("aria-current"), "location")
+      await d.locator('[aria-label="문서"]').press("Home")
+      await d
+        .getByRole("link", { name: "개요" })
+        .and(d.locator('[aria-current="location"]'))
+        .waitFor()
     },
     "holo-card": async (d) => {
       const card = d.locator("[data-holo]")
