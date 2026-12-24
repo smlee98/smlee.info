@@ -250,3 +250,34 @@ export function matches(
     .replace(/[\s-]/g, "")
   return haystack.includes(query.toLowerCase().replace(/[\s-]/g, ""))
 }
+
+// Share finite options and bounded numbers only. Free-form copy stays on the device.
+function shareFields(slug: string) {
+  return (catalog[slug]?.fields ?? []).filter(
+    (f) => f.key !== "color" && (f.range || f.options)
+  )
+}
+export function encodeDraft(slug: string, values: Values) {
+  const changed = shareFields(slug).flatMap(({ key, initial, options }) => {
+    const value = values[key]
+    if (!value || value === initial) return []
+    return [
+      key + "-" + (options ? options.findIndex(([v]) => v === value) : value),
+    ]
+  })
+  return changed.length ? ["1", slug, ...changed].join(".") : ""
+}
+export function decodeDraft(slug: string, encoded: string) {
+  const result: Values = {}
+  if (!encoded.startsWith("1." + slug + ".") || encoded.length > 180)
+    return result
+  const parts = encoded.split(".").slice(2)
+  for (const { key, options } of shareFields(slug)) {
+    const value = parts
+      .find((part) => part.startsWith(key + "-"))
+      ?.slice(key.length + 1)
+    if (value && /^-?\d+$/.test(value))
+      result[key] = options ? (options[Number(value)]?.[0] ?? "") : value
+  }
+  return settings(slug, result)
+}

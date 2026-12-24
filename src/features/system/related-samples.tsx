@@ -27,7 +27,6 @@ const documents: Record<string, string> = {
 }
 
 function componentHref(slug: string) {
-  if (documents[slug]) return ("/components/" + slug) as Route
   if (Object.hasOwn(scenarios, slug))
     return ("/components?component=" + slug) as Route
   return detailPath("components", slug)

@@ -62,7 +62,7 @@ try {
       await page.locator('[data-gallery-ready="true"]').waitFor()
     else
       await page
-        .getByRole("button", { name: "초기화", exact: true })
+        .getByRole("button", { name: "예제 초기화", exact: true })
         .first()
         .waitFor()
   }

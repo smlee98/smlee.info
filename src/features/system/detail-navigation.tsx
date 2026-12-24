@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useRef } from "react"
 import type { Route } from "next"
 import Link from "next/link"
 import {
@@ -15,7 +16,15 @@ import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 
 import { detailPath } from "./detail-path"
 
-export function ShareDetail({ slug, block }: { slug: string; block: boolean }) {
+export function ShareDetail({
+  slug,
+  block,
+  query,
+}: {
+  slug: string
+  block: boolean
+  query: string
+}) {
   const { copy, state } = useCopyToClipboard()
   const Icon =
     state === "done" ? Check : state === "error" ? TriangleAlert : Link2
@@ -28,14 +37,14 @@ export function ShareDetail({ slug, block }: { slug: string; block: boolean }) {
   return (
     <button
       type="button"
-      title={message || "링크 복사"}
+      title={message || (query ? "현재 설정과 함께 링크 복사" : "링크 복사")}
       aria-label="링크 복사"
       className="showcase-reset sm:min-w-24"
       onClick={() =>
         void copy(
           () =>
             new URL(
-              detailPath(block ? "blocks" : "components", slug),
+              detailPath(block ? "blocks" : "components", slug) + query,
               window.location.origin
             ).href
         )
@@ -56,7 +65,7 @@ export function ShareDetail({ slug, block }: { slug: string; block: boolean }) {
   )
 }
 
-type Destination = { slug: string; title: string; kind?: string }
+type Destination = { slug: string; title: string }
 
 export function DetailNeighbors({
   items,
@@ -67,10 +76,47 @@ export function DetailNeighbors({
   slug: string
   href: (slug: string) => Route
 }) {
+  const pager = useRef<HTMLElement>(null)
+  useEffect(() => {
+    function navigate(event: KeyboardEvent) {
+      if (
+        event.defaultPrevented ||
+        event.altKey ||
+        event.shiftKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.isComposing ||
+        event.repeat
+      )
+        return
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
+      // Avoid capturing sliders, text editing, overlay navigation or horizontal scrolling.
+      if (
+        event.target !== document.body &&
+        !(
+          event.target instanceof HTMLElement &&
+          event.target.id === "component-heading"
+        )
+      )
+        return
+      if (
+        document.querySelector("[aria-modal=true]") ||
+        !window.getSelection()?.isCollapsed
+      )
+        return
+      const rel = event.key === "ArrowLeft" ? "prev" : "next"
+      pager.current
+        ?.querySelector<HTMLAnchorElement>("a[rel=" + rel + "]")
+        ?.click()
+    }
+    document.addEventListener("keydown", navigate)
+    return () => document.removeEventListener("keydown", navigate)
+  }, [])
   const index = items.findIndex((item) => item.slug === slug)
   if (index < 0 || items.length < 2) return null
   return (
     <nav
+      ref={pager}
       aria-label="목록 순서로 이동"
       className="mt-8 grid grid-cols-2 gap-3 border-t border-border/70 pt-5"
     >
@@ -82,14 +128,11 @@ export function DetailNeighbors({
         return (
           <Link
             key={item.slug}
+            aria-keyshortcuts={next ? "ArrowRight" : "ArrowLeft"}
             rel={next ? "next" : "prev"}
-            href={
-              item.kind === "playground"
-                ? (`/components/${item.slug}` as Route)
-                : href(item.slug)
-            }
+            href={href(item.slug)}
             prefetch={false}
-            scroll={item.kind === "playground"}
+            scroll={false}
             className={cn(
               "group grid min-w-0 gap-1.5 rounded-xl px-3 py-2.5 transition-colors hover:bg-muted/65 focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none",
               next && "col-start-2 justify-items-end text-end"

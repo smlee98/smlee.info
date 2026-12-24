@@ -124,7 +124,7 @@ try {
         const initial = await mark.getAttribute("aria-pressed")
         await mark.press("Space")
         assert.notEqual(await mark.getAttribute("aria-pressed"), initial)
-        const shelf = stage.getByRole("group", { name: "예제 설정" })
+        const shelf = doc.getByRole("group", { name: "강조 색상", exact: true })
         const radio = shelf.getByRole("radio").nth(1)
         await radio.press("Space")
         assert.ok(await radio.isChecked())
@@ -133,10 +133,19 @@ try {
           await page.evaluate(() => navigator.clipboard.readText()),
           /BookmarkButton/
         )
-        await page.getByRole("tab", { name: "기본 예제" }).click()
-        await page.getByRole("tabpanel", { name: "기본 예제" }).waitFor()
-        await page.getByRole("tab", { name: "기본 코드" }).click()
-        await page.getByRole("tabpanel", { name: "기본 코드" }).waitFor()
+        assert.match(await code.textContent(), /#7045d9/)
+        await page
+          .getByRole("button", { name: "기본 예제와 코드 보기" })
+          .click()
+        const guide = page.getByRole("region", { name: "상세 문서" })
+        await guide.getByRole("tab", { name: "미리보기", exact: true }).click()
+        await guide
+          .getByRole("tabpanel", { name: "미리보기", exact: true })
+          .waitFor()
+        await guide.getByRole("tab", { name: "코드", exact: true }).click()
+        await guide
+          .getByRole("tabpanel", { name: "코드", exact: true })
+          .waitFor()
       }
       console.log(width, theme, slug, geometry)
     }

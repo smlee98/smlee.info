@@ -9,9 +9,7 @@ export default function ShowcaseLayout({ children }: { children: ReactNode }) {
   const { entries } = getComponentCollection()
   return (
     <>
-      {children}
       <div data-slot="layout-wide" className="px-4 pb-14 sm:px-7">
-        <h1 className="sr-only">컴포넌트</h1>
         <Suspense
           fallback={
             <div
@@ -26,6 +24,7 @@ export default function ShowcaseLayout({ children }: { children: ReactNode }) {
         >
           <SystemGallery entries={entries} relatedBlocks={getRelatedBlocks()} />
         </Suspense>
+        {children}
       </div>
     </>
   )

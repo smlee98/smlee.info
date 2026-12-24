@@ -10,6 +10,7 @@ import { BlockView } from "./block-preview"
 import { examples } from "./examples"
 import { PreviewCollection, PreviewFrame } from "./preview"
 import { scenarios } from "./scenarios"
+import { SearchLabel } from "./search-label"
 import { blockGroups, type Block } from "./showcase"
 import type { useGalleryNavigation } from "./use-gallery-navigation"
 
@@ -23,11 +24,13 @@ type PatternItem =
 
 export function PatternGrid({
   items,
+  query,
   templates,
   navigation,
   filtered,
 }: {
   items: readonly PatternItem[]
+  query: string
   templates: boolean
   navigation: Pick<ReturnType<typeof useGalleryNavigation>, "href" | "remember">
   filtered: boolean
@@ -97,12 +100,14 @@ export function PatternGrid({
                 onNavigate={() => navigation.remember(item.slug)}
               >
                 <span className="grid min-w-0 gap-1 wrap-anywhere break-keep">
-                  <span>{item.title}</span>
+                  <span>
+                    <SearchLabel text={item.title} query={query} />
+                  </span>
                   <span
                     id={descriptions + item.slug}
                     className="text-[13px]/5 font-normal tracking-normal text-muted-foreground"
                   >
-                    {item.description}
+                    <SearchLabel text={item.description} query={query} />
                   </span>
                 </span>
                 {!block && (

@@ -1,5 +1,3 @@
-import type { Route } from "next"
-
 import { getComponentDocs } from "@/features/doc/data/documents"
 
 import { detailPath } from "./detail-path"
@@ -19,10 +17,7 @@ export function getComponentCollection() {
       title,
       name,
       frame,
-      href:
-        kind === "playground"
-          ? (`/components/${slug}` as Route)
-          : detailPath("components", slug),
+      href: detailPath("components", slug),
     }))
   )
   return { entries, items }

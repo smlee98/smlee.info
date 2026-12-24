@@ -1,17 +1,23 @@
 "use client"
 
-import { useState, useSyncExternalStore } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
+import { getRegistryItemUrl } from "@/utils/registry"
 import { RotateCcw } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { ColorSwatchPicker } from "@/components/ui/color-picker"
 import { Input } from "@/components/ui/input"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { DemoSelect } from "@/components/demo-select"
-import { ExamplePanel } from "@/features/system/example-panel"
+import { ExamplePanel, InstallPanel } from "@/features/system/example-panel"
 import { RelatedSamples } from "@/features/system/related-samples"
 
-import { catalog, quickFields, settings, type Values } from "./catalog"
+import {
+  catalog,
+  decodeDraft,
+  quickFields,
+  settings,
+  type Values,
+} from "./catalog"
 import { Demo } from "./demo"
 import { primaryCode } from "./examples"
 import { secondaryCode } from "./secondary-code"
@@ -25,7 +31,13 @@ function subscribe(notify: () => void) {
     listeners.delete(notify)
   }
 }
-function useSettings(slug: string) {
+export function useSettings(slug: string, shared = "") {
+  useEffect(() => {
+    if (slug && shared.startsWith("1." + slug + ".")) {
+      drafts.set(slug, decodeDraft(slug, shared))
+      listeners.forEach((fn) => fn())
+    }
+  }, [slug, shared])
   const draft = useSyncExternalStore(
     subscribe,
     () => drafts.get(slug),
@@ -52,7 +64,9 @@ function Settings({
   compact?: boolean
 }) {
   const { slug, draft, values, update } = state
-  const visible = compact ? quickFields(slug) : catalog[slug].fields
+  const visible = compact
+    ? quickFields(slug)
+    : catalog[slug].fields.filter((field) => field.key !== "color")
   const fields = visible.map((field) => {
     const label = compact
       ? (catalog[slug].quick?.[field.key] ?? field.label)
@@ -100,25 +114,14 @@ function Settings({
               {label}
             </span>
           )}
-          {field.key === "color" ? (
-            <ColorSwatchPicker
-              label={label}
-              size="sm"
-              colors={choices.map(([key]) => key)}
-              labels={Object.fromEntries(choices)}
-              value={value}
-              onValueChange={choose}
-            />
-          ) : (
-            <DemoSelect
-              label={field.label}
-              prefix={compact ? label : undefined}
-              choices={choices}
-              value={value}
-              onChange={choose}
-              className="w-full gap-1 px-2 data-[size=sm]:h-9"
-            />
-          )}
+          <DemoSelect
+            label={field.label}
+            prefix={compact ? label : undefined}
+            choices={choices}
+            value={value}
+            onChange={choose}
+            className="w-full gap-1 px-2 data-[size=sm]:h-9"
+          />
         </div>
       )
     }
@@ -169,7 +172,7 @@ function Settings({
   return (
     <>
       {fields}
-      {reset}
+      {compact && reset}
     </>
   )
 }
@@ -201,11 +204,17 @@ export function CardPreview({
   )
 }
 
-export function DetailPlayground({ slug }: { slug: string }) {
-  const state = useSettings(slug)
-  const { values, revision, update } = state
+export function DetailPlayground({
+  state,
+  accent,
+}: {
+  state: ReturnType<typeof useSettings>
+  accent: string
+}) {
+  const { slug, revision, update } = state
+  const values = { ...state.values, color: accent }
   return (
-    <div className="showcase-doc flex min-w-0 flex-col gap-4">
+    <>
       <section aria-label="미리보기" className="showcase-doc-stage">
         <p className="showcase-doc-stage-label" aria-hidden="true">
           미리보기
@@ -227,9 +236,20 @@ export function DetailPlayground({ slug }: { slug: string }) {
         </div>
       </section>
       <RelatedSamples slug={slug} />
-      <ExamplePanel
-        code={primaryCode(slug, values) ?? secondaryCode(slug, values)}
-      />
-    </div>
+      <div className="showcase-doc-resources">
+        <h3 className="showcase-doc-reference">프로젝트에서 사용하기</h3>
+        <InstallPanel
+          command={
+            "npx shadcn@latest add " +
+            getRegistryItemUrl(slug) +
+            (slug === "progress-ring" ? " " + getRegistryItemUrl("slider") : "")
+          }
+        />
+        <ExamplePanel
+          registry={slug}
+          code={primaryCode(slug, values) ?? secondaryCode(slug, values)}
+        />
+      </div>
+    </>
   )
 }

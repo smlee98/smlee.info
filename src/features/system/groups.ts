@@ -5,6 +5,7 @@ import {
 
 import catalog from "./catalog.json"
 import { numberExamples, samples } from "./samples"
+import { normalize, searchItems } from "./search"
 
 export const groups = [
   "버튼",
@@ -166,7 +167,7 @@ const extras: Record<string, Extra> = {
   ],
 }
 
-function extra({ title, slug }: Entry) {
+export function extra({ title, slug }: Entry) {
   const [group, caption, frame, behavior, verify] = extras[slug] ?? [
     "유틸리티",
     title,
@@ -191,12 +192,7 @@ function extra({ title, slug }: Entry) {
   }
 }
 
-export function normalize(text: string) {
-  return text
-    .normalize("NFC")
-    .toLowerCase()
-    .replace(/[\s_-]/g, "")
-}
+export { normalize } from "./search"
 
 const searchAliases = new Map<string, string[]>()
 for (const { id, slug, label, alias } of samples) {
@@ -235,18 +231,16 @@ export function groupComponents(
           Number(normalize(a.slug) === query)
         : 0) || a.name.localeCompare(b.name, "en")
   )
+  const found = searchItems(items, query, (item) => [
+    item.keywords,
+    item.group,
+    ...(searchAliases.get(item.slug) ?? []),
+  ])
   return groups
     .filter((g) => !filter || g === filter)
     .map((group) => ({
       group,
-      items: items.filter(
-        (item) =>
-          item.group === group &&
-          ([item.name, item.slug, item.keywords, item.title, group].some((s) =>
-            normalize(s).includes(query)
-          ) ||
-            searchAliases.get(item.slug)?.some((term) => term.includes(query)))
-      ),
+      items: found.filter((item) => item.group === group),
     }))
     .filter((section) => section.items.length)
 }

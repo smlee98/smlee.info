@@ -158,9 +158,11 @@ try {
       await holdSettings(demo)
       await test(demo)
       const caption = demo.getByRole("link")
-      assert.equal(await caption.getAttribute("href"), "/components/" + slug)
+      const href = new URL(await caption.getAttribute("href"), base)
+      assert.equal(href.pathname, "/components/" + slug)
+      assert.equal(href.searchParams.get("q"), slug)
       await caption.click()
-      await page.waitForURL(base + "/" + slug, {
+      await page.waitForURL(href.href, {
         waitUntil: "domcontentloaded",
         timeout: 25000,
       })

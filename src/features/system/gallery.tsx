@@ -16,6 +16,7 @@ import { getRegistryItemUrl } from "@/utils/registry"
 import { ArrowLeft, Maximize2, RotateCcw, Search } from "lucide-react"
 import { parseAsString, useQueryStates } from "nuqs"
 
+import { palette } from "@/config/studio"
 import { cn } from "@/lib/utils"
 import { useIsClient } from "@/hooks/use-is-client"
 import { Button } from "@/components/ui/button"
@@ -30,6 +31,8 @@ import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import type { Entry } from "@/features/playground/catalog"
+import { encodeDraft } from "@/features/playground/catalog"
+import { DetailPlayground, useSettings } from "@/features/playground/controls"
 import { ReducePreviewMotion } from "@/features/playground/demo"
 import { PlaygroundCard } from "@/features/playground/gallery"
 
@@ -37,9 +40,10 @@ import { BlockLinks, BlockStage } from "./block-preview"
 import catalog from "./catalog.json"
 import { CategoryTabs } from "./category-tabs"
 import { DetailNeighbors, ShareDetail } from "./detail-navigation"
-import { ExamplePanel, InstallPanel } from "./example-panel"
+import { ExamplePanel, InstallPanel, type SourceFile } from "./example-panel"
 import { examples } from "./examples"
 import {
+  extra,
   groupComponents,
   groupKey,
   groups,
@@ -47,13 +51,23 @@ import {
   resolveGroup,
   showcaseSections,
 } from "./groups"
-import { exampleSource, options, type Values } from "./options"
+import { Library, SaveDetail } from "./library"
+import {
+  decodeSettings,
+  encodeSettings,
+  exampleSource,
+  options,
+  settingFields,
+  type Values,
+} from "./options"
 import { PatternGrid } from "./pattern-grid"
 import { PreviewCollection, PreviewFrame } from "./preview"
 import { observeHints, previewMode } from "./preview-motion"
 import { RelatedBlocks } from "./related-blocks"
 import { RelatedSamples, sampleLink } from "./related-samples"
 import { scenarios } from "./scenarios"
+import { searchItems } from "./search"
+import { SearchLabel } from "./search-label"
 import { Settings } from "./settings"
 import {
   archivedBlocks,
@@ -66,18 +80,11 @@ import {
 import { UsageGuide, type Usage } from "./usage"
 import { useGalleryNavigation } from "./use-gallery-navigation"
 
-const palette: Record<string, string> = {
-  "#0084ff": "파랑",
-  "#7045d9": "보라",
-  "#bd3166": "라즈베리",
-  "#007960": "청록",
-  "#414757": "차콜",
-}
 const swatches = Object.keys(palette)
 type Item = Pick<
   (typeof catalog)[number],
   "name" | "slug" | "group" | "keywords"
-> & { title?: string; frame?: string; block?: Block }
+> & { title?: string; frame?: string; block?: Block; kind?: string }
 
 function renderLink(id: string) {
   return sampleLink(
@@ -101,16 +108,21 @@ function Example({
   change,
 }: PreviewProps) {
   const View = examples[item.slug] ?? scenarios[item.slug]?.view
-  const selection =
-    item.slug === "switch" || item.slug === "tabs"
-      ? { onEdit: (next: Values) => change({ ...values, ...next }) }
-      : undefined
+  const selection = [
+    "switch",
+    "tabs",
+    "radio-group",
+    "toggle-button",
+    "progress-bar",
+  ].includes(item.slug)
+    ? { onEdit: (next: Values) => change({ ...values, ...next }) }
+    : undefined
   return (
     <PreviewFrame
       slug={item.slug}
       detail={detail}
       eager={eager}
-      configurable={Boolean(options[item.slug])}
+      configurable={settingFields(item.slug, false).length > 0}
     >
       <View
         {...values}
@@ -119,7 +131,7 @@ function Example({
         item.slug === "scenario-feedback"
           ? { renderLink }
           : {})}
-        key={item.slug === "progress-bar" ? String(values.start) : item.slug}
+        key={item.slug}
       />
       {!detail && (
         <Settings
@@ -159,6 +171,7 @@ const ListPreview = memo(function ListPreview({
 
 function Resources({ item, values }: Pick<PreviewProps, "item" | "values">) {
   const [raw, setCode] = useState<string | null>("")
+  const [files, setFiles] = useState<SourceFile[]>([])
   const [usage, setUsage] = useState<Usage[]>([])
   const code = raw && exampleSource(raw, item.slug, values)
   const [attempt, retry] = useState(0)
@@ -168,7 +181,7 @@ function Resources({ item, values }: Pick<PreviewProps, "item" | "values">) {
       .then((r) => {
         if (!r.ok) throw new Error("예제 없음")
         return r.json() as Promise<{
-          files: { content: string }[]
+          files: SourceFile[]
           meta?: { usage: Usage[] }
         }>
       })
@@ -176,6 +189,7 @@ function Resources({ item, values }: Pick<PreviewProps, "item" | "values">) {
         const content = data.files[0]?.content
         if (!content) throw new Error("빈 예제")
         setCode(content)
+        setFiles(data.files.slice(1))
         setUsage(data.meta?.usage ?? [])
       })
       .catch(() => {
@@ -200,6 +214,12 @@ function Resources({ item, values }: Pick<PreviewProps, "item" | "values">) {
         note={item.block?.note}
       />
       <ExamplePanel
+        files={files}
+        registry={
+          usage.some((u) => u.path.endsWith("/" + item.slug))
+            ? item.slug
+            : undefined
+        }
         code={code}
         retry={() => {
           setCode("")
@@ -210,6 +230,9 @@ function Resources({ item, values }: Pick<PreviewProps, "item" | "values">) {
   )
 }
 function Detail({
+  accent,
+  reduce,
+  shared,
   appearance,
   related,
   neighbors,
@@ -219,6 +242,9 @@ function Detail({
   values,
   change,
 }: PreviewProps & {
+  shared: string
+  accent: string
+  reduce: boolean
   back: () => void
   expanded?: boolean
   appearance: ReactNode
@@ -226,33 +252,55 @@ function Detail({
   neighbors: ReactNode
 }) {
   const [revision, reset] = useState(0)
+  const legacy = item.kind === "playground"
+  const state = useSettings(legacy ? item.slug : "", shared)
+  const query = new URLSearchParams()
+  const settings = legacy
+    ? encodeDraft(item.slug, state.values)
+    : encodeSettings(item.slug, values)
+  if (settings) query.set("settings", settings)
+  if (accent !== swatches[0]) query.set("accent", accent.slice(1))
+  if (reduce) query.set("motion", "reduce")
+
   return (
     <article className="showcase-doc">
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <button type="button" className="showcase-doc-back" onClick={back}>
-          <ArrowLeft size={16} aria-hidden="true" />
-          목록으로
-        </button>
+        <div className="flex items-center gap-1">
+          <button type="button" className="showcase-doc-back" onClick={back}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            목록으로
+          </button>
+          {!expanded && (item.block || item.title) && (
+            <SaveDetail slug={item.slug} />
+          )}
+        </div>
         {appearance}
       </div>
       <header className="showcase-doc-heading flex items-center justify-between gap-2">
-        <h2
+        <h1
+          data-slot={legacy ? "doc-title" : undefined}
           id="component-heading"
           tabIndex={-1}
           className="showcase-doc-title min-w-0 wrap-anywhere break-keep outline-none"
         >
           {item.title ?? item.name}
           {item.title && <span lang="en">{item.name}</span>}
-        </h2>
+        </h1>
         <div className="flex shrink-0 items-center gap-1 sm:gap-3">
           {!expanded && (item.block || item.title) && (
-            <ShareDetail slug={item.slug} block={!!item.block} />
+            <ShareDetail
+              key={query.toString()}
+              query={query.size ? "?" + query.toString() : ""}
+              slug={item.slug}
+              block={!!item.block}
+            />
           )}
           <button
             type="button"
             className="showcase-reset"
             title="예제 초기화"
             onClick={() => {
+              if (legacy) state.update()
               change({})
               reset((v) => v + 1)
             }}
@@ -289,43 +337,57 @@ function Detail({
           )}
         </div>
       </header>
-      {item.block ? (
-        <BlockStage item={item.block} revision={revision} />
+      {legacy ? (
+        <DetailPlayground state={state} accent={accent} />
       ) : (
-        <section
-          aria-label="미리보기"
-          className="showcase-doc-stage"
-          data-shape={item.frame ?? "wide"}
-          data-ui-demo={item.slug}
-          data-detail="true"
-        >
-          <p className="showcase-doc-stage-label" aria-hidden="true">
-            미리보기
-          </p>
-          <Example
-            key={revision}
-            item={item}
-            values={values}
-            change={change}
-            detail
-          />
-          {options[item.slug] && (
-            <div className="showcase-doc-controls">
-              <span className="showcase-doc-controls-title" aria-hidden="true">
-                예제 설정
-              </span>
-              <Settings
-                slug={item.slug}
+        <>
+          {item.block ? (
+            <BlockStage
+              accent={accent}
+              reduce={reduce}
+              item={item.block}
+              revision={revision}
+            />
+          ) : (
+            <section
+              aria-label="미리보기"
+              className="showcase-doc-stage"
+              data-shape={item.frame ?? "wide"}
+              data-ui-demo={item.slug}
+              data-detail="true"
+            >
+              <p className="showcase-doc-stage-label" aria-hidden="true">
+                미리보기
+              </p>
+              <Example
+                key={revision}
+                item={item}
                 values={values}
                 change={change}
                 detail
               />
-            </div>
+              {options[item.slug] && (
+                <div className="showcase-doc-controls">
+                  <span
+                    className="showcase-doc-controls-title"
+                    aria-hidden="true"
+                  >
+                    예제 설정
+                  </span>
+                  <Settings
+                    slug={item.slug}
+                    values={values}
+                    change={change}
+                    detail
+                  />
+                </div>
+              )}
+            </section>
           )}
-        </section>
+          <RelatedSamples slug={item.slug} />
+          <Resources item={item} values={values} />
+        </>
       )}
-      <RelatedSamples slug={item.slug} />
-      <Resources item={item} values={values} />
       <RelatedBlocks slugs={related} />
       {neighbors}
     </article>
@@ -333,6 +395,7 @@ function Detail({
 }
 
 function ComponentGrid({
+  query,
   sections,
   accent,
   edits,
@@ -341,6 +404,7 @@ function ComponentGrid({
   navigation,
   filtered,
 }: {
+  query: string
   sections: ReturnType<typeof showcaseSections>
   accent: string
   edits: Edits
@@ -378,29 +442,30 @@ function ComponentGrid({
                     accent={accent}
                     slug={item.slug}
                     title={item.name}
-                    caption={item.title}
                   />
                 ) : (
-                  <>
-                    <ListPreview
-                      item={item}
-                      eager={group === "주요 컴포넌트"}
-                      values={edits[item.slug]}
-                      update={update}
-                    />
-                    <Link
-                      href={navigation.href(item.slug)}
-                      prefetch={false}
-                      scroll={false}
-                      data-show-code=""
-                      className="showcase-caption"
-                      onNavigate={() => navigation.remember(item.slug)}
-                    >
-                      <span>{item.title}</span>
-                      <span lang="en">{item.name}</span>
-                    </Link>
-                  </>
+                  <ListPreview
+                    item={item}
+                    eager={group === "주요 컴포넌트"}
+                    values={edits[item.slug]}
+                    update={update}
+                  />
                 )}
+                <Link
+                  href={navigation.href(item.slug)}
+                  prefetch={false}
+                  scroll={false}
+                  data-show-code={item.kind === "system" ? "" : undefined}
+                  className="showcase-caption"
+                  onNavigate={() => navigation.remember(item.slug)}
+                >
+                  <span>
+                    <SearchLabel text={item.title} query={query} />
+                  </span>
+                  <span lang="en">
+                    <SearchLabel text={item.name} query={query} />
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>
@@ -503,9 +568,22 @@ export function SystemGallery({
   const { slug } = useParams<{ slug?: string }>()
   const exhibit = exhibits.find((entry) => entry.id === segment) ?? exhibits[0]
   const tab = exhibit.id
-  const [{ q, group: requestedGroup, component }, set] = useQueryStates({
+  const [
+    {
+      q,
+      group: requestedGroup,
+      component,
+      settings: shared,
+      accent: color,
+      motion,
+    },
+    set,
+  ] = useQueryStates({
     q: parseAsString.withDefault(""),
     group: parseAsString.withDefault(""),
+    settings: parseAsString.withDefault(""),
+    accent: parseAsString.withDefault(""),
+    motion: parseAsString.withDefault(""),
     component: parseAsString.withDefault(""),
   })
   const [edits, update] = useState<Edits>({})
@@ -533,10 +611,33 @@ export function SystemGallery({
   )
 
   // Legacy ?component= links keep working alongside the public detail paths.
-  const current = resolveDetail(
-    tab,
-    slug ? (tab === "blocks" ? "block-" + slug : slug) : component
-  )
+  const documentEntry =
+    tab === "components" && slug
+      ? entries.find((entry) => entry.slug === slug)
+      : undefined
+  const current = documentEntry
+    ? extra(documentEntry)
+    : resolveDetail(
+        tab,
+        slug ? (tab === "blocks" ? "block-" + slug : slug) : component
+      )
+  const incoming =
+    current && (shared || color || motion)
+      ? [current.slug, shared, color, motion].join(":")
+      : ""
+  const [applied, apply] = useState("")
+  if (applied !== incoming) {
+    apply(incoming)
+    if (current && incoming) {
+      setAccent(swatches.find((c) => c.slice(1) === color) ?? swatches[0])
+      setReduce(motion === "reduce")
+      if (!documentEntry)
+        update({
+          ...edits,
+          [current.slug]: decodeSettings(current.slug, shared),
+        })
+    }
+  }
   const isComponentList = tab === "components"
   const categories: readonly string[] = isComponentList
     ? groups
@@ -570,20 +671,14 @@ export function SystemGallery({
     () =>
       !patternItems
         ? []
-        : patternItems.filter((item) => {
-            if (!query) return true
-            const block = "group" in item ? item : undefined
-            return normalize(
-              [
-                item.title,
-                item.description,
-                item.slug,
-                block?.name,
-                block?.group,
-                block?.keywords,
-              ].join(" ")
-            ).includes(query)
-          }),
+        : searchItems<
+            | (typeof patterns.blocks)[number]
+            | (typeof patterns.templates)[number]
+          >(patternItems, query, (item) =>
+            "group" in item
+              ? [item.description, item.group, item.keywords]
+              : [item.description]
+          ),
     [patternItems, query]
   )
   const matches = useMemo(
@@ -618,7 +713,7 @@ export function SystemGallery({
   const appearance = (
     <div
       className={cn(
-        "flex items-center justify-between gap-2 text-xs text-muted-foreground md:gap-5",
+        "flex items-center justify-between gap-2 text-xs text-muted-foreground lg:gap-5",
         current ? "max-[440px]:w-full" : "w-full shrink-0 sm:w-auto"
       )}
     >
@@ -655,16 +750,56 @@ export function SystemGallery({
     }
     void set({ q: value || null })
   }
+  const onList = !current
+  useEffect(() => {
+    if (!onList) return
+    const shortcut = (event: KeyboardEvent) => {
+      if (
+        event.key !== "/" ||
+        event.altKey ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.isComposing ||
+        event.defaultPrevented
+      )
+        return
+      if (
+        !(event.target instanceof HTMLElement) ||
+        event.target.closest(
+          "input,textarea,select,[contenteditable],[role=textbox],[role=dialog],[role=combobox],[data-ui-demo]"
+        ) ||
+        document.querySelector("[aria-modal=true]")
+      )
+        return
+      const field =
+        gallery.current?.querySelector<HTMLInputElement>("input[type=search]")
+      if (!field) return
+      event.preventDefault()
+      event.stopPropagation()
+      field.focus({ preventScroll: true })
+      field.select()
+      if (
+        field.getBoundingClientRect().top <
+        (gallery.current
+          ?.querySelector("[data-showcase-nav]")
+          ?.getBoundingClientRect().top ?? 0)
+      )
+        gallery.current?.scrollIntoView({ block: "start", behavior: "instant" })
+    }
+    window.addEventListener("keydown", shortcut, true)
+    return () => window.removeEventListener("keydown", shortcut, true)
+  }, [gallery, onList])
   const searchLabel = exhibit.title + " 검색"
   const tools = !current && (
-    <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-1.5 pt-3 sm:gap-4 md:w-auto md:flex-1 md:flex-nowrap md:pt-0 md:pb-2">
-      {" "}
-      <label className="flex h-10 min-w-0 flex-1 basis-full items-center gap-2 rounded-full border border-foreground/10 bg-background px-3.5 text-muted-foreground focus-within:ring-2 focus-within:ring-ring max-[380px]:gap-1.5 max-[380px]:px-2.5 sm:basis-0 md:max-w-64">
+    <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-1.5 pt-3 md:w-auto md:flex-1 md:flex-nowrap md:pt-0 md:pb-2 lg:gap-4">
+      <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-foreground/10 bg-background px-3.5 text-muted-foreground focus-within:ring-2 focus-within:ring-ring max-[380px]:gap-1.5 max-[380px]:px-2.5 sm:basis-0 md:max-w-64">
         <Search aria-hidden className="size-4 shrink-0" />
         <Input
           type="search"
+          aria-keyshortcuts="/"
+          title={searchLabel + " (/)"}
           aria-label={searchLabel}
-          placeholder={searchLabel}
+          placeholder="검색"
           className="flex-1 border-none bg-transparent px-0 shadow-none placeholder:text-sm focus-visible:ring-0"
           value={q}
           onChange={(e) => search(e.target.value)}
@@ -672,7 +807,16 @@ export function SystemGallery({
             if (e.key === "Escape" && !e.nativeEvent.isComposing) search("")
           }}
         />
+        {!q && (
+          <kbd
+            aria-hidden
+            className="hidden rounded border px-1.5 text-xs lg:block"
+          >
+            /
+          </kbd>
+        )}
       </label>
+      <Library components={inventory} blocks={patterns.blocks} />
       {appearance}
     </div>
   )
@@ -686,6 +830,7 @@ export function SystemGallery({
       data-studio-blue={accent === swatches[0]}
       data-ui-motion={reduce ? "reduce" : "auto"}
     >
+      {!current && <h1 className="sr-only">{exhibit.title}</h1>}
       <ExhibitTabs
         tab={tab}
         switchTab={navigation.switchTab}
@@ -702,6 +847,9 @@ export function SystemGallery({
         <ReducePreviewMotion.Provider value={reduce}>
           {current ? (
             <Detail
+              accent={accent}
+              reduce={reduce}
+              shared={shared}
               {...previewProps(current.slug)}
               key={current.slug}
               item={current}
@@ -738,6 +886,7 @@ export function SystemGallery({
               </span>
               {isComponentList ? (
                 <ComponentGrid
+                  query={query}
                   sections={sections}
                   accent={accent}
                   edits={edits}
@@ -748,6 +897,7 @@ export function SystemGallery({
                 />
               ) : (
                 <PatternGrid
+                  query={query}
                   items={matches}
                   templates={tab === "templates"}
                   navigation={navigation}
