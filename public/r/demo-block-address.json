@@ -1,0 +1,78 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-address",
+  "title": "Address Lookup",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/autocomplete.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/field.json",
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/address.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState, type FormEvent } from \"react\"\nimport { ArrowRight, Building2, Check, MapPin } from \"lucide-react\"\n\nimport { Combobox } from \"@/components/ui/autocomplete\"\nimport { Button } from \"@/components/ui/button\"\nimport { FieldError } from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\n\nconst addresses = [\n  { value: \"studio\", label: \"서울 성동구 연무장길 17\", postal: \"04782\" },\n  { value: \"office\", label: \"서울 마포구 월드컵북로 21\", postal: \"04001\" },\n  { value: \"library\", label: \"서울 용산구 한강대로 23\", postal: \"04377\" },\n]\nexport type Address = { postal: string; street: string; detail: string }\nexport default function Example({\n  onSave,\n}: { onSave?: (address: Address) => void | Promise<void> } = {}) {\n  const id = useId()\n  const [picked, setPicked] = useState<string[]>([])\n  const [manual, setManual] = useState(false)\n  const [postal, setPostal] = useState(\"\")\n  const [street, setStreet] = useState(\"\")\n  const [detail, setDetail] = useState(\"\")\n  const [saved, setSaved] = useState<Address>()\n  const [error, setError] = useState<{ field: string; message: string }>()\n  const [pending, setPending] = useState(false)\n  const busy = useRef(false)\n  const form = useRef<HTMLFormElement>(null)\n  const changeMode = useRef<HTMLButtonElement>(null)\n  const recap = useRef<HTMLHeadingElement>(null)\n  const item = addresses.find((a) => a.value === picked[0])\n  function switchMode() {\n    if (!manual && item) {\n      setPostal(item.postal)\n      setStreet(item.label)\n    }\n    setManual(!manual)\n    setError(undefined)\n    if (!manual)\n      requestAnimationFrame(() =>\n        form.current\n          ?.querySelector<HTMLInputElement>('[name=\"postal\"]')\n          ?.focus()\n      )\n  }\n  async function submit(event: FormEvent) {\n    event.preventDefault()\n    if (busy.current) return\n    const result = {\n      postal: manual ? postal.trim() : (item?.postal ?? \"\"),\n      street: manual ? street.trim() : (item?.label ?? \"\"),\n      detail: detail.trim(),\n    }\n    const field = !/^\\d{5}$/.test(result.postal)\n      ? manual\n        ? \"postal\"\n        : \"search\"\n      : !result.street\n        ? \"street\"\n        : !result.detail\n          ? \"detail\"\n          : \"\"\n    if (field) {\n      setError({\n        field,\n        message:\n          field === \"postal\"\n            ? \"우편번호 숫자 5자리를 입력해 주세요.\"\n            : field === \"search\"\n              ? \"찾은 주소를 선택하거나 직접 입력해 주세요.\"\n              : field === \"street\"\n                ? \"도로명과 건물 번호를 입력해 주세요.\"\n                : \"상세 주소를 입력해 주세요. 층이나 호수가 없다면 ‘없음’을 입력하면 돼요.\",\n      })\n      form.current\n        ?.querySelector<HTMLInputElement>(\n          field === \"search\" ? '[role=\"combobox\"]' : '[name=\"' + field + '\"]'\n        )\n        ?.focus()\n      return\n    }\n    setError(undefined)\n    busy.current = true\n    setPending(true)\n    try {\n      await onSave?.(result)\n      setSaved(result)\n      requestAnimationFrame(() => recap.current?.focus({ preventScroll: true }))\n    } catch {\n      setError({\n        field: \"form\",\n        message: \"주소를 저장하지 못했어요. 다시 시도해 주세요.\",\n      })\n    } finally {\n      busy.current = false\n      setPending(false)\n    }\n  }\n  return (\n    <section\n      className=\"studio-block studio-block-padded max-w-[26rem]\"\n      data-block-preview=\"address\"\n      aria-labelledby={id + \"-title\"}\n    >\n      <div className=\"mb-4 flex items-center gap-2.5 text-xs font-medium text-muted-foreground\">\n        <span className=\"studio-block-icon grid\">\n          <MapPin aria-hidden size={18} />\n        </span>\n        배송 정보\n      </div>\n      <h2\n        ref={recap}\n        tabIndex={-1}\n        id={id + \"-title\"}\n        className=\"text-xl/7 font-semibold tracking-tight break-keep outline-none\"\n      >\n        {saved ? \"주소를 확인했어요\" : \"어디로 보내 드릴까요?\"}\n      </h2>\n      <p className=\"mt-1 text-sm break-keep text-muted-foreground\">\n        {saved\n          ? \"입력한 배송지를 확인해 주세요.\"\n          : \"도로명이나 건물 이름으로 주소를 찾아보세요.\"}\n      </p>\n      {saved ? (\n        <div className=\"mt-5 grid gap-4\">\n          <div className=\"flex items-start gap-3 rounded-2xl bg-muted/60 p-4 text-sm\">\n            <Check\n              aria-hidden\n              className=\"mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400\"\n            />\n            <div className=\"min-w-0 wrap-anywhere\">\n              <b>{saved.street}</b>\n              <p className=\"mt-1 text-muted-foreground\">\n                {saved.postal} · {saved.detail}\n              </p>\n            </div>\n          </div>\n          <Button\n            type=\"button\"\n            variant=\"outline\"\n            onClick={() => {\n              setSaved(undefined)\n              requestAnimationFrame(() => changeMode.current?.focus())\n            }}\n          >\n            주소 수정하기\n          </Button>\n        </div>\n      ) : (\n        <form\n          className=\"mt-5 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3\"\n          ref={form}\n          onSubmit={submit}\n          noValidate\n        >\n          {manual ? (\n            <div className=\"grid gap-3\">\n              <label className=\"grid gap-1.5 text-sm\">\n                우편번호\n                <Input\n                  name=\"postal\"\n                  inputMode=\"numeric\"\n                  maxLength={5}\n                  value={postal}\n                  readOnly={pending}\n                  aria-invalid={error?.field === \"postal\"}\n                  aria-describedby={\n                    error?.field === \"postal\" ? id + \"-error\" : undefined\n                  }\n                  onChange={(e) => {\n                    setPostal(e.target.value)\n                    setError(undefined)\n                  }}\n                />\n              </label>\n              <label className=\"grid gap-1.5 text-sm\">\n                도로명 주소\n                <Input\n                  name=\"street\"\n                  maxLength={120}\n                  value={street}\n                  readOnly={pending}\n                  aria-invalid={error?.field === \"street\"}\n                  aria-describedby={\n                    error?.field === \"street\" ? id + \"-error\" : undefined\n                  }\n                  onChange={(e) => {\n                    setStreet(e.target.value)\n                    setError(undefined)\n                  }}\n                />\n              </label>\n            </div>\n          ) : (\n            <div className=\"min-w-0 [&>div]:max-w-none\">\n              <Combobox\n                label=\"주소\"\n                disabled={pending}\n                items={addresses}\n                value={picked}\n                multiple={false}\n                onValueChange={(value) => {\n                  if (!busy.current) {\n                    setPicked(value)\n                    setError(undefined)\n                  }\n                }}\n              />\n            </div>\n          )}\n          {!manual && item && (\n            <div className=\"flex min-w-0 items-center gap-2.5 rounded-xl bg-muted/65 p-3 text-sm\">\n              <Building2\n                aria-hidden\n                className=\"size-4 shrink-0 text-muted-foreground\"\n              />\n              <p className=\"min-w-0 flex-1 break-keep\">\n                {item.label}\n                <span className=\"mt-0.5 block text-xs text-muted-foreground\">\n                  {item.postal}\n                </span>\n              </p>\n            </div>\n          )}\n          <Button\n            ref={changeMode}\n            type=\"button\"\n            variant=\"ghost\"\n            size=\"sm\"\n            className=\"justify-self-start text-muted-foreground\"\n            disabled={pending}\n            onClick={switchMode}\n          >\n            {manual ? \"주소 검색으로 돌아가기\" : \"주소 직접 입력\"}\n          </Button>\n          <label className=\"grid gap-1.5 text-sm\">\n            상세 주소\n            <Input\n              name=\"detail\"\n              maxLength={120}\n              placeholder=\"예: 3층 302호\"\n              value={detail}\n              readOnly={pending}\n              aria-invalid={error?.field === \"detail\"}\n              aria-describedby={\n                error?.field === \"detail\" ? id + \"-error\" : undefined\n              }\n              onChange={(e) => {\n                setDetail(e.target.value)\n                setError(undefined)\n              }}\n            />\n          </label>\n          {error && (\n            <FieldError id={id + \"-error\"} role=\"alert\">\n              {error.message}\n            </FieldError>\n          )}\n          <Button type=\"submit\" className=\"mt-1 w-full\" loading={pending}>\n            배송지 확인\n            <ArrowRight aria-hidden />\n          </Button>\n          {!onSave && (\n            <p className=\"text-xs break-keep text-muted-foreground\">\n              예시 주소로 체험해 주세요. 입력값을 보내지 않아요.\n            </p>\n          )}\n        </form>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-address.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "variant",
+          "onClick",
+          "ref",
+          "size",
+          "className",
+          "disabled",
+          "loading"
+        ]
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "props": [
+          "name",
+          "inputMode",
+          "maxLength",
+          "value",
+          "readOnly",
+          "aria-invalid",
+          "aria-describedby",
+          "onChange",
+          "placeholder"
+        ]
+      },
+      {
+        "name": "Combobox",
+        "path": "@/components/ui/autocomplete",
+        "props": [
+          "label",
+          "disabled",
+          "items",
+          "value",
+          "multiple",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "FieldError",
+        "path": "@/components/ui/field",
+        "props": [
+          "id",
+          "role"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

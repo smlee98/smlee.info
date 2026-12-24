@@ -1,0 +1,140 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-history",
+  "title": "Version History",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/avatar.json",
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/display.json",
+    "https://smlee.info/r/select.json",
+    "https://smlee.info/r/sheet.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/history.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport {\n  ArrowLeft,\n  ArrowRight,\n  Clock3,\n  History as HistoryIcon,\n  RotateCcw,\n} from \"lucide-react\"\n\nimport { Avatar, AvatarFallback } from \"@/components/ui/avatar\"\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport { Timeline } from \"@/components/ui/display\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\nimport {\n  Sheet,\n  SheetContent,\n  SheetDescription,\n  SheetHeader,\n  SheetTitle,\n} from \"@/components/ui/sheet\"\n\nexport type Revision = {\n  id: string\n  who: string\n  date: string\n  title: string\n  before: string\n  after: string\n}\nconst sample: Revision[] = [\n  {\n    id: \"r3\",\n    who: \"김서아\",\n    date: \"12.23 · 15:24\",\n    title: \"검토 일정 변경\",\n    before: \"금요일 오전에 검토할게요.\",\n    after: \"월요일 오전에 검토할게요.\",\n  },\n  {\n    id: \"r2\",\n    who: \"박하린\",\n    date: \"12.22 · 10:12\",\n    title: \"공유 범위 수정\",\n    before: \"작업실 멤버만 볼 수 있어요.\",\n    after: \"링크를 받은 팀원이 볼 수 있어요.\",\n  },\n  {\n    id: \"r1\",\n    who: \"김서아\",\n    date: \"12.21 · 17:40\",\n    title: \"문서 제목 수정\",\n    before: \"방문 데이터 정리\",\n    after: \"12월 활동 보고서\",\n  },\n]\n\nexport default function Example({\n  revisions = sample,\n  onRestore,\n}: {\n  revisions?: readonly Revision[]\n  onRestore?: (revision: Revision) => void | Promise<void>\n} = {}) {\n  const id = useId()\n  const trigger = useRef<HTMLButtonElement>(null)\n  const busy = useRef(false)\n  const [author, setAuthor] = useState(\"\")\n  const [view, setView] = useState<Revision>()\n  const [confirm, setConfirm] = useState(false)\n  const [pending, setPending] = useState(false)\n  const [error, setError] = useState(\"\")\n  const [notice, setNotice] = useState(\"\")\n  const [restored, setRestored] = useState<string>()\n  const authors = Array.from(new Set(revisions.map((row) => row.who)))\n  const activeRevision = revisions.find((row) => row.id === restored)\n  const shown = revisions.filter((row) => !author || row.who === author)\n  function close() {\n    if (busy.current) return\n    setView(undefined)\n    setConfirm(false)\n    setError(\"\")\n  }\n  async function restore() {\n    if (!view || busy.current) return\n    busy.current = true\n    setPending(true)\n    setError(\"\")\n    try {\n      await onRestore?.(view)\n      setRestored(view.id)\n      setNotice(view.title + \" 이전 버전으로 복원했어요.\")\n      setView(undefined)\n      setConfirm(false)\n    } catch {\n      setError(\"복원하지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      busy.current = false\n      setPending(false)\n    }\n  }\n  return (\n    <section\n      data-block-preview=\"history\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded max-w-[26rem]\"\n    >\n      <div className=\"flex flex-wrap items-center justify-between gap-2\">\n        <div>\n          <span className=\"mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground\">\n            <HistoryIcon aria-hidden size={14} /> 문서 · 버전\n          </span>\n          <h2 id={id} className=\"text-base font-semibold tracking-tight\">\n            변경 이력\n          </h2>\n        </div>\n        <Select\n          value={author || \"_all\"}\n          onValueChange={(value) => setAuthor(value === \"_all\" ? \"\" : value)}\n        >\n          <SelectTrigger aria-label=\"수정한 사람\" className=\"w-auto\">\n            <SelectValue />\n          </SelectTrigger>\n          <SelectContent>\n            <SelectItem value=\"_all\">모든 멤버</SelectItem>\n            {authors.map((name) => (\n              <SelectItem key={name} value={name}>\n                {name}\n              </SelectItem>\n            ))}\n          </SelectContent>\n        </Select>\n      </div>\n      <ol className=\"mt-4 divide-y divide-border/65 border-y border-border/65\">\n        {shown.map((row) => (\n          <li key={row.id}>\n            <Button\n              type=\"button\"\n              variant=\"ghost\"\n              className=\"-mx-1 min-h-16 w-[calc(100%+0.5rem)] justify-start rounded-xl px-2 py-2 whitespace-normal [&>span]:w-full\"\n              onClick={(event) => {\n                trigger.current = event.currentTarget\n                setView(row)\n                setConfirm(false)\n                setError(\"\")\n              }}\n            >\n              <Avatar className=\"size-8 shrink-0 @max-[15rem]:hidden\">\n                <AvatarFallback className=\"bg-primary/10 text-xs text-(--ui-secondary-fg,var(--foreground))\">\n                  {row.who.slice(-2)}\n                </AvatarFallback>\n              </Avatar>\n              <span className=\"min-w-0 flex-1 text-start\">\n                <span className=\"block font-semibold\">{row.title}</span>\n                <span className=\"block text-[13px]/5 font-normal text-muted-foreground\">\n                  {row.who} · {row.date}\n                </span>\n              </span>\n              {restored === row.id ? (\n                <Badge variant=\"secondary\">복원됨</Badge>\n              ) : (\n                <ArrowRight\n                  aria-hidden\n                  className=\"size-4 shrink-0 text-muted-foreground\"\n                />\n              )}\n            </Button>\n          </li>\n        ))}\n      </ol>\n      {!shown.length && (\n        <p className=\"py-2 text-sm text-muted-foreground\">기록이 없어요.</p>\n      )}\n      {activeRevision && (\n        <div className=\"mt-3 rounded-xl border border-border/70 bg-muted/40 px-3 py-2\">\n          <p className=\"text-xs text-muted-foreground\">복원한 내용</p>\n          <p className=\"mt-0.5 text-sm font-medium wrap-anywhere\">\n            {activeRevision.before}\n          </p>\n        </div>\n      )}\n      <p\n        role=\"status\"\n        className=\"mt-3 flex items-start gap-1.5 text-xs/5 text-muted-foreground\"\n      >\n        <Clock3 aria-hidden className=\"mt-0.5 size-3.5 shrink-0\" />\n        {notice || \"변경 내역을 눌러 이전 버전과 비교해요.\"}\n      </p>\n      <Sheet\n        open={!!view}\n        onOpenChange={(open) => {\n          if (!open) close()\n        }}\n      >\n        <SheetContent\n          className=\"w-[min(100%,28rem)] sm:max-w-md\"\n          showCloseButton={!pending}\n          onEscapeKeyDown={(event) => {\n            if (busy.current) event.preventDefault()\n          }}\n          onCloseAutoFocus={(event) => {\n            event.preventDefault()\n            trigger.current?.focus()\n          }}\n        >\n          {view && (\n            <>\n              <SheetHeader className=\"pe-14\">\n                <SheetTitle>{view.title}</SheetTitle>\n                <SheetDescription>\n                  {view.who} · {view.date}\n                </SheetDescription>\n              </SheetHeader>\n              <div className=\"mx-4 grid gap-5 pb-6\">\n                <div className=\"ms-1 rounded-2xl bg-muted/45 py-4 ps-5 pe-3 wrap-anywhere\">\n                  <Timeline\n                    events={[\n                      { id: \"before\", time: \"변경 전\", label: view.before },\n                      { id: \"after\", time: \"변경 후\", label: view.after },\n                    ]}\n                  />\n                </div>\n                {confirm && (\n                  <p className=\"rounded-xl border border-border/75 px-3 py-2.5 text-sm\">\n                    이전 버전으로 바꿀까요? 원래 문구가 다시 적용돼요.\n                  </p>\n                )}\n                {error && (\n                  <p role=\"alert\" className=\"text-sm text-destructive\">\n                    {error}\n                  </p>\n                )}\n                <div className=\"flex flex-wrap justify-end gap-2\">\n                  {confirm && (\n                    <Button\n                      type=\"button\"\n                      variant=\"tertiary\"\n                      disabled={pending}\n                      onClick={() => {\n                        setConfirm(false)\n                        setError(\"\")\n                      }}\n                    >\n                      <ArrowLeft aria-hidden />\n                      비교로 돌아가기\n                    </Button>\n                  )}\n                  <Button\n                    type=\"button\"\n                    loading={pending}\n                    onClick={() =>\n                      confirm ? void restore() : setConfirm(true)\n                    }\n                  >\n                    <RotateCcw aria-hidden />\n                    {confirm ? \"복원 확정\" : \"이전 버전 복원\"}\n                  </Button>\n                </div>\n              </div>\n            </>\n          )}\n        </SheetContent>\n      </Sheet>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-history.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Select",
+        "path": "@/components/ui/select",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "SelectTrigger",
+        "path": "@/components/ui/select",
+        "props": [
+          "aria-label",
+          "className"
+        ]
+      },
+      {
+        "name": "SelectValue",
+        "path": "@/components/ui/select",
+        "props": []
+      },
+      {
+        "name": "SelectContent",
+        "path": "@/components/ui/select",
+        "props": []
+      },
+      {
+        "name": "SelectItem",
+        "path": "@/components/ui/select",
+        "props": [
+          "value",
+          "key"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "variant",
+          "className",
+          "onClick",
+          "disabled",
+          "loading"
+        ]
+      },
+      {
+        "name": "Avatar",
+        "path": "@/components/ui/avatar",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "AvatarFallback",
+        "path": "@/components/ui/avatar",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "variant"
+        ]
+      },
+      {
+        "name": "Sheet",
+        "path": "@/components/ui/sheet",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "name": "SheetContent",
+        "path": "@/components/ui/sheet",
+        "props": [
+          "className",
+          "showCloseButton",
+          "onEscapeKeyDown",
+          "onCloseAutoFocus"
+        ]
+      },
+      {
+        "name": "SheetHeader",
+        "path": "@/components/ui/sheet",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "SheetTitle",
+        "path": "@/components/ui/sheet",
+        "props": []
+      },
+      {
+        "name": "SheetDescription",
+        "path": "@/components/ui/sheet",
+        "props": []
+      },
+      {
+        "name": "Timeline",
+        "path": "@/components/ui/display",
+        "props": [
+          "events"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

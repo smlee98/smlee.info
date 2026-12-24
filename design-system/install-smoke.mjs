@@ -31,10 +31,12 @@ if (reuse) {
 const mode = process.argv.includes("--dry-run") ? "dry-run" : "install"
 const registry = path.join(root, "public", "r")
 const read = async (p) => JSON.parse(await fs.readFile(p, "utf8"))
-const published = new URL(
-  (await read(path.join(registry, "registry.json"))).homepage
-).origin
+const publishedRegistry = await read(path.join(registry, "registry.json"))
+const published = new URL(publishedRegistry.homepage).origin
 const want = [
+  ...publishedRegistry.items
+    .map(({ name }) => name)
+    .filter((name) => name.startsWith("demo-block-")),
   "demo-button",
   "demo-modal",
   "demo-tabs",
@@ -44,6 +46,25 @@ const want = [
   "demo-input-otp",
   "demo-checkbox",
   "demo-agent-progress",
+  "demo-scenario-assistant",
+  "demo-chat-attachment",
+  "demo-chat-conversation",
+  "demo-chat-list-view",
+  "demo-chat-message",
+  "demo-chat-message-actions",
+  "demo-chat-source",
+  "demo-chat-tool",
+  "demo-chat-loader",
+  "demo-approval-card",
+  "demo-chain-of-thought",
+  "demo-code-block",
+  "demo-loader",
+  "demo-markdown",
+  "demo-model-selector",
+  "demo-prompt-input",
+  "demo-prompt-suggestion",
+  "demo-reasoning",
+  "demo-text-shimmer",
   "demo-app-layout",
   "demo-range-calendar",
   "demo-emoji-picker",
@@ -63,6 +84,14 @@ const want = [
   "demo-scroll-reveal",
   "demo-marquee",
 ]
+if (process.argv.includes("--all")) {
+  const demos = publishedRegistry.items
+    .map(({ name }) => name)
+    .filter((name) => name.startsWith("demo-"))
+  for (const demo of demos) if (!want.includes(demo)) want.push(demo)
+  assert.equal(want.length, demos.length)
+}
+console.log("Checking", want.length, "examples")
 const requests = []
 const errors = []
 const server = createServer(async (req, res) => {
@@ -226,6 +255,10 @@ try {
     "lab-core-style",
     "lab-feedback-style",
     "lab-motion-style",
+    "chat-content",
+    "chat-format",
+    "chat-input",
+    "use-assistant-stream",
     "lab-navigation",
     "lab-text",
     "lab-motion",
@@ -255,7 +288,10 @@ try {
       )
       const tsx = await fs.readFile(file, "utf8")
       assert.match(tsx, /export default function Example/)
-      assert.match(tsx, /@\/components\/ui\//)
+      // Standalone link and contents examples need no component imports.
+      const source = await read(path.join(registry, name + ".json"))
+      if (source.files[0].content.includes("@/components/ui/"))
+        assert.match(tsx, /@\/components\/ui\//)
     }
     const css = await fs.readFile(
       path.join(fixture, "src/styles/globals.css"),
@@ -275,6 +311,11 @@ try {
     assert.match(compiled.css, /stroke-dasharray:\s*var\(--draw-length\)/)
     assert.match(compiled.css, /--trailing:\s*var\(--tab-trail,\s*440ms\)/)
     assert.match(compiled.css, /\.lab-button/)
+    if (process.argv.includes("--all")) {
+      assert.match(compiled.css, /\.studio-block\s*\{/)
+      assert.match(compiled.css, /\.studio-block-padded\s*\{/)
+      assert.match(compiled.css, /\.studio-block-icon\s*\{/)
+    }
     assert.match(compiled.css, /animation:\s*ui-dialog-in/)
     assert.match(compiled.css, /data-slot=.?tabs-indicator/)
     await put("smoke-output.css", compiled.css)

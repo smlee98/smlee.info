@@ -1,0 +1,57 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-public-profile",
+  "title": "Public Profile",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/avatar.json",
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/switch.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/public-profile.tsx",
+      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\nimport { Eye, EyeOff, Mail, MapPin, NotebookText } from \"lucide-react\"\n\nimport { Avatar, AvatarFallback } from \"@/components/ui/avatar\"\nimport { Badge } from \"@/components/ui/badge\"\nimport { Switch } from \"@/components/ui/switch\"\n\nconst fields = [\n  {\n    key: \"bio\",\n    label: \"한 줄 소개\",\n    icon: NotebookText,\n    value: \"만드는 과정도 함께 나누고 싶어요.\",\n  },\n  { key: \"location\", label: \"활동 지역\", icon: MapPin, value: \"서울\" },\n  { key: \"email\", label: \"이메일\", icon: Mail, value: \"seoa@example.com\" },\n] as const\nexport type ProfileVisibility = Record<(typeof fields)[number][\"key\"], boolean>\nconst initial = { bio: true, location: true, email: false }\n\nexport default function Example({\n  initialVisibility = initial,\n  onChange,\n}: {\n  initialVisibility?: ProfileVisibility\n  onChange?: (visibility: ProfileVisibility) => void\n} = {}) {\n  const id = useId()\n  const [shown, setShown] = useState(initialVisibility)\n  const visible = fields.filter(({ key }) => shown[key])\n\n  return (\n    <section\n      aria-labelledby={id + \"-title\"}\n      data-block-preview=\"public-profile\"\n      className=\"studio-block studio-block-padded max-w-[50rem]\"\n    >\n      <div className=\"flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4\">\n        <div>\n          <h2\n            id={id + \"-title\"}\n            className=\"text-base/5 font-semibold tracking-tight break-keep\"\n          >\n            공개 프로필\n          </h2>\n          <p className=\"mt-1 text-[13px]/5 break-keep text-muted-foreground\">\n            다른 사람에게 보여줄 정보를 골라요.\n          </p>\n        </div>\n        <Badge variant=\"secondary\">미리보기</Badge>\n      </div>\n      <div className=\"mt-5 grid min-w-0 gap-5 @min-[34rem]:grid-cols-[1fr_1.08fr] @min-[34rem]:items-start\">\n        <fieldset className=\"min-w-0\">\n          <legend className=\"mb-1 text-xs font-semibold text-muted-foreground\">\n            공개할 항목\n          </legend>\n          {fields.map(({ key, label, icon: Icon }) => (\n            <label\n              key={key}\n              className=\"flex min-w-0 items-center justify-between gap-2 border-b border-border/65 py-3 last:border-b-0\"\n            >\n              <span className=\"flex min-w-0 items-center gap-2 text-sm wrap-anywhere\">\n                <Icon\n                  className=\"size-4 shrink-0 text-muted-foreground\"\n                  aria-hidden\n                />\n                {label}\n              </span>\n              <Switch\n                checked={shown[key]}\n                onCheckedChange={(checked) => {\n                  const next = { ...shown, [key]: checked }\n                  setShown(next)\n                  onChange?.(next)\n                }}\n              />\n            </label>\n          ))}\n        </fieldset>\n        <div className=\"min-w-0 rounded-2xl border border-border/70 bg-muted/35 p-4\">\n          <div className=\"flex items-center gap-2 text-xs font-medium text-muted-foreground\">\n            <Eye className=\"size-4 shrink-0\" aria-hidden />\n            방문자 화면\n          </div>\n          <div className=\"mt-4 flex min-w-0 items-center gap-3\">\n            <Avatar className=\"size-10 shrink-0\">\n              <AvatarFallback className=\"bg-(--ui-action,var(--primary))/12 font-semibold text-(--ui-secondary-fg,var(--foreground))\">\n                서아\n              </AvatarFallback>\n            </Avatar>\n            <div className=\"min-w-0\">\n              <p className=\"text-[15px] font-semibold\">김서아</p>\n              <p className=\"text-xs text-muted-foreground\">Studio</p>\n            </div>\n          </div>\n          <dl className=\"mt-4 grid gap-2 text-sm wrap-anywhere\">\n            {visible.map(({ key, label, value, icon: Icon }) => (\n              <div key={key} className=\"flex items-start gap-2\">\n                <dt className=\"flex shrink-0 items-center pt-0.5 text-muted-foreground\">\n                  <Icon className=\"size-4\" aria-hidden />\n                  <span className=\"sr-only\">{label}</span>\n                </dt>\n                <dd className=\"min-w-0\">{value}</dd>\n              </div>\n            ))}\n          </dl>\n          <p\n            role=\"status\"\n            className={\n              visible.length\n                ? \"sr-only\"\n                : \"mt-3 flex items-center gap-2 text-xs text-muted-foreground\"\n            }\n          >\n            {visible.length ? (\n              `${visible.length}개 항목을 공개해요.`\n            ) : (\n              <>\n                <EyeOff className=\"size-4 shrink-0\" aria-hidden />\n                이름과 작업실만 보여요.\n              </>\n            )}\n          </p>\n        </div>\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-public-profile.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "variant"
+        ]
+      },
+      {
+        "name": "Switch",
+        "path": "@/components/ui/switch",
+        "props": [
+          "checked",
+          "onCheckedChange"
+        ]
+      },
+      {
+        "name": "Avatar",
+        "path": "@/components/ui/avatar",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "AvatarFallback",
+        "path": "@/components/ui/avatar",
+        "props": [
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -1,0 +1,90 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-devices",
+  "title": "Active Sessions",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/alert-dialog.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/devices.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { Laptop, Monitor, ShieldCheck, Smartphone, Tablet } from \"lucide-react\"\n\nimport {\n  AlertDialog,\n  AlertDialogCancel,\n  AlertDialogContent,\n  AlertDialogDescription,\n  AlertDialogFooter,\n  AlertDialogHeader,\n  AlertDialogTitle,\n  AlertDialogTrigger,\n} from \"@/components/ui/alert-dialog\"\nimport { Button } from \"@/components/ui/button\"\n\nconst icons = {\n  phone: Smartphone,\n  tablet: Tablet,\n  laptop: Laptop,\n  desktop: Monitor,\n}\nexport type Session = {\n  id: string\n  name: string\n  kind: keyof typeof icons\n  activity: string\n}\nconst sessions: Session[] = [\n  {\n    id: \"studio\",\n    name: \"MacBook Pro\",\n    kind: \"laptop\",\n    activity: \"서울 · Safari\",\n  },\n  {\n    id: \"mobile\",\n    name: \"iPhone 16\",\n    kind: \"phone\",\n    activity: \"서울 · 12분 전\",\n  },\n  {\n    id: \"office\",\n    name: \"Windows PC\",\n    kind: \"desktop\",\n    activity: \"판교 · 어제\",\n  },\n  { id: \"pad\", name: \"iPad Air\", kind: \"tablet\", activity: \"서울 · 5일 전\" },\n]\ntype Props = {\n  current?: Session\n  others?: Session[]\n  onRevoke?: (id: string) => Promise<void> | void\n}\n\nexport default function Example({\n  current = sessions[0],\n  others = sessions.slice(1),\n  onRevoke,\n}: Props = {}) {\n  const id = useId()\n  const title = useRef<HTMLHeadingElement>(null)\n  const [devices, setDevices] = useState(() =>\n    others.filter((d) => d.id !== current.id)\n  )\n  const [target, setTarget] = useState<Session>()\n  const [pending, setPending] = useState(false)\n  const [failed, setFailed] = useState(false)\n  const [notice, setNotice] = useState(\"\")\n  const Here = icons[current.kind]\n  async function revoke(device: Session) {\n    if (pending || device.id === current.id) return\n    setPending(true)\n    setFailed(false)\n    try {\n      await onRevoke?.(device.id)\n      setDevices((previous) => previous.filter((d) => d.id !== device.id))\n      setNotice(device.name + \"에서 로그아웃했어요.\")\n      setTarget(undefined)\n      title.current?.focus({ preventScroll: true })\n    } catch {\n      setFailed(true)\n    } finally {\n      setPending(false)\n    }\n  }\n  return (\n    <section\n      data-block-preview=\"devices\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded max-w-[26rem] text-sm\"\n    >\n      <header className=\"mb-4 flex items-center justify-between gap-2\">\n        <h3\n          ref={title}\n          tabIndex={-1}\n          id={id}\n          className=\"text-base/6 font-semibold tracking-tight outline-none\"\n        >\n          로그인한 기기\n        </h3>\n        <span className=\"text-[13px] font-medium text-muted-foreground tabular-nums\">\n          {devices.length + 1}대\n        </span>\n      </header>\n      <div className=\"flex flex-wrap items-center gap-3 rounded-2xl bg-muted/70 p-3.5\">\n        <Here\n          aria-hidden\n          className=\"size-6 text-(--ui-secondary-fg,var(--foreground)) @max-[16rem]:hidden\"\n        />\n        <div className=\"min-w-0 flex-1 basis-24 wrap-anywhere\">\n          <p className=\"font-semibold\">{current.name}</p>\n          <p className=\"mt-0.5 text-xs text-muted-foreground\">\n            {current.activity}\n          </p>\n        </div>\n        <span className=\"inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400\">\n          <ShieldCheck aria-hidden size={15} />이 기기\n        </span>\n      </div>\n      <ul className=\"mt-1 divide-y divide-border/60\">\n        {devices.map((device) => {\n          const Icon = icons[device.kind]\n          return (\n            <li key={device.id} className=\"flex items-center gap-2.5 py-3.5\">\n              <Icon\n                aria-hidden\n                className=\"mx-1.5 size-5 shrink-0 text-muted-foreground @max-[15rem]:hidden\"\n              />\n              <div className=\"min-w-0 flex-1 wrap-anywhere\">\n                <p className=\"font-medium\">{device.name}</p>\n                <p className=\"mt-0.5 text-xs text-muted-foreground\">\n                  {device.activity}\n                </p>\n              </div>\n              <AlertDialog\n                open={target?.id === device.id}\n                onOpenChange={(open) => {\n                  if (!pending) {\n                    setTarget(open ? device : undefined)\n                    setFailed(false)\n                    setNotice(\"\")\n                  }\n                }}\n              >\n                <AlertDialogTrigger asChild>\n                  <Button\n                    type=\"button\"\n                    size=\"sm\"\n                    variant=\"tertiary\"\n                    aria-label={device.name + \" 로그아웃\"}\n                  >\n                    로그아웃\n                  </Button>\n                </AlertDialogTrigger>\n                <AlertDialogContent\n                  onEscapeKeyDown={(e) => {\n                    if (pending) e.preventDefault()\n                  }}\n                >\n                  <AlertDialogHeader>\n                    <AlertDialogTitle className=\"wrap-anywhere\">\n                      {device.name}에서 로그아웃할까요?\n                    </AlertDialogTitle>\n                    <AlertDialogDescription>\n                      해당 기기에서는 다시 로그인해야 해요. 지금 쓰는 기기에는\n                      영향을 주지 않아요.\n                    </AlertDialogDescription>\n                  </AlertDialogHeader>\n                  {failed && (\n                    <p role=\"alert\" className=\"text-sm text-destructive\">\n                      로그아웃하지 못했어요. 다시 시도해 주세요.\n                    </p>\n                  )}\n                  <AlertDialogFooter>\n                    <AlertDialogCancel disabled={pending}>\n                      취소\n                    </AlertDialogCancel>\n                    <Button\n                      type=\"button\"\n                      loading={pending}\n                      onClick={() => revoke(device)}\n                    >\n                      {failed ? \"다시 시도\" : \"로그아웃\"}\n                    </Button>\n                  </AlertDialogFooter>\n                </AlertDialogContent>\n              </AlertDialog>\n            </li>\n          )\n        })}\n      </ul>\n      <p\n        role=\"status\"\n        className=\"border-t border-border/60 pt-3 text-xs/5 break-keep text-muted-foreground\"\n      >\n        {notice || \"쓰지 않는 기기에서 로그아웃할 수 있어요.\"}\n      </p>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-devices.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "AlertDialog",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "name": "AlertDialogTrigger",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "size",
+          "variant",
+          "aria-label",
+          "loading",
+          "onClick"
+        ]
+      },
+      {
+        "name": "AlertDialogContent",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "onEscapeKeyDown"
+        ]
+      },
+      {
+        "name": "AlertDialogHeader",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogTitle",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "AlertDialogDescription",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogFooter",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogCancel",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "disabled"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

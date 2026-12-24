@@ -1,0 +1,104 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-conditions",
+  "title": "Condition Builder",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/number-field.json",
+    "https://smlee.info/r/select.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/conditions.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState, type FormEvent } from \"react\"\nimport { Filter, Plus, RotateCcw, X } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport { NumberField } from \"@/components/ui/number-field\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\n\nconst fields = {\n  visits: \"페이지 조회\",\n  members: \"가입자\",\n  leads: \"문의\",\n} as const\nconst operators = { gte: \"이상\", lte: \"이하\", eq: \"같음\" } as const\ntype Field = keyof typeof fields\ntype Operator = keyof typeof operators\ntype Rule = { id: number; field: Field; operator: Operator; value: string }\ntype Condition = { field: Field; operator: Operator; value: number }\nconst first: Rule = { id: 0, field: \"visits\", operator: \"gte\", value: \"100\" }\nexport default function Example({\n  onApply,\n}: { onApply?: (conditions: Condition[]) => void | Promise<void> } = {}) {\n  const id = useId()\n  const [rows, setRows] = useState<Rule[]>([first])\n  const [applied, setApplied] = useState<Condition[]>()\n  const [errors, setErrors] = useState<number[]>([])\n  const [problem, setProblem] = useState(\"\")\n  const [pending, setPending] = useState(false)\n  const request = useRef(false)\n  const seq = useRef(1)\n  const addButton = useRef<HTMLButtonElement>(null)\n  const form = useRef<HTMLFormElement>(null)\n  const getInput = (key: number) =>\n    form.current?.querySelector<HTMLInputElement>(\n      '[id=\"' + id + \"-\" + key + '\"]'\n    )\n  function change(key: number, draft: Partial<Rule>) {\n    setRows(rows.map((row) => (row.id === key ? { ...row, ...draft } : row)))\n    setErrors((list) => list.filter((n) => n !== key))\n    setProblem(\"\")\n  }\n  async function apply(event: FormEvent) {\n    event.preventDefault()\n    if (request.current) return\n    const invalid = rows.filter(\n      ({ value }) => !/^\\d+$/.test(value) || Number(value) > 100000\n    )\n    if (invalid.length) {\n      setErrors(invalid.map((row) => row.id))\n      getInput(invalid[0].id)?.focus()\n      return\n    }\n    const values = rows.map((row) => ({\n      field: row.field,\n      operator: row.operator,\n      value: Number(row.value),\n    }))\n    request.current = true\n    setPending(true)\n    setErrors([])\n    setProblem(\"\")\n    try {\n      await onApply?.(values)\n      setApplied(values)\n    } catch {\n      setProblem(\"조건을 적용하지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      request.current = false\n      setPending(false)\n    }\n  }\n  return (\n    <section\n      aria-labelledby={id + \"-title\"}\n      data-block-preview=\"conditions\"\n      className=\"studio-block studio-block-padded max-w-[50rem]\"\n    >\n      <header className=\"mb-4 flex flex-wrap items-center gap-3\">\n        <span className=\"studio-block-icon grid\">\n          <Filter aria-hidden size={19} />\n        </span>\n        <div className=\"min-w-0\">\n          <h2\n            id={id + \"-title\"}\n            className=\"text-base/5 font-semibold tracking-tight break-keep\"\n          >\n            활동 필터 편집\n          </h2>\n          <p className=\"mt-1 text-sm break-keep text-muted-foreground\">\n            조건을 모두 만족하는 기록만 남겨요.\n          </p>\n        </div>\n      </header>\n      <form\n        ref={form}\n        onSubmit={apply}\n        noValidate\n        className=\"grid min-w-0 gap-3\"\n      >\n        <div className=\"grid min-w-0 gap-2\">\n          {rows.map((row, i) => (\n            <div\n              key={row.id}\n              className=\"relative grid min-w-0 grid-cols-1 items-start gap-2 rounded-[14px] border border-border/65 bg-muted/35 p-2.5 @min-[20rem]:grid-cols-[minmax(0,1fr)_auto]\"\n            >\n              <div className=\"grid min-w-0 grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-2 @min-[37rem]:grid-cols-[minmax(0,1fr)_minmax(5rem,0.6fr)_minmax(9rem,0.8fr)] @min-[37rem]:items-end\">\n                <label className=\"grid min-w-0 gap-1 text-xs font-medium text-muted-foreground\">\n                  지표\n                  <Select\n                    value={row.field}\n                    disabled={pending}\n                    onValueChange={(field) =>\n                      change(row.id, { field: field as Field })\n                    }\n                  >\n                    <SelectTrigger\n                      className=\"w-full min-w-0 bg-card @max-[20rem]:gap-1 @max-[20rem]:px-1.5 @max-[20rem]:text-[12px] @max-[20rem]:[&_svg]:size-3\"\n                      aria-label={\"조건 \" + (i + 1) + \" 지표\"}\n                    >\n                      <SelectValue />\n                    </SelectTrigger>\n                    <SelectContent>\n                      {Object.entries(fields).map(([key, label]) => (\n                        <SelectItem value={key} key={key}>\n                          {label}\n                        </SelectItem>\n                      ))}\n                    </SelectContent>\n                  </Select>\n                </label>\n                <label className=\"grid min-w-0 gap-1 text-xs font-medium text-muted-foreground\">\n                  비교\n                  <Select\n                    value={row.operator}\n                    disabled={pending}\n                    onValueChange={(operator) =>\n                      change(row.id, { operator: operator as Operator })\n                    }\n                  >\n                    <SelectTrigger\n                      className=\"w-full min-w-0 bg-card @max-[20rem]:gap-1 @max-[20rem]:px-1.5 @max-[20rem]:text-[12px] @max-[20rem]:[&_svg]:size-3\"\n                      aria-label={\"조건 \" + (i + 1) + \" 비교\"}\n                    >\n                      <SelectValue />\n                    </SelectTrigger>\n                    <SelectContent>\n                      {Object.entries(operators).map(([key, label]) => (\n                        <SelectItem value={key} key={key}>\n                          {label}\n                        </SelectItem>\n                      ))}\n                    </SelectContent>\n                  </Select>\n                </label>\n                <NumberField\n                  id={id + \"-\" + row.id}\n                  min={0}\n                  max={100000}\n                  label=\"값\"\n                  aria-label={\"조건 \" + (i + 1) + \" 값\"}\n                  className=\"col-span-full min-w-0 @min-[37rem]:col-span-1\"\n                  value={row.value}\n                  readOnly={pending}\n                  aria-invalid={errors.includes(row.id)}\n                  aria-describedby={\n                    errors.includes(row.id)\n                      ? id + \"-error-\" + row.id\n                      : undefined\n                  }\n                  onChange={(e) =>\n                    change(row.id, { value: e.currentTarget.value })\n                  }\n                />\n              </div>\n              <Button\n                type=\"button\"\n                variant=\"ghost\"\n                size=\"icon-sm\"\n                aria-label={i + 1 + \"번 조건 삭제\"}\n                disabled={pending}\n                className=\"self-end @max-[20rem]:absolute @max-[20rem]:end-0.5 @max-[20rem]:top-0 @max-[20rem]:size-7\"\n                onClick={() => {\n                  setRows(rows.filter((r) => r.id !== row.id))\n                  setErrors(errors.filter((n) => n !== row.id))\n                  requestAnimationFrame(() => {\n                    const target = rows[i + 1] ?? rows[i - 1]\n                    if (target)\n                      getInput(target.id)?.focus({ preventScroll: true })\n                    else addButton.current?.focus({ preventScroll: true })\n                  })\n                }}\n              >\n                <X aria-hidden />\n              </Button>\n              {errors.includes(row.id) && (\n                <p\n                  id={id + \"-error-\" + row.id}\n                  role=\"alert\"\n                  className=\"col-span-full text-xs text-destructive\"\n                >\n                  0부터 100,000 사이의 정수를 입력해 주세요.\n                </p>\n              )}\n            </div>\n          ))}\n        </div>\n        <div className=\"flex flex-wrap items-center gap-2\">\n          <Button\n            type=\"button\"\n            variant=\"outline\"\n            size=\"sm\"\n            disabled={pending || rows.length >= 4}\n            ref={addButton}\n            onClick={() => {\n              const next = seq.current++\n              setRows([...rows, { ...first, id: next, value: \"\" }])\n              requestAnimationFrame(() =>\n                getInput(next)?.focus({ preventScroll: true })\n              )\n            }}\n          >\n            <Plus aria-hidden />\n            조건 추가\n          </Button>\n          <span className=\"text-xs text-muted-foreground tabular-nums @max-[15rem]:hidden\">\n            {rows.length} / 4개\n          </span>\n          <Button\n            type=\"button\"\n            variant=\"ghost\"\n            size=\"sm\"\n            className=\"ms-auto @max-[18rem]:gap-1 @max-[18rem]:px-1.5 @max-[18rem]:[&_svg]:size-3\"\n            disabled={pending}\n            onClick={() => {\n              setRows([first])\n              setApplied(undefined)\n              setErrors([])\n              setProblem(\"\")\n            }}\n          >\n            <RotateCcw aria-hidden />\n            초기화\n          </Button>\n        </div>\n        {problem && (\n          <p className=\"text-sm text-destructive\" role=\"alert\">\n            {problem}\n          </p>\n        )}\n        <footer className=\"flex flex-wrap items-center justify-between gap-2.5 border-t border-border/65 pt-4\">\n          <div\n            role=\"status\"\n            className=\"flex min-w-0 flex-1 basis-40 flex-wrap items-center gap-1.5 text-xs text-muted-foreground\"\n          >\n            {!applied\n              ? \"적용한 조건이 없어요.\"\n              : !applied.length\n                ? \"전체 기록을 표시해요.\"\n                : applied.map(({ field, operator, value }, i) => (\n                    <Badge key={i} variant=\"secondary\">\n                      {fields[field]} {value.toLocaleString(\"ko-KR\")}{\" \"}\n                      {operators[operator]}\n                    </Badge>\n                  ))}\n          </div>\n          <Button\n            className=\"@max-[18rem]:w-full\"\n            type=\"submit\"\n            size=\"sm\"\n            loading={pending}\n          >\n            {rows.length ? \"조건 적용\" : \"필터 해제\"}\n          </Button>\n        </footer>\n      </form>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-conditions.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Select",
+        "path": "@/components/ui/select",
+        "props": [
+          "value",
+          "disabled",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "SelectTrigger",
+        "path": "@/components/ui/select",
+        "props": [
+          "className",
+          "aria-label"
+        ]
+      },
+      {
+        "name": "SelectValue",
+        "path": "@/components/ui/select",
+        "props": []
+      },
+      {
+        "name": "SelectContent",
+        "path": "@/components/ui/select",
+        "props": []
+      },
+      {
+        "name": "SelectItem",
+        "path": "@/components/ui/select",
+        "props": [
+          "value",
+          "key"
+        ]
+      },
+      {
+        "name": "NumberField",
+        "path": "@/components/ui/number-field",
+        "props": [
+          "id",
+          "min",
+          "max",
+          "label",
+          "aria-label",
+          "className",
+          "value",
+          "readOnly",
+          "aria-invalid",
+          "aria-describedby",
+          "onChange"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "variant",
+          "size",
+          "aria-label",
+          "disabled",
+          "className",
+          "onClick",
+          "ref",
+          "loading"
+        ]
+      },
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "key",
+          "variant"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

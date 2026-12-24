@@ -1,0 +1,90 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-application",
+  "title": "Multistep Application",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/progress.json",
+    "https://smlee.info/r/stepper.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/textarea.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/application.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState, type FormEvent } from \"react\"\nimport { ArrowRight, Check, ClipboardList, Pencil } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Input } from \"@/components/ui/input\"\nimport { Progress } from \"@/components/ui/progress\"\nimport { Stepper } from \"@/components/ui/stepper\"\nimport { Textarea } from \"@/components/ui/textarea\"\n\nexport type Application = { name: string; email: string; goal: string }\nconst empty: Application = { name: \"\", email: \"\", goal: \"\" }\nconst stages = [\"기본 정보\", \"참여 목적\", \"최종 확인\"]\n\nexport default function Example({\n  onApply,\n}: { onApply?: (data: Application) => void | Promise<void> } = {}) {\n  const id = useId()\n  const [step, setStep] = useState(0)\n  const [details, setDetails] = useState(empty)\n  const [error, setError] = useState<{\n    field: keyof Application | \"form\"\n    message: string\n  }>()\n  const [busy, setBusy] = useState(false)\n  const pending = useRef(false)\n  const heading = useRef<HTMLHeadingElement>(null)\n  const form = useRef<HTMLFormElement>(null)\n  function go(index: number) {\n    setStep(index)\n    setError(undefined)\n    requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }))\n  }\n  function edit(field: keyof Application, value: string) {\n    setDetails((previous) => ({ ...previous, [field]: value }))\n    setError(undefined)\n  }\n  async function next(e: FormEvent) {\n    e.preventDefault()\n    if (pending.current) return\n    const email =\n      form.current?.querySelector<HTMLInputElement>('[name=\"email\"]')\n    const field =\n      step === 0\n        ? !details.name.trim()\n          ? \"name\"\n          : !email?.validity.valid\n            ? \"email\"\n            : undefined\n        : step === 1 && details.goal.trim().length < 5\n          ? \"goal\"\n          : undefined\n    if (field) {\n      setError({\n        field,\n        message:\n          field === \"name\"\n            ? \"이름을 입력해 주세요.\"\n            : field === \"email\"\n              ? \"이메일 주소를 확인해 주세요.\"\n              : \"참여 목적을 5자 이상 입력해 주세요.\",\n      })\n      form.current\n        ?.querySelector<HTMLElement>('[name=\"' + field + '\"]')\n        ?.focus()\n      return\n    }\n    if (step < 2) return go(step + 1)\n    pending.current = true\n    setBusy(true)\n    setError(undefined)\n    try {\n      await onApply?.({\n        name: details.name.trim(),\n        email: details.email.trim(),\n        goal: details.goal.trim(),\n      })\n      go(3)\n    } catch {\n      setError({\n        field: \"form\",\n        message: \"신청을 마치지 못했어요. 다시 시도해 주세요.\",\n      })\n    } finally {\n      pending.current = false\n      setBusy(false)\n    }\n  }\n  return (\n    <section\n      aria-labelledby={id + \"-title\"}\n      data-block-preview=\"application\"\n      className=\"studio-block studio-block-padded max-w-[26rem]\"\n    >\n      <header className=\"mb-4 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-muted-foreground\">\n        <span className=\"inline-flex items-center gap-2\">\n          <span className=\"studio-block-icon grid\">\n            <ClipboardList aria-hidden size={18} />\n          </span>\n          Studio 워크숍\n        </span>\n        <span className=\"tabular-nums\">\n          {step === 3 ? \"신청 완료\" : step + 1 + \" / 3 단계\"}\n        </span>\n      </header>\n      {step < 3 && (\n        <>\n          <div className=\"mb-4 rounded-2xl bg-muted/55 px-2 py-3 @max-[19rem]:hidden\">\n            <Stepper\n              aria-label=\"신청 단계\"\n              value={String(step)}\n              onValueChange={(value) => go(Number(value))}\n              steps={stages.map((label, i) => ({\n                id: String(i),\n                label,\n                disabled: i > step || busy,\n                status: i < step ? \"complete\" : undefined,\n              }))}\n            />\n          </div>\n          <Progress\n            value={((step + 1) / 3) * 100}\n            aria-label=\"신청 진행률\"\n            className=\"mb-4 @min-[19rem]:hidden\"\n          />\n        </>\n      )}\n      <h2\n        id={id + \"-title\"}\n        tabIndex={-1}\n        ref={heading}\n        className=\"text-xl/7 font-semibold tracking-tight break-keep outline-none\"\n      >\n        {\n          [\n            \"워크숍 신청하기\",\n            \"어떤 점이 궁금한가요?\",\n            \"입력한 내용 확인\",\n            \"신청서 확인을 마쳤어요\",\n          ][step]\n        }\n      </h2>\n      <p className=\"mt-1 text-sm break-keep text-muted-foreground\">\n        {\n          [\n            \"안내를 받을 이름과 이메일을 입력해 주세요.\",\n            \"해 보고 싶은 일이나 질문을 알려 주세요.\",\n            \"보내기 전에 잘못 입력한 정보가 없는지 살펴보세요.\",\n            onApply\n              ? \"신청이 완료됐어요.\"\n              : \"예시 신청서예요. 입력한 정보를 보내지 않았어요.\",\n          ][step]\n        }\n      </p>\n      {step === 3 ? (\n        <Button\n          type=\"button\"\n          variant=\"outline\"\n          className=\"mt-5\"\n          onClick={() => {\n            setDetails(empty)\n            go(0)\n          }}\n        >\n          <Check aria-hidden />\n          다른 신청서 작성\n        </Button>\n      ) : (\n        <form\n          ref={form}\n          onSubmit={next}\n          aria-describedby={error ? id + \"-error\" : undefined}\n          noValidate\n          className=\"mt-4 grid gap-3\"\n        >\n          {step === 0 && (\n            <>\n              <label className=\"grid gap-1.5 text-sm\">\n                이름\n                <Input\n                  name=\"name\"\n                  autoComplete=\"name\"\n                  maxLength={60}\n                  aria-invalid={error?.field === \"name\"}\n                  value={details.name}\n                  onChange={(e) => edit(\"name\", e.target.value)}\n                />\n              </label>\n              <label className=\"grid gap-1.5 text-sm\">\n                이메일\n                <Input\n                  name=\"email\"\n                  type=\"email\"\n                  autoComplete=\"email\"\n                  required\n                  aria-invalid={error?.field === \"email\"}\n                  value={details.email}\n                  onChange={(e) => edit(\"email\", e.target.value)}\n                />\n              </label>\n            </>\n          )}\n          {step === 1 && (\n            <label className=\"grid gap-1.5 text-sm\">\n              <span className=\"flex items-center justify-between gap-2\">\n                참여 목적{\" \"}\n                <small className=\"text-xs text-muted-foreground tabular-nums\">\n                  {details.goal.length}/240\n                </small>\n              </span>\n              <Textarea\n                name=\"goal\"\n                placeholder=\"예: 팀에 맞는 디자인 시스템을 만들어 보고 싶어요.\"\n                className=\"min-h-24 resize-y\"\n                aria-invalid={error?.field === \"goal\"}\n                maxLength={240}\n                value={details.goal}\n                onChange={(e) => edit(\"goal\", e.target.value)}\n              />\n            </label>\n          )}\n          {step === 2 && (\n            <dl className=\"divide-y divide-border/65 rounded-xl bg-muted/60 px-3 text-sm\">\n              {(\n                [\n                  [0, \"기본 정보\", details.name + \" · \" + details.email],\n                  [1, \"참여 목적\", details.goal],\n                ] as const\n              ).map(([index, label, value]) => (\n                <div\n                  key={label}\n                  className=\"grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 py-3\"\n                >\n                  <dt className=\"font-semibold\">{label}</dt>\n                  <Button\n                    type=\"button\"\n                    variant=\"ghost\"\n                    size=\"icon-xs\"\n                    disabled={busy}\n                    aria-label={label + \" 수정\"}\n                    onClick={() => go(index)}\n                  >\n                    <Pencil aria-hidden />\n                  </Button>\n                  <dd className=\"col-span-full wrap-anywhere whitespace-pre-wrap text-muted-foreground\">\n                    {value}\n                  </dd>\n                </div>\n              ))}\n            </dl>\n          )}\n          {error && (\n            <p\n              role=\"alert\"\n              id={id + \"-error\"}\n              className=\"text-sm text-destructive\"\n            >\n              {error.message}\n            </p>\n          )}\n          <div className=\"flex flex-wrap justify-end gap-2 border-t border-border/65 pt-3\">\n            {step > 0 && (\n              <Button\n                type=\"button\"\n                variant=\"ghost\"\n                disabled={busy}\n                onClick={() => go(step - 1)}\n              >\n                이전\n              </Button>\n            )}\n            <Button\n              type=\"submit\"\n              loading={busy}\n              className={step === 0 ? \"w-full\" : undefined}\n            >\n              {step === 2 ? \"신청하기\" : \"다음\"}\n              <ArrowRight aria-hidden />\n            </Button>\n          </div>\n        </form>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-application.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Stepper",
+        "path": "@/components/ui/stepper",
+        "props": [
+          "aria-label",
+          "value",
+          "onValueChange",
+          "steps"
+        ]
+      },
+      {
+        "name": "Progress",
+        "path": "@/components/ui/progress",
+        "props": [
+          "value",
+          "aria-label",
+          "className"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "variant",
+          "className",
+          "onClick",
+          "size",
+          "disabled",
+          "aria-label",
+          "loading"
+        ]
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "props": [
+          "name",
+          "autoComplete",
+          "maxLength",
+          "aria-invalid",
+          "value",
+          "onChange",
+          "type",
+          "required"
+        ]
+      },
+      {
+        "name": "Textarea",
+        "path": "@/components/ui/textarea",
+        "props": [
+          "name",
+          "placeholder",
+          "className",
+          "aria-invalid",
+          "maxLength",
+          "value",
+          "onChange"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

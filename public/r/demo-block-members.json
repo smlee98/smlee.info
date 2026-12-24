@@ -1,0 +1,226 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-members",
+  "title": "Member Management",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/alert-dialog.json",
+    "https://smlee.info/r/avatar.json",
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/checkbox.json",
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/select.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/table.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/members.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport {\n  Check,\n  RotateCcw,\n  Search,\n  SearchX,\n  ShieldCheck,\n  UserMinus,\n  UsersRound,\n} from \"lucide-react\"\n\nimport {\n  AlertDialog,\n  AlertDialogAction,\n  AlertDialogCancel,\n  AlertDialogContent,\n  AlertDialogDescription,\n  AlertDialogFooter,\n  AlertDialogHeader,\n  AlertDialogTitle,\n  AlertDialogTrigger,\n} from \"@/components/ui/alert-dialog\"\nimport { Avatar, AvatarFallback } from \"@/components/ui/avatar\"\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport { Checkbox } from \"@/components/ui/checkbox\"\nimport { Input } from \"@/components/ui/input\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\nimport {\n  Table,\n  TableBody,\n  TableCell,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@/components/ui/table\"\n\ntype Role = \"owner\" | \"editor\" | \"viewer\"\nexport type Member = {\n  id: string\n  name: string\n  email: string\n  role: Role\n  activity: string\n}\n\nconst roleNames: Record<Role, string> = {\n  owner: \"소유자\",\n  editor: \"편집자\",\n  viewer: \"뷰어\",\n}\nconst demoMembers: readonly Member[] = [\n  {\n    id: \"sa\",\n    name: \"김서아\",\n    email: \"seoa@example.com\",\n    role: \"owner\",\n    activity: \"방금\",\n  },\n  {\n    id: \"yj\",\n    name: \"박유진\",\n    email: \"yujin@example.com\",\n    role: \"editor\",\n    activity: \"1시간 전\",\n  },\n  {\n    id: \"dm\",\n    name: \"최도민\",\n    email: \"domin@example.com\",\n    role: \"editor\",\n    activity: \"어제\",\n  },\n  {\n    id: \"hr\",\n    name: \"이하린\",\n    email: \"harin@example.com\",\n    role: \"viewer\",\n    activity: \"3일 전\",\n  },\n]\nconst roleOrder: Role[] = [\"owner\", \"editor\", \"viewer\"]\nconst avatarTones = [\n  \"bg-sky-500/12 text-sky-800 dark:text-sky-200\",\n  \"bg-violet-500/12 text-violet-800 dark:text-violet-200\",\n  \"bg-emerald-500/12 text-emerald-800 dark:text-emerald-200\",\n  \"bg-amber-500/12 text-amber-900 dark:text-amber-200\",\n]\n\nexport default function Example({\n  initialMembers = demoMembers,\n  onMembersChange,\n}: {\n  initialMembers?: readonly Member[]\n  onMembersChange?: (next: readonly Member[]) => void\n} = {}) {\n  const heading = useId()\n  const searchRef = useRef<HTMLInputElement>(null)\n  const restore = useRef(false)\n  const leavingRole = useRef(false)\n  const [members, setMembers] = useState(initialMembers)\n  const [query, setQuery] = useState(\"\")\n  const [role, setRole] = useState(\"all\")\n  const [selection, setSelection] = useState<string[]>([])\n  const [action, setAction] = useState<{\n    previous: readonly Member[]\n    message: string\n  }>()\n  const [restored, setRestored] = useState(false)\n  const term = query.trim().toLocaleLowerCase(\"ko-KR\")\n  const visible = members.filter(\n    (member) =>\n      (role === \"all\" || member.role === role) &&\n      [member.name, member.email].some((field) =>\n        field.toLocaleLowerCase(\"ko-KR\").includes(term)\n      )\n  )\n  const eligible = visible\n    .filter(({ role }) => role !== \"owner\")\n    .map(({ id }) => id)\n  const checked =\n    eligible.length > 0 && eligible.every((id) => selection.includes(id))\n  const selected = selection.filter((id) => eligible.includes(id))\n\n  function apply(next: readonly Member[], message: string) {\n    setAction({ previous: members, message })\n    setRestored(false)\n    setMembers(next)\n    onMembersChange?.(next)\n  }\n\n  function undo() {\n    if (!action) return\n    setMembers(action.previous)\n    onMembersChange?.(action.previous)\n    setAction(undefined)\n    setRestored(true)\n    searchRef.current?.focus({ preventScroll: true })\n  }\n\n  return (\n    <section\n      aria-labelledby={heading}\n      data-block-preview=\"members\"\n      className=\"studio-block max-w-[58rem]\"\n    >\n      <header className=\"flex items-center justify-between gap-2 px-4 pt-4 pb-3.5 @min-[34rem]:px-6\">\n        <div className=\"flex items-center gap-2.5\">\n          <span aria-hidden className=\"studio-block-icon grid\">\n            <UsersRound className=\"size-4\" />\n          </span>\n          <div>\n            <p className=\"text-xs leading-4 font-medium text-muted-foreground\">\n              워크스페이스 · 접근 관리\n            </p>\n            <h3\n              id={heading}\n              className=\"text-base leading-snug font-semibold tracking-tight\"\n            >\n              팀 멤버\n            </h3>\n          </div>\n        </div>\n        <Badge\n          variant=\"secondary\"\n          aria-label={\"팀 멤버 \" + members.length + \"명\"}\n        >\n          {members.length}명\n        </Badge>\n      </header>\n      <div className=\"flex flex-wrap items-center gap-2 px-4 pb-3 @min-[34rem]:px-6\">\n        <div className=\"relative min-w-0 flex-1 basis-23 @min-[30rem]:max-w-68\">\n          <Search\n            aria-hidden\n            className=\"pointer-events-none absolute start-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground\"\n          />\n          <Input\n            ref={searchRef}\n            aria-label=\"멤버 검색\"\n            type=\"search\"\n            placeholder=\"이름·이메일\"\n            value={query}\n            onChange={(event) => {\n              setQuery(event.target.value)\n              setSelection([])\n            }}\n            className=\"h-8 ps-8 pe-2 text-sm placeholder:text-xs @max-[18rem]:placeholder:text-[11px]\"\n          />\n        </div>\n        <Select\n          value={role}\n          onValueChange={(next) => {\n            setRole(next)\n            setSelection([])\n          }}\n        >\n          <SelectTrigger size=\"sm\" aria-label=\"역할 필터\" className=\"gap-1.5\">\n            <SelectValue />\n          </SelectTrigger>\n          <SelectContent position=\"popper\" align=\"end\">\n            <SelectItem value=\"all\">모든 역할</SelectItem>\n            {roleOrder.map((option) => (\n              <SelectItem key={option} value={option}>\n                {roleNames[option]}\n              </SelectItem>\n            ))}\n          </SelectContent>\n        </Select>\n      </div>\n\n      <Table aria-label=\"워크스페이스 멤버\" className=\"table-fixed\">\n        <TableHeader className=\"border-y border-border/55 bg-muted/55\">\n          <TableRow className=\"hover:bg-transparent\">\n            <TableHead\n              scope=\"col\"\n              className=\"w-9 ps-4 pe-0 @min-[34rem]:w-12 @min-[34rem]:ps-6\"\n            >\n              <Checkbox\n                aria-label=\"검색 결과의 모든 멤버 선택\"\n                checked={\n                  checked ? true : selected.length ? \"indeterminate\" : false\n                }\n                disabled={!eligible.length}\n                onCheckedChange={(next) =>\n                  setSelection(next === true ? eligible : [])\n                }\n                className=\"align-middle\"\n              />\n            </TableHead>\n            <TableHead scope=\"col\" className=\"px-2\">\n              멤버\n            </TableHead>\n            <TableHead scope=\"col\" className=\"w-22 ps-0 @min-[29rem]:w-29\">\n              역할\n            </TableHead>\n            <TableHead\n              scope=\"col\"\n              className=\"hidden w-28 @min-[34rem]:table-cell\"\n            >\n              마지막 활동\n            </TableHead>\n          </TableRow>\n        </TableHeader>\n        <TableBody>\n          {visible.map((member) => {\n            const index = initialMembers.findIndex(({ id }) => id === member.id)\n            const tone = avatarTones[Math.max(index, 0) % avatarTones.length]\n            const isSelected = selected.includes(member.id)\n            return (\n              <TableRow\n                key={member.id}\n                data-state={isSelected ? \"selected\" : undefined}\n                className=\"data-[state=selected]:bg-(--ui-action,var(--primary))/8\"\n              >\n                <TableCell className=\"ps-4 pe-0 @min-[34rem]:ps-6\">\n                  <Checkbox\n                    disabled={member.role === \"owner\"}\n                    aria-label={member.name + \" 선택\"}\n                    checked={isSelected}\n                    onCheckedChange={(next) =>\n                      setSelection((before) =>\n                        next === true\n                          ? [...before, member.id]\n                          : before.filter((id) => id !== member.id)\n                      )\n                    }\n                    className=\"align-middle\"\n                  />\n                </TableCell>\n                <TableCell className=\"px-2 py-2\">\n                  <div className=\"flex min-w-0 items-center gap-2.5\">\n                    <Avatar\n                      aria-hidden\n                      size=\"sm\"\n                      className=\"hidden @min-[22rem]:flex\"\n                    >\n                      <AvatarFallback className={tone}>\n                        {member.name.slice(-2)}\n                      </AvatarFallback>\n                    </Avatar>\n                    <span className=\"grid min-w-0 gap-0.5\">\n                      <span className=\"truncate text-sm leading-4 font-semibold\">\n                        {member.name}\n                      </span>\n                      <span\n                        className=\"truncate text-xs leading-4 text-muted-foreground\"\n                        title={member.email}\n                      >\n                        {member.email}\n                      </span>\n                    </span>\n                  </div>\n                </TableCell>\n                <TableCell className=\"py-2 ps-0 pe-2.5 @min-[29rem]:pe-3\">\n                  {member.role === \"owner\" ? (\n                    <Badge variant=\"secondary\" className=\"gap-0.5\">\n                      <ShieldCheck\n                        aria-hidden\n                        className=\"hidden @min-[22rem]:block\"\n                      />{\" \"}\n                      소유자\n                    </Badge>\n                  ) : (\n                    <Select\n                      value={member.role}\n                      onValueChange={(next) => {\n                        if (next !== \"editor\" && next !== \"viewer\") return\n                        if (role !== \"all\") {\n                          leavingRole.current = true\n                          setSelection((before) =>\n                            before.filter((id) => id !== member.id)\n                          )\n                        }\n                        apply(\n                          members.map((item) =>\n                            item.id === member.id\n                              ? { ...item, role: next }\n                              : item\n                          ),\n                          member.name + \"님의 역할을 바꿨어요.\"\n                        )\n                      }}\n                    >\n                      <SelectTrigger\n                        aria-label={member.name + \" 역할\"}\n                        size=\"sm\"\n                        className=\"w-full gap-0.5 px-1.5 text-xs @min-[29rem]:w-23 @min-[29rem]:gap-1.5 @min-[29rem]:px-2.5\"\n                      >\n                        <SelectValue />\n                      </SelectTrigger>\n                      <SelectContent\n                        position=\"popper\"\n                        align=\"end\"\n                        onCloseAutoFocus={(event) => {\n                          if (!leavingRole.current) return\n                          leavingRole.current = false\n                          event.preventDefault()\n                          searchRef.current?.focus({ preventScroll: true })\n                        }}\n                      >\n                        <SelectItem value=\"editor\">편집자</SelectItem>\n                        <SelectItem value=\"viewer\">뷰어</SelectItem>\n                      </SelectContent>\n                    </Select>\n                  )}\n                </TableCell>\n                <TableCell className=\"hidden text-xs text-muted-foreground @min-[34rem]:table-cell\">\n                  {member.activity}\n                </TableCell>\n              </TableRow>\n            )\n          })}\n          {visible.length === 0 && (\n            <TableRow className=\"hover:bg-transparent\">\n              <TableCell colSpan={4} className=\"py-7 text-center\">\n                <div className=\"grid justify-items-center gap-2\">\n                  <SearchX\n                    className=\"size-5 text-muted-foreground\"\n                    aria-hidden\n                  />\n                  <p className=\"text-sm font-semibold\">\n                    {members.length\n                      ? \"조건에 맞는 멤버가 없어요\"\n                      : \"아직 멤버가 없어요\"}\n                  </p>\n                  {members.length > 0 && (\n                    <Button\n                      variant=\"secondary\"\n                      size=\"xs\"\n                      onClick={() => {\n                        setQuery(\"\")\n                        setRole(\"all\")\n                        searchRef.current?.focus()\n                      }}\n                    >\n                      검색 조건 초기화\n                    </Button>\n                  )}\n                </div>\n              </TableCell>\n            </TableRow>\n          )}\n        </TableBody>\n      </Table>\n\n      <footer className=\"flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-ee-[21px] rounded-es-[21px] border-t border-border/60 bg-muted/30 px-4 py-1.5 @min-[34rem]:px-6\">\n        <span\n          aria-live=\"polite\"\n          className=\"flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground\"\n        >\n          {selected.length ? (\n            <span className=\"font-semibold text-(--ui-secondary-fg,var(--foreground))\">\n              {selected.length}명 선택\n            </span>\n          ) : action || restored ? (\n            <>\n              <Check\n                aria-hidden\n                className=\"size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400\"\n              />{\" \"}\n              {action?.message ?? \"변경을 되돌렸어요.\"}\n            </>\n          ) : (\n            <>{visible.length}명 표시</>\n          )}\n        </span>\n        {selected.length > 0 ? (\n          <AlertDialog>\n            <AlertDialogTrigger asChild>\n              <Button size=\"sm\" variant=\"destructive-soft\">\n                <UserMinus className=\"size-3.5!\" aria-hidden /> 내보내기\n              </Button>\n            </AlertDialogTrigger>\n            <AlertDialogContent\n              onCloseAutoFocus={(event) => {\n                if (!restore.current) return\n                restore.current = false\n                event.preventDefault()\n                searchRef.current?.focus({ preventScroll: true })\n              }}\n            >\n              <AlertDialogHeader>\n                <AlertDialogTitle>\n                  선택한 {selected.length}명을 내보낼까요?\n                </AlertDialogTitle>\n                <AlertDialogDescription>\n                  내보낸 멤버는 이 워크스페이스를 이용할 수 없어요.\n                </AlertDialogDescription>\n              </AlertDialogHeader>\n              <AlertDialogFooter>\n                <AlertDialogCancel>취소</AlertDialogCancel>\n                <AlertDialogAction\n                  onClick={() => {\n                    restore.current = true\n                    apply(\n                      members.filter(({ id }) => !selected.includes(id)),\n                      selected.length + \"명을 내보냈어요.\"\n                    )\n                    setSelection([])\n                  }}\n                >\n                  내보내기\n                </AlertDialogAction>\n              </AlertDialogFooter>\n            </AlertDialogContent>\n          </AlertDialog>\n        ) : (\n          action && (\n            <Button size=\"sm\" variant=\"ghost\" onClick={undo}>\n              <RotateCcw className=\"size-3.5!\" aria-hidden /> 되돌리기\n            </Button>\n          )\n        )}\n      </footer>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-members.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "variant",
+          "aria-label",
+          "className"
+        ]
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "props": [
+          "ref",
+          "aria-label",
+          "type",
+          "placeholder",
+          "value",
+          "onChange",
+          "className"
+        ]
+      },
+      {
+        "name": "Select",
+        "path": "@/components/ui/select",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "SelectTrigger",
+        "path": "@/components/ui/select",
+        "props": [
+          "size",
+          "aria-label",
+          "className"
+        ]
+      },
+      {
+        "name": "SelectValue",
+        "path": "@/components/ui/select",
+        "props": []
+      },
+      {
+        "name": "SelectContent",
+        "path": "@/components/ui/select",
+        "props": [
+          "position",
+          "align",
+          "onCloseAutoFocus"
+        ]
+      },
+      {
+        "name": "SelectItem",
+        "path": "@/components/ui/select",
+        "props": [
+          "value",
+          "key"
+        ]
+      },
+      {
+        "name": "Table",
+        "path": "@/components/ui/table",
+        "props": [
+          "aria-label",
+          "className"
+        ]
+      },
+      {
+        "name": "TableHeader",
+        "path": "@/components/ui/table",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "TableRow",
+        "path": "@/components/ui/table",
+        "props": [
+          "className",
+          "key",
+          "data-state"
+        ]
+      },
+      {
+        "name": "TableHead",
+        "path": "@/components/ui/table",
+        "props": [
+          "scope",
+          "className"
+        ]
+      },
+      {
+        "name": "Checkbox",
+        "path": "@/components/ui/checkbox",
+        "props": [
+          "aria-label",
+          "checked",
+          "disabled",
+          "onCheckedChange",
+          "className"
+        ]
+      },
+      {
+        "name": "TableBody",
+        "path": "@/components/ui/table",
+        "props": []
+      },
+      {
+        "name": "TableCell",
+        "path": "@/components/ui/table",
+        "props": [
+          "className",
+          "colSpan"
+        ]
+      },
+      {
+        "name": "Avatar",
+        "path": "@/components/ui/avatar",
+        "props": [
+          "aria-hidden",
+          "size",
+          "className"
+        ]
+      },
+      {
+        "name": "AvatarFallback",
+        "path": "@/components/ui/avatar",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant",
+          "size",
+          "onClick"
+        ]
+      },
+      {
+        "name": "AlertDialog",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogTrigger",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "AlertDialogContent",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "onCloseAutoFocus"
+        ]
+      },
+      {
+        "name": "AlertDialogHeader",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogTitle",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogDescription",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogFooter",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogCancel",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogAction",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

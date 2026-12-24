@@ -1,0 +1,122 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-first-record",
+  "title": "First Record",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/dialog.json",
+    "https://smlee.info/r/display.json",
+    "https://smlee.info/r/drop-zone.json",
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/first-record.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState, type FormEvent } from \"react\"\nimport {\n  ChevronDown,\n  FileText,\n  FolderOpen,\n  FolderPlus,\n  Plus,\n  Trash2,\n} from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport { EmptyState } from \"@/components/ui/display\"\nimport { DropZone } from \"@/components/ui/drop-zone\"\nimport { Input } from \"@/components/ui/input\"\n\nconst examples = [\"배포 전 체크리스트\", \"12월 회의 메모\"]\nconst titleLimit = 80\n\nexport default function Example() {\n  const id = useId()\n  const [records, setRecords] = useState<\n    { key: number; title: string; source: string }[]\n  >([])\n  const [notice, setNotice] = useState(\"\")\n  const [open, setOpen] = useState(false)\n  const [name, setName] = useState(\"\")\n  const [invalid, setInvalid] = useState(false)\n  const serial = useRef(0)\n  const heading = useRef<HTMLHeadingElement>(null)\n  const added = useRef(false)\n\n  function add(titles: string[], source: string) {\n    const entries = titles.map((title) => ({\n      key: ++serial.current,\n      title,\n      source,\n    }))\n    setRecords((previous) => [...previous, ...entries])\n    setNotice(\n      titles.length === 1 ? \"자료를 추가했어요.\" : \"예제 자료 2개를 추가했어요.\"\n    )\n  }\n  function create(e: FormEvent<HTMLFormElement>) {\n    e.preventDefault()\n    const title = name.trim()\n    if (!title) {\n      setInvalid(true)\n      return\n    }\n    add([title], \"직접 추가\")\n    added.current = true\n    setOpen(false)\n  }\n  function remove(key: number) {\n    heading.current?.focus({ preventScroll: true })\n    setRecords((previous) => previous.filter((record) => record.key !== key))\n    setNotice(\"자료를 삭제했어요.\")\n  }\n  return (\n    <section\n      data-block-preview=\"first-record\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded grid max-w-[42rem] gap-4 text-sm\"\n    >\n      <header className=\"flex min-w-0 flex-wrap items-center gap-3\">\n        <span className=\"studio-block-icon grid\">\n          <FolderOpen className=\"size-[19px]\" aria-hidden />\n        </span>\n        <div className=\"min-w-0 flex-1\">\n          <p className=\"text-xs text-muted-foreground\">Studio · 작업실 자료</p>\n          <h3\n            id={id}\n            ref={heading}\n            tabIndex={-1}\n            className=\"text-base/5 font-semibold tracking-tight outline-none\"\n          >\n            내 자료\n          </h3>\n        </div>\n        <Badge variant=\"secondary\">{records.length}개</Badge>\n      </header>\n      <Dialog\n        open={open}\n        onOpenChange={(next) => {\n          if (next) {\n            setName(\"\")\n            setInvalid(false)\n            added.current = false\n          }\n          setOpen(next)\n        }}\n      >\n        {records.length === 0 ? (\n          <div className=\"rounded-2xl border border-dashed border-border bg-muted/30 py-3 [&_h3]:text-base\">\n            <EmptyState\n              title=\"아직 자료가 없어요\"\n              description=\"직접 만들거나 예제부터 살펴보세요.\"\n              icon={<FolderPlus />}\n              action={\n                <div className=\"mt-2 flex flex-wrap justify-center gap-1.5\">\n                  <DialogTrigger asChild>\n                    <Button type=\"button\" size=\"sm\">\n                      <Plus aria-hidden />새 자료 만들기\n                    </Button>\n                  </DialogTrigger>\n                  <Button\n                    type=\"button\"\n                    size=\"sm\"\n                    variant=\"tertiary\"\n                    onClick={() => {\n                      heading.current?.focus({ preventScroll: true })\n                      add(examples, \"예제\")\n                    }}\n                  >\n                    예제 불러오기\n                  </Button>\n                </div>\n              }\n            />\n          </div>\n        ) : (\n          <>\n            <ul\n              aria-label=\"작업실 자료\"\n              className=\"divide-y divide-border/60 rounded-2xl border border-border/70\"\n            >\n              {records.map((record) => (\n                <li\n                  key={record.key}\n                  className=\"flex min-w-0 items-center gap-2 px-3 py-2.5\"\n                >\n                  <FileText\n                    className=\"size-4 shrink-0 text-muted-foreground\"\n                    aria-hidden\n                  />\n                  <div className=\"min-w-0 flex-1\">\n                    <p className=\"font-medium wrap-anywhere\">{record.title}</p>\n                    <p className=\"text-xs text-muted-foreground\">\n                      {record.source}\n                    </p>\n                  </div>\n                  <Button\n                    size=\"icon-sm\"\n                    variant=\"ghost\"\n                    type=\"button\"\n                    aria-label={record.title + \" 삭제\"}\n                    onClick={() => remove(record.key)}\n                  >\n                    <Trash2 aria-hidden />\n                  </Button>\n                </li>\n              ))}\n            </ul>\n            <div className=\"flex justify-end\">\n              <DialogTrigger asChild>\n                <Button type=\"button\" size=\"sm\" variant=\"tertiary\">\n                  <Plus aria-hidden />새 자료 만들기\n                </Button>\n              </DialogTrigger>\n            </div>\n          </>\n        )}\n        <DialogContent\n          className=\"sm:max-w-sm\"\n          onCloseAutoFocus={(event) => {\n            if (added.current) {\n              event.preventDefault()\n              heading.current?.focus({ preventScroll: true })\n            }\n          }}\n        >\n          <div className=\"space-y-1.5 pe-6\">\n            <DialogTitle>새 자료 만들기</DialogTitle>\n            <DialogDescription>\n              목록에 표시할 이름을 정해 주세요.\n            </DialogDescription>\n          </div>\n          <form noValidate onSubmit={create} className=\"grid gap-3\">\n            <label htmlFor={id + \"-name\"} className=\"text-[13px] font-medium\">\n              자료 이름\n            </label>\n            <Input\n              id={id + \"-name\"}\n              value={name}\n              maxLength={titleLimit}\n              aria-invalid={invalid || undefined}\n              aria-describedby={invalid ? id + \"-error\" : undefined}\n              onChange={(e) => {\n                setName(e.target.value)\n                setInvalid(false)\n              }}\n              placeholder=\"예: 이번 주 회의 메모\"\n            />\n            {invalid && (\n              <p\n                role=\"alert\"\n                id={id + \"-error\"}\n                className=\"text-xs text-red-700 dark:text-red-300\"\n              >\n                자료 이름을 입력해 주세요.\n              </p>\n            )}\n            <div className=\"flex flex-wrap justify-end gap-2\">\n              <DialogClose asChild>\n                <Button variant=\"tertiary\" size=\"sm\" type=\"button\">\n                  취소\n                </Button>\n              </DialogClose>\n              <Button size=\"sm\" type=\"submit\">\n                만들기\n              </Button>\n            </div>\n          </form>\n        </DialogContent>\n      </Dialog>\n      <details className=\"group rounded-2xl bg-muted/45\">\n        <summary className=\"flex cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-3 py-3 text-[13px] font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none [&::-webkit-details-marker]:hidden\">\n          파일에서 가져오기{\" \"}\n          <ChevronDown\n            className=\"size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none\"\n            aria-hidden\n          />\n        </summary>\n        <div className=\"px-3 pb-3 [&_label]:text-center [&_label]:break-keep\">\n          <DropZone\n            accept={[\".txt\", \".md\"]}\n            maxSize={1_000_000}\n            description=\"TXT·MD 1MB 이하 · 파일 이름만 추가해요.\"\n            onFiles={([file]) => {\n              if (!file) return\n              heading.current?.focus({ preventScroll: true })\n              add([file.name.slice(0, titleLimit)], \"파일에서 추가\")\n            }}\n          />\n        </div>\n      </details>\n      <p role=\"status\" className=\"text-xs text-muted-foreground empty:sr-only\">\n        {notice}\n      </p>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-first-record.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "variant"
+        ]
+      },
+      {
+        "name": "Dialog",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "name": "EmptyState",
+        "path": "@/components/ui/display",
+        "props": [
+          "title",
+          "description",
+          "icon",
+          "action"
+        ]
+      },
+      {
+        "name": "DialogTrigger",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "size",
+          "variant",
+          "onClick",
+          "aria-label"
+        ]
+      },
+      {
+        "name": "DialogContent",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "className",
+          "onCloseAutoFocus"
+        ]
+      },
+      {
+        "name": "DialogTitle",
+        "path": "@/components/ui/dialog",
+        "props": []
+      },
+      {
+        "name": "DialogDescription",
+        "path": "@/components/ui/dialog",
+        "props": []
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "props": [
+          "id",
+          "value",
+          "maxLength",
+          "aria-invalid",
+          "aria-describedby",
+          "onChange",
+          "placeholder"
+        ]
+      },
+      {
+        "name": "DialogClose",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "DropZone",
+        "path": "@/components/ui/drop-zone",
+        "props": [
+          "accept",
+          "maxSize",
+          "description",
+          "onFiles"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -1,0 +1,175 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-invoices",
+  "title": "Invoice History",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/collapsible.json",
+    "https://smlee.info/r/dialog.json",
+    "https://smlee.info/r/select.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/table.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/invoices.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { ChevronDown, ReceiptText } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n} from \"@/components/ui/collapsible\"\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogTitle,\n} from \"@/components/ui/dialog\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\nimport {\n  Table,\n  TableBody,\n  TableCell,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@/components/ui/table\"\n\nconst invoices = [\n  {\n    id: \"ST-2612-04\",\n    date: \"2026-12-24\",\n    item: \"베이직 · 12월\",\n    amount: 9000,\n    paid: false,\n  },\n  {\n    id: \"ST-2611-07\",\n    date: \"2026-11-24\",\n    item: \"팀 요금제 · 11월\",\n    amount: 18000,\n    paid: true,\n  },\n  {\n    id: \"ST-2610-09\",\n    date: \"2026-10-24\",\n    item: \"팀 요금제 · 10월\",\n    amount: 18000,\n    paid: true,\n  },\n  {\n    id: \"ST-2609-01\",\n    date: \"2026-09-24\",\n    item: \"베이직 · 9월\",\n    amount: 9000,\n    paid: true,\n  },\n]\n\nconst number = new Intl.NumberFormat(\"ko-KR\")\nconst won = (amount: number) => number.format(amount) + \"원\"\n\ntype Invoice = (typeof invoices)[number]\ntype Props = { records?: readonly Invoice[] }\n\nfunction Status({ paid }: { paid: boolean }) {\n  return (\n    <Badge\n      variant=\"secondary\"\n      className={\n        paid\n          ? \"bg-emerald-500/10 text-emerald-800 dark:text-emerald-300\"\n          : \"bg-amber-500/10 text-amber-800 dark:text-amber-200\"\n      }\n    >\n      {paid ? \"결제 완료\" : \"결제 예정\"}\n    </Badge>\n  )\n}\n\nexport default function Example({ records = invoices }: Props = {}) {\n  const id = useId()\n  const [month, setMonth] = useState(\"all\")\n  const [status, setStatus] = useState(\"all\")\n  const [receipt, setReceipt] = useState<Invoice | null>(null)\n  const trigger = useRef<HTMLButtonElement>(null)\n  const months = [...new Set(records.map((row) => row.date.slice(0, 7)))]\n    .sort()\n    .reverse()\n  const rows = records.filter(\n    (row) =>\n      (month === \"all\" || row.date.startsWith(month)) &&\n      (status === \"all\" || row.paid === (status === \"paid\"))\n  )\n  const paid = rows.reduce((sum, row) => sum + (row.paid ? row.amount : 0), 0)\n  function receiptButton(row: Invoice) {\n    return row.paid ? (\n      <Button\n        type=\"button\"\n        size=\"sm\"\n        variant=\"tertiary\"\n        onClick={(event) => {\n          trigger.current = event.currentTarget\n          setReceipt(row)\n        }}\n      >\n        영수증 보기\n      </Button>\n    ) : (\n      <span className=\"text-xs text-muted-foreground\">결제 후 발급</span>\n    )\n  }\n\n  return (\n    <section\n      data-block-preview=\"invoices\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded max-w-[50rem] text-sm\"\n    >\n      <header className=\"flex items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <ReceiptText className=\"size-4\" aria-hidden />\n        </span>\n        <div className=\"min-w-0 flex-1\">\n          <p className=\"text-xs text-muted-foreground\">Studio · 결제</p>\n          <h3 id={id} className=\"text-base/5 font-semibold tracking-tight\">\n            청구 내역\n          </h3>\n        </div>\n        <Badge variant=\"outline\">예시</Badge>\n      </header>\n      <div className=\"mt-5 grid grid-cols-2 items-center gap-2 @min-[28rem]:flex\">\n        <Select value={month} onValueChange={setMonth}>\n          <SelectTrigger\n            aria-label=\"청구 기간\"\n            size=\"sm\"\n            className=\"w-full min-w-0 @min-[28rem]:w-fit\"\n          >\n            <SelectValue />\n          </SelectTrigger>\n          <SelectContent>\n            <SelectItem value=\"all\">전체 기간</SelectItem>\n            {months.map((key) => (\n              <SelectItem key={key} value={key}>\n                {key.slice(0, 4)}년 {Number(key.slice(5))}월\n              </SelectItem>\n            ))}\n          </SelectContent>\n        </Select>\n        <Select value={status} onValueChange={setStatus}>\n          <SelectTrigger\n            aria-label=\"결제 상태\"\n            size=\"sm\"\n            className=\"w-full min-w-0 @min-[28rem]:w-fit\"\n          >\n            <SelectValue />\n          </SelectTrigger>\n          <SelectContent>\n            <SelectItem value=\"all\">전체 상태</SelectItem>\n            <SelectItem value=\"paid\">결제 완료</SelectItem>\n            <SelectItem value=\"upcoming\">결제 예정</SelectItem>\n          </SelectContent>\n        </Select>\n      </div>\n      <div\n        role=\"status\"\n        className=\"my-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground\"\n      >\n        <span>{rows.length}건</span>\n        <span>\n          결제 완료 합계{\" \"}\n          <strong className=\"ms-1 font-semibold text-foreground tabular-nums\">\n            {won(paid)}\n          </strong>\n        </span>\n      </div>\n      {rows.length ? (\n        <>\n          <div className=\"hidden overflow-hidden rounded-xl border border-border/70 @min-[34rem]:block\">\n            <Table aria-label=\"청구 목록\">\n              <TableHeader>\n                <TableRow>\n                  <TableHead scope=\"col\">청구일</TableHead>\n                  <TableHead scope=\"col\">항목</TableHead>\n                  <TableHead scope=\"col\">금액</TableHead>\n                  <TableHead scope=\"col\">상태</TableHead>\n                  <TableHead scope=\"col\">영수증</TableHead>\n                </TableRow>\n              </TableHeader>\n              <TableBody>\n                {rows.map((row) => (\n                  <TableRow key={row.id}>\n                    <TableCell className=\"text-muted-foreground\">\n                      {row.date}\n                    </TableCell>\n                    <TableCell className=\"font-medium\">{row.item}</TableCell>\n                    <TableCell className=\"font-medium tabular-nums\">\n                      {won(row.amount)}\n                    </TableCell>\n                    <TableCell>\n                      <Status paid={row.paid} />\n                    </TableCell>\n                    <TableCell>{receiptButton(row)}</TableCell>\n                  </TableRow>\n                ))}\n              </TableBody>\n            </Table>\n          </div>\n          <ul\n            aria-label=\"청구 목록\"\n            className=\"divide-y divide-border/60 overflow-hidden rounded-xl border border-border/70 @min-[34rem]:hidden\"\n          >\n            {rows.map((row) => (\n              <li key={row.id}>\n                <Collapsible>\n                  <CollapsibleTrigger className=\"group flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-3 text-start outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset\">\n                    <span className=\"min-w-0\">\n                      <span className=\"block text-[13px] font-medium break-keep\">\n                        {row.item}\n                      </span>\n                      <time\n                        dateTime={row.date}\n                        className=\"mt-0.5 block text-xs text-muted-foreground\"\n                      >\n                        {row.date}\n                      </time>\n                    </span>\n                    <span className=\"flex shrink-0 items-center gap-1.5 text-[13px] font-semibold tabular-nums\">\n                      {won(row.amount)}\n                      <ChevronDown\n                        className=\"size-3.5 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none\"\n                        aria-hidden\n                      />\n                    </span>\n                  </CollapsibleTrigger>\n                  <CollapsibleContent className=\"flex flex-wrap items-center justify-between gap-2 px-3 pb-3\">\n                    <Status paid={row.paid} />\n                    {receiptButton(row)}\n                  </CollapsibleContent>\n                </Collapsible>\n              </li>\n            ))}\n          </ul>\n        </>\n      ) : (\n        <p className=\"rounded-xl border border-dashed border-border py-7 text-center text-[13px]/5 break-keep text-muted-foreground\">\n          조건에 맞는 청구 내역이 없어요.\n        </p>\n      )}\n      <Dialog\n        open={!!receipt}\n        onOpenChange={(open) => {\n          if (!open) setReceipt(null)\n        }}\n      >\n        <DialogContent\n          className=\"max-w-[min(24rem,calc(100%-2rem))]\"\n          onCloseAutoFocus={(event) => {\n            event.preventDefault()\n            trigger.current?.focus()\n          }}\n        >\n          <DialogTitle>예시 영수증</DialogTitle>\n          <DialogDescription>\n            실제 증빙으로 사용할 수 없는 예시예요.\n          </DialogDescription>\n          {receipt && (\n            <dl className=\"grid gap-2 rounded-xl bg-muted/55 p-3 text-sm\">\n              {[\n                [\"청구 번호\", receipt.id],\n                [\"청구일\", receipt.date],\n                [\"항목\", receipt.item],\n                [\"결제 금액\", won(receipt.amount)],\n              ].map(([label, value]) => (\n                <div\n                  key={label}\n                  className=\"flex flex-wrap justify-between gap-x-2 gap-y-1\"\n                >\n                  <dt className=\"text-muted-foreground\">{label}</dt>\n                  <dd className=\"font-medium tabular-nums\">{value}</dd>\n                </div>\n              ))}\n            </dl>\n          )}\n          <DialogClose asChild>\n            <Button\n              type=\"button\"\n              variant=\"tertiary\"\n              className=\"justify-self-end\"\n            >\n              확인\n            </Button>\n          </DialogClose>\n        </DialogContent>\n      </Dialog>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-invoices.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "variant",
+          "className"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "size",
+          "variant",
+          "onClick",
+          "className"
+        ]
+      },
+      {
+        "name": "Select",
+        "path": "@/components/ui/select",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "SelectTrigger",
+        "path": "@/components/ui/select",
+        "props": [
+          "aria-label",
+          "size",
+          "className"
+        ]
+      },
+      {
+        "name": "SelectValue",
+        "path": "@/components/ui/select",
+        "props": []
+      },
+      {
+        "name": "SelectContent",
+        "path": "@/components/ui/select",
+        "props": []
+      },
+      {
+        "name": "SelectItem",
+        "path": "@/components/ui/select",
+        "props": [
+          "value",
+          "key"
+        ]
+      },
+      {
+        "name": "Table",
+        "path": "@/components/ui/table",
+        "props": [
+          "aria-label"
+        ]
+      },
+      {
+        "name": "TableHeader",
+        "path": "@/components/ui/table",
+        "props": []
+      },
+      {
+        "name": "TableRow",
+        "path": "@/components/ui/table",
+        "props": [
+          "key"
+        ]
+      },
+      {
+        "name": "TableHead",
+        "path": "@/components/ui/table",
+        "props": [
+          "scope"
+        ]
+      },
+      {
+        "name": "TableBody",
+        "path": "@/components/ui/table",
+        "props": []
+      },
+      {
+        "name": "TableCell",
+        "path": "@/components/ui/table",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "Collapsible",
+        "path": "@/components/ui/collapsible",
+        "props": []
+      },
+      {
+        "name": "CollapsibleTrigger",
+        "path": "@/components/ui/collapsible",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "CollapsibleContent",
+        "path": "@/components/ui/collapsible",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "Dialog",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "name": "DialogContent",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "className",
+          "onCloseAutoFocus"
+        ]
+      },
+      {
+        "name": "DialogTitle",
+        "path": "@/components/ui/dialog",
+        "props": []
+      },
+      {
+        "name": "DialogDescription",
+        "path": "@/components/ui/dialog",
+        "props": []
+      },
+      {
+        "name": "DialogClose",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "asChild"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

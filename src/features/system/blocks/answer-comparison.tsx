@@ -1,0 +1,131 @@
+"use client"
+
+import { useId, useState } from "react"
+import { Check, Columns2 } from "lucide-react"
+
+import { Button } from "@/components/ui/button"
+import { ChatMessage, ChatMessageActions } from "@/components/ui/chat-content"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
+const answers = [
+  {
+    id: "A",
+    title: "짧고 명확하게",
+    text: "금요일 새벽 2시부터 3시까지는 점검으로 송금할 수 없어요. 급한 송금은 미리 해주세요.",
+  },
+  {
+    id: "B",
+    title: "이유를 먼저",
+    text: "더 안전한 송금을 위해 금요일 새벽에 시스템을 점검해요. 새벽 2시부터 한 시간 동안 송금이 잠시 멈춰요.",
+  },
+]
+
+export default function Example({
+  onSelect,
+}: {
+  onSelect?: (id: string, text: string) => void
+} = {}) {
+  const id = useId()
+  const [choice, setChoice] = useState("")
+  function choose(value: string) {
+    const answer = answers.find((a) => a.id === value)
+    if (!answer || value === choice) return
+    setChoice(value)
+    onSelect?.(value, answer.text)
+  }
+  function response(answer: (typeof answers)[number], compact: boolean) {
+    const selected = choice === answer.id
+    return (
+      <div
+        data-selected={selected}
+        className="flex h-full min-w-0 flex-col gap-3 rounded-2xl border border-border/80 p-4 transition-colors duration-200 data-[selected=true]:border-[var(--ui-action,var(--primary))]/50 data-[selected=true]:bg-[color-mix(in_oklab,var(--ui-action,var(--primary))_5%,var(--card))] motion-reduce:transition-none"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <h4 className="text-sm font-semibold tracking-tight">
+            {answer.title}
+          </h4>
+          <ChatMessageActions text={answer.text} />
+        </div>
+        <ChatMessage
+          speaker="assistant"
+          roleName={"답변 " + answer.id}
+          className="flex-1"
+        >
+          {answer.text}
+        </ChatMessage>
+        {compact ? (
+          <Button
+            type="button"
+            size="sm"
+            variant={selected ? "secondary" : "tertiary"}
+            aria-pressed={selected}
+            onClick={() => choose(answer.id)}
+          >
+            {selected && <Check aria-hidden />}
+            {answer.id} {selected ? "선택됨" : "선택"}
+          </Button>
+        ) : (
+          <label
+            htmlFor={id + answer.id}
+            className="flex cursor-pointer items-center gap-2 border-t border-border/60 pt-3 text-[13px] font-medium"
+          >
+            <RadioGroupItem
+              id={id + answer.id}
+              value={answer.id}
+              aria-label={answer.id + " 선택"}
+            />
+            {answer.id} {selected ? "선택됨" : "선택"}
+          </label>
+        )}
+      </div>
+    )
+  }
+  return (
+    <section
+      data-block-preview="answer-comparison"
+      aria-labelledby={id}
+      className="studio-block studio-block-padded max-w-[50rem] text-sm"
+    >
+      <header className="mb-4 flex items-center gap-2.5">
+        <span className="studio-block-icon grid">
+          <Columns2 className="size-4" aria-hidden />
+        </span>
+        <h3 id={id} className="text-base/5 font-semibold tracking-tight">
+          어떤 답변이 더 나은가요?
+        </h3>
+      </header>
+      <p className="mb-5 text-sm/6 break-keep text-muted-foreground">
+        금요일 새벽 2시부터 3시까지 송금이 중단돼. 고객에게 보낼 점검 안내를
+        써줘.
+      </p>
+      <RadioGroup
+        aria-label="더 나은 답변"
+        value={choice}
+        onValueChange={choose}
+        className="hidden grid-cols-2 gap-3 @min-[36rem]:grid"
+      >
+        {answers.map((answer) => (
+          <div key={answer.id}>{response(answer, false)}</div>
+        ))}
+      </RadioGroup>
+      <Tabs defaultValue="A" className="@min-[36rem]:hidden">
+        <TabsList className="w-full" aria-label="답변 미리보기">
+          {answers.map((answer) => (
+            <TabsTrigger key={answer.id} value={answer.id} className="flex-1">
+              답변 {answer.id}
+              {choice === answer.id && (
+                <Check aria-label="선택됨" className="size-3.5" />
+              )}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        {answers.map((answer) => (
+          <TabsContent key={answer.id} value={answer.id}>
+            {response(answer, true)}
+          </TabsContent>
+        ))}
+      </Tabs>
+    </section>
+  )
+}

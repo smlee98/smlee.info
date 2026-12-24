@@ -24,6 +24,28 @@
       "--ui-ease": "cubic-bezier(0.2, 0.78, 0.24, 1)",
       "--ui-spring": "cubic-bezier(0.32, 0.72, 0, 1)"
     },
+    ".studio-block": {
+      "container-type": "inline-size",
+      "width": "100%",
+      "min-width": "0",
+      "border": "1px solid color-mix(in oklab, var(--foreground) 9%, transparent)",
+      "border-radius": "clamp(1.125rem, 5cqw, 1.375rem)",
+      "background-color": "var(--card)",
+      "color": "var(--card-foreground)",
+      "box-shadow": "0 1px 2px rgb(22 36 58 / 0.035),\n    0 6px 16px -8px rgb(22 36 58 / 0.085),\n    0 16px 40px -24px rgb(22 36 58 / 0.12)"
+    },
+    ".studio-block-padded": {
+      "padding": "clamp(1rem, 6cqw, 1.5rem)"
+    },
+    ".studio-block-icon": {
+      "place-items": "center",
+      "flex-shrink": "0",
+      "width": "2.25rem",
+      "height": "2.25rem",
+      "border-radius": "0.75rem",
+      "background-color": "color-mix(\n    in oklab,\n    var(--ui-action, var(--primary)) 9%,\n    var(--card)\n  )",
+      "color": "var(--ui-secondary-fg, var(--primary))"
+    },
     "@keyframes ui-indeterminate": {
       "from": {
         "transform": "translateX(-105%)"

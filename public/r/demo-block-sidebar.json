@@ -1,0 +1,153 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-sidebar",
+  "title": "Collapsible Sidebar",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/drawer.json",
+    "https://smlee.info/r/sidebar.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/tooltip.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/sidebar.tsx",
+      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\nimport {\n  BookOpen,\n  ChevronDown,\n  Files,\n  Layers3,\n  LayoutGrid,\n  Menu,\n  PanelLeftClose,\n  PanelLeftOpen,\n  Users,\n} from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Drawer,\n  DrawerContent,\n  DrawerDescription,\n  DrawerHeader,\n  DrawerTitle,\n  DrawerTrigger,\n} from \"@/components/ui/drawer\"\nimport {\n  Sidebar,\n  SidebarContent,\n  SidebarMenu,\n  SidebarMenuButton,\n  SidebarMenuItem,\n  SidebarProvider,\n} from \"@/components/ui/sidebar\"\nimport {\n  Tooltip,\n  TooltipContent,\n  TooltipProvider,\n  TooltipTrigger,\n} from \"@/components/ui/tooltip\"\n\nconst groups = [\n  {\n    label: \"작업실\",\n    items: [\n      {\n        value: \"overview\",\n        name: \"개요\",\n        Icon: LayoutGrid,\n        lead: \"최근 작업을 이어가세요.\",\n        rows: [\"디자인 시스템 개편\", \"12월 배포 노트\"],\n      },\n      {\n        value: \"documents\",\n        name: \"문서\",\n        Icon: Files,\n        lead: \"팀에서 함께 작성하는 문서예요.\",\n        rows: [\"컴포넌트 제작 기준\", \"작업실 가이드\"],\n      },\n    ],\n  },\n  {\n    label: \"팀 리소스\",\n    items: [\n      {\n        value: \"people\",\n        name: \"멤버\",\n        Icon: Users,\n        lead: \"함께 작업하는 팀원이에요.\",\n        rows: [\"김서아 · 소유자\", \"박유진 · 편집자\"],\n      },\n      {\n        value: \"guide\",\n        name: \"가이드\",\n        Icon: BookOpen,\n        lead: \"팀에서 지키는 작업 규칙이에요.\",\n        rows: [\"새 팀원을 위한 안내\", \"공유 권한 확인하기\"],\n      },\n    ],\n  },\n] as const\nconst destinations = groups.flatMap(\n  (group) =>\n    [...group.items] as readonly (typeof groups)[number][\"items\"][number][]\n)\ntype Page = (typeof destinations)[number][\"value\"]\n\nexport default function Example({\n  onNavigate,\n}: { onNavigate?: (page: Page) => void } = {}) {\n  const label = useId()\n  const [page, setPage] = useState<Page>(\"overview\")\n  const [open, setOpen] = useState(true)\n  const [drawer, setDrawer] = useState(false)\n  const [hidden, setHidden] = useState<string[]>([])\n  const current =\n    destinations.find((item) => item.value === page) ?? destinations[0]\n  const { Icon } = current\n  function navigate(next: Page) {\n    setPage(next)\n    setDrawer(false)\n    onNavigate?.(next)\n  }\n\n  function menu(rail = false) {\n    return groups.map((group) => {\n      const collapsed = !rail && hidden.includes(group.label)\n      return (\n        <div key={group.label} className=\"group/nav-section min-w-0\">\n          {!rail && (\n            <Button\n              type=\"button\"\n              variant=\"ghost\"\n              size=\"sm\"\n              onClick={() =>\n                setHidden((previous) =>\n                  collapsed\n                    ? previous.filter((key) => key !== group.label)\n                    : [...previous, group.label]\n                )\n              }\n              aria-expanded={!collapsed}\n              className=\"mb-1 w-full justify-between px-2 text-xs text-muted-foreground\"\n            >\n              <span>{group.label}</span>\n              <ChevronDown\n                aria-hidden\n                className={\n                  \"size-3 transition-transform motion-reduce:transition-none \" +\n                  (collapsed ? \"-rotate-90\" : \"\")\n                }\n              />\n            </Button>\n          )}\n          {!collapsed && (\n            <SidebarMenu aria-label={group.label} className=\"gap-1\">\n              {group.items.map(({ value, name, Icon }) => {\n                const choice = (\n                  <SidebarMenuButton\n                    type=\"button\"\n                    isActive={page === value}\n                    aria-current={page === value ? \"page\" : undefined}\n                    aria-label={name}\n                    onClick={() => navigate(value)}\n                    className={\n                      rail\n                        ? \"mx-auto size-9 justify-center px-0\"\n                        : \"min-h-9 gap-2.5\"\n                    }\n                  >\n                    <Icon aria-hidden />\n                    {!rail && <span>{name}</span>}\n                  </SidebarMenuButton>\n                )\n                return (\n                  <SidebarMenuItem key={value}>\n                    {rail ? (\n                      <Tooltip>\n                        <TooltipTrigger asChild>{choice}</TooltipTrigger>\n                        <TooltipContent side=\"right\">{name}</TooltipContent>\n                      </Tooltip>\n                    ) : (\n                      choice\n                    )}\n                  </SidebarMenuItem>\n                )\n              })}\n            </SidebarMenu>\n          )}\n        </div>\n      )\n    })\n  }\n\n  return (\n    <section\n      data-block-preview=\"sidebar\"\n      aria-labelledby={label}\n      className=\"studio-block max-w-[54rem]\"\n    >\n      <SidebarProvider\n        open={open}\n        keyboardShortcut={false}\n        persistOpenState={false}\n        className=\"flex min-h-0 overflow-hidden rounded-[inherit]\"\n      >\n        <aside\n          className={\n            \"hidden shrink-0 flex-col border-e border-border/70 bg-muted/25 motion-safe:transition-[width] motion-safe:duration-200 @min-[32rem]:flex \" +\n            (open ? \"w-44\" : \"w-14\")\n          }\n          data-rail={open ? \"expanded\" : \"collapsed\"}\n        >\n          <Sidebar\n            collapsible=\"none\"\n            className=\"w-full bg-transparent text-card-foreground\"\n          >\n            <SidebarContent className=\"gap-3 p-2.5\">\n              <TooltipProvider>{menu(!open)}</TooltipProvider>\n            </SidebarContent>\n          </Sidebar>\n        </aside>\n        <div className=\"min-w-0 flex-1\">\n          <header className=\"flex min-h-14 items-center gap-2.5 border-b border-border/65 px-3.5 @min-[32rem]:px-5\">\n            <Button\n              type=\"button\"\n              variant=\"ghost\"\n              size=\"icon-sm\"\n              className=\"hidden @min-[32rem]:inline-flex\"\n              aria-label={open ? \"사이드바 접기\" : \"사이드바 펼치기\"}\n              aria-expanded={open}\n              onClick={() => setOpen(!open)}\n            >\n              {open ? (\n                <PanelLeftClose aria-hidden />\n              ) : (\n                <PanelLeftOpen aria-hidden />\n              )}\n            </Button>\n            <Drawer open={drawer} onOpenChange={setDrawer}>\n              <DrawerTrigger asChild>\n                <Button\n                  type=\"button\"\n                  variant=\"ghost\"\n                  aria-label=\"사이드바 열기\"\n                  size=\"icon-sm\"\n                  className=\"@min-[32rem]:hidden\"\n                >\n                  <Menu aria-hidden />\n                </Button>\n              </DrawerTrigger>\n              <DrawerContent>\n                <DrawerHeader>\n                  <DrawerTitle>Studio 탐색</DrawerTitle>\n                  <DrawerDescription>볼 메뉴를 선택하세요.</DrawerDescription>\n                </DrawerHeader>\n                <div className=\"grid gap-3 px-4 pb-5\">{menu()}</div>\n              </DrawerContent>\n            </Drawer>\n            <span className=\"studio-block-icon grid\">\n              <Layers3 size={16} aria-hidden />\n            </span>\n            <span id={label} className=\"font-semibold\">\n              Studio\n            </span>\n          </header>\n          <div className=\"min-h-52 px-4 py-5 @min-[32rem]:p-6\">\n            <p className=\"mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground\">\n              <Icon aria-hidden size={14} />\n              작업실 / {current.name}\n            </p>\n            <h3\n              className=\"text-xl/7 font-semibold tracking-tight break-keep\"\n              aria-live=\"polite\"\n            >\n              {current.name}\n            </h3>\n            <p className=\"mt-1 text-[13px]/5 break-keep text-muted-foreground\">\n              {current.lead}\n            </p>\n            <ul className=\"mt-4 divide-y divide-border/60 rounded-2xl border border-border/70\">\n              {current.rows.map((row) => (\n                <li\n                  key={row}\n                  className=\"flex items-center gap-2.5 px-3 py-3 text-[13px] font-medium\"\n                >\n                  <Icon\n                    size={14}\n                    className=\"shrink-0 text-muted-foreground\"\n                    aria-hidden\n                  />\n                  <span className=\"min-w-0 break-keep\">{row}</span>\n                </li>\n              ))}\n            </ul>\n          </div>\n        </div>\n      </SidebarProvider>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-sidebar.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "variant",
+          "size",
+          "onClick",
+          "aria-expanded",
+          "className",
+          "aria-label"
+        ]
+      },
+      {
+        "name": "SidebarMenu",
+        "path": "@/components/ui/sidebar",
+        "props": [
+          "aria-label",
+          "className"
+        ]
+      },
+      {
+        "name": "SidebarMenuButton",
+        "path": "@/components/ui/sidebar",
+        "props": [
+          "type",
+          "isActive",
+          "aria-current",
+          "aria-label",
+          "onClick",
+          "className"
+        ]
+      },
+      {
+        "name": "SidebarMenuItem",
+        "path": "@/components/ui/sidebar",
+        "props": [
+          "key"
+        ]
+      },
+      {
+        "name": "Tooltip",
+        "path": "@/components/ui/tooltip",
+        "props": []
+      },
+      {
+        "name": "TooltipTrigger",
+        "path": "@/components/ui/tooltip",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "TooltipContent",
+        "path": "@/components/ui/tooltip",
+        "props": [
+          "side"
+        ]
+      },
+      {
+        "name": "SidebarProvider",
+        "path": "@/components/ui/sidebar",
+        "props": [
+          "open",
+          "keyboardShortcut",
+          "persistOpenState",
+          "className"
+        ]
+      },
+      {
+        "name": "Sidebar",
+        "path": "@/components/ui/sidebar",
+        "props": [
+          "collapsible",
+          "className"
+        ]
+      },
+      {
+        "name": "SidebarContent",
+        "path": "@/components/ui/sidebar",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "TooltipProvider",
+        "path": "@/components/ui/tooltip",
+        "props": []
+      },
+      {
+        "name": "Drawer",
+        "path": "@/components/ui/drawer",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "name": "DrawerTrigger",
+        "path": "@/components/ui/drawer",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "DrawerContent",
+        "path": "@/components/ui/drawer",
+        "props": []
+      },
+      {
+        "name": "DrawerHeader",
+        "path": "@/components/ui/drawer",
+        "props": []
+      },
+      {
+        "name": "DrawerTitle",
+        "path": "@/components/ui/drawer",
+        "props": []
+      },
+      {
+        "name": "DrawerDescription",
+        "path": "@/components/ui/drawer",
+        "props": []
+      }
+    ]
+  },
+  "type": "registry:block"
+}

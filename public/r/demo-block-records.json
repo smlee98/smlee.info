@@ -1,0 +1,108 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-records",
+  "title": "Activity Records",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/calendar.json",
+    "https://smlee.info/r/date-picker.json",
+    "https://smlee.info/r/pagination.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/table.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/records.tsx",
+      "content": "\"use client\"\n\nimport { Fragment, useId, useState } from \"react\"\nimport {\n  ArrowDown,\n  ArrowUp,\n  ChevronDown,\n  ChevronLeft,\n  ChevronRight,\n  History,\n  ListFilter,\n} from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport type { DateRange } from \"@/components/ui/calendar\"\nimport { DateRangePicker } from \"@/components/ui/date-picker\"\nimport { Pagination } from \"@/components/ui/pagination\"\nimport {\n  Table,\n  TableBody,\n  TableCell,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@/components/ui/table\"\n\nexport type WorkRecord = {\n  id: string\n  name: string\n  date: Date\n  owner: string\n  status: \"완료\" | \"진행 중\"\n  description: string\n}\n\nconst sample: WorkRecord[] = [\n  {\n    id: \"W-108\",\n    name: \"12월 활동 보고서\",\n    date: new Date(2026, 11, 23),\n    owner: \"김서아\",\n    status: \"완료\",\n    description: \"주간 방문과 가입 수를 검토했어요.\",\n  },\n  {\n    id: \"W-107\",\n    name: \"문서 접근 권한 점검\",\n    date: new Date(2026, 11, 22),\n    owner: \"박하린\",\n    status: \"완료\",\n    description: \"외부 공유가 켜져 있던 문서 3건을 확인했어요.\",\n  },\n  {\n    id: \"W-106\",\n    name: \"작업실 이관\",\n    date: new Date(2026, 11, 19),\n    owner: \"정지우\",\n    status: \"진행 중\",\n    description: \"이관할 자료를 분류하고 있어요.\",\n  },\n  {\n    id: \"W-105\",\n    name: \"지원팀 요청 분류\",\n    date: new Date(2026, 11, 17),\n    owner: \"김서아\",\n    status: \"완료\",\n    description: \"요청 유형과 담당 팀을 연결했어요.\",\n  },\n  {\n    id: \"W-104\",\n    name: \"사용자 인터뷰\",\n    date: new Date(2026, 11, 14),\n    owner: \"정지우\",\n    status: \"진행 중\",\n    description: \"인터뷰 참가자와 일정을 조율하고 있어요.\",\n  },\n  {\n    id: \"W-103\",\n    name: \"11월 활동 보고서\",\n    date: new Date(2026, 10, 27),\n    owner: \"박하린\",\n    status: \"완료\",\n    description: \"11월 수치를 정리했어요.\",\n  },\n  {\n    id: \"W-102\",\n    name: \"가이드 개정\",\n    date: new Date(2026, 10, 22),\n    owner: \"김서아\",\n    status: \"완료\",\n    description: \"문서 작성과 공유 절차를 수정했어요.\",\n  },\n  {\n    id: \"W-101\",\n    name: \"작업실 백업\",\n    date: new Date(2026, 10, 18),\n    owner: \"정지우\",\n    status: \"완료\",\n    description: \"보관용 사본을 준비했어요.\",\n  },\n]\nconst day = (date: Date) =>\n  new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()\nconst dateText = new Intl.DateTimeFormat(\"ko-KR\", {\n  month: \"numeric\",\n  day: \"numeric\",\n})\nconst collator = new Intl.Collator(\"ko\")\ntype Sort = { by: \"date\" | \"name\"; direction: 1 | -1 }\nconst pageSize = 4\n\nexport default function Example({\n  records = sample,\n}: { records?: readonly WorkRecord[] } = {}) {\n  const id = useId()\n  const [range, setRange] = useState<DateRange>()\n  const [sort, setSort] = useState<Sort>({ by: \"date\", direction: -1 })\n  const [page, setPage] = useState(0)\n  const [expanded, setExpanded] = useState<string>()\n  const filtered = records\n    .filter((row) => {\n      if (!range?.from) return true\n      const current = day(row.date)\n      const from = day(range.from)\n      return current >= from && current <= day(range.to ?? range.from)\n    })\n    .sort(\n      (a, b) =>\n        sort.direction *\n        (sort.by === \"date\"\n          ? day(a.date) - day(b.date)\n          : collator.compare(a.name, b.name))\n    )\n  const pages = Math.max(1, Math.ceil(filtered.length / pageSize))\n  const current = Math.min(page, pages - 1)\n  const visible = filtered.slice(current * pageSize, (current + 1) * pageSize)\n  function sortBy(by: Sort[\"by\"]) {\n    setSort((previous) => ({\n      by,\n      direction:\n        previous.by === by\n          ? previous.direction === 1\n            ? -1\n            : 1\n          : by === \"name\"\n            ? 1\n            : -1,\n    }))\n    setPage(0)\n    setExpanded(undefined)\n  }\n  function updateRange(next?: DateRange) {\n    setRange(next)\n    setPage(0)\n    setExpanded(undefined)\n  }\n  function sortControl(by: Sort[\"by\"], label: string) {\n    const Icon = sort.by === by && sort.direction === 1 ? ArrowUp : ArrowDown\n    return (\n      <Button\n        type=\"button\"\n        size=\"sm\"\n        variant=\"ghost\"\n        className=\"-ms-2 px-2\"\n        onClick={() => sortBy(by)}\n      >\n        {label}\n        {sort.by === by ? (\n          <Icon aria-hidden className=\"size-3\" />\n        ) : (\n          <span aria-hidden className=\"size-3\" />\n        )}\n      </Button>\n    )\n  }\n  return (\n    <section\n      data-block-preview=\"records\"\n      aria-labelledby={id}\n      className=\"studio-block max-w-[54rem]\"\n    >\n      <div className=\"flex flex-wrap items-center justify-between gap-3 border-b border-border/65 p-[clamp(1rem,4cqw,1.5rem)]\">\n        <div className=\"flex min-w-0 items-center gap-3\">\n          <span\n            aria-hidden\n            className=\"studio-block-icon grid @max-[16rem]:hidden\"\n          >\n            <History size={19} />\n          </span>\n          <div>\n            <h2 id={id} className=\"text-base font-semibold tracking-tight\">\n              작업 내역\n            </h2>\n            <p className=\"text-xs text-muted-foreground\">\n              기간별 작업과 진행 상태를 확인해요.\n            </p>\n          </div>\n        </div>\n        <div className=\"flex min-w-0 flex-wrap items-center gap-2\">\n          <DateRangePicker value={range} onValueChange={updateRange} />\n          {range?.from && (\n            <Button\n              type=\"button\"\n              size=\"sm\"\n              variant=\"ghost\"\n              onClick={() => updateRange()}\n            >\n              기간 지우기\n            </Button>\n          )}\n        </div>\n      </div>\n      <Table className=\"w-full table-fixed\">\n        <TableHeader>\n          <TableRow className=\"bg-muted/45 hover:bg-muted/45\">\n            <TableHead\n              scope=\"col\"\n              className=\"ps-4 @min-[34rem]:ps-6\"\n              aria-sort={\n                sort.by === \"name\"\n                  ? sort.direction === 1\n                    ? \"ascending\"\n                    : \"descending\"\n                  : undefined\n              }\n            >\n              {sortControl(\"name\", \"작업\")}\n            </TableHead>\n            <TableHead\n              scope=\"col\"\n              className=\"w-19 px-1.5 @min-[34rem]:w-30 @min-[34rem]:px-3\"\n              aria-sort={\n                sort.by === \"date\"\n                  ? sort.direction === 1\n                    ? \"ascending\"\n                    : \"descending\"\n                  : undefined\n              }\n            >\n              {sortControl(\"date\", \"날짜\")}\n            </TableHead>\n            <TableHead\n              scope=\"col\"\n              className=\"hidden w-30 @min-[34rem]:table-cell\"\n            >\n              담당자\n            </TableHead>\n            <TableHead\n              scope=\"col\"\n              className=\"hidden w-26 @min-[34rem]:table-cell\"\n            >\n              상태\n            </TableHead>\n            <TableHead scope=\"col\" className=\"w-11\">\n              <span className=\"sr-only\">상세</span>\n            </TableHead>\n          </TableRow>\n        </TableHeader>\n        <TableBody>\n          {visible.map((row) => (\n            <Fragment key={row.id}>\n              <TableRow>\n                <TableCell className=\"ps-4 whitespace-normal @min-[34rem]:ps-6\">\n                  <span className=\"block text-xs font-medium text-muted-foreground tabular-nums\">\n                    {row.id}\n                  </span>\n                  <span className=\"font-medium wrap-anywhere\">{row.name}</span>\n                </TableCell>\n                <TableCell className=\"text-[13px] text-muted-foreground tabular-nums\">\n                  {dateText.format(row.date)}\n                </TableCell>\n                <TableCell className=\"hidden whitespace-normal @min-[34rem]:table-cell\">\n                  {row.owner}\n                </TableCell>\n                <TableCell className=\"hidden @min-[34rem]:table-cell\">\n                  <Badge\n                    variant={row.status === \"완료\" ? \"secondary\" : \"outline\"}\n                  >\n                    {row.status}\n                  </Badge>\n                </TableCell>\n                <TableCell className=\"px-1\">\n                  <Button\n                    type=\"button\"\n                    size=\"icon-sm\"\n                    variant=\"ghost\"\n                    aria-label={row.name + \" 상세\"}\n                    aria-expanded={expanded === row.id}\n                    onClick={() =>\n                      setExpanded(expanded === row.id ? undefined : row.id)\n                    }\n                  >\n                    <ChevronDown\n                      aria-hidden\n                      className={expanded === row.id ? \"rotate-180\" : undefined}\n                    />\n                  </Button>\n                </TableCell>\n              </TableRow>\n              {expanded === row.id && (\n                <TableRow>\n                  <TableCell\n                    colSpan={5}\n                    className=\"bg-muted/35 px-4 py-3 text-xs/5 wrap-anywhere whitespace-normal @min-[34rem]:px-6\"\n                  >\n                    <p className=\"font-medium @min-[34rem]:hidden\">\n                      {row.owner} · {row.status}\n                    </p>\n                    <p className=\"text-muted-foreground\">{row.description}</p>\n                  </TableCell>\n                </TableRow>\n              )}\n            </Fragment>\n          ))}\n          {!visible.length && (\n            <TableRow>\n              <TableCell\n                colSpan={5}\n                className=\"py-10 text-center whitespace-normal\"\n              >\n                <ListFilter\n                  aria-hidden\n                  className=\"mx-auto mb-2 size-5 text-muted-foreground\"\n                />\n                <p className=\"font-medium\">이 기간에는 작업이 없어요.</p>\n                {range?.from && (\n                  <Button\n                    type=\"button\"\n                    variant=\"link\"\n                    size=\"sm\"\n                    onClick={() => updateRange()}\n                  >\n                    전체 내역 보기\n                  </Button>\n                )}\n              </TableCell>\n            </TableRow>\n          )}\n        </TableBody>\n      </Table>\n      <div className=\"flex flex-wrap items-center justify-between gap-2 px-4 py-3 @min-[34rem]:px-6\">\n        <span role=\"status\" className=\"text-xs text-muted-foreground\">\n          총 {filtered.length}건\n        </span>\n        <Pagination className=\"mx-0 w-auto items-center gap-1\">\n          <Button\n            type=\"button\"\n            size=\"icon-sm\"\n            variant=\"ghost\"\n            disabled={!current}\n            aria-label=\"이전 페이지\"\n            onClick={() => {\n              setPage(current - 1)\n              setExpanded(undefined)\n            }}\n          >\n            <ChevronLeft aria-hidden />\n          </Button>\n          <span className=\"min-w-10 text-center text-xs tabular-nums\">\n            {current + 1} / {pages}\n          </span>\n          <Button\n            type=\"button\"\n            size=\"icon-sm\"\n            variant=\"ghost\"\n            disabled={current === pages - 1}\n            aria-label=\"다음 페이지\"\n            onClick={() => {\n              setPage(current + 1)\n              setExpanded(undefined)\n            }}\n          >\n            <ChevronRight aria-hidden />\n          </Button>\n        </Pagination>\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-records.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "size",
+          "variant",
+          "className",
+          "onClick",
+          "aria-label",
+          "aria-expanded",
+          "disabled"
+        ]
+      },
+      {
+        "name": "DateRangePicker",
+        "path": "@/components/ui/date-picker",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "Table",
+        "path": "@/components/ui/table",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "TableHeader",
+        "path": "@/components/ui/table",
+        "props": []
+      },
+      {
+        "name": "TableRow",
+        "path": "@/components/ui/table",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "TableHead",
+        "path": "@/components/ui/table",
+        "props": [
+          "scope",
+          "className",
+          "aria-sort"
+        ]
+      },
+      {
+        "name": "TableBody",
+        "path": "@/components/ui/table",
+        "props": []
+      },
+      {
+        "name": "TableCell",
+        "path": "@/components/ui/table",
+        "props": [
+          "className",
+          "colSpan"
+        ]
+      },
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "variant"
+        ]
+      },
+      {
+        "name": "Pagination",
+        "path": "@/components/ui/pagination",
+        "props": [
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

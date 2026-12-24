@@ -1,0 +1,91 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-checklist",
+  "title": "Getting Started",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/checkbox.json",
+    "https://smlee.info/r/collapsible.json",
+    "https://smlee.info/r/progress.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/checklist.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { ChevronDown, CircleCheck, ListChecks, RotateCcw } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport { Checkbox } from \"@/components/ui/checkbox\"\nimport {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n} from \"@/components/ui/collapsible\"\nimport { Progress } from \"@/components/ui/progress\"\n\nconst steps = [\n  {\n    id: \"workspace\",\n    label: \"작업실 만들기\",\n    description: \"함께 쓸 공간의 이름을 정해요.\",\n  },\n  {\n    id: \"profile\",\n    label: \"프로필 꾸미기\",\n    description: \"팀이 나를 알아볼 수 있게 소개해요.\",\n  },\n  {\n    id: \"invite\",\n    label: \"팀원 초대하기\",\n    description: \"같이 작업할 사람을 초대해요.\",\n  },\n  {\n    id: \"document\",\n    label: \"첫 문서 만들기\",\n    description: \"공유하고 싶은 내용을 적어 보세요.\",\n  },\n] as const\ntype Step = (typeof steps)[number][\"id\"]\n\nexport default function Example({\n  initialCompleted = [\"workspace\"],\n  onChange,\n}: {\n  initialCompleted?: readonly Step[]\n  onChange?: (completed: readonly Step[]) => void | Promise<void>\n} = {}) {\n  const id = useId()\n  const [open, setOpen] = useState(true)\n  const [completed, setCompleted] = useState<readonly Step[]>(() => {\n    const defaults = new Set(initialCompleted)\n    return steps.map((step) => step.id).filter((key) => defaults.has(key))\n  })\n  const [previous, setPrevious] = useState<readonly Step[] | null>(null)\n  const [notice, setNotice] = useState(\"\")\n  const [error, setError] = useState(\"\")\n  const request = useRef(false)\n  const checked = completed.length === steps.length\n\n  async function commit(next: readonly Step[], undo = false) {\n    if (request.current) return\n    request.current = true\n    setError(\"\")\n    const current = completed\n    setCompleted(next)\n    try {\n      await onChange?.(next)\n      setPrevious(undo ? null : current)\n      setNotice(\n        undo\n          ? \"마지막 변경을 되돌렸어요.\"\n          : next.length === steps.length\n            ? \"모든 항목을 완료했어요.\"\n            : next.length + \"개 항목을 완료했어요.\"\n      )\n    } catch {\n      setCompleted(current)\n      setError(\"변경을 반영하지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      request.current = false\n    }\n  }\n\n  return (\n    <section\n      aria-labelledby={id + \"-title\"}\n      data-block-preview=\"checklist\"\n      className=\"studio-block studio-block-padded max-w-[26rem]\"\n    >\n      <div className=\"flex min-w-0 items-start gap-3\">\n        <span className=\"studio-block-icon grid\">\n          {checked ? (\n            <CircleCheck aria-hidden className=\"size-5\" />\n          ) : (\n            <ListChecks aria-hidden className=\"size-5\" />\n          )}\n        </span>\n        <div className=\"min-w-0\">\n          <p className=\"text-xs font-medium text-muted-foreground\">\n            Studio · 시작하기\n          </p>\n          <h2\n            id={id + \"-title\"}\n            className=\"text-base/6 font-semibold tracking-tight\"\n          >\n            시작 체크리스트\n          </h2>\n        </div>\n      </div>\n      <Collapsible open={open} onOpenChange={setOpen} className=\"mt-4\">\n        <div className=\"rounded-2xl bg-muted/55 px-3 pb-3\">\n          <CollapsibleTrigger className=\"group flex min-h-10 w-full flex-wrap items-center justify-between gap-1 rounded-lg text-left text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring\">\n            <span className=\"tabular-nums\">\n              {steps.length}개 중 {completed.length}개 완료\n            </span>\n            <span className=\"ms-auto flex items-center gap-1 text-xs text-muted-foreground\">\n              {open ? \"접기\" : \"펼치기\"}\n              <ChevronDown\n                aria-hidden\n                className=\"size-3.5 group-data-[state=open]:rotate-180 motion-safe:transition-transform\"\n              />\n            </span>\n          </CollapsibleTrigger>\n          <Progress\n            className=\"h-1.5\"\n            value={completed.length}\n            max={steps.length}\n            aria-label=\"체크리스트 진행률\"\n            aria-valuetext={\n              completed.length + \"개 완료, 전체 \" + steps.length + \"개\"\n            }\n          />\n        </div>\n        <CollapsibleContent>\n          <ul className=\"mt-2 divide-y divide-border/70\">\n            {steps.map(({ id: key, label, description }) => {\n              const done = completed.includes(key)\n              return (\n                <li key={key}>\n                  <label className=\"flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl px-1 py-2 hover:bg-muted/35\">\n                    <Checkbox\n                      checked={done}\n                      aria-describedby={id + key}\n                      onCheckedChange={(next) =>\n                        commit(\n                          next === true\n                            ? [...completed, key]\n                            : completed.filter((step) => step !== key)\n                        )\n                      }\n                    />\n                    <span className=\"min-w-0 grow\">\n                      <span className=\"block text-sm font-medium\">{label}</span>\n                      <span\n                        id={id + key}\n                        className=\"block text-xs/4 text-muted-foreground\"\n                      >\n                        {description}\n                      </span>\n                    </span>\n                    {done && (\n                      <Badge\n                        variant=\"secondary\"\n                        className=\"shrink-0 @max-[15rem]:hidden\"\n                        aria-hidden\n                      >\n                        완료\n                      </Badge>\n                    )}\n                  </label>\n                </li>\n              )\n            })}\n          </ul>\n        </CollapsibleContent>\n      </Collapsible>\n      <p role=\"status\" className=\"sr-only\">\n        {notice}\n      </p>\n      {error && (\n        <p role=\"alert\" className=\"mt-2 text-xs/5 text-destructive\">\n          {error}\n        </p>\n      )}\n      <div className=\"mt-2 flex flex-wrap items-center justify-between gap-2\">\n        <p className=\"text-xs text-muted-foreground\">\n          {checked\n            ? \"첫 설정을 모두 마쳤어요.\"\n            : \"준비된 항목부터 체크해 보세요.\"}\n        </p>\n        <Button\n          type=\"button\"\n          size=\"sm\"\n          variant=\"ghost\"\n          aria-disabled={previous === null}\n          onClick={() => {\n            if (previous) void commit(previous, true)\n          }}\n        >\n          <RotateCcw aria-hidden /> 되돌리기\n        </Button>\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-checklist.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Collapsible",
+        "path": "@/components/ui/collapsible",
+        "props": [
+          "open",
+          "onOpenChange",
+          "className"
+        ]
+      },
+      {
+        "name": "CollapsibleTrigger",
+        "path": "@/components/ui/collapsible",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "Progress",
+        "path": "@/components/ui/progress",
+        "props": [
+          "className",
+          "value",
+          "max",
+          "aria-label",
+          "aria-valuetext"
+        ]
+      },
+      {
+        "name": "CollapsibleContent",
+        "path": "@/components/ui/collapsible",
+        "props": []
+      },
+      {
+        "name": "Checkbox",
+        "path": "@/components/ui/checkbox",
+        "props": [
+          "checked",
+          "aria-describedby",
+          "onCheckedChange"
+        ]
+      },
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "variant",
+          "className",
+          "aria-hidden"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "size",
+          "variant",
+          "aria-disabled",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

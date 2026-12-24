@@ -1,0 +1,105 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-inbox",
+  "title": "Notification Inbox",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/collapsible.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/tabs.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/inbox.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport {\n  Bell,\n  CheckCheck,\n  ChevronDown,\n  FileText,\n  MessageCircle,\n  UsersRound,\n} from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n} from \"@/components/ui/collapsible\"\nimport { Tabs, TabsContent, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\n\nconst items = [\n  {\n    id: \"mention\",\n    title: \"서아님이 나를 언급했어요\",\n    detail: \"디자인 가이드 · 빈 화면의 안내 문구도 함께 확인해 주세요.\",\n    time: \"방금\",\n    Icon: MessageCircle,\n  },\n  {\n    id: \"review\",\n    title: \"문서 검토를 요청받았어요\",\n    detail: \"12월 배포 노트 · 이번 주 금요일까지 검토해 주세요.\",\n    time: \"32분 전\",\n    Icon: FileText,\n  },\n  {\n    id: \"member\",\n    title: \"하린님이 팀에 합류했어요\",\n    detail: \"Studio · 편집자 권한으로 참여했어요.\",\n    time: \"어제\",\n    Icon: UsersRound,\n  },\n]\n\nexport default function Example({\n  onReadChange,\n}: { onReadChange?: (ids: readonly string[]) => void } = {}) {\n  const id = useId()\n  const [seen, setSeen] = useState<string[]>([\"member\"])\n  const [filter, setFilter] = useState(\"all\")\n  const [open, setOpen] = useState(\"\")\n  const [undo, setUndo] = useState<string[] | null>(null)\n  const [info, setInfo] = useState(\"\")\n  const allTab = useRef<HTMLButtonElement>(null)\n  const tabRef = useRef<HTMLButtonElement>(null)\n  const isRead = (entry: string) => seen.includes(entry)\n  const count = items.length - seen.length\n  function update(next: string[], message: string) {\n    setUndo(seen)\n    setSeen(next)\n    onReadChange?.(next)\n    setInfo(message)\n  }\n  return (\n    <section\n      data-block-preview=\"inbox\"\n      aria-labelledby={id}\n      className=\"studio-block max-w-[26rem] overflow-hidden\"\n    >\n      <header className=\"flex items-center justify-between gap-2 px-4 pt-4 pb-3 @min-[21rem]:px-5\">\n        <div className=\"flex items-center gap-2.5\">\n          <span className=\"studio-block-icon grid\">\n            <Bell aria-hidden size={17} />\n          </span>\n          <div>\n            <p className=\"text-xs/4 text-muted-foreground\">Studio · 팀 활동</p>\n            <h3 id={id} className=\"text-base/5 font-semibold tracking-tight\">\n              알림함\n            </h3>\n          </div>\n        </div>\n        <Button\n          type=\"button\"\n          size=\"sm\"\n          variant=\"ghost\"\n          aria-disabled={!count}\n          onClick={() => {\n            if (!count) return\n            update(\n              items.map((x) => x.id),\n              \"모든 알림을 읽었어요.\"\n            )\n            setOpen(\"\")\n          }}\n          className=\"px-2 text-[12px] @max-[17rem]:[&_svg]:hidden\"\n        >\n          <CheckCheck aria-hidden />\n          모두 읽기\n        </Button>\n      </header>\n      <Tabs\n        value={filter}\n        onValueChange={(next) => {\n          setFilter(next)\n          setOpen(\"\")\n        }}\n      >\n        <TabsList\n          variant=\"line\"\n          className=\"w-full justify-start rounded-none border-b border-border/65 bg-transparent px-4 @min-[21rem]:px-5\"\n        >\n          <TabsTrigger value=\"all\" ref={allTab}>\n            전체\n          </TabsTrigger>\n          <TabsTrigger value=\"unread\" ref={tabRef}>\n            읽지 않음{\" \"}\n            <Badge variant=\"secondary\" className=\"ms-1 h-5 px-1.5 tabular-nums\">\n              {count}\n            </Badge>\n          </TabsTrigger>\n        </TabsList>\n        {[\"all\", \"unread\"].map((value) => (\n          <TabsContent\n            value={value}\n            key={value}\n            className=\"mt-0 min-h-[12rem] px-3 pt-1 @min-[21rem]:px-4\"\n          >\n            {value === \"unread\" && !count ? (\n              <p className=\"grid min-h-[11rem] place-content-center text-center text-sm text-muted-foreground\">\n                읽지 않은 알림이 없어요.\n              </p>\n            ) : (\n              <ul\n                className=\"divide-y divide-border/60\"\n                aria-label={value === \"all\" ? \"전체 알림\" : \"읽지 않은 알림\"}\n              >\n                {items\n                  .filter((row) => value === \"all\" || !isRead(row.id))\n                  .map(({ id: key, title, detail, time, Icon }) => (\n                    <li key={key}>\n                      <Collapsible\n                        open={open === key}\n                        onOpenChange={(next) => setOpen(next ? key : \"\")}\n                      >\n                        <CollapsibleTrigger\n                          id={id + \"-\" + key}\n                          className=\"group flex min-h-14 w-full min-w-0 items-start gap-2 rounded-lg px-2 py-2.5 text-start outline-none hover:bg-muted/55 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset\"\n                        >\n                          <span className=\"grid size-7 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground @max-[17rem]:hidden\">\n                            <Icon aria-hidden size={14} />\n                          </span>\n                          <span className=\"grid min-w-0 flex-1 gap-0.5\">\n                            <span className=\"flex items-start gap-1.5 text-[13px]/5 font-medium break-keep\">\n                              {!isRead(key) && (\n                                <>\n                                  <span\n                                    aria-hidden\n                                    className=\"mt-2 size-1.5 shrink-0 rounded-full bg-(--ui-action,var(--primary))\"\n                                  />\n                                  <span className=\"sr-only\">안 읽음: </span>\n                                </>\n                              )}\n                              {title}\n                            </span>\n                            <span className=\"text-xs text-muted-foreground\">\n                              {time}\n                            </span>\n                          </span>\n                          <ChevronDown\n                            aria-hidden\n                            className=\"mt-1 size-3.5 shrink-0 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none\"\n                          />\n                        </CollapsibleTrigger>\n                        <CollapsibleContent className=\"px-2 pb-3 @min-[17rem]:ps-11\">\n                          <p className=\"text-xs/5 break-keep text-muted-foreground\">\n                            {detail}\n                          </p>\n                          {!isRead(key) && (\n                            <Button\n                              type=\"button\"\n                              variant=\"tertiary\"\n                              size=\"xs\"\n                              className=\"mt-2\"\n                              onClick={() => {\n                                update([...seen, key], \"읽음으로 표시했어요.\")\n                                setOpen(\"\")\n                                if (filter === \"unread\")\n                                  tabRef.current?.focus({ preventScroll: true })\n                                else\n                                  document\n                                    .getElementById(id + \"-\" + key)\n                                    ?.focus({ preventScroll: true })\n                              }}\n                            >\n                              읽음 표시\n                            </Button>\n                          )}\n                        </CollapsibleContent>\n                      </Collapsible>\n                    </li>\n                  ))}\n              </ul>\n            )}\n          </TabsContent>\n        ))}\n      </Tabs>\n      <footer className=\"flex min-h-12 flex-wrap items-center justify-between gap-1.5 border-t border-border/65 bg-muted/20 px-4 py-2\">\n        <span role=\"status\" className=\"text-xs text-muted-foreground\">\n          {info || `읽지 않은 알림 ${count}개`}\n        </span>\n        {undo && (\n          <Button\n            type=\"button\"\n            variant=\"ghost\"\n            size=\"xs\"\n            onClick={() => {\n              setSeen(undo)\n              onReadChange?.(undo)\n              setUndo(null)\n              setInfo(\"읽음 상태를 되돌렸어요.\")\n              if (filter === \"unread\")\n                tabRef.current?.focus({ preventScroll: true })\n              else allTab.current?.focus({ preventScroll: true })\n            }}\n          >\n            되돌리기\n          </Button>\n        )}\n      </footer>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-inbox.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "size",
+          "variant",
+          "aria-disabled",
+          "onClick",
+          "className"
+        ]
+      },
+      {
+        "name": "Tabs",
+        "path": "@/components/ui/tabs",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "TabsList",
+        "path": "@/components/ui/tabs",
+        "props": [
+          "variant",
+          "className"
+        ]
+      },
+      {
+        "name": "TabsTrigger",
+        "path": "@/components/ui/tabs",
+        "props": [
+          "value",
+          "ref"
+        ]
+      },
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "variant",
+          "className"
+        ]
+      },
+      {
+        "name": "TabsContent",
+        "path": "@/components/ui/tabs",
+        "props": [
+          "value",
+          "key",
+          "className"
+        ]
+      },
+      {
+        "name": "Collapsible",
+        "path": "@/components/ui/collapsible",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "name": "CollapsibleTrigger",
+        "path": "@/components/ui/collapsible",
+        "props": [
+          "id",
+          "className"
+        ]
+      },
+      {
+        "name": "CollapsibleContent",
+        "path": "@/components/ui/collapsible",
+        "props": [
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

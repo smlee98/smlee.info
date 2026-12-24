@@ -1,0 +1,156 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-contacts",
+  "title": "Contact Methods",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/alert-dialog.json",
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/dropdown-menu.json",
+    "https://smlee.info/r/input-otp.json",
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/contacts.tsx",
+      "content": "\"use client\"\n\nimport { useId, useLayoutEffect, useRef, useState, type FormEvent } from \"react\"\nimport { Ellipsis, KeyRound, Mail, Plus } from \"lucide-react\"\n\nimport {\n  AlertDialog,\n  AlertDialogAction,\n  AlertDialogCancel,\n  AlertDialogContent,\n  AlertDialogDescription,\n  AlertDialogFooter,\n  AlertDialogHeader,\n  AlertDialogTitle,\n} from \"@/components/ui/alert-dialog\"\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  DropdownMenu,\n  DropdownMenuContent,\n  DropdownMenuItem,\n  DropdownMenuTrigger,\n} from \"@/components/ui/dropdown-menu\"\nimport { Input } from \"@/components/ui/input\"\nimport { InputOTP } from \"@/components/ui/input-otp\"\n\nexport type Contact = { email: string; primary: boolean }\nconst initial: Contact[] = [\n  { email: \"seoa@example.com\", primary: true },\n  { email: \"seoa.work@example.com\", primary: false },\n]\n\nexport default function Example({\n  onChange,\n}: { onChange?: (contacts: Contact[]) => void } = {}) {\n  const id = useId()\n  const [contacts, setContacts] = useState(initial)\n  const [step, setStep] = useState<\"closed\" | \"email\" | \"code\">(\"closed\")\n  const [email, setEmail] = useState(\"\")\n  const [code, setCode] = useState(\"\")\n  const [notice, setNotice] = useState(\"\")\n  const [error, setError] = useState(\"\")\n  const [removing, setRemoving] = useState(\"\")\n  const add = useRef<HTMLButtonElement>(null)\n  const address = useRef<HTMLInputElement>(null)\n  const otp = useRef<HTMLInputElement>(null)\n  const triggers = useRef(new Map<string, HTMLButtonElement>())\n  const returnFocus = useRef<HTMLButtonElement | null>(null)\n\n  useLayoutEffect(() => {\n    if (step === \"email\") address.current?.focus({ preventScroll: true })\n    if (step === \"code\") otp.current?.focus({ preventScroll: true })\n  }, [step])\n\n  function update(next: Contact[], message: string) {\n    setContacts(next)\n    setNotice(message)\n    onChange?.(next)\n  }\n\n  function closeForm() {\n    setStep(\"closed\")\n    setError(\"\")\n    setCode(\"\")\n    requestAnimationFrame(() => add.current?.focus({ preventScroll: true }))\n  }\n\n  function submit(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault()\n    setError(\"\")\n    if (step === \"email\") {\n      const normalized = email.trim().toLowerCase()\n      if (!normalized || !address.current?.validity.valid) {\n        setError(\"이메일 주소를 확인해 주세요.\")\n        address.current?.focus()\n      } else if (contacts.some((contact) => contact.email === normalized)) {\n        setError(\"이미 등록된 이메일이에요.\")\n        address.current?.focus()\n      } else {\n        setEmail(normalized)\n        setStep(\"code\")\n      }\n    } else if (code !== \"483291\") {\n      setError(\"인증 코드가 일치하지 않아요.\")\n      otp.current?.focus()\n    } else {\n      update([...contacts, { email, primary: false }], \"이메일을 추가했어요.\")\n      closeForm()\n    }\n  }\n\n  return (\n    <section\n      aria-labelledby={id + \"-title\"}\n      data-block-preview=\"contacts\"\n      className=\"studio-block studio-block-padded max-w-[50rem]\"\n    >\n      <div className=\"flex flex-wrap items-start justify-between gap-3 border-b border-border/70 pb-4\">\n        <div>\n          <h2\n            id={id + \"-title\"}\n            className=\"text-base/5 font-semibold tracking-tight break-keep\"\n          >\n            연락처 관리\n          </h2>\n          <p className=\"mt-1 text-sm break-keep text-muted-foreground\">\n            새 이메일을 확인하고 기본 연락처를 정해요.\n          </p>\n        </div>\n        <Button\n          type=\"button\"\n          ref={add}\n          size=\"sm\"\n          variant=\"outline\"\n          aria-expanded={step !== \"closed\"}\n          onClick={() => {\n            if (step !== \"closed\") return closeForm()\n            setNotice(\"\")\n            setEmail(\"\")\n            setStep(\"email\")\n          }}\n        >\n          <Plus aria-hidden />\n          이메일 추가\n        </Button>\n      </div>\n      <div\n        className={\n          step === \"closed\"\n            ? \"mt-3\"\n            : \"mt-3 grid min-w-0 grid-cols-1 gap-4 @min-[40rem]:grid-cols-[1.05fr_1fr] @min-[40rem]:items-start\"\n        }\n      >\n        <ul\n          aria-label=\"연락처 목록\"\n          className=\"min-w-0 divide-y divide-border/65\"\n        >\n          {contacts.map((contact) => (\n            <li\n              key={contact.email}\n              className=\"flex min-w-0 items-center gap-2 py-3\"\n            >\n              <span className=\"grid size-8 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground @max-[17rem]:hidden\">\n                <Mail className=\"size-4\" aria-hidden />\n              </span>\n              <div className=\"flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5\">\n                <span className=\"min-w-0 text-sm font-medium wrap-anywhere @max-[17rem]:text-[13px]\">\n                  {contact.email}\n                </span>\n                {contact.primary && <Badge variant=\"secondary\">기본</Badge>}\n              </div>\n              {!contact.primary && (\n                <DropdownMenu>\n                  <DropdownMenuTrigger asChild>\n                    <Button\n                      type=\"button\"\n                      size=\"icon-sm\"\n                      variant=\"ghost\"\n                      aria-label={contact.email + \" 관리\"}\n                      ref={(button) => {\n                        if (button) triggers.current.set(contact.email, button)\n                        else triggers.current.delete(contact.email)\n                      }}\n                    >\n                      <Ellipsis aria-hidden />\n                    </Button>\n                  </DropdownMenuTrigger>\n                  <DropdownMenuContent align=\"end\">\n                    <DropdownMenuItem\n                      onSelect={() => {\n                        update(\n                          contacts.map((item) => ({\n                            ...item,\n                            primary: item.email === contact.email,\n                          })),\n                          \"기본 이메일을 바꿨어요.\"\n                        )\n                        requestAnimationFrame(() =>\n                          add.current?.focus({ preventScroll: true })\n                        )\n                      }}\n                    >\n                      기본 이메일로 지정\n                    </DropdownMenuItem>\n                    <DropdownMenuItem\n                      onSelect={() => {\n                        returnFocus.current =\n                          triggers.current.get(contact.email) ?? null\n                        setRemoving(contact.email)\n                      }}\n                    >\n                      이메일 삭제\n                    </DropdownMenuItem>\n                  </DropdownMenuContent>\n                </DropdownMenu>\n              )}\n            </li>\n          ))}\n        </ul>\n        {step !== \"closed\" && (\n          <form\n            onSubmit={submit}\n            noValidate\n            className=\"grid min-w-0 grid-cols-1 gap-3 rounded-2xl border border-border/70 bg-muted/35 p-3.5\"\n          >\n            {step === \"email\" ? (\n              <div className=\"grid min-w-0 grid-cols-1 gap-1.5\">\n                <label\n                  className=\"text-sm font-semibold\"\n                  htmlFor={id + \"-email\"}\n                >\n                  새 이메일\n                </label>\n                <Input\n                  id={id + \"-email\"}\n                  ref={address}\n                  type=\"email\"\n                  maxLength={254}\n                  required\n                  value={email}\n                  placeholder=\"name@example.com\"\n                  aria-invalid={Boolean(error)}\n                  aria-describedby={error ? id + \"-error\" : undefined}\n                  onChange={(event) => {\n                    setEmail(event.target.value)\n                    setError(\"\")\n                  }}\n                />\n              </div>\n            ) : (\n              <div className=\"grid min-w-0 grid-cols-1 gap-1.5\">\n                <label\n                  className=\"flex items-center gap-2 text-sm font-semibold\"\n                  htmlFor={id + \"-code\"}\n                >\n                  <KeyRound className=\"size-4\" aria-hidden />\n                  인증 코드\n                </label>\n                <p\n                  id={id + \"-hint\"}\n                  className=\"text-xs wrap-anywhere text-muted-foreground\"\n                >\n                  메일은 보내지 않아요. 예제 코드{\" \"}\n                  <strong className=\"text-foreground\">483291</strong>을 입력해\n                  주세요.\n                </p>\n                <InputOTP\n                  className=\"w-full [&_[data-slot=input-otp-slot]]:min-w-0 [&_[data-slot=input-otp-slot]]:flex-1 [&>span]:w-full [&>span]:max-w-56\"\n                  ref={otp}\n                  id={id + \"-code\"}\n                  value={code}\n                  aria-invalid={Boolean(error)}\n                  aria-describedby={\n                    id + \"-hint\" + (error ? \" \" + id + \"-error\" : \"\")\n                  }\n                  onChange={(value) => {\n                    setCode(value)\n                    setError(\"\")\n                  }}\n                />\n              </div>\n            )}\n            {error && (\n              <p\n                role=\"alert\"\n                id={id + \"-error\"}\n                className=\"text-xs text-destructive\"\n              >\n                {error}\n              </p>\n            )}\n            <div className=\"flex flex-wrap justify-end gap-1\">\n              <Button\n                type=\"button\"\n                size=\"sm\"\n                variant=\"ghost\"\n                onClick={closeForm}\n              >\n                취소\n              </Button>\n              <Button type=\"submit\" size=\"sm\">\n                {step === \"email\" ? \"인증하기\" : \"코드 확인\"}\n              </Button>\n            </div>\n          </form>\n        )}\n      </div>\n      <p role=\"status\" className=\"mt-2 text-xs leading-5 text-muted-foreground\">\n        {notice ||\n          \"기본 이메일은 먼저 다른 주소를 기본으로 지정한 뒤 삭제할 수 있어요.\"}\n      </p>\n      <AlertDialog\n        open={Boolean(removing)}\n        onOpenChange={(open) => {\n          if (!open) setRemoving(\"\")\n        }}\n      >\n        <AlertDialogContent\n          onCloseAutoFocus={(event) => {\n            event.preventDefault()\n            const previous = returnFocus.current\n            if (previous?.isConnected) previous.focus({ preventScroll: true })\n            else add.current?.focus({ preventScroll: true })\n          }}\n        >\n          <AlertDialogHeader>\n            <AlertDialogTitle>이메일을 삭제할까요?</AlertDialogTitle>\n            <AlertDialogDescription className=\"wrap-anywhere\">\n              {removing} 주소를 연락처에서 지워요. 나중에 다시 인증해 추가할 수\n              있어요.\n            </AlertDialogDescription>\n          </AlertDialogHeader>\n          <AlertDialogFooter>\n            <AlertDialogCancel>취소</AlertDialogCancel>\n            <AlertDialogAction\n              className=\"bg-destructive text-white hover:bg-destructive/85\"\n              onClick={() => {\n                update(\n                  contacts.filter(\n                    (item) => item.email !== removing || item.primary\n                  ),\n                  \"이메일을 삭제했어요.\"\n                )\n                setRemoving(\"\")\n              }}\n            >\n              삭제하기\n            </AlertDialogAction>\n          </AlertDialogFooter>\n        </AlertDialogContent>\n      </AlertDialog>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-contacts.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "ref",
+          "size",
+          "variant",
+          "aria-expanded",
+          "onClick",
+          "aria-label"
+        ]
+      },
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "variant"
+        ]
+      },
+      {
+        "name": "DropdownMenu",
+        "path": "@/components/ui/dropdown-menu",
+        "props": []
+      },
+      {
+        "name": "DropdownMenuTrigger",
+        "path": "@/components/ui/dropdown-menu",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "DropdownMenuContent",
+        "path": "@/components/ui/dropdown-menu",
+        "props": [
+          "align"
+        ]
+      },
+      {
+        "name": "DropdownMenuItem",
+        "path": "@/components/ui/dropdown-menu",
+        "props": [
+          "onSelect"
+        ]
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "props": [
+          "id",
+          "ref",
+          "type",
+          "maxLength",
+          "required",
+          "value",
+          "placeholder",
+          "aria-invalid",
+          "aria-describedby",
+          "onChange"
+        ]
+      },
+      {
+        "name": "InputOTP",
+        "path": "@/components/ui/input-otp",
+        "props": [
+          "className",
+          "ref",
+          "id",
+          "value",
+          "aria-invalid",
+          "aria-describedby",
+          "onChange"
+        ]
+      },
+      {
+        "name": "AlertDialog",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "name": "AlertDialogContent",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "onCloseAutoFocus"
+        ]
+      },
+      {
+        "name": "AlertDialogHeader",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogTitle",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogDescription",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "AlertDialogFooter",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogCancel",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogAction",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "className",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

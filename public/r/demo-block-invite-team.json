@@ -1,0 +1,114 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-invite-team",
+  "title": "Team Invitations",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/label.json",
+    "https://smlee.info/r/select.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/tag-group.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/invite-team.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { Check, MailPlus, Send } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Input } from \"@/components/ui/input\"\nimport { Label } from \"@/components/ui/label\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\nimport { TagGroup } from \"@/components/ui/tag-group\"\n\ntype Role = \"editor\" | \"viewer\"\ntype Invitation = { email: string; role: Role }\ntype Props = {\n  /** Return only the email addresses that failed to send. */\n  onInvite?: (\n    invitations: Invitation[]\n  ) => readonly string[] | Promise<readonly string[]>\n}\nconst roleNames = { editor: \"편집자\", viewer: \"뷰어\" }\nconst sample = [\"yujin@example.com\", \"harin@example.com\"]\n\nexport default function Example({ onInvite }: Props = {}) {\n  const id = useId()\n  const input = useRef<HTMLInputElement>(null)\n  const busy = useRef(false)\n  const [draft, setDraft] = useState(\"\")\n  const [list, setList] = useState<string[]>(onInvite ? [] : sample)\n  const [role, setRole] = useState<Role>(\"editor\")\n  const [sent, setSent] = useState<string[]>([])\n  const [failed, setFailed] = useState<string[]>([])\n  const [saving, setSaving] = useState(false)\n  const [error, setError] = useState(\"\")\n\n  function add() {\n    const values = draft\n      .toLowerCase()\n      .split(/[\\s,;]+/)\n      .filter(Boolean)\n    if (!values.length) {\n      setError(\"추가할 이메일을 입력해 주세요.\")\n      input.current?.focus()\n      return\n    }\n    if (\n      values.some(\n        (value) =>\n          value.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value)\n      )\n    ) {\n      setError(\"이메일 주소를 확인해 주세요.\")\n      input.current?.focus()\n      return\n    }\n    const next = [\n      ...new Set([...list, ...values.filter((value) => !sent.includes(value))]),\n    ]\n    if (next.length > 10) {\n      setError(\"한 번에 최대 10명까지 추가할 수 있어요.\")\n      return\n    }\n    setList(next)\n    setDraft(\"\")\n    setError(\n      next.length === list.length ? \"이미 추가했거나 초대한 이메일이에요.\" : \"\"\n    )\n    input.current?.focus()\n  }\n\n  async function invite() {\n    if (busy.current || !list.length) return\n    if (draft.trim()) {\n      setError(\"입력한 이메일을 먼저 목록에 추가해 주세요.\")\n      input.current?.focus()\n      return\n    }\n    busy.current = true\n    setSaving(true)\n    setError(\"\")\n    try {\n      const notSent = onInvite\n        ? await onInvite(list.map((email) => ({ email, role })))\n        : list.filter(\n            (email) => email === \"harin@example.com\" && !failed.includes(email)\n          )\n      const remains = list.filter((email) => notSent.includes(email))\n      setSent((previous) => [\n        ...previous,\n        ...list.filter((email) => !notSent.includes(email)),\n      ])\n      setList(remains)\n      setFailed(remains)\n    } catch {\n      setError(\"초대를 보내지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      busy.current = false\n      setSaving(false)\n    }\n  }\n\n  return (\n    <section\n      aria-labelledby={id + \"-title\"}\n      data-block-preview=\"invite-team\"\n      className=\"studio-block studio-block-padded max-w-[26rem]\"\n    >\n      <span className=\"studio-block-icon mb-4 grid\">\n        <MailPlus className=\"size-5\" aria-hidden />\n      </span>\n      <h2 id={id + \"-title\"} className=\"text-xl/7 font-semibold tracking-tight\">\n        팀원 초대\n      </h2>\n      <p className=\"mt-1 text-sm text-muted-foreground\">\n        작업실에 함께할 사람을 추가해 주세요.\n      </p>\n      <div className=\"mt-5 grid gap-2\">\n        <Label htmlFor={id + \"-email\"}>이메일</Label>\n        <div className=\"flex min-w-0 items-center gap-2\">\n          <Input\n            ref={input}\n            id={id + \"-email\"}\n            className=\"min-w-0\"\n            placeholder=\"me@team.kr\"\n            type=\"text\"\n            inputMode=\"email\"\n            autoCapitalize=\"none\"\n            spellCheck={false}\n            aria-describedby={id + \"-hint\"}\n            aria-invalid={!!error}\n            value={draft}\n            readOnly={saving}\n            onChange={(e) => {\n              setDraft(e.target.value)\n              setError(\"\")\n            }}\n            onKeyDown={(e) => {\n              if (\n                e.key === \"Enter\" &&\n                !e.nativeEvent.isComposing &&\n                e.keyCode !== 229\n              ) {\n                e.preventDefault()\n                if (!saving) add()\n              }\n            }}\n          />\n          <Button\n            type=\"button\"\n            size=\"sm\"\n            variant=\"secondary\"\n            disabled={saving}\n            onClick={add}\n          >\n            추가\n          </Button>\n        </div>\n        <p id={id + \"-hint\"} className=\"text-xs text-muted-foreground\">\n          여러 주소는 쉼표나 공백으로 구분해 주세요.\n        </p>\n        {list.length > 0 && (\n          <div className=\"mt-0.5 [&_li]:max-w-full [&_li]:wrap-anywhere [&_li_button]:shrink-0\">\n            <fieldset disabled={saving} aria-label=\"초대할 이메일 편집\">\n              <TagGroup\n                label=\"초대할 이메일\"\n                items={list.map((email) => ({ value: email, label: email }))}\n                onRemove={(email) => {\n                  setList(list.filter((value) => value !== email))\n                  setFailed(failed.filter((value) => value !== email))\n                  if (list.length === 1)\n                    requestAnimationFrame(() => input.current?.focus())\n                }}\n              />\n            </fieldset>\n          </div>\n        )}\n      </div>\n      <div className=\"mt-4 grid gap-2\">\n        <Label htmlFor={id + \"-role\"}>역할</Label>\n        <Select\n          value={role}\n          onValueChange={(value) => setRole(value as Role)}\n          disabled={saving}\n        >\n          <SelectTrigger id={id + \"-role\"} className=\"w-full\">\n            <SelectValue />\n          </SelectTrigger>\n          <SelectContent>\n            {Object.entries(roleNames).map(([key, label]) => (\n              <SelectItem key={key} value={key}>\n                {label}\n              </SelectItem>\n            ))}\n          </SelectContent>\n        </Select>\n        <p className=\"text-xs text-muted-foreground\">\n          {role === \"editor\"\n            ? \"문서를 보고 수정할 수 있어요.\"\n            : \"문서를 볼 수 있지만 수정할 수 없어요.\"}\n        </p>\n      </div>\n      {error && (\n        <p role=\"alert\" className=\"mt-3 text-xs/5 text-destructive\">\n          {error}\n        </p>\n      )}\n      <div role=\"status\" className=\"space-y-2 text-xs/5 not-empty:mt-4\">\n        {sent.length > 0 && (\n          <p className=\"flex items-center gap-1.5 text-muted-foreground\">\n            <Check className=\"size-3.5\" aria-hidden />\n            {sent.length}명에게 초대를 보냈어요{onInvite ? \".\" : \" (시연).\"}\n          </p>\n        )}\n        {failed.length > 0 && (\n          <p className=\"font-medium text-destructive\">\n            {failed.length}명에게는 보내지 못했어요. 남은 주소만 다시 보낼 수\n            있어요.\n          </p>\n        )}\n      </div>\n      <Button\n        type=\"button\"\n        className=\"mt-3 w-full\"\n        loading={saving}\n        disabled={!list.length}\n        onClick={invite}\n      >\n        <Send aria-hidden />\n        {failed.length ? \"남은 초대 다시 보내기\" : \"초대 보내기\"}\n      </Button>\n      {!onInvite && (\n        <p className=\"mt-3 text-xs text-muted-foreground\">\n          예제에서는 이메일을 보내지 않아요.\n        </p>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-invite-team.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Label",
+        "path": "@/components/ui/label",
+        "props": [
+          "htmlFor"
+        ]
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "props": [
+          "ref",
+          "id",
+          "className",
+          "placeholder",
+          "type",
+          "inputMode",
+          "autoCapitalize",
+          "spellCheck",
+          "aria-describedby",
+          "aria-invalid",
+          "value",
+          "readOnly",
+          "onChange",
+          "onKeyDown"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "size",
+          "variant",
+          "disabled",
+          "onClick",
+          "className",
+          "loading"
+        ]
+      },
+      {
+        "name": "TagGroup",
+        "path": "@/components/ui/tag-group",
+        "props": [
+          "label",
+          "items",
+          "onRemove"
+        ]
+      },
+      {
+        "name": "Select",
+        "path": "@/components/ui/select",
+        "props": [
+          "value",
+          "onValueChange",
+          "disabled"
+        ]
+      },
+      {
+        "name": "SelectTrigger",
+        "path": "@/components/ui/select",
+        "props": [
+          "id",
+          "className"
+        ]
+      },
+      {
+        "name": "SelectValue",
+        "path": "@/components/ui/select",
+        "props": []
+      },
+      {
+        "name": "SelectContent",
+        "path": "@/components/ui/select",
+        "props": []
+      },
+      {
+        "name": "SelectItem",
+        "path": "@/components/ui/select",
+        "props": [
+          "key",
+          "value"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

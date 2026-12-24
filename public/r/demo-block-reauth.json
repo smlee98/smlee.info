@@ -1,0 +1,127 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-reauth",
+  "title": "Session Verification",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/avatar.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/dialog.json",
+    "https://smlee.info/r/field.json",
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/textarea.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/reauth.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useId, useRef, useState, type FormEvent } from \"react\"\nimport { FileText, LockKeyhole, ShieldCheck } from \"lucide-react\"\n\nimport { Avatar, AvatarFallback } from \"@/components/ui/avatar\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Dialog,\n  DialogContent,\n  DialogDescription,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport { FieldError } from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\nimport { Textarea } from \"@/components/ui/textarea\"\n\ntype Props = {\n  account?: { name: string; email: string }\n  onConfirm?: (\n    password: string,\n    draft: string,\n    signal: AbortSignal\n  ) => void | Promise<void>\n}\n\nexport default function Example({\n  account = { name: \"이서윤\", email: \"seoyun@example.com\" },\n  onConfirm,\n}: Props = {}) {\n  const id = useId()\n  const initialDraft = \"이번 주 수정 사항을 정리하고 팀에 공유할게요.\"\n  const [draft, setDraft] = useState(initialDraft)\n  const [open, setOpen] = useState(false)\n  const [password, setPassword] = useState(\"\")\n  const [error, setError] = useState(\"\")\n  const [pending, setPending] = useState(false)\n  const [verified, setVerified] = useState(false)\n  const note = useRef<HTMLTextAreaElement>(null)\n  const input = useRef<HTMLInputElement>(null)\n  const pendingRequest = useRef<AbortController>(null)\n  const selection = useRef<[number, number]>([0, 0])\n\n  useEffect(() => () => pendingRequest.current?.abort(), [])\n\n  function changeOpen(next: boolean) {\n    if (!next) {\n      pendingRequest.current?.abort()\n      pendingRequest.current = null\n      setPending(false)\n      setPassword(\"\")\n      setError(\"\")\n    }\n    setOpen(next)\n  }\n\n  async function submit(event: FormEvent) {\n    event.preventDefault()\n    if (pendingRequest.current) return\n    if (!password) {\n      setError(\"비밀번호를 입력해 주세요.\")\n      input.current?.focus()\n      return\n    }\n    const request = new AbortController()\n    pendingRequest.current = request\n    setPending(true)\n    setError(\"\")\n    try {\n      await onConfirm?.(password, draft, request.signal)\n      if (request.signal.aborted) return\n      setVerified(true)\n      changeOpen(false)\n    } catch {\n      if (!request.signal.aborted)\n        setError(\"본인 확인에 실패했어요. 비밀번호를 확인해 주세요.\")\n    } finally {\n      if (pendingRequest.current === request) {\n        pendingRequest.current = null\n        setPending(false)\n      }\n    }\n  }\n\n  return (\n    <section\n      aria-labelledby={id + \"-title\"}\n      data-block-preview=\"reauth\"\n      className=\"studio-block studio-block-padded max-w-[42rem]\"\n    >\n      <div className=\"grid gap-4 @min-[34rem]:grid-cols-[1.3fr_1fr] @min-[34rem]:items-center @min-[34rem]:gap-6\">\n        <div className=\"min-w-0\">\n          <div className=\"mb-4 flex items-center gap-2.5\">\n            <span className=\"studio-block-icon grid\">\n              <FileText className=\"size-4.5\" aria-hidden />\n            </span>\n            <span className=\"text-sm font-semibold\">Studio 작업실</span>\n          </div>\n          <h3\n            id={id + \"-title\"}\n            className=\"text-xl/7 font-semibold tracking-tight break-keep\"\n          >\n            이어 쓰던 초안\n          </h3>\n          <p className=\"mt-1 text-[13px]/5 break-keep text-muted-foreground\">\n            편집하던 내용은 그대로 남아 있어요.\n          </p>\n          <div className=\"mt-4 grid gap-1.5\">\n            <label\n              htmlFor={id + \"-draft\"}\n              className=\"text-xs font-medium text-muted-foreground\"\n            >\n              작업 메모\n            </label>\n            <Textarea\n              id={id + \"-draft\"}\n              ref={note}\n              value={draft}\n              onChange={(e) => setDraft(e.currentTarget.value)}\n              onBlur={(e) => {\n                selection.current = [\n                  e.currentTarget.selectionStart,\n                  e.currentTarget.selectionEnd,\n                ]\n              }}\n              className=\"min-h-22 resize-y\"\n            />\n          </div>\n        </div>\n        <div className=\"grid gap-3 rounded-2xl bg-muted/55 p-4 @min-[34rem]:gap-5\">\n          <div className=\"flex min-w-0 items-start gap-2.5\" role=\"status\">\n            {verified ? (\n              <ShieldCheck\n                className=\"mt-0.5 size-4 shrink-0 text-(--ui-secondary-fg,var(--foreground))\"\n                aria-hidden\n              />\n            ) : (\n              <LockKeyhole\n                className=\"mt-0.5 size-4 shrink-0 text-muted-foreground\"\n                aria-hidden\n              />\n            )}\n            <div className=\"space-y-0.5\">\n              <p className=\"text-sm font-medium\">\n                {verified ? \"다시 이어서 작업해 보세요\" : \"세션이 끝났어요\"}\n              </p>\n              <p className=\"text-xs leading-5 break-keep text-muted-foreground\">\n                {verified\n                  ? \"본인 확인을 마치고 초안으로 돌아왔어요.\"\n                  : \"정보를 보호하기 위해 저장 전에 본인 확인이 필요해요.\"}\n              </p>\n            </div>\n          </div>\n          <Dialog open={open} onOpenChange={changeOpen}>\n            {verified ? (\n              <Button\n                type=\"button\"\n                size=\"sm\"\n                variant=\"secondary\"\n                className=\"justify-self-end\"\n                onClick={() => setVerified(false)}\n              >\n                다시 시연하기\n              </Button>\n            ) : (\n              <DialogTrigger asChild>\n                <Button size=\"sm\" className=\"justify-self-end\">\n                  본인 확인하기\n                </Button>\n              </DialogTrigger>\n            )}\n            <DialogContent\n              showCloseButton={false}\n              overlayVariant=\"blur\"\n              className=\"grid gap-4 sm:max-w-[24rem]\"\n              onCloseAutoFocus={(event) => {\n                event.preventDefault()\n                note.current?.focus({ preventScroll: true })\n                note.current?.setSelectionRange(...selection.current)\n              }}\n            >\n              <div className=\"grid gap-1.5\">\n                <DialogTitle>본인 확인</DialogTitle>\n                <DialogDescription>\n                  비밀번호를 입력하면 작성하던 곳으로 돌아가요.\n                </DialogDescription>\n              </div>\n              <div className=\"flex min-w-0 items-center gap-2.5 rounded-xl bg-muted/60 p-2.5\">\n                <Avatar className=\"shrink-0\">\n                  <AvatarFallback className=\"bg-primary/10 text-(--ui-secondary-fg,var(--foreground))\">\n                    {account.name.slice(-2)}\n                  </AvatarFallback>\n                </Avatar>\n                <div className=\"min-w-0\">\n                  <p className=\"font-semibold\">{account.name}</p>\n                  <p className=\"text-xs break-all text-muted-foreground\">\n                    {account.email}\n                  </p>\n                </div>\n              </div>\n              <form\n                noValidate\n                autoComplete={onConfirm ? undefined : \"off\"}\n                className=\"grid gap-3.5\"\n                aria-busy={pending}\n                onSubmit={submit}\n                onKeyDown={(e) => {\n                  if (e.key === \"Enter\" && e.nativeEvent.isComposing)\n                    e.preventDefault()\n                }}\n              >\n                <div className=\"grid gap-1.5\">\n                  <label htmlFor={id + \"-password\"} className=\"font-medium\">\n                    비밀번호\n                  </label>\n                  <Input\n                    id={id + \"-password\"}\n                    ref={input}\n                    required\n                    type=\"password\"\n                    disabled={pending}\n                    autoComplete={onConfirm ? \"current-password\" : \"off\"}\n                    value={password}\n                    aria-invalid={!!error}\n                    aria-describedby={\n                      error ? id + \"-password-error\" : undefined\n                    }\n                    onChange={(e) => {\n                      setPassword(e.currentTarget.value)\n                      setError(\"\")\n                    }}\n                  />\n                  {error && (\n                    <FieldError id={id + \"-password-error\"}>{error}</FieldError>\n                  )}\n                  {!onConfirm && (\n                    <p className=\"text-xs leading-5 break-keep text-muted-foreground\">\n                      예제용 값만 입력해 주세요. 입력값은 보내지 않아요.\n                    </p>\n                  )}\n                </div>\n                <div className=\"flex flex-wrap justify-end gap-2\">\n                  <Button\n                    type=\"button\"\n                    variant=\"secondary\"\n                    onClick={() => changeOpen(false)}\n                  >\n                    취소\n                  </Button>\n                  <Button type=\"submit\" disabled={pending}>\n                    {pending ? \"확인하는 중…\" : \"확인하고 돌아가기\"}\n                  </Button>\n                </div>\n              </form>\n            </DialogContent>\n          </Dialog>\n        </div>\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-reauth.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Textarea",
+        "path": "@/components/ui/textarea",
+        "props": [
+          "id",
+          "ref",
+          "value",
+          "onChange",
+          "onBlur",
+          "className"
+        ]
+      },
+      {
+        "name": "Dialog",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "size",
+          "variant",
+          "className",
+          "onClick",
+          "disabled"
+        ]
+      },
+      {
+        "name": "DialogTrigger",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "DialogContent",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "showCloseButton",
+          "overlayVariant",
+          "className",
+          "onCloseAutoFocus"
+        ]
+      },
+      {
+        "name": "DialogTitle",
+        "path": "@/components/ui/dialog",
+        "props": []
+      },
+      {
+        "name": "DialogDescription",
+        "path": "@/components/ui/dialog",
+        "props": []
+      },
+      {
+        "name": "Avatar",
+        "path": "@/components/ui/avatar",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "AvatarFallback",
+        "path": "@/components/ui/avatar",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "props": [
+          "id",
+          "ref",
+          "required",
+          "type",
+          "disabled",
+          "autoComplete",
+          "value",
+          "aria-invalid",
+          "aria-describedby",
+          "onChange"
+        ]
+      },
+      {
+        "name": "FieldError",
+        "path": "@/components/ui/field",
+        "props": [
+          "id"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

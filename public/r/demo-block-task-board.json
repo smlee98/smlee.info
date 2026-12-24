@@ -1,0 +1,109 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-task-board",
+  "title": "Task Board",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/dropdown-menu.json",
+    "https://smlee.info/r/interactive-display.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/toggle-group.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/task-board.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { Columns3, Ellipsis, Undo2 } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  DropdownMenu,\n  DropdownMenuContent,\n  DropdownMenuItem,\n  DropdownMenuTrigger,\n} from \"@/components/ui/dropdown-menu\"\nimport { Kanban, type KanbanTask } from \"@/components/ui/interactive-display\"\nimport { ToggleGroup, ToggleGroupItem } from \"@/components/ui/toggle-group\"\n\nconst lanes = [\n  { id: \"todo\", label: \"할 일\" },\n  { id: \"doing\", label: \"진행 중\" },\n  { id: \"done\", label: \"완료\" },\n]\nconst sample: KanbanTask[] = [\n  {\n    id: \"feedback\",\n    label: \"피드백 정리\",\n    detail: \"인터뷰 3건을 검토해요.\",\n    lane: \"todo\",\n    tag: \"리서치\",\n  },\n  {\n    id: \"assets\",\n    label: \"아이콘 에셋 검수\",\n    detail: \"누락된 아이콘을 확인해요.\",\n    lane: \"todo\",\n    tag: \"디자인\",\n  },\n  {\n    id: \"guide\",\n    label: \"가이드 작성\",\n    detail: \"컴포넌트 사용 예제를 모아요.\",\n    lane: \"doing\",\n    tag: \"문서\",\n  },\n  {\n    id: \"test\",\n    label: \"터치 동작 확인\",\n    detail: \"작은 화면에서 다시 확인했어요.\",\n    lane: \"done\",\n    tag: \"검수\",\n  },\n]\nexport default function Example({\n  initialTasks = sample,\n  onChange,\n}: {\n  initialTasks?: KanbanTask[]\n  onChange?: (tasks: KanbanTask[]) => void\n} = {}) {\n  const id = useId()\n  const [tasks, setTasks] = useState(initialTasks)\n  const [prev, remember] = useState<{ tasks: KanbanTask[]; lane: string }>()\n  const [lane, select] = useState(\"todo\")\n  const [message, tell] = useState(\"\")\n  const heading = useRef<HTMLHeadingElement>(null)\n  const refs = useRef(new Map<string, HTMLButtonElement>())\n  function move(item: KanbanTask, beforeId?: string, narrow = false) {\n    const previous = tasks.find((task) => task.id === item.id)\n    if (\n      !previous ||\n      beforeId === item.id ||\n      (item.lane === previous.lane && !beforeId && narrow)\n    )\n      return\n    const next = tasks.filter((existing) => existing.id !== item.id)\n    const at = next.findIndex((existing) => existing.id === beforeId)\n    next.splice(at < 0 ? next.length : at, 0, item)\n    remember({ tasks, lane })\n    setTasks(next)\n    onChange?.(next)\n    select(item.lane)\n    tell(\n      item.label +\n        \" · \" +\n        lanes.find((slot) => slot.id === item.lane)?.label +\n        \" 위치로 옮겼어요.\"\n    )\n  }\n  return (\n    <section\n      className=\"studio-block studio-block-padded grid max-w-[54rem] gap-5 text-sm\"\n      aria-labelledby={id}\n      data-block-preview=\"task-board\"\n    >\n      <header className=\"flex items-center gap-2.5\">\n        <span className=\"grid size-9 shrink-0 place-items-center rounded-xl bg-indigo-500/10 text-indigo-700 dark:text-indigo-300\">\n          <Columns3 aria-hidden size={17} />\n        </span>\n        <div>\n          <p className=\"text-xs/4 text-muted-foreground\">\n            Studio · 새 버전 준비\n          </p>\n          <h3\n            id={id}\n            ref={heading}\n            tabIndex={-1}\n            className=\"text-base/5 font-semibold tracking-tight\"\n          >\n            작업 상태\n          </h3>\n        </div>\n      </header>\n      <div className=\"hidden @min-[32rem]:block\">\n        <Kanban tasks={tasks} lanes={lanes} onChange={move} onMove={move} />\n      </div>\n      <div className=\"grid min-w-0 gap-2 @min-[32rem]:hidden\">\n        <ToggleGroup\n          type=\"single\"\n          value={lane}\n          onValueChange={(value) => value && select(value)}\n          aria-label=\"작업 단계\"\n          className=\"grid w-full grid-cols-3 gap-1\"\n        >\n          {lanes.map(({ id, label }) => (\n            <ToggleGroupItem\n              key={id}\n              value={id}\n              className=\"h-9 min-w-0 rounded-lg px-1 text-xs\"\n            >\n              {label}{\" \"}\n              <span className=\"tabular-nums\">\n                {tasks.filter((t) => t.lane === id).length}\n              </span>\n            </ToggleGroupItem>\n          ))}\n        </ToggleGroup>\n        <ul className=\"grid gap-2 rounded-2xl bg-muted/55 p-2\">\n          {tasks.some((t) => t.lane === lane) ? (\n            tasks\n              .filter((t) => t.lane === lane)\n              .map((task) => (\n                <li\n                  key={task.id}\n                  className=\"flex min-w-0 items-start justify-between gap-1.5 rounded-xl border border-border/60 bg-popover px-3 py-2.5\"\n                >\n                  <div className=\"min-w-0\">\n                    <p className=\"font-semibold break-keep\">{task.label}</p>\n                    <p className=\"mt-1 text-xs break-keep text-muted-foreground\">\n                      {task.detail}\n                    </p>\n                    {task.tag && (\n                      <Badge variant=\"secondary\" className=\"mt-2\">\n                        {task.tag}\n                      </Badge>\n                    )}\n                  </div>\n                  <DropdownMenu>\n                    <DropdownMenuTrigger asChild>\n                      <Button\n                        type=\"button\"\n                        variant=\"ghost\"\n                        size=\"icon-sm\"\n                        aria-label={task.label + \" 이동\"}\n                        ref={(el) => {\n                          if (el) refs.current.set(task.id, el)\n                          else refs.current.delete(task.id)\n                        }}\n                      >\n                        <Ellipsis aria-hidden />\n                      </Button>\n                    </DropdownMenuTrigger>\n                    <DropdownMenuContent\n                      align=\"end\"\n                      onCloseAutoFocus={(e) => {\n                        e.preventDefault()\n                        requestAnimationFrame(() => {\n                          const trigger = refs.current.get(task.id)\n                          if (trigger?.isConnected) trigger.focus()\n                          else heading.current?.focus({ preventScroll: true })\n                        })\n                      }}\n                    >\n                      {lanes\n                        .filter((option) => option.id !== lane)\n                        .map((option) => (\n                          <DropdownMenuItem\n                            key={option.id}\n                            onSelect={() =>\n                              move(\n                                { ...task, lane: option.id },\n                                undefined,\n                                true\n                              )\n                            }\n                          >\n                            {option.label + \"으로 이동\"}\n                          </DropdownMenuItem>\n                        ))}\n                    </DropdownMenuContent>\n                  </DropdownMenu>\n                </li>\n              ))\n          ) : (\n            <li className=\"px-3 py-6 text-center text-muted-foreground\">\n              이 단계에 작업이 없어요.\n            </li>\n          )}\n        </ul>\n      </div>\n      <footer className=\"flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-border/65 pt-3\">\n        <p\n          role=\"status\"\n          className=\"min-w-0 flex-1 text-xs break-keep text-muted-foreground\"\n        >\n          {message || \"끌거나 이동 버튼을 눌러 옮겨요.\"}\n        </p>\n        <Button\n          size=\"sm\"\n          variant=\"ghost\"\n          disabled={!prev}\n          onClick={() => {\n            if (!prev) return\n            setTasks(prev.tasks)\n            onChange?.(prev.tasks)\n            select(prev.lane)\n            remember(undefined)\n            tell(\"이전 위치로 되돌렸어요.\")\n            heading.current?.focus({ preventScroll: true })\n          }}\n        >\n          <Undo2 aria-hidden />\n          되돌리기\n        </Button>\n      </footer>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-task-board.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Kanban",
+        "path": "@/components/ui/interactive-display",
+        "props": [
+          "tasks",
+          "lanes",
+          "onChange",
+          "onMove"
+        ]
+      },
+      {
+        "name": "ToggleGroup",
+        "path": "@/components/ui/toggle-group",
+        "props": [
+          "type",
+          "value",
+          "onValueChange",
+          "aria-label",
+          "className"
+        ]
+      },
+      {
+        "name": "ToggleGroupItem",
+        "path": "@/components/ui/toggle-group",
+        "props": [
+          "key",
+          "value",
+          "className"
+        ]
+      },
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "variant",
+          "className"
+        ]
+      },
+      {
+        "name": "DropdownMenu",
+        "path": "@/components/ui/dropdown-menu",
+        "props": []
+      },
+      {
+        "name": "DropdownMenuTrigger",
+        "path": "@/components/ui/dropdown-menu",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "variant",
+          "size",
+          "aria-label",
+          "ref",
+          "disabled",
+          "onClick"
+        ]
+      },
+      {
+        "name": "DropdownMenuContent",
+        "path": "@/components/ui/dropdown-menu",
+        "props": [
+          "align",
+          "onCloseAutoFocus"
+        ]
+      },
+      {
+        "name": "DropdownMenuItem",
+        "path": "@/components/ui/dropdown-menu",
+        "props": [
+          "key",
+          "onSelect"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

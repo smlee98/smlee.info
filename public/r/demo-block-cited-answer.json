@@ -1,0 +1,63 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-cited-answer",
+  "title": "Cited Answer",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/chat-content.json",
+    "https://smlee.info/r/chat-format.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/cited-answer.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { BookOpen, FileText, Info, Quote } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport { ChatSource } from \"@/components/ui/chat-content\"\nimport { Markdown } from \"@/components/ui/chat-format\"\n\nconst sources = [\n  {\n    title: \"12월 배포 계획\",\n    location: \"2장 · 적용 범위\",\n    before: \"이번 배포는 배송지 편집 흐름을 정리하는 작업이에요.\",\n    passage: \"새 배송지 화면은 Studio 팀의 내부 테스트 계정에 먼저 적용해요.\",\n    after: \"테스트를 마친 뒤 전체 공개 여부를 결정해요.\",\n  },\n  {\n    title: \"QA 인수인계\",\n    location: \"1장 · 확인 순서\",\n    before: \"배송지 목록에서 편집 화면을 열어요.\",\n    passage: \"새 주소를 저장한 뒤 화면을 다시 열어 주소가 유지되는지 확인해요.\",\n    after: \"이상이 있다면 재현 순서와 함께 QA 기록에 남겨요.\",\n  },\n  {\n    title: \"전체 공개 일정\",\n    location: \"원문 없음\",\n    before: \"\",\n    passage: \"\",\n    after: \"\",\n  },\n] as const\n\nexport default function Example() {\n  const id = useId()\n  const [selected, select] = useState(0)\n  const reader = useRef<HTMLElement>(null)\n  const note = sources[selected]\n  function pick(index: number) {\n    select(index)\n    // On small viewports the reader follows the answer; don't move keyboard focus.\n    requestAnimationFrame(() =>\n      reader.current?.scrollIntoView({ block: \"nearest\" })\n    )\n  }\n  return (\n    <section\n      aria-labelledby={id + \"-title\"}\n      data-block-preview=\"cited-answer\"\n      className=\"studio-block max-w-[50rem]\"\n    >\n      <header className=\"flex items-center gap-2.5 border-b border-border/65 px-4 py-4 @min-[33rem]:px-5\">\n        <span className=\"studio-block-icon grid\">\n          <BookOpen className=\"size-4\" aria-hidden />\n        </span>\n        <div className=\"min-w-0 flex-1\">\n          <h3\n            id={id + \"-title\"}\n            className=\"text-base/5 font-semibold tracking-tight\"\n          >\n            출처가 있는 답변\n          </h3>\n          <p className=\"mt-0.5 text-xs/4 text-muted-foreground\">\n            문서 어시스턴트 · Studio\n          </p>\n        </div>\n        <Badge variant=\"secondary\">시연</Badge>\n      </header>\n      <div className=\"grid min-w-0 @min-[38rem]:grid-cols-[1.15fr_1fr]\">\n        <div className=\"min-w-0 px-4 py-5 @min-[33rem]:px-5\">\n          <p className=\"mb-3 w-fit rounded-xl bg-muted px-3 py-2 text-[13px]/5 break-keep\">\n            이번 배포 전에 뭘 확인해야 하나요?\n          </p>\n          <div className=\"space-y-2.5 text-sm/6 break-keep\">\n            <Markdown>\n              {\"먼저 **내부 테스트 계정**에서 배송지 편집을 확인해요.\"}\n            </Markdown>\n            {[\n              \"새 배송지 화면은 내부 테스트 계정에 먼저 적용해요.\",\n              \"새 주소를 저장한 뒤 다시 열어 같은 주소가 보이는지 확인해요.\",\n              \"전체 공개 날짜는 확인되지 않았어요.\",\n            ].map((line, index) => (\n              <p key={line}>\n                {line}{\" \"}\n                <Button\n                  type=\"button\"\n                  size=\"xs\"\n                  variant=\"ghost\"\n                  aria-label={`출처 ${index + 1}: ${sources[index].title}`}\n                  aria-pressed={selected === index}\n                  aria-controls={id + \"-source\"}\n                  className=\"inline-flex h-6 min-w-6 rounded-full bg-muted px-1.5 align-baseline text-xs aria-pressed:bg-(--ui-action,var(--primary))/10 aria-pressed:text-(--ui-secondary-fg,var(--foreground)) aria-pressed:ring-1 aria-pressed:ring-(--ui-action,var(--primary))/45\"\n                  onClick={() => pick(index)}\n                >\n                  {index + 1}\n                </Button>\n              </p>\n            ))}\n          </div>\n          <p className=\"mt-4 flex items-center gap-1.5 text-xs/5 text-muted-foreground\">\n            <Quote className=\"size-3.5\" aria-hidden /> 번호를 누르면 근거를 볼\n            수 있어요.\n          </p>\n        </div>\n        <section\n          ref={reader}\n          id={id + \"-source\"}\n          aria-label=\"선택한 출처\"\n          className=\"min-w-0 scroll-mt-16 scroll-mb-20 rounded-b-[22px] border-t border-border/65 bg-muted/30 px-4 py-5 @min-[33rem]:px-5 @min-[38rem]:rounded-bl-none @min-[38rem]:border-s @min-[38rem]:border-t-0\"\n        >\n          <div className=\"flex items-center justify-between gap-2\">\n            <span className=\"flex items-center gap-1.5 text-xs font-medium text-muted-foreground\">\n              <FileText className=\"size-3.5\" aria-hidden />\n              원문 보기\n            </span>\n            <span className=\"text-xs text-muted-foreground tabular-nums\">\n              {selected + 1} / {sources.length}\n            </span>\n          </div>\n          <div aria-live=\"polite\" className=\"mt-3\">\n            <p className=\"text-sm font-semibold\">{note.title}</p>\n            <p className=\"mt-0.5 text-xs text-muted-foreground\">\n              {note.location}\n            </p>\n            {note.passage ? (\n              <div className=\"mt-3 space-y-2 rounded-xl border border-border/75 bg-card p-3 text-[13px]/5 break-keep\">\n                <p className=\"text-muted-foreground\">{note.before}</p>\n                <p className=\"rounded-lg border-s-2 border-(--ui-action,var(--primary))/45 bg-(--ui-action,var(--primary))/8 px-2.5 py-2.5 font-medium text-foreground\">\n                  <mark className=\"bg-transparent text-inherit\">\n                    {note.passage}\n                  </mark>\n                </p>\n                <p className=\"text-muted-foreground\">{note.after}</p>\n              </div>\n            ) : (\n              <div className=\"mt-3 flex gap-2 rounded-xl border border-dashed border-border bg-card p-3 text-[13px]/5 break-keep text-muted-foreground\">\n                <Info className=\"mt-0.5 size-4 shrink-0\" aria-hidden />\n                <p>\n                  공개 일정을 뒷받침하는 원문을 찾지 못했어요. 이 답변만으로\n                  날짜를 결정하지 마세요.\n                </p>\n              </div>\n            )}\n          </div>\n          <div className=\"mt-3\">\n            <ChatSource name=\"출처 정보\" href=\"\">\n              {note.passage\n                ? `${note.title} · ${note.location}. Studio 작업실의 예시 문서예요.`\n                : \"확인된 원문이 없어요.\"}\n            </ChatSource>\n          </div>\n        </section>\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-cited-answer.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "variant"
+        ]
+      },
+      {
+        "name": "Markdown",
+        "path": "@/components/ui/chat-format",
+        "props": []
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "size",
+          "variant",
+          "aria-label",
+          "aria-pressed",
+          "aria-controls",
+          "className",
+          "onClick"
+        ]
+      },
+      {
+        "name": "ChatSource",
+        "path": "@/components/ui/chat-content",
+        "props": [
+          "name",
+          "href"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

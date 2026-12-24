@@ -1,0 +1,68 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-verify-code",
+  "title": "Verify Code",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/alert.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/input-otp.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/verify-code.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useId, useRef, useState, type FormEvent } from \"react\"\nimport { ArrowRight, Clock3, MailCheck, ShieldCheck } from \"lucide-react\"\n\nimport { Alert, AlertDescription } from \"@/components/ui/alert\"\nimport { Button } from \"@/components/ui/button\"\nimport { InputOTP } from \"@/components/ui/input-otp\"\n\ntype Props = {\n  recipientLabel?: string\n  durationSeconds?: number\n  resendSeconds?: number\n  onVerify?: (code: string) => void | Promise<void>\n  onResend?: () => void | Promise<void>\n}\nconst exampleCode = \"128406\"\n\nexport default function Example({\n  recipientLabel = \"st•••@example.com\",\n  durationSeconds = 180,\n  resendSeconds = 15,\n  onVerify,\n  onResend,\n}: Props = {}) {\n  const id = useId()\n  const input = useRef<HTMLInputElement>(null)\n  const heading = useRef<HTMLHeadingElement>(null)\n  const busy = useRef(false)\n  const [code, setCode] = useState(\"\")\n  const [time, setTime] = useState({\n    remaining: durationSeconds,\n    wait: resendSeconds,\n  })\n  const [pending, setPending] = useState<\"verify\" | \"resend\">()\n  const [complete, setComplete] = useState(false)\n  const [notice, setNotice] = useState(\"\")\n  const [issue, setIssue] = useState<{\n    message: string\n    kind: \"code\" | \"resend\"\n  }>()\n  const [cycle, setCycle] = useState(0)\n  const expired = time.remaining === 0\n  const minutes = Math.floor(time.remaining / 60)\n  const seconds = String(time.remaining % 60).padStart(2, \"0\")\n\n  useEffect(() => {\n    if (complete) return\n    const started = Date.now()\n    const timer = window.setInterval(tick, 1000)\n    function tick() {\n      const elapsed = Math.floor((Date.now() - started) / 1000)\n      if (elapsed >= Math.max(durationSeconds, resendSeconds))\n        window.clearInterval(timer)\n      setTime({\n        remaining: Math.max(0, durationSeconds - elapsed),\n        wait: Math.max(0, resendSeconds - elapsed),\n      })\n    }\n    tick()\n    return () => window.clearInterval(timer)\n  }, [complete, cycle, durationSeconds, resendSeconds])\n\n  function edit(value: string) {\n    setCode(value)\n    setIssue(undefined)\n    setNotice(\"\")\n  }\n\n  async function verify(event: FormEvent) {\n    event.preventDefault()\n    if (busy.current || expired) return\n    if (code.length < 6) {\n      setIssue({ kind: \"code\", message: \"숫자 6자리를 입력해 주세요.\" })\n      input.current?.focus()\n      return\n    }\n    busy.current = true\n    setPending(\"verify\")\n    setIssue(undefined)\n    setNotice(\"\")\n    try {\n      if (onVerify) await onVerify(code)\n      else if (code !== exampleCode) throw new Error(\"Incorrect example code\")\n      setCode(\"\")\n      setComplete(true)\n      requestAnimationFrame(() => heading.current?.focus())\n    } catch {\n      setIssue({\n        kind: \"code\",\n        message: \"코드를 확인하지 못했어요. 다시 입력해 주세요.\",\n      })\n      requestAnimationFrame(() => input.current?.select())\n    } finally {\n      busy.current = false\n      setPending(undefined)\n    }\n  }\n\n  async function resend() {\n    if (busy.current || time.wait > 0) return\n    busy.current = true\n    setPending(\"resend\")\n    setIssue(undefined)\n    setNotice(\"\")\n    try {\n      await onResend?.()\n      setCode(\"\")\n      setCycle((current) => current + 1)\n      setNotice(\n        onResend ? \"새 코드를 보냈어요.\" : \"예제 코드를 다시 준비했어요.\"\n      )\n      requestAnimationFrame(() => input.current?.focus())\n    } catch {\n      setIssue({\n        kind: \"resend\",\n        message: \"코드를 다시 보내지 못했어요. 잠시 후 시도해 주세요.\",\n      })\n    } finally {\n      busy.current = false\n      setPending(undefined)\n    }\n  }\n\n  return (\n    <section\n      data-block-preview=\"verify-code\"\n      aria-labelledby={id + \"-title\"}\n      className=\"studio-block studio-block-padded grid max-w-[26rem] justify-items-center text-center\"\n    >\n      <div className=\"studio-block-icon mb-4 grid\">\n        {complete ? (\n          <ShieldCheck className=\"size-5.5\" aria-hidden />\n        ) : (\n          <MailCheck className=\"size-5.5\" aria-hidden />\n        )}\n      </div>\n      <h3\n        id={id + \"-title\"}\n        tabIndex={complete ? -1 : undefined}\n        ref={heading}\n        className=\"text-xl/7 font-semibold tracking-tight break-keep\"\n      >\n        {complete ? \"코드를 확인했어요\" : \"인증 코드를 입력해 주세요\"}\n      </h3>\n      <p className=\"mt-1 text-sm/5 break-keep text-muted-foreground\">\n        {complete ? (\n          \"더 이상 코드를 입력하지 않아도 돼요.\"\n        ) : (\n          <>\n            <span className=\"font-medium break-all text-foreground\">\n              {recipientLabel}\n            </span>\n            <br />\n            {onVerify\n              ? \"이 주소로 보낸 숫자 6자리를 입력해 주세요.\"\n              : \"이 주소에 해당하는 예제 코드예요.\"}\n          </>\n        )}\n      </p>\n      {complete ? (\n        !onVerify && (\n          <Button\n            className=\"mt-5\"\n            variant=\"secondary\"\n            onClick={() => {\n              setComplete(false)\n              setCycle((current) => current + 1)\n              requestAnimationFrame(() => input.current?.focus())\n            }}\n          >\n            다시 확인하기\n          </Button>\n        )\n      ) : (\n        <form\n          noValidate\n          className=\"mt-5 grid w-full justify-items-center gap-3\"\n          onSubmit={verify}\n          aria-busy={!!pending}\n        >\n          <label className=\"sr-only\" htmlFor={id + \"-code\"}>\n            6자리 인증 코드\n          </label>\n          <InputOTP\n            id={id + \"-code\"}\n            ref={input}\n            value={code}\n            disabled={expired || !!pending}\n            className=\"max-w-full [&_[data-slot=input-otp-slot]]:size-[clamp(1.25rem,13cqw,2.5rem)]\"\n            onChange={edit}\n            aria-invalid={issue?.kind === \"code\"}\n            aria-describedby={\n              issue?.kind === \"code\" ? id + \"-issue\" : undefined\n            }\n            onPaste={(e) => {\n              const pasted = e.clipboardData\n                .getData(\"text\")\n                .replace(/[^0-9]/g, \"\")\n              if (pasted.length === 6) {\n                e.preventDefault()\n                edit(pasted)\n              }\n            }}\n          />\n          <div className=\"min-h-5 text-xs leading-5\">\n            {expired ? (\n              <p role=\"status\" className=\"font-medium text-destructive\">\n                코드가 만료됐어요.\n              </p>\n            ) : (\n              <p className=\"inline-flex items-center gap-1.5 text-muted-foreground\">\n                <Clock3 className=\"size-3.5\" aria-hidden />\n                <span>남은 시간</span>\n                <span\n                  role=\"timer\"\n                  className=\"font-semibold text-foreground tabular-nums\"\n                >\n                  {minutes}:{seconds}\n                </span>\n              </p>\n            )}\n          </div>\n          {issue && (\n            <Alert variant=\"destructive\" id={id + \"-issue\"}>\n              <AlertDescription>{issue.message}</AlertDescription>\n            </Alert>\n          )}\n          <Button\n            type=\"submit\"\n            disabled={!!pending || expired}\n            className=\"w-full\"\n          >\n            {pending === \"verify\" ? \"확인하는 중…\" : \"코드 확인하기\"}{\" \"}\n            <ArrowRight aria-hidden />\n          </Button>\n          {!onVerify && !expired && (\n            <Button\n              type=\"button\"\n              variant=\"ghost\"\n              size=\"sm\"\n              disabled={!!pending}\n              onClick={() => {\n                edit(exampleCode)\n                input.current?.focus()\n              }}\n            >\n              예제 코드 채우기\n            </Button>\n          )}\n          <Button\n            type=\"button\"\n            variant=\"ghost\"\n            size=\"sm\"\n            disabled={!!pending || time.wait > 0}\n            onClick={resend}\n          >\n            {pending === \"resend\"\n              ? \"다시 보내는 중…\"\n              : time.wait > 0\n                ? `코드 다시 받기 (${time.wait}초)`\n                : \"코드 다시 받기\"}\n          </Button>\n          {notice && (\n            <p role=\"status\" className=\"text-xs text-muted-foreground\">\n              {notice}\n            </p>\n          )}\n        </form>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-verify-code.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "className",
+          "variant",
+          "onClick",
+          "type",
+          "disabled",
+          "size"
+        ]
+      },
+      {
+        "name": "InputOTP",
+        "path": "@/components/ui/input-otp",
+        "props": [
+          "id",
+          "ref",
+          "value",
+          "disabled",
+          "className",
+          "onChange",
+          "aria-invalid",
+          "aria-describedby",
+          "onPaste"
+        ]
+      },
+      {
+        "name": "Alert",
+        "path": "@/components/ui/alert",
+        "props": [
+          "variant",
+          "id"
+        ]
+      },
+      {
+        "name": "AlertDescription",
+        "path": "@/components/ui/alert",
+        "props": []
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-acquisition",
+  "title": "Traffic Sources",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/chart.json",
+    "https://smlee.info/r/number-value.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/acquisition.tsx",
+      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\nimport { Check } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { chartColors, PieChart } from \"@/components/ui/chart\"\nimport { NumberValue } from \"@/components/ui/number-value\"\n\nconst sample = [\n  { label: \"검색\", visits: 3864 },\n  { label: \"직접 방문\", visits: 2120 },\n  { label: \"추천 링크\", visits: 1384 },\n  { label: \"소셜 미디어\", visits: 765 },\n]\nconst format = new Intl.NumberFormat(\"ko-KR\")\nconst percent = new Intl.NumberFormat(\"ko-KR\", {\n  style: \"percent\",\n  maximumFractionDigits: 1,\n})\ntype Source = { label: string; visits: number }\nexport default function Example({\n  sources = sample,\n  onSelect,\n}: {\n  sources?: readonly Source[]\n  onSelect?: (source: Source) => void\n} = {}) {\n  const id = useId()\n  const [choice, choose] = useState(0)\n  const active = sources[choice] ? choice : 0\n  const source = sources[active]\n  const total = sources.reduce((a, b) => a + b.visits, 0)\n  function select(index: number) {\n    choose(index)\n    onSelect?.(sources[index])\n  }\n  return (\n    <section\n      className=\"studio-block studio-block-padded max-w-[26rem] text-sm\"\n      data-block-preview=\"acquisition\"\n      aria-labelledby={id}\n    >\n      <header className=\"flex items-baseline justify-between gap-2\">\n        <h3 id={id} className=\"text-base font-semibold tracking-tight\">\n          유입 경로\n        </h3>\n        <span className=\"text-xs text-muted-foreground\">최근 7일</span>\n      </header>\n      {total > 0 ? (\n        <>\n          <PieChart\n            className=\"mx-auto max-w-72 gap-0 border-0 bg-transparent p-0 [&_figcaption]:sr-only\"\n            data={sources}\n            title=\"경로별 방문자\"\n            series={[{ key: \"visits\", label: \"방문\" }]}\n            innerRadius={50}\n            selectedSlice={active}\n            onSliceSelect={select}\n            showLegend={false}\n            unit=\"명\"\n          />\n          <div\n            role=\"group\"\n            aria-label=\"유입 경로 선택\"\n            className=\"mt-3 grid grid-cols-1 gap-1.5 @min-[19rem]:grid-cols-2\"\n          >\n            {sources.map(({ label, visits }, i) => (\n              <Button\n                type=\"button\"\n                key={label}\n                size=\"sm\"\n                variant=\"ghost\"\n                aria-pressed={i === active}\n                onClick={() => select(i)}\n                className=\"h-9 min-w-0 justify-start gap-1.5 px-2 text-[13px] aria-pressed:bg-muted aria-pressed:ring-1 aria-pressed:ring-border\"\n              >\n                <span\n                  aria-hidden\n                  className=\"size-2 shrink-0 rounded-full\"\n                  style={{\n                    backgroundColor: chartColors[i % chartColors.length],\n                  }}\n                />\n                <span className=\"truncate\">{label}</span>\n                <span className=\"ms-auto flex items-center gap-1 tabular-nums\">\n                  {i === active && <Check className=\"size-3!\" aria-hidden />}\n                  {percent.format(visits / total)}\n                </span>\n              </Button>\n            ))}\n          </div>\n          <dl\n            aria-live=\"polite\"\n            className=\"mt-4 grid grid-cols-2 divide-x divide-border/75 border-t border-border/65 pt-4\"\n          >\n            <div className=\"pe-2\">\n              <dt className=\"text-xs break-keep text-muted-foreground\">\n                {source.label}\n              </dt>\n              <dd className=\"mt-1 font-semibold\">\n                <NumberValue\n                  value={source.visits}\n                  className=\"text-xl tracking-tight\"\n                />\n                명\n              </dd>\n            </div>\n            <div className=\"ps-4\">\n              <dt className=\"text-xs text-muted-foreground\">나머지 경로</dt>\n              <dd className=\"mt-1 font-semibold\">\n                <NumberValue\n                  value={total - source.visits}\n                  className=\"text-xl tracking-tight\"\n                />\n                명\n              </dd>\n            </div>\n          </dl>\n        </>\n      ) : (\n        <p\n          role=\"status\"\n          className=\"py-12 text-center text-sm text-muted-foreground\"\n        >\n          {format.format(total)}명 · 아직 방문 기록이 없어요.\n        </p>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-acquisition.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "PieChart",
+        "path": "@/components/ui/chart",
+        "props": [
+          "className",
+          "data",
+          "title",
+          "series",
+          "innerRadius",
+          "selectedSlice",
+          "onSliceSelect",
+          "showLegend",
+          "unit"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "key",
+          "size",
+          "variant",
+          "aria-pressed",
+          "onClick",
+          "className"
+        ]
+      },
+      {
+        "name": "NumberValue",
+        "path": "@/components/ui/number-value",
+        "props": [
+          "value",
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

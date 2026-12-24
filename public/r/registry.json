@@ -312,6 +312,28 @@
           "--ui-ease": "cubic-bezier(0.2, 0.78, 0.24, 1)",
           "--ui-spring": "cubic-bezier(0.32, 0.72, 0, 1)"
         },
+        ".studio-block": {
+          "container-type": "inline-size",
+          "width": "100%",
+          "min-width": "0",
+          "border": "1px solid color-mix(in oklab, var(--foreground) 9%, transparent)",
+          "border-radius": "clamp(1.125rem, 5cqw, 1.375rem)",
+          "background-color": "var(--card)",
+          "color": "var(--card-foreground)",
+          "box-shadow": "0 1px 2px rgb(22 36 58 / 0.035),\n    0 6px 16px -8px rgb(22 36 58 / 0.085),\n    0 16px 40px -24px rgb(22 36 58 / 0.12)"
+        },
+        ".studio-block-padded": {
+          "padding": "clamp(1rem, 6cqw, 1.5rem)"
+        },
+        ".studio-block-icon": {
+          "place-items": "center",
+          "flex-shrink": "0",
+          "width": "2.25rem",
+          "height": "2.25rem",
+          "border-radius": "0.75rem",
+          "background-color": "color-mix(\n    in oklab,\n    var(--ui-action, var(--primary)) 9%,\n    var(--card)\n  )",
+          "color": "var(--ui-secondary-fg, var(--primary))"
+        },
         "@keyframes ui-indeterminate": {
           "from": {
             "transform": "translateX(-105%)"
@@ -1567,7 +1589,7 @@
             "animation": "lab-glyph-show 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both"
           },
           "[data-slot=\"lab-stream-word\"]": {
-            "animation": "lab-word-show 400ms ease-out var(--word-delay, 0ms) both"
+            "animation": "lab-word-show var(--ui-enter, 170ms) var(--ui-ease, ease-out)\n      var(--word-delay, 0ms) both"
           },
           "[data-slot=\"lab-scroll-reveal\"][data-revealed]": {
             "animation": "lab-scroll-show 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both"
@@ -1601,7 +1623,7 @@
         },
         "@keyframes lab-word-show": {
           "from": {
-            "opacity": "0"
+            "opacity": "0.35"
           }
         },
         "@keyframes lab-scroll-show": {
@@ -2245,6 +2267,7 @@
               "ref",
               "required",
               "defaultValue",
+              "onChange",
               "aria-invalid",
               "aria-describedby"
             ]
@@ -4353,7 +4376,10 @@
           {
             "name": "Tooltip",
             "path": "@/components/ui/tooltip",
-            "props": []
+            "props": [
+              "open",
+              "onOpenChange"
+            ]
           },
           {
             "name": "TooltipTrigger",
@@ -4368,7 +4394,10 @@
             "props": [
               "variant",
               "size",
-              "aria-label"
+              "aria-label",
+              "onPointerDown",
+              "onPointerCancel",
+              "onClick"
             ]
           },
           {
@@ -5145,7 +5174,9 @@
     {
       "name": "demo-surface",
       "title": "Surface",
-      "dependencies": [],
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
         "https://smlee.info/r/surface.json"
       ],
@@ -7140,8 +7171,11 @@
     {
       "name": "demo-stepper",
       "title": "Stepper",
-      "dependencies": [],
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
+        "https://smlee.info/r/button.json",
         "https://smlee.info/r/stepper.json"
       ],
       "files": [
@@ -7157,11 +7191,19 @@
             "name": "Stepper",
             "path": "@/components/ui/stepper",
             "props": [
-              "className",
               "aria-label",
               "value",
               "onValueChange",
               "steps"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "variant",
+              "size",
+              "onClick"
             ]
           }
         ]
@@ -7478,6 +7520,7 @@
             "name": "Checkbox",
             "path": "@/components/ui/checkbox",
             "props": [
+              "aria-label",
               "checked",
               "onCheckedChange"
             ]
@@ -8557,13 +8600,11 @@
       "meta": {
         "usage": [
           {
-            "name": "AgentProgress",
+            "name": "WorkDisclosure",
             "path": "@/components/ui/agent-progress",
             "props": [
-              "defaultOpen",
               "label",
-              "status",
-              "steps"
+              "status"
             ]
           }
         ]
@@ -8615,6 +8656,7 @@
             "name": "ChatAttachment",
             "path": "@/components/ui/chat-content",
             "props": [
+              "className",
               "name",
               "description",
               "progress",
@@ -8649,13 +8691,6 @@
               "variant",
               "onClick",
               "className"
-            ]
-          },
-          {
-            "name": "ChatMessage",
-            "path": "@/components/ui/chat-content",
-            "props": [
-              "speaker"
             ]
           }
         ]
@@ -8705,6 +8740,7 @@
             "name": "ChatConversation",
             "path": "@/components/ui/chat-content",
             "props": [
+              "turnId",
               "onLoadEarlier"
             ]
           },
@@ -8816,7 +8852,7 @@
             "path": "@/components/ui/chat-format",
             "props": [
               "variant",
-              "label"
+              "decorative"
             ]
           },
           {
@@ -9127,7 +9163,7 @@
               "value",
               "onValueChange",
               "onSend",
-              "tools"
+              "leadingTools"
             ]
           },
           {
@@ -10228,9 +10264,11 @@
       ],
       "registryDependencies": [
         "https://smlee.info/r/agent-progress.json",
+        "https://smlee.info/r/button.json",
         "https://smlee.info/r/chat-content.json",
         "https://smlee.info/r/chat-format.json",
         "https://smlee.info/r/chat-input.json",
+        "https://smlee.info/r/popover.json",
         "https://smlee.info/r/use-assistant-stream.json",
         "https://smlee.info/r/voice-input.json"
       ],
@@ -10244,26 +10282,35 @@
       "meta": {
         "usage": [
           {
-            "name": "ChatConversation",
-            "path": "@/components/ui/chat-content",
+            "name": "WorkDisclosure",
+            "path": "@/components/ui/agent-progress",
             "props": [
-              "label"
-            ]
-          },
-          {
-            "name": "ChatMessage",
-            "path": "@/components/ui/chat-content",
-            "props": [
-              "speaker",
-              "key",
-              "streaming",
-              "failed"
+              "label",
+              "status"
             ]
           },
           {
             "name": "Markdown",
             "path": "@/components/ui/chat-format",
             "props": []
+          },
+          {
+            "name": "ChatConversation",
+            "path": "@/components/ui/chat-content",
+            "props": [
+              "label",
+              "turnId",
+              "viewportClassName"
+            ]
+          },
+          {
+            "name": "ChatMessage",
+            "path": "@/components/ui/chat-content",
+            "props": [
+              "key",
+              "speaker",
+              "streaming"
+            ]
           },
           {
             "name": "ChatAttachment",
@@ -10284,24 +10331,6 @@
             ]
           },
           {
-            "name": "Loader",
-            "path": "@/components/ui/chat-format",
-            "props": [
-              "variant",
-              "decorative"
-            ]
-          },
-          {
-            "name": "ApprovalCard",
-            "path": "@/components/ui/agent-progress",
-            "props": [
-              "key",
-              "title",
-              "options",
-              "onDecision"
-            ]
-          },
-          {
             "name": "ChatMessageActions",
             "path": "@/components/ui/chat-content",
             "props": [
@@ -10312,11 +10341,23 @@
             ]
           },
           {
-            "name": "PromptSuggestion",
-            "path": "@/components/ui/chat-input",
+            "name": "ApprovalCard",
+            "path": "@/components/ui/agent-progress",
             "props": [
+              "title",
+              "options",
+              "onDecision"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "size",
+              "variant",
+              "onClick",
               "className",
-              "onClick"
+              "disabled"
             ]
           },
           {
@@ -10329,16 +10370,58 @@
               "streaming",
               "onStop",
               "onAttach",
+              "leadingTools",
               "tools"
+            ]
+          },
+          {
+            "name": "ModelSelector",
+            "path": "@/components/ui/chat-input",
+            "props": [
+              "models",
+              "value",
+              "onValueChange"
             ]
           },
           {
             "name": "SpeechInput",
             "path": "@/components/ui/voice-input",
             "props": [
+              "className",
               "adapter",
               "disabled",
               "onTranscript"
+            ]
+          },
+          {
+            "name": "PromptSuggestion",
+            "path": "@/components/ui/chat-input",
+            "props": [
+              "key",
+              "onClick"
+            ]
+          },
+          {
+            "name": "Popover",
+            "path": "@/components/ui/popover",
+            "props": [
+              "open",
+              "onOpenChange"
+            ]
+          },
+          {
+            "name": "PopoverTrigger",
+            "path": "@/components/ui/popover",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "PopoverContent",
+            "path": "@/components/ui/popover",
+            "props": [
+              "align",
+              "className"
             ]
           }
         ]
@@ -10791,13 +10874,15 @@
             "path": "@/components/ui/tabs",
             "props": [
               "variant",
-              "aria-label"
+              "aria-label",
+              "className"
             ]
           },
           {
             "name": "TabsTrigger",
             "path": "@/components/ui/tabs",
             "props": [
+              "className",
               "key",
               "value",
               "id",
@@ -10860,6 +10945,6236 @@
             "path": "@/components/ui/select",
             "props": [
               "value"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-analytics",
+      "title": "Analytics Overview",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/chart.json",
+        "https://smlee.info/r/number-value.json",
+        "https://smlee.info/r/select.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/analytics.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-analytics.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Select",
+            "path": "@/components/ui/select",
+            "props": [
+              "value",
+              "onValueChange",
+              "disabled"
+            ]
+          },
+          {
+            "name": "SelectTrigger",
+            "path": "@/components/ui/select",
+            "props": [
+              "aria-label",
+              "size",
+              "className"
+            ]
+          },
+          {
+            "name": "SelectValue",
+            "path": "@/components/ui/select",
+            "props": [
+              "placeholder"
+            ]
+          },
+          {
+            "name": "SelectContent",
+            "path": "@/components/ui/select",
+            "props": [
+              "position",
+              "align"
+            ]
+          },
+          {
+            "name": "SelectItem",
+            "path": "@/components/ui/select",
+            "props": [
+              "key",
+              "value"
+            ]
+          },
+          {
+            "name": "NumberValue",
+            "path": "@/components/ui/number-value",
+            "props": [
+              "value",
+              "className"
+            ]
+          },
+          {
+            "name": "TrendChip",
+            "path": "@/components/ui/number-value",
+            "props": [
+              "value"
+            ]
+          },
+          {
+            "name": "AreaChart",
+            "path": "@/components/ui/chart",
+            "props": [
+              "key",
+              "title",
+              "data",
+              "series",
+              "unit",
+              "plotWidth",
+              "showLegend",
+              "className"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "key",
+              "type",
+              "size",
+              "variant",
+              "aria-pressed",
+              "onClick",
+              "className"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-sign-in",
+      "title": "Sign In",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/input.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/sign-in.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-sign-in.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "variant",
+              "onClick",
+              "type",
+              "size",
+              "disabled",
+              "aria-label",
+              "aria-controls",
+              "className",
+              "loading"
+            ]
+          },
+          {
+            "name": "Input",
+            "path": "@/components/ui/input",
+            "props": [
+              "id",
+              "ref",
+              "type",
+              "required",
+              "disabled",
+              "autoComplete",
+              "placeholder",
+              "value",
+              "onChange",
+              "aria-invalid",
+              "aria-describedby",
+              "className"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-notifications",
+      "title": "Notification Settings",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/switch.json",
+        "https://smlee.info/r/tabs.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/notifications.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-notifications.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Tabs",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "defaultValue",
+              "className"
+            ]
+          },
+          {
+            "name": "TabsList",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "aria-label",
+              "variant",
+              "className"
+            ]
+          },
+          {
+            "name": "TabsTrigger",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "key",
+              "value",
+              "className"
+            ]
+          },
+          {
+            "name": "TabsContent",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "key",
+              "value",
+              "className"
+            ]
+          },
+          {
+            "name": "Switch",
+            "path": "@/components/ui/switch",
+            "props": [
+              "id",
+              "aria-labelledby",
+              "aria-describedby",
+              "checked",
+              "disabled",
+              "onCheckedChange"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "variant",
+              "disabled",
+              "onClick",
+              "loading"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-members",
+      "title": "Member Management",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/alert-dialog.json",
+        "https://smlee.info/r/avatar.json",
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/checkbox.json",
+        "https://smlee.info/r/input.json",
+        "https://smlee.info/r/select.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/members.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-members.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant",
+              "aria-label",
+              "className"
+            ]
+          },
+          {
+            "name": "Input",
+            "path": "@/components/ui/input",
+            "props": [
+              "ref",
+              "aria-label",
+              "type",
+              "placeholder",
+              "value",
+              "onChange",
+              "className"
+            ]
+          },
+          {
+            "name": "Select",
+            "path": "@/components/ui/select",
+            "props": [
+              "value",
+              "onValueChange"
+            ]
+          },
+          {
+            "name": "SelectTrigger",
+            "path": "@/components/ui/select",
+            "props": [
+              "size",
+              "aria-label",
+              "className"
+            ]
+          },
+          {
+            "name": "SelectValue",
+            "path": "@/components/ui/select",
+            "props": []
+          },
+          {
+            "name": "SelectContent",
+            "path": "@/components/ui/select",
+            "props": [
+              "position",
+              "align",
+              "onCloseAutoFocus"
+            ]
+          },
+          {
+            "name": "SelectItem",
+            "path": "@/components/ui/select",
+            "props": [
+              "value",
+              "key"
+            ]
+          },
+          {
+            "name": "Table",
+            "path": "@/components/ui/table",
+            "props": [
+              "aria-label",
+              "className"
+            ]
+          },
+          {
+            "name": "TableHeader",
+            "path": "@/components/ui/table",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "TableRow",
+            "path": "@/components/ui/table",
+            "props": [
+              "className",
+              "key",
+              "data-state"
+            ]
+          },
+          {
+            "name": "TableHead",
+            "path": "@/components/ui/table",
+            "props": [
+              "scope",
+              "className"
+            ]
+          },
+          {
+            "name": "Checkbox",
+            "path": "@/components/ui/checkbox",
+            "props": [
+              "aria-label",
+              "checked",
+              "disabled",
+              "onCheckedChange",
+              "className"
+            ]
+          },
+          {
+            "name": "TableBody",
+            "path": "@/components/ui/table",
+            "props": []
+          },
+          {
+            "name": "TableCell",
+            "path": "@/components/ui/table",
+            "props": [
+              "className",
+              "colSpan"
+            ]
+          },
+          {
+            "name": "Avatar",
+            "path": "@/components/ui/avatar",
+            "props": [
+              "aria-hidden",
+              "size",
+              "className"
+            ]
+          },
+          {
+            "name": "AvatarFallback",
+            "path": "@/components/ui/avatar",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "variant",
+              "size",
+              "onClick"
+            ]
+          },
+          {
+            "name": "AlertDialog",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogTrigger",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "AlertDialogContent",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "onCloseAutoFocus"
+            ]
+          },
+          {
+            "name": "AlertDialogHeader",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogTitle",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogDescription",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogFooter",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogCancel",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogAction",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "onClick"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-composer",
+      "title": "AI Composer",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/chat-content.json",
+        "https://smlee.info/r/chat-input.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/use-assistant-stream.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/composer.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-composer.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant"
+            ]
+          },
+          {
+            "name": "ChatMessage",
+            "path": "@/components/ui/chat-content",
+            "props": [
+              "speaker",
+              "roleName",
+              "streaming"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "size",
+              "variant",
+              "type",
+              "onClick"
+            ]
+          },
+          {
+            "name": "PromptSuggestion",
+            "path": "@/components/ui/chat-input",
+            "props": [
+              "key",
+              "disabled",
+              "className",
+              "onClick"
+            ]
+          },
+          {
+            "name": "PromptInput",
+            "path": "@/components/ui/chat-input",
+            "props": [
+              "label",
+              "value",
+              "onValueChange",
+              "streaming",
+              "onStop",
+              "onSend",
+              "onAttach",
+              "leadingTools"
+            ]
+          },
+          {
+            "name": "ModelSelector",
+            "path": "@/components/ui/chat-input",
+            "props": [
+              "models",
+              "value",
+              "onValueChange"
+            ]
+          },
+          {
+            "name": "ChatAttachment",
+            "path": "@/components/ui/chat-content",
+            "props": [
+              "key",
+              "name",
+              "className",
+              "description",
+              "onRemove"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-execution",
+      "title": "Agent Execution",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/agent-progress.json",
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/execution.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-execution.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant"
+            ]
+          },
+          {
+            "name": "AgentProgress",
+            "path": "@/components/ui/agent-progress",
+            "props": [
+              "className",
+              "label",
+              "open",
+              "onOpenChange",
+              "status",
+              "steps"
+            ]
+          },
+          {
+            "name": "ApprovalCard",
+            "path": "@/components/ui/agent-progress",
+            "props": [
+              "className",
+              "title",
+              "options",
+              "onDecision"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "size",
+              "variant",
+              "type",
+              "onClick",
+              "loading",
+              "disabled"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-public-profile",
+      "title": "Public Profile",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/avatar.json",
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/switch.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/public-profile.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-public-profile.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant"
+            ]
+          },
+          {
+            "name": "Switch",
+            "path": "@/components/ui/switch",
+            "props": [
+              "checked",
+              "onCheckedChange"
+            ]
+          },
+          {
+            "name": "Avatar",
+            "path": "@/components/ui/avatar",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "AvatarFallback",
+            "path": "@/components/ui/avatar",
+            "props": [
+              "className"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-sign-up",
+      "title": "Sign Up",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/checkbox.json",
+        "https://smlee.info/r/field.json",
+        "https://smlee.info/r/input.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/sign-up.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-sign-up.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "variant",
+              "onClick",
+              "type",
+              "size",
+              "disabled",
+              "aria-label",
+              "className"
+            ]
+          },
+          {
+            "name": "Input",
+            "path": "@/components/ui/input",
+            "props": [
+              "type",
+              "required",
+              "id",
+              "ref",
+              "value",
+              "disabled",
+              "autoComplete",
+              "placeholder",
+              "aria-invalid",
+              "aria-describedby",
+              "onChange",
+              "minLength",
+              "className"
+            ]
+          },
+          {
+            "name": "FieldError",
+            "path": "@/components/ui/field",
+            "props": [
+              "id"
+            ]
+          },
+          {
+            "name": "Checkbox",
+            "path": "@/components/ui/checkbox",
+            "props": [
+              "ref",
+              "checked",
+              "required",
+              "disabled",
+              "aria-invalid",
+              "aria-describedby",
+              "onCheckedChange"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-verify-code",
+      "title": "Verify Code",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/alert.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/input-otp.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/verify-code.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-verify-code.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "className",
+              "variant",
+              "onClick",
+              "type",
+              "disabled",
+              "size"
+            ]
+          },
+          {
+            "name": "InputOTP",
+            "path": "@/components/ui/input-otp",
+            "props": [
+              "id",
+              "ref",
+              "value",
+              "disabled",
+              "className",
+              "onChange",
+              "aria-invalid",
+              "aria-describedby",
+              "onPaste"
+            ]
+          },
+          {
+            "name": "Alert",
+            "path": "@/components/ui/alert",
+            "props": [
+              "variant",
+              "id"
+            ]
+          },
+          {
+            "name": "AlertDescription",
+            "path": "@/components/ui/alert",
+            "props": []
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-create-workspace",
+      "title": "Create Workspace",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/input.json",
+        "https://smlee.info/r/label.json",
+        "https://smlee.info/r/select.json",
+        "https://smlee.info/r/stepper.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/create-workspace.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-create-workspace.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Stepper",
+            "path": "@/components/ui/stepper",
+            "props": [
+              "aria-label",
+              "className",
+              "steps",
+              "value"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "className",
+              "onClick",
+              "size",
+              "disabled",
+              "loading"
+            ]
+          },
+          {
+            "name": "Label",
+            "path": "@/components/ui/label",
+            "props": [
+              "htmlFor"
+            ]
+          },
+          {
+            "name": "Input",
+            "path": "@/components/ui/input",
+            "props": [
+              "id",
+              "ref",
+              "value",
+              "maxLength",
+              "placeholder",
+              "aria-invalid",
+              "aria-describedby",
+              "onChange",
+              "className",
+              "autoCapitalize",
+              "spellCheck",
+              "readOnly"
+            ]
+          },
+          {
+            "name": "Select",
+            "path": "@/components/ui/select",
+            "props": [
+              "value",
+              "onValueChange"
+            ]
+          },
+          {
+            "name": "SelectTrigger",
+            "path": "@/components/ui/select",
+            "props": [
+              "id",
+              "className"
+            ]
+          },
+          {
+            "name": "SelectValue",
+            "path": "@/components/ui/select",
+            "props": []
+          },
+          {
+            "name": "SelectContent",
+            "path": "@/components/ui/select",
+            "props": []
+          },
+          {
+            "name": "SelectItem",
+            "path": "@/components/ui/select",
+            "props": [
+              "key",
+              "value"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-invite-team",
+      "title": "Team Invitations",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/input.json",
+        "https://smlee.info/r/label.json",
+        "https://smlee.info/r/select.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/tag-group.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/invite-team.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-invite-team.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Label",
+            "path": "@/components/ui/label",
+            "props": [
+              "htmlFor"
+            ]
+          },
+          {
+            "name": "Input",
+            "path": "@/components/ui/input",
+            "props": [
+              "ref",
+              "id",
+              "className",
+              "placeholder",
+              "type",
+              "inputMode",
+              "autoCapitalize",
+              "spellCheck",
+              "aria-describedby",
+              "aria-invalid",
+              "value",
+              "readOnly",
+              "onChange",
+              "onKeyDown"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "variant",
+              "disabled",
+              "onClick",
+              "className",
+              "loading"
+            ]
+          },
+          {
+            "name": "TagGroup",
+            "path": "@/components/ui/tag-group",
+            "props": [
+              "label",
+              "items",
+              "onRemove"
+            ]
+          },
+          {
+            "name": "Select",
+            "path": "@/components/ui/select",
+            "props": [
+              "value",
+              "onValueChange",
+              "disabled"
+            ]
+          },
+          {
+            "name": "SelectTrigger",
+            "path": "@/components/ui/select",
+            "props": [
+              "id",
+              "className"
+            ]
+          },
+          {
+            "name": "SelectValue",
+            "path": "@/components/ui/select",
+            "props": []
+          },
+          {
+            "name": "SelectContent",
+            "path": "@/components/ui/select",
+            "props": []
+          },
+          {
+            "name": "SelectItem",
+            "path": "@/components/ui/select",
+            "props": [
+              "key",
+              "value"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-interests",
+      "title": "Topic Selection",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/checkbox.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/interests.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-interests.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Checkbox",
+            "path": "@/components/ui/checkbox",
+            "props": [
+              "checked",
+              "onCheckedChange"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "size",
+              "className",
+              "disabled",
+              "onClick",
+              "loading"
+            ]
+          },
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-checklist",
+      "title": "Getting Started",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/checkbox.json",
+        "https://smlee.info/r/collapsible.json",
+        "https://smlee.info/r/progress.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/checklist.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-checklist.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Collapsible",
+            "path": "@/components/ui/collapsible",
+            "props": [
+              "open",
+              "onOpenChange",
+              "className"
+            ]
+          },
+          {
+            "name": "CollapsibleTrigger",
+            "path": "@/components/ui/collapsible",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "Progress",
+            "path": "@/components/ui/progress",
+            "props": [
+              "className",
+              "value",
+              "max",
+              "aria-label",
+              "aria-valuetext"
+            ]
+          },
+          {
+            "name": "CollapsibleContent",
+            "path": "@/components/ui/collapsible",
+            "props": []
+          },
+          {
+            "name": "Checkbox",
+            "path": "@/components/ui/checkbox",
+            "props": [
+              "checked",
+              "aria-describedby",
+              "onCheckedChange"
+            ]
+          },
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant",
+              "className",
+              "aria-hidden"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "variant",
+              "aria-disabled",
+              "onClick"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-edit-profile",
+      "title": "Edit Profile",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/avatar.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/input.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/edit-profile.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-edit-profile.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Avatar",
+            "path": "@/components/ui/avatar",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "AvatarFallback",
+            "path": "@/components/ui/avatar",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "Input",
+            "path": "@/components/ui/input",
+            "props": [
+              "id",
+              "autoComplete",
+              "ref",
+              "value",
+              "maxLength",
+              "required",
+              "disabled",
+              "aria-invalid",
+              "aria-describedby",
+              "onChange"
+            ]
+          },
+          {
+            "name": "Textarea",
+            "path": "@/components/ui/textarea",
+            "props": [
+              "id",
+              "aria-describedby",
+              "className",
+              "maxLength",
+              "value",
+              "disabled",
+              "onChange"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "size",
+              "disabled",
+              "onClick"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-profile-photo",
+      "title": "Profile Photo",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/avatar.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/drop-zone.json",
+        "https://smlee.info/r/slider.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/profile-photo.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-profile-photo.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Avatar",
+            "path": "@/components/ui/avatar",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "AvatarFallback",
+            "path": "@/components/ui/avatar",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "Slider",
+            "path": "@/components/ui/slider",
+            "props": [
+              "min",
+              "max",
+              "value",
+              "step",
+              "labels",
+              "disabled",
+              "onValueChange"
+            ]
+          },
+          {
+            "name": "DropZone",
+            "path": "@/components/ui/drop-zone",
+            "props": [
+              "accept",
+              "maxSize",
+              "disabled",
+              "description",
+              "onFiles"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "variant",
+              "disabled",
+              "onClick"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-contacts",
+      "title": "Contact Methods",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/alert-dialog.json",
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/dropdown-menu.json",
+        "https://smlee.info/r/input-otp.json",
+        "https://smlee.info/r/input.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/contacts.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-contacts.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "ref",
+              "size",
+              "variant",
+              "aria-expanded",
+              "onClick",
+              "aria-label"
+            ]
+          },
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant"
+            ]
+          },
+          {
+            "name": "DropdownMenu",
+            "path": "@/components/ui/dropdown-menu",
+            "props": []
+          },
+          {
+            "name": "DropdownMenuTrigger",
+            "path": "@/components/ui/dropdown-menu",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "DropdownMenuContent",
+            "path": "@/components/ui/dropdown-menu",
+            "props": [
+              "align"
+            ]
+          },
+          {
+            "name": "DropdownMenuItem",
+            "path": "@/components/ui/dropdown-menu",
+            "props": [
+              "onSelect"
+            ]
+          },
+          {
+            "name": "Input",
+            "path": "@/components/ui/input",
+            "props": [
+              "id",
+              "ref",
+              "type",
+              "maxLength",
+              "required",
+              "value",
+              "placeholder",
+              "aria-invalid",
+              "aria-describedby",
+              "onChange"
+            ]
+          },
+          {
+            "name": "InputOTP",
+            "path": "@/components/ui/input-otp",
+            "props": [
+              "className",
+              "ref",
+              "id",
+              "value",
+              "aria-invalid",
+              "aria-describedby",
+              "onChange"
+            ]
+          },
+          {
+            "name": "AlertDialog",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "open",
+              "onOpenChange"
+            ]
+          },
+          {
+            "name": "AlertDialogContent",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "onCloseAutoFocus"
+            ]
+          },
+          {
+            "name": "AlertDialogHeader",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogTitle",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogDescription",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "AlertDialogFooter",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogCancel",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogAction",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "className",
+              "onClick"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-reset-password",
+      "title": "Reset Password",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/field.json",
+        "https://smlee.info/r/input.json",
+        "https://smlee.info/r/progress.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/reset-password.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-reset-password.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "onClick",
+              "variant",
+              "type",
+              "disabled"
+            ]
+          },
+          {
+            "name": "Input",
+            "path": "@/components/ui/input",
+            "props": [
+              "key",
+              "id",
+              "ref",
+              "type",
+              "required",
+              "disabled",
+              "autoComplete",
+              "placeholder",
+              "value",
+              "aria-invalid",
+              "aria-describedby",
+              "onChange"
+            ]
+          },
+          {
+            "name": "FieldError",
+            "path": "@/components/ui/field",
+            "props": [
+              "id"
+            ]
+          },
+          {
+            "name": "Meter",
+            "path": "@/components/ui/progress",
+            "props": [
+              "aria-label",
+              "className",
+              "min",
+              "max",
+              "value"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-reauth",
+      "title": "Session Verification",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/avatar.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/dialog.json",
+        "https://smlee.info/r/field.json",
+        "https://smlee.info/r/input.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/reauth.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-reauth.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Textarea",
+            "path": "@/components/ui/textarea",
+            "props": [
+              "id",
+              "ref",
+              "value",
+              "onChange",
+              "onBlur",
+              "className"
+            ]
+          },
+          {
+            "name": "Dialog",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "open",
+              "onOpenChange"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "variant",
+              "className",
+              "onClick",
+              "disabled"
+            ]
+          },
+          {
+            "name": "DialogTrigger",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "DialogContent",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "showCloseButton",
+              "overlayVariant",
+              "className",
+              "onCloseAutoFocus"
+            ]
+          },
+          {
+            "name": "DialogTitle",
+            "path": "@/components/ui/dialog",
+            "props": []
+          },
+          {
+            "name": "DialogDescription",
+            "path": "@/components/ui/dialog",
+            "props": []
+          },
+          {
+            "name": "Avatar",
+            "path": "@/components/ui/avatar",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "AvatarFallback",
+            "path": "@/components/ui/avatar",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "Input",
+            "path": "@/components/ui/input",
+            "props": [
+              "id",
+              "ref",
+              "required",
+              "type",
+              "disabled",
+              "autoComplete",
+              "value",
+              "aria-invalid",
+              "aria-describedby",
+              "onChange"
+            ]
+          },
+          {
+            "name": "FieldError",
+            "path": "@/components/ui/field",
+            "props": [
+              "id"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-appearance",
+      "title": "Appearance",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/color-picker.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/switch.json",
+        "https://smlee.info/r/toggle-group.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/appearance.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-appearance.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "size",
+              "onClick",
+              "className"
+            ]
+          },
+          {
+            "name": "ToggleGroup",
+            "path": "@/components/ui/toggle-group",
+            "props": [
+              "type",
+              "aria-label",
+              "value",
+              "onValueChange",
+              "spacing",
+              "className"
+            ]
+          },
+          {
+            "name": "ToggleGroupItem",
+            "path": "@/components/ui/toggle-group",
+            "props": [
+              "key",
+              "value",
+              "className"
+            ]
+          },
+          {
+            "name": "ColorSwatchPicker",
+            "path": "@/components/ui/color-picker",
+            "props": [
+              "size",
+              "label",
+              "value",
+              "colors",
+              "labels",
+              "onValueChange"
+            ]
+          },
+          {
+            "name": "Switch",
+            "path": "@/components/ui/switch",
+            "props": [
+              "id",
+              "checked",
+              "onCheckedChange"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-devices",
+      "title": "Active Sessions",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/alert-dialog.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/devices.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-devices.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "AlertDialog",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "open",
+              "onOpenChange"
+            ]
+          },
+          {
+            "name": "AlertDialogTrigger",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "variant",
+              "aria-label",
+              "loading",
+              "onClick"
+            ]
+          },
+          {
+            "name": "AlertDialogContent",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "onEscapeKeyDown"
+            ]
+          },
+          {
+            "name": "AlertDialogHeader",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogTitle",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "AlertDialogDescription",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogFooter",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogCancel",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "disabled"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-integrations",
+      "title": "Connected Services",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/alert-dialog.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/integrations.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-integrations.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "AlertDialog",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "open",
+              "onOpenChange"
+            ]
+          },
+          {
+            "name": "AlertDialogTrigger",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "size",
+              "aria-label",
+              "className",
+              "loading",
+              "onClick"
+            ]
+          },
+          {
+            "name": "AlertDialogContent",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "onEscapeKeyDown"
+            ]
+          },
+          {
+            "name": "AlertDialogHeader",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogTitle",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogDescription",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "AlertDialogFooter",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogCancel",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "disabled"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-delete-workspace",
+      "title": "Delete Workspace",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/alert-dialog.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/input.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/delete-workspace.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-delete-workspace.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "onClick",
+              "ref",
+              "className",
+              "disabled",
+              "loading"
+            ]
+          },
+          {
+            "name": "AlertDialog",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "open",
+              "onOpenChange"
+            ]
+          },
+          {
+            "name": "AlertDialogTrigger",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "AlertDialogContent",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "onOpenAutoFocus",
+              "onEscapeKeyDown"
+            ]
+          },
+          {
+            "name": "AlertDialogHeader",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogTitle",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogDescription",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "Input",
+            "path": "@/components/ui/input",
+            "props": [
+              "value",
+              "ref",
+              "readOnly",
+              "autoComplete",
+              "spellCheck",
+              "autoCapitalize",
+              "aria-label",
+              "onChange"
+            ]
+          },
+          {
+            "name": "AlertDialogFooter",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogCancel",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "type",
+              "disabled"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-sidebar",
+      "title": "Collapsible Sidebar",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/drawer.json",
+        "https://smlee.info/r/sidebar.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/tooltip.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/sidebar.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-sidebar.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "size",
+              "onClick",
+              "aria-expanded",
+              "className",
+              "aria-label"
+            ]
+          },
+          {
+            "name": "SidebarMenu",
+            "path": "@/components/ui/sidebar",
+            "props": [
+              "aria-label",
+              "className"
+            ]
+          },
+          {
+            "name": "SidebarMenuButton",
+            "path": "@/components/ui/sidebar",
+            "props": [
+              "type",
+              "isActive",
+              "aria-current",
+              "aria-label",
+              "onClick",
+              "className"
+            ]
+          },
+          {
+            "name": "SidebarMenuItem",
+            "path": "@/components/ui/sidebar",
+            "props": [
+              "key"
+            ]
+          },
+          {
+            "name": "Tooltip",
+            "path": "@/components/ui/tooltip",
+            "props": []
+          },
+          {
+            "name": "TooltipTrigger",
+            "path": "@/components/ui/tooltip",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "TooltipContent",
+            "path": "@/components/ui/tooltip",
+            "props": [
+              "side"
+            ]
+          },
+          {
+            "name": "SidebarProvider",
+            "path": "@/components/ui/sidebar",
+            "props": [
+              "open",
+              "keyboardShortcut",
+              "persistOpenState",
+              "className"
+            ]
+          },
+          {
+            "name": "Sidebar",
+            "path": "@/components/ui/sidebar",
+            "props": [
+              "collapsible",
+              "className"
+            ]
+          },
+          {
+            "name": "SidebarContent",
+            "path": "@/components/ui/sidebar",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "TooltipProvider",
+            "path": "@/components/ui/tooltip",
+            "props": []
+          },
+          {
+            "name": "Drawer",
+            "path": "@/components/ui/drawer",
+            "props": [
+              "open",
+              "onOpenChange"
+            ]
+          },
+          {
+            "name": "DrawerTrigger",
+            "path": "@/components/ui/drawer",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "DrawerContent",
+            "path": "@/components/ui/drawer",
+            "props": []
+          },
+          {
+            "name": "DrawerHeader",
+            "path": "@/components/ui/drawer",
+            "props": []
+          },
+          {
+            "name": "DrawerTitle",
+            "path": "@/components/ui/drawer",
+            "props": []
+          },
+          {
+            "name": "DrawerDescription",
+            "path": "@/components/ui/drawer",
+            "props": []
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-workspace-switcher",
+      "title": "Workspace Switcher",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/input.json",
+        "https://smlee.info/r/list-box.json",
+        "https://smlee.info/r/popover.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/workspace-switcher.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-workspace-switcher.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Popover",
+            "path": "@/components/ui/popover",
+            "props": [
+              "open",
+              "onOpenChange"
+            ]
+          },
+          {
+            "name": "PopoverTrigger",
+            "path": "@/components/ui/popover",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "disabled",
+              "aria-label",
+              "className"
+            ]
+          },
+          {
+            "name": "PopoverContent",
+            "path": "@/components/ui/popover",
+            "props": [
+              "aria-label",
+              "align",
+              "className",
+              "onOpenAutoFocus"
+            ]
+          },
+          {
+            "name": "Input",
+            "path": "@/components/ui/input",
+            "props": [
+              "ref",
+              "type",
+              "value",
+              "onChange",
+              "aria-label",
+              "placeholder",
+              "onKeyDown"
+            ]
+          },
+          {
+            "name": "ListBox",
+            "path": "@/components/ui/list-box",
+            "props": [
+              "active",
+              "onActivate",
+              "label",
+              "items",
+              "value",
+              "onValueChange"
+            ]
+          },
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-quick-command",
+      "title": "Command Palette",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/command.json",
+        "https://smlee.info/r/dialog.json",
+        "https://smlee.info/r/kbd.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/quick-command.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-quick-command.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Dialog",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "open",
+              "onOpenChange"
+            ]
+          },
+          {
+            "name": "DialogTrigger",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "aria-label",
+              "aria-keyshortcuts",
+              "className"
+            ]
+          },
+          {
+            "name": "KbdGroup",
+            "path": "@/components/ui/kbd",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "Kbd",
+            "path": "@/components/ui/kbd",
+            "props": []
+          },
+          {
+            "name": "DialogContent",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "DialogTitle",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "DialogDescription",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "Command",
+            "path": "@/components/ui/command",
+            "props": [
+              "label",
+              "className",
+              "onKeyDownCapture"
+            ]
+          },
+          {
+            "name": "CommandInput",
+            "path": "@/components/ui/command",
+            "props": [
+              "placeholder"
+            ]
+          },
+          {
+            "name": "CommandList",
+            "path": "@/components/ui/command",
+            "props": []
+          },
+          {
+            "name": "CommandEmpty",
+            "path": "@/components/ui/command",
+            "props": []
+          },
+          {
+            "name": "CommandGroup",
+            "path": "@/components/ui/command",
+            "props": [
+              "key",
+              "heading"
+            ]
+          },
+          {
+            "name": "CommandItem",
+            "path": "@/components/ui/command",
+            "props": [
+              "key",
+              "value",
+              "onSelect"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-breadcrumbs",
+      "title": "Path Navigator",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/breadcrumb.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/dropdown-menu.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/breadcrumbs.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-breadcrumbs.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Breadcrumb",
+            "path": "@/components/ui/breadcrumb",
+            "props": [
+              "aria-label"
+            ]
+          },
+          {
+            "name": "BreadcrumbList",
+            "path": "@/components/ui/breadcrumb",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "BreadcrumbItem",
+            "path": "@/components/ui/breadcrumb",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "BreadcrumbLink",
+            "path": "@/components/ui/breadcrumb",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "BreadcrumbSeparator",
+            "path": "@/components/ui/breadcrumb",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "DropdownMenu",
+            "path": "@/components/ui/dropdown-menu",
+            "props": []
+          },
+          {
+            "name": "DropdownMenuTrigger",
+            "path": "@/components/ui/dropdown-menu",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "variant",
+              "aria-label",
+              "onClick",
+              "className"
+            ]
+          },
+          {
+            "name": "DropdownMenuContent",
+            "path": "@/components/ui/dropdown-menu",
+            "props": [
+              "align",
+              "onCloseAutoFocus"
+            ]
+          },
+          {
+            "name": "DropdownMenuItem",
+            "path": "@/components/ui/dropdown-menu",
+            "props": [
+              "key",
+              "onSelect"
+            ]
+          },
+          {
+            "name": "BreadcrumbPage",
+            "path": "@/components/ui/breadcrumb",
+            "props": [
+              "className"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-section-nav",
+      "title": "Section Navigation",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/lab-navigation.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/tabs.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/section-nav.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-section-nav.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Tabs",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "value",
+              "onValueChange",
+              "className"
+            ]
+          },
+          {
+            "name": "TabsList",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "variant",
+              "aria-label",
+              "className"
+            ]
+          },
+          {
+            "name": "TabsTrigger",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "value",
+              "key",
+              "aria-label"
+            ]
+          },
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant",
+              "aria-hidden",
+              "className"
+            ]
+          },
+          {
+            "name": "TabsContent",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "value",
+              "aria-label"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "variant",
+              "disabled",
+              "onClick"
+            ]
+          },
+          {
+            "name": "BottomTab",
+            "path": "@/components/ui/lab-navigation",
+            "props": [
+              "label",
+              "items",
+              "value",
+              "onValueChange"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-booking",
+      "title": "Booking Slots",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/calendar.json",
+        "https://smlee.info/r/radio-group.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/booking.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-booking.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "className",
+              "onClick",
+              "disabled",
+              "loading"
+            ]
+          },
+          {
+            "name": "Calendar",
+            "path": "@/components/ui/calendar",
+            "props": [
+              "selected",
+              "defaultMonth",
+              "disabled",
+              "onSelect",
+              "className"
+            ]
+          },
+          {
+            "name": "RadioGroup",
+            "path": "@/components/ui/radio-group",
+            "props": [
+              "className",
+              "value",
+              "onValueChange",
+              "aria-label",
+              "disabled"
+            ]
+          },
+          {
+            "name": "RadioGroupItem",
+            "path": "@/components/ui/radio-group",
+            "props": [
+              "value",
+              "disabled",
+              "aria-label"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-address",
+      "title": "Address Lookup",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/autocomplete.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/field.json",
+        "https://smlee.info/r/input.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/address.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-address.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "onClick",
+              "ref",
+              "size",
+              "className",
+              "disabled",
+              "loading"
+            ]
+          },
+          {
+            "name": "Input",
+            "path": "@/components/ui/input",
+            "props": [
+              "name",
+              "inputMode",
+              "maxLength",
+              "value",
+              "readOnly",
+              "aria-invalid",
+              "aria-describedby",
+              "onChange",
+              "placeholder"
+            ]
+          },
+          {
+            "name": "Combobox",
+            "path": "@/components/ui/autocomplete",
+            "props": [
+              "label",
+              "disabled",
+              "items",
+              "value",
+              "multiple",
+              "onValueChange"
+            ]
+          },
+          {
+            "name": "FieldError",
+            "path": "@/components/ui/field",
+            "props": [
+              "id",
+              "role"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-application",
+      "title": "Multistep Application",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/input.json",
+        "https://smlee.info/r/progress.json",
+        "https://smlee.info/r/stepper.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/application.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-application.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Stepper",
+            "path": "@/components/ui/stepper",
+            "props": [
+              "aria-label",
+              "value",
+              "onValueChange",
+              "steps"
+            ]
+          },
+          {
+            "name": "Progress",
+            "path": "@/components/ui/progress",
+            "props": [
+              "value",
+              "aria-label",
+              "className"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "className",
+              "onClick",
+              "size",
+              "disabled",
+              "aria-label",
+              "loading"
+            ]
+          },
+          {
+            "name": "Input",
+            "path": "@/components/ui/input",
+            "props": [
+              "name",
+              "autoComplete",
+              "maxLength",
+              "aria-invalid",
+              "value",
+              "onChange",
+              "type",
+              "required"
+            ]
+          },
+          {
+            "name": "Textarea",
+            "path": "@/components/ui/textarea",
+            "props": [
+              "name",
+              "placeholder",
+              "className",
+              "aria-invalid",
+              "maxLength",
+              "value",
+              "onChange"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-file-submit",
+      "title": "File Submission",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/drop-zone.json",
+        "https://smlee.info/r/progress.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/file-submit.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-file-submit.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "DropZone",
+            "path": "@/components/ui/drop-zone",
+            "props": [
+              "key",
+              "multiple",
+              "accept",
+              "maxSize",
+              "onFiles",
+              "description"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "size",
+              "className",
+              "onClick",
+              "aria-label",
+              "disabled"
+            ]
+          },
+          {
+            "name": "Progress",
+            "path": "@/components/ui/progress",
+            "props": [
+              "value",
+              "aria-label",
+              "className"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-conditions",
+      "title": "Condition Builder",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/number-field.json",
+        "https://smlee.info/r/select.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/conditions.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-conditions.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Select",
+            "path": "@/components/ui/select",
+            "props": [
+              "value",
+              "disabled",
+              "onValueChange"
+            ]
+          },
+          {
+            "name": "SelectTrigger",
+            "path": "@/components/ui/select",
+            "props": [
+              "className",
+              "aria-label"
+            ]
+          },
+          {
+            "name": "SelectValue",
+            "path": "@/components/ui/select",
+            "props": []
+          },
+          {
+            "name": "SelectContent",
+            "path": "@/components/ui/select",
+            "props": []
+          },
+          {
+            "name": "SelectItem",
+            "path": "@/components/ui/select",
+            "props": [
+              "value",
+              "key"
+            ]
+          },
+          {
+            "name": "NumberField",
+            "path": "@/components/ui/number-field",
+            "props": [
+              "id",
+              "min",
+              "max",
+              "label",
+              "aria-label",
+              "className",
+              "value",
+              "readOnly",
+              "aria-invalid",
+              "aria-describedby",
+              "onChange"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "size",
+              "aria-label",
+              "disabled",
+              "className",
+              "onClick",
+              "ref",
+              "loading"
+            ]
+          },
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "key",
+              "variant"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-records",
+      "title": "Activity Records",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/calendar.json",
+        "https://smlee.info/r/date-picker.json",
+        "https://smlee.info/r/pagination.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/records.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-records.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "variant",
+              "className",
+              "onClick",
+              "aria-label",
+              "aria-expanded",
+              "disabled"
+            ]
+          },
+          {
+            "name": "DateRangePicker",
+            "path": "@/components/ui/date-picker",
+            "props": [
+              "value",
+              "onValueChange"
+            ]
+          },
+          {
+            "name": "Table",
+            "path": "@/components/ui/table",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "TableHeader",
+            "path": "@/components/ui/table",
+            "props": []
+          },
+          {
+            "name": "TableRow",
+            "path": "@/components/ui/table",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "TableHead",
+            "path": "@/components/ui/table",
+            "props": [
+              "scope",
+              "className",
+              "aria-sort"
+            ]
+          },
+          {
+            "name": "TableBody",
+            "path": "@/components/ui/table",
+            "props": []
+          },
+          {
+            "name": "TableCell",
+            "path": "@/components/ui/table",
+            "props": [
+              "className",
+              "colSpan"
+            ]
+          },
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant"
+            ]
+          },
+          {
+            "name": "Pagination",
+            "path": "@/components/ui/pagination",
+            "props": [
+              "className"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-saved-filters",
+      "title": "Saved Filters",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/checkbox.json",
+        "https://smlee.info/r/input.json",
+        "https://smlee.info/r/sheet.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/saved-filters.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-saved-filters.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Sheet",
+            "path": "@/components/ui/sheet",
+            "props": [
+              "open",
+              "onOpenChange"
+            ]
+          },
+          {
+            "name": "SheetTrigger",
+            "path": "@/components/ui/sheet",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "size",
+              "ref",
+              "onClick",
+              "aria-label",
+              "aria-pressed",
+              "className"
+            ]
+          },
+          {
+            "name": "SheetContent",
+            "path": "@/components/ui/sheet",
+            "props": [
+              "side",
+              "className"
+            ]
+          },
+          {
+            "name": "SheetHeader",
+            "path": "@/components/ui/sheet",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "SheetTitle",
+            "path": "@/components/ui/sheet",
+            "props": []
+          },
+          {
+            "name": "SheetDescription",
+            "path": "@/components/ui/sheet",
+            "props": []
+          },
+          {
+            "name": "Checkbox",
+            "path": "@/components/ui/checkbox",
+            "props": [
+              "checked",
+              "onCheckedChange"
+            ]
+          },
+          {
+            "name": "Input",
+            "path": "@/components/ui/input",
+            "props": [
+              "id",
+              "maxLength",
+              "ref",
+              "value",
+              "onChange",
+              "placeholder"
+            ]
+          },
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "key",
+              "variant",
+              "className"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-history",
+      "title": "Version History",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/avatar.json",
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/display.json",
+        "https://smlee.info/r/select.json",
+        "https://smlee.info/r/sheet.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/history.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-history.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Select",
+            "path": "@/components/ui/select",
+            "props": [
+              "value",
+              "onValueChange"
+            ]
+          },
+          {
+            "name": "SelectTrigger",
+            "path": "@/components/ui/select",
+            "props": [
+              "aria-label",
+              "className"
+            ]
+          },
+          {
+            "name": "SelectValue",
+            "path": "@/components/ui/select",
+            "props": []
+          },
+          {
+            "name": "SelectContent",
+            "path": "@/components/ui/select",
+            "props": []
+          },
+          {
+            "name": "SelectItem",
+            "path": "@/components/ui/select",
+            "props": [
+              "value",
+              "key"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "className",
+              "onClick",
+              "disabled",
+              "loading"
+            ]
+          },
+          {
+            "name": "Avatar",
+            "path": "@/components/ui/avatar",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "AvatarFallback",
+            "path": "@/components/ui/avatar",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant"
+            ]
+          },
+          {
+            "name": "Sheet",
+            "path": "@/components/ui/sheet",
+            "props": [
+              "open",
+              "onOpenChange"
+            ]
+          },
+          {
+            "name": "SheetContent",
+            "path": "@/components/ui/sheet",
+            "props": [
+              "className",
+              "showCloseButton",
+              "onEscapeKeyDown",
+              "onCloseAutoFocus"
+            ]
+          },
+          {
+            "name": "SheetHeader",
+            "path": "@/components/ui/sheet",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "SheetTitle",
+            "path": "@/components/ui/sheet",
+            "props": []
+          },
+          {
+            "name": "SheetDescription",
+            "path": "@/components/ui/sheet",
+            "props": []
+          },
+          {
+            "name": "Timeline",
+            "path": "@/components/ui/display",
+            "props": [
+              "events"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-import-data",
+      "title": "Data Import",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/drop-zone.json",
+        "https://smlee.info/r/input.json",
+        "https://smlee.info/r/select.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/import-data.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-import-data.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "size",
+              "disabled",
+              "onClick",
+              "className",
+              "loading"
+            ]
+          },
+          {
+            "name": "DropZone",
+            "path": "@/components/ui/drop-zone",
+            "props": [
+              "accept",
+              "maxSize",
+              "disabled",
+              "onFiles",
+              "description"
+            ]
+          },
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant"
+            ]
+          },
+          {
+            "name": "Select",
+            "path": "@/components/ui/select",
+            "props": [
+              "value",
+              "onValueChange"
+            ]
+          },
+          {
+            "name": "SelectTrigger",
+            "path": "@/components/ui/select",
+            "props": [
+              "aria-label",
+              "className"
+            ]
+          },
+          {
+            "name": "SelectValue",
+            "path": "@/components/ui/select",
+            "props": []
+          },
+          {
+            "name": "SelectContent",
+            "path": "@/components/ui/select",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "SelectItem",
+            "path": "@/components/ui/select",
+            "props": [
+              "value",
+              "key"
+            ]
+          },
+          {
+            "name": "Table",
+            "path": "@/components/ui/table",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "TableHeader",
+            "path": "@/components/ui/table",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "TableRow",
+            "path": "@/components/ui/table",
+            "props": [
+              "className",
+              "key"
+            ]
+          },
+          {
+            "name": "TableHead",
+            "path": "@/components/ui/table",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "TableBody",
+            "path": "@/components/ui/table",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "TableCell",
+            "path": "@/components/ui/table",
+            "props": [
+              "className",
+              "key"
+            ]
+          },
+          {
+            "name": "Input",
+            "path": "@/components/ui/input",
+            "props": [
+              "aria-label",
+              "ref",
+              "aria-invalid",
+              "type",
+              "title",
+              "className",
+              "maxLength",
+              "readOnly",
+              "value",
+              "onChange"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-goal",
+      "title": "Goal Progress",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/number-field.json",
+        "https://smlee.info/r/number-value.json",
+        "https://smlee.info/r/popover.json",
+        "https://smlee.info/r/progress.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/goal.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-goal.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Popover",
+            "path": "@/components/ui/popover",
+            "props": [
+              "open",
+              "onOpenChange"
+            ]
+          },
+          {
+            "name": "PopoverTrigger",
+            "path": "@/components/ui/popover",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "variant",
+              "aria-label",
+              "disabled",
+              "onClick",
+              "loading"
+            ]
+          },
+          {
+            "name": "PopoverContent",
+            "path": "@/components/ui/popover",
+            "props": [
+              "align",
+              "collisionPadding",
+              "aria-label",
+              "className",
+              "onOpenAutoFocus"
+            ]
+          },
+          {
+            "name": "NumberField",
+            "path": "@/components/ui/number-field",
+            "props": [
+              "ref",
+              "label",
+              "min",
+              "max",
+              "required",
+              "readOnly",
+              "value",
+              "onChange",
+              "aria-invalid",
+              "aria-describedby"
+            ]
+          },
+          {
+            "name": "NumberValue",
+            "path": "@/components/ui/number-value",
+            "props": [
+              "value",
+              "className",
+              "options"
+            ]
+          },
+          {
+            "name": "Meter",
+            "path": "@/components/ui/progress",
+            "props": [
+              "aria-label",
+              "aria-valuetext",
+              "min",
+              "max",
+              "value",
+              "className"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-acquisition",
+      "title": "Traffic Sources",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/chart.json",
+        "https://smlee.info/r/number-value.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/acquisition.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-acquisition.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "PieChart",
+            "path": "@/components/ui/chart",
+            "props": [
+              "className",
+              "data",
+              "title",
+              "series",
+              "innerRadius",
+              "selectedSlice",
+              "onSliceSelect",
+              "showLegend",
+              "unit"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "key",
+              "size",
+              "variant",
+              "aria-pressed",
+              "onClick",
+              "className"
+            ]
+          },
+          {
+            "name": "NumberValue",
+            "path": "@/components/ui/number-value",
+            "props": [
+              "value",
+              "className"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-funnel",
+      "title": "Conversion Funnel",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/chart.json",
+        "https://smlee.info/r/select.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/funnel.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-funnel.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Select",
+            "path": "@/components/ui/select",
+            "props": [
+              "value",
+              "onValueChange"
+            ]
+          },
+          {
+            "name": "SelectTrigger",
+            "path": "@/components/ui/select",
+            "props": [
+              "className",
+              "size",
+              "aria-label"
+            ]
+          },
+          {
+            "name": "SelectValue",
+            "path": "@/components/ui/select",
+            "props": []
+          },
+          {
+            "name": "SelectContent",
+            "path": "@/components/ui/select",
+            "props": [
+              "position"
+            ]
+          },
+          {
+            "name": "SelectItem",
+            "path": "@/components/ui/select",
+            "props": [
+              "value",
+              "key"
+            ]
+          },
+          {
+            "name": "BarChart",
+            "path": "@/components/ui/chart",
+            "props": [
+              "plotWidth",
+              "key",
+              "data",
+              "series",
+              "unit",
+              "title",
+              "showLegend",
+              "className"
+            ]
+          },
+          {
+            "name": "Table",
+            "path": "@/components/ui/table",
+            "props": [
+              "aria-label",
+              "className"
+            ]
+          },
+          {
+            "name": "TableHeader",
+            "path": "@/components/ui/table",
+            "props": []
+          },
+          {
+            "name": "TableRow",
+            "path": "@/components/ui/table",
+            "props": [
+              "key"
+            ]
+          },
+          {
+            "name": "TableHead",
+            "path": "@/components/ui/table",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "TableBody",
+            "path": "@/components/ui/table",
+            "props": []
+          },
+          {
+            "name": "TableCell",
+            "path": "@/components/ui/table",
+            "props": [
+              "className"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-comparison",
+      "title": "Metric Comparison",
+      "dependencies": [
+        "date-fns",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/calendar.json",
+        "https://smlee.info/r/chart.json",
+        "https://smlee.info/r/date-picker.json",
+        "https://smlee.info/r/number-value.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/comparison.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-comparison.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "DateRangePicker",
+            "path": "@/components/ui/date-picker",
+            "props": [
+              "value",
+              "onValueChange"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "aria-label",
+              "variant",
+              "onClick"
+            ]
+          },
+          {
+            "name": "NumberValue",
+            "path": "@/components/ui/number-value",
+            "props": [
+              "value",
+              "className"
+            ]
+          },
+          {
+            "name": "LineChart",
+            "path": "@/components/ui/chart",
+            "props": [
+              "key",
+              "data",
+              "series",
+              "title",
+              "unit",
+              "showLegend",
+              "plotWidth",
+              "className"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-schedule",
+      "title": "Daily Schedule",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/date-picker.json",
+        "https://smlee.info/r/dialog.json",
+        "https://smlee.info/r/display.json",
+        "https://smlee.info/r/input.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/schedule.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-schedule.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Dialog",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "open",
+              "onOpenChange"
+            ]
+          },
+          {
+            "name": "DialogTrigger",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "size",
+              "type",
+              "variant",
+              "aria-label",
+              "className",
+              "disabled",
+              "loading"
+            ]
+          },
+          {
+            "name": "DialogContent",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "onEscapeKeyDown"
+            ]
+          },
+          {
+            "name": "DialogTitle",
+            "path": "@/components/ui/dialog",
+            "props": []
+          },
+          {
+            "name": "DialogDescription",
+            "path": "@/components/ui/dialog",
+            "props": []
+          },
+          {
+            "name": "Input",
+            "path": "@/components/ui/input",
+            "props": [
+              "value",
+              "onChange",
+              "maxLength",
+              "readOnly"
+            ]
+          },
+          {
+            "name": "TimeField",
+            "path": "@/components/ui/date-picker",
+            "props": [
+              "label",
+              "value",
+              "onChange",
+              "readOnly"
+            ]
+          },
+          {
+            "name": "DialogClose",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "Agenda",
+            "path": "@/components/ui/display",
+            "props": [
+              "rows",
+              "day",
+              "onDayChange"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-tasks",
+      "title": "My Tasks",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/checkbox.json",
+        "https://smlee.info/r/input.json",
+        "https://smlee.info/r/progress.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/switch.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/tasks.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-tasks.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Switch",
+            "path": "@/components/ui/switch",
+            "props": [
+              "size",
+              "checked",
+              "onCheckedChange"
+            ]
+          },
+          {
+            "name": "Progress",
+            "path": "@/components/ui/progress",
+            "props": [
+              "aria-label",
+              "value",
+              "max",
+              "className"
+            ]
+          },
+          {
+            "name": "Checkbox",
+            "path": "@/components/ui/checkbox",
+            "props": [
+              "checked",
+              "onCheckedChange"
+            ]
+          },
+          {
+            "name": "Input",
+            "path": "@/components/ui/input",
+            "props": [
+              "value",
+              "ref",
+              "onChange",
+              "aria-label",
+              "placeholder",
+              "maxLength",
+              "className"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "aria-label",
+              "disabled",
+              "variant",
+              "onClick"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-task-board",
+      "title": "Task Board",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/dropdown-menu.json",
+        "https://smlee.info/r/interactive-display.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/toggle-group.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/task-board.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-task-board.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Kanban",
+            "path": "@/components/ui/interactive-display",
+            "props": [
+              "tasks",
+              "lanes",
+              "onChange",
+              "onMove"
+            ]
+          },
+          {
+            "name": "ToggleGroup",
+            "path": "@/components/ui/toggle-group",
+            "props": [
+              "type",
+              "value",
+              "onValueChange",
+              "aria-label",
+              "className"
+            ]
+          },
+          {
+            "name": "ToggleGroupItem",
+            "path": "@/components/ui/toggle-group",
+            "props": [
+              "key",
+              "value",
+              "className"
+            ]
+          },
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant",
+              "className"
+            ]
+          },
+          {
+            "name": "DropdownMenu",
+            "path": "@/components/ui/dropdown-menu",
+            "props": []
+          },
+          {
+            "name": "DropdownMenuTrigger",
+            "path": "@/components/ui/dropdown-menu",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "size",
+              "aria-label",
+              "ref",
+              "disabled",
+              "onClick"
+            ]
+          },
+          {
+            "name": "DropdownMenuContent",
+            "path": "@/components/ui/dropdown-menu",
+            "props": [
+              "align",
+              "onCloseAutoFocus"
+            ]
+          },
+          {
+            "name": "DropdownMenuItem",
+            "path": "@/components/ui/dropdown-menu",
+            "props": [
+              "key",
+              "onSelect"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-file-explorer",
+      "title": "File Explorer",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/breadcrumb.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/dialog.json",
+        "https://smlee.info/r/dropdown-menu.json",
+        "https://smlee.info/r/input.json",
+        "https://smlee.info/r/interactive-display.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/file-explorer.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-file-explorer.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "FileTree",
+            "path": "@/components/ui/interactive-display",
+            "props": [
+              "nodes",
+              "value",
+              "onValueChange"
+            ]
+          },
+          {
+            "name": "Breadcrumb",
+            "path": "@/components/ui/breadcrumb",
+            "props": [
+              "aria-label",
+              "className"
+            ]
+          },
+          {
+            "name": "BreadcrumbList",
+            "path": "@/components/ui/breadcrumb",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "BreadcrumbItem",
+            "path": "@/components/ui/breadcrumb",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "BreadcrumbLink",
+            "path": "@/components/ui/breadcrumb",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "BreadcrumbPage",
+            "path": "@/components/ui/breadcrumb",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "BreadcrumbSeparator",
+            "path": "@/components/ui/breadcrumb",
+            "props": []
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "variant",
+              "type",
+              "className",
+              "aria-pressed",
+              "onClick",
+              "size",
+              "aria-label",
+              "ref",
+              "disabled",
+              "loading"
+            ]
+          },
+          {
+            "name": "DropdownMenu",
+            "path": "@/components/ui/dropdown-menu",
+            "props": []
+          },
+          {
+            "name": "DropdownMenuTrigger",
+            "path": "@/components/ui/dropdown-menu",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "DropdownMenuContent",
+            "path": "@/components/ui/dropdown-menu",
+            "props": [
+              "align",
+              "onCloseAutoFocus"
+            ]
+          },
+          {
+            "name": "DropdownMenuItem",
+            "path": "@/components/ui/dropdown-menu",
+            "props": [
+              "onSelect"
+            ]
+          },
+          {
+            "name": "Dialog",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "open",
+              "onOpenChange"
+            ]
+          },
+          {
+            "name": "DialogContent",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "onEscapeKeyDown",
+              "onCloseAutoFocus"
+            ]
+          },
+          {
+            "name": "DialogTitle",
+            "path": "@/components/ui/dialog",
+            "props": []
+          },
+          {
+            "name": "DialogDescription",
+            "path": "@/components/ui/dialog",
+            "props": []
+          },
+          {
+            "name": "Input",
+            "path": "@/components/ui/input",
+            "props": [
+              "name",
+              "value",
+              "onChange",
+              "maxLength",
+              "readOnly",
+              "aria-invalid"
+            ]
+          },
+          {
+            "name": "DialogClose",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "asChild"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-notes",
+      "title": "Note Editor",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/lab-feedback.json",
+        "https://smlee.info/r/rich-text-editor.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/textarea.json",
+        "https://smlee.info/r/toggle-group.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/notes.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-notes.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "ToggleGroup",
+            "path": "@/components/ui/toggle-group",
+            "props": [
+              "type",
+              "value",
+              "onValueChange",
+              "aria-label",
+              "className"
+            ]
+          },
+          {
+            "name": "ToggleGroupItem",
+            "path": "@/components/ui/toggle-group",
+            "props": [
+              "value",
+              "size",
+              "className"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "variant",
+              "aria-expanded",
+              "aria-controls",
+              "onClick",
+              "className",
+              "disabled",
+              "loading"
+            ]
+          },
+          {
+            "name": "RichTextEditor",
+            "path": "@/components/ui/rich-text-editor",
+            "props": [
+              "value",
+              "onValueChange",
+              "label",
+              "readOnly"
+            ]
+          },
+          {
+            "name": "Textarea",
+            "path": "@/components/ui/textarea",
+            "props": [
+              "value",
+              "onChange",
+              "aria-label",
+              "aria-describedby",
+              "readOnly",
+              "className"
+            ]
+          },
+          {
+            "name": "CheckResult",
+            "path": "@/components/ui/lab-feedback",
+            "props": [
+              "className"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-inbox",
+      "title": "Notification Inbox",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/collapsible.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/tabs.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/inbox.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-inbox.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "variant",
+              "aria-disabled",
+              "onClick",
+              "className"
+            ]
+          },
+          {
+            "name": "Tabs",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "value",
+              "onValueChange"
+            ]
+          },
+          {
+            "name": "TabsList",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "variant",
+              "className"
+            ]
+          },
+          {
+            "name": "TabsTrigger",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "value",
+              "ref"
+            ]
+          },
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant",
+              "className"
+            ]
+          },
+          {
+            "name": "TabsContent",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "value",
+              "key",
+              "className"
+            ]
+          },
+          {
+            "name": "Collapsible",
+            "path": "@/components/ui/collapsible",
+            "props": [
+              "open",
+              "onOpenChange"
+            ]
+          },
+          {
+            "name": "CollapsibleTrigger",
+            "path": "@/components/ui/collapsible",
+            "props": [
+              "id",
+              "className"
+            ]
+          },
+          {
+            "name": "CollapsibleContent",
+            "path": "@/components/ui/collapsible",
+            "props": [
+              "className"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-comments",
+      "title": "Comment Thread",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/avatar.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/emoji-reaction-button.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/comments.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-comments.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Avatar",
+            "path": "@/components/ui/avatar",
+            "props": [
+              "size",
+              "aria-hidden",
+              "className"
+            ]
+          },
+          {
+            "name": "AvatarFallback",
+            "path": "@/components/ui/avatar",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "EmojiReactionButton",
+            "path": "@/components/ui/emoji-reaction-button",
+            "props": [
+              "aria-label",
+              "emoji",
+              "count"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "variant",
+              "aria-label",
+              "disabled",
+              "onClick",
+              "loading"
+            ]
+          },
+          {
+            "name": "Textarea",
+            "path": "@/components/ui/textarea",
+            "props": [
+              "ref",
+              "aria-label",
+              "placeholder",
+              "value",
+              "maxLength",
+              "readOnly",
+              "aria-invalid",
+              "aria-describedby",
+              "onChange",
+              "className"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-conversations",
+      "title": "Conversation Search",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/chat-input.json",
+        "https://smlee.info/r/dropdown-menu.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/tabs.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/conversations.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-conversations.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Tabs",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "value",
+              "onValueChange"
+            ]
+          },
+          {
+            "name": "TabsList",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "variant",
+              "className"
+            ]
+          },
+          {
+            "name": "TabsTrigger",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "value"
+            ]
+          },
+          {
+            "name": "TabsContent",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "key",
+              "value",
+              "className"
+            ]
+          },
+          {
+            "name": "ChatListView",
+            "path": "@/components/ui/chat-input",
+            "props": [
+              "items",
+              "active",
+              "onSelect",
+              "className"
+            ]
+          },
+          {
+            "name": "DropdownMenu",
+            "path": "@/components/ui/dropdown-menu",
+            "props": []
+          },
+          {
+            "name": "DropdownMenuTrigger",
+            "path": "@/components/ui/dropdown-menu",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "size",
+              "aria-label",
+              "onClick"
+            ]
+          },
+          {
+            "name": "DropdownMenuContent",
+            "path": "@/components/ui/dropdown-menu",
+            "props": [
+              "align",
+              "onCloseAutoFocus"
+            ]
+          },
+          {
+            "name": "DropdownMenuItem",
+            "path": "@/components/ui/dropdown-menu",
+            "props": [
+              "onSelect"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-sharing",
+      "title": "Share Access",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/autocomplete.json",
+        "https://smlee.info/r/avatar.json",
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/select.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/sharing.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-sharing.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "AvatarGroup",
+            "path": "@/components/ui/avatar",
+            "props": [
+              "max",
+              "className",
+              "aria-hidden"
+            ]
+          },
+          {
+            "name": "Avatar",
+            "path": "@/components/ui/avatar",
+            "props": [
+              "size",
+              "key",
+              "aria-hidden"
+            ]
+          },
+          {
+            "name": "AvatarFallback",
+            "path": "@/components/ui/avatar",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "Combobox",
+            "path": "@/components/ui/autocomplete",
+            "props": [
+              "label",
+              "items",
+              "value",
+              "onValueChange",
+              "multiple",
+              "disabled"
+            ]
+          },
+          {
+            "name": "Select",
+            "path": "@/components/ui/select",
+            "props": [
+              "value",
+              "onValueChange",
+              "disabled"
+            ]
+          },
+          {
+            "name": "SelectTrigger",
+            "path": "@/components/ui/select",
+            "props": [
+              "aria-label",
+              "size"
+            ]
+          },
+          {
+            "name": "SelectValue",
+            "path": "@/components/ui/select",
+            "props": []
+          },
+          {
+            "name": "SelectContent",
+            "path": "@/components/ui/select",
+            "props": []
+          },
+          {
+            "name": "SelectItem",
+            "path": "@/components/ui/select",
+            "props": [
+              "value"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "loading",
+              "disabled",
+              "variant",
+              "aria-label",
+              "onClick"
+            ]
+          },
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-cited-answer",
+      "title": "Cited Answer",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/chat-content.json",
+        "https://smlee.info/r/chat-format.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/cited-answer.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-cited-answer.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant"
+            ]
+          },
+          {
+            "name": "Markdown",
+            "path": "@/components/ui/chat-format",
+            "props": []
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "variant",
+              "aria-label",
+              "aria-pressed",
+              "aria-controls",
+              "className",
+              "onClick"
+            ]
+          },
+          {
+            "name": "ChatSource",
+            "path": "@/components/ui/chat-content",
+            "props": [
+              "name",
+              "href"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-tool-history",
+      "title": "Tool History",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/chat-content.json",
+        "https://smlee.info/r/chat-format.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/tabs.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/tool-history.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-tool-history.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant",
+              "className"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "aria-controls",
+              "aria-pressed",
+              "variant",
+              "className",
+              "onClick",
+              "ref",
+              "size",
+              "aria-disabled"
+            ]
+          },
+          {
+            "name": "ChatTool",
+            "path": "@/components/ui/chat-content",
+            "props": [
+              "name",
+              "status"
+            ]
+          },
+          {
+            "name": "Tabs",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "value",
+              "onValueChange",
+              "className"
+            ]
+          },
+          {
+            "name": "TabsList",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "aria-label",
+              "className"
+            ]
+          },
+          {
+            "name": "TabsTrigger",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "value"
+            ]
+          },
+          {
+            "name": "TabsContent",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "value",
+              "className"
+            ]
+          },
+          {
+            "name": "CodeBlock",
+            "path": "@/components/ui/chat-format",
+            "props": [
+              "key",
+              "language",
+              "code",
+              "className"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-answer-comparison",
+      "title": "Answer Comparison",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/chat-content.json",
+        "https://smlee.info/r/radio-group.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/tabs.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/answer-comparison.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-answer-comparison.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "ChatMessageActions",
+            "path": "@/components/ui/chat-content",
+            "props": [
+              "text"
+            ]
+          },
+          {
+            "name": "ChatMessage",
+            "path": "@/components/ui/chat-content",
+            "props": [
+              "speaker",
+              "roleName",
+              "className"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "variant",
+              "aria-pressed",
+              "onClick"
+            ]
+          },
+          {
+            "name": "RadioGroupItem",
+            "path": "@/components/ui/radio-group",
+            "props": [
+              "id",
+              "value",
+              "aria-label"
+            ]
+          },
+          {
+            "name": "RadioGroup",
+            "path": "@/components/ui/radio-group",
+            "props": [
+              "aria-label",
+              "value",
+              "onValueChange",
+              "className"
+            ]
+          },
+          {
+            "name": "Tabs",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "defaultValue",
+              "className"
+            ]
+          },
+          {
+            "name": "TabsList",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "className",
+              "aria-label"
+            ]
+          },
+          {
+            "name": "TabsTrigger",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "key",
+              "value",
+              "className"
+            ]
+          },
+          {
+            "name": "TabsContent",
+            "path": "@/components/ui/tabs",
+            "props": [
+              "key",
+              "value"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-draft-review",
+      "title": "Draft Review",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/draft-review.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-draft-review.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Textarea",
+            "path": "@/components/ui/textarea",
+            "props": [
+              "id",
+              "ref",
+              "value",
+              "onChange",
+              "className"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "size",
+              "type",
+              "variant",
+              "onClick"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-voice-query",
+      "title": "Voice Query",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/textarea.json",
+        "https://smlee.info/r/voice-input.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/voice-query.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-voice-query.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "VoiceVisualizer",
+            "path": "@/components/ui/voice-input",
+            "props": [
+              "aria-hidden",
+              "status",
+              "level",
+              "seconds",
+              "className"
+            ]
+          },
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant"
+            ]
+          },
+          {
+            "name": "MicSelector",
+            "path": "@/components/ui/voice-input",
+            "props": [
+              "devices",
+              "value",
+              "onValueChange"
+            ]
+          },
+          {
+            "name": "SpeechInput",
+            "path": "@/components/ui/voice-input",
+            "props": [
+              "adapter",
+              "disabled",
+              "onTranscript",
+              "className"
+            ]
+          },
+          {
+            "name": "Textarea",
+            "path": "@/components/ui/textarea",
+            "props": [
+              "ref",
+              "value",
+              "aria-label",
+              "placeholder",
+              "readOnly",
+              "onChange",
+              "className"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "aria-label",
+              "disabled",
+              "loading",
+              "onClick",
+              "className"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-plans",
+      "title": "Change Plan",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/alert-dialog.json",
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/radio-group.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/toggle-group.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/plans.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-plans.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "ToggleGroup",
+            "path": "@/components/ui/toggle-group",
+            "props": [
+              "type",
+              "aria-label",
+              "value",
+              "onValueChange",
+              "size",
+              "spacing",
+              "className"
+            ]
+          },
+          {
+            "name": "ToggleGroupItem",
+            "path": "@/components/ui/toggle-group",
+            "props": [
+              "value"
+            ]
+          },
+          {
+            "name": "RadioGroup",
+            "path": "@/components/ui/radio-group",
+            "props": [
+              "value",
+              "aria-label",
+              "onValueChange",
+              "className"
+            ]
+          },
+          {
+            "name": "RadioGroupItem",
+            "path": "@/components/ui/radio-group",
+            "props": [
+              "ref",
+              "value",
+              "aria-label"
+            ]
+          },
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant",
+              "className"
+            ]
+          },
+          {
+            "name": "AlertDialog",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogTrigger",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "disabled"
+            ]
+          },
+          {
+            "name": "AlertDialogContent",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "onCloseAutoFocus"
+            ]
+          },
+          {
+            "name": "AlertDialogHeader",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "AlertDialogTitle",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogDescription",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogFooter",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "AlertDialogCancel",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogAction",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "onClick"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-payment-methods",
+      "title": "Payment Methods",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/alert-dialog.json",
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/radio-group.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/payment-methods.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-payment-methods.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant",
+              "className"
+            ]
+          },
+          {
+            "name": "RadioGroup",
+            "path": "@/components/ui/radio-group",
+            "props": [
+              "aria-label",
+              "value",
+              "onValueChange",
+              "className"
+            ]
+          },
+          {
+            "name": "RadioGroupItem",
+            "path": "@/components/ui/radio-group",
+            "props": [
+              "ref",
+              "value",
+              "aria-label"
+            ]
+          },
+          {
+            "name": "AlertDialog",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogTrigger",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "variant",
+              "size",
+              "disabled",
+              "onClick"
+            ]
+          },
+          {
+            "name": "AlertDialogContent",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "onCloseAutoFocus"
+            ]
+          },
+          {
+            "name": "AlertDialogHeader",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "AlertDialogTitle",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogDescription",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogFooter",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "AlertDialogCancel",
+            "path": "@/components/ui/alert-dialog",
+            "props": []
+          },
+          {
+            "name": "AlertDialogAction",
+            "path": "@/components/ui/alert-dialog",
+            "props": [
+              "className",
+              "onClick"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-invoices",
+      "title": "Invoice History",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/collapsible.json",
+        "https://smlee.info/r/dialog.json",
+        "https://smlee.info/r/select.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/table.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/invoices.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-invoices.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant",
+              "className"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "variant",
+              "onClick",
+              "className"
+            ]
+          },
+          {
+            "name": "Select",
+            "path": "@/components/ui/select",
+            "props": [
+              "value",
+              "onValueChange"
+            ]
+          },
+          {
+            "name": "SelectTrigger",
+            "path": "@/components/ui/select",
+            "props": [
+              "aria-label",
+              "size",
+              "className"
+            ]
+          },
+          {
+            "name": "SelectValue",
+            "path": "@/components/ui/select",
+            "props": []
+          },
+          {
+            "name": "SelectContent",
+            "path": "@/components/ui/select",
+            "props": []
+          },
+          {
+            "name": "SelectItem",
+            "path": "@/components/ui/select",
+            "props": [
+              "value",
+              "key"
+            ]
+          },
+          {
+            "name": "Table",
+            "path": "@/components/ui/table",
+            "props": [
+              "aria-label"
+            ]
+          },
+          {
+            "name": "TableHeader",
+            "path": "@/components/ui/table",
+            "props": []
+          },
+          {
+            "name": "TableRow",
+            "path": "@/components/ui/table",
+            "props": [
+              "key"
+            ]
+          },
+          {
+            "name": "TableHead",
+            "path": "@/components/ui/table",
+            "props": [
+              "scope"
+            ]
+          },
+          {
+            "name": "TableBody",
+            "path": "@/components/ui/table",
+            "props": []
+          },
+          {
+            "name": "TableCell",
+            "path": "@/components/ui/table",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "Collapsible",
+            "path": "@/components/ui/collapsible",
+            "props": []
+          },
+          {
+            "name": "CollapsibleTrigger",
+            "path": "@/components/ui/collapsible",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "CollapsibleContent",
+            "path": "@/components/ui/collapsible",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "Dialog",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "open",
+              "onOpenChange"
+            ]
+          },
+          {
+            "name": "DialogContent",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "className",
+              "onCloseAutoFocus"
+            ]
+          },
+          {
+            "name": "DialogTitle",
+            "path": "@/components/ui/dialog",
+            "props": []
+          },
+          {
+            "name": "DialogDescription",
+            "path": "@/components/ui/dialog",
+            "props": []
+          },
+          {
+            "name": "DialogClose",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "asChild"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-usage-limit",
+      "title": "Usage Limit",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/number-value.json",
+        "https://smlee.info/r/progress.json",
+        "https://smlee.info/r/slider.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/switch.json",
+        "https://smlee.info/r/toggle-group.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/usage-limit.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-usage-limit.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "ToggleGroup",
+            "path": "@/components/ui/toggle-group",
+            "props": [
+              "type",
+              "aria-label",
+              "value",
+              "onValueChange",
+              "size",
+              "className"
+            ]
+          },
+          {
+            "name": "ToggleGroupItem",
+            "path": "@/components/ui/toggle-group",
+            "props": [
+              "value"
+            ]
+          },
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant",
+              "className"
+            ]
+          },
+          {
+            "name": "NumberValue",
+            "path": "@/components/ui/number-value",
+            "props": [
+              "value"
+            ]
+          },
+          {
+            "name": "Progress",
+            "path": "@/components/ui/progress",
+            "props": [
+              "className",
+              "value",
+              "max",
+              "aria-label",
+              "aria-valuetext",
+              "indicatorClassName"
+            ]
+          },
+          {
+            "name": "Switch",
+            "path": "@/components/ui/switch",
+            "props": [
+              "id",
+              "checked",
+              "onCheckedChange",
+              "className"
+            ]
+          },
+          {
+            "name": "Slider",
+            "path": "@/components/ui/slider",
+            "props": [
+              "min",
+              "max",
+              "step",
+              "value",
+              "labels",
+              "disabled",
+              "onValueChange"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-first-record",
+      "title": "First Record",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/dialog.json",
+        "https://smlee.info/r/display.json",
+        "https://smlee.info/r/drop-zone.json",
+        "https://smlee.info/r/input.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/first-record.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-first-record.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant"
+            ]
+          },
+          {
+            "name": "Dialog",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "open",
+              "onOpenChange"
+            ]
+          },
+          {
+            "name": "EmptyState",
+            "path": "@/components/ui/display",
+            "props": [
+              "title",
+              "description",
+              "icon",
+              "action"
+            ]
+          },
+          {
+            "name": "DialogTrigger",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "variant",
+              "onClick",
+              "aria-label"
+            ]
+          },
+          {
+            "name": "DialogContent",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "className",
+              "onCloseAutoFocus"
+            ]
+          },
+          {
+            "name": "DialogTitle",
+            "path": "@/components/ui/dialog",
+            "props": []
+          },
+          {
+            "name": "DialogDescription",
+            "path": "@/components/ui/dialog",
+            "props": []
+          },
+          {
+            "name": "Input",
+            "path": "@/components/ui/input",
+            "props": [
+              "id",
+              "value",
+              "maxLength",
+              "aria-invalid",
+              "aria-describedby",
+              "onChange",
+              "placeholder"
+            ]
+          },
+          {
+            "name": "DialogClose",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "DropZone",
+            "path": "@/components/ui/drop-zone",
+            "props": [
+              "accept",
+              "maxSize",
+              "description",
+              "onFiles"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-save-conflict",
+      "title": "Save Conflict",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/alert.json",
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/dialog.json",
+        "https://smlee.info/r/radio-group.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/save-conflict.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-save-conflict.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant"
+            ]
+          },
+          {
+            "name": "Textarea",
+            "path": "@/components/ui/textarea",
+            "props": [
+              "ref",
+              "id",
+              "value",
+              "readOnly",
+              "maxLength",
+              "onChange",
+              "className"
+            ]
+          },
+          {
+            "name": "Alert",
+            "path": "@/components/ui/alert",
+            "props": [
+              "variant",
+              "role",
+              "className"
+            ]
+          },
+          {
+            "name": "AlertTitle",
+            "path": "@/components/ui/alert",
+            "props": []
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "size",
+              "type",
+              "variant",
+              "onClick",
+              "ref",
+              "disabled",
+              "loading"
+            ]
+          },
+          {
+            "name": "AlertDescription",
+            "path": "@/components/ui/alert",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "Dialog",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "open",
+              "onOpenChange"
+            ]
+          },
+          {
+            "name": "DialogTrigger",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "DialogContent",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "className",
+              "showCloseButton",
+              "onEscapeKeyDown",
+              "onInteractOutside",
+              "onCloseAutoFocus"
+            ]
+          },
+          {
+            "name": "DialogTitle",
+            "path": "@/components/ui/dialog",
+            "props": []
+          },
+          {
+            "name": "DialogDescription",
+            "path": "@/components/ui/dialog",
+            "props": []
+          },
+          {
+            "name": "RadioGroup",
+            "path": "@/components/ui/radio-group",
+            "props": [
+              "aria-label",
+              "value",
+              "onValueChange",
+              "disabled",
+              "className"
+            ]
+          },
+          {
+            "name": "RadioGroupItem",
+            "path": "@/components/ui/radio-group",
+            "props": [
+              "value",
+              "aria-label",
+              "disabled",
+              "className"
+            ]
+          },
+          {
+            "name": "DialogClose",
+            "path": "@/components/ui/dialog",
+            "props": [
+              "asChild"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-service-status",
+      "title": "Service Status",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/badge.json",
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/collapsible.json",
+        "https://smlee.info/r/display.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/service-status.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-service-status.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "variant",
+              "aria-label",
+              "title",
+              "aria-disabled",
+              "onClick",
+              "className"
+            ]
+          },
+          {
+            "name": "Badge",
+            "path": "@/components/ui/badge",
+            "props": [
+              "variant",
+              "className"
+            ]
+          },
+          {
+            "name": "Collapsible",
+            "path": "@/components/ui/collapsible",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "CollapsibleTrigger",
+            "path": "@/components/ui/collapsible",
+            "props": [
+              "asChild"
+            ]
+          },
+          {
+            "name": "CollapsibleContent",
+            "path": "@/components/ui/collapsible",
+            "props": [
+              "className"
+            ]
+          },
+          {
+            "name": "Timeline",
+            "path": "@/components/ui/display",
+            "props": [
+              "events"
+            ]
+          }
+        ]
+      },
+      "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "demo-block-feedback",
+      "title": "Send Feedback",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/button.json",
+        "https://smlee.info/r/lab-feedback.json",
+        "https://smlee.info/r/rating.json",
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/textarea.json"
+      ],
+      "files": [
+        {
+          "path": "src/features/system/blocks/feedback.tsx",
+          "type": "registry:component",
+          "target": "@components/examples/block-feedback.tsx"
+        }
+      ],
+      "meta": {
+        "usage": [
+          {
+            "name": "CheckResult",
+            "path": "@/components/ui/lab-feedback",
+            "props": [
+              "variant"
+            ]
+          },
+          {
+            "name": "Button",
+            "path": "@/components/ui/button",
+            "props": [
+              "type",
+              "size",
+              "variant",
+              "className",
+              "onClick",
+              "disabled",
+              "loading"
+            ]
+          },
+          {
+            "name": "Rating",
+            "path": "@/components/ui/rating",
+            "props": [
+              "aria-labelledby",
+              "required",
+              "value",
+              "disabled",
+              "onValueChange",
+              "className"
+            ]
+          },
+          {
+            "name": "Textarea",
+            "path": "@/components/ui/textarea",
+            "props": [
+              "id",
+              "maxLength",
+              "rows",
+              "placeholder",
+              "className",
+              "value",
+              "readOnly",
+              "onChange"
             ]
           }
         ]

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-comparison",
+  "title": "Metric Comparison",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "date-fns",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/calendar.json",
+    "https://smlee.info/r/chart.json",
+    "https://smlee.info/r/date-picker.json",
+    "https://smlee.info/r/number-value.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/comparison.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useId, useRef, useState } from \"react\"\nimport { addDays, differenceInCalendarDays, format, subDays } from \"date-fns\"\nimport { RotateCcw } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport type { DateRange } from \"@/components/ui/calendar\"\nimport { LineChart } from \"@/components/ui/chart\"\nimport { DateRangePicker } from \"@/components/ui/date-picker\"\nimport { NumberValue } from \"@/components/ui/number-value\"\n\ntype DailyValues = Readonly<Record<string, number | null>>\nconst sampleStart = new Date(2026, 11, 3)\nconst sample: DailyValues = Object.fromEntries(\n  [\n    584,\n    734,\n    662,\n    803,\n    614,\n    921,\n    799,\n    751,\n    887,\n    null,\n    970,\n    860,\n    1380,\n    1035,\n    714,\n    1148,\n    867,\n    1256,\n    1130,\n    1542,\n    1476,\n  ].map((value, i) => [format(addDays(sampleStart, i), \"yyyy-MM-dd\"), value])\n)\nconst exampleRange = {\n  from: new Date(2026, 11, 17),\n  to: new Date(2026, 11, 23),\n}\nconst series = [\n  {\n    key: \"current\",\n    label: \"선택 기간\",\n    color: \"var(--ui-solid,var(--ui-action,#2563eb))\",\n  },\n  { key: \"previous\", label: \"직전 기간\", color: \"#0d9f89\" },\n] as const\ntype Key = (typeof series)[number][\"key\"]\n\nexport default function Example({\n  daily = sample,\n  initialRange = exampleRange,\n}: {\n  daily?: DailyValues\n  initialRange?: Required<DateRange>\n} = {}) {\n  const title = useId()\n  const [range, setRange] = useState<DateRange | undefined>(initialRange)\n  const [hidden, hide] = useState<Key>()\n  const panel = useRef<HTMLDivElement>(null)\n  const [width, resize] = useState(292)\n  useEffect(() => {\n    if (!panel.current) return\n    const observer = new ResizeObserver(([entry]) =>\n      resize(Math.max(202, Math.round(entry.contentRect.width / 1.48)))\n    )\n    observer.observe(panel.current)\n    return () => observer.disconnect()\n  }, [])\n  const day = (date: Date) => daily[format(date, \"yyyy-MM-dd\")] ?? null\n  const label = (date: Date) => format(date, \"MM.dd\")\n  const days = range?.to\n    ? differenceInCalendarDays(range.to, range.from) + 1\n    : 0\n  const start = range?.from ?? initialRange.from\n  const data = Array.from(\n    { length: days > 0 && days <= 31 ? days : 0 },\n    (_, i) => {\n      const date = addDays(start, i)\n      return {\n        label: label(date),\n        current: day(date),\n        previous: day(subDays(date, days)),\n      }\n    }\n  )\n  const visible = series.filter((s) => s.key !== hidden)\n  const hasMissing = visible.some(({ key }) =>\n    data.some((row) => row[key] === null)\n  )\n  return (\n    <section\n      aria-labelledby={title}\n      className=\"studio-block max-w-[54rem] text-sm\"\n      data-block-preview=\"comparison\"\n    >\n      <header className=\"flex flex-wrap items-center justify-between gap-3 border-b border-border/60 p-4 @min-[36rem]:px-6\">\n        <div>\n          <h3 id={title} className=\"text-base font-semibold tracking-tight\">\n            방문자 수 비교\n          </h3>\n          <p className=\"mt-0.5 text-xs text-muted-foreground\">\n            같은 일수의 직전 기간과 비교해요.\n          </p>\n        </div>\n        <div className=\"flex max-w-full min-w-0 flex-wrap items-center gap-1.5 [&>button:first-child]:h-9 [&>button:first-child]:max-w-full [&>button:first-child]:gap-1.5 [&>button:first-child]:px-2.5 [&>button:first-child]:text-xs @max-[17rem]:[&>button:first-child]:gap-1 @max-[17rem]:[&>button:first-child]:px-1.5 @max-[17rem]:[&>button:first-child]:text-xs\">\n          <DateRangePicker value={range} onValueChange={setRange} />\n          <Button\n            type=\"button\"\n            size=\"icon-sm\"\n            aria-label=\"비교 기간 초기화\"\n            variant=\"ghost\"\n            onClick={() => {\n              setRange(initialRange)\n              hide(undefined)\n            }}\n          >\n            <RotateCcw aria-hidden className=\"size-3.5\" />\n          </Button>\n        </div>\n      </header>\n      <div className=\"grid grid-cols-1 items-center gap-4 p-4 @min-[36rem]:p-6 @min-[43rem]:grid-cols-[12rem_minmax(0,1fr)] @min-[43rem]:gap-6\">\n        <div\n          role=\"group\"\n          aria-label=\"표시할 기간\"\n          className=\"grid gap-2 @min-[22rem]:grid-cols-2 @min-[43rem]:grid-cols-1\"\n        >\n          {series.map(({ key, label: text, color }) => {\n            const from = key === \"current\" ? start : subDays(start, days)\n            const values = data.flatMap((row) => row[key] ?? [])\n            const missing = data.length - values.length\n            const sum = values.reduce((a, b) => a + b, 0)\n            return (\n              <button\n                type=\"button\"\n                key={key}\n                aria-label={text + \" 표시\"}\n                aria-pressed={key !== hidden}\n                onClick={() => hide(key === hidden ? undefined : key)}\n                className=\"grid min-w-0 gap-1 rounded-2xl border border-border/70 p-3 text-start transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-muted/50 motion-reduce:transition-none\"\n              >\n                <span className=\"flex items-center gap-1.5 text-[13px] font-medium\">\n                  <span\n                    className=\"size-2 rounded-full\"\n                    style={{\n                      backgroundColor:\n                        key === hidden ? \"var(--muted-foreground)\" : color,\n                    }}\n                  />\n                  {text}\n                  {key === hidden && (\n                    <span className=\"text-muted-foreground\">· 숨김</span>\n                  )}\n                </span>\n                <span className=\"text-xs text-muted-foreground tabular-nums\">\n                  {data.length\n                    ? label(from) + \" – \" + label(addDays(from, days - 1))\n                    : \"기간 미정\"}\n                </span>\n                <span className=\"mt-1 flex flex-wrap items-baseline gap-1 text-xs\">\n                  {values.length ? (\n                    <>\n                      <NumberValue\n                        value={sum}\n                        className=\"text-xl font-semibold tracking-tight\"\n                      />\n                      명\n                    </>\n                  ) : (\n                    \"기록 없음\"\n                  )}\n                  {missing > 0 && values.length > 0 && (\n                    <span className=\"ms-auto text-xs text-muted-foreground\">\n                      {missing}일 누락\n                    </span>\n                  )}\n                </span>\n              </button>\n            )\n          })}\n        </div>\n        <div ref={panel} className=\"min-w-0\">\n          {data.length ? (\n            <LineChart\n              key={start.getTime() + \":\" + days}\n              data={data}\n              series={visible}\n              title=\"선택한 날짜별 방문 추이\"\n              unit=\"명\"\n              showLegend={false}\n              plotWidth={width}\n              className=\"max-w-none gap-0 border-0 bg-transparent p-0 [&_figcaption]:sr-only [&_svg]:max-h-[16rem]\"\n            />\n          ) : null}\n          <p\n            role=\"status\"\n            className=\"mt-2 text-xs/5 break-keep text-muted-foreground\"\n          >\n            {!days\n              ? \"시작일과 종료일을 모두 선택하세요.\"\n              : !data.length\n                ? \"최대 31일까지 비교할 수 있어요.\"\n                : hasMissing\n                  ? \"기록이 없는 날은 합계에서 빼고 선을 끊어 표시해요.\"\n                  : \"기간 카드를 눌러 한쪽만 볼 수 있어요.\"}\n          </p>\n        </div>\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-comparison.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "DateRangePicker",
+        "path": "@/components/ui/date-picker",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "size",
+          "aria-label",
+          "variant",
+          "onClick"
+        ]
+      },
+      {
+        "name": "NumberValue",
+        "path": "@/components/ui/number-value",
+        "props": [
+          "value",
+          "className"
+        ]
+      },
+      {
+        "name": "LineChart",
+        "path": "@/components/ui/chart",
+        "props": [
+          "key",
+          "data",
+          "series",
+          "title",
+          "unit",
+          "showLegend",
+          "plotWidth",
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

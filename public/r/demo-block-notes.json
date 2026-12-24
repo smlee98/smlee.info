@@ -1,0 +1,94 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-notes",
+  "title": "Note Editor",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/lab-feedback.json",
+    "https://smlee.info/r/rich-text-editor.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/textarea.json",
+    "https://smlee.info/r/toggle-group.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/notes.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState, type FormEvent } from \"react\"\nimport { Ellipsis, NotebookPen, Save } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { CheckResult } from \"@/components/ui/lab-feedback\"\nimport { RichTextEditor } from \"@/components/ui/rich-text-editor\"\nimport { Textarea } from \"@/components/ui/textarea\"\nimport { ToggleGroup, ToggleGroupItem } from \"@/components/ui/toggle-group\"\n\nconst initial =\n  \"**다음 배포에서 확인할 것**\\n\\n- 모바일 미리보기 다시 보기\\n- 변경된 안내 문구 정리\"\nexport default function Example({\n  initialNote = initial,\n  onSave,\n}: {\n  initialNote?: string\n  onSave?: (value: string) => void | Promise<void>\n} = {}) {\n  const id = useId()\n  const [saved, setSaved] = useState(initialNote)\n  const [draft, edit] = useState(initialNote)\n  const [mode, setMode] = useState(\"rich\")\n  const [allTools, setAllTools] = useState(false)\n  const [pending, setPending] = useState(false)\n  const [status, setStatus] = useState<\"idle\" | \"saved\" | \"error\" | \"reset\">(\n    \"idle\"\n  )\n  const lock = useRef(false)\n  const attempt = useRef(0)\n  const changed = draft !== saved\n  function update(text: string) {\n    edit(text)\n    setStatus(\"idle\")\n  }\n  async function save(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault()\n    if (lock.current || !changed || !draft.trim()) return\n    setPending(true)\n    lock.current = true\n    try {\n      if (onSave) await onSave(draft)\n      else if (attempt.current++ === 0) throw new Error(\"Demo save\")\n      setStatus(\"saved\")\n      setSaved(draft)\n    } catch {\n      setStatus(\"error\")\n    } finally {\n      setPending(false)\n      lock.current = false\n    }\n  }\n  return (\n    <form\n      className=\"studio-block studio-block-padded grid max-w-[42rem] gap-5 text-sm\"\n      data-block-preview=\"notes\"\n      aria-labelledby={id}\n      onSubmit={save}\n    >\n      <header className=\"flex flex-wrap items-start justify-between gap-2\">\n        <div className=\"flex min-w-0 items-center gap-2.5\">\n          <span className=\"grid size-9 shrink-0 place-items-center rounded-xl bg-amber-500/12 text-amber-800 dark:text-amber-300\">\n            <NotebookPen aria-hidden size={17} />\n          </span>\n          <div>\n            <p className=\"text-xs/4 text-muted-foreground\">Studio · 노트</p>\n            <h3 id={id} className=\"text-base/5 font-semibold tracking-tight\">\n              배포 준비 메모\n            </h3>\n          </div>\n        </div>\n        <span className=\"rounded-full bg-muted px-2.5 py-1 text-xs/4 text-muted-foreground\">\n          {changed ? \"편집 중\" : \"최신본\"}\n        </span>\n      </header>\n      <div className=\"grid min-w-0 gap-2\">\n        <div className=\"flex flex-wrap items-center justify-between gap-1.5\">\n          <ToggleGroup\n            type=\"single\"\n            value={mode}\n            onValueChange={(v) => v && setMode(v)}\n            aria-label=\"편집 방식\"\n            className=\"w-fit rounded-xl bg-muted p-0.5\"\n          >\n            <ToggleGroupItem\n              value=\"rich\"\n              size=\"sm\"\n              className=\"min-w-0 rounded-lg px-3 text-xs\"\n            >\n              서식 편집\n            </ToggleGroupItem>\n            <ToggleGroupItem\n              value=\"text\"\n              size=\"sm\"\n              className=\"min-w-0 rounded-lg px-3 text-xs\"\n            >\n              텍스트\n            </ToggleGroupItem>\n          </ToggleGroup>\n          {mode === \"rich\" && (\n            <Button\n              type=\"button\"\n              size=\"sm\"\n              variant=\"ghost\"\n              aria-expanded={allTools}\n              aria-controls={id + \"-editor\"}\n              onClick={() => setAllTools(!allTools)}\n              className=\"px-2 @min-[22rem]:hidden\"\n            >\n              <Ellipsis aria-hidden />\n              {allTools ? \"서식 접기\" : \"서식 더보기\"}\n            </Button>\n          )}\n        </div>\n        {mode === \"rich\" ? (\n          <div\n            id={id + \"-editor\"}\n            className={\n              \"min-w-0 [&>div]:max-w-none \" +\n              (allTools\n                ? \"\"\n                : \"@max-[22rem]:[&_[role=group]>button:nth-child(n+5)]:hidden\")\n            }\n          >\n            <RichTextEditor\n              value={draft}\n              onValueChange={update}\n              label=\"메모 본문\"\n              readOnly={pending}\n            />\n          </div>\n        ) : (\n          <Textarea\n            value={draft}\n            onChange={(e) => update(e.target.value)}\n            aria-label=\"메모 본문\"\n            aria-describedby={id + \"-help\"}\n            readOnly={pending}\n            className=\"min-h-40\"\n          />\n        )}\n        <p id={id + \"-help\"} className=\"text-xs text-muted-foreground\">\n          {mode === \"text\"\n            ? \"마크다운으로 서식을 입력할 수 있어요.\"\n            : \"서식을 고르거나 텍스트로 바로 바꿀 수 있어요.\"}\n        </p>\n      </div>\n      {!onSave && (\n        <p className=\"-mt-2 rounded-xl bg-muted/60 px-3 py-2 text-xs/5 break-keep text-muted-foreground\">\n          데모에서는 첫 저장만 실패해요. 메모가 그대로 남는지 확인해 보세요.\n        </p>\n      )}\n      <footer className=\"flex flex-wrap items-center justify-between gap-2 border-t border-border/65 pt-3\">\n        <div\n          role={status === \"error\" ? \"alert\" : \"status\"}\n          className={\n            \"flex min-w-0 flex-1 basis-44 items-center gap-1.5 text-xs/5 \" +\n            (status === \"error\" ? \"text-destructive\" : \"text-muted-foreground\")\n          }\n        >\n          {status === \"saved\" && (\n            <span aria-hidden>\n              <CheckResult className=\"size-6\" />\n            </span>\n          )}\n          {status === \"error\"\n            ? \"저장하지 못했어요. 작성한 메모는 그대로예요.\"\n            : status === \"saved\"\n              ? \"메모를 저장했어요.\"\n              : status === \"reset\"\n                ? \"저장된 메모로 되돌렸어요.\"\n                : \"변경한 내용을 저장할 수 있어요.\"}\n        </div>\n        <div className=\"ms-auto flex gap-1\">\n          <Button\n            type=\"button\"\n            variant=\"ghost\"\n            size=\"sm\"\n            disabled={!changed || pending}\n            onClick={() => {\n              edit(saved)\n              setStatus(\"reset\")\n            }}\n          >\n            되돌리기\n          </Button>\n          <Button\n            size=\"sm\"\n            type=\"submit\"\n            loading={pending}\n            disabled={!changed || !draft.trim()}\n          >\n            <Save aria-hidden />\n            {status === \"error\" ? \"다시 저장\" : \"저장하기\"}\n          </Button>\n        </div>\n      </footer>\n    </form>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-notes.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "ToggleGroup",
+        "path": "@/components/ui/toggle-group",
+        "props": [
+          "type",
+          "value",
+          "onValueChange",
+          "aria-label",
+          "className"
+        ]
+      },
+      {
+        "name": "ToggleGroupItem",
+        "path": "@/components/ui/toggle-group",
+        "props": [
+          "value",
+          "size",
+          "className"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "size",
+          "variant",
+          "aria-expanded",
+          "aria-controls",
+          "onClick",
+          "className",
+          "disabled",
+          "loading"
+        ]
+      },
+      {
+        "name": "RichTextEditor",
+        "path": "@/components/ui/rich-text-editor",
+        "props": [
+          "value",
+          "onValueChange",
+          "label",
+          "readOnly"
+        ]
+      },
+      {
+        "name": "Textarea",
+        "path": "@/components/ui/textarea",
+        "props": [
+          "value",
+          "onChange",
+          "aria-label",
+          "aria-describedby",
+          "readOnly",
+          "className"
+        ]
+      },
+      {
+        "name": "CheckResult",
+        "path": "@/components/ui/lab-feedback",
+        "props": [
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

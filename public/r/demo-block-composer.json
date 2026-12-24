@@ -1,0 +1,100 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-composer",
+  "title": "AI Composer",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/chat-content.json",
+    "https://smlee.info/r/chat-input.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/use-assistant-stream.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/composer.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { ArrowUpRight, FileText, Sparkles } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport { ChatAttachment, ChatMessage } from \"@/components/ui/chat-content\"\nimport {\n  ModelSelector,\n  PromptInput,\n  PromptSuggestion,\n} from \"@/components/ui/chat-input\"\nimport {\n  useAssistantStream,\n  type AssistantAdapter,\n  type AssistantAttachment,\n} from \"@/components/ui/use-assistant-stream\"\n\nconst models = [\n  {\n    id: \"fast\",\n    name: \"Fast\",\n    description: \"공유할 내용만 간결하게\",\n    group: \"Compass\",\n  },\n  {\n    id: \"review\",\n    name: \"Review\",\n    description: \"검토할 포인트까지 정리\",\n    group: \"Compass\",\n  },\n]\n\nconst briefs = [\n  {\n    label: \"회의 내용 요약\",\n    prompt: \"팀 공유용으로 회의 내용을 요약해 줘.\",\n    title: \"주간 회의 요약\",\n    lines: [\n      \"주문서에 최근 배송지를 먼저 보여 주기로 했어요.\",\n      \"수요일까지 디자인 시안을 공유하고, 금요일에 테스트 결과를 검토해요.\",\n    ],\n    review: \"검토할 점: 배송지가 두 개 이상일 때의 선택 흐름도 함께 확인해요.\",\n  },\n  {\n    label: \"배포 공지 초안\",\n    prompt: \"이번 주 배송지 개선 내용을 배포 공지로 정리해 줘.\",\n    title: \"이번 주 배포 공지\",\n    lines: [\n      \"이제 주문서에서 최근 배송지를 바로 선택할 수 있어요.\",\n      \"다른 주소를 쓰려면 결제 전에 배송지 변경을 눌러 주세요.\",\n    ],\n    review:\n      \"공유 전 확인: 최근 배송지가 없는 신규 사용자의 안내 문구를 확인해요.\",\n  },\n] as const\n\nfunction wait(ms: number, signal: AbortSignal) {\n  return new Promise<void>((resolve, reject) => {\n    signal.throwIfAborted()\n    const stop = () => {\n      clearTimeout(timer)\n      reject(signal.reason)\n    }\n    const timer = setTimeout(() => {\n      signal.removeEventListener(\"abort\", stop)\n      resolve()\n    }, ms)\n    signal.addEventListener(\"abort\", stop, { once: true })\n  })\n}\n\nconst localAssistant: AssistantAdapter = {\n  async *stream({ prompt, model }, signal) {\n    yield { kind: \"public-status\", text: \"예제 자료를 확인하고 있어요.\" }\n    await wait(850, signal)\n    const brief = prompt.includes(\"배포\")\n      ? briefs[1]\n      : prompt.includes(\"회의\")\n        ? briefs[0]\n        : undefined\n    if (!brief) {\n      yield {\n        kind: \"delta\",\n        text: \"이곳에서는 준비된 회의 메모와 배포 내역을 사용해요. 아래 제안으로 초안을 만들어 보세요.\",\n      }\n      return\n    }\n    yield { kind: \"delta\", text: brief.title + \"\\n\" }\n    for (const line of brief.lines) {\n      await wait(480, signal)\n      yield { kind: \"delta\", text: \"\\n\" + line }\n    }\n    if (model === \"review\") {\n      await wait(420, signal)\n      yield { kind: \"delta\", text: \"\\n\\n\" + brief.review }\n    }\n  },\n}\n\ntype ComposerProps = {\n  /** Receives the request and attachment metadata, never the raw file contents. */\n  adapter?: AssistantAdapter\n}\n\nexport default function Example({\n  adapter = localAssistant,\n}: ComposerProps = {}) {\n  const title = useId()\n  const root = useRef<HTMLElement>(null)\n  const upload = useRef<HTMLInputElement>(null)\n  const [prompt, editPrompt] = useState(\"\")\n  const [model, setModel] = useState(\"fast\")\n  const [files, setFiles] = useState<AssistantAttachment[]>([])\n  const [fileNotice, setFileNotice] = useState(\"\")\n  const [sent, setSent] = useState(\"\")\n  const { reply, run, stop, retry } = useAssistantStream(adapter)\n  const streaming = reply.phase === \"streaming\"\n  const titleAndBody = reply.text.split(\"\\n\\n\")\n  const resultTitle =\n    titleAndBody.length > 1 ? titleAndBody[0].trim() : undefined\n  const lines = resultTitle ? titleAndBody.slice(1) : titleAndBody\n\n  function fillPrompt(text: string) {\n    editPrompt(text)\n    root.current?.querySelector(\"textarea\")?.focus()\n  }\n\n  return (\n    <section\n      ref={root}\n      aria-labelledby={title}\n      data-block-preview=\"composer\"\n      className=\"studio-block grid max-w-[26rem] gap-3.5 p-3.5 @min-[20rem]:gap-4 @min-[20rem]:p-5\"\n    >\n      <header className=\"flex min-w-0 items-center gap-2.5\">\n        <span aria-hidden=\"true\" className=\"studio-block-icon grid\">\n          <Sparkles className=\"size-4\" />\n        </span>\n        <div className=\"min-w-0 flex-1\">\n          <h3 id={title} className=\"text-base/5 font-semibold tracking-tight\">\n            문서 어시스턴트\n          </h3>\n          <p className=\"mt-0.5 text-xs/4 text-muted-foreground\">\n            Studio 작업실\n          </p>\n        </div>\n        {adapter === localAssistant && <Badge variant=\"secondary\">시연</Badge>}\n      </header>\n\n      <div className=\"grid min-h-[10rem] min-w-0 content-center gap-2\">\n        {sent ? (\n          <div\n            role=\"region\"\n            aria-label=\"최근 응답\"\n            className=\"max-h-64 min-w-0 space-y-2.5 overflow-auto overscroll-contain rounded-2xl border border-border/70 bg-muted/30 p-2.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none\"\n            tabIndex={0}\n          >\n            <ChatMessage speaker=\"user\">{sent}</ChatMessage>\n            {reply.text && (\n              <ChatMessage\n                speaker=\"assistant\"\n                roleName=\"어시스턴트 초안\"\n                streaming={streaming}\n              >\n                {resultTitle && (\n                  <p className=\"font-semibold tracking-tight\">{resultTitle}</p>\n                )}\n                {lines.map(\n                  (line, i) => line.trim() && <p key={i}>{line.trim()}</p>\n                )}\n              </ChatMessage>\n            )}\n            <p\n              role=\"status\"\n              className=\"text-xs leading-5 text-muted-foreground\"\n            >\n              {streaming\n                ? reply.status\n                : reply.phase === \"stopped\"\n                  ? \"응답을 중지했어요.\"\n                  : reply.phase === \"error\"\n                    ? \"초안을 만들지 못했어요.\"\n                    : \"초안을 만들었어요.\"}\n            </p>\n            {(reply.phase === \"stopped\" || reply.phase === \"error\") && (\n              <Button\n                size=\"sm\"\n                variant=\"secondary\"\n                type=\"button\"\n                onClick={() => void retry()}\n              >\n                다시 시도\n              </Button>\n            )}\n          </div>\n        ) : (\n          <>\n            <div className=\"space-y-1\">\n              <div className=\"flex items-center gap-1.5 text-xs font-medium text-muted-foreground\">\n                <FileText aria-hidden className=\"size-3.5\" /> 문서 작성 도구\n              </div>\n              <p className=\"text-xl/7 font-semibold tracking-[-0.035em] break-keep\">\n                무엇부터 정리할까요?\n              </p>\n              <p className=\"text-[13px]/5 break-keep text-muted-foreground\">\n                메모에서 팀에 공유할 초안을 만들어 보세요.\n              </p>\n            </div>\n          </>\n        )}\n        <div className=\"flex flex-wrap gap-1.5\">\n          {briefs.map((item) => (\n            <PromptSuggestion\n              key={item.label}\n              disabled={streaming}\n              className=\"min-h-8 gap-1.5 rounded-full px-2.5 py-1 text-xs\"\n              onClick={() => fillPrompt(item.prompt)}\n            >\n              {item.label}\n              <ArrowUpRight\n                aria-hidden\n                className=\"size-3 text-muted-foreground\"\n              />\n            </PromptSuggestion>\n          ))}\n        </div>\n      </div>\n\n      <div className=\"grid min-w-0 gap-1.5\">\n        <input\n          hidden\n          type=\"file\"\n          ref={upload}\n          multiple\n          aria-label=\"첨부할 파일 선택\"\n          onChange={(event) => {\n            const incoming = Array.from(\n              event.currentTarget.files ?? [],\n              ({ name, size, type }) => ({ name, size, type })\n            )\n            if (!incoming.length) return\n            const key = (file: AssistantAttachment) =>\n              JSON.stringify([file.name, file.size, file.type])\n            const combined = [\n              ...new Map(\n                [...files, ...incoming].map((file) => [key(file), file])\n              ).values(),\n            ]\n            setFiles(combined.slice(0, 3))\n            setFileNotice(\n              combined.length > 3\n                ? \"파일은 한 번에 3개까지 첨부할 수 있어요.\"\n                : \"\"\n            )\n            event.currentTarget.value = \"\"\n          }}\n        />\n        <PromptInput\n          label=\"초안을 요청해 보세요\"\n          value={prompt}\n          onValueChange={editPrompt}\n          streaming={streaming}\n          onStop={() => {\n            stop()\n            root.current?.querySelector(\"textarea\")?.focus()\n          }}\n          onSend={async (text) => {\n            setSent(text)\n            editPrompt(\"\")\n            await run({ prompt: text, model, attachments: files })\n          }}\n          onAttach={streaming ? undefined : () => upload.current?.click()}\n          leadingTools={\n            <ModelSelector\n              models={models}\n              value={model}\n              onValueChange={setModel}\n            />\n          }\n        >\n          {files.map((file, i) => (\n            <ChatAttachment\n              key={JSON.stringify([file.name, file.size, file.type])}\n              name={file.name}\n              className=\"w-full\"\n              description={\n                Math.max(1, Math.ceil(file.size / 1024)).toLocaleString(\n                  \"ko-KR\"\n                ) + \" KB · 파일 정보만\"\n              }\n              onRemove={\n                streaming\n                  ? undefined\n                  : () => {\n                      setFiles((current) =>\n                        current.filter((_, index) => index !== i)\n                      )\n                      setFileNotice(\"\")\n                      root.current?.querySelector(\"textarea\")?.focus()\n                    }\n              }\n            />\n          ))}\n        </PromptInput>\n        {fileNotice && (\n          <p role=\"status\" className=\"text-xs text-destructive\">\n            {fileNotice}\n          </p>\n        )}\n        {adapter === localAssistant && (\n          <p className=\"text-xs/4 break-keep text-muted-foreground\">\n            예제 자료만 사용해요. 입력과 파일은 전송하지 않아요.\n          </p>\n        )}\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-composer.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "variant"
+        ]
+      },
+      {
+        "name": "ChatMessage",
+        "path": "@/components/ui/chat-content",
+        "props": [
+          "speaker",
+          "roleName",
+          "streaming"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "variant",
+          "type",
+          "onClick"
+        ]
+      },
+      {
+        "name": "PromptSuggestion",
+        "path": "@/components/ui/chat-input",
+        "props": [
+          "key",
+          "disabled",
+          "className",
+          "onClick"
+        ]
+      },
+      {
+        "name": "PromptInput",
+        "path": "@/components/ui/chat-input",
+        "props": [
+          "label",
+          "value",
+          "onValueChange",
+          "streaming",
+          "onStop",
+          "onSend",
+          "onAttach",
+          "leadingTools"
+        ]
+      },
+      {
+        "name": "ModelSelector",
+        "path": "@/components/ui/chat-input",
+        "props": [
+          "models",
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "ChatAttachment",
+        "path": "@/components/ui/chat-content",
+        "props": [
+          "key",
+          "name",
+          "className",
+          "description",
+          "onRemove"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

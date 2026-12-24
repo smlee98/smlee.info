@@ -1,0 +1,71 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-booking",
+  "title": "Booking Slots",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/calendar.json",
+    "https://smlee.info/r/radio-group.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/booking.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState, type FormEvent } from \"react\"\nimport { CalendarDays, Check, Clock3, UsersRound } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Calendar } from \"@/components/ui/calendar\"\nimport { RadioGroup, RadioGroupItem } from \"@/components/ui/radio-group\"\n\nconst start = new Date(2027, 0, 12)\nconst end = new Date(2027, 1, 28)\nconst times = [\"10:00\", \"11:30\", \"13:00\", \"14:30\", \"16:00\", \"17:30\"]\nconst display = new Intl.DateTimeFormat(\"ko-KR\", {\n  month: \"long\",\n  day: \"numeric\",\n  weekday: \"short\",\n})\ntype Booking = { date: Date; time: string }\nexport default function Example({\n  onBook,\n}: { onBook?: (slot: Booking) => void | Promise<void> } = {}) {\n  const id = useId()\n  const [date, setDate] = useState(() => new Date(start))\n  const [time, setTime] = useState(\"\")\n  const [saved, setSaved] = useState(false)\n  const [pending, setPending] = useState(false)\n  const [error, setError] = useState(\"\")\n  const busy = useRef(false)\n  const heading = useRef<HTMLHeadingElement>(null)\n  const available = (i: number) => (i + date.getDate()) % 3 !== 1\n  const selected = display.format(date)\n  async function confirm(e: FormEvent) {\n    e.preventDefault()\n    if (!time || busy.current) return\n    busy.current = true\n    setPending(true)\n    setError(\"\")\n    try {\n      await onBook?.({ date: new Date(date), time })\n      setSaved(true)\n      requestAnimationFrame(() =>\n        heading.current?.focus({ preventScroll: true })\n      )\n    } catch {\n      setError(\"예약하지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      busy.current = false\n      setPending(false)\n    }\n  }\n  return (\n    <section\n      aria-labelledby={id + \"-title\"}\n      data-block-preview=\"booking\"\n      className=\"studio-block studio-block-padded max-w-[50rem]\"\n    >\n      <header className=\"mb-4 flex min-w-0 flex-wrap items-center gap-3\">\n        <span className=\"studio-block-icon grid\">\n          <CalendarDays aria-hidden size={18} />\n        </span>\n        <div className=\"min-w-0 flex-1 basis-32\">\n          <h2\n            tabIndex={-1}\n            ref={heading}\n            id={id + \"-title\"}\n            className=\"text-base/5 font-semibold tracking-tight break-keep outline-none\"\n          >\n            {saved ? \"예약 시간을 선택했어요\" : \"팀 킥오프 예약\"}\n          </h2>\n          <p className=\"mt-1 text-[13px]/5 break-keep text-muted-foreground\">\n            {saved ? selected + \" · \" + time : \"함께 모일 시간을 골라요.\"}\n          </p>\n        </div>\n        <span className=\"inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1.5 text-xs font-medium text-muted-foreground\">\n          <UsersRound aria-hidden size={15} />\n          회의실 A\n        </span>\n      </header>\n      {saved ? (\n        <div className=\"grid gap-3 rounded-2xl border border-border/70 p-4\">\n          <span className=\"flex items-center gap-2 text-sm\">\n            <Check\n              aria-hidden\n              className=\"size-4 text-emerald-600 dark:text-emerald-400\"\n            />\n            {onBook\n              ? \"예약을 완료했어요.\"\n              : \"예시 예약이에요. 실제로 등록되지는 않아요.\"}\n          </span>\n          <Button\n            type=\"button\"\n            variant=\"outline\"\n            className=\"justify-self-start\"\n            onClick={() => {\n              setSaved(false)\n              requestAnimationFrame(() =>\n                heading.current?.focus({ preventScroll: true })\n              )\n            }}\n          >\n            다시 선택\n          </Button>\n        </div>\n      ) : (\n        <form\n          onSubmit={confirm}\n          className=\"grid gap-3 rounded-2xl border border-border/70 bg-muted/35 p-2 @min-[36rem]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @min-[36rem]:p-3\"\n        >\n          <div\n            className=\"grid min-w-0 justify-items-center rounded-xl bg-card p-1\"\n            inert={pending || undefined}\n          >\n            <Calendar\n              selected={date}\n              defaultMonth={start}\n              disabled={(d) =>\n                d < start || d > end || d.getDay() === 0 || d.getDay() === 6\n              }\n              onSelect={(d) => {\n                setDate(d)\n                setTime(\"\")\n                setError(\"\")\n              }}\n              className=\"bg-transparent @max-[18rem]:p-0 [&_td_button]:max-w-full\"\n            />\n          </div>\n          <div className=\"grid min-w-0 content-center gap-2 p-2 @min-[36rem]:p-4\">\n            <div className=\"mb-1\">\n              <p className=\"text-xs text-muted-foreground\">선택한 날짜</p>\n              <h3 className=\"mt-1 text-base font-semibold\">{selected}</h3>\n            </div>\n            <RadioGroup\n              className=\"grid grid-cols-2 gap-1.5\"\n              value={time}\n              onValueChange={(value) => {\n                setTime(value)\n                setError(\"\")\n              }}\n              aria-label=\"예약 시간\"\n              disabled={pending}\n            >\n              {times.map((slot, i) => (\n                <label\n                  key={slot}\n                  className=\"flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-border/70 bg-card px-1.5 py-2 text-xs font-medium tabular-nums has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-55 has-[[data-state=checked]]:border-primary/65 has-[[data-state=checked]]:bg-primary/10\"\n                >\n                  <RadioGroupItem\n                    value={slot}\n                    disabled={!available(i)}\n                    aria-label={slot + (available(i) ? \"\" : \" 마감\")}\n                  />\n                  <span>\n                    {slot}\n                    {!available(i) && (\n                      <span className=\"block text-[10px] text-muted-foreground\">\n                        마감\n                      </span>\n                    )}\n                  </span>\n                </label>\n              ))}\n            </RadioGroup>\n            <p className=\"my-1 flex items-center gap-1.5 text-xs text-muted-foreground\">\n              <Clock3 aria-hidden size={14} />\n              30분 · 한국 시간\n            </p>\n            {error && (\n              <p role=\"alert\" className=\"text-xs text-destructive\">\n                {error}\n              </p>\n            )}\n            <Button\n              type=\"submit\"\n              disabled={!time}\n              loading={pending}\n              className=\"w-full\"\n            >\n              시간 확정하기\n            </Button>\n          </div>\n        </form>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-booking.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "variant",
+          "className",
+          "onClick",
+          "disabled",
+          "loading"
+        ]
+      },
+      {
+        "name": "Calendar",
+        "path": "@/components/ui/calendar",
+        "props": [
+          "selected",
+          "defaultMonth",
+          "disabled",
+          "onSelect",
+          "className"
+        ]
+      },
+      {
+        "name": "RadioGroup",
+        "path": "@/components/ui/radio-group",
+        "props": [
+          "className",
+          "value",
+          "onValueChange",
+          "aria-label",
+          "disabled"
+        ]
+      },
+      {
+        "name": "RadioGroupItem",
+        "path": "@/components/ui/radio-group",
+        "props": [
+          "value",
+          "disabled",
+          "aria-label"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

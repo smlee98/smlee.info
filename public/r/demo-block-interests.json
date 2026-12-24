@@ -1,0 +1,56 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-interests",
+  "title": "Topic Selection",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/checkbox.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/interests.tsx",
+      "content": "\"use client\"\n\nimport { useId, useLayoutEffect, useRef, useState } from \"react\"\nimport {\n  ArrowRight,\n  Check,\n  Code2,\n  Layout,\n  Lightbulb,\n  Pencil,\n  Shapes,\n  Users,\n} from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport { Checkbox } from \"@/components/ui/checkbox\"\n\nconst topics = [\n  { id: \"design\", label: \"디자인\", icon: Shapes },\n  { id: \"develop\", label: \"개발\", icon: Code2 },\n  { id: \"planning\", label: \"기획\", icon: Layout },\n  { id: \"research\", label: \"리서치\", icon: Lightbulb },\n  { id: \"writing\", label: \"글쓰기\", icon: Pencil },\n  { id: \"collaboration\", label: \"협업\", icon: Users },\n] as const\ntype Topic = (typeof topics)[number][\"id\"]\n\nexport default function Example({\n  onSave,\n}: { onSave?: (topics: readonly Topic[]) => void | Promise<void> } = {}) {\n  const id = useId()\n  const [selected, setSelected] = useState<Topic[]>([])\n  const [summary, setSummary] = useState<Topic[] | null>(null)\n  const [pending, setPending] = useState(false)\n  const [error, setError] = useState(\"\")\n  const request = useRef(false)\n  const heading = useRef<HTMLHeadingElement>(null)\n  const previous = useRef(summary)\n\n  useLayoutEffect(() => {\n    if (previous.current !== summary)\n      heading.current?.focus({ preventScroll: true })\n    previous.current = summary\n  }, [summary])\n\n  async function save(options: Topic[]) {\n    if (request.current) return\n    request.current = true\n    setPending(true)\n    setError(\"\")\n    try {\n      await onSave?.(options)\n      setSummary(options)\n    } catch {\n      setError(\"관심 주제를 저장하지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      request.current = false\n      setPending(false)\n    }\n  }\n\n  return (\n    <section\n      aria-labelledby={id + \"-title\"}\n      data-block-preview=\"interests\"\n      className=\"studio-block studio-block-padded max-w-[26rem]\"\n    >\n      <span className=\"mb-3 inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground\">\n        <Shapes aria-hidden className=\"size-3.5\" /> 관심 주제\n      </span>\n      <h2\n        id={id + \"-title\"}\n        tabIndex={-1}\n        ref={heading}\n        className=\"text-xl/7 font-semibold tracking-tight outline-none\"\n      >\n        {summary === null ? \"어떤 일에 관심 있나요?\" : \"선택을 마쳤어요\"}\n      </h2>\n      <p className=\"mt-1 text-sm text-muted-foreground\">\n        {summary === null\n          ? \"관심 있는 주제를 골라 주세요. 여러 개를 골라도 좋아요.\"\n          : summary.length\n            ? \"아래 주제를 골랐어요. 다시 선택해도 괜찮아요.\"\n            : \"지금 고른 주제는 없어요. 나중에 골라도 괜찮아요.\"}\n      </p>\n      {summary === null ? (\n        <>\n          <fieldset\n            className=\"mt-5 grid gap-1.5 @min-[12rem]:grid-cols-2\"\n            disabled={pending}\n          >\n            <legend className=\"sr-only\">관심 주제 선택</legend>\n            {topics.map(({ id: key, label, icon: Icon }) => {\n              const checked = selected.includes(key)\n              return (\n                <label\n                  key={key}\n                  data-checked={checked}\n                  className=\"flex min-h-10 min-w-0 cursor-pointer items-center gap-1.5 rounded-xl border border-border/80 px-2 py-2 text-sm leading-5 hover:bg-muted/50 data-[checked=true]:border-primary/40 data-[checked=true]:bg-primary/8 @min-[19rem]:gap-2.5 @min-[19rem]:px-3\"\n                >\n                  <Checkbox\n                    checked={checked}\n                    onCheckedChange={(next) => {\n                      setError(\"\")\n                      setSelected((current) =>\n                        next === true\n                          ? [...current, key]\n                          : current.filter((value) => value !== key)\n                      )\n                    }}\n                  />\n                  <Icon\n                    aria-hidden\n                    className=\"size-3.5 shrink-0 text-muted-foreground @max-[17rem]:hidden\"\n                  />\n                  <span>{label}</span>\n                </label>\n              )\n            })}\n          </fieldset>\n          {error && (\n            <p role=\"alert\" className=\"mt-3 text-xs/5 text-destructive\">\n              {error}\n            </p>\n          )}\n          <div className=\"mt-5 flex flex-wrap items-center gap-2 border-t border-border/70 pt-3\">\n            <p\n              className=\"me-auto text-xs font-medium text-muted-foreground @max-[15rem]:basis-full\"\n              role=\"status\"\n            >\n              {selected.length}개 선택\n            </p>\n            <Button\n              type=\"button\"\n              variant=\"ghost\"\n              size=\"sm\"\n              className=\"@max-[15rem]:ms-auto\"\n              disabled={pending}\n              onClick={() => save([])}\n            >\n              건너뛰기\n            </Button>\n            <Button\n              type=\"button\"\n              size=\"sm\"\n              disabled={!selected.length}\n              loading={pending}\n              onClick={() => save(selected)}\n            >\n              선택 완료 <ArrowRight aria-hidden />\n            </Button>\n          </div>\n        </>\n      ) : (\n        <>\n          {summary.length > 0 && (\n            <ul aria-label=\"선택한 주제\" className=\"mt-5 flex flex-wrap gap-2\">\n              {topics\n                .filter((topic) => summary.includes(topic.id))\n                .map((topic) => (\n                  <li key={topic.id}>\n                    <Badge variant=\"secondary\">\n                      <Check aria-hidden className=\"size-3.5\" />\n                      {topic.label}\n                    </Badge>\n                  </li>\n                ))}\n            </ul>\n          )}\n          <Button\n            type=\"button\"\n            variant=\"outline\"\n            className=\"mt-5\"\n            onClick={() => {\n              setSelected(summary)\n              setSummary(null)\n            }}\n          >\n            다시 선택\n          </Button>\n        </>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-interests.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Checkbox",
+        "path": "@/components/ui/checkbox",
+        "props": [
+          "checked",
+          "onCheckedChange"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "variant",
+          "size",
+          "className",
+          "disabled",
+          "onClick",
+          "loading"
+        ]
+      },
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "variant"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

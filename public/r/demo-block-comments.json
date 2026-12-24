@@ -1,0 +1,83 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-comments",
+  "title": "Comment Thread",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/avatar.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/emoji-reaction-button.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/textarea.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/comments.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState, type FormEvent } from \"react\"\nimport { CornerDownRight, MessageSquareText, Send } from \"lucide-react\"\n\nimport { Avatar, AvatarFallback } from \"@/components/ui/avatar\"\nimport { Button } from \"@/components/ui/button\"\nimport { EmojiReactionButton } from \"@/components/ui/emoji-reaction-button\"\nimport { Textarea } from \"@/components/ui/textarea\"\n\nexport type ThreadComment = {\n  id: number\n  body: string\n  name: string\n  time: string\n  parent?: number\n  mine?: boolean\n}\nconst start: ThreadComment[] = [\n  {\n    id: 1,\n    body: \"모바일에서 버튼이 키보드에 가려지지 않는지 봐 주세요.\",\n    name: \"김서아\",\n    time: \"18분 전\",\n  },\n  {\n    id: 2,\n    body: \"320px에서도 눌러 볼 수 있어요. 캡처를 추가할게요.\",\n    name: \"이유진\",\n    time: \"5분 전\",\n    parent: 1,\n  },\n]\nexport default function Example({\n  onPost,\n  onEdit,\n}: {\n  onPost?: (comment: ThreadComment) => void | Promise<void>\n  onEdit?: (comment: ThreadComment) => void | Promise<void>\n} = {}) {\n  const id = useId()\n  const seq = useRef(3)\n  const [rows, setRows] = useState(start)\n  const [draft, setDraft] = useState(\"\")\n  const [editing, edit] = useState<number>()\n  const [parent, reply] = useState<number>()\n  const [note, announce] = useState(\"\")\n  const [error, setError] = useState(\"\")\n  const [pending, setPending] = useState(false)\n  const busy = useRef(false)\n  const input = useRef<HTMLTextAreaElement>(null)\n  const thread = useRef<HTMLOListElement>(null)\n  const origin = useRef<HTMLButtonElement | null>(null)\n  const previous = useRef(\"\")\n  const replyTo = rows.find((r) => r.id === parent)\n  function clear(restore = false, resultId?: number) {\n    const trigger = origin.current\n    setDraft(restore ? previous.current : \"\")\n    edit(undefined)\n    reply(undefined)\n    setError(\"\")\n    origin.current = null\n    previous.current = \"\"\n    requestAnimationFrame(() => {\n      if (resultId !== undefined && thread.current) {\n        const panel = thread.current\n        const row = panel.querySelector('[data-comment-id=\"' + resultId + '\"]')\n        if (row) {\n          const offset =\n            row.getBoundingClientRect().bottom -\n            panel.getBoundingClientRect().bottom\n          if (offset > 0) panel.scrollTop += offset + 8\n        }\n      }\n      if (resultId === undefined && trigger?.isConnected)\n        trigger.focus({ preventScroll: true })\n      else input.current?.focus({ preventScroll: true })\n    })\n  }\n  async function submit(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault()\n    const body = draft.trim()\n    if (busy.current) return\n    if (!body) {\n      setError(\"댓글 내용을 입력해 주세요.\")\n      input.current?.focus()\n      return\n    }\n    busy.current = true\n    setPending(true)\n    setError(\"\")\n    announce(\"\")\n    try {\n      const existing = rows.find((r) => r.id === editing)\n      if (existing) {\n        const next = { ...existing, body, time: \"수정됨\" }\n        await onEdit?.(next)\n        setRows((r) => r.map((item) => (item.id === next.id ? next : item)))\n        announce(\"댓글을 수정했어요.\")\n        clear(true, existing.id)\n      } else {\n        const next = {\n          id: seq.current++,\n          name: \"나\",\n          time: \"방금\",\n          body,\n          mine: true,\n          parent,\n        }\n        await onPost?.(next)\n        setRows((r) => [...r, next])\n        announce(parent ? \"답글을 남겼어요.\" : \"댓글을 남겼어요.\")\n        clear(parent !== undefined, next.id)\n      }\n    } catch {\n      setError(\"댓글을 저장하지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      busy.current = false\n      setPending(false)\n    }\n  }\n  const sorted = rows\n    .filter((item) => item.parent === undefined)\n    .flatMap((item) => [item, ...rows.filter((r) => r.parent === item.id)])\n  return (\n    <section\n      aria-labelledby={id}\n      data-block-preview=\"comments\"\n      className=\"studio-block flex max-w-[26rem] flex-col p-4 @min-[21rem]:p-5\"\n    >\n      <header className=\"flex items-center gap-2.5 border-b border-border/65 pb-3\">\n        <span className=\"grid size-9 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-violet-700 dark:text-violet-300\">\n          <MessageSquareText aria-hidden size={17} />\n        </span>\n        <div className=\"min-w-0 flex-1\">\n          <h3 id={id} className=\"text-base/5 font-semibold tracking-tight\">\n            배포 전 체크리스트\n          </h3>\n          <p className=\"text-xs/4 text-muted-foreground\">\n            문서 댓글 · {rows.length}개\n          </p>\n        </div>\n      </header>\n      <ol\n        ref={thread}\n        className=\"flex max-h-[21rem] flex-1 flex-col gap-3 overflow-auto py-3 pe-1\"\n        aria-label=\"댓글과 답글\"\n      >\n        {sorted.map((row) => (\n          <li\n            key={row.id}\n            data-comment-id={row.id}\n            className={\n              row.parent\n                ? \"border-s border-border/70 ps-2 @min-[19rem]:ms-6 @min-[19rem]:ps-3\"\n                : undefined\n            }\n          >\n            <article className=\"flex items-start gap-2\">\n              <Avatar\n                size=\"sm\"\n                aria-hidden\n                className={row.parent ? \"@max-[15rem]:hidden\" : undefined}\n              >\n                <AvatarFallback\n                  className={\n                    row.mine\n                      ? \"bg-violet-500/10 text-violet-700 dark:text-violet-300\"\n                      : undefined\n                  }\n                >\n                  {row.name.slice(-2)}\n                </AvatarFallback>\n              </Avatar>\n              <div className=\"min-w-0 flex-1\">\n                <div className=\"flex flex-wrap items-center gap-x-2 text-xs\">\n                  <strong className=\"font-semibold\">{row.name}</strong>\n                  <span className=\"text-xs/4 text-muted-foreground\">\n                    {row.time}\n                  </span>\n                </div>\n                <p className=\"mt-0.5 text-xs/5 wrap-anywhere break-keep whitespace-pre-wrap\">\n                  {row.body}\n                </p>\n                <div className=\"mt-1 flex flex-wrap items-center gap-1\">\n                  <EmojiReactionButton\n                    aria-label={row.name + \" 댓글에 좋아요\"}\n                    emoji=\"👍\"\n                    count={row.id === 1 ? 2 : 0}\n                  />\n                  {!row.parent && (\n                    <Button\n                      type=\"button\"\n                      size=\"xs\"\n                      variant=\"ghost\"\n                      aria-label={row.name + \" 댓글에 답글\"}\n                      disabled={pending}\n                      onClick={(e) => {\n                        origin.current = e.currentTarget\n                        if (editing === undefined && parent === undefined)\n                          previous.current = draft\n                        reply(row.id)\n                        edit(undefined)\n                        setDraft(\"\")\n                        setError(\"\")\n                        input.current?.focus()\n                      }}\n                    >\n                      <CornerDownRight aria-hidden />\n                      답글\n                    </Button>\n                  )}\n                  {row.mine && (\n                    <Button\n                      type=\"button\"\n                      aria-label={row.body + \" 수정\"}\n                      size=\"xs\"\n                      variant=\"ghost\"\n                      disabled={pending}\n                      onClick={(e) => {\n                        origin.current = e.currentTarget\n                        if (editing === undefined && parent === undefined)\n                          previous.current = draft\n                        edit(row.id)\n                        reply(undefined)\n                        setDraft(row.body)\n                        setError(\"\")\n                        input.current?.focus()\n                      }}\n                    >\n                      수정\n                    </Button>\n                  )}\n                </div>\n              </div>\n            </article>\n          </li>\n        ))}\n      </ol>\n      <form\n        onSubmit={submit}\n        className=\"mt-1 grid gap-2 border-t border-border/65 pt-3\"\n      >\n        {(editing !== undefined || replyTo) && (\n          <div className=\"flex items-center justify-between gap-2 rounded-lg bg-muted/65 ps-2.5 text-xs\">\n            <span>\n              {editing !== undefined\n                ? \"댓글 수정 중\"\n                : replyTo?.name + \"님에게 답글\"}\n            </span>\n            <Button\n              type=\"button\"\n              variant=\"ghost\"\n              size=\"xs\"\n              disabled={pending}\n              onClick={() => clear(true)}\n            >\n              취소\n            </Button>\n          </div>\n        )}\n        <Textarea\n          ref={input}\n          aria-label=\"댓글 내용\"\n          placeholder=\"댓글을 남겨 보세요\"\n          value={draft}\n          maxLength={500}\n          readOnly={pending}\n          aria-invalid={!!error}\n          aria-describedby={error ? id + \"-error\" : undefined}\n          onChange={(e) => {\n            setDraft(e.currentTarget.value)\n            setError(\"\")\n          }}\n          className=\"max-h-36 min-h-12 resize-y text-sm\"\n        />\n        {error && (\n          <p\n            role=\"alert\"\n            id={id + \"-error\"}\n            className=\"text-xs text-destructive\"\n          >\n            {error}\n          </p>\n        )}\n        <div className=\"flex min-h-8 flex-wrap items-center justify-between gap-2\">\n          <p role=\"status\" className=\"text-xs text-muted-foreground\">\n            {note || \"예시로만 저장돼요.\"}\n          </p>\n          <Button type=\"submit\" size=\"sm\" loading={pending}>\n            <Send aria-hidden size={13} />\n            {editing !== undefined\n              ? \"수정 저장\"\n              : parent\n                ? \"답글 남기기\"\n                : \"댓글 남기기\"}\n          </Button>\n        </div>\n      </form>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-comments.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Avatar",
+        "path": "@/components/ui/avatar",
+        "props": [
+          "size",
+          "aria-hidden",
+          "className"
+        ]
+      },
+      {
+        "name": "AvatarFallback",
+        "path": "@/components/ui/avatar",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "EmojiReactionButton",
+        "path": "@/components/ui/emoji-reaction-button",
+        "props": [
+          "aria-label",
+          "emoji",
+          "count"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "size",
+          "variant",
+          "aria-label",
+          "disabled",
+          "onClick",
+          "loading"
+        ]
+      },
+      {
+        "name": "Textarea",
+        "path": "@/components/ui/textarea",
+        "props": [
+          "ref",
+          "aria-label",
+          "placeholder",
+          "value",
+          "maxLength",
+          "readOnly",
+          "aria-invalid",
+          "aria-describedby",
+          "onChange",
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

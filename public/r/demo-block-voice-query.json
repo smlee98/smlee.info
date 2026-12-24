@@ -1,0 +1,92 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-voice-query",
+  "title": "Voice Query",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/textarea.json",
+    "https://smlee.info/r/voice-input.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/voice-query.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useId, useRef, useState } from \"react\"\nimport { ArrowUp, AudioLines } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport { Textarea } from \"@/components/ui/textarea\"\nimport {\n  MicSelector,\n  SpeechInput,\n  VoiceVisualizer,\n  type SpeechAdapter,\n} from \"@/components/ui/voice-input\"\n\nconst devices = [\n  { id: \"built-in\", label: \"내장 마이크\" },\n  { id: \"headset\", label: \"헤드셋 마이크\" },\n]\n\nfunction Meter({ recording }: { recording: boolean }) {\n  const [elapsed, setElapsed] = useState(0)\n  const [level, setLevel] = useState(0.62)\n  useEffect(() => {\n    if (!recording) return\n    const start = performance.now()\n    const reduced = window.matchMedia(\n      \"(prefers-reduced-motion: reduce)\"\n    ).matches\n    const timer = window.setInterval(\n      () => {\n        const ms = performance.now() - start\n        setElapsed(ms)\n        if (!reduced) setLevel(0.62 + 0.3 * Math.sin(ms / 190))\n      },\n      reduced ? 1000 : 140\n    )\n    return () => window.clearInterval(timer)\n  }, [recording])\n  return (\n    <VoiceVisualizer\n      aria-hidden\n      status={recording ? \"recording\" : \"idle\"}\n      level={level}\n      seconds={Math.floor(elapsed / 1000)}\n      className=\"justify-center border-none bg-transparent p-0 shadow-none\"\n    />\n  )\n}\n\nexport default function Example({\n  onSend,\n}: {\n  onSend?: (question: string) => void | Promise<void>\n} = {}) {\n  const id = useId()\n  const [device, setDevice] = useState(devices[0].id)\n  const [recording, setRecording] = useState(false)\n  const [text, setText] = useState(\"\")\n  const [sent, setSent] = useState(\"\")\n  const [pending, setPending] = useState(false)\n  const [error, setError] = useState(false)\n  const input = useRef<HTMLTextAreaElement>(null)\n  const lock = useRef(false)\n\n  // This preview never requests permission or opens an audio stream.\n  const demo: SpeechAdapter = {\n    start() {\n      setRecording(true)\n      setError(false)\n      return {\n        finish: () => \"이번 주 회의에서 정한 할 일을 정리해 줘.\",\n        cancel: () => setRecording(false),\n      }\n    },\n  }\n  function review(transcript: string) {\n    setText((current) =>\n      [current.trimEnd(), transcript].filter(Boolean).join(\" \")\n    )\n    input.current?.focus({ preventScroll: true })\n  }\n  async function send() {\n    const question = text.trim()\n    if (!question || recording || lock.current) return\n    lock.current = true\n    setPending(true)\n    setError(false)\n    try {\n      await onSend?.(question)\n      setSent(question)\n      setText(\"\")\n    } catch {\n      setError(true)\n    } finally {\n      setPending(false)\n      lock.current = false\n      input.current?.focus({ preventScroll: true })\n    }\n  }\n  return (\n    <section\n      data-block-preview=\"voice-query\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded max-w-[42rem] text-sm\"\n    >\n      <header className=\"flex items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <AudioLines className=\"size-4\" aria-hidden />\n        </span>\n        <h3 id={id} className=\"flex-1 text-base/5 font-semibold tracking-tight\">\n          음성으로 질문하기\n        </h3>\n        <Badge variant=\"secondary\">시연</Badge>\n      </header>\n      <p className=\"mt-3 text-[13px]/5 break-keep text-muted-foreground\">\n        실제 마이크를 켜지 않고 예시 문장으로 체험해요.\n      </p>\n      <div className=\"my-4 flex flex-col items-center justify-between gap-4 rounded-2xl bg-muted/50 p-3 @min-[32rem]:flex-row\">\n        <div\n          inert={recording || pending}\n          className=\"max-w-full inert:opacity-60\"\n        >\n          <MicSelector\n            devices={devices}\n            value={device}\n            onValueChange={setDevice}\n          />\n        </div>\n        <Meter key={String(recording)} recording={recording} />\n        <SpeechInput\n          adapter={demo}\n          disabled={pending}\n          onTranscript={review}\n          className=\"justify-center [&_button]:rounded-full [&>span]:sr-only\"\n        />\n      </div>\n      <div role=\"status\" className=\"mb-3 empty:hidden\">\n        {sent && (\n          <p className=\"ms-auto w-fit max-w-full rounded-2xl rounded-ee-md bg-muted px-3 py-2 text-[13px]/5 wrap-anywhere whitespace-pre-wrap\">\n            <span className=\"sr-only\">보낸 질문: </span>\n            {sent}\n          </p>\n        )}\n      </div>\n      <div className=\"rounded-2xl border border-input/70 p-2 focus-within:border-[var(--ui-focus,var(--ring))]\">\n        <Textarea\n          ref={input}\n          value={text}\n          aria-label=\"질문 내용\"\n          placeholder=\"직접 입력하거나 녹음한 문장을 다듬어 주세요.\"\n          readOnly={pending || recording}\n          onChange={(e) => {\n            setText(e.target.value)\n            setError(false)\n          }}\n          className=\"max-h-40 resize-none border-0 bg-transparent px-1.5 py-1 shadow-none focus-visible:ring-0\"\n        />\n        <div className=\"flex items-center justify-between gap-2\">\n          <span className=\"ps-1.5 text-xs break-keep text-muted-foreground\">\n            {recording ? \"녹음을 마치면 글로 바뀌어요.\" : \"확인 후 보내세요.\"}\n          </span>\n          <Button\n            type=\"button\"\n            size=\"icon-sm\"\n            aria-label=\"질문 보내기\"\n            disabled={!text.trim() || recording}\n            loading={pending}\n            onClick={() => void send()}\n            className=\"rounded-full\"\n          >\n            <ArrowUp aria-hidden />\n          </Button>\n        </div>\n      </div>\n      {error && (\n        <p role=\"alert\" className=\"mt-2 text-xs text-destructive\">\n          질문을 보내지 못했어요. 다시 시도해 주세요.\n        </p>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-voice-query.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "VoiceVisualizer",
+        "path": "@/components/ui/voice-input",
+        "props": [
+          "aria-hidden",
+          "status",
+          "level",
+          "seconds",
+          "className"
+        ]
+      },
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "variant"
+        ]
+      },
+      {
+        "name": "MicSelector",
+        "path": "@/components/ui/voice-input",
+        "props": [
+          "devices",
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "SpeechInput",
+        "path": "@/components/ui/voice-input",
+        "props": [
+          "adapter",
+          "disabled",
+          "onTranscript",
+          "className"
+        ]
+      },
+      {
+        "name": "Textarea",
+        "path": "@/components/ui/textarea",
+        "props": [
+          "ref",
+          "value",
+          "aria-label",
+          "placeholder",
+          "readOnly",
+          "onChange",
+          "className"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "size",
+          "aria-label",
+          "disabled",
+          "loading",
+          "onClick",
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -1,0 +1,182 @@
+"use client"
+
+import { useId, useState } from "react"
+import { Bell, Check, FileText, Layers3, LayoutGrid } from "lucide-react"
+
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { BottomTab } from "@/components/ui/lab-navigation"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
+const sections = [
+  { value: "overview", label: "개요", Icon: LayoutGrid },
+  { value: "docs", label: "문서", Icon: FileText },
+  { value: "inbox", label: "알림", Icon: Bell },
+] as const
+type Section = (typeof sections)[number]["value"]
+const messages = [
+  {
+    id: "review",
+    title: "문서 검토를 요청했어요",
+    detail: "김서아 · 디자인 가이드",
+  },
+  {
+    id: "publish",
+    title: "변경 사항을 공유했어요",
+    detail: "박유진 · 배포 노트",
+  },
+]
+export default function Example({
+  onChange,
+}: { onChange?: (section: Section) => void } = {}) {
+  const title = useId()
+  const [section, setSection] = useState<Section>("overview")
+  const [unread, setUnread] = useState(messages.map((row) => row.id))
+  const destinations = sections.map(({ value, label, Icon }) => ({
+    value,
+    label:
+      value === "inbox" && unread.length
+        ? label + " · 읽지 않은 알림 " + unread.length + "개"
+        : label,
+    icon: (
+      <span className="relative">
+        <Icon size={18} />
+        {value === "inbox" && unread.length > 0 && (
+          <span className="absolute -end-2.5 -top-2 grid size-3.5 place-items-center rounded-full bg-(--ui-solid,var(--primary)) text-[9px] text-(--ui-action-fg,var(--primary-foreground))">
+            {unread.length}
+          </span>
+        )}
+      </span>
+    ),
+  }))
+  function navigate(next: string) {
+    const choice = sections.find((row) => row.value === next)
+    if (!choice || choice.value === section) return
+    setSection(choice.value)
+    onChange?.(choice.value)
+  }
+  return (
+    <section
+      data-block-preview="section-nav"
+      aria-labelledby={title}
+      className="studio-block max-w-[50rem] overflow-hidden"
+    >
+      <Tabs value={section} onValueChange={navigate} className="gap-0">
+        <header className="flex flex-wrap items-center gap-3 border-b border-border/65 px-4 py-3 @min-[34rem]:gap-5">
+          <h3
+            id={title}
+            className="flex items-center gap-2 text-sm font-semibold"
+          >
+            <span className="studio-block-icon grid">
+              <Layers3 size={16} aria-hidden />
+            </span>
+            Studio
+          </h3>
+          <TabsList
+            variant="line"
+            aria-label="섹션"
+            className="hidden @min-[30rem]:inline-flex"
+          >
+            {sections.map(({ value, label, Icon }) => (
+              <TabsTrigger
+                value={value}
+                key={value}
+                aria-label={destinations.find((d) => d.value === value)?.label}
+              >
+                <Icon aria-hidden className="size-3.5" />
+                {label}
+                {value === "inbox" && unread.length > 0 && (
+                  <Badge variant="secondary" aria-hidden>
+                    {unread.length}
+                  </Badge>
+                )}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </header>
+        <div className="min-h-52 p-[clamp(0.875rem,4cqw,1.5rem)]">
+          <TabsContent value="overview" aria-label="개요">
+            <p className="text-xs font-medium text-muted-foreground">
+              작업실 요약
+            </p>
+            <h4 className="mt-1 text-xl/7 font-semibold tracking-tight break-keep">
+              팀에서 진행 중인 작업
+            </h4>
+            <div className="mt-4 flex items-center justify-between gap-2 rounded-2xl border border-border/65 bg-muted/30 p-3.5 text-sm">
+              <span className="min-w-0 font-medium break-keep">
+                디자인 시스템 개편
+              </span>
+              <Badge variant="secondary" className="shrink-0">
+                진행 중
+              </Badge>
+            </div>
+          </TabsContent>
+          <TabsContent value="docs" aria-label="문서">
+            <h4 className="text-xl/7 font-semibold tracking-tight break-keep">
+              최근 문서
+            </h4>
+            <ul className="mt-3 divide-y divide-border/65">
+              {["디자인 가이드", "배포 노트"].map((doc) => (
+                <li key={doc} className="flex items-center gap-2 py-3 text-sm">
+                  <FileText
+                    size={16}
+                    className="text-muted-foreground"
+                    aria-hidden
+                  />
+                  {doc}
+                </li>
+              ))}
+            </ul>
+          </TabsContent>
+          <TabsContent value="inbox" aria-label="알림">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="text-xl/7 font-semibold tracking-tight break-keep">
+                작업실 알림
+              </h4>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                disabled={!unread.length}
+                onClick={() => setUnread([])}
+              >
+                <Check aria-hidden />
+                모두 읽기
+              </Button>
+            </div>
+            <p role="status" className="mt-1 text-xs text-muted-foreground">
+              {unread.length
+                ? "읽지 않은 알림 " + unread.length + "개"
+                : "알림을 모두 읽었어요."}
+            </p>
+            <ul className="mt-2 divide-y divide-border/65">
+              {messages.map(({ id, title, detail }) => (
+                <li key={id} className="flex items-center gap-2.5 py-2.5">
+                  <span
+                    aria-hidden
+                    className={
+                      "size-1.5 shrink-0 rounded-full " +
+                      (unread.includes(id) ? "bg-primary" : "bg-transparent")
+                    }
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium break-keep">{title}</p>
+                    <p className="text-xs text-muted-foreground">{detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </TabsContent>
+        </div>
+        <div className="border-t border-border/65 bg-muted/20 p-2 @min-[30rem]:hidden">
+          <BottomTab
+            label="작업실 섹션"
+            items={destinations}
+            value={section}
+            onValueChange={navigate}
+          />
+        </div>
+      </Tabs>
+    </section>
+  )
+}

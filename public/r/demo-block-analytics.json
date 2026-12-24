@@ -1,0 +1,112 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-analytics",
+  "title": "Analytics Overview",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/chart.json",
+    "https://smlee.info/r/number-value.json",
+    "https://smlee.info/r/select.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/analytics.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useId, useRef, useState } from \"react\"\nimport {\n  Activity,\n  ArrowUpRight,\n  CalendarDays,\n  MousePointer2,\n  UserPlus,\n  UsersRound,\n} from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { AreaChart } from \"@/components/ui/chart\"\nimport { NumberValue, TrendChip } from \"@/components/ui/number-value\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\n\nconst metrics = {\n  visits: { label: \"방문\", icon: UsersRound },\n  trials: { label: \"체험 시작\", icon: MousePointer2 },\n  signups: { label: \"가입\", icon: UserPlus },\n}\ntype Metric = keyof typeof metrics\ntype Point = { label: string } & Record<Metric, number>\nexport type AnalyticsPeriod = {\n  id: string\n  label: string\n  dates: string\n  points: readonly Point[]\n  previous: Readonly<Record<Metric, number>>\n}\n\nconst demoPeriods: readonly AnalyticsPeriod[] = [\n  {\n    id: \"week\",\n    label: \"최근 7일\",\n    dates: \"12.17–12.23\",\n    previous: { visits: 6740, trials: 729, signups: 307 },\n    points: [\n      { label: \"12.17\", visits: 714, trials: 82, signups: 32 },\n      { label: \"12.18\", visits: 1148, trials: 118, signups: 41 },\n      { label: \"12.19\", visits: 867, trials: 120, signups: 37 },\n      { label: \"12.20\", visits: 1256, trials: 96, signups: 52 },\n      { label: \"12.21\", visits: 1130, trials: 116, signups: 53 },\n      { label: \"12.22\", visits: 1542, trials: 126, signups: 68 },\n      { label: \"12.23\", visits: 1476, trials: 135, signups: 61 },\n    ],\n  },\n  {\n    id: \"month\",\n    label: \"최근 28일\",\n    dates: \"11.26–12.23\",\n    previous: { visits: 23671, trials: 2180, signups: 1087 },\n    points: [\n      { label: \"11.26–12.02\", visits: 5029, trials: 482, signups: 223 },\n      { label: \"12.03–12.09\", visits: 6508, trials: 531, signups: 284 },\n      { label: \"12.10–12.16\", visits: 6740, trials: 729, signups: 307 },\n      { label: \"12.17–12.23\", visits: 8133, trials: 793, signups: 344 },\n    ],\n  },\n]\n\nconst number = new Intl.NumberFormat(\"ko-KR\")\nconst metricIds: Metric[] = [\"visits\", \"trials\", \"signups\"]\nconst accent = \"var(--ui-solid,var(--ui-action,var(--primary)))\"\n\nexport default function Example({\n  periods = demoPeriods,\n}: { periods?: readonly AnalyticsPeriod[] } = {}) {\n  const heading = useId()\n  const [period, setPeriod] = useState(\"\")\n  const [metric, setMetric] = useState<Metric>(\"visits\")\n  const [plotWidth, setPlotWidth] = useState(292)\n  const [compact, setCompact] = useState(false)\n  const plot = useRef<HTMLDivElement>(null)\n  useEffect(() => {\n    if (!plot.current) return\n    const observer = new ResizeObserver(([entry]) => {\n      // Container width is set by the panel grid, independently of the chart.\n      // Widen the internal viewBox, not the text, keeping the rendered height near 218px.\n      setCompact(entry.contentRect.width < 340)\n      setPlotWidth(Math.max(216, Math.round(entry.contentRect.width / 1.36)))\n    })\n    observer.observe(plot.current)\n    return () => observer.disconnect()\n  }, [])\n  const active = periods.find(({ id }) => id === period) ?? periods[0]\n  const totals = { visits: 0, trials: 0, signups: 0 }\n  for (const point of active?.points ?? []) {\n    for (const key of metricIds) totals[key] += point[key]\n  }\n  const data = active?.points ?? []\n  const peak = data.reduce<Point | undefined>(\n    (best, point) => (!best || point[metric] > best[metric] ? point : best),\n    undefined\n  )\n  const prior = active?.previous[metric] ?? 0\n  const change = (totals[metric] - prior) / prior\n  const title = metrics[metric].label\n\n  return (\n    <section\n      aria-labelledby={heading}\n      data-block-preview=\"analytics\"\n      className=\"studio-block max-w-[58rem]\"\n    >\n      <header className=\"flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-border/65 px-4 py-3.5 @min-[34rem]:px-6\">\n        <div className=\"flex min-w-0 items-center gap-2.5\">\n          <span aria-hidden className=\"studio-block-icon grid\">\n            <Activity className=\"size-4\" />\n          </span>\n          <div>\n            <p className=\"text-xs leading-4 font-medium text-muted-foreground\">\n              워크스페이스 · 인사이트\n            </p>\n            <h3\n              id={heading}\n              className=\"text-base leading-snug font-semibold tracking-tight\"\n            >\n              활동 분석\n            </h3>\n          </div>\n        </div>\n        <Select\n          value={active?.id ?? \"\"}\n          onValueChange={setPeriod}\n          disabled={!periods.length}\n        >\n          <SelectTrigger\n            aria-label=\"분석 기간\"\n            size=\"sm\"\n            className=\"gap-2 bg-card\"\n          >\n            <CalendarDays\n              className=\"size-3.5! text-muted-foreground\"\n              aria-hidden\n            />\n            <SelectValue placeholder=\"분석 기간\" />\n          </SelectTrigger>\n          <SelectContent position=\"popper\" align=\"end\">\n            {periods.map(({ id, label }) => (\n              <SelectItem key={id} value={id}>\n                {label}\n              </SelectItem>\n            ))}\n          </SelectContent>\n        </Select>\n      </header>\n      <div className=\"grid min-w-0 @min-[37rem]:grid-cols-[minmax(0,1fr)_14rem]\">\n        <div className=\"min-w-0 px-4 pt-3.5 pb-1 @min-[34rem]:px-6\">\n          <div className=\"flex flex-wrap items-end justify-between gap-x-3 gap-y-1\">\n            <div aria-live=\"polite\" className=\"min-w-0\">\n              <p className=\"text-xs font-medium text-muted-foreground\">\n                전체 {title}\n              </p>\n              <p className=\"flex flex-wrap items-baseline gap-1.5 wrap-anywhere\">\n                <NumberValue\n                  value={totals[metric]}\n                  className=\"text-3xl leading-none font-semibold tracking-[-.05em] @min-[36rem]:text-4xl\"\n                />\n                <span className=\"text-xs text-muted-foreground\">명</span>\n              </p>\n            </div>\n            <div className=\"flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground\">\n              {prior > 0 && data.length > 0 ? (\n                <>\n                  <TrendChip value={change} /> 이전 기간 대비\n                </>\n              ) : (\n                (active?.dates ?? \"비교할 기간이 없어요\")\n              )}\n            </div>\n          </div>\n          <div ref={plot} className=\"min-w-0\">\n            <AreaChart\n              key={(active?.id ?? \"empty\") + \":\" + metric}\n              title={title + \" 추이\"}\n              data={\n                compact\n                  ? data.map((point) => ({\n                      ...point,\n                      label: point.label.split(\"–\")[0],\n                    }))\n                  : data\n              }\n              series={[{ key: metric, label: title, color: accent }]}\n              unit=\"명\"\n              plotWidth={plotWidth}\n              showLegend={false}\n              className=\"max-w-none gap-0 rounded-none border-0 bg-transparent px-0 pt-3 pb-0 [&_figcaption]:sr-only [&_svg]:max-h-[15rem]\"\n            />\n            {compact && data.some((point) => point.label.includes(\"–\")) && (\n              <p className=\"text-center text-xs text-muted-foreground\">\n                주별 시작일 기준\n              </p>\n            )}\n          </div>\n        </div>\n        <aside className=\"grid content-start gap-1.5 rounded-ee-[21px] rounded-es-[21px] border-t border-border/65 bg-muted/30 px-3 py-3.5 @min-[37rem]:rounded-es-none @min-[37rem]:border-s @min-[37rem]:border-t-0 @min-[37rem]:px-4 @min-[37rem]:py-4\">\n          <div className=\"mb-0.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-1.5\">\n            <p className=\"text-[13px] font-semibold\">지표 선택</p>\n            <p className=\"text-xs text-muted-foreground tabular-nums\">\n              {active?.dates}\n            </p>\n          </div>\n          <div role=\"group\" aria-label=\"분석 지표\" className=\"grid gap-1.5\">\n            {metricIds.map((key) => {\n              const { icon: Icon, label } = metrics[key]\n              return (\n                <Button\n                  key={key}\n                  type=\"button\"\n                  size=\"sm\"\n                  variant=\"ghost\"\n                  aria-pressed={metric === key}\n                  onClick={() => setMetric(key)}\n                  className=\"min-w-0 justify-start gap-2 px-2.5 aria-pressed:bg-card aria-pressed:ring-1 aria-pressed:ring-(--ui-action,var(--primary))/45\"\n                >\n                  <Icon\n                    className=\"size-3.5! text-(--ui-secondary-fg,var(--foreground))\"\n                    aria-hidden\n                  />\n                  <span className=\"min-w-0 truncate\">{label}</span>\n                  <span className=\"ms-auto text-xs tabular-nums\">\n                    {number.format(totals[key])}\n                  </span>\n                  {metric === key && (\n                    <ArrowUpRight\n                      className=\"size-3! text-muted-foreground\"\n                      aria-hidden\n                    />\n                  )}\n                </Button>\n              )\n            })}\n          </div>\n          {peak && (\n            <dl className=\"mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 border-t border-border/65 px-1.5 pt-3\">\n              <dt className=\"min-w-0 text-xs text-muted-foreground\">\n                <span className=\"block font-medium text-foreground\">\n                  최고 기록\n                </span>\n                <span className=\"tabular-nums\">{peak.label}</span>\n              </dt>\n              <dd className=\"text-sm font-semibold tabular-nums\">\n                {number.format(peak[metric])}명\n              </dd>\n            </dl>\n          )}\n        </aside>\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-analytics.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Select",
+        "path": "@/components/ui/select",
+        "props": [
+          "value",
+          "onValueChange",
+          "disabled"
+        ]
+      },
+      {
+        "name": "SelectTrigger",
+        "path": "@/components/ui/select",
+        "props": [
+          "aria-label",
+          "size",
+          "className"
+        ]
+      },
+      {
+        "name": "SelectValue",
+        "path": "@/components/ui/select",
+        "props": [
+          "placeholder"
+        ]
+      },
+      {
+        "name": "SelectContent",
+        "path": "@/components/ui/select",
+        "props": [
+          "position",
+          "align"
+        ]
+      },
+      {
+        "name": "SelectItem",
+        "path": "@/components/ui/select",
+        "props": [
+          "key",
+          "value"
+        ]
+      },
+      {
+        "name": "NumberValue",
+        "path": "@/components/ui/number-value",
+        "props": [
+          "value",
+          "className"
+        ]
+      },
+      {
+        "name": "TrendChip",
+        "path": "@/components/ui/number-value",
+        "props": [
+          "value"
+        ]
+      },
+      {
+        "name": "AreaChart",
+        "path": "@/components/ui/chart",
+        "props": [
+          "key",
+          "title",
+          "data",
+          "series",
+          "unit",
+          "plotWidth",
+          "showLegend",
+          "className"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "key",
+          "type",
+          "size",
+          "variant",
+          "aria-pressed",
+          "onClick",
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

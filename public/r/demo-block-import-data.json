@@ -1,0 +1,158 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-import-data",
+  "title": "Data Import",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/drop-zone.json",
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/select.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/table.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/import-data.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { ArrowRight, Check, FileSpreadsheet, MoveRight } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport { DropZone } from \"@/components/ui/drop-zone\"\nimport { Input } from \"@/components/ui/input\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\nimport {\n  Table,\n  TableBody,\n  TableCell,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@/components/ui/table\"\n\nconst sample =\n  '제목,이메일,비고\\n\"디자인, 검토\",seoa@example.com,다음 주\\n활동 보고서,harin.example.com,담당자 확인\\n출시 준비,jiwoo@example.com,완료'\nconst MAX_SIZE = 250_000\nconst MAX_RECORDS = 100\n\n// Small RFC 4180-style reader: preserves quoted commas, newlines and escaped quotes.\nfunction parseCSV(text: string) {\n  const rows: string[][] = []\n  let row: string[] = [],\n    cell = \"\",\n    mode: \"plain\" | \"quoted\" | \"closed\" = \"plain\"\n  const push = () => {\n    row.push(cell.trim())\n    cell = \"\"\n    mode = \"plain\"\n  }\n  const end = () => {\n    push()\n    if (row.some(Boolean)) rows.push(row)\n    row = []\n    if (rows.length > MAX_RECORDS + 1)\n      throw Error(\"한 번에 최대 100행까지 가져올 수 있어요.\")\n  }\n  const source = text.replace(/^\\uFEFF/, \"\").replace(/\\r\\n?/g, \"\\n\")\n  for (let i = 0; i < source.length; i++) {\n    const char = source[i]\n    if (mode === \"quoted\") {\n      if (char === '\"') {\n        if (source[i + 1] === '\"') {\n          cell += '\"'\n          i++\n        } else mode = \"closed\"\n      } else cell += char\n    } else if (char === \",\") push()\n    else if (char === \"\\n\") end()\n    else if (char === '\"' && mode === \"plain\" && !cell) mode = \"quoted\"\n    else if (char === '\"' || (mode === \"closed\" && char !== \" \"))\n      throw Error(\"CSV의 따옴표를 확인해 주세요.\")\n    else if (mode === \"plain\") cell += char\n  }\n  if (mode === \"quoted\") throw Error(\"닫히지 않은 따옴표가 있어요.\")\n  if (row.length || cell || mode === \"closed\") end()\n  return rows\n}\n\nconst targets = [\n  { key: \"name\", label: \"작업 이름\" },\n  { key: \"assignee\", label: \"담당자 이메일\" },\n] as const\ntype Mapping = Record<(typeof targets)[number][\"key\"], number>\nexport type ImportRow = { name: string; assignee: string }\ntype Parsed = { file: string; headers: string[]; rows: string[][] }\nconst isEmail = (text: string) => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(text)\n\nexport default function Example({\n  onImport,\n}: { onImport?: (rows: ImportRow[]) => void | Promise<void> } = {}) {\n  const id = useId()\n  const busy = useRef(false)\n  const headline = useRef<HTMLHeadingElement>(null)\n  const [parsed, setParsed] = useState<Parsed>()\n  const [mapping, setMapping] = useState<Mapping>({ name: -1, assignee: -1 })\n  const [fixes, setFixes] = useState<Record<string, string>>({})\n  const [pending, setPending] = useState(false)\n  const [done, setDone] = useState(0)\n  const [error, setError] = useState(\"\")\n  const [page, setPage] = useState(0)\n  const issue = useRef<HTMLInputElement>(null)\n  const mappingReady =\n    mapping.name >= 0 &&\n    mapping.assignee >= 0 &&\n    mapping.name !== mapping.assignee\n  const rows = (parsed?.rows ?? []).map((cells, index) => ({\n    name: fixes[index + \"-name\"] ?? cells[mapping.name] ?? \"\",\n    assignee: fixes[index + \"-assignee\"] ?? cells[mapping.assignee] ?? \"\",\n  }))\n  const invalid = rows.filter(\n    (row) => !row.name.trim() || !isEmail(row.assignee.trim())\n  ).length\n  const singlePage = 5\n  const maxPage = Math.max(0, Math.ceil(rows.length / singlePage) - 1)\n  const visible = rows.slice(page * singlePage, (page + 1) * singlePage)\n  function load(text: string, file: string) {\n    try {\n      const [headers, ...data] = parseCSV(text)\n      if (\n        !headers ||\n        headers.length < 2 ||\n        headers.length > 24 ||\n        headers.some((header) => !header || header.length > 80) ||\n        new Set(headers).size !== headers.length\n      )\n        throw Error(\"서로 다른 이름을 가진 열이 2개 이상 24개 이하여야 해요.\")\n      if (!data.length || data.some((row) => row.length !== headers.length))\n        throw Error(\"내용이 있고 모든 행의 열 수가 같아야 해요.\")\n      const find = (keys: string[]) =>\n        headers.findIndex((header) => keys.includes(header.toLowerCase()))\n      setMapping({\n        name: find([\n          \"작업 이름\",\n          \"작업\",\n          \"이름\",\n          \"작업명\",\n          \"제목\",\n          \"title\",\n          \"name\",\n        ]),\n        assignee: find([\n          \"담당자 이메일\",\n          \"담당자\",\n          \"이메일\",\n          \"assignee\",\n          \"email\",\n        ]),\n      })\n      setParsed({ file, headers, rows: data })\n      setFixes({})\n      setError(\"\")\n      setPage(0)\n      requestAnimationFrame(() => headline.current?.focus())\n    } catch (error) {\n      setError(error instanceof Error ? error.message : \"파일을 읽지 못했어요.\")\n    }\n  }\n  async function read(files: File[]) {\n    if (busy.current || !files[0]) return\n    busy.current = true\n    setPending(true)\n    setError(\"\")\n    try {\n      load(await files[0].text(), files[0].name)\n    } catch {\n      setError(\"파일을 읽지 못했어요. 다시 선택해 주세요.\")\n    } finally {\n      busy.current = false\n      setPending(false)\n    }\n  }\n  async function commit() {\n    if (busy.current || !mappingReady) return\n    if (invalid) {\n      const first = rows.findIndex(\n        (row) => !row.name.trim() || !isEmail(row.assignee.trim())\n      )\n      setPage(Math.floor(first / singlePage))\n      requestAnimationFrame(() => issue.current?.focus())\n      return\n    }\n    busy.current = true\n    setPending(true)\n    setError(\"\")\n    try {\n      await onImport?.(\n        rows.map(({ name, assignee }) => ({\n          name: name.trim(),\n          assignee: assignee.trim(),\n        }))\n      )\n      setDone(rows.length)\n      requestAnimationFrame(() => headline.current?.focus())\n    } catch {\n      setError(\"가져오지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      busy.current = false\n      setPending(false)\n    }\n  }\n  return (\n    <section\n      data-block-preview=\"import-data\"\n      aria-labelledby={id}\n      className=\"studio-block max-w-[54rem]\"\n    >\n      <div className=\"flex flex-wrap items-center justify-between gap-3 border-b border-border/65 p-[clamp(1rem,4cqw,1.5rem)]\">\n        <div className=\"flex min-w-0 items-center gap-2.5\">\n          <span className=\"studio-block-icon grid @max-[16rem]:hidden\">\n            <FileSpreadsheet aria-hidden size={19} />\n          </span>\n          <div className=\"min-w-0\">\n            <p className=\"text-xs text-muted-foreground\">작업실 · CSV</p>\n            <h2\n              id={id}\n              ref={headline}\n              tabIndex={-1}\n              className=\"text-base font-semibold tracking-tight outline-none\"\n            >\n              데이터 가져오기\n            </h2>\n          </div>\n        </div>\n        {parsed && !done ? (\n          <Button\n            type=\"button\"\n            variant=\"ghost\"\n            size=\"sm\"\n            disabled={pending}\n            onClick={() => {\n              setParsed(undefined)\n              setError(\"\")\n              headline.current?.focus()\n            }}\n          >\n            파일 바꾸기\n          </Button>\n        ) : null}\n      </div>\n      <div className=\"p-[clamp(1rem,4cqw,1.5rem)]\">\n        {done > 0 ? (\n          <div className=\"grid justify-items-start gap-2 rounded-2xl bg-muted/50 p-4\">\n            <Check\n              aria-hidden\n              className=\"size-6 text-emerald-700 dark:text-emerald-400\"\n            />\n            <p role=\"status\" className=\"font-semibold\">\n              {done}개 작업을 가져왔어요.\n            </p>\n            {!onImport && (\n              <p className=\"text-sm text-muted-foreground\">\n                예제 화면에만 적용했어요. 서버에 파일을 보내지 않았어요.\n              </p>\n            )}\n            <Button\n              type=\"button\"\n              size=\"sm\"\n              variant=\"tertiary\"\n              onClick={() => {\n                setDone(0)\n                setParsed(undefined)\n                headline.current?.focus()\n              }}\n            >\n              다시 체험하기\n            </Button>\n          </div>\n        ) : !parsed ? (\n          <div className=\"grid items-center gap-4 @min-[34rem]:grid-cols-[1fr_16rem] @min-[34rem]:gap-8\">\n            <div>\n              <h3 className=\"font-semibold\">CSV에서 작업 목록 만들기</h3>\n              <p className=\"mt-1 text-sm/6 break-keep text-muted-foreground\">\n                파일의 열을 작업 이름과 담당자 이메일에 연결해요. 잘못된 값은\n                가져오기 전에 바꿀 수 있어요.\n              </p>\n              <Button\n                type=\"button\"\n                variant=\"tertiary\"\n                size=\"sm\"\n                className=\"mt-3\"\n                disabled={pending}\n                onClick={() => load(sample, \"작업 목록 예시.csv\")}\n              >\n                예시 파일 사용 <ArrowRight aria-hidden />\n              </Button>\n            </div>\n            <DropZone\n              accept={[\".csv\"]}\n              maxSize={MAX_SIZE}\n              disabled={pending}\n              onFiles={read}\n              description=\"CSV · 250KB · 최대 100행\"\n            />\n          </div>\n        ) : (\n          <>\n            <p className=\"mb-3 flex flex-wrap items-center gap-1.5 text-sm font-medium wrap-anywhere\">\n              <FileSpreadsheet aria-hidden size={15} />\n              <span className=\"min-w-0\">{parsed.file}</span>\n              <Badge variant=\"secondary\">{rows.length}행</Badge>\n            </p>\n            <div className=\"mb-4 grid gap-2 @min-[34rem]:grid-cols-2\">\n              {targets.map(({ key, label }) => (\n                <div\n                  key={key}\n                  className=\"grid min-w-0 grid-cols-[1fr_auto] items-center gap-2 rounded-xl bg-muted/50 p-2.5\"\n                >\n                  <span className=\"min-w-0 text-[13px] font-semibold wrap-anywhere\">\n                    {label}{\" \"}\n                    <MoveRight\n                      aria-hidden\n                      className=\"ms-1 inline size-3 text-muted-foreground\"\n                    />\n                  </span>\n                  <Select\n                    value={String(mapping[key])}\n                    onValueChange={(value) => {\n                      setMapping((previous) => ({\n                        ...previous,\n                        [key]: Number(value),\n                      }))\n                      setFixes((previous) =>\n                        Object.fromEntries(\n                          Object.entries(previous).filter(\n                            ([item]) => !item.endsWith(\"-\" + key)\n                          )\n                        )\n                      )\n                      setPage(0)\n                    }}\n                  >\n                    <SelectTrigger\n                      aria-label={label + \"에 연결할 열\"}\n                      className=\"max-w-32\"\n                    >\n                      <SelectValue />\n                    </SelectTrigger>\n                    <SelectContent className=\"max-w-52\">\n                      <SelectItem value=\"-1\">열 선택</SelectItem>\n                      {parsed.headers.map((header, index) => (\n                        <SelectItem key={index} value={String(index)}>\n                          {header}\n                        </SelectItem>\n                      ))}\n                    </SelectContent>\n                  </Select>\n                </div>\n              ))}\n            </div>\n            {mappingReady ? (\n              <div className=\"rounded-xl border border-border/70\">\n                <Table className=\"table-fixed @max-[24rem]:block\">\n                  <TableHeader className=\"@max-[24rem]:sr-only\">\n                    <TableRow className=\"bg-muted/45\">\n                      <TableHead className=\"w-8\">행</TableHead>\n                      <TableHead>작업 이름</TableHead>\n                      <TableHead className=\"w-[53%]\">담당자 이메일</TableHead>\n                    </TableRow>\n                  </TableHeader>\n                  <TableBody className=\"@max-[24rem]:block\">\n                    {visible.map((row, offset) => {\n                      const index = page * singlePage + offset\n                      return (\n                        <TableRow\n                          key={index}\n                          className=\"@max-[24rem]:grid @max-[24rem]:gap-2 @max-[24rem]:p-2.5\"\n                        >\n                          <TableCell className=\"text-xs text-muted-foreground tabular-nums @max-[24rem]:p-0\">\n                            <span className=\"hidden font-medium @max-[24rem]:inline\">\n                              행{\" \"}\n                            </span>\n                            {index + 1}\n                          </TableCell>\n                          {targets.map(({ key, label }) => {\n                            const invalidValue =\n                              key === \"name\"\n                                ? !row.name.trim()\n                                : !isEmail(row.assignee.trim())\n                            const firstIssue =\n                              invalidValue &&\n                              rows.findIndex(\n                                (candidate) =>\n                                  !candidate.name.trim() ||\n                                  !isEmail(candidate.assignee.trim())\n                              ) === index &&\n                              (key === \"name\" || !!row.name.trim())\n                            return (\n                              <TableCell\n                                key={key}\n                                className=\"min-w-0 px-1.5 @max-[24rem]:p-0\"\n                              >\n                                <span\n                                  aria-hidden\n                                  className=\"mb-1 hidden text-xs text-muted-foreground @max-[24rem]:block\"\n                                >\n                                  {label}\n                                </span>\n                                <Input\n                                  aria-label={index + 1 + \"행 \" + label}\n                                  ref={firstIssue ? issue : undefined}\n                                  aria-invalid={invalidValue}\n                                  type={key === \"name\" ? \"text\" : \"email\"}\n                                  title={\n                                    invalidValue\n                                      ? key === \"name\"\n                                        ? \"작업 이름을 입력해 주세요.\"\n                                        : \"이메일 주소를 확인해 주세요.\"\n                                      : row[key]\n                                  }\n                                  className=\"h-8 px-1.5 text-[13px]\"\n                                  maxLength={254}\n                                  readOnly={pending}\n                                  value={row[key]}\n                                  onChange={(event) => {\n                                    setFixes((previous) => ({\n                                      ...previous,\n                                      [index + \"-\" + key]: event.target.value,\n                                    }))\n                                    setError(\"\")\n                                  }}\n                                />\n                              </TableCell>\n                            )\n                          })}\n                        </TableRow>\n                      )\n                    })}\n                  </TableBody>\n                </Table>\n                {maxPage > 0 && (\n                  <div className=\"flex flex-wrap justify-end gap-1 px-2 py-2\">\n                    <Button\n                      type=\"button\"\n                      size=\"xs\"\n                      variant=\"ghost\"\n                      disabled={page === 0}\n                      onClick={() => setPage(page - 1)}\n                    >\n                      이전\n                    </Button>\n                    <span className=\"min-w-10 py-1 text-center text-xs\">\n                      {page + 1} / {maxPage + 1}\n                    </span>\n                    <Button\n                      type=\"button\"\n                      size=\"xs\"\n                      variant=\"ghost\"\n                      disabled={page === maxPage}\n                      onClick={() => setPage(page + 1)}\n                    >\n                      다음\n                    </Button>\n                  </div>\n                )}\n              </div>\n            ) : (\n              <p role=\"status\" className=\"text-sm text-muted-foreground\">\n                두 항목에 서로 다른 열을 연결해 주세요.\n              </p>\n            )}\n            <div className=\"mt-4 flex flex-wrap items-center justify-between gap-2\">\n              <p role=\"status\" className=\"text-xs text-muted-foreground\">\n                {mappingReady\n                  ? invalid\n                    ? invalid + \"개 행을 확인해 주세요.\"\n                    : \"모든 행을 확인했어요.\"\n                  : \"\"}\n              </p>\n              <Button\n                type=\"button\"\n                size=\"sm\"\n                disabled={!mappingReady}\n                loading={pending}\n                onClick={commit}\n              >\n                {invalid ? \"확인할 값으로 이동\" : rows.length + \"개 가져오기\"}\n              </Button>\n            </div>\n          </>\n        )}\n        {error && (\n          <p role=\"alert\" className=\"mt-3 text-sm text-destructive\">\n            {error}\n          </p>\n        )}\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-import-data.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "variant",
+          "size",
+          "disabled",
+          "onClick",
+          "className",
+          "loading"
+        ]
+      },
+      {
+        "name": "DropZone",
+        "path": "@/components/ui/drop-zone",
+        "props": [
+          "accept",
+          "maxSize",
+          "disabled",
+          "onFiles",
+          "description"
+        ]
+      },
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "variant"
+        ]
+      },
+      {
+        "name": "Select",
+        "path": "@/components/ui/select",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "SelectTrigger",
+        "path": "@/components/ui/select",
+        "props": [
+          "aria-label",
+          "className"
+        ]
+      },
+      {
+        "name": "SelectValue",
+        "path": "@/components/ui/select",
+        "props": []
+      },
+      {
+        "name": "SelectContent",
+        "path": "@/components/ui/select",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "SelectItem",
+        "path": "@/components/ui/select",
+        "props": [
+          "value",
+          "key"
+        ]
+      },
+      {
+        "name": "Table",
+        "path": "@/components/ui/table",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "TableHeader",
+        "path": "@/components/ui/table",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "TableRow",
+        "path": "@/components/ui/table",
+        "props": [
+          "className",
+          "key"
+        ]
+      },
+      {
+        "name": "TableHead",
+        "path": "@/components/ui/table",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "TableBody",
+        "path": "@/components/ui/table",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "TableCell",
+        "path": "@/components/ui/table",
+        "props": [
+          "className",
+          "key"
+        ]
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "props": [
+          "aria-label",
+          "ref",
+          "aria-invalid",
+          "type",
+          "title",
+          "className",
+          "maxLength",
+          "readOnly",
+          "value",
+          "onChange"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

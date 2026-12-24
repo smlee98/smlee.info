@@ -1,0 +1,91 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-integrations",
+  "title": "Connected Services",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/alert-dialog.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/integrations.tsx",
+      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\nimport {\n  ArrowLeftRight,\n  CalendarDays,\n  Check,\n  Files,\n  MessageCircle,\n  Unplug,\n} from \"lucide-react\"\n\nimport {\n  AlertDialog,\n  AlertDialogCancel,\n  AlertDialogContent,\n  AlertDialogDescription,\n  AlertDialogFooter,\n  AlertDialogHeader,\n  AlertDialogTitle,\n  AlertDialogTrigger,\n} from \"@/components/ui/alert-dialog\"\nimport { Button } from \"@/components/ui/button\"\n\nconst services = [\n  {\n    id: \"calendar\",\n    name: \"캘린더\",\n    action: \"일정 동기화\",\n    permission: \"일정 제목과 시간을 읽고 작업실에 표시해요.\",\n    Icon: CalendarDays,\n    tone: \"bg-blue-500/10 text-blue-700 dark:text-blue-300\",\n  },\n  {\n    id: \"chat\",\n    name: \"팀 메신저\",\n    action: \"멘션 알림 받기\",\n    permission: \"선택한 채널에 멘션 알림을 보낼 수 있어요.\",\n    Icon: MessageCircle,\n    tone: \"bg-violet-500/10 text-violet-700 dark:text-violet-300\",\n  },\n  {\n    id: \"drive\",\n    name: \"클라우드\",\n    action: \"문서 가져오기\",\n    permission: \"직접 선택한 문서의 이름과 내용을 읽을 수 있어요.\",\n    Icon: Files,\n    tone: \"bg-emerald-500/10 text-emerald-700 dark:text-emerald-300\",\n  },\n] as const\ntype ServiceId = (typeof services)[number][\"id\"]\ntype Props = {\n  initialConnected?: ServiceId[]\n  onConnectionChange?: (\n    service: ServiceId,\n    connected: boolean\n  ) => Promise<void> | void\n}\nexport default function Example({\n  initialConnected = [\"calendar\"],\n  onConnectionChange,\n}: Props = {}) {\n  const id = useId()\n  const [connected, setConnected] = useState(() => new Set(initialConnected))\n  const [active, setActive] = useState<ServiceId>()\n  const [status, setStatus] = useState<\"idle\" | \"busy\" | \"failed\">(\"idle\")\n  const [notice, setNotice] = useState(\"\")\n  const busy = status === \"busy\"\n  async function toggle(service: (typeof services)[number]) {\n    if (busy) return\n    const next = !connected.has(service.id)\n    setStatus(\"busy\")\n    try {\n      await onConnectionChange?.(service.id, next)\n      setConnected((previous) => {\n        const result = new Set(previous)\n        if (next) result.add(service.id)\n        else result.delete(service.id)\n        return result\n      })\n      setNotice(\n        service.name + (next ? \" 연결을 마쳤어요.\" : \" 연결을 해제했어요.\")\n      )\n      setActive(undefined)\n      setStatus(\"idle\")\n    } catch {\n      setStatus(\"failed\")\n    }\n  }\n  return (\n    <section\n      aria-labelledby={id}\n      data-block-preview=\"integrations\"\n      className=\"studio-block studio-block-padded max-w-[26rem] text-sm\"\n    >\n      <h3 id={id} className=\"text-base/6 font-semibold tracking-tight\">\n        연동 서비스\n      </h3>\n      <p className=\"mt-1 text-[13px]/5 break-keep text-muted-foreground\">\n        작업실에 필요한 도구를 연결하세요.\n      </p>\n      <ul className=\"mt-4 divide-y divide-border/60\">\n        {services.map((service) => {\n          const linked = connected.has(service.id)\n          const { Icon, name, tone } = service\n          return (\n            <li key={service.id} className=\"flex items-center gap-3 py-4\">\n              <div\n                className={\n                  \"grid size-9 shrink-0 place-items-center rounded-xl @max-[15rem]:size-8 \" +\n                  tone\n                }\n              >\n                <Icon aria-hidden size={20} />\n              </div>\n              <div className=\"min-w-0 flex-1 break-keep\">\n                <p className=\"font-semibold\">{name}</p>\n                <p className=\"mt-0.5 text-xs text-muted-foreground\">\n                  {service.action}\n                </p>\n              </div>\n              <AlertDialog\n                open={active === service.id}\n                onOpenChange={(open) => {\n                  if (!busy) {\n                    setStatus(\"idle\")\n                    setActive(open ? service.id : undefined)\n                  }\n                }}\n              >\n                <AlertDialogTrigger asChild>\n                  <Button\n                    type=\"button\"\n                    variant={linked ? \"ghost\" : \"tertiary\"}\n                    size=\"sm\"\n                    aria-label={name + (linked ? \" 연결 해제\" : \" 연결\")}\n                    className=\"min-w-16 px-2\"\n                  >\n                    {linked ? (\n                      <>\n                        <Check\n                          aria-hidden\n                          className=\"size-3.5 text-emerald-600 dark:text-emerald-400\"\n                        />\n                        연결됨\n                      </>\n                    ) : (\n                      \"연결\"\n                    )}\n                  </Button>\n                </AlertDialogTrigger>\n                <AlertDialogContent\n                  onEscapeKeyDown={(e) => {\n                    if (busy) e.preventDefault()\n                  }}\n                >\n                  <AlertDialogHeader>\n                    <div\n                      className={\n                        \"mb-2 grid size-11 place-items-center rounded-2xl \" +\n                        tone\n                      }\n                    >\n                      <Icon aria-hidden size={22} />\n                    </div>\n                    <AlertDialogTitle>\n                      {name} 연결{linked ? \"을 해제할까요?\" : \"을 허용할까요?\"}\n                    </AlertDialogTitle>\n                    <AlertDialogDescription className=\"break-keep\">\n                      {linked\n                        ? \"‘\" +\n                          service.action +\n                          \"’ 기능을 더 이상 사용할 수 없어요. 필요하면 다시 연결할 수 있어요.\"\n                        : service.permission}\n                    </AlertDialogDescription>\n                  </AlertDialogHeader>\n                  {!onConnectionChange && (\n                    <p className=\"text-xs text-muted-foreground\">\n                      예시 화면으로, 실제 서비스에 접근하지 않아요.\n                    </p>\n                  )}\n                  {status === \"failed\" && (\n                    <p role=\"alert\" className=\"text-sm text-destructive\">\n                      연결 상태를 바꾸지 못했어요. 다시 시도해 주세요.\n                    </p>\n                  )}\n                  <AlertDialogFooter>\n                    <AlertDialogCancel disabled={busy}>취소</AlertDialogCancel>\n                    <Button\n                      type=\"button\"\n                      variant={linked ? \"destructive-soft\" : \"default\"}\n                      loading={busy}\n                      onClick={() => toggle(service)}\n                    >\n                      {linked ? (\n                        <Unplug aria-hidden />\n                      ) : (\n                        <ArrowLeftRight aria-hidden />\n                      )}\n                      {status === \"failed\"\n                        ? \"다시 시도\"\n                        : linked\n                          ? \"연결 해제\"\n                          : \"연결 허용\"}\n                    </Button>\n                  </AlertDialogFooter>\n                </AlertDialogContent>\n              </AlertDialog>\n            </li>\n          )\n        })}\n      </ul>\n      <p\n        role=\"status\"\n        className=\"border-t border-border/60 pt-4 text-xs/5 break-keep text-muted-foreground\"\n      >\n        {notice || \"연결된 도구를 누르면 권한을 해제할 수 있어요.\"}\n      </p>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-integrations.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "AlertDialog",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "name": "AlertDialogTrigger",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "variant",
+          "size",
+          "aria-label",
+          "className",
+          "loading",
+          "onClick"
+        ]
+      },
+      {
+        "name": "AlertDialogContent",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "onEscapeKeyDown"
+        ]
+      },
+      {
+        "name": "AlertDialogHeader",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogTitle",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogDescription",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "AlertDialogFooter",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogCancel",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "disabled"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -1,0 +1,113 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-saved-filters",
+  "title": "Saved Filters",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/checkbox.json",
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/sheet.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/saved-filters.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState, type FormEvent } from \"react\"\nimport { Bookmark, Check, ListFilter, Trash2, X } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport { Checkbox } from \"@/components/ui/checkbox\"\nimport { Input } from \"@/components/ui/input\"\nimport {\n  Sheet,\n  SheetContent,\n  SheetDescription,\n  SheetHeader,\n  SheetTitle,\n  SheetTrigger,\n} from \"@/components/ui/sheet\"\n\nconst filters = {\n  mine: \"내 작업\",\n  open: \"진행 중\",\n  recent: \"최근 7일\",\n  unassigned: \"담당자 없음\",\n} as const\ntype Condition = keyof typeof filters\ntype Preset = { name: string; conditions: Condition[] }\nconst conditions = Object.keys(filters) as Condition[]\nconst initial: Preset[] = [\n  { name: \"이번 주 내 작업\", conditions: [\"mine\", \"recent\"] },\n  { name: \"담당자 정하기\", conditions: [\"unassigned\", \"open\"] },\n]\n\nexport default function Example({\n  onApply,\n}: { onApply?: (selection: readonly Condition[]) => void } = {}) {\n  const id = useId()\n  const [presets, setPresets] = useState(initial)\n  const [applied, setApplied] = useState<Condition[]>(initial[0].conditions)\n  const [draft, setDraft] = useState<Condition[]>([])\n  const [name, setName] = useState(\"\")\n  const [open, setOpen] = useState(false)\n  const [error, setError] = useState(\"\")\n  const [notice, setNotice] = useState(\"\")\n  const [removed, setRemoved] = useState<Preset>()\n  const nameRef = useRef<HTMLInputElement>(null)\n  const editTrigger = useRef<HTMLButtonElement>(null)\n  const undo = useRef<HTMLButtonElement>(null)\n  function apply(selection: Condition[], message: string) {\n    setApplied(selection)\n    setNotice(message)\n    onApply?.(selection)\n  }\n  function save(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault()\n    const cleaned = name.trim()\n    if (\n      !cleaned ||\n      presets.some((p) => p.name.toLowerCase() === cleaned.toLowerCase())\n    ) {\n      setError(\n        cleaned ? \"이미 저장한 이름이에요.\" : \"필터 이름을 입력해 주세요.\"\n      )\n      nameRef.current?.focus()\n      return\n    }\n    if (!draft.length) {\n      setError(\"조건을 하나 이상 선택해 주세요.\")\n      return\n    }\n    setPresets((previous) => [\n      ...previous,\n      { name: cleaned, conditions: draft },\n    ])\n    setRemoved(undefined)\n    apply(draft, cleaned + \" 필터를 저장했어요.\")\n    setOpen(false)\n  }\n\n  return (\n    <section\n      data-block-preview=\"saved-filters\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded max-w-[26rem]\"\n    >\n      <div className=\"flex flex-wrap items-center justify-between gap-3\">\n        <h2 id={id} className=\"text-base font-semibold tracking-tight\">\n          저장한 필터\n        </h2>\n        <Sheet\n          open={open}\n          onOpenChange={(value) => {\n            setOpen(value)\n            if (value) {\n              setDraft(applied)\n              setName(\"\")\n              setError(\"\")\n            }\n          }}\n        >\n          <SheetTrigger asChild>\n            <Button\n              type=\"button\"\n              variant=\"tertiary\"\n              size=\"sm\"\n              ref={editTrigger}\n            >\n              <ListFilter aria-hidden />\n              조건 편집\n            </Button>\n          </SheetTrigger>\n          <SheetContent side=\"right\" className=\"w-[min(100%,23rem)]\">\n            <SheetHeader className=\"pe-14\">\n              <SheetTitle>필터 조건</SheetTitle>\n              <SheetDescription>\n                조건을 조합하고 자주 쓰는 필터로 저장해요.\n              </SheetDescription>\n            </SheetHeader>\n            <form className=\"grid min-w-0 gap-4 px-4 pb-4\" onSubmit={save}>\n              <fieldset className=\"grid gap-1\">\n                <legend className=\"pb-2 text-xs font-medium text-muted-foreground\">\n                  모든 조건을 충족하는 작업만 보여요.\n                </legend>\n                {conditions.map((key) => (\n                  <label\n                    key={key}\n                    className=\"flex min-h-10 cursor-pointer items-center gap-3 rounded-xl border border-border/65 px-3\"\n                  >\n                    <Checkbox\n                      checked={draft.includes(key)}\n                      onCheckedChange={(selected) => {\n                        setDraft((previous) =>\n                          selected === true\n                            ? [...previous, key]\n                            : previous.filter((value) => value !== key)\n                        )\n                        setError(\"\")\n                      }}\n                    />\n                    {filters[key]}\n                  </label>\n                ))}\n              </fieldset>\n              <label\n                htmlFor={id + \"-name\"}\n                className=\"grid gap-1.5 text-sm font-medium\"\n              >\n                필터 이름\n                <Input\n                  id={id + \"-name\"}\n                  maxLength={30}\n                  ref={nameRef}\n                  value={name}\n                  onChange={(event) => {\n                    setName(event.target.value)\n                    setError(\"\")\n                  }}\n                  placeholder=\"예: 마감 전 검토\"\n                />\n              </label>\n              {error && (\n                <p role=\"alert\" className=\"text-xs text-destructive\">\n                  {error}\n                </p>\n              )}\n              <div className=\"flex flex-wrap justify-end gap-2\">\n                <Button\n                  type=\"button\"\n                  variant=\"tertiary\"\n                  onClick={() => {\n                    apply(draft, \"조건을 적용했어요.\")\n                    setOpen(false)\n                  }}\n                >\n                  적용만 하기\n                </Button>\n                <Button type=\"submit\">저장하고 적용</Button>\n              </div>\n            </form>\n          </SheetContent>\n        </Sheet>\n      </div>\n      <div className=\"mt-4 rounded-2xl bg-muted/55 p-3\">\n        <p className=\"mb-2 text-[13px] font-medium text-muted-foreground\">\n          적용 중인 조건\n        </p>\n        <div className=\"flex flex-wrap gap-1.5\">\n          {applied.length ? (\n            applied.map((key) => (\n              <Badge\n                key={key}\n                variant=\"secondary\"\n                className=\"gap-1 rounded-full py-0 ps-2.5 pe-0.5\"\n              >\n                {filters[key]}\n                <Button\n                  type=\"button\"\n                  variant=\"ghost\"\n                  size=\"icon-xs\"\n                  aria-label={filters[key] + \" 조건 해제\"}\n                  onClick={() =>\n                    apply(\n                      applied.filter((value) => value !== key),\n                      filters[key] + \" 조건을 해제했어요.\"\n                    )\n                  }\n                >\n                  <X aria-hidden />\n                </Button>\n              </Badge>\n            ))\n          ) : (\n            <span className=\"text-sm\">선택된 조건이 없어요.</span>\n          )}\n        </div>\n      </div>\n      {presets.length ? (\n        <ul aria-label=\"저장 목록\" className=\"mt-2 divide-y divide-border/70\">\n          {presets.map((preset) => {\n            const active =\n              applied.length === preset.conditions.length &&\n              preset.conditions.every((value) => applied.includes(value))\n            return (\n              <li key={preset.name} className=\"flex items-center gap-1 py-1.5\">\n                <Button\n                  type=\"button\"\n                  size=\"sm\"\n                  variant=\"ghost\"\n                  aria-pressed={active}\n                  className=\"min-h-10 min-w-0 flex-1 justify-start px-2 [&>span]:min-w-0\"\n                  onClick={() =>\n                    apply(\n                      preset.conditions,\n                      preset.name + \" 필터를 적용했어요.\"\n                    )\n                  }\n                >\n                  {active ? (\n                    <Check\n                      aria-hidden\n                      className=\"size-3.5 shrink-0 text-primary\"\n                    />\n                  ) : (\n                    <Bookmark\n                      aria-hidden\n                      className=\"size-3.5 shrink-0 text-muted-foreground\"\n                    />\n                  )}\n                  <span className=\"text-start wrap-anywhere whitespace-normal\">\n                    {preset.name}\n                  </span>\n                </Button>\n                <Button\n                  type=\"button\"\n                  size=\"icon-sm\"\n                  variant=\"ghost\"\n                  className=\"shrink-0 text-muted-foreground hover:text-destructive\"\n                  aria-label={preset.name + \" 삭제\"}\n                  onClick={() => {\n                    setPresets((previous) =>\n                      previous.filter((value) => value.name !== preset.name)\n                    )\n                    setRemoved(preset)\n                    setNotice(preset.name + \" 필터를 삭제했어요.\")\n                    requestAnimationFrame(() =>\n                      undo.current?.focus({ preventScroll: true })\n                    )\n                  }}\n                >\n                  <Trash2 aria-hidden />\n                </Button>\n              </li>\n            )\n          })}\n        </ul>\n      ) : (\n        <p className=\"py-4 text-xs text-muted-foreground\">\n          저장한 필터가 없어요.\n        </p>\n      )}\n      <div className=\"flex flex-wrap items-center gap-2 border-t border-border/70 pt-3 text-xs text-muted-foreground\">\n        <span role=\"status\" className=\"flex-1 wrap-anywhere\">\n          {notice || \"저장한 조건을 다시 불러올 수 있어요.\"}\n        </span>\n        {removed && (\n          <Button\n            type=\"button\"\n            size=\"xs\"\n            variant=\"tertiary\"\n            ref={undo}\n            onClick={() => {\n              setPresets((previous) => [...previous, removed])\n              setRemoved(undefined)\n              setNotice(\"삭제를 되돌렸어요.\")\n              requestAnimationFrame(() =>\n                editTrigger.current?.focus({ preventScroll: true })\n              )\n            }}\n          >\n            되돌리기\n          </Button>\n        )}\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-saved-filters.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Sheet",
+        "path": "@/components/ui/sheet",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "name": "SheetTrigger",
+        "path": "@/components/ui/sheet",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "variant",
+          "size",
+          "ref",
+          "onClick",
+          "aria-label",
+          "aria-pressed",
+          "className"
+        ]
+      },
+      {
+        "name": "SheetContent",
+        "path": "@/components/ui/sheet",
+        "props": [
+          "side",
+          "className"
+        ]
+      },
+      {
+        "name": "SheetHeader",
+        "path": "@/components/ui/sheet",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "SheetTitle",
+        "path": "@/components/ui/sheet",
+        "props": []
+      },
+      {
+        "name": "SheetDescription",
+        "path": "@/components/ui/sheet",
+        "props": []
+      },
+      {
+        "name": "Checkbox",
+        "path": "@/components/ui/checkbox",
+        "props": [
+          "checked",
+          "onCheckedChange"
+        ]
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "props": [
+          "id",
+          "maxLength",
+          "ref",
+          "value",
+          "onChange",
+          "placeholder"
+        ]
+      },
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "key",
+          "variant",
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

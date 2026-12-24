@@ -3,6 +3,7 @@ import { parse, type Container } from "postcss"
 import { registrySchema, type Registry } from "shadcn/schema"
 import ts from "typescript"
 
+import { patterns } from "../features/system/showcase"
 import { getRegistryItemUrl } from "../utils/registry"
 
 // Extract only props actually used in the public example, not the entire UI API.
@@ -138,6 +139,8 @@ export function systemRegistry() {
     const source = ts.createSourceFile(path, read(path), ts.ScriptTarget.Latest)
     const packages = new Set<string>()
     const dependencies = new Set<string>()
+    if (name.startsWith("demo-block-"))
+      dependencies.add(getRegistryItemUrl(primitives))
     for (const [style, components] of Object.entries(labStyles))
       if (components.includes(name))
         dependencies.add(getRegistryItemUrl(style + "-style"))
@@ -233,6 +236,13 @@ export function systemRegistry() {
       "Scenario: " + slug
     )
   }
+  for (const block of patterns.blocks)
+    visit(
+      "demo-" + block.slug,
+      "src/features/system/blocks/" + block.slug.slice(6) + ".tsx",
+      "registry:block",
+      block.name
+    )
   return registrySchema.parse({
     name: "smlee",
     homepage: "https://smlee.info/components",

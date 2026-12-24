@@ -1,0 +1,60 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-sign-in",
+  "title": "Sign In",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/sign-in.tsx",
+      "content": "\"use client\"\n\nimport { useId, useLayoutEffect, useRef, useState, type FormEvent } from \"react\"\nimport { ArrowRight, Check, Eye, EyeOff, Layers3 } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Input } from \"@/components/ui/input\"\n\nexport type SignInCredentials = { email: string; password: string }\ntype SignInProps = {\n  onSignIn?: (credentials: SignInCredentials) => void | Promise<void>\n}\n\nconst demo = { email: \"studio@example.com\", password: \"studio-demo\" }\nconst empty = { email: \"\", password: \"\" }\n\nexport default function Example({ onSignIn }: SignInProps = {}) {\n  const id = useId()\n  const email = useRef<HTMLInputElement>(null)\n  const password = useRef<HTMLInputElement>(null)\n  const title = useRef<HTMLHeadingElement>(null)\n  const request = useRef(false)\n  const [values, setValues] = useState<SignInCredentials>(empty)\n  const [error, setError] = useState<{\n    field: keyof SignInCredentials | \"form\"\n    text: string\n  }>()\n  const [showPassword, setShowPassword] = useState(false)\n  const [state, setState] = useState<\"idle\" | \"pending\" | \"success\">(\"idle\")\n  const pending = state === \"pending\"\n\n  useLayoutEffect(() => {\n    if (state === \"success\") title.current?.focus({ preventScroll: true })\n  }, [state])\n\n  function edit(field: keyof SignInCredentials, value: string) {\n    setValues((previous) => ({ ...previous, [field]: value }))\n    if (error?.field === field || error?.field === \"form\") setError(undefined)\n  }\n\n  async function submit(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault()\n    if (request.current) return\n    if (!email.current?.validity.valid) {\n      setError({\n        field: \"email\",\n        text: values.email.trim()\n          ? \"이메일 주소를 확인해 주세요.\"\n          : \"이메일을 입력해 주세요.\",\n      })\n      email.current?.focus()\n      return\n    }\n    if (!values.password) {\n      setError({ field: \"password\", text: \"비밀번호를 입력해 주세요.\" })\n      password.current?.focus()\n      return\n    }\n    request.current = true\n    setError(undefined)\n    setState(\"pending\")\n    try {\n      if (onSignIn) {\n        await onSignIn({\n          email: values.email.trim(),\n          password: values.password,\n        })\n      } else {\n        // The demo only validates the fields. It does not connect to an account.\n        await new Promise((resolve) => setTimeout(resolve, 320))\n      }\n      setValues(empty)\n      setShowPassword(false)\n      setState(\"success\")\n    } catch {\n      setError({\n        field: \"form\",\n        text: \"로그인하지 못했어요. 잠시 후 다시 시도해 주세요.\",\n      })\n      setState(\"idle\")\n    } finally {\n      request.current = false\n    }\n  }\n\n  return (\n    <section\n      aria-labelledby={id + \"-title\"}\n      data-block-preview=\"sign-in\"\n      className=\"studio-block studio-block-padded max-w-[26rem]\"\n    >\n      <div className=\"flex items-center gap-2.5\">\n        <div className=\"studio-block-icon grid\">\n          <Layers3 aria-hidden className=\"size-4.5\" strokeWidth={2.1} />\n        </div>\n        <p className=\"text-sm font-semibold tracking-tight\">Studio</p>\n      </div>\n      <div className=\"mt-5 space-y-1\">\n        <h3\n          id={id + \"-title\"}\n          ref={title}\n          tabIndex={state === \"success\" ? -1 : undefined}\n          className=\"text-xl/7 font-semibold tracking-tight break-keep\"\n        >\n          {state === \"success\"\n            ? onSignIn\n              ? \"로그인했어요\"\n              : \"예제 로그인을 마쳤어요\"\n            : \"작업실에 로그인\"}\n        </h3>\n        <p className=\"text-sm/5 break-keep text-muted-foreground\">\n          {state === \"success\"\n            ? onSignIn\n              ? \"이제 작업실을 이용할 수 있어요.\"\n              : \"실제 계정에 연결하지 않았어요.\"\n            : \"팀과 함께하던 작업을 이어가세요.\"}\n        </p>\n      </div>\n      {state === \"success\" ? (\n        <div className=\"mt-5 grid min-h-50 content-center justify-items-start gap-4\">\n          <p\n            role=\"status\"\n            className=\"inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1.5 text-sm font-medium text-emerald-800 dark:text-emerald-300\"\n          >\n            <Check aria-hidden className=\"size-4\" />\n            {onSignIn ? \"로그인 완료\" : \"입력 확인 완료\"}\n          </p>\n          <Button\n            variant=\"secondary\"\n            onClick={() => {\n              setState(\"idle\")\n              requestAnimationFrame(() => email.current?.focus())\n            }}\n          >\n            다시 입력하기\n          </Button>\n        </div>\n      ) : (\n        <form\n          noValidate\n          autoComplete={onSignIn ? undefined : \"off\"}\n          aria-busy={pending}\n          className=\"mt-5 grid gap-3.5\"\n          onSubmit={submit}\n          onKeyDown={(event) => {\n            if (event.key === \"Enter\" && event.nativeEvent.isComposing)\n              event.preventDefault()\n          }}\n        >\n          <div className=\"grid gap-1.5\">\n            <label htmlFor={id + \"-email\"} className=\"text-sm font-medium\">\n              이메일\n            </label>\n            <Input\n              id={id + \"-email\"}\n              ref={email}\n              type=\"email\"\n              required\n              disabled={pending}\n              autoComplete={onSignIn ? \"username\" : \"off\"}\n              placeholder=\"name@example.com\"\n              value={values.email}\n              onChange={(event) => edit(\"email\", event.currentTarget.value)}\n              aria-invalid={error?.field === \"email\"}\n              aria-describedby={\n                error?.field === \"email\" ? id + \"-error\" : undefined\n              }\n            />\n            {error?.field === \"email\" && (\n              <p\n                id={id + \"-error\"}\n                role=\"alert\"\n                className=\"text-xs text-destructive\"\n              >\n                {error.text}\n              </p>\n            )}\n          </div>\n          <div className=\"grid gap-1.5\">\n            <label htmlFor={id + \"-password\"} className=\"text-sm font-medium\">\n              비밀번호\n            </label>\n            <div className=\"relative\">\n              <Input\n                id={id + \"-password\"}\n                ref={password}\n                type={showPassword ? \"text\" : \"password\"}\n                required\n                disabled={pending}\n                autoComplete={onSignIn ? \"current-password\" : \"off\"}\n                placeholder=\"비밀번호\"\n                value={values.password}\n                className=\"pe-11\"\n                onChange={(event) =>\n                  edit(\"password\", event.currentTarget.value)\n                }\n                aria-invalid={error?.field === \"password\"}\n                aria-describedby={\n                  error?.field === \"password\" ? id + \"-error\" : undefined\n                }\n              />\n              <Button\n                type=\"button\"\n                size=\"icon-sm\"\n                variant=\"ghost\"\n                disabled={pending}\n                aria-label={showPassword ? \"비밀번호 숨기기\" : \"비밀번호 보기\"}\n                aria-controls={id + \"-password\"}\n                className=\"absolute end-1 top-1/2 -translate-y-1/2 text-muted-foreground\"\n                onClick={() => setShowPassword((previous) => !previous)}\n              >\n                {showPassword ? <EyeOff aria-hidden /> : <Eye aria-hidden />}\n              </Button>\n            </div>\n            {error?.field === \"password\" && (\n              <p\n                id={id + \"-error\"}\n                role=\"alert\"\n                className=\"text-xs text-destructive\"\n              >\n                {error.text}\n              </p>\n            )}\n          </div>\n          {error?.field === \"form\" && (\n            <p role=\"alert\" className=\"text-xs text-destructive\">\n              {error.text}\n            </p>\n          )}\n          <Button type=\"submit\" loading={pending} className=\"mt-0.5 w-full\">\n            로그인하기\n            <ArrowRight aria-hidden />\n          </Button>\n          {!onSignIn && (\n            <div className=\"flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 border-t border-border/60 pt-1.5\">\n              <p className=\"text-xs/5 text-muted-foreground\">\n                입력값은 보내지 않아요.\n              </p>\n              <Button\n                type=\"button\"\n                size=\"sm\"\n                variant=\"ghost\"\n                disabled={pending}\n                className=\"-me-2 px-2 text-(--ui-secondary-fg,var(--primary))\"\n                onClick={() => {\n                  setValues(demo)\n                  setError(undefined)\n                  email.current?.focus()\n                }}\n              >\n                예제 정보 채우기\n              </Button>\n            </div>\n          )}\n        </form>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-sign-in.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant",
+          "onClick",
+          "type",
+          "size",
+          "disabled",
+          "aria-label",
+          "aria-controls",
+          "className",
+          "loading"
+        ]
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "props": [
+          "id",
+          "ref",
+          "type",
+          "required",
+          "disabled",
+          "autoComplete",
+          "placeholder",
+          "value",
+          "onChange",
+          "aria-invalid",
+          "aria-describedby",
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

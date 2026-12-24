@@ -1,0 +1,111 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-schedule",
+  "title": "Daily Schedule",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/date-picker.json",
+    "https://smlee.info/r/dialog.json",
+    "https://smlee.info/r/display.json",
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/schedule.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState, type FormEvent } from \"react\"\nimport { CalendarDays, Plus } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { TimeField } from \"@/components/ui/date-picker\"\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport { Agenda, type AgendaEntry } from \"@/components/ui/display\"\nimport { Input } from \"@/components/ui/input\"\n\nconst initial = \"2026-12-24\"\nconst example: AgendaEntry[] = [\n  {\n    id: \"meet\",\n    day: initial,\n    title: \"배포 전 점검\",\n    time: \"10:00\",\n    detail: \"10:00 – 10:30 · 회의실 A\",\n    durationMinutes: 30,\n  },\n  {\n    id: \"review\",\n    day: initial,\n    title: \"디자인 리뷰\",\n    time: \"14:00\",\n    detail: \"14:00 – 15:00 · 작업실\",\n    durationMinutes: 60,\n    tone: \"slate\",\n  },\n  {\n    id: \"plan\",\n    day: \"2026-12-25\",\n    title: \"다음 주 계획\",\n    time: \"11:00\",\n    detail: \"11:00 – 11:30 · 작업실\",\n    durationMinutes: 30,\n  },\n]\nfunction minutes(time: string) {\n  const [h, m] = time.split(\":\").map(Number)\n  return h * 60 + m\n}\nfunction clock(value: number) {\n  return [Math.floor(value / 60), value % 60]\n    .map((n) => String(n).padStart(2, \"0\"))\n    .join(\":\")\n}\nexport default function Example({\n  initialEntries = example,\n  onAdd,\n}: {\n  initialEntries?: AgendaEntry[]\n  onAdd?: (entry: AgendaEntry) => void | Promise<void>\n} = {}) {\n  const id = useId()\n  const [day, setDay] = useState(initial)\n  const [rows, setRows] = useState(initialEntries)\n  const [open, setOpen] = useState(false)\n  const [title, setTitle] = useState(\"\")\n  const [time, setTime] = useState(\"10:00\")\n  const [notice, setNotice] = useState(\"\")\n  const [error, setError] = useState(\"\")\n  const [busy, setBusy] = useState(false)\n  const seq = useRef(0)\n  const lock = useRef(false)\n  async function save(e: FormEvent<HTMLFormElement>) {\n    e.preventDefault()\n    if (lock.current) return\n    const start = minutes(time)\n    if (!title.trim()) {\n      setError(\"일정 이름을 입력해 주세요.\")\n      return\n    }\n    if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time) || start > 1410) {\n      setError(\"23:30 이전에 시작하는 시간을 입력해 주세요.\")\n      return\n    }\n    const conflict = rows.find(\n      (r) =>\n        r.day === day &&\n        start < minutes(r.time) + (r.durationMinutes ?? 30) &&\n        start + 30 > minutes(r.time)\n    )\n    if (conflict) {\n      setError(\"‘\" + conflict.title + \"’ 일정과 겹쳐요. 시간을 바꿔 주세요.\")\n      return\n    }\n    const entry = {\n      id: id + \"-\" + seq.current++,\n      day,\n      title: title.trim(),\n      time,\n      detail: time + \" – \" + clock(start + 30) + \" · 작업실\",\n      durationMinutes: 30,\n    }\n    lock.current = true\n    setBusy(true)\n    try {\n      await onAdd?.(entry)\n      setRows([...rows, entry])\n      setOpen(false)\n      setNotice(entry.title + \" 일정을 추가했어요.\")\n    } catch {\n      setError(\"저장하지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      lock.current = false\n      setBusy(false)\n    }\n  }\n  return (\n    <section\n      className=\"studio-block studio-block-padded grid max-w-[26rem] gap-5 text-sm\"\n      aria-labelledby={id}\n      data-block-preview=\"schedule\"\n    >\n      <header className=\"flex flex-wrap items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <CalendarDays aria-hidden size={17} />\n        </span>\n        <div className=\"min-w-0 flex-1\">\n          <p className=\"text-xs/4 text-muted-foreground\">Studio · 일정</p>\n          <h3\n            id={id}\n            className=\"text-base/5 font-semibold tracking-tight break-keep\"\n          >\n            팀 캘린더\n          </h3>\n        </div>\n        <Dialog\n          open={open}\n          onOpenChange={(value) => {\n            if (!busy) {\n              setOpen(value)\n              if (value) {\n                setTitle(\"\")\n                setTime(\"10:00\")\n                setError(\"\")\n              }\n            }\n          }}\n        >\n          <DialogTrigger asChild>\n            <Button\n              size=\"sm\"\n              type=\"button\"\n              variant=\"secondary\"\n              aria-label=\"일정 추가\"\n              className=\"@max-[17rem]:size-9 @max-[17rem]:px-0\"\n            >\n              <Plus aria-hidden />\n              <span className=\"@max-[17rem]:hidden\">일정 추가</span>\n            </Button>\n          </DialogTrigger>\n          <DialogContent\n            onEscapeKeyDown={(e) => {\n              if (busy) e.preventDefault()\n            }}\n          >\n            <DialogTitle>일정 추가</DialogTitle>\n            <DialogDescription>\n              {day.replaceAll(\"-\", \".\")} · 30분 일정이에요.\n            </DialogDescription>\n            <form className=\"grid gap-4\" noValidate onSubmit={save}>\n              <label className=\"grid gap-1.5 font-medium\">\n                일정 이름\n                <Input\n                  value={title}\n                  onChange={(e) => {\n                    setTitle(e.target.value)\n                    setError(\"\")\n                  }}\n                  maxLength={60}\n                  readOnly={busy}\n                />\n              </label>\n              <TimeField\n                label=\"시작 시간\"\n                value={time}\n                onChange={(event) => {\n                  setTime(event.currentTarget.value)\n                  setError(\"\")\n                }}\n                readOnly={busy}\n              />\n              {error && (\n                <p role=\"alert\" className=\"text-sm text-destructive\">\n                  {error}\n                </p>\n              )}\n              <div className=\"flex justify-end gap-2\">\n                <DialogClose asChild>\n                  <Button type=\"button\" variant=\"ghost\" disabled={busy}>\n                    취소\n                  </Button>\n                </DialogClose>\n                <Button type=\"submit\" loading={busy}>\n                  일정 저장\n                </Button>\n              </div>\n            </form>\n          </DialogContent>\n        </Dialog>\n      </header>\n      <div className=\"min-w-0 @max-[17rem]:[&_nav_input]:text-[13px]! @max-[17rem]:[&_nav>div:first-child]:gap-0 @max-[17rem]:[&_nav>div:first-child]:px-2 @max-[17rem]:[&_nav>div:first-child>div]:gap-0\">\n        <Agenda\n          rows={rows}\n          day={day}\n          onDayChange={(value) => {\n            setDay(value)\n            setNotice(\"\")\n          }}\n        />\n      </div>\n      <footer className=\"flex flex-wrap items-center justify-between gap-1\">\n        <p\n          role=\"status\"\n          className=\"min-w-0 flex-1 text-xs break-keep text-muted-foreground\"\n        >\n          {notice || \"작업실 서울 시간 기준이에요.\"}\n        </p>\n      </footer>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-schedule.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Dialog",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "name": "DialogTrigger",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "type",
+          "variant",
+          "aria-label",
+          "className",
+          "disabled",
+          "loading"
+        ]
+      },
+      {
+        "name": "DialogContent",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "onEscapeKeyDown"
+        ]
+      },
+      {
+        "name": "DialogTitle",
+        "path": "@/components/ui/dialog",
+        "props": []
+      },
+      {
+        "name": "DialogDescription",
+        "path": "@/components/ui/dialog",
+        "props": []
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "props": [
+          "value",
+          "onChange",
+          "maxLength",
+          "readOnly"
+        ]
+      },
+      {
+        "name": "TimeField",
+        "path": "@/components/ui/date-picker",
+        "props": [
+          "label",
+          "value",
+          "onChange",
+          "readOnly"
+        ]
+      },
+      {
+        "name": "DialogClose",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "Agenda",
+        "path": "@/components/ui/display",
+        "props": [
+          "rows",
+          "day",
+          "onDayChange"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

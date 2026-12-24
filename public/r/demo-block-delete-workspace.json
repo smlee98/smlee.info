@@ -1,0 +1,108 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-delete-workspace",
+  "title": "Delete Workspace",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/alert-dialog.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/delete-workspace.tsx",
+      "content": "\"use client\"\n\nimport { useId, useLayoutEffect, useRef, useState, type FormEvent } from \"react\"\nimport { Check, Files, Layers3, Trash2, UsersRound } from \"lucide-react\"\n\nimport {\n  AlertDialog,\n  AlertDialogCancel,\n  AlertDialogContent,\n  AlertDialogDescription,\n  AlertDialogFooter,\n  AlertDialogHeader,\n  AlertDialogTitle,\n  AlertDialogTrigger,\n} from \"@/components/ui/alert-dialog\"\nimport { Button } from \"@/components/ui/button\"\nimport { Input } from \"@/components/ui/input\"\n\ntype Workspace = {\n  id: string\n  name: string\n  members: number\n  documents: number\n}\nconst sample: Workspace = {\n  id: \"demo\",\n  name: \"Studio\",\n  members: 4,\n  documents: 28,\n}\ntype Props = {\n  workspace?: Workspace\n  onDelete?: (id: string) => Promise<void> | void\n}\n\nexport default function Example({ workspace = sample, onDelete }: Props = {}) {\n  const id = useId()\n  const title = useRef<HTMLHeadingElement>(null)\n  const field = useRef<HTMLInputElement>(null)\n  const trigger = useRef<HTMLButtonElement>(null)\n  const [open, setOpen] = useState(false)\n  const [text, setText] = useState(\"\")\n  const [status, setStatus] = useState<\"idle\" | \"busy\" | \"failed\" | \"deleted\">(\n    \"idle\"\n  )\n  const matched = Boolean(workspace.name.trim()) && text === workspace.name\n  const busy = status === \"busy\"\n  const deleted = status === \"deleted\"\n  useLayoutEffect(() => {\n    if (deleted) title.current?.focus({ preventScroll: true })\n  }, [deleted])\n  async function remove(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault()\n    if (busy || !matched) return\n    setStatus(\"busy\")\n    try {\n      await onDelete?.(workspace.id)\n      setOpen(false)\n      setText(\"\")\n      setStatus(\"deleted\")\n    } catch {\n      setStatus(\"failed\")\n    }\n  }\n  return (\n    <section\n      data-block-preview=\"delete-workspace\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded max-w-[42rem] text-sm\"\n    >\n      {deleted ? (\n        <div className=\"grid justify-items-start gap-3 py-3\">\n          <div className=\"grid size-10 place-items-center rounded-full bg-muted\">\n            <Check aria-hidden size={20} />\n          </div>\n          <h3\n            id={id}\n            tabIndex={-1}\n            ref={title}\n            className=\"text-base/6 font-semibold tracking-tight outline-none\"\n          >\n            {onDelete ? \"작업실을 삭제했어요\" : \"삭제 과정을 마쳤어요\"}\n          </h3>\n          {!onDelete && (\n            <>\n              <p className=\"text-sm text-muted-foreground\">\n                예시 데이터만 사용해 실제로 삭제된 정보는 없어요.\n              </p>\n              <Button\n                type=\"button\"\n                variant=\"secondary\"\n                onClick={() => {\n                  setStatus(\"idle\")\n                  requestAnimationFrame(() =>\n                    trigger.current?.focus({ preventScroll: true })\n                  )\n                }}\n              >\n                다시 체험하기\n              </Button>\n            </>\n          )}\n        </div>\n      ) : (\n        <>\n          <h3 id={id} className=\"text-base/6 font-semibold tracking-tight\">\n            작업실 삭제\n          </h3>\n          <p className=\"mt-1 text-[13px]/5 break-keep text-muted-foreground\">\n            삭제하기 전에 영향을 받는 범위를 확인하세요.\n          </p>\n          <div className=\"mt-5 grid items-center gap-5 @min-[34rem]:grid-cols-2 @min-[34rem]:gap-7\">\n            <div className=\"rounded-2xl border border-border/70\">\n              <div className=\"flex items-center gap-2.5 border-b border-border/60 px-4 py-3\">\n                <span className=\"grid size-8 shrink-0 place-items-center rounded-[10px] bg-muted\">\n                  <Layers3 size={16} aria-hidden />\n                </span>\n                <p className=\"font-semibold wrap-anywhere\">{workspace.name}</p>\n              </div>\n              <dl className=\"grid grid-cols-2 divide-x divide-border/70 py-4\">\n                <div className=\"px-4\">\n                  <dt className=\"flex items-center gap-1.5 text-xs text-muted-foreground\">\n                    <UsersRound aria-hidden size={14} />\n                    멤버\n                  </dt>\n                  <dd className=\"mt-1.5 text-lg font-semibold tabular-nums\">\n                    {workspace.members}명\n                  </dd>\n                </div>\n                <div className=\"px-4\">\n                  <dt className=\"flex items-center gap-1.5 text-xs text-muted-foreground\">\n                    <Files aria-hidden size={14} />\n                    문서\n                  </dt>\n                  <dd className=\"mt-1.5 text-lg font-semibold tabular-nums\">\n                    {workspace.documents}개\n                  </dd>\n                </div>\n              </dl>\n            </div>\n            <div>\n              <p className=\"mb-4 text-[13px]/5 break-keep\">\n                모든 멤버가 접근 권한을 잃어요. 삭제한 문서는{\" \"}\n                <strong>복구할 수 없어요.</strong>\n              </p>\n              <AlertDialog\n                open={open}\n                onOpenChange={(next) => {\n                  if (!busy) {\n                    setOpen(next)\n                    setText(\"\")\n                    setStatus(\"idle\")\n                  }\n                }}\n              >\n                <AlertDialogTrigger asChild>\n                  <Button\n                    type=\"button\"\n                    ref={trigger}\n                    variant=\"destructive-soft\"\n                    className=\"w-full\"\n                  >\n                    <Trash2 aria-hidden />\n                    작업실 삭제하기\n                  </Button>\n                </AlertDialogTrigger>\n                <AlertDialogContent\n                  onOpenAutoFocus={(e) => {\n                    e.preventDefault()\n                    field.current?.focus()\n                  }}\n                  onEscapeKeyDown={(e) => {\n                    if (busy) e.preventDefault()\n                  }}\n                >\n                  <AlertDialogHeader>\n                    <AlertDialogTitle>작업실을 삭제할까요?</AlertDialogTitle>\n                    <AlertDialogDescription className=\"break-keep\">\n                      멤버 {workspace.members}명이 접근 권한을 잃고 문서{\" \"}\n                      {workspace.documents}개가 영구 삭제돼요.\n                      {!onDelete && \" 이 예시에서는 실제로 삭제하지 않아요.\"}\n                    </AlertDialogDescription>\n                  </AlertDialogHeader>\n                  <form onSubmit={remove} className=\"grid gap-4\">\n                    <label className=\"grid gap-2 text-sm\">\n                      <span className=\"wrap-anywhere\">\n                        작업실 이름을 입력해 주세요:{\" \"}\n                        <strong>{workspace.name}</strong>\n                      </span>\n                      <Input\n                        value={text}\n                        ref={field}\n                        readOnly={busy}\n                        autoComplete=\"off\"\n                        spellCheck={false}\n                        autoCapitalize=\"none\"\n                        aria-label=\"삭제할 작업실 이름\"\n                        onChange={(e) => {\n                          setText(e.target.value)\n                          setStatus(\"idle\")\n                        }}\n                      />\n                    </label>\n                    {status === \"failed\" && (\n                      <p role=\"alert\" className=\"text-sm text-destructive\">\n                        작업실을 삭제하지 못했어요. 다시 시도해 주세요.\n                      </p>\n                    )}\n                    <AlertDialogFooter>\n                      <AlertDialogCancel type=\"button\" disabled={busy}>\n                        취소\n                      </AlertDialogCancel>\n                      <Button\n                        type=\"submit\"\n                        disabled={!matched}\n                        loading={busy}\n                        variant=\"destructive\"\n                      >\n                        영구 삭제\n                      </Button>\n                    </AlertDialogFooter>\n                  </form>\n                </AlertDialogContent>\n              </AlertDialog>\n            </div>\n          </div>\n        </>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-delete-workspace.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "variant",
+          "onClick",
+          "ref",
+          "className",
+          "disabled",
+          "loading"
+        ]
+      },
+      {
+        "name": "AlertDialog",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "name": "AlertDialogTrigger",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "AlertDialogContent",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "onOpenAutoFocus",
+          "onEscapeKeyDown"
+        ]
+      },
+      {
+        "name": "AlertDialogHeader",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogTitle",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogDescription",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "props": [
+          "value",
+          "ref",
+          "readOnly",
+          "autoComplete",
+          "spellCheck",
+          "autoCapitalize",
+          "aria-label",
+          "onChange"
+        ]
+      },
+      {
+        "name": "AlertDialogFooter",
+        "path": "@/components/ui/alert-dialog",
+        "props": []
+      },
+      {
+        "name": "AlertDialogCancel",
+        "path": "@/components/ui/alert-dialog",
+        "props": [
+          "type",
+          "disabled"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

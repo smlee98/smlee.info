@@ -1,0 +1,112 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-create-workspace",
+  "title": "Create Workspace",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/label.json",
+    "https://smlee.info/r/select.json",
+    "https://smlee.info/r/stepper.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/create-workspace.tsx",
+      "content": "\"use client\"\n\nimport { useId, useLayoutEffect, useRef, useState, type FormEvent } from \"react\"\nimport { ArrowLeft, ArrowRight, Check, Layers3 } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Input } from \"@/components/ui/input\"\nimport { Label } from \"@/components/ui/label\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\nimport { Stepper } from \"@/components/ui/stepper\"\n\ntype Workspace = { name: string; address: string; purpose: string }\ntype Props = {\n  checkAddress?: (address: string) => boolean | Promise<boolean>\n  onCreate?: (workspace: Workspace) => void | Promise<void>\n}\nconst demo = { name: \"\", address: \"\", purpose: \"team\" }\nconst purposes = {\n  team: \"팀 프로젝트\",\n  individual: \"개인 작업\",\n  school: \"학습과 연구\",\n}\n\nexport default function Example({ checkAddress, onCreate }: Props = {}) {\n  const id = useId()\n  const [step, setStep] = useState(\"name\")\n  const [value, setValue] = useState(demo)\n  const [busy, setBusy] = useState(false)\n  const [error, setError] = useState<{\n    field?: keyof Workspace\n    message: string\n  }>()\n  const heading = useRef<HTMLHeadingElement>(null)\n  const name = useRef<HTMLInputElement>(null)\n  const address = useRef<HTMLInputElement>(null)\n  const request = useRef(false)\n  const lastStep = useRef(step)\n  useLayoutEffect(() => {\n    if (lastStep.current !== step)\n      heading.current?.focus({ preventScroll: true })\n    lastStep.current = step\n  }, [step])\n\n  async function submit(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault()\n    if (request.current) return\n    if (step === \"name\") {\n      const cleaned = value.name.trim()\n      if (!cleaned) {\n        setError({ field: \"name\", message: \"작업실 이름을 입력해 주세요.\" })\n        name.current?.focus()\n        return\n      }\n      setValue({ ...value, name: cleaned })\n      setStep(\"address\")\n      return\n    }\n    const cleaned = value.address.trim().toLowerCase()\n    if (\n      !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(cleaned) ||\n      cleaned.length < 3 ||\n      cleaned.length > 24\n    ) {\n      setError({\n        field: \"address\",\n        message: \"영문 소문자, 숫자, 하이픈으로 3~24자를 입력해 주세요.\",\n      })\n      address.current?.focus()\n      return\n    }\n    request.current = true\n    setError(undefined)\n    setBusy(true)\n    let focusAddress = false\n    try {\n      const available = checkAddress\n        ? await checkAddress(cleaned)\n        : Boolean(onCreate) || ![\"studio\", \"design\", \"team\"].includes(cleaned)\n      if (!available) {\n        setError({\n          field: \"address\",\n          message: \"이미 쓰고 있는 주소예요. 다른 주소를 입력해 주세요.\",\n        })\n        focusAddress = true\n        return\n      }\n      const workspace = { ...value, address: cleaned }\n      await onCreate?.(workspace)\n      setValue(workspace)\n      setStep(\"done\")\n    } catch {\n      setError({ message: \"작업실을 만들지 못했어요. 다시 시도해 주세요.\" })\n    } finally {\n      request.current = false\n      setBusy(false)\n      if (focusAddress) requestAnimationFrame(() => address.current?.focus())\n    }\n  }\n\n  return (\n    <section\n      aria-labelledby={id + \"-title\"}\n      data-block-preview=\"create-workspace\"\n      className=\"studio-block studio-block-padded max-w-[26rem]\"\n    >\n      <div className=\"mb-5 flex items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <Layers3 aria-hidden className=\"size-4\" />\n        </span>\n        <span className=\"text-sm font-semibold\">Studio</span>\n        <span className=\"ms-auto text-xs text-muted-foreground tabular-nums\">\n          {step === \"name\" ? \"1\" : \"2\"} / 2\n        </span>\n      </div>\n      {step !== \"done\" && (\n        <Stepper\n          aria-label=\"작업실 만들기 단계\"\n          className=\"mb-5 rounded-2xl bg-muted/45 p-1.5 @max-[16rem]:[&_button]:gap-0\"\n          steps={[\n            {\n              id: \"name\",\n              label: (\n                <span className={step === \"name\" ? \"\" : \"@max-[16rem]:sr-only\"}>\n                  기본 정보\n                </span>\n              ),\n              status: step === \"address\" ? \"complete\" : undefined,\n            },\n            {\n              id: \"address\",\n              label: (\n                <span\n                  className={step === \"address\" ? \"\" : \"@max-[16rem]:sr-only\"}\n                >\n                  작업실 주소\n                </span>\n              ),\n            },\n          ]}\n          value={step}\n        />\n      )}\n      <h2\n        ref={heading}\n        tabIndex={-1}\n        id={id + \"-title\"}\n        className=\"text-xl/7 font-semibold tracking-tight outline-none\"\n      >\n        {step === \"name\"\n          ? \"어떤 작업실인가요?\"\n          : step === \"address\"\n            ? \"작업실 주소를 정해요\"\n            : \"작업실을 만들었어요\"}\n      </h2>\n      <p className=\"mt-1 text-sm text-muted-foreground\">\n        {step === \"name\"\n          ? \"이름과 주된 사용 목적을 알려 주세요.\"\n          : step === \"address\"\n            ? \"팀원이 이 주소로 작업실을 찾을 수 있어요.\"\n            : \"예제 데이터에만 반영했어요.\"}\n      </p>\n      {step === \"done\" ? (\n        <div className=\"mt-5 space-y-4\">\n          <div className=\"flex items-center gap-3 rounded-2xl bg-primary/8 p-3\">\n            <Check aria-hidden className=\"size-5 shrink-0\" />\n            <div className=\"min-w-0\">\n              <p className=\"font-semibold wrap-anywhere\">{value.name}</p>\n              <p className=\"text-xs wrap-anywhere text-muted-foreground\">\n                studio.example/{value.address}\n              </p>\n            </div>\n          </div>\n          <Button\n            type=\"button\"\n            variant=\"outline\"\n            className=\"w-full\"\n            onClick={() => {\n              setValue(demo)\n              setStep(\"name\")\n            }}\n          >\n            다시 시작\n          </Button>\n        </div>\n      ) : (\n        <form noValidate onSubmit={submit} className=\"mt-5 space-y-4\">\n          {step === \"name\" ? (\n            <>\n              <div className=\"grid gap-2\">\n                <Label htmlFor={id + \"-name\"}>작업실 이름</Label>\n                <Input\n                  id={id + \"-name\"}\n                  ref={name}\n                  value={value.name}\n                  maxLength={32}\n                  placeholder=\"예: 제품 디자인\"\n                  aria-invalid={error?.field === \"name\"}\n                  aria-describedby={\n                    error?.field === \"name\" ? id + \"-error\" : undefined\n                  }\n                  onChange={(e) => {\n                    setValue({ ...value, name: e.target.value })\n                    setError(undefined)\n                  }}\n                />\n              </div>\n              <div className=\"grid gap-2\">\n                <Label htmlFor={id + \"-purpose\"}>사용 목적</Label>\n                <Select\n                  value={value.purpose}\n                  onValueChange={(purpose) => setValue({ ...value, purpose })}\n                >\n                  <SelectTrigger id={id + \"-purpose\"} className=\"w-full\">\n                    <SelectValue />\n                  </SelectTrigger>\n                  <SelectContent>\n                    {Object.entries(purposes).map(([key, label]) => (\n                      <SelectItem key={key} value={key}>\n                        {label}\n                      </SelectItem>\n                    ))}\n                  </SelectContent>\n                </Select>\n              </div>\n            </>\n          ) : (\n            <div className=\"grid gap-2\">\n              <Label htmlFor={id + \"-address\"}>작업실 주소</Label>\n              <div className=\"flex min-w-0 flex-wrap items-center gap-1.5 rounded-xl border border-border bg-muted/40 p-1.5 @min-[17rem]:flex-nowrap\">\n                <span className=\"ps-2 text-xs text-muted-foreground\">\n                  studio.example/\n                </span>\n                <Input\n                  id={id + \"-address\"}\n                  ref={address}\n                  className=\"min-w-0 grow\"\n                  value={value.address}\n                  autoCapitalize=\"none\"\n                  spellCheck={false}\n                  maxLength={24}\n                  readOnly={busy}\n                  placeholder=\"design-team\"\n                  aria-invalid={error?.field === \"address\"}\n                  aria-describedby={\n                    error?.field === \"address\" ? id + \"-error\" : undefined\n                  }\n                  onChange={(e) => {\n                    setValue({ ...value, address: e.target.value })\n                    setError(undefined)\n                  }}\n                />\n              </div>\n              {!onCreate && !checkAddress && (\n                <p className=\"text-xs text-muted-foreground\">\n                  예제에서 studio는 이미 쓰고 있는 주소예요.\n                </p>\n              )}\n            </div>\n          )}\n          {error && (\n            <p\n              id={id + \"-error\"}\n              className=\"text-xs font-medium text-destructive\"\n              role=\"alert\"\n            >\n              {error.message}\n            </p>\n          )}\n          <div className=\"flex flex-wrap items-center gap-2\">\n            {step === \"address\" && (\n              <Button\n                type=\"button\"\n                variant=\"ghost\"\n                size=\"sm\"\n                disabled={busy}\n                onClick={() => {\n                  setError(undefined)\n                  setStep(\"name\")\n                }}\n              >\n                <ArrowLeft aria-hidden /> 이전\n              </Button>\n            )}\n            <Button type=\"submit\" className=\"min-w-0 flex-1\" loading={busy}>\n              {step === \"name\" ? \"다음\" : \"작업실 만들기\"}\n              <ArrowRight aria-hidden />\n            </Button>\n          </div>\n        </form>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-create-workspace.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Stepper",
+        "path": "@/components/ui/stepper",
+        "props": [
+          "aria-label",
+          "className",
+          "steps",
+          "value"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "variant",
+          "className",
+          "onClick",
+          "size",
+          "disabled",
+          "loading"
+        ]
+      },
+      {
+        "name": "Label",
+        "path": "@/components/ui/label",
+        "props": [
+          "htmlFor"
+        ]
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "props": [
+          "id",
+          "ref",
+          "value",
+          "maxLength",
+          "placeholder",
+          "aria-invalid",
+          "aria-describedby",
+          "onChange",
+          "className",
+          "autoCapitalize",
+          "spellCheck",
+          "readOnly"
+        ]
+      },
+      {
+        "name": "Select",
+        "path": "@/components/ui/select",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "SelectTrigger",
+        "path": "@/components/ui/select",
+        "props": [
+          "id",
+          "className"
+        ]
+      },
+      {
+        "name": "SelectValue",
+        "path": "@/components/ui/select",
+        "props": []
+      },
+      {
+        "name": "SelectContent",
+        "path": "@/components/ui/select",
+        "props": []
+      },
+      {
+        "name": "SelectItem",
+        "path": "@/components/ui/select",
+        "props": [
+          "key",
+          "value"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

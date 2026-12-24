@@ -1,0 +1,169 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-file-explorer",
+  "title": "File Explorer",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/breadcrumb.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/dialog.json",
+    "https://smlee.info/r/dropdown-menu.json",
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/interactive-display.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/file-explorer.tsx",
+      "content": "\"use client\"\n\nimport { Fragment, useId, useRef, useState, type FormEvent } from \"react\"\nimport {\n  ChevronRight,\n  Ellipsis,\n  FileText,\n  Folder,\n  FolderOpen,\n  Pencil,\n} from \"lucide-react\"\n\nimport {\n  Breadcrumb,\n  BreadcrumbItem,\n  BreadcrumbLink,\n  BreadcrumbList,\n  BreadcrumbPage,\n  BreadcrumbSeparator,\n} from \"@/components/ui/breadcrumb\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogTitle,\n} from \"@/components/ui/dialog\"\nimport {\n  DropdownMenu,\n  DropdownMenuContent,\n  DropdownMenuItem,\n  DropdownMenuTrigger,\n} from \"@/components/ui/dropdown-menu\"\nimport { Input } from \"@/components/ui/input\"\nimport { FileTree, type FileNode } from \"@/components/ui/interactive-display\"\n\nconst initial: FileNode[] = [\n  {\n    id: \"shared\",\n    name: \"공유 문서\",\n    children: [\n      { id: \"guide\", name: \"작업실 가이드.md\" },\n      { id: \"rules\", name: \"팀 규칙.md\" },\n    ],\n  },\n  {\n    id: \"releases\",\n    name: \"배포\",\n    children: [\n      { id: \"log\", name: \"12월 배포 메모.md\" },\n      {\n        id: \"review\",\n        name: \"검토\",\n        children: [{ id: \"qa\", name: \"검수 결과.md\" }],\n      },\n    ],\n  },\n  { id: \"meeting\", name: \"회의 기록.md\" },\n]\nfunction locate(\n  nodes: FileNode[],\n  id: string,\n  path: FileNode[] = []\n): FileNode[] {\n  for (const node of nodes) {\n    if (node.id === id) return [...path, node]\n    if (node.children) {\n      const match = locate(node.children, id, [...path, node])\n      if (match.length) return match\n    }\n  }\n  return []\n}\nfunction renameNode(nodes: FileNode[], id: string, name: string): FileNode[] {\n  return nodes.map((node) =>\n    node.id === id\n      ? { ...node, name }\n      : node.children\n        ? { ...node, children: renameNode(node.children, id, name) }\n        : node\n  )\n}\nexport default function Example({\n  initialNodes = initial,\n  onRename,\n}: {\n  initialNodes?: FileNode[]\n  onRename?: (item: { id: string; name: string }) => void | Promise<void>\n} = {}) {\n  const id = useId()\n  const [nodes, setNodes] = useState(initialNodes)\n  const [folder, setFolder] = useState(\"\")\n  const [value, select] = useState(\"\")\n  const [target, setTarget] = useState<FileNode>()\n  const [name, setName] = useState(\"\")\n  const [error, setError] = useState(\"\")\n  const [notice, tell] = useState(\"\")\n  const [pending, setPending] = useState(false)\n  const lock = useRef(false)\n  const closeTarget = useRef<string>(undefined)\n  const menuRefs = useRef(new Map<string, HTMLButtonElement>())\n  const heading = useRef<HTMLHeadingElement>(null)\n  const path = locate(nodes, folder)\n  const children = path.at(-1)?.children ?? nodes\n  function navigate(next: string) {\n    const location = locate(nodes, next)\n    const row = location.at(-1)\n    setFolder(row?.children ? row.id : (location.at(-2)?.id ?? \"\"))\n    select(row?.children ? \"\" : (row?.id ?? \"\"))\n    tell(row && !row.children ? row.name + \" 파일을 선택했어요.\" : \"\")\n  }\n  async function rename(e: FormEvent<HTMLFormElement>) {\n    e.preventDefault()\n    if (!target || lock.current) return\n    const next = name.trim()\n    const parent = locate(nodes, target.id).at(-2)\n    const siblings = parent?.children ?? nodes\n    const input = e.currentTarget.elements.namedItem(\n      \"name\"\n    ) as HTMLInputElement | null\n    if (!next || next === \".\" || next === \"..\" || /[/\\\\]/.test(next)) {\n      setError(\"슬래시 없이 이름을 입력해 주세요.\")\n      input?.focus()\n      return\n    }\n    if (\n      siblings.some(\n        (n) => n.id !== target.id && n.name.toLowerCase() === next.toLowerCase()\n      )\n    ) {\n      setError(\"이 폴더에 같은 이름이 있어요.\")\n      input?.focus()\n      return\n    }\n    if (next === target.name) {\n      setTarget(undefined)\n      return\n    }\n    lock.current = true\n    setPending(true)\n    try {\n      await onRename?.({ id: target.id, name: next })\n      setNodes(renameNode(nodes, target.id, next))\n      tell(next + \"(으)로 바꿨어요.\")\n      setTarget(undefined)\n    } catch {\n      setError(\"이름을 바꾸지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      lock.current = false\n      setPending(false)\n    }\n  }\n  return (\n    <section\n      className=\"studio-block studio-block-padded grid max-w-[50rem] gap-5 text-sm\"\n      data-block-preview=\"file-explorer\"\n      aria-labelledby={id}\n    >\n      <header className=\"flex items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <FolderOpen aria-hidden size={17} />\n        </span>\n        <div>\n          <p className=\"text-xs/4 text-muted-foreground\">Studio · 자료</p>\n          <h3\n            id={id}\n            ref={heading}\n            tabIndex={-1}\n            className=\"text-base/5 font-semibold tracking-tight\"\n          >\n            자료 탐색기\n          </h3>\n        </div>\n      </header>\n      <div className=\"grid min-w-0 gap-4 @min-[37rem]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]\">\n        <div className=\"hidden @min-[37rem]:block\">\n          <FileTree\n            nodes={nodes}\n            value={value || folder}\n            onValueChange={navigate}\n          />\n        </div>\n        <div className=\"grid min-w-0 content-start overflow-hidden rounded-2xl border border-border/70\">\n          <Breadcrumb\n            aria-label=\"자료 경로\"\n            className=\"border-b border-border/65 bg-muted/45 px-3 py-3\"\n          >\n            <BreadcrumbList className=\"min-w-0 gap-1.5 text-xs\">\n              <BreadcrumbItem>\n                {folder ? (\n                  <BreadcrumbLink asChild>\n                    <button\n                      type=\"button\"\n                      onClick={() => navigate(\"\")}\n                      className=\"rounded focus-visible:outline-ring\"\n                    >\n                      자료\n                    </button>\n                  </BreadcrumbLink>\n                ) : (\n                  <BreadcrumbPage>자료</BreadcrumbPage>\n                )}\n              </BreadcrumbItem>\n              {path.map((node, i) => (\n                <Fragment key={node.id}>\n                  <BreadcrumbSeparator />\n                  <BreadcrumbItem className=\"min-w-0\">\n                    {i === path.length - 1 ? (\n                      <BreadcrumbPage className=\"truncate font-medium\">\n                        {node.name}\n                      </BreadcrumbPage>\n                    ) : (\n                      <BreadcrumbLink asChild>\n                        <button\n                          type=\"button\"\n                          onClick={() => navigate(node.id)}\n                          className=\"truncate rounded focus-visible:outline-ring\"\n                        >\n                          {node.name}\n                        </button>\n                      </BreadcrumbLink>\n                    )}\n                  </BreadcrumbItem>\n                </Fragment>\n              ))}\n            </BreadcrumbList>\n          </Breadcrumb>\n          {children.length ? (\n            <ul\n              className=\"divide-y divide-border/65\"\n              aria-label=\"폴더 안의 자료\"\n            >\n              {children.map((item) => {\n                const Icon = item.children ? Folder : FileText\n                return (\n                  <li\n                    key={item.id}\n                    className=\"group flex min-w-0 items-center gap-1 px-2.5 py-1.5\"\n                  >\n                    <Button\n                      variant={value === item.id ? \"secondary\" : \"ghost\"}\n                      type=\"button\"\n                      className=\"min-w-0 flex-1 justify-start px-2 [&>span]:w-full\"\n                      aria-pressed={\n                        item.children ? undefined : value === item.id\n                      }\n                      onClick={() => navigate(item.id)}\n                    >\n                      <Icon\n                        aria-hidden\n                        className={\n                          item.children\n                            ? \"text-(--ui-secondary-fg,var(--foreground))\"\n                            : \"text-muted-foreground\"\n                        }\n                      />\n                      <span className=\"min-w-0 flex-1 truncate text-start\">\n                        {item.name}\n                      </span>\n                      {item.children && (\n                        <ChevronRight\n                          aria-hidden\n                          className=\"size-3.5 text-muted-foreground\"\n                        />\n                      )}\n                    </Button>\n                    <DropdownMenu>\n                      <DropdownMenuTrigger asChild>\n                        <Button\n                          type=\"button\"\n                          size=\"icon-sm\"\n                          variant=\"ghost\"\n                          aria-label={item.name + \" 작업\"}\n                          ref={(el) => {\n                            if (el) menuRefs.current.set(item.id, el)\n                            else menuRefs.current.delete(item.id)\n                          }}\n                        >\n                          <Ellipsis aria-hidden />\n                        </Button>\n                      </DropdownMenuTrigger>\n                      <DropdownMenuContent\n                        align=\"end\"\n                        onCloseAutoFocus={(e) => {\n                          if (closeTarget.current === item.id)\n                            e.preventDefault()\n                        }}\n                      >\n                        <DropdownMenuItem\n                          onSelect={() => {\n                            closeTarget.current = item.id\n                            setTarget(item)\n                            setName(item.name)\n                            setError(\"\")\n                          }}\n                        >\n                          <Pencil aria-hidden />\n                          이름 바꾸기\n                        </DropdownMenuItem>\n                      </DropdownMenuContent>\n                    </DropdownMenu>\n                  </li>\n                )\n              })}\n            </ul>\n          ) : (\n            <p className=\"px-3 py-8 text-center text-muted-foreground\">\n              폴더가 비어 있어요.\n            </p>\n          )}\n        </div>\n      </div>\n      <p role=\"status\" className=\"text-xs break-keep text-muted-foreground\">\n        {notice || \"폴더를 열거나 항목 메뉴에서 이름을 바꿔요.\"}\n      </p>\n      <Dialog\n        open={!!target}\n        onOpenChange={(open) => {\n          if (!open && !pending) setTarget(undefined)\n        }}\n      >\n        <DialogContent\n          onEscapeKeyDown={(e) => {\n            if (pending) e.preventDefault()\n          }}\n          onCloseAutoFocus={(e) => {\n            e.preventDefault()\n            const key = closeTarget.current\n            closeTarget.current = undefined\n            requestAnimationFrame(() => {\n              const trigger = key ? menuRefs.current.get(key) : undefined\n              ;(trigger ?? heading.current)?.focus({ preventScroll: true })\n            })\n          }}\n        >\n          <DialogTitle>이름 바꾸기</DialogTitle>\n          <DialogDescription>\n            같은 폴더 안에서는 이름이 달라야 해요.\n          </DialogDescription>\n          <form noValidate onSubmit={rename} className=\"grid gap-3\">\n            <label className=\"grid gap-1.5 text-sm font-medium\">\n              새 이름\n              <Input\n                name=\"name\"\n                value={name}\n                onChange={(e) => {\n                  setName(e.target.value)\n                  setError(\"\")\n                }}\n                maxLength={64}\n                readOnly={pending}\n                aria-invalid={!!error}\n              />\n            </label>\n            {error && (\n              <p role=\"alert\" className=\"text-sm text-destructive\">\n                {error}\n              </p>\n            )}\n            <div className=\"flex justify-end gap-2\">\n              <DialogClose asChild>\n                <Button type=\"button\" variant=\"ghost\" disabled={pending}>\n                  취소\n                </Button>\n              </DialogClose>\n              <Button type=\"submit\" loading={pending}>\n                이름 저장\n              </Button>\n            </div>\n          </form>\n        </DialogContent>\n      </Dialog>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-file-explorer.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "FileTree",
+        "path": "@/components/ui/interactive-display",
+        "props": [
+          "nodes",
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "Breadcrumb",
+        "path": "@/components/ui/breadcrumb",
+        "props": [
+          "aria-label",
+          "className"
+        ]
+      },
+      {
+        "name": "BreadcrumbList",
+        "path": "@/components/ui/breadcrumb",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "BreadcrumbItem",
+        "path": "@/components/ui/breadcrumb",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "BreadcrumbLink",
+        "path": "@/components/ui/breadcrumb",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "BreadcrumbPage",
+        "path": "@/components/ui/breadcrumb",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "BreadcrumbSeparator",
+        "path": "@/components/ui/breadcrumb",
+        "props": []
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant",
+          "type",
+          "className",
+          "aria-pressed",
+          "onClick",
+          "size",
+          "aria-label",
+          "ref",
+          "disabled",
+          "loading"
+        ]
+      },
+      {
+        "name": "DropdownMenu",
+        "path": "@/components/ui/dropdown-menu",
+        "props": []
+      },
+      {
+        "name": "DropdownMenuTrigger",
+        "path": "@/components/ui/dropdown-menu",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "DropdownMenuContent",
+        "path": "@/components/ui/dropdown-menu",
+        "props": [
+          "align",
+          "onCloseAutoFocus"
+        ]
+      },
+      {
+        "name": "DropdownMenuItem",
+        "path": "@/components/ui/dropdown-menu",
+        "props": [
+          "onSelect"
+        ]
+      },
+      {
+        "name": "Dialog",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "name": "DialogContent",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "onEscapeKeyDown",
+          "onCloseAutoFocus"
+        ]
+      },
+      {
+        "name": "DialogTitle",
+        "path": "@/components/ui/dialog",
+        "props": []
+      },
+      {
+        "name": "DialogDescription",
+        "path": "@/components/ui/dialog",
+        "props": []
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "props": [
+          "name",
+          "value",
+          "onChange",
+          "maxLength",
+          "readOnly",
+          "aria-invalid"
+        ]
+      },
+      {
+        "name": "DialogClose",
+        "path": "@/components/ui/dialog",
+        "props": [
+          "asChild"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

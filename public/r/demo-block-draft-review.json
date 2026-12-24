@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-draft-review",
+  "title": "Draft Review",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/textarea.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/draft-review.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { Check, Minus, PenLine, Plus, Undo2 } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Textarea } from \"@/components/ui/textarea\"\n\nconst suggestion = {\n  before: \"주소를 다시 한번 확인해 주시기 바랍니다.\",\n  after: \"받을 주소가 맞는지 확인해 주세요.\",\n}\n\nexport default function Example({\n  initialText = \"내일 오전부터 순서대로 배송을 시작해요. 주소를 다시 한번 확인해 주시기 바랍니다.\",\n  change = suggestion,\n  onChange,\n}: {\n  initialText?: string\n  change?: typeof suggestion\n  onChange?: (text: string) => void\n} = {}) {\n  const id = useId()\n  const field = useRef<HTMLTextAreaElement>(null)\n  const [text, setText] = useState(initialText)\n  const [decision, setDecision] = useState<{\n    applied: boolean\n    original: string\n  } | null>(null)\n  const available = Boolean(change.before && text.includes(change.before))\n  function update(next: string) {\n    setText(next)\n    setDecision(null)\n    onChange?.(next)\n  }\n  function decide(applied: boolean) {\n    if (applied) update(text.replace(change.before, () => change.after))\n    setDecision({ applied, original: text })\n    field.current?.focus({ preventScroll: true })\n  }\n  function undo() {\n    if (!decision) return\n    if (decision.applied) update(decision.original)\n    else setDecision(null)\n    field.current?.focus({ preventScroll: true })\n  }\n  return (\n    <section\n      data-block-preview=\"draft-review\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded max-w-[50rem] text-sm\"\n    >\n      <header className=\"mb-4 flex items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <PenLine className=\"size-4\" aria-hidden />\n        </span>\n        <h3 id={id} className=\"text-base/5 font-semibold tracking-tight\">\n          <label htmlFor={id + \"-draft\"}>배송 안내 초안</label>\n        </h3>\n      </header>\n      <Textarea\n        id={id + \"-draft\"}\n        ref={field}\n        value={text}\n        onChange={(e) => update(e.target.value)}\n        className=\"min-h-20 resize-y rounded-xl leading-6 break-keep\"\n      />\n      <div role=\"status\" className=\"text-[13px] text-muted-foreground\">\n        {decision ? (\n          <div className=\"mt-3 flex flex-wrap items-center justify-between gap-2\">\n            <span>\n              {decision.applied ? \"제안을 반영했어요.\" : \"원문을 유지했어요.\"}\n            </span>\n            <Button size=\"sm\" type=\"button\" variant=\"tertiary\" onClick={undo}>\n              <Undo2 aria-hidden />\n              되돌리기\n            </Button>\n          </div>\n        ) : (\n          !available && <p className=\"mt-3\">제안과 일치하는 원문이 없어요.</p>\n        )}\n      </div>\n      {available && !decision && (\n        <div className=\"mt-5\">\n          <h4 className=\"mb-2.5 font-semibold tracking-tight break-keep\">\n            더 쉽게 읽히는 표현으로 바꿔볼까요?\n          </h4>\n          <div className=\"overflow-hidden rounded-xl border border-border/70 text-[13px]/5 wrap-anywhere break-keep\">\n            <div className=\"flex items-start gap-2 bg-muted/45 px-3 py-2.5 text-muted-foreground\">\n              <Minus className=\"mt-0.5 size-4 shrink-0\" aria-hidden />\n              <span className=\"sr-only\">원문</span>\n              <del className=\"decoration-muted-foreground/45\">\n                {change.before}\n              </del>\n            </div>\n            <div className=\"flex items-start gap-2 bg-emerald-500/8 px-3 py-2.5 text-emerald-800 dark:text-emerald-300\">\n              <Plus className=\"mt-0.5 size-4 shrink-0\" aria-hidden />\n              <span className=\"sr-only\">제안</span>\n              <ins className=\"no-underline\">{change.after}</ins>\n            </div>\n          </div>\n          <div className=\"mt-4 flex flex-wrap justify-end gap-2\">\n            <Button\n              type=\"button\"\n              size=\"sm\"\n              variant=\"ghost\"\n              onClick={() => decide(false)}\n            >\n              거절\n            </Button>\n            <Button type=\"button\" size=\"sm\" onClick={() => decide(true)}>\n              <Check aria-hidden />\n              제안 적용\n            </Button>\n          </div>\n        </div>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-draft-review.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Textarea",
+        "path": "@/components/ui/textarea",
+        "props": [
+          "id",
+          "ref",
+          "value",
+          "onChange",
+          "className"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "type",
+          "variant",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

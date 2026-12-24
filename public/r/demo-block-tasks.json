@@ -1,0 +1,82 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-tasks",
+  "title": "My Tasks",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/checkbox.json",
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/progress.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/switch.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/tasks.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState, type FormEvent } from \"react\"\nimport { ListChecks, Plus, Undo2 } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Checkbox } from \"@/components/ui/checkbox\"\nimport { Input } from \"@/components/ui/input\"\nimport { Progress } from \"@/components/ui/progress\"\nimport { Switch } from \"@/components/ui/switch\"\n\ntype Task = { id: string; title: string; done: boolean }\nconst sample: Task[] = [\n  { id: \"research\", title: \"사용성 테스트 정리\", done: true },\n  { id: \"review\", title: \"컴포넌트 피드백 반영\", done: false },\n  { id: \"release\", title: \"배포 노트 초안\", done: false },\n]\nexport default function Example({\n  initialTasks = sample,\n  onChange,\n}: { initialTasks?: Task[]; onChange?: (tasks: Task[]) => void } = {}) {\n  const id = useId()\n  const [tasks, setTasks] = useState(initialTasks)\n  const [hidden, setHidden] = useState(false)\n  const [draft, edit] = useState(\"\")\n  const [previous, remember] = useState<Task[]>()\n  const [notice, tell] = useState(\"\")\n  const seq = useRef(0)\n  const input = useRef<HTMLInputElement>(null)\n  const done = tasks.filter((task) => task.done).length\n  const visible = tasks.filter((task) => !hidden || !task.done)\n  function apply(next: Task[], message: string) {\n    remember(tasks)\n    setTasks(next)\n    tell(message)\n    onChange?.(next)\n  }\n  function add(e: FormEvent<HTMLFormElement>) {\n    e.preventDefault()\n    if (!draft.trim()) return\n    apply(\n      [\n        ...tasks,\n        { id: id + \"-\" + seq.current++, title: draft.trim(), done: false },\n      ],\n      \"할 일을 추가했어요.\"\n    )\n    edit(\"\")\n    input.current?.focus()\n  }\n  return (\n    <section\n      className=\"studio-block studio-block-padded grid max-w-[26rem] gap-5 text-sm\"\n      data-block-preview=\"tasks\"\n      aria-labelledby={id}\n    >\n      <header className=\"flex items-center gap-2.5\">\n        <span className=\"grid size-9 shrink-0 place-items-center rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300\">\n          <ListChecks aria-hidden size={20} />\n        </span>\n        <div>\n          <p className=\"text-xs/4 text-muted-foreground\">Studio · 작업</p>\n          <h3 id={id} className=\"text-base/5 font-semibold tracking-tight\">\n            내 할 일\n          </h3>\n        </div>\n      </header>\n      <div className=\"grid gap-2 rounded-2xl bg-muted/55 p-3.5\">\n        <div className=\"flex flex-wrap items-center justify-between gap-2\">\n          <span className=\"font-medium tabular-nums\">\n            {tasks.length}개 중 {done}개 완료\n          </span>\n          <label className=\"flex items-center gap-1.5 text-xs text-muted-foreground\">\n            완료 숨기기\n            <Switch size=\"sm\" checked={hidden} onCheckedChange={setHidden} />\n          </label>\n        </div>\n        <Progress\n          aria-label=\"할 일 진행률\"\n          value={done}\n          max={tasks.length || 1}\n          className=\"h-1.5\"\n        />\n      </div>\n      {visible.length ? (\n        <ul className=\"-mt-2 divide-y divide-border/65\" aria-label=\"할 일 목록\">\n          {visible.map((t) => (\n            <li key={t.id}>\n              <label className=\"flex min-h-11 cursor-pointer items-center gap-2.5 py-2\">\n                <Checkbox\n                  checked={t.done}\n                  onCheckedChange={(value) => {\n                    apply(\n                      tasks.map((other) =>\n                        other.id === t.id\n                          ? { ...other, done: value === true }\n                          : other\n                      ),\n                      value ? \"완료했어요.\" : \"다시 할 일에 넣었어요.\"\n                    )\n                    if (hidden && value) input.current?.focus()\n                  }}\n                />\n                <span\n                  className={\n                    \"min-w-0 wrap-anywhere \" +\n                    (t.done\n                      ? \"text-muted-foreground line-through\"\n                      : \"font-medium\")\n                  }\n                >\n                  {t.title}\n                </span>\n              </label>\n            </li>\n          ))}\n        </ul>\n      ) : (\n        <p className=\"my-1 text-sm text-muted-foreground\">\n          표시할 할 일이 없어요.\n        </p>\n      )}\n      <form onSubmit={add} className=\"-mt-2 flex min-w-0 items-center gap-2\">\n        <Input\n          value={draft}\n          ref={input}\n          onChange={(e) => edit(e.target.value)}\n          aria-label=\"새 할 일\"\n          placeholder=\"새 할 일\"\n          maxLength={80}\n          className=\"min-w-0\"\n        />\n        <Button\n          type=\"submit\"\n          size=\"icon\"\n          aria-label=\"할 일 추가\"\n          disabled={!draft.trim()}\n        >\n          <Plus aria-hidden />\n        </Button>\n      </form>\n      <footer className=\"flex min-w-0 flex-wrap items-center gap-2 border-t border-border/65 pt-3\">\n        <p\n          role=\"status\"\n          className=\"min-w-0 flex-1 text-xs text-muted-foreground\"\n        >\n          {notice || \"할 일을 체크해 보세요.\"}\n        </p>\n        <Button\n          size=\"sm\"\n          type=\"button\"\n          variant=\"ghost\"\n          disabled={!previous}\n          onClick={() => {\n            if (!previous) return\n            setTasks(previous)\n            onChange?.(previous)\n            remember(undefined)\n            tell(\"마지막 변경을 되돌렸어요.\")\n            input.current?.focus()\n          }}\n        >\n          <Undo2 aria-hidden />\n          되돌리기\n        </Button>\n      </footer>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-tasks.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Switch",
+        "path": "@/components/ui/switch",
+        "props": [
+          "size",
+          "checked",
+          "onCheckedChange"
+        ]
+      },
+      {
+        "name": "Progress",
+        "path": "@/components/ui/progress",
+        "props": [
+          "aria-label",
+          "value",
+          "max",
+          "className"
+        ]
+      },
+      {
+        "name": "Checkbox",
+        "path": "@/components/ui/checkbox",
+        "props": [
+          "checked",
+          "onCheckedChange"
+        ]
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "props": [
+          "value",
+          "ref",
+          "onChange",
+          "aria-label",
+          "placeholder",
+          "maxLength",
+          "className"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "size",
+          "aria-label",
+          "disabled",
+          "variant",
+          "onClick"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

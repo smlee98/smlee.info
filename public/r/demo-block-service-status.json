@@ -1,0 +1,79 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-service-status",
+  "title": "Service Status",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/collapsible.json",
+    "https://smlee.info/r/display.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/service-status.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { Activity, ChevronDown, RefreshCw } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n} from \"@/components/ui/collapsible\"\nimport { Timeline } from \"@/components/ui/display\"\n\nconst incident = [\n  {\n    id: \"delay\",\n    time: \"14:05\",\n    label: \"파일 동기화 지연 확인\",\n    detail: \"큰 파일의 업로드가 늦어지고 있어요.\",\n  },\n  {\n    id: \"fix\",\n    time: \"14:12\",\n    label: \"처리 용량 확대\",\n    detail: \"대기 중인 파일을 순서대로 처리하고 있어요.\",\n  },\n  {\n    id: \"restored\",\n    time: \"14:20\",\n    label: \"동기화 정상화\",\n    detail: \"대기 중이던 파일을 모두 저장했어요.\",\n  },\n]\nconst active = {\n  time: \"14:12\",\n  title: \"파일 동기화가 늦어지고 있어요\",\n  detail: \"올린 파일은 순서대로 저장돼요. 다시 올리지 않아도 돼요.\",\n  services: [\n    { name: \"로그인\", delayed: false },\n    { name: \"문서 편집\", delayed: false },\n    { name: \"파일 동기화\", delayed: true },\n  ],\n  events: incident.slice(0, 2),\n}\ntype Snapshot = typeof active\n\nasync function demoRefresh(): Promise<Snapshot> {\n  await new Promise((resolve) => window.setTimeout(resolve, 450))\n  return {\n    time: \"14:20\",\n    title: \"모든 서비스가 정상이에요\",\n    detail: \"기다리던 파일도 모두 저장됐어요.\",\n    services: active.services.map((service) => ({\n      ...service,\n      delayed: false,\n    })),\n    events: incident,\n  }\n}\n\nexport default function Example({\n  initial = active,\n  onRefresh = demoRefresh,\n}: {\n  initial?: Snapshot\n  onRefresh?: () => Promise<Snapshot>\n} = {}) {\n  const id = useId()\n  const [snapshot, setSnapshot] = useState(initial)\n  const [state, setState] = useState<\"idle\" | \"checking\" | \"current\" | \"error\">(\n    \"idle\"\n  )\n  const checking = state === \"checking\"\n  const lock = useRef(false)\n  async function refresh() {\n    if (lock.current) return\n    lock.current = true\n    setState(\"checking\")\n    try {\n      const next = await onRefresh()\n      setSnapshot(next)\n      setState(\"current\")\n    } catch {\n      setState(\"error\")\n    } finally {\n      lock.current = false\n    }\n  }\n  return (\n    <section\n      data-block-preview=\"service-status\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded max-w-[26rem] text-sm\"\n    >\n      <header className=\"flex items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <Activity size={17} aria-hidden />\n        </span>\n        <div className=\"flex-1\">\n          <p className=\"text-xs text-muted-foreground\">\n            Studio · {onRefresh === demoRefresh ? \"예시\" : \"모니터링\"}\n          </p>\n          <h3 id={id} className=\"text-base/5 font-semibold tracking-tight\">\n            서비스 상태\n          </h3>\n        </div>\n        <Button\n          type=\"button\"\n          size=\"icon-sm\"\n          variant=\"tertiary\"\n          aria-label=\"상태 새로고침\"\n          title=\"상태 새로고침\"\n          aria-disabled={checking}\n          onClick={refresh}\n        >\n          <RefreshCw\n            aria-hidden\n            className={checking ? \"motion-safe:animate-spin\" : undefined}\n          />\n        </Button>\n      </header>\n      <div role=\"status\" aria-atomic=\"true\" className=\"mt-5 break-keep\">\n        <p className=\"text-xs text-muted-foreground tabular-nums\">\n          {checking\n            ? \"확인 중…\"\n            : snapshot.time +\n              \" 기준\" +\n              (state === \"current\" ? \" · 최신 상태예요\" : \"\")}\n        </p>\n        <h4 className=\"mt-1 text-lg/6 font-semibold tracking-tight\">\n          {snapshot.title}\n        </h4>\n        <p className=\"mt-1.5 text-[13px]/5 text-muted-foreground\">\n          {snapshot.detail}\n        </p>\n      </div>\n      {state === \"error\" && (\n        <p role=\"alert\" className=\"mt-2 text-xs text-red-700 dark:text-red-300\">\n          새 상태를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.\n        </p>\n      )}\n      <ul className=\"my-4 grid gap-3 rounded-2xl bg-muted/50 p-3.5\">\n        {snapshot.services.map(({ name, delayed }) => {\n          return (\n            <li\n              key={name}\n              className=\"flex items-center justify-between gap-2 text-[13px]\"\n            >\n              {name}\n              <Badge\n                variant=\"secondary\"\n                className={\n                  delayed\n                    ? \"bg-amber-500/12 text-amber-800 dark:text-amber-300\"\n                    : \"bg-transparent text-emerald-800 dark:text-emerald-300\"\n                }\n              >\n                <span\n                  aria-hidden\n                  className=\"size-1.5 rounded-full bg-current\"\n                />\n                {delayed ? \"지연\" : \"정상\"}\n              </Badge>\n            </li>\n          )\n        })}\n      </ul>\n      {snapshot.events.length > 0 && (\n        <Collapsible className=\"group border-t border-border/60 pt-2\">\n          <CollapsibleTrigger asChild>\n            <Button\n              type=\"button\"\n              variant=\"ghost\"\n              size=\"sm\"\n              className=\"w-full justify-between px-1\"\n            >\n              복구 이력\n              <ChevronDown\n                className=\"transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none\"\n                aria-hidden\n              />\n            </Button>\n          </CollapsibleTrigger>\n          <CollapsibleContent className=\"px-2 pt-2 pb-1 break-keep\">\n            <Timeline events={snapshot.events.slice().reverse()} />\n          </CollapsibleContent>\n        </Collapsible>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-service-status.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "size",
+          "variant",
+          "aria-label",
+          "title",
+          "aria-disabled",
+          "onClick",
+          "className"
+        ]
+      },
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "variant",
+          "className"
+        ]
+      },
+      {
+        "name": "Collapsible",
+        "path": "@/components/ui/collapsible",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "CollapsibleTrigger",
+        "path": "@/components/ui/collapsible",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "CollapsibleContent",
+        "path": "@/components/ui/collapsible",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "Timeline",
+        "path": "@/components/ui/display",
+        "props": [
+          "events"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

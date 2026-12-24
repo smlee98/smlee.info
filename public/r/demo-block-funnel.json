@@ -1,0 +1,118 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-funnel",
+  "title": "Conversion Funnel",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/chart.json",
+    "https://smlee.info/r/select.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/table.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/funnel.tsx",
+      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\nimport { ListFilter } from \"lucide-react\"\n\nimport { BarChart } from \"@/components/ui/chart\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\nimport {\n  Table,\n  TableBody,\n  TableCell,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@/components/ui/table\"\n\ntype Funnel = {\n  label: string\n  visits: number\n  starts: number\n  verified: number\n  joined: number\n}\nconst examples: Funnel[] = [\n  { label: \"모바일\", visits: 4820, starts: 2160, verified: 1498, joined: 1089 },\n  {\n    label: \"데스크톱\",\n    visits: 3190,\n    starts: 1434,\n    verified: 1270,\n    joined: 1056,\n  },\n  { label: \"태블릿\", visits: 123, starts: 11, verified: 0, joined: 0 },\n]\nconst num = new Intl.NumberFormat(\"ko-KR\")\nconst pct = new Intl.NumberFormat(\"ko-KR\", {\n  style: \"percent\",\n  maximumFractionDigits: 1,\n})\nconst rate = (value: number, base: number) =>\n  base > 0 ? pct.format(value / base) : \"—\"\n\nexport default function Example({\n  devices = examples,\n}: { devices?: readonly Funnel[] } = {}) {\n  const id = useId()\n  const [device, setDevice] = useState(\"all\")\n  const all = {\n    label: \"모든 기기\",\n    visits: 0,\n    starts: 0,\n    verified: 0,\n    joined: 0,\n  }\n  for (const row of devices) {\n    all.visits += row.visits\n    all.starts += row.starts\n    all.verified += row.verified\n    all.joined += row.joined\n  }\n  const stats = devices.find((d) => d.label === device) ?? all\n  const data = [\n    { label: \"방문\", people: stats.visits },\n    { label: \"시작\", people: stats.starts },\n    { label: \"인증\", people: stats.verified },\n    { label: \"가입\", people: stats.joined },\n  ]\n  return (\n    <section\n      data-block-preview=\"funnel\"\n      aria-labelledby={id}\n      className=\"studio-block max-w-[54rem] text-sm\"\n    >\n      <header className=\"flex flex-wrap items-center justify-between gap-2 border-b border-border/60 px-4 py-4 @min-[36rem]:px-6\">\n        <h3 id={id} className=\"text-base font-semibold tracking-tight\">\n          가입 전환 단계\n        </h3>\n        <Select\n          value={stats === all ? \"all\" : stats.label}\n          onValueChange={setDevice}\n        >\n          <SelectTrigger className=\"gap-2\" size=\"sm\" aria-label=\"접속 기기\">\n            <ListFilter aria-hidden className=\"size-3.5\" />\n            <SelectValue />\n          </SelectTrigger>\n          <SelectContent position=\"popper\">\n            <SelectItem value=\"all\">모든 기기</SelectItem>\n            {devices.map(({ label }) => (\n              <SelectItem value={label} key={label}>\n                {label}\n              </SelectItem>\n            ))}\n          </SelectContent>\n        </Select>\n      </header>\n      <div className=\"grid min-w-0 grid-cols-1 items-center gap-5 p-4 @min-[36rem]:p-6 @min-[43rem]:grid-cols-[.95fr_1.15fr] @min-[43rem]:gap-8\">\n        <div className=\"min-w-0\">\n          <p className=\"text-[13px] font-medium text-muted-foreground\">\n            방문부터 가입까지\n          </p>\n          <div\n            role=\"status\"\n            className=\"mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1\"\n          >\n            <strong className=\"text-3xl font-semibold tracking-[-.04em] tabular-nums\">\n              {rate(stats.joined, stats.visits)}\n            </strong>\n            <span className=\"text-xs text-muted-foreground\">\n              {num.format(stats.visits)}명 중 {num.format(stats.joined)}명\n            </span>\n          </div>\n          <BarChart\n            plotWidth={218}\n            key={stats.label}\n            data={data}\n            series={[{ key: \"people\", label: \"인원\" }]}\n            unit=\"명\"\n            title=\"단계별 인원\"\n            showLegend={false}\n            className=\"mx-auto max-w-[23rem] gap-0 border-0 bg-transparent p-0 [&_figcaption]:sr-only\"\n          />\n        </div>\n        <div className=\"min-w-0\">\n          <Table\n            aria-label=\"전환 및 이탈\"\n            className=\"table-fixed text-[13px] tabular-nums @max-[19rem]:text-xs [&_td]:px-2 [&_td]:text-end @max-[19rem]:[&_td]:px-0.5 [&_th]:px-2 @max-[19rem]:[&_th]:px-0.5 [&_th:not(:first-child)]:text-end!\"\n          >\n            <TableHeader>\n              <TableRow>\n                <TableHead className=\"w-[21%]\">단계</TableHead>\n                <TableHead>인원</TableHead>\n                <TableHead>전환율</TableHead>\n                <TableHead>이탈</TableHead>\n              </TableRow>\n            </TableHeader>\n            <TableBody>\n              {data.map((step, index) => {\n                const previous = data[index - 1]?.people\n                return (\n                  <TableRow key={step.label}>\n                    <th scope=\"row\" className=\"font-medium\">\n                      {step.label}\n                    </th>\n                    <TableCell>{num.format(step.people)}</TableCell>\n                    <TableCell className=\"font-semibold text-(--ui-secondary-fg,var(--foreground))\">\n                      {index ? rate(step.people, previous) : \"—\"}\n                    </TableCell>\n                    <TableCell className=\"text-muted-foreground\">\n                      {index && previous > 0\n                        ? num.format(previous - step.people)\n                        : \"—\"}\n                    </TableCell>\n                  </TableRow>\n                )\n              })}\n            </TableBody>\n          </Table>\n          <p className=\"mt-3 text-xs/5 break-keep text-muted-foreground\">\n            직전 단계와 비교한 값이에요.{\" \"}\n            {data.some((d) => d.people === 0)\n              ? \"비교할 인원이 없으면 —로 표시해요.\"\n              : \"인원과 이탈은 명 단위예요.\"}\n          </p>\n        </div>\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-funnel.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Select",
+        "path": "@/components/ui/select",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "name": "SelectTrigger",
+        "path": "@/components/ui/select",
+        "props": [
+          "className",
+          "size",
+          "aria-label"
+        ]
+      },
+      {
+        "name": "SelectValue",
+        "path": "@/components/ui/select",
+        "props": []
+      },
+      {
+        "name": "SelectContent",
+        "path": "@/components/ui/select",
+        "props": [
+          "position"
+        ]
+      },
+      {
+        "name": "SelectItem",
+        "path": "@/components/ui/select",
+        "props": [
+          "value",
+          "key"
+        ]
+      },
+      {
+        "name": "BarChart",
+        "path": "@/components/ui/chart",
+        "props": [
+          "plotWidth",
+          "key",
+          "data",
+          "series",
+          "unit",
+          "title",
+          "showLegend",
+          "className"
+        ]
+      },
+      {
+        "name": "Table",
+        "path": "@/components/ui/table",
+        "props": [
+          "aria-label",
+          "className"
+        ]
+      },
+      {
+        "name": "TableHeader",
+        "path": "@/components/ui/table",
+        "props": []
+      },
+      {
+        "name": "TableRow",
+        "path": "@/components/ui/table",
+        "props": [
+          "key"
+        ]
+      },
+      {
+        "name": "TableHead",
+        "path": "@/components/ui/table",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "TableBody",
+        "path": "@/components/ui/table",
+        "props": []
+      },
+      {
+        "name": "TableCell",
+        "path": "@/components/ui/table",
+        "props": [
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

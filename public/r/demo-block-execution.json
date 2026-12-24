@@ -1,0 +1,69 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-execution",
+  "title": "Agent Execution",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/agent-progress.json",
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/execution.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useId, useRef, useState } from \"react\"\nimport {\n  ArrowRight,\n  Check,\n  FileText,\n  Play,\n  RotateCcw,\n  Workflow,\n} from \"lucide-react\"\n\nimport {\n  AgentProgress,\n  ApprovalCard,\n  type WorkStatus,\n} from \"@/components/ui/agent-progress\"\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\n\ntype Phase =\n  | \"idle\"\n  | \"reading\"\n  | \"drafting\"\n  | \"review\"\n  | \"saved\"\n  | \"rejected\"\n  | \"stopped\"\n  | \"undone\"\ntype Scope = \"summary\" | \"full\"\ntype Receipt = { scope: Scope; title: string; content: string }\ntype ExecutionProps = {\n  onShare?: (draft: Receipt, signal: AbortSignal) => Promise<void>\n  onUndo?: (draft: Receipt, signal: AbortSignal) => Promise<void>\n}\n\nconst draftTitle = \"최근 배송지 개선\"\nconst summary = \"이제 주문서에서 최근 배송지를 바로 선택할 수 있어요.\"\nconst guidance = \"다른 주소를 쓰려면 결제 전에 배송지 변경을 눌러 주세요.\"\nconst options = [\n  {\n    id: \"summary\",\n    label: \"요약만 공유\",\n    description: \"변경 사항을 한 문장으로 남겨요.\",\n  },\n  {\n    id: \"full\",\n    label: \"초안 전체 공유\",\n    description: \"이용 방법도 함께 남겨요.\",\n  },\n]\n\nfunction wait(ms: number, signal: AbortSignal) {\n  return new Promise<void>((resolve, reject) => {\n    signal.throwIfAborted()\n    const abort = () => {\n      clearTimeout(timer)\n      reject(signal.reason)\n    }\n    const timer = setTimeout(() => {\n      signal.removeEventListener(\"abort\", abort)\n      resolve()\n    }, ms)\n    signal.addEventListener(\"abort\", abort, { once: true })\n  })\n}\n\nexport default function Example({ onShare, onUndo }: ExecutionProps = {}) {\n  const title = useId()\n  const receiptRegion = useRef<HTMLParagraphElement>(null)\n  const operation = useRef<AbortController | null>(null)\n  const attempts = useRef(0)\n  const [phase, setPhase] = useState<Phase>(\"idle\")\n  const [stepsOpen, setStepsOpen] = useState(true)\n  const [receipt, setReceipt] = useState<Receipt>()\n  const [changed, setChanged] = useState(false)\n  const [undoing, setUndoing] = useState(false)\n  const [undoError, setUndoError] = useState(false)\n  const demo = !onShare\n  const working = phase === \"reading\" || phase === \"drafting\"\n  const ready = [\"review\", \"saved\", \"rejected\", \"undone\"].includes(phase)\n\n  useEffect(() => () => operation.current?.abort(), [])\n\n  function cancel() {\n    operation.current?.abort()\n    operation.current = null\n    setPhase(\"stopped\")\n  }\n\n  async function prepare() {\n    if (operation.current) return\n    const controller = new AbortController()\n    operation.current = controller\n    const { signal } = controller\n    attempts.current = 0\n    setReceipt(undefined)\n    setChanged(false)\n    setUndoError(false)\n    setStepsOpen(true)\n    setPhase(\"reading\")\n    try {\n      await wait(550, signal)\n      setPhase(\"drafting\")\n      await wait(650, signal)\n      setPhase(\"review\")\n      setStepsOpen(false)\n    } catch {\n      if (!signal.aborted) setPhase(\"stopped\")\n    } finally {\n      if (operation.current === controller) operation.current = null\n    }\n  }\n\n  async function decide(scope: string | null) {\n    if (scope === null) {\n      setPhase(\"rejected\")\n      return\n    }\n    if ((scope !== \"summary\" && scope !== \"full\") || operation.current) return\n    const controller = new AbortController()\n    operation.current = controller\n    const draft: Receipt = {\n      scope,\n      title: draftTitle,\n      content: scope === \"summary\" ? summary : summary + \"\\n\" + guidance,\n    }\n    try {\n      if (onShare) {\n        await onShare(draft, controller.signal)\n      } else {\n        await wait(400, controller.signal)\n        if (attempts.current++ === 0) {\n          setChanged(true)\n          throw new Error(\"Simulated local write failure\")\n        }\n      }\n      controller.signal.throwIfAborted()\n      setReceipt(draft)\n      setPhase(\"saved\")\n    } finally {\n      if (operation.current === controller) operation.current = null\n    }\n  }\n\n  async function undo() {\n    if (!receipt || operation.current) return\n    const controller = new AbortController()\n    operation.current = controller\n    setUndoing(true)\n    setUndoError(false)\n    try {\n      await onUndo?.(receipt, controller.signal)\n      controller.signal.throwIfAborted()\n      setReceipt(undefined)\n      setPhase(\"undone\")\n    } catch {\n      if (!controller.signal.aborted) setUndoError(true)\n    } finally {\n      if (operation.current === controller) {\n        operation.current = null\n        if (!controller.signal.aborted) setUndoing(false)\n      }\n    }\n  }\n\n  useEffect(() => {\n    if (document.activeElement === document.body && phase !== \"idle\") {\n      receiptRegion.current?.focus({ preventScroll: true })\n    }\n  }, [phase])\n\n  const status: WorkStatus = working\n    ? \"running\"\n    : phase === \"saved\"\n      ? \"complete\"\n      : phase === \"stopped\"\n        ? \"stopped\"\n        : \"pending\"\n  const reviewStatus: WorkStatus =\n    phase === \"saved\" ? \"complete\" : phase === \"review\" ? \"running\" : \"pending\"\n\n  return (\n    <section\n      aria-labelledby={title}\n      data-block-preview=\"execution\"\n      className=\"studio-block grid max-w-[26rem] gap-3.5 p-3.5 @min-[20rem]:gap-4 @min-[20rem]:p-5\"\n    >\n      <header className=\"flex min-w-0 items-center gap-2.5\">\n        <span aria-hidden=\"true\" className=\"studio-block-icon grid\">\n          <Workflow className=\"size-4\" />\n        </span>\n        <div className=\"min-w-0 flex-1\">\n          <h3 id={title} className=\"text-base/5 font-semibold tracking-tight\">\n            배포 노트 자동화\n          </h3>\n          <p className=\"mt-0.5 text-xs/4 text-muted-foreground\">\n            Studio 작업실\n          </p>\n        </div>\n        {demo && <Badge variant=\"secondary\">시연</Badge>}\n      </header>\n\n      <AgentProgress\n        className=\"mb-0\"\n        label=\"배포 노트 준비\"\n        open={stepsOpen}\n        onOpenChange={setStepsOpen}\n        status={status}\n        steps={[\n          {\n            id: \"collect\",\n            label: \"변경 내역 모으기\",\n            status:\n              phase === \"reading\"\n                ? \"running\"\n                : phase === \"drafting\" || ready\n                  ? \"complete\"\n                  : \"pending\",\n          },\n          {\n            id: \"draft\",\n            label: \"배포 노트 작성\",\n            status:\n              phase === \"drafting\" ? \"running\" : ready ? \"complete\" : \"pending\",\n          },\n          { id: \"share\", label: \"검토 후 작업실에 공유\", status: reviewStatus },\n        ]}\n      />\n\n      <div className=\"grid min-w-0 gap-2.5\">\n        <div className=\"grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-2.5 rounded-2xl border border-border/70 bg-muted/30 p-2.5\">\n          <span\n            aria-hidden\n            className=\"grid size-8 place-items-center rounded-lg border border-border/70 bg-card text-muted-foreground\"\n          >\n            {phase === \"saved\" ? (\n              <Check className=\"size-4\" />\n            ) : (\n              <FileText className=\"size-4\" />\n            )}\n          </span>\n          <div className=\"min-w-0\">\n            <p className=\"text-xs/4 font-medium text-muted-foreground\">\n              {receipt ? \"팀 작업실 · 공유됨\" : \"배포 노트 초안\"}\n            </p>\n            <p className=\"text-[13px]/5 font-semibold tracking-tight\">\n              {draftTitle}\n            </p>\n            {ready && (\n              <p className=\"mt-0.5 text-xs leading-5 break-keep text-muted-foreground\">\n                {summary}\n              </p>\n            )}\n            {(phase === \"review\" || receipt?.scope === \"full\") && (\n              <p className=\"text-xs leading-5 break-keep text-muted-foreground\">\n                {guidance}\n              </p>\n            )}\n          </div>\n        </div>\n        <p\n          ref={receiptRegion}\n          tabIndex={-1}\n          role=\"status\"\n          className=\"text-xs/5 break-keep text-muted-foreground focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring\"\n        >\n          {phase === \"idle\"\n            ? \"초안을 확인하고 승인한 뒤에만 공유해요.\"\n            : working\n              ? \"변경 내역을 배포 노트로 정리하고 있어요.\"\n              : phase === \"review\"\n                ? changed\n                  ? \"아직 공유하지 않았어요. 같은 선택으로 다시 시도할 수 있어요.\"\n                  : \"승인하면 팀 작업실에서 이 노트를 볼 수 있어요.\"\n                : phase === \"stopped\"\n                  ? \"작업을 중단했어요. 공유된 내용은 없어요.\"\n                  : phase === \"rejected\"\n                    ? \"공유하지 않았어요.\"\n                    : phase === \"undone\"\n                      ? \"공유를 취소했어요.\"\n                      : receipt?.scope === \"full\"\n                        ? \"초안 전체를 공유했어요.\"\n                        : \"요약을 공유했어요.\"}\n        </p>\n\n        {phase === \"review\" ? (\n          <ApprovalCard\n            className=\"max-w-none border-0 bg-transparent p-0 sm:p-0\"\n            title=\"어디까지 공유할까요?\"\n            options={options}\n            onDecision={decide}\n          />\n        ) : (\n          <footer className=\"flex min-w-0 flex-wrap justify-end gap-2\">\n            {working ? (\n              <Button\n                size=\"sm\"\n                variant=\"secondary\"\n                type=\"button\"\n                onClick={cancel}\n              >\n                작업 중단\n              </Button>\n            ) : (\n              <>\n                {receipt && (demo || onUndo) && (\n                  <Button\n                    size=\"sm\"\n                    variant=\"secondary\"\n                    type=\"button\"\n                    loading={undoing}\n                    onClick={() => void undo()}\n                  >\n                    공유 취소\n                  </Button>\n                )}\n                <Button\n                  size=\"sm\"\n                  type=\"button\"\n                  variant={receipt ? \"ghost\" : \"default\"}\n                  disabled={undoing}\n                  onClick={() => void prepare()}\n                >\n                  {phase === \"idle\" ? (\n                    <Play aria-hidden className=\"size-3.5\" />\n                  ) : (\n                    <RotateCcw aria-hidden className=\"size-3.5\" />\n                  )}\n                  {phase === \"idle\" ? \"작업 시작\" : \"다시 시작\"}\n                  {phase === \"idle\" && (\n                    <ArrowRight aria-hidden className=\"size-3.5\" />\n                  )}\n                </Button>\n              </>\n            )}\n          </footer>\n        )}\n        {undoError && (\n          <p role=\"alert\" className=\"text-xs text-destructive\">\n            공유를 취소하지 못했어요. 다시 시도해 주세요.\n          </p>\n        )}\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-execution.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "props": [
+          "variant"
+        ]
+      },
+      {
+        "name": "AgentProgress",
+        "path": "@/components/ui/agent-progress",
+        "props": [
+          "className",
+          "label",
+          "open",
+          "onOpenChange",
+          "status",
+          "steps"
+        ]
+      },
+      {
+        "name": "ApprovalCard",
+        "path": "@/components/ui/agent-progress",
+        "props": [
+          "className",
+          "title",
+          "options",
+          "onDecision"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "variant",
+          "type",
+          "onClick",
+          "loading",
+          "disabled"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

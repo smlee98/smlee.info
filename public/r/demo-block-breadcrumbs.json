@@ -1,0 +1,110 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-breadcrumbs",
+  "title": "Path Navigator",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/breadcrumb.json",
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/dropdown-menu.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/breadcrumbs.tsx",
+      "content": "\"use client\"\n\nimport { useId, useLayoutEffect, useRef, useState } from \"react\"\nimport {\n  ArrowUpRight,\n  ChevronRight,\n  Ellipsis,\n  FileText,\n  Folder,\n  Layers3,\n} from \"lucide-react\"\n\nimport {\n  Breadcrumb,\n  BreadcrumbItem,\n  BreadcrumbLink,\n  BreadcrumbList,\n  BreadcrumbPage,\n  BreadcrumbSeparator,\n} from \"@/components/ui/breadcrumb\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  DropdownMenu,\n  DropdownMenuContent,\n  DropdownMenuItem,\n  DropdownMenuTrigger,\n} from \"@/components/ui/dropdown-menu\"\n\nconst trail = [\"작업실\", \"프로젝트\", \"디자인 시스템\", \"가이드\"] as const\ntype FolderName = (typeof trail)[number]\nconst folders = [\n  [\"프로젝트\", \"팀 소식\"],\n  [\"디자인 시스템\", \"포트폴리오\"],\n  [\"가이드\", \"릴리즈 노트\"],\n  [\"컴포넌트 사용법\", \"접근성 체크리스트\"],\n]\n\nexport default function Example({\n  onNavigate,\n}: { onNavigate?: (folder: FolderName) => void } = {}) {\n  const title = useId()\n  const [depth, setDepth] = useState(3)\n  const focusAfter = useRef(false)\n  const choseMenu = useRef(false)\n  const heading = useRef<HTMLHeadingElement>(null)\n  useLayoutEffect(() => {\n    if (focusAfter.current) {\n      focusAfter.current = false\n      heading.current?.focus({ preventScroll: true })\n    }\n  }, [depth])\n  function move(to: number) {\n    focusAfter.current = true\n    setDepth(to)\n    onNavigate?.(trail[to])\n  }\n  const mid = trail.slice(1, depth)\n  return (\n    <section\n      data-block-preview=\"breadcrumbs\"\n      aria-labelledby={title}\n      className=\"studio-block max-w-[50rem] overflow-hidden\"\n    >\n      <header className=\"flex items-center gap-2.5 border-b border-border/65 bg-muted/20 px-4 py-3.5\">\n        <span className=\"studio-block-icon grid\">\n          <Layers3 aria-hidden size={16} />\n        </span>\n        <span id={title} className=\"text-sm font-semibold\">\n          문서 보관함\n        </span>\n      </header>\n      <div className=\"min-w-0 p-[clamp(0.875rem,4cqw,1.5rem)]\">\n        <Breadcrumb aria-label=\"폴더 경로\">\n          <BreadcrumbList className=\"min-w-0 flex-nowrap gap-1.5 text-[13px] @min-[30rem]:gap-2\">\n            {depth > 0 && (\n              <>\n                <BreadcrumbItem className=\"shrink-0\">\n                  <BreadcrumbLink asChild>\n                    <button\n                      type=\"button\"\n                      onClick={() => move(0)}\n                      className=\"rounded-md px-1 py-1 text-start focus-visible:outline-2 focus-visible:outline-ring\"\n                    >\n                      {trail[0]}\n                    </button>\n                  </BreadcrumbLink>\n                </BreadcrumbItem>\n                <BreadcrumbSeparator />\n              </>\n            )}\n            {mid.length > 0 && (\n              <>\n                <BreadcrumbItem className=\"shrink-0 @min-[30rem]:hidden\">\n                  <DropdownMenu>\n                    <DropdownMenuTrigger asChild>\n                      <Button\n                        type=\"button\"\n                        size=\"icon-xs\"\n                        variant=\"tertiary\"\n                        aria-label=\"중간 경로 펼치기\"\n                      >\n                        <Ellipsis aria-hidden />\n                      </Button>\n                    </DropdownMenuTrigger>\n                    <DropdownMenuContent\n                      align=\"start\"\n                      onCloseAutoFocus={(e) => {\n                        if (choseMenu.current) {\n                          e.preventDefault()\n                          choseMenu.current = false\n                          heading.current?.focus({ preventScroll: true })\n                        }\n                      }}\n                    >\n                      {mid.map((folder, i) => (\n                        <DropdownMenuItem\n                          key={folder}\n                          onSelect={() => {\n                            choseMenu.current = true\n                            move(i + 1)\n                          }}\n                        >\n                          <Folder aria-hidden />\n                          {folder}\n                        </DropdownMenuItem>\n                      ))}\n                    </DropdownMenuContent>\n                  </DropdownMenu>\n                </BreadcrumbItem>\n                <BreadcrumbSeparator className=\"@min-[30rem]:hidden\" />\n                {mid.map((folder, i) => (\n                  <li\n                    key={folder}\n                    className=\"hidden items-center gap-2 @min-[30rem]:inline-flex\"\n                  >\n                    <BreadcrumbLink asChild>\n                      <button\n                        type=\"button\"\n                        onClick={() => move(i + 1)}\n                        className=\"rounded-md px-1 py-1 focus-visible:outline-2 focus-visible:outline-ring\"\n                      >\n                        {folder}\n                      </button>\n                    </BreadcrumbLink>\n                    <ChevronRight\n                      aria-hidden\n                      className=\"size-3.5 text-muted-foreground/70\"\n                    />\n                  </li>\n                ))}\n              </>\n            )}\n            <BreadcrumbItem className=\"min-w-0\">\n              <BreadcrumbPage className=\"truncate font-semibold\">\n                {trail[depth]}\n              </BreadcrumbPage>\n            </BreadcrumbItem>\n          </BreadcrumbList>\n        </Breadcrumb>\n        <h3\n          ref={heading}\n          tabIndex={-1}\n          className=\"mt-4 text-xl/7 font-semibold tracking-tight break-keep outline-none\"\n        >\n          {trail[depth]}\n        </h3>\n        <ul\n          aria-label=\"폴더 내용\"\n          className=\"mt-3 divide-y divide-border/60 border-t border-border/60\"\n        >\n          {folders[depth].map((name, i) => {\n            const canNavigate = depth < trail.length - 1 && i === 0\n            const Icon = depth === trail.length - 1 ? FileText : Folder\n            return (\n              <li key={name} className=\"py-1\">\n                {canNavigate ? (\n                  <Button\n                    type=\"button\"\n                    variant=\"ghost\"\n                    onClick={() => move(depth + 1)}\n                    className=\"w-full justify-between px-2\"\n                  >\n                    <span className=\"flex items-center gap-2 text-start\">\n                      <Icon aria-hidden className=\"text-muted-foreground\" />\n                      {name}\n                    </span>\n                    <ArrowUpRight\n                      aria-hidden\n                      className=\"text-muted-foreground\"\n                    />\n                  </Button>\n                ) : (\n                  <span className=\"flex min-h-10 items-center gap-2 px-2 text-[13px]/5 break-keep text-muted-foreground\">\n                    <Icon aria-hidden className=\"size-4 shrink-0\" />\n                    {name}\n                  </span>\n                )}\n              </li>\n            )\n          })}\n        </ul>\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-breadcrumbs.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "Breadcrumb",
+        "path": "@/components/ui/breadcrumb",
+        "props": [
+          "aria-label"
+        ]
+      },
+      {
+        "name": "BreadcrumbList",
+        "path": "@/components/ui/breadcrumb",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "BreadcrumbItem",
+        "path": "@/components/ui/breadcrumb",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "BreadcrumbLink",
+        "path": "@/components/ui/breadcrumb",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "BreadcrumbSeparator",
+        "path": "@/components/ui/breadcrumb",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "DropdownMenu",
+        "path": "@/components/ui/dropdown-menu",
+        "props": []
+      },
+      {
+        "name": "DropdownMenuTrigger",
+        "path": "@/components/ui/dropdown-menu",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "size",
+          "variant",
+          "aria-label",
+          "onClick",
+          "className"
+        ]
+      },
+      {
+        "name": "DropdownMenuContent",
+        "path": "@/components/ui/dropdown-menu",
+        "props": [
+          "align",
+          "onCloseAutoFocus"
+        ]
+      },
+      {
+        "name": "DropdownMenuItem",
+        "path": "@/components/ui/dropdown-menu",
+        "props": [
+          "key",
+          "onSelect"
+        ]
+      },
+      {
+        "name": "BreadcrumbPage",
+        "path": "@/components/ui/breadcrumb",
+        "props": [
+          "className"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

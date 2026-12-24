@@ -1,0 +1,75 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-block-feedback",
+  "title": "Send Feedback",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/lab-feedback.json",
+    "https://smlee.info/r/rating.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/textarea.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/blocks/feedback.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useId, useRef, useState, type FormEvent } from \"react\"\nimport { MessageSquareHeart } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { CheckResult } from \"@/components/ui/lab-feedback\"\nimport { Rating } from \"@/components/ui/rating\"\nimport { Textarea } from \"@/components/ui/textarea\"\n\nconst labels = [\n  \"별점을 선택해 주세요\",\n  \"매우 불편했어요\",\n  \"불편했어요\",\n  \"보통이에요\",\n  \"편했어요\",\n  \"아주 편했어요\",\n]\n\nexport default function Example({\n  onSubmit,\n}: {\n  onSubmit?: (response: {\n    score: number\n    comment: string\n  }) => void | Promise<void>\n} = {}) {\n  const id = useId()\n  const [score, setScore] = useState(0)\n  const [comment, setComment] = useState(\"\")\n  const [state, setState] = useState<\"idle\" | \"pending\" | \"error\" | \"sent\">(\n    \"idle\"\n  )\n  const pending = state === \"pending\"\n  const lock = useRef(false)\n  const result = useRef<HTMLHeadingElement>(null)\n  const form = useRef<HTMLFormElement>(null)\n  const restart = useRef(false)\n  useEffect(() => {\n    if (state === \"sent\") result.current?.focus({ preventScroll: true })\n    if (restart.current) {\n      restart.current = false\n      form.current\n        ?.querySelector<HTMLButtonElement>('[role=\"radio\"]')\n        ?.focus({ preventScroll: true })\n    }\n  }, [state])\n  async function send(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault()\n    if (!score || lock.current) return\n    lock.current = true\n    setState(\"pending\")\n    try {\n      if (onSubmit) await onSubmit({ score, comment: comment.trim() })\n      else await new Promise((resolve) => window.setTimeout(resolve, 400))\n      setState(\"sent\")\n    } catch {\n      setState(\"error\")\n    } finally {\n      lock.current = false\n    }\n  }\n  function reset() {\n    restart.current = true\n    setScore(0)\n    setComment(\"\")\n    setState(\"idle\")\n  }\n  return (\n    <section\n      data-block-preview=\"feedback\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded max-w-[26rem] text-sm\"\n    >\n      <header className=\"flex items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <MessageSquareHeart aria-hidden size={17} />\n        </span>\n        <div>\n          <p className=\"text-xs text-muted-foreground\">Studio · 사용 경험</p>\n          <h3 id={id} className=\"text-base/5 font-semibold tracking-tight\">\n            의견 보내기\n          </h3>\n        </div>\n      </header>\n      {state === \"sent\" ? (\n        <div className=\"grid min-h-72 content-center justify-items-center gap-2 text-center break-keep\">\n          <CheckResult variant=\"pop\" />\n          <h4\n            tabIndex={-1}\n            ref={result}\n            className=\"text-lg font-semibold tracking-tight outline-none\"\n          >\n            의견 고마워요\n          </h4>\n          <p className=\"text-[13px] text-muted-foreground\">\n            {onSubmit\n              ? \"의견을 보냈어요.\"\n              : \"시연이라 실제로 전송되지 않았어요.\"}\n          </p>\n          <Button\n            type=\"button\"\n            size=\"sm\"\n            variant=\"tertiary\"\n            className=\"mt-4\"\n            onClick={reset}\n          >\n            다시 작성\n          </Button>\n        </div>\n      ) : (\n        <form ref={form} onSubmit={send} className=\"mt-5\">\n          <div className=\"grid justify-items-center gap-1 rounded-2xl bg-muted/50 px-1 py-4 text-center break-keep\">\n            <h4 id={id + \"-score\"} className=\"mb-1 font-semibold\">\n              자료 찾기는 편했나요?\n            </h4>\n            <Rating\n              aria-labelledby={id + \"-score\"}\n              required\n              value={score}\n              disabled={pending}\n              onValueChange={setScore}\n              className=\"[&_button]:size-8 @min-[16rem]:[&_button]:size-10 [&_svg]:size-6 @min-[16rem]:[&_svg]:size-7\"\n            />\n            <output className=\"text-xs text-muted-foreground\">\n              {labels[score]}\n            </output>\n          </div>\n          <label\n            htmlFor={id + \"-comment\"}\n            className=\"mt-4 mb-2 flex flex-wrap items-center justify-between gap-1 text-[13px] font-medium\"\n          >\n            추가 의견{\" \"}\n            <span className=\"text-xs font-normal text-muted-foreground\">\n              선택\n            </span>\n          </label>\n          <Textarea\n            id={id + \"-comment\"}\n            maxLength={300}\n            rows={3}\n            placeholder=\"좋았거나 아쉬웠던 점을 들려주세요.\"\n            className=\"max-h-40 min-h-20 resize-y rounded-xl\"\n            value={comment}\n            readOnly={pending}\n            onChange={(e) => setComment(e.target.value)}\n          />\n          <div className=\"mt-1 text-end text-xs text-muted-foreground tabular-nums\">\n            {comment.length} / 300\n          </div>\n          {state === \"error\" && (\n            <p role=\"alert\" className=\"text-xs text-red-700 dark:text-red-300\">\n              보내지 못했어요. 작성한 내용은 그대로예요.\n            </p>\n          )}\n          <Button\n            type=\"submit\"\n            disabled={!score}\n            loading={pending}\n            className=\"mt-2 w-full\"\n          >\n            {state === \"error\" ? \"다시 보내기\" : \"의견 보내기\"}\n          </Button>\n        </form>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/block-feedback.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "name": "CheckResult",
+        "path": "@/components/ui/lab-feedback",
+        "props": [
+          "variant"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "type",
+          "size",
+          "variant",
+          "className",
+          "onClick",
+          "disabled",
+          "loading"
+        ]
+      },
+      {
+        "name": "Rating",
+        "path": "@/components/ui/rating",
+        "props": [
+          "aria-labelledby",
+          "required",
+          "value",
+          "disabled",
+          "onValueChange",
+          "className"
+        ]
+      },
+      {
+        "name": "Textarea",
+        "path": "@/components/ui/textarea",
+        "props": [
+          "id",
+          "maxLength",
+          "rows",
+          "placeholder",
+          "className",
+          "value",
+          "readOnly",
+          "onChange"
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}
