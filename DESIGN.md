@@ -2,7 +2,7 @@
 
 ## Source of truth
 
-상태: 적용 중 · 2026-12-24 · 범위: `/components`, 컴포넌트 상세, 설치되는 공통 UI.
+상태: 적용 중 · 2026-12-24 · 범위: `/components`, 컴포넌트·블록 상세, `/foundations`, 설치되는 공통 UI.
 
 [검수 목록](design-system/REFERENCE.md)은 구성 범위와 공식 문서, [적용 보고서](design-system/SHOWCASE.md)는 구현 범위와 검증 기록이다. 실제 수치는 [제품 토큰](src/styles/primitives.css)과 [쇼케이스 스타일](src/styles/system.css)에서 관리한다.
 

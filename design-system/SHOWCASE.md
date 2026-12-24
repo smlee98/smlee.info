@@ -2,6 +2,15 @@
 
 2026-12-24 · [디자인 기준](../DESIGN.md) · [원본별 장면](../src/features/system/catalog.json) · [추가 항목과 순서](../src/features/system/groups.ts) · [검수 기준](REFERENCE.md)
 
+## 템플릿 제작 전 개선 · 2026-12-24
+
+- **같은 상세 화면**: 목록 167개는 하나의 갤러리에서 미리보기, 설정, 복사, 초기화와 이전·다음 이동을 공유한다. 기존 문서 12개는 `/components/{slug}` 주소, 메타데이터, 구조화 데이터와 정적 MDX 가이드를 유지한다. 기본 예제는 가이드에서 펼쳐 본다. 입력·슬라이더·대화상자의 방향키는 상세 이동에 사용하지 않는다.
+- **설정과 공유**: [설정 스키마](../src/features/system/options.ts)는 목록의 빠른 조작과 상세의 추가 설정을 구분한다. 링크 복사는 기본 상태라면 정식 주소만, 변경했다면 허용된 설정과 강조 색상·모션 감소를 담는다. 검색 조건, 자유 입력 문구, 블록 안의 값은 넣지 않는다. 기존 문서는 선택지와 범위가 정해진 숫자만 공유한다. v1 링크의 설정과 선택지 순서를 바꿀 때는 버전도 변경한다.
+- **코드**: 예제와 구현 파일을 탭으로 나누고, 선택한 파일의 원문을 복사한다. 줄 번호는 CSS로만 표시한다. 모바일에서는 줄바꿈을 기본으로 켠다. Shiki는 코드에 가까이 스크롤한 뒤에만 불러오고, 실패해도 원문과 복사는 동작한다. 패키지 매니저 선택은 브라우저에서 기억한다.
+- **찾기**: 목록에서는 `/`로 검색창을 선택한다. 단축키는 입력 중이나 예제 조작 중에는 가로채지 않는다. 두 글자 이상의 초성, 동의어, 공백·대소문자 차이를 처리한다. 일치 결과가 없을 때만 한 글자의 삽입·삭제·교체 또는 이웃 글자의 순서 오류를 허용한다. 보관함은 즐겨찾기와 최근 10개 항목의 slug만 기기에 저장한다.
+- **디자인 기준**: [별도 가이드](../src/features/foundations/guide.tsx)는 `/foundations`에서 색상·글꼴·여백·곡률·그림자·모션·아이콘·테마를 다룬다. 전시 탭은 컴포넌트와 블록 두 개만 유지한다. 브랜드 색상은 [공용 팔레트](../src/config/studio.ts)에서 관리한다.
+- **검사 범위**: `showcase-runtime`은 Chromium 접근성 트리, 지연 렌더링, 상세 왕복 후 가비지 수집 시점의 DOM·리스너·힙을 표본 측정한다. 개발 서버 측정값은 배포 성능이나 실제 스크린 리더의 낭독 결과가 아니다.
+
 ## 컴포넌트 우선 검수 · 2026-12-24
 
 [컴포넌트·블록](../src/features/system/showcase.ts)을 공개 탭과 사이트맵에 표시한다. [분류 탭](../src/features/system/category-tabs.tsx)은 각 목록의 전체·분류를 전환한다. 두 줄 모두 헤더 아래에 고정한다. 상위 탭은 총 수량, 하위 탭은 검색어에 맞는 항목 수를 보여 준다. 좁은 화면에서는 가로 스크롤과 양쪽 화살표로 탐색한다. 분류 주소는 영문 키(예: `?group=analytics`)로 공유하며 기존 한글 주소도 같은 분류로 연결한다. 템플릿은 탭과 사이트맵에 표시하지 않는다. [블록 제작 명세](BLOCKS.md)의 13개 그룹 62개를 모두 구현했다. 분류 제목 옆에는 현재 보이는 수를 표시하고 작은 블록은 같은 분류 안에서만 짝짓는다. 대표 6개와 1차 인증·시작하기·프로필·설정 16개, 2차 탐색·입력·데이터 관리·분석 18개, 3차 업무·소통·AI 14개, 4차 결제·피드백 8개다. `/components/blocks`에서 검토할 수 있다. 템플릿은 기존 미리보기를 유지한다.
@@ -26,6 +35,11 @@ node design-system/list-view.browser.mjs
 node design-system/showcase-sections.browser.mjs
 node design-system/showcase-navigation.browser.mjs
 node design-system/showcase-resources.browser.mjs
+node design-system/showcase-upgrade.browser.mjs
+node design-system/showcase-runtime.browser.mjs
+node design-system/playground.browser.mjs
+node design-system/foundations.browser.mjs
+node design-system/block-stage.browser.mjs
 node design-system/blocks.browser.mjs
 node design-system/install-smoke.mjs --all
 ```
