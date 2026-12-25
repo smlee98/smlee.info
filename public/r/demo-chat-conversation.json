@@ -11,7 +11,7 @@
   "files": [
     {
       "path": "src/features/system/examples/chat-conversation.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\n\nimport { ChatConversation, ChatMessage } from \"@/components/ui/chat-content\"\nimport { PromptInput } from \"@/components/ui/chat-input\"\n\nconst reply =\n  \"좋아요. 먼저 핵심 결론을 한 줄로 쓰고, 바로 실행할 항목을 그 아래에 정리해요.\"\nexport default function Example() {\n  const [input, setInput] = useState(\"\")\n  const [draft, setDraft] = useState(\"\")\n  const [messages, setMessages] = useState<\n    { id: number; speaker: \"assistant\" | \"user\"; text: string }[]\n  >([\n    {\n      id: 0,\n      speaker: \"assistant\",\n      text: \"결론과 다음 할 일을 나눠서 정리해 볼까요?\",\n    },\n  ])\n  const [streaming, setStreaming] = useState(false)\n  const [pages, setPages] = useState(0)\n  const timer = useRef<number>(undefined)\n  const nextId = useRef(1)\n  useEffect(() => () => window.clearInterval(timer.current), [])\n  const send = (text: string) => {\n    setInput(\"\")\n    setDraft(\"\")\n    const id = nextId.current++\n    setMessages((m) => [...m, { id, speaker: \"user\", text }])\n    setStreaming(true)\n    let count = 0\n    timer.current = window.setInterval(() => {\n      if (document.hidden) return\n      count += 2\n      setDraft(reply.slice(0, count))\n      if (count >= reply.length) {\n        window.clearInterval(timer.current)\n        const id = nextId.current++\n        setMessages((m) => [...m, { id, speaker: \"assistant\", text: reply }])\n        setDraft(\"\")\n        setStreaming(false)\n      }\n    }, 45)\n  }\n  return (\n    <div className=\"grid w-full max-w-xl min-w-0 gap-3\">\n      <ChatConversation\n        turnId={\n          messages.at(-1)?.speaker === \"user\" ? messages.at(-1)?.id : undefined\n        }\n        onLoadEarlier={\n          pages < 2\n            ? () => {\n                setPages((p) => p + 1)\n                setMessages((m) => [\n                  {\n                    id: -((pages + 1) * 2),\n                    speaker: \"user\",\n                    text: \"지난 대화 · 초안을 먼저 쓰고 싶어요.\",\n                  },\n                  {\n                    id: -((pages + 1) * 2 + 1),\n                    speaker: \"assistant\",\n                    text: \"목표와 독자를 먼저 한 줄씩 적어 보세요.\",\n                  },\n                  ...m,\n                ])\n              }\n            : undefined\n        }\n      >\n        {messages.map((m) => (\n          <ChatMessage speaker={m.speaker} key={m.id}>\n            {m.text}\n          </ChatMessage>\n        ))}\n        {streaming && (\n          <ChatMessage speaker=\"assistant\" streaming>\n            {draft || \"응답을 준비하고 있어요…\"}\n          </ChatMessage>\n        )}\n      </ChatConversation>\n      <PromptInput\n        value={input}\n        onValueChange={setInput}\n        onSend={send}\n        streaming={streaming}\n        onStop={() => {\n          window.clearInterval(timer.current)\n          const id = nextId.current++\n          if (draft)\n            setMessages((m) => [\n              ...m,\n              { id, speaker: \"assistant\", text: draft + \" (중지됨)\" },\n            ])\n          setDraft(\"\")\n          setStreaming(false)\n        }}\n      />\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\n\nimport { ChatConversation, ChatMessage } from \"@/components/ui/chat-content\"\nimport { PromptInput } from \"@/components/ui/chat-input\"\n\nconst reply =\n  \"좋아요. 먼저 핵심 결론을 한 줄로 쓰고, 바로 실행할 항목을 그 아래에 정리해요.\"\nexport default function Example() {\n  const [input, setInput] = useState(\"\")\n  const [draft, setDraft] = useState(\"\")\n  const [messages, setMessages] = useState<\n    { id: number; speaker: \"assistant\" | \"user\"; text: string }[]\n  >([\n    { id: 0, speaker: \"user\", text: \"팀 회의록을 짧게 정리하고 싶어요.\" },\n    {\n      id: 1,\n      speaker: \"assistant\",\n      text: \"결론과 다음 할 일을 나눠서 정리해 볼까요?\",\n    },\n  ])\n  const [streaming, setStreaming] = useState(false)\n  const [pages, setPages] = useState(0)\n  const timer = useRef<number>(undefined)\n  const nextId = useRef(2)\n  useEffect(() => () => window.clearInterval(timer.current), [])\n  const send = (text: string) => {\n    if (streaming) return\n    setInput(\"\")\n    setDraft(\"\")\n    const id = nextId.current++\n    setMessages((m) => [...m, { id, speaker: \"user\", text }])\n    setStreaming(true)\n    let count = 0\n    timer.current = window.setInterval(() => {\n      if (document.hidden) return\n      count += 2\n      setDraft(reply.slice(0, count))\n      if (count >= reply.length) {\n        window.clearInterval(timer.current)\n        const id = nextId.current++\n        setMessages((m) => [...m, { id, speaker: \"assistant\", text: reply }])\n        setDraft(\"\")\n        setStreaming(false)\n      }\n    }, 45)\n  }\n  return (\n    <div className=\"grid w-full max-w-xl min-w-0 gap-3\">\n      <ChatConversation\n        turnId={\n          messages.at(-1)?.speaker === \"user\" ? messages.at(-1)?.id : undefined\n        }\n        onLoadEarlier={\n          pages < 2\n            ? () => {\n                setPages((p) => p + 1)\n                setMessages((m) => [\n                  {\n                    id: -((pages + 1) * 2),\n                    speaker: \"user\",\n                    text: \"지난 대화 · 초안을 먼저 쓰고 싶어요.\",\n                  },\n                  {\n                    id: -((pages + 1) * 2 + 1),\n                    speaker: \"assistant\",\n                    text: \"목표와 독자를 먼저 한 줄씩 적어 보세요.\",\n                  },\n                  ...m,\n                ])\n              }\n            : undefined\n        }\n      >\n        {messages.map((m) => (\n          <ChatMessage speaker={m.speaker} key={m.id}>\n            {m.text}\n          </ChatMessage>\n        ))}\n        {streaming && (\n          <ChatMessage speaker=\"assistant\" streaming>\n            {draft || \"응답을 준비하고 있어요…\"}\n          </ChatMessage>\n        )}\n      </ChatConversation>\n      <PromptInput\n        value={input}\n        onValueChange={setInput}\n        onSend={send}\n        streaming={streaming}\n        onStop={() => {\n          window.clearInterval(timer.current)\n          const id = nextId.current++\n          if (draft)\n            setMessages((m) => [\n              ...m,\n              { id, speaker: \"assistant\", text: draft + \" (중지됨)\" },\n            ])\n          setDraft(\"\")\n          setStreaming(false)\n        }}\n      />\n      <p className=\"text-xs text-muted-foreground\">\n        예시 대화 · 입력한 내용은 전송하지 않아요.\n      </p>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/chat-conversation.tsx"
     }
@@ -44,6 +44,168 @@
           "onSend",
           "streaming",
           "onStop"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "ChatConversation",
+        "path": "@/components/ui/chat-content",
+        "fields": [
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"대화\""
+          },
+          {
+            "name": "viewportClassName",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "turnId",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "onLoadEarlier",
+            "type": "(() => Promise<void> | void)",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ChatMessage",
+        "path": "@/components/ui/chat-content",
+        "fields": [
+          {
+            "name": "speaker",
+            "type": "\"assistant\" | \"user\"",
+            "optional": false
+          },
+          {
+            "name": "roleName",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "streaming",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "failed",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "PromptInput",
+        "path": "@/components/ui/chat-input",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          },
+          {
+            "name": "onSend",
+            "type": "(value: string) => void | Promise<void>",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"무엇이든 물어보세요\""
+          },
+          {
+            "name": "onStop",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "onAttach",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "streaming",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "leadingTools",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "tools",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
         ]
       }
     ]

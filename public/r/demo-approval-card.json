@@ -5,12 +5,13 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/agent-progress.json"
+    "https://smlee.info/r/agent-progress.json",
+    "https://smlee.info/r/button.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/approval-card.tsx",
-      "content": "\"use client\"\n\nimport { ApprovalCard } from \"@/components/ui/agent-progress\"\n\nexport default function Example() {\n  return (\n    <ApprovalCard\n      title=\"도움말에 어떤 로그인 방식을 안내할까요?\"\n      options={[\n        {\n          id: \"passkey\",\n          label: \"패스키\",\n          description: \"기기의 잠금 해제로 로그인해요.\",\n        },\n        {\n          id: \"email\",\n          label: \"이메일 링크\",\n          description: \"메일함으로 일회용 링크를 보내요.\",\n        },\n        {\n          id: \"social\",\n          label: \"소셜 로그인\",\n          description: \"기존 계정을 사용해요.\",\n        },\n      ]}\n      onDecision={() =>\n        new Promise<void>((resolve) => setTimeout(resolve, 350))\n      }\n    />\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\n\nimport { ApprovalCard } from \"@/components/ui/agent-progress\"\nimport { Button } from \"@/components/ui/button\"\n\nconst options = [\n  { id: \"summary\", label: \"요약만\", description: \"출시 일정과 담당자\" },\n  {\n    id: \"attachment\",\n    label: \"요약과 첨부 파일\",\n    description: \"회의록.pdf 포함\",\n  },\n]\n\nexport default function Example() {\n  const [attempt, setAttempt] = useState(0)\n  const [status, setStatus] = useState<\"idle\" | \"pending\" | \"error\" | \"done\">(\n    \"idle\"\n  )\n  const [fail, setFail] = useState(false)\n\n  const delivery = useRef<number | undefined>(undefined)\n  useEffect(() => () => window.clearTimeout(delivery.current), [])\n\n  async function decide(choice: string | null) {\n    setStatus(\"pending\")\n    await new Promise<void>((resolve) => {\n      delivery.current = window.setTimeout(resolve, 680)\n    })\n    if (choice && fail) {\n      setFail(false)\n      setStatus(\"error\")\n      throw new Error(\"Failed simulated delivery\")\n    }\n    setStatus(\"done\")\n  }\n\n  return (\n    <div className=\"grid w-full max-w-sm gap-2\">\n      <div className=\"flex flex-wrap items-center justify-between gap-1 px-1 text-xs text-muted-foreground\">\n        <span>AI 작업 · 발송 시뮬레이션</span>\n        {status === \"done\" ? (\n          <Button\n            variant=\"ghost\"\n            size=\"xs\"\n            onClick={() => {\n              setAttempt((n) => n + 1)\n              setStatus(\"idle\")\n              setFail(false)\n            }}\n          >\n            다시 시작\n          </Button>\n        ) : (\n          <Button\n            variant=\"ghost\"\n            size=\"xs\"\n            aria-pressed={fail}\n            disabled={status !== \"idle\"}\n            onClick={() => setFail(!fail)}\n          >\n            {fail ? \"오류 재현 취소\" : \"오류 재현\"}\n          </Button>\n        )}\n      </div>\n      <ApprovalCard\n        key={attempt}\n        title=\"기획팀 4명에게 회의 내용을 보낼까요?\"\n        options={options}\n        onDecision={decide}\n      />\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/approval-card.tsx"
     }
@@ -18,12 +19,152 @@
   "meta": {
     "usage": [
       {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant",
+          "size",
+          "onClick",
+          "aria-pressed",
+          "disabled"
+        ]
+      },
+      {
         "name": "ApprovalCard",
         "path": "@/components/ui/agent-progress",
         "props": [
+          "key",
           "title",
           "options",
           "onDecision"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ApprovalCard",
+        "path": "@/components/ui/agent-progress",
+        "fields": [
+          {
+            "name": "title",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "options",
+            "type": "{ id: string; label: string; description?: string; }[]",
+            "optional": false
+          },
+          {
+            "name": "onDecision",
+            "type": "(value: string | null) => Promise<void> | void",
+            "optional": false
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLFormElement>",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLFormElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          }
         ]
       }
     ]

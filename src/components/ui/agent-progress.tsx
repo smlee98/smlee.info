@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  useEffect,
   useId,
   useRef,
   useState,
@@ -252,10 +253,25 @@ function ApprovalCard({
     "idle" | "pending" | "approved" | "rejected" | "error"
   >("idle")
   const pending = useRef(false)
+  const result = useRef<HTMLSpanElement>(null)
+  const retry = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    if (state === "error" && document.activeElement === result.current)
+      retry.current?.focus({ preventScroll: true })
+    if (state !== "pending") retry.current = null
+  }, [state])
   const settled = state === "approved" || state === "rejected"
   const decide = async (choice: string | null) => {
     if (pending.current || disabled || settled) return
     pending.current = true
+    const target = document.activeElement
+    if (
+      target instanceof HTMLElement &&
+      result.current?.closest("form")?.contains(target)
+    ) {
+      retry.current = target
+      result.current.focus({ preventScroll: true })
+    }
     setState("pending")
     try {
       await onDecision(choice)
@@ -335,6 +351,8 @@ function ApprovalCard({
         </div>
       </fieldset>
       <span
+        ref={result}
+        tabIndex={-1}
         role="status"
         className={cn(
           "block text-xs leading-relaxed text-muted-foreground",

@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/collapsible"
 
 export default function Example() {
+  const progress = 75
   const [file, setFile] = useState(true)
   const [failed, setFailed] = useState(false)
   return (
@@ -19,8 +20,10 @@ export default function Example() {
         <ChatAttachment
           className="w-full bg-card p-3 shadow-(--ui-shadow-field)"
           name="지난 분기 요약.md"
-          description="텍스트 · 1.2KB"
-          progress={75}
+          description={
+            failed ? "텍스트 · 1.2KB" : `텍스트 · 1.2KB · 업로드 ${progress}%`
+          }
+          progress={progress}
           error={failed ? "업로드를 완료하지 못했어요." : undefined}
           onRemove={() => setFile(false)}
         >

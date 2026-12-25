@@ -22,7 +22,7 @@ export default function Example() {
   const [selected, select] = useState<number>()
   return (
     <div
-      className="grid min-w-0 gap-2"
+      className="grid w-full max-w-64 min-w-0 gap-3"
       onClick={(event) => {
         if (!(event.target instanceof Element)) return
         const href = event.target.closest("a")?.getAttribute("href")
@@ -32,6 +32,9 @@ export default function Example() {
         select(index)
       }}
     >
+      <p className="text-sm leading-6 break-keep">
+        선택한 항목은 React 상태에 저장하고, 키보드 초점 이동은 Radix에 맡겨요.
+      </p>
       <div className="flex flex-wrap items-center gap-1.5">
         {sources.map(({ name, description }, i) => (
           <ChatSource key={name} href={"#" + id + "-" + i} name={name}>

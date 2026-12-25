@@ -13,8 +13,9 @@ export default function Example() {
   const [messages, setMessages] = useState<
     { id: number; speaker: "assistant" | "user"; text: string }[]
   >([
+    { id: 0, speaker: "user", text: "팀 회의록을 짧게 정리하고 싶어요." },
     {
-      id: 0,
+      id: 1,
       speaker: "assistant",
       text: "결론과 다음 할 일을 나눠서 정리해 볼까요?",
     },
@@ -22,9 +23,10 @@ export default function Example() {
   const [streaming, setStreaming] = useState(false)
   const [pages, setPages] = useState(0)
   const timer = useRef<number>(undefined)
-  const nextId = useRef(1)
+  const nextId = useRef(2)
   useEffect(() => () => window.clearInterval(timer.current), [])
   const send = (text: string) => {
+    if (streaming) return
     setInput("")
     setDraft("")
     const id = nextId.current++
@@ -99,6 +101,9 @@ export default function Example() {
           setStreaming(false)
         }}
       />
+      <p className="text-xs text-muted-foreground">
+        예시 대화 · 입력한 내용은 전송하지 않아요.
+      </p>
     </div>
   )
 }

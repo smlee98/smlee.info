@@ -13,7 +13,7 @@
   "files": [
     {
       "path": "src/features/system/examples/agent-progress.tsx",
-      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { ArrowRight } from \"lucide-react\"\n\nimport { AgentProgress, type WorkStatus } from \"@/components/ui/agent-progress\"\nimport { Button } from \"@/components/ui/button\"\n\nexport default function Example() {\n  const [status, setStatus] = useState<WorkStatus>(\"pending\")\n  const [draft, setDraft] = useState(false)\n  const next = useRef<HTMLButtonElement>(null)\n  const description =\n    status === \"pending\"\n      ? \"모아 둔 변경 사항을 배포 노트로 정리해요.\"\n      : status === \"stopped\"\n        ? \"이어서 작업할 수 있어요.\"\n        : status === \"error\"\n          ? \"저장하지 못했어요. 다시 시도해 주세요.\"\n          : status === \"complete\"\n            ? \"검토할 수 있도록 배포 노트를 전달했어요.\"\n            : draft\n              ? \"초안을 만들었어요. 검토를 요청해 보세요.\"\n              : \"변경 사항을 바탕으로 초안을 정리해요.\"\n  const action =\n    status === \"pending\"\n      ? \"작업 시작\"\n      : status === \"stopped\"\n        ? \"이어서 작업\"\n        : status === \"error\"\n          ? \"다시 시도\"\n          : status === \"complete\"\n            ? \"처음부터\"\n            : draft\n              ? \"검토 요청\"\n              : \"초안 작성 완료\"\n\n  return (\n    <div className=\"w-full max-w-88 min-w-0\">\n      <p className=\"text-xs font-medium text-muted-foreground\">다음 배포</p>\n      <AgentProgress\n        label=\"릴리스 노트 준비\"\n        status={status}\n        onCancel={() => {\n          setStatus(\"stopped\")\n          next.current?.focus({ preventScroll: true })\n        }}\n        steps={[\n          { id: \"one\", label: \"변경 사항 수집\", status: \"complete\" },\n          {\n            id: \"two\",\n            label: \"릴리스 노트 작성\",\n            status: draft ? \"complete\" : status,\n          },\n          {\n            id: \"three\",\n            label: \"검토 요청\",\n            status: draft ? status : \"pending\",\n          },\n        ]}\n      />\n      <div className=\"flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-3\">\n        <p className=\"text-xs leading-5 text-muted-foreground\">{description}</p>\n        <Button\n          ref={next}\n          type=\"button\"\n          className=\"ms-auto\"\n          size=\"sm\"\n          variant=\"secondary\"\n          onClick={() => {\n            if (status === \"complete\") {\n              setDraft(false)\n              setStatus(\"pending\")\n            } else if (status !== \"running\") {\n              setStatus(\"running\")\n            } else if (!draft) {\n              setDraft(true)\n            } else {\n              setStatus(\"complete\")\n            }\n          }}\n        >\n          {action}\n          <ArrowRight aria-hidden />\n        </Button>\n      </div>\n      {status === \"stopped\" && (\n        <Button\n          type=\"button\"\n          variant=\"link\"\n          size=\"xs\"\n          className=\"mt-1 px-0 text-muted-foreground\"\n          onClick={() => {\n            setStatus(\"error\")\n            next.current?.focus({ preventScroll: true })\n          }}\n        >\n          오류 표시\n        </Button>\n      )}\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { ArrowRight } from \"lucide-react\"\n\nimport { AgentProgress, type WorkStatus } from \"@/components/ui/agent-progress\"\nimport { Button } from \"@/components/ui/button\"\n\nexport default function Example() {\n  const [status, setStatus] = useState<WorkStatus>(\"pending\")\n  const [draft, setDraft] = useState(false)\n  const next = useRef<HTMLButtonElement>(null)\n  const description =\n    status === \"pending\"\n      ? \"다음은 릴리스 노트 초안 작성이에요.\"\n      : status === \"stopped\"\n        ? \"이어서 작업할 수 있어요.\"\n        : status === \"error\"\n          ? \"저장하지 못했어요. 다시 시도해 주세요.\"\n          : status === \"complete\"\n            ? \"검토 요청을 마쳤어요. 실제로 전송하지 않아요.\"\n            : draft\n              ? \"초안을 만들었어요. 검토를 요청해 보세요.\"\n              : \"변경 사항을 바탕으로 초안을 정리해요.\"\n  const action =\n    status === \"pending\"\n      ? \"작업 시작\"\n      : status === \"stopped\"\n        ? \"이어서 작업\"\n        : status === \"error\"\n          ? \"다시 시도\"\n          : status === \"complete\"\n            ? \"처음부터\"\n            : draft\n              ? \"검토 요청\"\n              : \"초안 작성 완료\"\n\n  return (\n    <div className=\"w-full max-w-88 min-w-0\">\n      <p className=\"text-xs font-medium text-muted-foreground\">\n        다음 배포 · 모의 작업\n      </p>\n      <AgentProgress\n        label=\"릴리스 노트 준비\"\n        status={status}\n        onCancel={() => {\n          setStatus(\"stopped\")\n          next.current?.focus({ preventScroll: true })\n        }}\n        steps={[\n          { id: \"one\", label: \"변경 사항 수집\", status: \"complete\" },\n          {\n            id: \"two\",\n            label: \"릴리스 노트 작성\",\n            status: draft ? \"complete\" : status,\n          },\n          {\n            id: \"three\",\n            label: \"검토 요청\",\n            status: draft ? status : \"pending\",\n          },\n        ]}\n      />\n      <div className=\"flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-3\">\n        <p className=\"text-xs leading-5 text-muted-foreground\">{description}</p>\n        <Button\n          ref={next}\n          type=\"button\"\n          className=\"ms-auto\"\n          size=\"sm\"\n          variant=\"secondary\"\n          onClick={() => {\n            if (status === \"complete\") {\n              setDraft(false)\n              setStatus(\"pending\")\n            } else if (status !== \"running\") {\n              setStatus(\"running\")\n            } else if (!draft) {\n              setDraft(true)\n            } else {\n              setStatus(\"complete\")\n            }\n          }}\n        >\n          {action}\n          <ArrowRight aria-hidden />\n        </Button>\n      </div>\n      {status === \"stopped\" && (\n        <Button\n          type=\"button\"\n          variant=\"link\"\n          size=\"xs\"\n          className=\"mt-1 px-0 text-muted-foreground\"\n          onClick={() => {\n            setStatus(\"error\")\n            next.current?.focus({ preventScroll: true })\n          }}\n        >\n          오류 표시\n        </Button>\n      )}\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/agent-progress.tsx"
     }
@@ -40,6 +40,154 @@
           "size",
           "variant",
           "onClick"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "AgentProgress",
+        "path": "@/components/ui/agent-progress",
+        "fields": [
+          {
+            "name": "label",
+            "type": "ReactNode",
+            "optional": false
+          },
+          {
+            "name": "status",
+            "type": "WorkStatus",
+            "optional": false
+          },
+          {
+            "name": "steps",
+            "type": "WorkStep[]",
+            "optional": false
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "onCancel",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
         ]
       }
     ]

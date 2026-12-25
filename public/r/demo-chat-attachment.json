@@ -12,7 +12,7 @@
   "files": [
     {
       "path": "src/features/system/examples/chat-attachment.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { ChatAttachment } from \"@/components/ui/chat-content\"\nimport {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n} from \"@/components/ui/collapsible\"\n\nexport default function Example() {\n  const [file, setFile] = useState(true)\n  const [failed, setFailed] = useState(false)\n  return (\n    <div className=\"grid w-full max-w-xs gap-1\">\n      {file ? (\n        <ChatAttachment\n          className=\"w-full bg-card p-3 shadow-(--ui-shadow-field)\"\n          name=\"지난 분기 요약.md\"\n          description=\"텍스트 · 1.2KB\"\n          progress={75}\n          error={failed ? \"업로드를 완료하지 못했어요.\" : undefined}\n          onRemove={() => setFile(false)}\n        >\n          <Collapsible>\n            <CollapsibleTrigger className=\"my-0.5 w-fit rounded text-xs font-medium text-[var(--ui-secondary-fg,var(--foreground))] hover:underline\">\n              미리보기\n            </CollapsibleTrigger>\n            <CollapsibleContent className=\"text-xs text-muted-foreground\">\n              첫 주 베타 피드백을 반영했어요.\n            </CollapsibleContent>\n          </Collapsible>\n        </ChatAttachment>\n      ) : (\n        <Button\n          size=\"sm\"\n          variant=\"secondary\"\n          onClick={() => {\n            setFile(true)\n            setFailed(false)\n          }}\n        >\n          샘플 복원\n        </Button>\n      )}\n      {file && (\n        <Button\n          size=\"xs\"\n          variant=\"ghost\"\n          className=\"justify-self-end text-muted-foreground\"\n          onClick={() => setFailed((f) => !f)}\n        >\n          {failed ? \"진행 상태 보기\" : \"오류 상태 보기\"}\n        </Button>\n      )}\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { ChatAttachment } from \"@/components/ui/chat-content\"\nimport {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n} from \"@/components/ui/collapsible\"\n\nexport default function Example() {\n  const progress = 75\n  const [file, setFile] = useState(true)\n  const [failed, setFailed] = useState(false)\n  return (\n    <div className=\"grid w-full max-w-xs gap-1\">\n      {file ? (\n        <ChatAttachment\n          className=\"w-full bg-card p-3 shadow-(--ui-shadow-field)\"\n          name=\"지난 분기 요약.md\"\n          description={\n            failed ? \"텍스트 · 1.2KB\" : `텍스트 · 1.2KB · 업로드 ${progress}%`\n          }\n          progress={progress}\n          error={failed ? \"업로드를 완료하지 못했어요.\" : undefined}\n          onRemove={() => setFile(false)}\n        >\n          <Collapsible>\n            <CollapsibleTrigger className=\"my-0.5 w-fit rounded text-xs font-medium text-[var(--ui-secondary-fg,var(--foreground))] hover:underline\">\n              미리보기\n            </CollapsibleTrigger>\n            <CollapsibleContent className=\"text-xs text-muted-foreground\">\n              첫 주 베타 피드백을 반영했어요.\n            </CollapsibleContent>\n          </Collapsible>\n        </ChatAttachment>\n      ) : (\n        <Button\n          size=\"sm\"\n          variant=\"secondary\"\n          onClick={() => {\n            setFile(true)\n            setFailed(false)\n          }}\n        >\n          샘플 복원\n        </Button>\n      )}\n      {file && (\n        <Button\n          size=\"xs\"\n          variant=\"ghost\"\n          className=\"justify-self-end text-muted-foreground\"\n          onClick={() => setFailed((f) => !f)}\n        >\n          {failed ? \"진행 상태 보기\" : \"오류 상태 보기\"}\n        </Button>\n      )}\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/chat-attachment.tsx"
     }
@@ -58,6 +58,272 @@
           "variant",
           "onClick",
           "className"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "ChatAttachment",
+        "path": "@/components/ui/chat-content",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "progress",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onRemove",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Collapsible",
+        "path": "@/components/ui/collapsible",
+        "fields": [
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CollapsibleTrigger",
+        "path": "@/components/ui/collapsible",
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CollapsibleContent",
+        "path": "@/components/ui/collapsible",
+        "fields": [
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
         ]
       }
     ]
