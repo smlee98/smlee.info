@@ -13,8 +13,11 @@ export default function Example({
   progress = true,
 }: { progress?: boolean } = {}) {
   return (
-    <div className="w-full max-w-80">
+    <div className="w-full max-w-80 [&_[data-slot=lab-scroll-header]:not([data-condensed])]:min-h-4">
       <ScrollScene title="주말 산책 계획" progress={progress}>
+        <h3 className="text-base font-semibold tracking-tight">
+          주말 산책 계획
+        </h3>
         {sections.map(([heading, copy], index) => (
           <section
             key={heading}

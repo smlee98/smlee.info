@@ -14,7 +14,7 @@
   "files": [
     {
       "path": "src/features/system/examples/command.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Search } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Command,\n  CommandEmpty,\n  CommandGroup,\n  CommandInput,\n  CommandItem,\n  CommandList,\n} from \"@/components/ui/command\"\nimport {\n  Dialog,\n  DialogContent,\n  DialogDescription,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\n\nexport default function Example() {\n  const [open, setOpen] = useState(false)\n  const [choice, setChoice] = useState(\"\")\n  return (\n    <Dialog open={open} onOpenChange={setOpen}>\n      <DialogTrigger asChild>\n        <Button variant=\"secondary\">\n          <Search />\n          {choice || \"빠른 이동\"}\n        </Button>\n      </DialogTrigger>\n      <DialogContent className=\"p-3\" showCloseButton={false}>\n        <DialogTitle className=\"sr-only\">빠른 이동</DialogTitle>\n        <DialogDescription className=\"sr-only\">\n          검색하거나 방향키로 이동하세요.\n        </DialogDescription>\n        <Command\n          label=\"페이지 찾기\"\n          onKeyDownCapture={(e) => {\n            if (e.key === \"Enter\" && e.nativeEvent.isComposing)\n              e.stopPropagation()\n          }}\n        >\n          <CommandInput placeholder=\"페이지 이름\" />\n          <CommandList>\n            <CommandEmpty>일치하는 페이지가 없어요.</CommandEmpty>\n            <CommandGroup heading=\"작업 공간\">\n              {[\"새 문서\", \"대시보드\", \"프로젝트\", \"팀 설정\"].map((item) => (\n                <CommandItem\n                  key={item}\n                  value={item}\n                  onSelect={() => {\n                    setChoice(item)\n                    setOpen(false)\n                  }}\n                >\n                  {item}\n                </CommandItem>\n              ))}\n            </CommandGroup>\n          </CommandList>\n        </Command>\n      </DialogContent>\n    </Dialog>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Search } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Command,\n  CommandEmpty,\n  CommandGroup,\n  CommandInput,\n  CommandItem,\n  CommandList,\n} from \"@/components/ui/command\"\nimport {\n  Dialog,\n  DialogContent,\n  DialogDescription,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\n\nexport default function Example() {\n  const [open, setOpen] = useState(false)\n  const [choice, setChoice] = useState(\"\")\n  return (\n    <div className=\"grid w-full max-w-64 justify-items-center gap-3 text-center\">\n      <div className=\"grid gap-1\">\n        <p className=\"text-sm font-semibold\">작업 공간에서 찾기</p>\n        <p className=\"text-xs text-muted-foreground\">\n          새 문서 · 프로젝트 · 팀 설정\n        </p>\n      </div>\n      <Dialog open={open} onOpenChange={setOpen}>\n        <DialogTrigger asChild>\n          <Button variant=\"secondary\">\n            <Search />\n            {choice || \"빠른 이동\"}\n          </Button>\n        </DialogTrigger>\n        <DialogContent className=\"p-3\" showCloseButton={false}>\n          <DialogTitle className=\"sr-only\">빠른 이동</DialogTitle>\n          <DialogDescription className=\"sr-only\">\n            검색하거나 방향키로 이동하세요.\n          </DialogDescription>\n          <Command\n            label=\"페이지 찾기\"\n            onKeyDownCapture={(e) => {\n              if (e.key === \"Enter\" && e.nativeEvent.isComposing)\n                e.stopPropagation()\n            }}\n          >\n            <CommandInput placeholder=\"페이지 이름\" />\n            <CommandList>\n              <CommandEmpty>일치하는 페이지가 없어요.</CommandEmpty>\n              <CommandGroup heading=\"작업 공간\">\n                {[\"새 문서\", \"대시보드\", \"프로젝트\", \"팀 설정\"].map((item) => (\n                  <CommandItem\n                    key={item}\n                    value={item}\n                    onSelect={() => {\n                      setChoice(item)\n                      setOpen(false)\n                    }}\n                  >\n                    {item}\n                  </CommandItem>\n                ))}\n              </CommandGroup>\n            </CommandList>\n          </Command>\n        </DialogContent>\n      </Dialog>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/command.tsx"
     }
@@ -104,6 +104,616 @@
           "key",
           "value",
           "onSelect"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "Dialog",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "modal",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogTrigger",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogContent",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "showCloseButton",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "showOverlay",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onCloseAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "((event: PointerDownOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onFocusOutside",
+            "type": "((event: FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onInteractOutside",
+            "type": "((event: PointerDownOutsideEvent | FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "deferPointerDownOutside",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "overlayVariant",
+            "type": "\"opaque\" | \"blur\" | \"transparent\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogTitle",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLHeadingElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLHeadingElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogDescription",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLParagraphElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLParagraphElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Command",
+        "path": "@/components/ui/command",
+        "fields": [
+          {
+            "name": "defaultValue",
+            "type": "string | (readonly string[] & string)",
+            "optional": true
+          },
+          {
+            "name": "onKeyDownCapture",
+            "type": "React.KeyboardEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "shouldFilter",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "filter",
+            "type": "CommandFilter",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "disablePointerSelection",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "vimBindings",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CommandInput",
+        "path": "@/components/ui/command",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((search: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLInputElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CommandList",
+        "path": "@/components/ui/command",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CommandEmpty",
+        "path": "@/components/ui/command",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CommandGroup",
+        "path": "@/components/ui/command",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "heading",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "forceMount",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CommandItem",
+        "path": "@/components/ui/command",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onSelect",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "keywords",
+            "type": "string[]",
+            "optional": true
+          },
+          {
+            "name": "forceMount",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
         ]
       }
     ]

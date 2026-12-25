@@ -1,8 +1,8 @@
-import { homedir } from "node:os"
-import { join } from "node:path"
 import assert from "node:assert/strict"
 import fs from "node:fs/promises"
 import { createRequire } from "node:module"
+import { homedir } from "node:os"
+import { join } from "node:path"
 
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
@@ -12,7 +12,9 @@ const browser = await chromium.launch({
     process.env.CHROME_PATH ??
     "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
 })
-const dir = join(process.env.SML_REVIEW_DIR ?? join(homedir(), ".sml-review"), "forms") + "/"
+const dir =
+  join(process.env.SML_REVIEW_DIR ?? join(homedir(), ".sml-review"), "forms") +
+  "/"
 await fs.mkdir(dir, { recursive: true })
 const base = (process.env.SITE_URL ?? "http://127.0.0.1:3174") + "/components"
 const p = await browser.newPage({ viewport: { width: 1280, height: 900 } })

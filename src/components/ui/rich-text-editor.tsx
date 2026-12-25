@@ -285,7 +285,7 @@ export function RichTextEditor({
     ["번호 목록", "insertOrderedList", ListOrdered],
   ] as const
   return (
-    <div className="grid w-full max-w-md min-w-0 gap-1.5 rounded-2xl border bg-[var(--ui-field,var(--card))] p-2.5">
+    <div className="@container/editor grid w-full max-w-md min-w-0 gap-1.5 rounded-2xl border bg-[var(--ui-field,var(--card))] p-2.5">
       <div
         role="group"
         aria-label="서식"
@@ -317,10 +317,11 @@ export function RichTextEditor({
           variant={source ? "secondary" : "ghost"}
           aria-pressed={source}
           className="ms-auto"
+          aria-label="Markdown"
           onClick={() => setSource(!source)}
         >
           <Code2 />
-          Markdown
+          <span className="hidden @min-[22rem]/editor:inline">Markdown</span>
         </Button>
       </div>
       {name && <input type="hidden" name={name} value={value} />}

@@ -168,6 +168,7 @@ function Sidebar({
   collapsible?: "offcanvas" | "icon" | "none"
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  const returnFocus = React.useRef<HTMLElement | null>(null)
 
   if (collapsible === "none") {
     return (
@@ -192,6 +193,19 @@ function Sidebar({
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
+          // The controlled mobile sheet has no SheetTrigger. Remember the
+          // actual opener, including a keyboard shortcut from a different control.
+          onOpenAutoFocus={() => {
+            const target = document.activeElement
+            returnFocus.current = target instanceof HTMLElement ? target : null
+          }}
+          onCloseAutoFocus={(event) => {
+            const target = returnFocus.current
+            returnFocus.current = null
+            if (!target?.isConnected || target === document.body) return
+            event.preventDefault()
+            target.focus({ preventScroll: true })
+          }}
           className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
           style={
             {

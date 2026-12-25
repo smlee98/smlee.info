@@ -10,7 +10,8 @@ export default function Example() {
   const region = useRef<HTMLDivElement>(null)
   const inView = useInView(region)
   const pageInView = usePageInView()
-  const [active, setActive] = useState(false)
+  const [phase, setPhase] = useState<"idle" | "active" | "done">("idle")
+  const active = phase === "active"
   return (
     <div
       ref={region}
@@ -18,11 +19,19 @@ export default function Example() {
     >
       <div role="status" className="leading-6 font-medium">
         <TextShimmer active={active && inView && pageInView}>
-          {active ? "응답을 준비하고 있어요…" : "준비를 마쳤어요."}
+          {active
+            ? "응답을 준비하고 있어요…"
+            : phase === "done"
+              ? "준비를 마쳤어요."
+              : "시작하면 답변을 준비해요."}
         </TextShimmer>
       </div>
-      <Button size="xs" variant="secondary" onClick={() => setActive(!active)}>
-        {active ? "완료 보기" : "준비 시작"}
+      <Button
+        size="xs"
+        variant="secondary"
+        onClick={() => setPhase(active ? "done" : "active")}
+      >
+        {active ? "완료 보기" : phase === "done" ? "다시 준비" : "준비 시작"}
       </Button>
     </div>
   )

@@ -13,11 +13,16 @@ const items = [
 export default function Example() {
   const [value, onValueChange] = useState<string[]>([])
   return (
-    <Combobox
-      label="담당 영역"
-      items={items}
-      value={value}
-      onValueChange={onValueChange}
-    />
+    <div className="grid w-full max-w-64 gap-2">
+      <Combobox
+        label="담당 영역"
+        items={items}
+        value={value}
+        onValueChange={onValueChange}
+      />
+      <p className="text-xs text-muted-foreground">
+        담당할 영역을 입력하고 목록에서 하나를 골라요.
+      </p>
+    </div>
   )
 }

@@ -58,9 +58,14 @@ export default function Example() {
       <div className="min-w-0 flex-1 p-2">
         <div className="flex items-center gap-1 text-xs font-medium">
           <SidebarTrigger aria-label="사이드바 토글" />
-          작업실
+          <span>
+            작업실{" "}
+            <span className="font-normal text-muted-foreground md:hidden">
+              · 메뉴
+            </span>
+          </span>
         </div>
-        <div className="grid gap-1 p-2 pt-4 text-sm">
+        <div className="grid gap-1 p-2 pt-3 text-sm">
           <strong>{section === "블로그" ? "블로그 초안" : "내 문서"}</strong>
           <span className="text-xs text-muted-foreground">
             {section === "블로그"

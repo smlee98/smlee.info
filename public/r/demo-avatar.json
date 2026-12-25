@@ -12,7 +12,7 @@
   "files": [
     {
       "path": "src/features/system/examples/avatar.tsx",
-      "content": "\"use client\"\n\nimport { UserRound } from \"lucide-react\"\n\nimport { Avatar, AvatarFallback, AvatarImage } from \"@/components/ui/avatar\"\n\nexport default function Example({\n  size = \"lg\",\n  square = false,\n  fallback = false,\n  status = \"none\",\n}: {\n  size?: \"lg\" | \"default\" | \"sm\"\n  square?: boolean\n  fallback?: boolean\n  status?: \"none\" | \"online\" | \"away\"\n} = {}) {\n  return (\n    <div className=\"flex items-center gap-3\">\n      <span className=\"relative inline-flex\">\n        <Avatar size={size} className={square ? \"rounded-xl\" : undefined}>\n          {!fallback && (\n            <AvatarImage\n              alt=\"푸른 산\"\n              src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%2394bcff'/%3E%3Ccircle cx='26' cy='13' r='6' fill='%23fffed2'/%3E%3Cpath d='M0 30 Q10 5 40 30V40H0' fill='%233c78ec'/%3E%3Cpath d='M0 38 Q20 20 40 23V40H0' fill='%23184088'/%3E%3C/svg%3E\"\n            />\n          )}\n          <AvatarFallback>산</AvatarFallback>\n        </Avatar>\n        {status !== \"none\" && (\n          <span\n            role=\"img\"\n            aria-label={status === \"online\" ? \"온라인\" : \"자리 비움\"}\n            className={\n              status === \"online\"\n                ? \"absolute right-0 bottom-0 size-2.5 rounded-full bg-emerald-500 ring-2 ring-background\"\n                : \"absolute right-0 bottom-0 size-2.5 rounded-full bg-amber-400 ring-2 ring-background\"\n            }\n          />\n        )}\n      </span>\n      <Avatar>\n        <AvatarFallback className=\"bg-purple-200 text-purple-900\">\n          윤\n        </AvatarFallback>\n      </Avatar>\n      <Avatar size=\"sm\" className=\"rounded-lg\">\n        <AvatarFallback className=\"bg-background\">\n          <UserRound size={16} />\n        </AvatarFallback>\n      </Avatar>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { UserRound } from \"lucide-react\"\n\nimport { Avatar, AvatarFallback, AvatarImage } from \"@/components/ui/avatar\"\n\nexport default function Example({\n  size = \"lg\",\n  square = false,\n  fallback = false,\n  status = \"none\",\n}: {\n  size?: \"lg\" | \"default\" | \"sm\"\n  square?: boolean\n  fallback?: boolean\n  status?: \"none\" | \"online\" | \"away\"\n} = {}) {\n  return (\n    <div className=\"flex items-center gap-3\">\n      <span className=\"relative inline-flex\">\n        <Avatar size={size} className={square ? \"rounded-xl\" : undefined}>\n          {!fallback && (\n            <AvatarImage\n              alt=\"푸른 산\"\n              src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%2394bcff'/%3E%3Ccircle cx='26' cy='13' r='6' fill='%23fffed2'/%3E%3Cpath d='M0 30 Q10 5 40 30V40H0' fill='%233c78ec'/%3E%3Cpath d='M0 38 Q20 20 40 23V40H0' fill='%23184088'/%3E%3C/svg%3E\"\n            />\n          )}\n          <AvatarFallback>산</AvatarFallback>\n        </Avatar>\n        {status !== \"none\" && (\n          <span\n            role=\"img\"\n            aria-label={status === \"online\" ? \"온라인\" : \"자리 비움\"}\n            className={\n              status === \"online\"\n                ? \"absolute right-0 bottom-0 size-2.5 rounded-full bg-emerald-500 ring-2 ring-background\"\n                : \"absolute right-0 bottom-0 size-2.5 rounded-full bg-amber-400 ring-2 ring-background\"\n            }\n          />\n        )}\n      </span>\n      <Avatar>\n        <AvatarFallback className=\"bg-purple-200 text-purple-900\">\n          윤\n        </AvatarFallback>\n      </Avatar>\n      <Avatar size=\"sm\" className=\"rounded-lg\">\n        <AvatarFallback className=\"bg-muted text-muted-foreground ring-1 ring-border ring-inset\">\n          <UserRound size={16} />\n        </AvatarFallback>\n      </Avatar>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/avatar.tsx"
     }
@@ -40,6 +40,127 @@
         "path": "@/components/ui/avatar",
         "props": [
           "className"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "Avatar",
+        "path": "@/components/ui/avatar",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AvatarImage",
+        "path": "@/components/ui/avatar",
+        "fields": [
+          {
+            "name": "onLoadingStatusChange",
+            "type": "((status: ImageLoadingStatus) => void)",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "alt",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "src",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLImageElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLImageElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AvatarFallback",
+        "path": "@/components/ui/avatar",
+        "fields": [
+          {
+            "name": "delayMs",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          }
         ]
       }
     ]

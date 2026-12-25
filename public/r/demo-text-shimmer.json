@@ -13,7 +13,7 @@
   "files": [
     {
       "path": "src/features/system/examples/text-shimmer.tsx",
-      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { useInView, usePageInView } from \"motion/react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { TextShimmer } from \"@/components/ui/chat-format\"\n\nexport default function Example() {\n  const region = useRef<HTMLDivElement>(null)\n  const inView = useInView(region)\n  const pageInView = usePageInView()\n  const [active, setActive] = useState(false)\n  return (\n    <div\n      ref={region}\n      className=\"grid min-w-0 justify-items-start gap-3 text-sm\"\n    >\n      <div role=\"status\" className=\"leading-6 font-medium\">\n        <TextShimmer active={active && inView && pageInView}>\n          {active ? \"응답을 준비하고 있어요…\" : \"준비를 마쳤어요.\"}\n        </TextShimmer>\n      </div>\n      <Button size=\"xs\" variant=\"secondary\" onClick={() => setActive(!active)}>\n        {active ? \"완료 보기\" : \"준비 시작\"}\n      </Button>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { useInView, usePageInView } from \"motion/react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { TextShimmer } from \"@/components/ui/chat-format\"\n\nexport default function Example() {\n  const region = useRef<HTMLDivElement>(null)\n  const inView = useInView(region)\n  const pageInView = usePageInView()\n  const [phase, setPhase] = useState<\"idle\" | \"active\" | \"done\">(\"idle\")\n  const active = phase === \"active\"\n  return (\n    <div\n      ref={region}\n      className=\"grid min-w-0 justify-items-start gap-3 text-sm\"\n    >\n      <div role=\"status\" className=\"leading-6 font-medium\">\n        <TextShimmer active={active && inView && pageInView}>\n          {active\n            ? \"응답을 준비하고 있어요…\"\n            : phase === \"done\"\n              ? \"준비를 마쳤어요.\"\n              : \"시작하면 답변을 준비해요.\"}\n        </TextShimmer>\n      </div>\n      <Button\n        size=\"xs\"\n        variant=\"secondary\"\n        onClick={() => setPhase(active ? \"done\" : \"active\")}\n      >\n        {active ? \"완료 보기\" : phase === \"done\" ? \"다시 준비\" : \"준비 시작\"}\n      </Button>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/text-shimmer.tsx"
     }
@@ -34,6 +34,110 @@
           "size",
           "variant",
           "onClick"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "TextShimmer",
+        "path": "@/components/ui/chat-format",
+        "fields": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": false
+          },
+          {
+            "name": "active",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
         ]
       }
     ]

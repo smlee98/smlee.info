@@ -4,7 +4,7 @@ import type { ComponentProps } from "react"
 import { AlertDialog as Primitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
-import { buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import { DialogFooter, DialogHeader } from "@/components/ui/dialog"
 
 const AlertDialog = Primitive.Root
@@ -67,22 +67,32 @@ function AlertDialogDescription({
   )
 }
 function AlertDialogAction({
-  className,
+  asChild,
+  children,
+  variant,
   ...props
-}: ComponentProps<typeof Primitive.Action>) {
+}: ComponentProps<typeof Primitive.Action> & {
+  variant?: ComponentProps<typeof Button>["variant"]
+}) {
   return (
-    <Primitive.Action className={cn(buttonVariants(), className)} {...props} />
+    <Primitive.Action {...props} asChild>
+      <Button asChild={asChild} variant={variant}>
+        {children}
+      </Button>
+    </Primitive.Action>
   )
 }
 function AlertDialogCancel({
-  className,
+  asChild,
+  children,
   ...props
 }: ComponentProps<typeof Primitive.Cancel>) {
   return (
-    <Primitive.Cancel
-      className={cn(buttonVariants({ variant: "outline" }), className)}
-      {...props}
-    />
+    <Primitive.Cancel {...props} asChild>
+      <Button asChild={asChild} variant="outline">
+        {children}
+      </Button>
+    </Primitive.Cancel>
   )
 }
 export {

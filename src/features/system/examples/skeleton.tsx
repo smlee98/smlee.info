@@ -41,7 +41,7 @@ export default function Example() {
         disabled={busy}
         onClick={() => setBusy(true)}
       >
-        {"다시 불러오기"}
+        {busy ? "불러오는 중…" : "다시 불러오기"}
       </Button>
     </div>
   )

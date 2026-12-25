@@ -45,7 +45,7 @@ export default function Example({
         </AvatarFallback>
       </Avatar>
       <Avatar size="sm" className="rounded-lg">
-        <AvatarFallback className="bg-background">
+        <AvatarFallback className="bg-muted text-muted-foreground ring-1 ring-border ring-inset">
           <UserRound size={16} />
         </AvatarFallback>
       </Avatar>

@@ -237,10 +237,19 @@ function AudioPlayerTrack({
         onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)}
         onVolumeChange={(e) => setMuted(e.currentTarget.muted)}
       />
-      <p className="text-sm font-semibold wrap-anywhere">{title}</p>
-      {description && (
-        <p className="text-xs text-muted-foreground">{description}</p>
-      )}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold wrap-anywhere">{title}</p>
+          {description && (
+            <p className="text-xs wrap-anywhere text-muted-foreground">
+              {description}
+            </p>
+          )}
+        </div>
+        <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+          {formatTime(current)} / {formatTime(duration)}
+        </span>
+      </div>
       <div className="mt-2 flex min-w-0 flex-wrap items-center gap-1.5">
         <Button
           type="button"
@@ -260,11 +269,8 @@ function AudioPlayerTrack({
               setCurrent(t)
             }
           }}
-          className="min-w-14 flex-1"
+          className="min-w-20 flex-1"
         />
-        <span className="text-[10px] text-muted-foreground tabular-nums">
-          {formatTime(current)} / {formatTime(duration)}
-        </span>
         <Button
           type="button"
           size="xs"

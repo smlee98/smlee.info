@@ -10,7 +10,7 @@ export default function Example() {
   return (
     <ResizablePanelGroup
       orientation="horizontal"
-      className="h-24 max-w-64 overflow-hidden rounded-2xl border bg-background"
+      className="min-h-28 max-w-64 overflow-hidden rounded-2xl border bg-background"
     >
       <ResizablePanel id="left" defaultSize="52%" minSize="25%">
         <div className="grid size-full place-items-center text-xs">

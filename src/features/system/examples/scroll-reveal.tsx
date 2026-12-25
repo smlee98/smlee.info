@@ -22,7 +22,7 @@ export default function Example() {
       <ScrollScene key={run} title="작업 타임라인">
         {updates.map(([time, copy]) => (
           <ScrollReveal key={time}>
-            <p className="flex items-center gap-2.5 rounded-xl bg-muted/70 px-2.5 py-2 text-xs">
+            <p className="flex items-center gap-2.5 rounded-xl bg-muted/70 px-2.5 py-1.5 text-xs">
               <Clock3
                 aria-hidden
                 className="size-3.5 shrink-0 text-[color:var(--ui-action,var(--primary))]"

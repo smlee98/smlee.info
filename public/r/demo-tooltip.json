@@ -13,7 +13,7 @@
   "files": [
     {
       "path": "src/features/system/examples/tooltip.tsx",
-      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { CloudCheck } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Tooltip,\n  TooltipContent,\n  TooltipProvider,\n  TooltipTrigger,\n} from \"@/components/ui/tooltip\"\n\nexport default function Example({\n  side = \"top\",\n  delay = 0,\n}: { side?: \"top\" | \"right\" | \"bottom\" | \"left\"; delay?: 0 | 300 | 700 } = {}) {\n  const [open, setOpen] = useState(false)\n  const tap = useRef<boolean | null>(null)\n  return (\n    <TooltipProvider delayDuration={delay}>\n      <Tooltip open={open} onOpenChange={setOpen}>\n        <TooltipTrigger asChild>\n          <Button\n            variant=\"tertiary\"\n            size=\"icon-lg\"\n            aria-label=\"자동 저장\"\n            onPointerDown={(e) => {\n              tap.current = e.pointerType === \"touch\" ? !open : null\n            }}\n            onPointerCancel={() => {\n              tap.current = null\n            }}\n            onClick={(e) => {\n              if (tap.current === null || !e.detail) return\n              // Radix normally dismisses the tooltip on click. A touch has no preceding hover.\n              e.preventDefault()\n              setOpen(tap.current)\n              tap.current = null\n            }}\n          >\n            <CloudCheck className=\"size-5\" />\n          </Button>\n        </TooltipTrigger>\n        <TooltipContent side={side}>편집할 때마다 저장해요.</TooltipContent>\n      </Tooltip>\n    </TooltipProvider>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { CloudCheck } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Tooltip,\n  TooltipContent,\n  TooltipProvider,\n  TooltipTrigger,\n} from \"@/components/ui/tooltip\"\n\nexport default function Example({\n  side = \"top\",\n  delay = 0,\n}: { side?: \"top\" | \"right\" | \"bottom\" | \"left\"; delay?: 0 | 300 | 700 } = {}) {\n  const [open, setOpen] = useState(false)\n  const tap = useRef<boolean | null>(null)\n  return (\n    <div className=\"flex w-full max-w-56 items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card px-4 py-2\">\n      <div className=\"grid gap-1 text-left\">\n        <p className=\"text-sm font-medium\">주간 회의록</p>\n        <p className=\"text-xs text-muted-foreground\">저장됨</p>\n      </div>\n      <TooltipProvider delayDuration={delay}>\n        <Tooltip open={open} onOpenChange={setOpen}>\n          <TooltipTrigger asChild>\n            <Button\n              variant=\"tertiary\"\n              size=\"icon\"\n              aria-label=\"자동 저장\"\n              onPointerDown={(e) => {\n                tap.current = e.pointerType === \"touch\" ? !open : null\n              }}\n              onPointerCancel={() => {\n                tap.current = null\n              }}\n              onClick={(e) => {\n                if (tap.current === null || !e.detail) return\n                // Radix normally dismisses the tooltip on click. A touch has no preceding hover.\n                e.preventDefault()\n                setOpen(tap.current)\n                tap.current = null\n              }}\n            >\n              <CloudCheck className=\"size-5\" />\n            </Button>\n          </TooltipTrigger>\n          <TooltipContent side={side}>편집할 때마다 저장해요.</TooltipContent>\n        </Tooltip>\n      </TooltipProvider>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/tooltip.tsx"
     }
@@ -59,6 +59,299 @@
         "path": "@/components/ui/tooltip",
         "props": [
           "side"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "TooltipProvider",
+        "path": "@/components/ui/tooltip",
+        "fields": [
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": false
+          },
+          {
+            "name": "delayDuration",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "0"
+          },
+          {
+            "name": "skipDelayDuration",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "disableHoverableContent",
+            "type": "boolean",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Tooltip",
+        "path": "@/components/ui/tooltip",
+        "fields": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "delayDuration",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "disableHoverableContent",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TooltipTrigger",
+        "path": "@/components/ui/tooltip",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TooltipContent",
+        "path": "@/components/ui/tooltip",
+        "fields": [
+          {
+            "name": "sideOffset",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "6"
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "aria-label",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "((event: PointerDownOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "side",
+            "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+            "optional": true
+          },
+          {
+            "name": "align",
+            "type": "\"center\" | \"start\" | \"end\"",
+            "optional": true
+          },
+          {
+            "name": "alignOffset",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "arrowPadding",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "avoidCollisions",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "collisionBoundary",
+            "type": "Boundary | Boundary[]",
+            "optional": true
+          },
+          {
+            "name": "collisionPadding",
+            "type": "number | Partial<Record<\"top\" | \"right\" | \"bottom\" | \"left\", number>>",
+            "optional": true
+          },
+          {
+            "name": "sticky",
+            "type": "\"partial\" | \"always\"",
+            "optional": true
+          },
+          {
+            "name": "hideWhenDetached",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "updatePositionStrategy",
+            "type": "\"always\" | \"optimized\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
         ]
       }
     ]

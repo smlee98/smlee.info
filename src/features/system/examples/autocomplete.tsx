@@ -13,12 +13,17 @@ const items = [
 export default function Example() {
   const [value, onValueChange] = useState(["design"])
   return (
-    <Autocomplete
-      label="담당 영역"
-      multiple
-      items={items}
-      value={value}
-      onValueChange={onValueChange}
-    />
+    <div className="grid w-full max-w-64 gap-2">
+      <Autocomplete
+        label="담당 영역"
+        multiple
+        items={items}
+        value={value}
+        onValueChange={onValueChange}
+      />
+      <p className="text-xs text-muted-foreground">
+        검색해서 여러 영역을 선택할 수 있어요.
+      </p>
+    </div>
   )
 }

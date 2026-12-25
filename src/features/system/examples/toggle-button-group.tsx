@@ -33,13 +33,6 @@ export default function Example() {
       >
         팀 문서를 한곳에서 정리해요.
       </p>
-      <ToggleGroup type="single" defaultValue="주" aria-label="기간">
-        {["일", "주", "월", "연"].map((v) => (
-          <ToggleGroupItem value={v} disabled={v === "연"} key={v}>
-            {v}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
     </div>
   )
 }

@@ -174,7 +174,7 @@ export function Kanban({
     <div
       role="group"
       aria-label="작업 보드"
-      className="@container grid auto-cols-[minmax(5.5rem,1fr)] grid-flow-col gap-2 overflow-x-auto p-0.5"
+      className="@container grid snap-x auto-cols-[minmax(8.75rem,1fr)] grid-flow-col gap-2 overflow-x-auto overscroll-x-contain p-0.5"
     >
       <span className="sr-only" role="status">
         {announcement}
@@ -182,7 +182,7 @@ export function Kanban({
       {lanes.map((lane, index) => (
         <section
           key={lane.id}
-          className="min-w-0"
+          className="min-w-0 snap-start"
           onDragOver={(e) => {
             if (drag) {
               e.preventDefault()

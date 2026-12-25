@@ -25,7 +25,7 @@ export default function Example() {
           </label>
         ))}
       </RadioGroup>
-      <output className="text-right text-xs text-muted-foreground tabular-nums">
+      <output className="text-center text-sm text-muted-foreground tabular-nums">
         {cycle === "월간" ? "월 12,000원" : "월 9,900원"}
       </output>
     </div>

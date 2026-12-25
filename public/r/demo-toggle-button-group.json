@@ -12,7 +12,7 @@
   "files": [
     {
       "path": "src/features/system/examples/toggle-button-group.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { AlignCenter, AlignLeft, AlignRight } from \"lucide-react\"\n\nimport { ToggleGroup, ToggleGroupItem } from \"@/components/ui/toggle-group\"\n\nexport default function Example() {\n  const [align, setAlign] = useState<\"left\" | \"center\" | \"right\">(\"left\")\n  return (\n    <div className=\"grid justify-items-center gap-3\">\n      <ToggleGroup\n        type=\"single\"\n        aria-label=\"문단 정렬\"\n        value={align}\n        onValueChange={(value) => {\n          if (value) setAlign(value as typeof align)\n        }}\n      >\n        <ToggleGroupItem value=\"left\" aria-label=\"왼쪽\">\n          <AlignLeft />\n        </ToggleGroupItem>\n        <ToggleGroupItem value=\"center\" aria-label=\"가운데\">\n          <AlignCenter />\n        </ToggleGroupItem>\n        <ToggleGroupItem value=\"right\" aria-label=\"오른쪽\">\n          <AlignRight />\n        </ToggleGroupItem>\n      </ToggleGroup>\n      <p\n        className=\"w-52 rounded-xl border bg-card p-2.5 text-xs text-muted-foreground\"\n        style={{ textAlign: align }}\n      >\n        팀 문서를 한곳에서 정리해요.\n      </p>\n      <ToggleGroup type=\"single\" defaultValue=\"주\" aria-label=\"기간\">\n        {[\"일\", \"주\", \"월\", \"연\"].map((v) => (\n          <ToggleGroupItem value={v} disabled={v === \"연\"} key={v}>\n            {v}\n          </ToggleGroupItem>\n        ))}\n      </ToggleGroup>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { AlignCenter, AlignLeft, AlignRight } from \"lucide-react\"\n\nimport { ToggleGroup, ToggleGroupItem } from \"@/components/ui/toggle-group\"\n\nexport default function Example() {\n  const [align, setAlign] = useState<\"left\" | \"center\" | \"right\">(\"left\")\n  return (\n    <div className=\"grid justify-items-center gap-3\">\n      <ToggleGroup\n        type=\"single\"\n        aria-label=\"문단 정렬\"\n        value={align}\n        onValueChange={(value) => {\n          if (value) setAlign(value as typeof align)\n        }}\n      >\n        <ToggleGroupItem value=\"left\" aria-label=\"왼쪽\">\n          <AlignLeft />\n        </ToggleGroupItem>\n        <ToggleGroupItem value=\"center\" aria-label=\"가운데\">\n          <AlignCenter />\n        </ToggleGroupItem>\n        <ToggleGroupItem value=\"right\" aria-label=\"오른쪽\">\n          <AlignRight />\n        </ToggleGroupItem>\n      </ToggleGroup>\n      <p\n        className=\"w-52 rounded-xl border bg-card p-2.5 text-xs text-muted-foreground\"\n        style={{ textAlign: align }}\n      >\n        팀 문서를 한곳에서 정리해요.\n      </p>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/toggle-button-group.tsx"
     }
@@ -26,8 +26,7 @@
           "type",
           "aria-label",
           "value",
-          "onValueChange",
-          "defaultValue"
+          "onValueChange"
         ]
       },
       {
@@ -35,9 +34,160 @@
         "path": "@/components/ui/toggle-group",
         "props": [
           "value",
-          "aria-label",
-          "disabled",
-          "key"
+          "aria-label"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "ToggleGroup",
+        "path": "@/components/ui/toggle-group",
+        "fields": [
+          {
+            "name": "type",
+            "type": "\"single\" | \"multiple\"",
+            "optional": false
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true,
+            "defaultValue": "\"horizontal\""
+          },
+          {
+            "name": "spacing",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "0"
+          },
+          {
+            "name": "value",
+            "type": "string | string[]",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | string[]",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void) | ((value: string[]) => void)",
+            "optional": true
+          },
+          {
+            "name": "rovingFocus",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "variant",
+            "type": "\"default\" | \"outline\" | null",
+            "optional": true
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\" | null",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ToggleGroupItem",
+        "path": "@/components/ui/toggle-group",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "variant",
+            "type": "\"default\" | \"outline\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
         ]
       }
     ]

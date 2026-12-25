@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/resizable.tsx",
-      "content": "\"use client\"\n\nimport {\n  ResizableHandle,\n  ResizablePanel,\n  ResizablePanelGroup,\n} from \"@/components/ui/resizable\"\n\nexport default function Example() {\n  return (\n    <ResizablePanelGroup\n      orientation=\"horizontal\"\n      className=\"h-24 max-w-64 overflow-hidden rounded-2xl border bg-background\"\n    >\n      <ResizablePanel id=\"left\" defaultSize=\"52%\" minSize=\"25%\">\n        <div className=\"grid size-full place-items-center text-xs\">\n          미리보기\n        </div>\n      </ResizablePanel>\n      <ResizableHandle withHandle aria-label=\"패널 너비 조절\" />\n      <ResizablePanel id=\"right\" minSize=\"25%\">\n        <div className=\"grid size-full place-items-center bg-muted text-xs\">\n          설정\n        </div>\n      </ResizablePanel>\n    </ResizablePanelGroup>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport {\n  ResizableHandle,\n  ResizablePanel,\n  ResizablePanelGroup,\n} from \"@/components/ui/resizable\"\n\nexport default function Example() {\n  return (\n    <ResizablePanelGroup\n      orientation=\"horizontal\"\n      className=\"min-h-28 max-w-64 overflow-hidden rounded-2xl border bg-background\"\n    >\n      <ResizablePanel id=\"left\" defaultSize=\"52%\" minSize=\"25%\">\n        <div className=\"grid size-full place-items-center text-xs\">\n          미리보기\n        </div>\n      </ResizablePanel>\n      <ResizableHandle withHandle aria-label=\"패널 너비 조절\" />\n      <ResizablePanel id=\"right\" minSize=\"25%\">\n        <div className=\"grid size-full place-items-center bg-muted text-xs\">\n          설정\n        </div>\n      </ResizablePanel>\n    </ResizablePanelGroup>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/resizable.tsx"
     }
@@ -40,6 +40,216 @@
         "props": [
           "withHandle",
           "aria-label"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "ResizablePanelGroup",
+        "path": "@/components/ui/resizable",
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "defaultLayout",
+            "type": "ResizablePrimitive.Layout",
+            "optional": true
+          },
+          {
+            "name": "disableCursor",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "elementRef",
+            "type": "Ref<HTMLDivElement | null>",
+            "optional": true
+          },
+          {
+            "name": "groupRef",
+            "type": "Ref<ResizablePrimitive.GroupImperativeHandle | null>",
+            "optional": true
+          },
+          {
+            "name": "onLayoutChange",
+            "type": "((layout: ResizablePrimitive.Layout) => void | undefined)",
+            "optional": true
+          },
+          {
+            "name": "onLayoutChanged",
+            "type": "((layout: ResizablePrimitive.Layout, meta: ResizablePrimitive.LayoutChangedMeta) => void)",
+            "optional": true
+          },
+          {
+            "name": "resizeTargetMinimumSize",
+            "type": "{ coarse: number; fine: number; }",
+            "optional": true
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ResizablePanel",
+        "path": "@/components/ui/resizable",
+        "fields": [
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "collapsedSize",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "collapsible",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultSize",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "elementRef",
+            "type": "Ref<HTMLDivElement | null>",
+            "optional": true
+          },
+          {
+            "name": "groupResizeBehavior",
+            "type": "\"preserve-relative-size\" | \"preserve-pixel-size\"",
+            "optional": true
+          },
+          {
+            "name": "maxSize",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "minSize",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "onResize",
+            "type": "((panelSize: ResizablePrimitive.PanelSize, id: string | number | undefined, prevPanelSize: ResizablePrimitive.PanelSize | undefined) => void)",
+            "optional": true
+          },
+          {
+            "name": "panelRef",
+            "type": "Ref<ResizablePrimitive.PanelImperativeHandle | null>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ResizableHandle",
+        "path": "@/components/ui/resizable",
+        "fields": [
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "disableDoubleClick",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "elementRef",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "withHandle",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          }
         ]
       }
     ]

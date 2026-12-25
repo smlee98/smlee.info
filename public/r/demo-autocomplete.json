@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/autocomplete.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Autocomplete } from \"@/components/ui/autocomplete\"\n\nconst items = [\n  { value: \"planning\", label: \"기획\" },\n  { value: \"design\", label: \"디자인\" },\n  { value: \"engineering\", label: \"개발\" },\n  { value: \"qa\", label: \"품질 검수\", disabled: true },\n]\nexport default function Example() {\n  const [value, onValueChange] = useState([\"design\"])\n  return (\n    <Autocomplete\n      label=\"담당 영역\"\n      multiple\n      items={items}\n      value={value}\n      onValueChange={onValueChange}\n    />\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Autocomplete } from \"@/components/ui/autocomplete\"\n\nconst items = [\n  { value: \"planning\", label: \"기획\" },\n  { value: \"design\", label: \"디자인\" },\n  { value: \"engineering\", label: \"개발\" },\n  { value: \"qa\", label: \"품질 검수\", disabled: true },\n]\nexport default function Example() {\n  const [value, onValueChange] = useState([\"design\"])\n  return (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <Autocomplete\n        label=\"담당 영역\"\n        multiple\n        items={items}\n        value={value}\n        onValueChange={onValueChange}\n      />\n      <p className=\"text-xs text-muted-foreground\">\n        검색해서 여러 영역을 선택할 수 있어요.\n      </p>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/autocomplete.tsx"
     }
@@ -26,6 +26,59 @@
           "items",
           "value",
           "onValueChange"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "Autocomplete",
+        "path": "@/components/ui/autocomplete",
+        "fields": [
+          {
+            "name": "label",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "items",
+            "type": "readonly ListBoxItem[]",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "readonly string[]",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string[]) => void",
+            "optional": false
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "allowsCustomValue",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          }
         ]
       }
     ]
