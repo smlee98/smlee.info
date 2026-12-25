@@ -245,7 +245,14 @@ export function groupComponents(
     .filter((section) => section.items.length)
 }
 
-const opening = ["button", "switch", "tabs", "number-roll", "input", "toast"]
+const opening = [
+  "button",
+  "switch",
+  "bottom-tab",
+  "number-roll",
+  "check-result",
+  "line-chart",
+]
 
 // Only the unfiltered index is curated. Category and search results retain their own taxonomy.
 export function showcaseSections(

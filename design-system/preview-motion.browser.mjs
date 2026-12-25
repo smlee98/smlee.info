@@ -220,8 +220,12 @@ try {
   ]) {
     await page.setViewportSize({ width, height: 900 })
     await visit("?q=" + slug)
-    await cue(slug)
     const el = card(slug)
+    // A keyword can yield multiple groups. A cue only runs in the viewport.
+    await el.evaluate((node) =>
+      node.scrollIntoView({ block: "center", behavior: "instant" })
+    )
+    await cue(slug)
     await el.evaluate((node) => {
       for (const a of node.getAnimations({ subtree: true })) {
         if (!a.animationName?.startsWith("preview-")) continue

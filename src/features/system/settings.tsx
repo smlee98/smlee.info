@@ -24,8 +24,8 @@ const labels: Record<string, string> = {
   people: "설정",
   "top-center": "상단",
   "bottom-center": "하단",
-  ring: "테두리",
-  pop: "팝",
+  ring: "원 그리기",
+  pop: "튀어 오르기",
   forward: "왼쪽",
   reverse: "오른쪽",
   cross: "교차",
@@ -118,6 +118,13 @@ export function Settings({
             {detail && <span className="text-muted-foreground">{label}</span>}
             <DemoSelect
               label={label}
+              prefix={
+                !detail && slug === "toggle-button"
+                  ? key === "size"
+                    ? "크기"
+                    : "모양"
+                  : undefined
+              }
               value={current}
               onChange={update}
               className="max-w-32"
@@ -125,7 +132,11 @@ export function Settings({
                 v,
                 (slug === "text-reveal" && v === "line"
                   ? "줄"
-                  : (labels[String(v)] ?? String(v))) + unit,
+                  : slug === "toggle-button" &&
+                      key === "size" &&
+                      v === "default"
+                    ? "보통"
+                    : (labels[String(v)] ?? String(v))) + unit,
               ])}
             />
           </div>

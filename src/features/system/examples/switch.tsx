@@ -16,8 +16,8 @@ export default function Example({
   onEdit?: (next: { comments: boolean } | { digest: boolean }) => void
 } = {}) {
   return (
-    <div className="grid w-full max-w-56 gap-1">
-      <label className="flex cursor-pointer items-center justify-between gap-3 py-2 text-sm font-medium">
+    <div className="grid w-full max-w-56 gap-2">
+      <label className="flex min-h-10 cursor-pointer items-center justify-between gap-3 text-sm font-medium">
         새 댓글 알림
         <Switch
           size={size}
@@ -27,10 +27,10 @@ export default function Example({
           onCheckedChange={(comments) => onEdit?.({ comments })}
         />
       </label>
-      <label className="flex cursor-pointer items-center justify-between gap-3 text-sm font-medium">
+      <label className="flex min-h-10 cursor-pointer items-center justify-between gap-3 text-sm font-medium">
         이메일 요약
         <Switch
-          size="sm"
+          size={size}
           disabled={disabled}
           checked={onEdit ? digest : undefined}
           defaultChecked={digest}

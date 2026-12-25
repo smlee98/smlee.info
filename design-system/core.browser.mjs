@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import fs from "node:fs"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )("playwright-core")
@@ -35,7 +37,7 @@ const cases = {
     await p.waitForTimeout(220)
     assert.equal(await opts.evaluate((el) => getComputedStyle(el).opacity), "1")
     const rect = await button.boundingBox()
-    assert.equal(rect.height, 44)
+    assert.equal(rect.height, 56)
     await button.hover()
     await p.mouse.down()
     for (const delay of [0, 90, 190]) {
@@ -72,13 +74,14 @@ const cases = {
       assert.equal(await button.getAttribute("data-variant"), variant)
     }
     await choose(d, "버튼 크기", "크게")
-    assert.equal((await button.boundingBox()).height, 44)
+    assert.equal((await button.boundingBox()).height, 56)
   },
   "button-group": async (d) => {
     await d.getByLabel("파일 형식").click()
     await p.getByRole("menuitem", { name: "CSV" }).click()
     await d.getByRole("button", { name: "CSV 내보내기" }).click()
-    await d.getByText("준비했어요").waitFor()
+    await expectToast(d, "CSV 파일을 준비했어요.", "준비했어요")
+    await d.getByRole("button", { name: "CSV 내보내기" }).waitFor()
   },
   "close-button": async (d) => {
     await d.getByLabel("닫기").click()
@@ -97,18 +100,21 @@ const cases = {
     assert.equal(await el.getAttribute("aria-pressed"), "true")
   },
   "toggle-button-group": async (d) => {
-    const toggles = d.locator("button")
+    const toggles = d.getByRole("radio")
     await toggles.nth(0).click()
     await toggles.nth(1).click()
     assert.equal(
       await d.locator("p").evaluate((e) => getComputedStyle(e).textAlign),
       "center"
     )
-    await toggles.nth(5).press("ArrowRight")
-    await p.waitForFunction(() => document.activeElement.textContent === "일")
+    await toggles.last().press("ArrowRight")
+    const left = d.getByRole("radio", { name: "왼쪽" })
+    await left.and(p.locator(":focus")).waitFor()
+    await left.press("Space")
+    assert.equal(await left.getAttribute("aria-checked"), "true")
     assert.equal(
-      await p.evaluate(() => document.activeElement.textContent),
-      "일"
+      await d.locator("p").evaluate((e) => getComputedStyle(e).textAlign),
+      "left"
     )
   },
   alert: async (d) => {
@@ -146,7 +152,7 @@ const cases = {
     const status = d.getByRole("status")
     await d.getByRole("button", { name: "새로고침" }).press("Space")
     await status.getByText("업데이트 중").waitFor()
-    await status.getByText("최신 상태예요.").waitFor()
+    await expectToast(d, "받은 편지함을 업데이트했어요.", "최신 상태예요.")
   },
   card: async (d) => {
     await d.getByLabel("저장").click()
@@ -309,7 +315,8 @@ const cases = {
     const btn = d.getByText("보내기")
     await btn.click()
     assert.ok(await btn.isDisabled())
-    await d.getByText("1건 보냈어요").waitFor()
+    await expectToast(d, "메시지를 보냈어요.", "1건 보냈어요")
+    await d.getByText("1건", { exact: true }).waitFor()
   },
   rating: async (d) => {
     await d
@@ -393,14 +400,21 @@ try {
   await p.locator("[data-ui-demo=checkbox]").waitFor()
   await p.getByRole("link", { name: /할 일 체크\s*Checkbox/ }).click()
   await p.waitForFunction(() =>
-    document.querySelector("pre")?.textContent.includes("import")
+    document.querySelector(".code-panel pre")?.textContent.includes("import")
   )
   await p.getByText("코드 복사", { exact: true }).click()
+  const firstCopy = await expectToast(
+    p.locator(".code-panel"),
+    "코드를 복사했어요.",
+    "복사했어요"
+  )
   assert.match(
     await p.evaluate(() => navigator.clipboard.readText()),
     /import.*Checkbox/
   )
+  await firstCopy.waitFor({ state: "hidden" })
   await p.getByText("목록으로", { exact: true }).click()
+  await p.locator("[data-demo=checkbox] .showcase-caption").waitFor()
   await p.waitForFunction(
     () =>
       document.activeElement
@@ -413,13 +427,20 @@ try {
   await choose(preview, "버튼 스타일", "테두리")
   await choose(preview, "버튼 크기", "크게")
   await p.locator("[data-demo=button] [data-show-code]").click()
-  await p.locator("pre").filter({ hasText: 'variant = "outline"' }).waitFor()
-  assert.match(await p.locator("pre").textContent(), /size = "lg"/)
+  await p
+    .locator(".code-panel pre")
+    .filter({ hasText: 'variant = "outline"' })
+    .waitFor()
+  assert.match(await p.locator(".code-panel pre").textContent(), /size = "lg"/)
   await p.getByText("사용한 Props와 접근성", { exact: true }).click()
   await p.locator("dd code").filter({ hasText: "onClick" }).waitFor()
   await choose(preview, "버튼 스타일", "보조")
   await p.getByText("코드 복사", { exact: true }).click()
-  await p.getByText("복사했어요", { exact: true }).waitFor()
+  await expectToast(
+    p.locator(".code-panel"),
+    "코드를 복사했어요.",
+    "복사했어요"
+  )
   assert.match(
     await p.evaluate(() => navigator.clipboard.readText()),
     /variant = "secondary"/

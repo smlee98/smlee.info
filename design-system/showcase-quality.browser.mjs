@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import fs from "node:fs"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )("playwright-core")
@@ -167,7 +169,7 @@ try {
     const path = demo("input-group")
     await path.getByRole("textbox").fill("notes")
     await path.getByRole("button", { name: "주소 복사" }).click()
-    await path.getByText("복사했어요").waitFor()
+    await expectToast(path, "주소를 복사했어요.", "복사했어요")
     assert.equal(
       await page.evaluate(() => navigator.clipboard.readText()),
       "https://smlee.info/notes"

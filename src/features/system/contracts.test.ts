@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs"
 import { createElement as h } from "react"
+import { getRegistryItemUrl, toasterSetup } from "@/utils/registry"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
@@ -152,10 +153,10 @@ describe("studio component contracts", () => {
     expect(first.items.map((i) => i.slug)).toEqual([
       "button",
       "switch",
-      "tabs",
+      "bottom-tab",
       "number-roll",
-      "input",
-      "toast",
+      "check-result",
+      "line-chart",
     ])
     const all = [first, ...rest].flatMap((section) => section.items)
     expect(all.map((i) => i.slug).sort()).toEqual(
@@ -285,8 +286,24 @@ describe("studio component contracts", () => {
         name: string
         files: { path: string; content: string }[]
         registryDependencies?: string[]
+        dependencies?: string[]
+        docs?: string
       }
       expect(item.name).toBe(name)
+      if (
+        name.startsWith("demo-") &&
+        item.files.some((file) => file.content.includes('from "sonner"'))
+      ) {
+        expect(item.dependencies, name).toContain("sonner")
+        expect(item.registryDependencies, name).toContain(
+          getRegistryItemUrl("sonner")
+        )
+        if (name === "demo-toast") expect(item.docs).toBeUndefined()
+        else {
+          expect(item.docs, name).toBe(toasterSetup)
+          expect(item.files[0].content, name).not.toContain("<Toaster")
+        }
+      }
       for (const file of item.files) {
         expect(file.content.replaceAll("\r\n", "\n"), file.path).toBe(
           readFileSync(file.path, "utf8").replaceAll("\r\n", "\n")

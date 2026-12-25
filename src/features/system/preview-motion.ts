@@ -67,8 +67,9 @@ export function observeHints(
       if (!slug || seen.has(slug) || card.matches(":hover")) continue
       if (card.querySelector("[data-preview-loading]")) {
         ready.observe(card, { childList: true, subtree: true })
-        return
+        continue
       }
+      ready.disconnect()
       seen.add(slug)
       arrivals.clear()
       active = card
@@ -80,7 +81,7 @@ export function observeHints(
 
   function schedule() {
     stop()
-    if (arrivals.size && enabled()) timer = window.setTimeout(start, 600)
+    if (arrivals.size && enabled()) timer = window.setTimeout(start, 420)
   }
 
   // One cue per arrival, not a queue that plays the entire viewport.

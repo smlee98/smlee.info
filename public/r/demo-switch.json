@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/switch.tsx",
-      "content": "\"use client\"\n\nimport { Switch } from \"@/components/ui/switch\"\n\nexport default function Example({\n  size = \"default\",\n  comments = true,\n  digest = false,\n  disabled = false,\n  onEdit,\n}: {\n  size?: \"default\" | \"sm\" | \"lg\"\n  comments?: boolean\n  digest?: boolean\n  disabled?: boolean\n  onEdit?: (next: { comments: boolean } | { digest: boolean }) => void\n} = {}) {\n  return (\n    <div className=\"grid w-full max-w-56 gap-1\">\n      <label className=\"flex cursor-pointer items-center justify-between gap-3 py-2 text-sm font-medium\">\n        새 댓글 알림\n        <Switch\n          size={size}\n          disabled={disabled}\n          checked={onEdit ? comments : undefined}\n          defaultChecked={comments}\n          onCheckedChange={(comments) => onEdit?.({ comments })}\n        />\n      </label>\n      <label className=\"flex cursor-pointer items-center justify-between gap-3 text-sm font-medium\">\n        이메일 요약\n        <Switch\n          size=\"sm\"\n          disabled={disabled}\n          checked={onEdit ? digest : undefined}\n          defaultChecked={digest}\n          onCheckedChange={(digest) => onEdit?.({ digest })}\n        />\n      </label>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Switch } from \"@/components/ui/switch\"\n\nexport default function Example({\n  size = \"default\",\n  comments = true,\n  digest = false,\n  disabled = false,\n  onEdit,\n}: {\n  size?: \"default\" | \"sm\" | \"lg\"\n  comments?: boolean\n  digest?: boolean\n  disabled?: boolean\n  onEdit?: (next: { comments: boolean } | { digest: boolean }) => void\n} = {}) {\n  return (\n    <div className=\"grid w-full max-w-56 gap-2\">\n      <label className=\"flex min-h-10 cursor-pointer items-center justify-between gap-3 text-sm font-medium\">\n        새 댓글 알림\n        <Switch\n          size={size}\n          disabled={disabled}\n          checked={onEdit ? comments : undefined}\n          defaultChecked={comments}\n          onCheckedChange={(comments) => onEdit?.({ comments })}\n        />\n      </label>\n      <label className=\"flex min-h-10 cursor-pointer items-center justify-between gap-3 text-sm font-medium\">\n        이메일 요약\n        <Switch\n          size={size}\n          disabled={disabled}\n          checked={onEdit ? digest : undefined}\n          defaultChecked={digest}\n          onCheckedChange={(digest) => onEdit?.({ digest })}\n        />\n      </label>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/switch.tsx"
     }
@@ -26,6 +26,100 @@
           "checked",
           "defaultChecked",
           "onCheckedChange"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "Switch",
+        "path": "@/components/ui/switch",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onCheckedChange",
+            "type": "((checked: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "ChangeEventHandler<HTMLButtonElement, Element>",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
         ]
       }
     ]

@@ -34,6 +34,7 @@ export function PreviewFrame({
   className,
   detail = false,
   eager = false,
+  initial = false,
   configurable = false,
   children,
 }: {
@@ -41,17 +42,23 @@ export function PreviewFrame({
   className?: string
   detail?: boolean
   eager?: boolean
+  initial?: boolean
   configurable?: boolean
   children: ReactNode
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const [near, setNear] = useState(false)
   const hydrated = useIsClient()
-  const visible = hydrated && (detail || eager || near)
+  const visible = initial || (hydrated && (detail || eager || near))
   useEffect(() => {
-    if (detail || eager || near || !ref.current) return
+    if (visible || detail || eager || !ref.current) return
     return observePreview(ref.current, () => setNear(true))
-  }, [detail, eager, near])
+  }, [detail, eager, visible])
+  const loading = (
+    <span data-preview-loading="" role={detail ? "status" : undefined}>
+      {detail && <span className="sr-only">불러오는 중…</span>}
+    </span>
+  )
   return (
     <div
       ref={ref}
@@ -59,38 +66,7 @@ export function PreviewFrame({
       data-configurable={configurable}
       className={detail ? "showcase-detail" : (className ?? "showcase-frame")}
     >
-      <Suspense
-        fallback={
-          <span
-            data-preview-loading=""
-            role={detail ? "status" : undefined}
-            className="flex gap-1 text-muted-foreground"
-          >
-            <span className="sr-only">불러오는 중…</span>
-            <span
-              aria-hidden
-              className="size-1.5 rounded-full bg-current opacity-30"
-            />
-            <span
-              aria-hidden
-              className="size-1.5 rounded-full bg-current opacity-50"
-            />
-            <span
-              aria-hidden
-              className="size-1.5 rounded-full bg-current opacity-30"
-            />
-          </span>
-        }
-      >
-        {visible ? (
-          children
-        ) : (
-          <span
-            data-preview-loading=""
-            className="size-3 rounded-full bg-foreground/10"
-          />
-        )}
-      </Suspense>
+      <Suspense fallback={loading}>{visible ? children : loading}</Suspense>
     </div>
   )
 }

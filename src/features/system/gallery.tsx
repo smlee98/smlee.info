@@ -42,6 +42,8 @@ import { CategoryTabs } from "./category-tabs"
 import { DetailNeighbors, ShareDetail } from "./detail-navigation"
 import { ExamplePanel, InstallPanel, type SourceFile } from "./example-panel"
 import { examples } from "./examples"
+import SaveExample from "./examples/button"
+import SwitchExample from "./examples/switch"
 import {
   extra,
   groupComponents,
@@ -107,7 +109,16 @@ function Example({
   values,
   change,
 }: PreviewProps) {
-  const View = examples[item.slug] ?? scenarios[item.slug]?.view
+  // Reuse the primitives already loaded by the toolbar. Only the save button
+  // can render before hydration: Radix form controls add browser-sized inputs.
+  const hydrated = useIsClient()
+  const initial =
+    item.slug === "button"
+      ? SaveExample
+      : item.slug === "switch"
+        ? SwitchExample
+        : undefined
+  const View = initial ?? examples[item.slug] ?? scenarios[item.slug]?.view
   const selection = [
     "switch",
     "tabs",
@@ -121,6 +132,7 @@ function Example({
     <PreviewFrame
       slug={item.slug}
       detail={detail}
+      initial={item.slug === "button" && !detail}
       eager={eager}
       configurable={settingFields(item.slug, false).length > 0}
     >
@@ -133,7 +145,7 @@ function Example({
           : {})}
         key={item.slug}
       />
-      {!detail && (
+      {!detail && hydrated && (
         <Settings
           slug={item.slug}
           values={values}
@@ -415,7 +427,7 @@ function ComponentGrid({
 }) {
   return (
     <PreviewCollection inventory={sections} connect={connect}>
-      {sections.map(({ group, items }) => (
+      {sections.map(({ group, items }, sectionIndex) => (
         <section data-component-group={group} aria-label={group} key={group}>
           <h2
             className={
@@ -427,7 +439,7 @@ function ComponentGrid({
             {group}
           </h2>
           <ul className="showcase-grid">
-            {items.map((item) => (
+            {items.map((item, index) => (
               <li
                 className="group/card flex min-w-0 flex-col"
                 data-frame={item.frame}
@@ -446,7 +458,7 @@ function ComponentGrid({
                 ) : (
                   <ListPreview
                     item={item}
-                    eager={group === "주요 컴포넌트"}
+                    eager={sectionIndex === 0 && index < (filtered ? 3 : 6)}
                     values={edits[item.slug]}
                     update={update}
                   />
