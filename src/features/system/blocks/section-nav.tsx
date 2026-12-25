@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useState } from "react"
+import { useId, useRef, useState } from "react"
 import { Bell, Check, FileText, Layers3, LayoutGrid } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
@@ -14,6 +14,7 @@ const sections = [
   { value: "inbox", label: "알림", Icon: Bell },
 ] as const
 type Section = (typeof sections)[number]["value"]
+const documents = ["디자인 가이드", "배포 노트"]
 const messages = [
   {
     id: "review",
@@ -30,6 +31,7 @@ export default function Example({
   onChange,
 }: { onChange?: (section: Section) => void } = {}) {
   const title = useId()
+  const summary = useRef<HTMLParagraphElement>(null)
   const [section, setSection] = useState<Section>("overview")
   const [unread, setUnread] = useState(messages.map((row) => row.id))
   const destinations = sections.map(({ value, label, Icon }) => ({
@@ -110,13 +112,19 @@ export default function Example({
                 진행 중
               </Badge>
             </div>
+            <p className="mt-3 text-xs/5 text-muted-foreground">
+              최근 문서 {documents.length}개 ·{" "}
+              {unread.length
+                ? "읽지 않은 알림 " + unread.length + "개"
+                : "읽지 않은 알림이 없어요."}
+            </p>
           </TabsContent>
           <TabsContent value="docs" aria-label="문서">
             <h4 className="text-xl/7 font-semibold tracking-tight break-keep">
               최근 문서
             </h4>
             <ul className="mt-3 divide-y divide-border/65">
-              {["디자인 가이드", "배포 노트"].map((doc) => (
+              {documents.map((doc) => (
                 <li key={doc} className="flex items-center gap-2 py-3 text-sm">
                   <FileText
                     size={16}
@@ -138,13 +146,21 @@ export default function Example({
                 size="sm"
                 variant="ghost"
                 disabled={!unread.length}
-                onClick={() => setUnread([])}
+                onClick={() => {
+                  summary.current?.focus({ preventScroll: true })
+                  setUnread([])
+                }}
               >
                 <Check aria-hidden />
                 모두 읽기
               </Button>
             </div>
-            <p role="status" className="mt-1 text-xs text-muted-foreground">
+            <p
+              ref={summary}
+              tabIndex={-1}
+              role="status"
+              className="mt-1 text-xs text-muted-foreground"
+            >
               {unread.length
                 ? "읽지 않은 알림 " + unread.length + "개"
                 : "알림을 모두 읽었어요."}

@@ -420,7 +420,7 @@ export const patterns = {
       slug: "block-schedule",
       name: "Daily Schedule",
       group: "업무",
-      title: "오늘의 일정",
+      title: "일별 일정",
       wide: false,
       description: "날짜를 옮겨가며 빈 시간에 일정을 추가해요.",
       keywords: "일정 날짜 시간 충돌 agenda calendar",

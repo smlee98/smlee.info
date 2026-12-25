@@ -4,10 +4,12 @@ import { useState } from "react"
 
 import { Agenda, type AgendaEntry } from "@/components/ui/display"
 
+const demoDay = "2026-12-23"
+
 const rows: AgendaEntry[] = [
   {
     id: "1",
-    day: "2026-12-23",
+    day: demoDay,
     time: "10:00",
     title: "주간 미팅",
     detail: "회의실 A",
@@ -15,7 +17,7 @@ const rows: AgendaEntry[] = [
   },
   {
     id: "2",
-    day: "2026-12-23",
+    day: demoDay,
     time: "16:00",
     title: "컴포넌트 검토",
     detail: "디자인 시스템",
@@ -79,11 +81,14 @@ const rows: AgendaEntry[] = [
   },
 ]
 export default function Example() {
-  const [day, setDay] = useState("2026-12-23")
+  const [day, setDay] = useState(demoDay)
   const [view, setView] = useState<"week" | "list">("week")
 
   return (
     <div className="w-full max-w-5xl">
+      <p className="mb-2 px-1 text-xs text-muted-foreground">
+        예시 일정 · 2026년 12월 21일~27일
+      </p>
       <Agenda
         rows={rows}
         day={day}

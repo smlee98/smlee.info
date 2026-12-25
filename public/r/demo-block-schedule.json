@@ -17,7 +17,7 @@
   "files": [
     {
       "path": "src/features/system/blocks/schedule.tsx",
-      "content": "\"use client\"\n\nimport { useId, useRef, useState, type FormEvent } from \"react\"\nimport { CalendarDays, Plus } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { TimeField } from \"@/components/ui/date-picker\"\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport { Agenda, type AgendaEntry } from \"@/components/ui/display\"\nimport { Input } from \"@/components/ui/input\"\n\nconst initial = \"2026-12-24\"\nconst example: AgendaEntry[] = [\n  {\n    id: \"meet\",\n    day: initial,\n    title: \"배포 전 점검\",\n    time: \"10:00\",\n    detail: \"10:00 – 10:30 · 회의실 A\",\n    durationMinutes: 30,\n  },\n  {\n    id: \"review\",\n    day: initial,\n    title: \"디자인 리뷰\",\n    time: \"14:00\",\n    detail: \"14:00 – 15:00 · 작업실\",\n    durationMinutes: 60,\n    tone: \"slate\",\n  },\n  {\n    id: \"plan\",\n    day: \"2026-12-25\",\n    title: \"다음 주 계획\",\n    time: \"11:00\",\n    detail: \"11:00 – 11:30 · 작업실\",\n    durationMinutes: 30,\n  },\n]\nfunction minutes(time: string) {\n  const [h, m] = time.split(\":\").map(Number)\n  return h * 60 + m\n}\nfunction clock(value: number) {\n  return [Math.floor(value / 60), value % 60]\n    .map((n) => String(n).padStart(2, \"0\"))\n    .join(\":\")\n}\nexport default function Example({\n  initialEntries = example,\n  onAdd,\n}: {\n  initialEntries?: AgendaEntry[]\n  onAdd?: (entry: AgendaEntry) => void | Promise<void>\n} = {}) {\n  const id = useId()\n  const [day, setDay] = useState(initial)\n  const [rows, setRows] = useState(initialEntries)\n  const [open, setOpen] = useState(false)\n  const [title, setTitle] = useState(\"\")\n  const [time, setTime] = useState(\"10:00\")\n  const [notice, setNotice] = useState(\"\")\n  const [error, setError] = useState(\"\")\n  const [busy, setBusy] = useState(false)\n  const seq = useRef(0)\n  const lock = useRef(false)\n  async function save(e: FormEvent<HTMLFormElement>) {\n    e.preventDefault()\n    if (lock.current) return\n    const start = minutes(time)\n    if (!title.trim()) {\n      setError(\"일정 이름을 입력해 주세요.\")\n      return\n    }\n    if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time) || start > 1410) {\n      setError(\"23:30 이전에 시작하는 시간을 입력해 주세요.\")\n      return\n    }\n    const conflict = rows.find(\n      (r) =>\n        r.day === day &&\n        start < minutes(r.time) + (r.durationMinutes ?? 30) &&\n        start + 30 > minutes(r.time)\n    )\n    if (conflict) {\n      setError(\"‘\" + conflict.title + \"’ 일정과 겹쳐요. 시간을 바꿔 주세요.\")\n      return\n    }\n    const entry = {\n      id: id + \"-\" + seq.current++,\n      day,\n      title: title.trim(),\n      time,\n      detail: time + \" – \" + clock(start + 30) + \" · 작업실\",\n      durationMinutes: 30,\n    }\n    lock.current = true\n    setBusy(true)\n    try {\n      await onAdd?.(entry)\n      setRows([...rows, entry])\n      setOpen(false)\n      setNotice(entry.title + \" 일정을 추가했어요.\")\n    } catch {\n      setError(\"저장하지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      lock.current = false\n      setBusy(false)\n    }\n  }\n  return (\n    <section\n      className=\"studio-block studio-block-padded grid max-w-[26rem] gap-5 text-sm\"\n      aria-labelledby={id}\n      data-block-preview=\"schedule\"\n    >\n      <header className=\"flex flex-wrap items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <CalendarDays aria-hidden size={17} />\n        </span>\n        <div className=\"min-w-0 flex-1\">\n          <p className=\"text-xs/4 text-muted-foreground\">Studio · 일정</p>\n          <h3\n            id={id}\n            className=\"text-base/5 font-semibold tracking-tight break-keep\"\n          >\n            팀 캘린더\n          </h3>\n        </div>\n        <Dialog\n          open={open}\n          onOpenChange={(value) => {\n            if (!busy) {\n              setOpen(value)\n              if (value) {\n                setTitle(\"\")\n                setTime(\"10:00\")\n                setError(\"\")\n              }\n            }\n          }}\n        >\n          <DialogTrigger asChild>\n            <Button\n              size=\"sm\"\n              type=\"button\"\n              variant=\"secondary\"\n              aria-label=\"일정 추가\"\n              className=\"@max-[17rem]:size-9 @max-[17rem]:px-0\"\n            >\n              <Plus aria-hidden />\n              <span className=\"@max-[17rem]:hidden\">일정 추가</span>\n            </Button>\n          </DialogTrigger>\n          <DialogContent\n            onEscapeKeyDown={(e) => {\n              if (busy) e.preventDefault()\n            }}\n          >\n            <DialogTitle>일정 추가</DialogTitle>\n            <DialogDescription>\n              {day.replaceAll(\"-\", \".\")} · 30분 일정이에요.\n            </DialogDescription>\n            <form className=\"grid gap-4\" noValidate onSubmit={save}>\n              <label className=\"grid gap-1.5 font-medium\">\n                일정 이름\n                <Input\n                  value={title}\n                  onChange={(e) => {\n                    setTitle(e.target.value)\n                    setError(\"\")\n                  }}\n                  maxLength={60}\n                  readOnly={busy}\n                />\n              </label>\n              <TimeField\n                label=\"시작 시간\"\n                value={time}\n                onChange={(event) => {\n                  setTime(event.currentTarget.value)\n                  setError(\"\")\n                }}\n                readOnly={busy}\n              />\n              {error && (\n                <p role=\"alert\" className=\"text-sm text-destructive\">\n                  {error}\n                </p>\n              )}\n              <div className=\"flex justify-end gap-2\">\n                <DialogClose asChild>\n                  <Button type=\"button\" variant=\"ghost\" disabled={busy}>\n                    취소\n                  </Button>\n                </DialogClose>\n                <Button type=\"submit\" loading={busy}>\n                  일정 저장\n                </Button>\n              </div>\n            </form>\n          </DialogContent>\n        </Dialog>\n      </header>\n      <div className=\"min-w-0 @max-[17rem]:[&_nav_input]:text-[13px]! @max-[17rem]:[&_nav>div:first-child]:gap-0 @max-[17rem]:[&_nav>div:first-child]:px-2 @max-[17rem]:[&_nav>div:first-child>div]:gap-0\">\n        <Agenda\n          rows={rows}\n          day={day}\n          onDayChange={(value) => {\n            setDay(value)\n            setNotice(\"\")\n          }}\n        />\n      </div>\n      <footer className=\"flex flex-wrap items-center justify-between gap-1\">\n        <p\n          role=\"status\"\n          className=\"min-w-0 flex-1 text-xs break-keep text-muted-foreground\"\n        >\n          {notice || \"작업실 서울 시간 기준이에요.\"}\n        </p>\n      </footer>\n    </section>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState, type FormEvent } from \"react\"\nimport { CalendarDays, Plus } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { TimeField } from \"@/components/ui/date-picker\"\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport { Agenda, type AgendaEntry } from \"@/components/ui/display\"\nimport { Input } from \"@/components/ui/input\"\n\nconst initial = \"2026-12-24\"\nconst example: AgendaEntry[] = [\n  {\n    id: \"meet\",\n    day: initial,\n    title: \"배포 전 점검\",\n    time: \"10:00\",\n    detail: \"10:30까지 · 회의실 A\",\n    durationMinutes: 30,\n  },\n  {\n    id: \"review\",\n    day: initial,\n    title: \"디자인 리뷰\",\n    time: \"14:00\",\n    detail: \"15:00까지 · 작업실\",\n    durationMinutes: 60,\n    tone: \"slate\",\n  },\n  {\n    id: \"plan\",\n    day: \"2026-12-25\",\n    title: \"다음 주 계획\",\n    time: \"11:00\",\n    detail: \"11:30까지 · 작업실\",\n    durationMinutes: 30,\n  },\n]\nfunction minutes(time: string) {\n  const [h, m] = time.split(\":\").map(Number)\n  return h * 60 + m\n}\nfunction clock(value: number) {\n  return [Math.floor(value / 60), value % 60]\n    .map((n) => String(n).padStart(2, \"0\"))\n    .join(\":\")\n}\nexport default function Example({\n  initialEntries = example,\n  onAdd,\n}: {\n  initialEntries?: AgendaEntry[]\n  onAdd?: (entry: AgendaEntry) => void | Promise<void>\n} = {}) {\n  const id = useId()\n  const [day, setDay] = useState(initial)\n  const [rows, setRows] = useState(initialEntries)\n  const [open, setOpen] = useState(false)\n  const [title, setTitle] = useState(\"\")\n  const [time, setTime] = useState(\"10:00\")\n  const [notice, setNotice] = useState(\"\")\n  const [error, setError] = useState(\"\")\n  const [busy, setBusy] = useState(false)\n  const seq = useRef(0)\n  const lock = useRef(false)\n  async function save(e: FormEvent<HTMLFormElement>) {\n    e.preventDefault()\n    if (lock.current) return\n    const start = minutes(time)\n    if (!title.trim()) {\n      setError(\"일정 이름을 입력해 주세요.\")\n      return\n    }\n    if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time) || start > 1410) {\n      setError(\"23:30 이전에 시작하는 시간을 입력해 주세요.\")\n      return\n    }\n    const conflict = rows.find(\n      (r) =>\n        r.day === day &&\n        start < minutes(r.time) + (r.durationMinutes ?? 30) &&\n        start + 30 > minutes(r.time)\n    )\n    if (conflict) {\n      setError(\"‘\" + conflict.title + \"’ 일정과 겹쳐요. 시간을 바꿔 주세요.\")\n      return\n    }\n    const entry = {\n      id: id + \"-\" + seq.current++,\n      day,\n      title: title.trim(),\n      time,\n      detail: clock(start + 30) + \"까지 · 작업실\",\n      durationMinutes: 30,\n    }\n    lock.current = true\n    setBusy(true)\n    try {\n      await onAdd?.(entry)\n      setRows([...rows, entry])\n      setOpen(false)\n      setNotice(entry.title + \" 일정을 추가했어요.\")\n    } catch {\n      setError(\"저장하지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      lock.current = false\n      setBusy(false)\n    }\n  }\n  return (\n    <section\n      className=\"studio-block studio-block-padded grid max-w-[26rem] gap-5 text-sm\"\n      aria-labelledby={id}\n      data-block-preview=\"schedule\"\n    >\n      <header className=\"flex flex-wrap items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <CalendarDays aria-hidden size={17} />\n        </span>\n        <div className=\"min-w-0 flex-1\">\n          <p className=\"text-xs/4 text-muted-foreground\">Studio · 일정</p>\n          <h3\n            id={id}\n            className=\"text-base/5 font-semibold tracking-tight break-keep\"\n          >\n            팀 캘린더\n          </h3>\n        </div>\n        <Dialog\n          open={open}\n          onOpenChange={(value) => {\n            if (!busy) {\n              setOpen(value)\n              if (value) {\n                setTitle(\"\")\n                setTime(\"10:00\")\n                setError(\"\")\n              }\n            }\n          }}\n        >\n          <DialogTrigger asChild>\n            <Button\n              size=\"sm\"\n              type=\"button\"\n              variant=\"secondary\"\n              aria-label=\"일정 추가\"\n              className=\"@max-[17rem]:size-9 @max-[17rem]:px-0\"\n            >\n              <Plus aria-hidden />\n              <span className=\"@max-[17rem]:hidden\">일정 추가</span>\n            </Button>\n          </DialogTrigger>\n          <DialogContent\n            onEscapeKeyDown={(e) => {\n              if (busy) e.preventDefault()\n            }}\n          >\n            <DialogTitle>일정 추가</DialogTitle>\n            <DialogDescription>\n              {day.replaceAll(\"-\", \".\")} · 30분 일정이에요.\n            </DialogDescription>\n            <form className=\"grid gap-4\" noValidate onSubmit={save}>\n              <label className=\"grid gap-1.5 font-medium\">\n                일정 이름\n                <Input\n                  value={title}\n                  onChange={(e) => {\n                    setTitle(e.target.value)\n                    setError(\"\")\n                  }}\n                  maxLength={60}\n                  readOnly={busy}\n                />\n              </label>\n              <TimeField\n                label=\"시작 시간\"\n                value={time}\n                onChange={(event) => {\n                  setTime(event.currentTarget.value)\n                  setError(\"\")\n                }}\n                readOnly={busy}\n              />\n              {error && (\n                <p role=\"alert\" className=\"text-sm text-destructive\">\n                  {error}\n                </p>\n              )}\n              <div className=\"flex justify-end gap-2\">\n                <DialogClose asChild>\n                  <Button type=\"button\" variant=\"ghost\" disabled={busy}>\n                    취소\n                  </Button>\n                </DialogClose>\n                <Button type=\"submit\" loading={busy}>\n                  일정 저장\n                </Button>\n              </div>\n            </form>\n          </DialogContent>\n        </Dialog>\n      </header>\n      <div className=\"min-w-0 @max-[17rem]:[&_nav_input]:text-[13px]! @max-[17rem]:[&_nav>div:first-child]:gap-0 @max-[17rem]:[&_nav>div:first-child]:px-2 @max-[17rem]:[&_nav>div:first-child>div]:gap-0\">\n        <Agenda\n          rows={rows}\n          day={day}\n          onDayChange={(value) => {\n            setDay(value)\n            setNotice(\"\")\n          }}\n        />\n      </div>\n      <footer className=\"flex flex-wrap items-center justify-between gap-1\">\n        <p\n          role=\"status\"\n          className=\"min-w-0 flex-1 text-xs break-keep text-muted-foreground\"\n        >\n          {notice || \"작업실 서울 시간 기준이에요.\"}\n        </p>\n      </footer>\n    </section>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/block-schedule.tsx"
     }
@@ -103,6 +103,682 @@
           "rows",
           "day",
           "onDayChange"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "Dialog",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "modal",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogTrigger",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogContent",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "showCloseButton",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "showOverlay",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onCloseAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "((event: PointerDownOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onFocusOutside",
+            "type": "((event: FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onInteractOutside",
+            "type": "((event: PointerDownOutsideEvent | FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "deferPointerDownOutside",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "overlayVariant",
+            "type": "\"opaque\" | \"blur\" | \"transparent\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogTitle",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLHeadingElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLHeadingElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogDescription",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLParagraphElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLParagraphElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"default\" | \"secondary\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "autoComplete",
+            "type": "React.HTMLInputAutoCompleteAttribute",
+            "optional": true
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "max",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "maxLength",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "min",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "minLength",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "pattern",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "step",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "React.ChangeEventHandler<HTMLInputElement, HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "autoCapitalize",
+            "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "spellCheck",
+            "type": "Booleanish",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "inputMode",
+            "type": "\"search\" | \"text\" | \"none\" | \"tel\" | \"url\" | \"email\" | \"numeric\" | \"decimal\"",
+            "optional": true
+          },
+          {
+            "name": "onInput",
+            "type": "React.InputEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "React.HTMLInputTypeAttribute",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLInputElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TimeField",
+        "path": "@/components/ui/date-picker",
+        "fields": [
+          {
+            "name": "label",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "max",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "min",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "step",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "ChangeEventHandler<HTMLInputElement, HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "picker",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "HTMLInputTypeAttribute",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLInputElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogClose",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Agenda",
+        "path": "@/components/ui/display",
+        "fields": [
+          {
+            "name": "rows",
+            "type": "AgendaEntry[]",
+            "optional": false
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"ko-KR\""
+          },
+          {
+            "name": "view",
+            "type": "\"list\" | \"week\"",
+            "optional": true,
+            "defaultValue": "\"list\""
+          },
+          {
+            "name": "day",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onDayChange",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "toolbar",
+            "type": "ReactNode",
+            "optional": true
+          }
         ]
       }
     ]

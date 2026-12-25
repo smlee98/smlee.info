@@ -202,7 +202,11 @@ async function flow(width, colorScheme) {
   }
   await sections.getByRole("heading", { name: "작업실 알림" }).waitFor()
   await shot(sections, "unread")
-  await activate(button(sections, "모두 읽기"))
+  const markRead = button(sections, "모두 읽기")
+  if (compact) await markRead.tap()
+  else await markRead.press("Enter")
+  await sections.getByRole("status").and(page.locator(":focus")).waitFor()
+  assert.equal(await markRead.isDisabled(), true)
   if (compact)
     assert.equal(
       await button(sections, "알림").getAttribute("aria-current"),

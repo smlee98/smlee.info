@@ -164,13 +164,19 @@ export default function Example({
               <CheckResult className="size-6" />
             </span>
           )}
-          {status === "error"
-            ? "저장하지 못했어요. 작성한 메모는 그대로예요."
-            : status === "saved"
-              ? "메모를 저장했어요."
-              : status === "reset"
-                ? "저장된 메모로 되돌렸어요."
-                : "변경한 내용을 저장할 수 있어요."}
+          {pending
+            ? "메모를 저장하고 있어요."
+            : status === "error"
+              ? "저장하지 못했어요. 작성한 메모는 그대로예요."
+              : status === "saved"
+                ? "메모를 저장했어요."
+                : status === "reset"
+                  ? "저장된 메모로 되돌렸어요."
+                  : !changed
+                    ? "저장된 메모를 보고 있어요."
+                    : !draft.trim()
+                      ? "저장하려면 메모를 입력해 주세요."
+                      : "저장하지 않은 변경 사항이 있어요."}
         </div>
         <div className="ms-auto flex gap-1">
           <Button

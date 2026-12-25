@@ -16,7 +16,7 @@
   "files": [
     {
       "path": "src/features/system/blocks/section-nav.tsx",
-      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\nimport { Bell, Check, FileText, Layers3, LayoutGrid } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport { BottomTab } from \"@/components/ui/lab-navigation\"\nimport { Tabs, TabsContent, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\n\nconst sections = [\n  { value: \"overview\", label: \"개요\", Icon: LayoutGrid },\n  { value: \"docs\", label: \"문서\", Icon: FileText },\n  { value: \"inbox\", label: \"알림\", Icon: Bell },\n] as const\ntype Section = (typeof sections)[number][\"value\"]\nconst messages = [\n  {\n    id: \"review\",\n    title: \"문서 검토를 요청했어요\",\n    detail: \"김서아 · 디자인 가이드\",\n  },\n  {\n    id: \"publish\",\n    title: \"변경 사항을 공유했어요\",\n    detail: \"박유진 · 배포 노트\",\n  },\n]\nexport default function Example({\n  onChange,\n}: { onChange?: (section: Section) => void } = {}) {\n  const title = useId()\n  const [section, setSection] = useState<Section>(\"overview\")\n  const [unread, setUnread] = useState(messages.map((row) => row.id))\n  const destinations = sections.map(({ value, label, Icon }) => ({\n    value,\n    label:\n      value === \"inbox\" && unread.length\n        ? label + \" · 읽지 않은 알림 \" + unread.length + \"개\"\n        : label,\n    icon: (\n      <span className=\"relative\">\n        <Icon size={18} />\n        {value === \"inbox\" && unread.length > 0 && (\n          <span className=\"absolute -end-2.5 -top-2 grid size-3.5 place-items-center rounded-full bg-(--ui-solid,var(--primary)) text-[9px] text-(--ui-action-fg,var(--primary-foreground))\">\n            {unread.length}\n          </span>\n        )}\n      </span>\n    ),\n  }))\n  function navigate(next: string) {\n    const choice = sections.find((row) => row.value === next)\n    if (!choice || choice.value === section) return\n    setSection(choice.value)\n    onChange?.(choice.value)\n  }\n  return (\n    <section\n      data-block-preview=\"section-nav\"\n      aria-labelledby={title}\n      className=\"studio-block max-w-[50rem] overflow-hidden\"\n    >\n      <Tabs value={section} onValueChange={navigate} className=\"gap-0\">\n        <header className=\"flex flex-wrap items-center gap-3 border-b border-border/65 px-4 py-3 @min-[34rem]:gap-5\">\n          <h3\n            id={title}\n            className=\"flex items-center gap-2 text-sm font-semibold\"\n          >\n            <span className=\"studio-block-icon grid\">\n              <Layers3 size={16} aria-hidden />\n            </span>\n            Studio\n          </h3>\n          <TabsList\n            variant=\"line\"\n            aria-label=\"섹션\"\n            className=\"hidden @min-[30rem]:inline-flex\"\n          >\n            {sections.map(({ value, label, Icon }) => (\n              <TabsTrigger\n                value={value}\n                key={value}\n                aria-label={destinations.find((d) => d.value === value)?.label}\n              >\n                <Icon aria-hidden className=\"size-3.5\" />\n                {label}\n                {value === \"inbox\" && unread.length > 0 && (\n                  <Badge variant=\"secondary\" aria-hidden>\n                    {unread.length}\n                  </Badge>\n                )}\n              </TabsTrigger>\n            ))}\n          </TabsList>\n        </header>\n        <div className=\"min-h-52 p-[clamp(0.875rem,4cqw,1.5rem)]\">\n          <TabsContent value=\"overview\" aria-label=\"개요\">\n            <p className=\"text-xs font-medium text-muted-foreground\">\n              작업실 요약\n            </p>\n            <h4 className=\"mt-1 text-xl/7 font-semibold tracking-tight break-keep\">\n              팀에서 진행 중인 작업\n            </h4>\n            <div className=\"mt-4 flex items-center justify-between gap-2 rounded-2xl border border-border/65 bg-muted/30 p-3.5 text-sm\">\n              <span className=\"min-w-0 font-medium break-keep\">\n                디자인 시스템 개편\n              </span>\n              <Badge variant=\"secondary\" className=\"shrink-0\">\n                진행 중\n              </Badge>\n            </div>\n          </TabsContent>\n          <TabsContent value=\"docs\" aria-label=\"문서\">\n            <h4 className=\"text-xl/7 font-semibold tracking-tight break-keep\">\n              최근 문서\n            </h4>\n            <ul className=\"mt-3 divide-y divide-border/65\">\n              {[\"디자인 가이드\", \"배포 노트\"].map((doc) => (\n                <li key={doc} className=\"flex items-center gap-2 py-3 text-sm\">\n                  <FileText\n                    size={16}\n                    className=\"text-muted-foreground\"\n                    aria-hidden\n                  />\n                  {doc}\n                </li>\n              ))}\n            </ul>\n          </TabsContent>\n          <TabsContent value=\"inbox\" aria-label=\"알림\">\n            <div className=\"flex flex-wrap items-center justify-between gap-2\">\n              <h4 className=\"text-xl/7 font-semibold tracking-tight break-keep\">\n                작업실 알림\n              </h4>\n              <Button\n                type=\"button\"\n                size=\"sm\"\n                variant=\"ghost\"\n                disabled={!unread.length}\n                onClick={() => setUnread([])}\n              >\n                <Check aria-hidden />\n                모두 읽기\n              </Button>\n            </div>\n            <p role=\"status\" className=\"mt-1 text-xs text-muted-foreground\">\n              {unread.length\n                ? \"읽지 않은 알림 \" + unread.length + \"개\"\n                : \"알림을 모두 읽었어요.\"}\n            </p>\n            <ul className=\"mt-2 divide-y divide-border/65\">\n              {messages.map(({ id, title, detail }) => (\n                <li key={id} className=\"flex items-center gap-2.5 py-2.5\">\n                  <span\n                    aria-hidden\n                    className={\n                      \"size-1.5 shrink-0 rounded-full \" +\n                      (unread.includes(id) ? \"bg-primary\" : \"bg-transparent\")\n                    }\n                  />\n                  <div className=\"min-w-0\">\n                    <p className=\"text-sm font-medium break-keep\">{title}</p>\n                    <p className=\"text-xs text-muted-foreground\">{detail}</p>\n                  </div>\n                </li>\n              ))}\n            </ul>\n          </TabsContent>\n        </div>\n        <div className=\"border-t border-border/65 bg-muted/20 p-2 @min-[30rem]:hidden\">\n          <BottomTab\n            label=\"작업실 섹션\"\n            items={destinations}\n            value={section}\n            onValueChange={navigate}\n          />\n        </div>\n      </Tabs>\n    </section>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { Bell, Check, FileText, Layers3, LayoutGrid } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport { BottomTab } from \"@/components/ui/lab-navigation\"\nimport { Tabs, TabsContent, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\n\nconst sections = [\n  { value: \"overview\", label: \"개요\", Icon: LayoutGrid },\n  { value: \"docs\", label: \"문서\", Icon: FileText },\n  { value: \"inbox\", label: \"알림\", Icon: Bell },\n] as const\ntype Section = (typeof sections)[number][\"value\"]\nconst documents = [\"디자인 가이드\", \"배포 노트\"]\nconst messages = [\n  {\n    id: \"review\",\n    title: \"문서 검토를 요청했어요\",\n    detail: \"김서아 · 디자인 가이드\",\n  },\n  {\n    id: \"publish\",\n    title: \"변경 사항을 공유했어요\",\n    detail: \"박유진 · 배포 노트\",\n  },\n]\nexport default function Example({\n  onChange,\n}: { onChange?: (section: Section) => void } = {}) {\n  const title = useId()\n  const summary = useRef<HTMLParagraphElement>(null)\n  const [section, setSection] = useState<Section>(\"overview\")\n  const [unread, setUnread] = useState(messages.map((row) => row.id))\n  const destinations = sections.map(({ value, label, Icon }) => ({\n    value,\n    label:\n      value === \"inbox\" && unread.length\n        ? label + \" · 읽지 않은 알림 \" + unread.length + \"개\"\n        : label,\n    icon: (\n      <span className=\"relative\">\n        <Icon size={18} />\n        {value === \"inbox\" && unread.length > 0 && (\n          <span className=\"absolute -end-2.5 -top-2 grid size-3.5 place-items-center rounded-full bg-(--ui-solid,var(--primary)) text-[9px] text-(--ui-action-fg,var(--primary-foreground))\">\n            {unread.length}\n          </span>\n        )}\n      </span>\n    ),\n  }))\n  function navigate(next: string) {\n    const choice = sections.find((row) => row.value === next)\n    if (!choice || choice.value === section) return\n    setSection(choice.value)\n    onChange?.(choice.value)\n  }\n  return (\n    <section\n      data-block-preview=\"section-nav\"\n      aria-labelledby={title}\n      className=\"studio-block max-w-[50rem] overflow-hidden\"\n    >\n      <Tabs value={section} onValueChange={navigate} className=\"gap-0\">\n        <header className=\"flex flex-wrap items-center gap-3 border-b border-border/65 px-4 py-3 @min-[34rem]:gap-5\">\n          <h3\n            id={title}\n            className=\"flex items-center gap-2 text-sm font-semibold\"\n          >\n            <span className=\"studio-block-icon grid\">\n              <Layers3 size={16} aria-hidden />\n            </span>\n            Studio\n          </h3>\n          <TabsList\n            variant=\"line\"\n            aria-label=\"섹션\"\n            className=\"hidden @min-[30rem]:inline-flex\"\n          >\n            {sections.map(({ value, label, Icon }) => (\n              <TabsTrigger\n                value={value}\n                key={value}\n                aria-label={destinations.find((d) => d.value === value)?.label}\n              >\n                <Icon aria-hidden className=\"size-3.5\" />\n                {label}\n                {value === \"inbox\" && unread.length > 0 && (\n                  <Badge variant=\"secondary\" aria-hidden>\n                    {unread.length}\n                  </Badge>\n                )}\n              </TabsTrigger>\n            ))}\n          </TabsList>\n        </header>\n        <div className=\"min-h-52 p-[clamp(0.875rem,4cqw,1.5rem)]\">\n          <TabsContent value=\"overview\" aria-label=\"개요\">\n            <p className=\"text-xs font-medium text-muted-foreground\">\n              작업실 요약\n            </p>\n            <h4 className=\"mt-1 text-xl/7 font-semibold tracking-tight break-keep\">\n              팀에서 진행 중인 작업\n            </h4>\n            <div className=\"mt-4 flex items-center justify-between gap-2 rounded-2xl border border-border/65 bg-muted/30 p-3.5 text-sm\">\n              <span className=\"min-w-0 font-medium break-keep\">\n                디자인 시스템 개편\n              </span>\n              <Badge variant=\"secondary\" className=\"shrink-0\">\n                진행 중\n              </Badge>\n            </div>\n            <p className=\"mt-3 text-xs/5 text-muted-foreground\">\n              최근 문서 {documents.length}개 ·{\" \"}\n              {unread.length\n                ? \"읽지 않은 알림 \" + unread.length + \"개\"\n                : \"읽지 않은 알림이 없어요.\"}\n            </p>\n          </TabsContent>\n          <TabsContent value=\"docs\" aria-label=\"문서\">\n            <h4 className=\"text-xl/7 font-semibold tracking-tight break-keep\">\n              최근 문서\n            </h4>\n            <ul className=\"mt-3 divide-y divide-border/65\">\n              {documents.map((doc) => (\n                <li key={doc} className=\"flex items-center gap-2 py-3 text-sm\">\n                  <FileText\n                    size={16}\n                    className=\"text-muted-foreground\"\n                    aria-hidden\n                  />\n                  {doc}\n                </li>\n              ))}\n            </ul>\n          </TabsContent>\n          <TabsContent value=\"inbox\" aria-label=\"알림\">\n            <div className=\"flex flex-wrap items-center justify-between gap-2\">\n              <h4 className=\"text-xl/7 font-semibold tracking-tight break-keep\">\n                작업실 알림\n              </h4>\n              <Button\n                type=\"button\"\n                size=\"sm\"\n                variant=\"ghost\"\n                disabled={!unread.length}\n                onClick={() => {\n                  summary.current?.focus({ preventScroll: true })\n                  setUnread([])\n                }}\n              >\n                <Check aria-hidden />\n                모두 읽기\n              </Button>\n            </div>\n            <p\n              ref={summary}\n              tabIndex={-1}\n              role=\"status\"\n              className=\"mt-1 text-xs text-muted-foreground\"\n            >\n              {unread.length\n                ? \"읽지 않은 알림 \" + unread.length + \"개\"\n                : \"알림을 모두 읽었어요.\"}\n            </p>\n            <ul className=\"mt-2 divide-y divide-border/65\">\n              {messages.map(({ id, title, detail }) => (\n                <li key={id} className=\"flex items-center gap-2.5 py-2.5\">\n                  <span\n                    aria-hidden\n                    className={\n                      \"size-1.5 shrink-0 rounded-full \" +\n                      (unread.includes(id) ? \"bg-primary\" : \"bg-transparent\")\n                    }\n                  />\n                  <div className=\"min-w-0\">\n                    <p className=\"text-sm font-medium break-keep\">{title}</p>\n                    <p className=\"text-xs text-muted-foreground\">{detail}</p>\n                  </div>\n                </li>\n              ))}\n            </ul>\n          </TabsContent>\n        </div>\n        <div className=\"border-t border-border/65 bg-muted/20 p-2 @min-[30rem]:hidden\">\n          <BottomTab\n            label=\"작업실 섹션\"\n            items={destinations}\n            value={section}\n            onValueChange={navigate}\n          />\n        </div>\n      </Tabs>\n    </section>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/block-section-nav.tsx"
     }
@@ -86,6 +86,346 @@
           "items",
           "value",
           "onValueChange"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "Tabs",
+        "path": "@/components/ui/tabs",
+        "fields": [
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true,
+            "defaultValue": "\"horizontal\""
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "activationMode",
+            "type": "\"manual\" | \"automatic\"",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TabsList",
+        "path": "@/components/ui/tabs",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"line\" | \"default\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TabsTrigger",
+        "path": "@/components/ui/tabs",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"default\" | \"secondary\" | \"outline\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"danger\" | null",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TabsContent",
+        "path": "@/components/ui/tabs",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "BottomTab",
+        "path": "@/components/ui/lab-navigation",
+        "fields": [
+          {
+            "name": "items",
+            "type": "readonly { value: string; label: string; icon: ReactNode; }[]",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(next: string) => void",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": false
+          }
         ]
       }
     ]

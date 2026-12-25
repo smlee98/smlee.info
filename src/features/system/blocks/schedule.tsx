@@ -23,7 +23,7 @@ const example: AgendaEntry[] = [
     day: initial,
     title: "배포 전 점검",
     time: "10:00",
-    detail: "10:00 – 10:30 · 회의실 A",
+    detail: "10:30까지 · 회의실 A",
     durationMinutes: 30,
   },
   {
@@ -31,7 +31,7 @@ const example: AgendaEntry[] = [
     day: initial,
     title: "디자인 리뷰",
     time: "14:00",
-    detail: "14:00 – 15:00 · 작업실",
+    detail: "15:00까지 · 작업실",
     durationMinutes: 60,
     tone: "slate",
   },
@@ -40,7 +40,7 @@ const example: AgendaEntry[] = [
     day: "2026-12-25",
     title: "다음 주 계획",
     time: "11:00",
-    detail: "11:00 – 11:30 · 작업실",
+    detail: "11:30까지 · 작업실",
     durationMinutes: 30,
   },
 ]
@@ -98,7 +98,7 @@ export default function Example({
       day,
       title: title.trim(),
       time,
-      detail: time + " – " + clock(start + 30) + " · 작업실",
+      detail: clock(start + 30) + "까지 · 작업실",
       durationMinutes: 30,
     }
     lock.current = true

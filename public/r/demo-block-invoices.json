@@ -18,7 +18,7 @@
   "files": [
     {
       "path": "src/features/system/blocks/invoices.tsx",
-      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { ChevronDown, ReceiptText } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n} from \"@/components/ui/collapsible\"\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogTitle,\n} from \"@/components/ui/dialog\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\nimport {\n  Table,\n  TableBody,\n  TableCell,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@/components/ui/table\"\n\nconst invoices = [\n  {\n    id: \"ST-2612-04\",\n    date: \"2026-12-24\",\n    item: \"베이직 · 12월\",\n    amount: 9000,\n    paid: false,\n  },\n  {\n    id: \"ST-2611-07\",\n    date: \"2026-11-24\",\n    item: \"팀 요금제 · 11월\",\n    amount: 18000,\n    paid: true,\n  },\n  {\n    id: \"ST-2610-09\",\n    date: \"2026-10-24\",\n    item: \"팀 요금제 · 10월\",\n    amount: 18000,\n    paid: true,\n  },\n  {\n    id: \"ST-2609-01\",\n    date: \"2026-09-24\",\n    item: \"베이직 · 9월\",\n    amount: 9000,\n    paid: true,\n  },\n]\n\nconst number = new Intl.NumberFormat(\"ko-KR\")\nconst won = (amount: number) => number.format(amount) + \"원\"\n\ntype Invoice = (typeof invoices)[number]\ntype Props = { records?: readonly Invoice[] }\n\nfunction Status({ paid }: { paid: boolean }) {\n  return (\n    <Badge\n      variant=\"secondary\"\n      className={\n        paid\n          ? \"bg-emerald-500/10 text-emerald-800 dark:text-emerald-300\"\n          : \"bg-amber-500/10 text-amber-800 dark:text-amber-200\"\n      }\n    >\n      {paid ? \"결제 완료\" : \"결제 예정\"}\n    </Badge>\n  )\n}\n\nexport default function Example({ records = invoices }: Props = {}) {\n  const id = useId()\n  const [month, setMonth] = useState(\"all\")\n  const [status, setStatus] = useState(\"all\")\n  const [receipt, setReceipt] = useState<Invoice | null>(null)\n  const trigger = useRef<HTMLButtonElement>(null)\n  const months = [...new Set(records.map((row) => row.date.slice(0, 7)))]\n    .sort()\n    .reverse()\n  const rows = records.filter(\n    (row) =>\n      (month === \"all\" || row.date.startsWith(month)) &&\n      (status === \"all\" || row.paid === (status === \"paid\"))\n  )\n  const paid = rows.reduce((sum, row) => sum + (row.paid ? row.amount : 0), 0)\n  function receiptButton(row: Invoice) {\n    return row.paid ? (\n      <Button\n        type=\"button\"\n        size=\"sm\"\n        variant=\"tertiary\"\n        onClick={(event) => {\n          trigger.current = event.currentTarget\n          setReceipt(row)\n        }}\n      >\n        영수증 보기\n      </Button>\n    ) : (\n      <span className=\"text-xs text-muted-foreground\">결제 후 발급</span>\n    )\n  }\n\n  return (\n    <section\n      data-block-preview=\"invoices\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded max-w-[50rem] text-sm\"\n    >\n      <header className=\"flex items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <ReceiptText className=\"size-4\" aria-hidden />\n        </span>\n        <div className=\"min-w-0 flex-1\">\n          <p className=\"text-xs text-muted-foreground\">Studio · 결제</p>\n          <h3 id={id} className=\"text-base/5 font-semibold tracking-tight\">\n            청구 내역\n          </h3>\n        </div>\n        <Badge variant=\"outline\">예시</Badge>\n      </header>\n      <div className=\"mt-5 grid grid-cols-2 items-center gap-2 @min-[28rem]:flex\">\n        <Select value={month} onValueChange={setMonth}>\n          <SelectTrigger\n            aria-label=\"청구 기간\"\n            size=\"sm\"\n            className=\"w-full min-w-0 @min-[28rem]:w-fit\"\n          >\n            <SelectValue />\n          </SelectTrigger>\n          <SelectContent>\n            <SelectItem value=\"all\">전체 기간</SelectItem>\n            {months.map((key) => (\n              <SelectItem key={key} value={key}>\n                {key.slice(0, 4)}년 {Number(key.slice(5))}월\n              </SelectItem>\n            ))}\n          </SelectContent>\n        </Select>\n        <Select value={status} onValueChange={setStatus}>\n          <SelectTrigger\n            aria-label=\"결제 상태\"\n            size=\"sm\"\n            className=\"w-full min-w-0 @min-[28rem]:w-fit\"\n          >\n            <SelectValue />\n          </SelectTrigger>\n          <SelectContent>\n            <SelectItem value=\"all\">전체 상태</SelectItem>\n            <SelectItem value=\"paid\">결제 완료</SelectItem>\n            <SelectItem value=\"upcoming\">결제 예정</SelectItem>\n          </SelectContent>\n        </Select>\n      </div>\n      <div\n        role=\"status\"\n        className=\"my-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground\"\n      >\n        <span>{rows.length}건</span>\n        <span>\n          결제 완료 합계{\" \"}\n          <strong className=\"ms-1 font-semibold text-foreground tabular-nums\">\n            {won(paid)}\n          </strong>\n        </span>\n      </div>\n      {rows.length ? (\n        <>\n          <div className=\"hidden overflow-hidden rounded-xl border border-border/70 @min-[34rem]:block\">\n            <Table aria-label=\"청구 목록\">\n              <TableHeader>\n                <TableRow>\n                  <TableHead scope=\"col\">청구일</TableHead>\n                  <TableHead scope=\"col\">항목</TableHead>\n                  <TableHead scope=\"col\">금액</TableHead>\n                  <TableHead scope=\"col\">상태</TableHead>\n                  <TableHead scope=\"col\">영수증</TableHead>\n                </TableRow>\n              </TableHeader>\n              <TableBody>\n                {rows.map((row) => (\n                  <TableRow key={row.id}>\n                    <TableCell className=\"text-muted-foreground\">\n                      {row.date}\n                    </TableCell>\n                    <TableCell className=\"font-medium\">{row.item}</TableCell>\n                    <TableCell className=\"font-medium tabular-nums\">\n                      {won(row.amount)}\n                    </TableCell>\n                    <TableCell>\n                      <Status paid={row.paid} />\n                    </TableCell>\n                    <TableCell>{receiptButton(row)}</TableCell>\n                  </TableRow>\n                ))}\n              </TableBody>\n            </Table>\n          </div>\n          <ul\n            aria-label=\"청구 목록\"\n            className=\"divide-y divide-border/60 overflow-hidden rounded-xl border border-border/70 @min-[34rem]:hidden\"\n          >\n            {rows.map((row) => (\n              <li key={row.id}>\n                <Collapsible>\n                  <CollapsibleTrigger className=\"group flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-3 text-start outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset\">\n                    <span className=\"min-w-0\">\n                      <span className=\"block text-[13px] font-medium break-keep\">\n                        {row.item}\n                      </span>\n                      <time\n                        dateTime={row.date}\n                        className=\"mt-0.5 block text-xs text-muted-foreground\"\n                      >\n                        {row.date}\n                      </time>\n                    </span>\n                    <span className=\"flex shrink-0 items-center gap-1.5 text-[13px] font-semibold tabular-nums\">\n                      {won(row.amount)}\n                      <ChevronDown\n                        className=\"size-3.5 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none\"\n                        aria-hidden\n                      />\n                    </span>\n                  </CollapsibleTrigger>\n                  <CollapsibleContent className=\"flex flex-wrap items-center justify-between gap-2 px-3 pb-3\">\n                    <Status paid={row.paid} />\n                    {receiptButton(row)}\n                  </CollapsibleContent>\n                </Collapsible>\n              </li>\n            ))}\n          </ul>\n        </>\n      ) : (\n        <p className=\"rounded-xl border border-dashed border-border py-7 text-center text-[13px]/5 break-keep text-muted-foreground\">\n          조건에 맞는 청구 내역이 없어요.\n        </p>\n      )}\n      <Dialog\n        open={!!receipt}\n        onOpenChange={(open) => {\n          if (!open) setReceipt(null)\n        }}\n      >\n        <DialogContent\n          className=\"max-w-[min(24rem,calc(100%-2rem))]\"\n          onCloseAutoFocus={(event) => {\n            event.preventDefault()\n            trigger.current?.focus()\n          }}\n        >\n          <DialogTitle>예시 영수증</DialogTitle>\n          <DialogDescription>\n            실제 증빙으로 사용할 수 없는 예시예요.\n          </DialogDescription>\n          {receipt && (\n            <dl className=\"grid gap-2 rounded-xl bg-muted/55 p-3 text-sm\">\n              {[\n                [\"청구 번호\", receipt.id],\n                [\"청구일\", receipt.date],\n                [\"항목\", receipt.item],\n                [\"결제 금액\", won(receipt.amount)],\n              ].map(([label, value]) => (\n                <div\n                  key={label}\n                  className=\"flex flex-wrap justify-between gap-x-2 gap-y-1\"\n                >\n                  <dt className=\"text-muted-foreground\">{label}</dt>\n                  <dd className=\"font-medium tabular-nums\">{value}</dd>\n                </div>\n              ))}\n            </dl>\n          )}\n          <DialogClose asChild>\n            <Button\n              type=\"button\"\n              variant=\"tertiary\"\n              className=\"justify-self-end\"\n            >\n              확인\n            </Button>\n          </DialogClose>\n        </DialogContent>\n      </Dialog>\n    </section>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { ChevronDown, ReceiptText } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n} from \"@/components/ui/collapsible\"\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogTitle,\n} from \"@/components/ui/dialog\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\nimport {\n  Table,\n  TableBody,\n  TableCell,\n  TableHead,\n  TableHeader,\n  TableRow,\n} from \"@/components/ui/table\"\n\nconst invoices = [\n  {\n    id: \"ST-2612-04\",\n    date: \"2026-12-24\",\n    item: \"베이직 · 12월\",\n    amount: 9000,\n    paid: false,\n  },\n  {\n    id: \"ST-2611-07\",\n    date: \"2026-11-24\",\n    item: \"팀 요금제 · 11월\",\n    amount: 18000,\n    paid: true,\n  },\n  {\n    id: \"ST-2610-09\",\n    date: \"2026-10-24\",\n    item: \"팀 요금제 · 10월\",\n    amount: 18000,\n    paid: true,\n  },\n  {\n    id: \"ST-2609-01\",\n    date: \"2026-09-24\",\n    item: \"베이직 · 9월\",\n    amount: 9000,\n    paid: true,\n  },\n]\n\nconst number = new Intl.NumberFormat(\"ko-KR\")\nconst won = (amount: number) => number.format(amount) + \"원\"\n\ntype Invoice = (typeof invoices)[number]\ntype Props = { records?: readonly Invoice[] }\n\nfunction Status({ paid }: { paid: boolean }) {\n  return (\n    <Badge\n      variant=\"secondary\"\n      className={\n        paid\n          ? \"bg-emerald-500/10 text-emerald-800 dark:text-emerald-300\"\n          : \"bg-amber-500/10 text-amber-800 dark:text-amber-200\"\n      }\n    >\n      {paid ? \"결제 완료\" : \"결제 예정\"}\n    </Badge>\n  )\n}\n\nexport default function Example({ records = invoices }: Props = {}) {\n  const id = useId()\n  const [month, setMonth] = useState(\"all\")\n  const [status, setStatus] = useState(\"all\")\n  const [receipt, setReceipt] = useState<Invoice | null>(null)\n  const trigger = useRef<HTMLButtonElement>(null)\n  const months = [...new Set(records.map((row) => row.date.slice(0, 7)))]\n    .sort()\n    .reverse()\n  const rows = records.filter(\n    (row) =>\n      (month === \"all\" || row.date.startsWith(month)) &&\n      (status === \"all\" || row.paid === (status === \"paid\"))\n  )\n  const paid = rows.reduce((sum, row) => sum + (row.paid ? row.amount : 0), 0)\n  function receiptButton(row: Invoice) {\n    return row.paid ? (\n      <Button\n        type=\"button\"\n        size=\"sm\"\n        variant=\"tertiary\"\n        onClick={(event) => {\n          trigger.current = event.currentTarget\n          setReceipt(row)\n        }}\n      >\n        영수증 보기\n      </Button>\n    ) : (\n      <span className=\"text-xs text-muted-foreground\">결제 후 발급</span>\n    )\n  }\n\n  return (\n    <section\n      data-block-preview=\"invoices\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded max-w-[50rem] text-sm\"\n    >\n      <header className=\"flex items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <ReceiptText className=\"size-4\" aria-hidden />\n        </span>\n        <div className=\"min-w-0 flex-1\">\n          <p className=\"text-xs text-muted-foreground\">Studio · 결제</p>\n          <h3 id={id} className=\"text-base/5 font-semibold tracking-tight\">\n            청구 내역\n          </h3>\n        </div>\n        <Badge variant=\"outline\">예시</Badge>\n      </header>\n      <div className=\"mt-5 grid grid-cols-2 items-center gap-2 @min-[28rem]:flex\">\n        <Select value={month} onValueChange={setMonth}>\n          <SelectTrigger\n            aria-label=\"청구 기간\"\n            size=\"sm\"\n            className=\"w-full min-w-0 @min-[28rem]:w-fit\"\n          >\n            <SelectValue />\n          </SelectTrigger>\n          <SelectContent>\n            <SelectItem value=\"all\">전체 기간</SelectItem>\n            {months.map((key) => (\n              <SelectItem key={key} value={key}>\n                {key.slice(0, 4)}년 {Number(key.slice(5))}월\n              </SelectItem>\n            ))}\n          </SelectContent>\n        </Select>\n        <Select value={status} onValueChange={setStatus}>\n          <SelectTrigger\n            aria-label=\"결제 상태\"\n            size=\"sm\"\n            className=\"w-full min-w-0 @min-[28rem]:w-fit\"\n          >\n            <SelectValue />\n          </SelectTrigger>\n          <SelectContent>\n            <SelectItem value=\"all\">전체 상태</SelectItem>\n            <SelectItem value=\"paid\">결제 완료</SelectItem>\n            <SelectItem value=\"upcoming\">결제 예정</SelectItem>\n          </SelectContent>\n        </Select>\n      </div>\n      <div\n        role=\"status\"\n        className=\"my-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground\"\n      >\n        <span>{rows.length}건</span>\n        <span>\n          결제 완료 합계{\" \"}\n          <strong className=\"ms-1 font-semibold text-foreground tabular-nums\">\n            {won(paid)}\n          </strong>\n        </span>\n      </div>\n      {rows.length ? (\n        <>\n          <div className=\"hidden overflow-hidden rounded-xl border border-border/70 @min-[34rem]:block\">\n            <Table aria-label=\"청구 목록\">\n              <TableHeader>\n                <TableRow>\n                  <TableHead scope=\"col\">청구일</TableHead>\n                  <TableHead scope=\"col\">항목</TableHead>\n                  <TableHead scope=\"col\">금액</TableHead>\n                  <TableHead scope=\"col\">상태</TableHead>\n                  <TableHead scope=\"col\">영수증</TableHead>\n                </TableRow>\n              </TableHeader>\n              <TableBody>\n                {rows.map((row) => (\n                  <TableRow key={row.id}>\n                    <TableCell className=\"text-muted-foreground\">\n                      {row.date}\n                    </TableCell>\n                    <TableCell className=\"font-medium\">{row.item}</TableCell>\n                    <TableCell className=\"font-medium tabular-nums\">\n                      {won(row.amount)}\n                    </TableCell>\n                    <TableCell>\n                      <Status paid={row.paid} />\n                    </TableCell>\n                    <TableCell>{receiptButton(row)}</TableCell>\n                  </TableRow>\n                ))}\n              </TableBody>\n            </Table>\n          </div>\n          <ul\n            aria-label=\"청구 목록\"\n            className=\"divide-y divide-border/60 overflow-hidden rounded-xl border border-border/70 @min-[34rem]:hidden\"\n          >\n            {rows.map((row) => (\n              <li key={row.id}>\n                <Collapsible>\n                  <CollapsibleTrigger className=\"group flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-3 text-start outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset\">\n                    <span className=\"min-w-0\">\n                      <span className=\"block text-[13px] font-medium break-keep\">\n                        {row.item}\n                      </span>\n                      <span className=\"mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-xs text-muted-foreground\">\n                        <time dateTime={row.date}>{row.date}</time>\n                        <span\n                          className={\n                            row.paid\n                              ? \"text-emerald-800 dark:text-emerald-300\"\n                              : \"text-amber-800 dark:text-amber-200\"\n                          }\n                        >\n                          {row.paid ? \"완료\" : \"예정\"}\n                        </span>\n                      </span>\n                    </span>\n                    <span className=\"flex shrink-0 items-center gap-1.5 text-[13px] font-semibold tabular-nums\">\n                      {won(row.amount)}\n                      <ChevronDown\n                        className=\"size-3.5 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none\"\n                        aria-hidden\n                      />\n                    </span>\n                  </CollapsibleTrigger>\n                  <CollapsibleContent className=\"flex flex-wrap items-center justify-between gap-2 px-3 pb-3\">\n                    <span className=\"text-xs text-muted-foreground\">\n                      {row.id}\n                    </span>\n                    {receiptButton(row)}\n                  </CollapsibleContent>\n                </Collapsible>\n              </li>\n            ))}\n          </ul>\n        </>\n      ) : (\n        <p className=\"rounded-xl border border-dashed border-border py-7 text-center text-[13px]/5 break-keep text-muted-foreground\">\n          조건에 맞는 청구 내역이 없어요.\n        </p>\n      )}\n      <Dialog\n        open={!!receipt}\n        onOpenChange={(open) => {\n          if (!open) setReceipt(null)\n        }}\n      >\n        <DialogContent\n          className=\"max-w-[min(24rem,calc(100%-2rem))]\"\n          onCloseAutoFocus={(event) => {\n            event.preventDefault()\n            trigger.current?.focus()\n          }}\n        >\n          <DialogTitle>예시 영수증</DialogTitle>\n          <DialogDescription>\n            실제 증빙으로 사용할 수 없는 예시예요.\n          </DialogDescription>\n          {receipt && (\n            <dl className=\"grid gap-2 rounded-xl bg-muted/55 p-3 text-sm\">\n              {[\n                [\"청구 번호\", receipt.id],\n                [\"청구일\", receipt.date],\n                [\"항목\", receipt.item],\n                [\"결제 금액\", won(receipt.amount)],\n              ].map(([label, value]) => (\n                <div\n                  key={label}\n                  className=\"flex flex-wrap justify-between gap-x-2 gap-y-1\"\n                >\n                  <dt className=\"text-muted-foreground\">{label}</dt>\n                  <dd className=\"font-medium tabular-nums\">{value}</dd>\n                </div>\n              ))}\n            </dl>\n          )}\n          <DialogClose asChild>\n            <Button\n              type=\"button\"\n              variant=\"tertiary\"\n              className=\"justify-self-end\"\n            >\n              확인\n            </Button>\n          </DialogClose>\n        </DialogContent>\n      </Dialog>\n    </section>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/block-invoices.tsx"
     }
@@ -167,6 +167,969 @@
         "path": "@/components/ui/dialog",
         "props": [
           "asChild"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"default\" | \"secondary\" | \"outline\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"danger\" | null",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Select",
+        "path": "@/components/ui/select",
+        "fields": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "autoComplete",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "form",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SelectTrigger",
+        "path": "@/components/ui/select",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SelectValue",
+        "path": "@/components/ui/select",
+        "fields": [
+          {
+            "name": "placeholder",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SelectContent",
+        "path": "@/components/ui/select",
+        "fields": [
+          {
+            "name": "position",
+            "type": "\"item-aligned\" | \"popper\"",
+            "optional": true,
+            "defaultValue": "\"item-aligned\""
+          },
+          {
+            "name": "sideOffset",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "5"
+          },
+          {
+            "name": "align",
+            "type": "\"center\" | \"start\" | \"end\"",
+            "optional": true,
+            "defaultValue": "\"center\""
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "onCloseAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "((event: PointerDownOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "side",
+            "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+            "optional": true
+          },
+          {
+            "name": "alignOffset",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "arrowPadding",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "avoidCollisions",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "collisionBoundary",
+            "type": "Boundary | Boundary[]",
+            "optional": true
+          },
+          {
+            "name": "collisionPadding",
+            "type": "number | Partial<Record<\"top\" | \"right\" | \"bottom\" | \"left\", number>>",
+            "optional": true
+          },
+          {
+            "name": "sticky",
+            "type": "\"partial\" | \"always\"",
+            "optional": true
+          },
+          {
+            "name": "hideWhenDetached",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "updatePositionStrategy",
+            "type": "\"always\" | \"optimized\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SelectItem",
+        "path": "@/components/ui/select",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "textValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Table",
+        "path": "@/components/ui/table",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLTableElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLTableElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TableHeader",
+        "path": "@/components/ui/table",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLTableSectionElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLTableSectionElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TableRow",
+        "path": "@/components/ui/table",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLTableRowElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLTableRowElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TableHead",
+        "path": "@/components/ui/table",
+        "fields": [
+          {
+            "name": "scope",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLTableHeaderCellElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLTableHeaderCellElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TableBody",
+        "path": "@/components/ui/table",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLTableSectionElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLTableSectionElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TableCell",
+        "path": "@/components/ui/table",
+        "fields": [
+          {
+            "name": "colSpan",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLTableDataCellElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLTableDataCellElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Collapsible",
+        "path": "@/components/ui/collapsible",
+        "fields": [
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CollapsibleTrigger",
+        "path": "@/components/ui/collapsible",
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CollapsibleContent",
+        "path": "@/components/ui/collapsible",
+        "fields": [
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Dialog",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "modal",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogContent",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "showCloseButton",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "showOverlay",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onCloseAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "((event: PointerDownOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onFocusOutside",
+            "type": "((event: FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onInteractOutside",
+            "type": "((event: PointerDownOutsideEvent | FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "deferPointerDownOutside",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "overlayVariant",
+            "type": "\"opaque\" | \"blur\" | \"transparent\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogTitle",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLHeadingElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLHeadingElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogDescription",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLParagraphElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLParagraphElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogClose",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
         ]
       }
     ]

@@ -29,6 +29,10 @@ export default function Example({
   const heading = useRef<HTMLHeadingElement>(null)
   const available = (i: number) => (i + date.getDate()) % 3 !== 1
   const selected = display.format(date)
+  function revealHeading() {
+    heading.current?.focus({ preventScroll: true })
+    heading.current?.scrollIntoView({ block: "nearest" })
+  }
   async function confirm(e: FormEvent) {
     e.preventDefault()
     if (!time || busy.current) return
@@ -38,9 +42,7 @@ export default function Example({
     try {
       await onBook?.({ date: new Date(date), time })
       setSaved(true)
-      requestAnimationFrame(() =>
-        heading.current?.focus({ preventScroll: true })
-      )
+      requestAnimationFrame(revealHeading)
     } catch {
       setError("예약하지 못했어요. 다시 시도해 주세요.")
     } finally {
@@ -63,7 +65,7 @@ export default function Example({
             tabIndex={-1}
             ref={heading}
             id={id + "-title"}
-            className="text-base/5 font-semibold tracking-tight break-keep outline-none"
+            className="scroll-mt-[var(--gallery-scroll-offset,4rem)] scroll-mb-20 text-base/5 font-semibold tracking-tight break-keep outline-none"
           >
             {saved ? "예약 시간을 선택했어요" : "팀 킥오프 예약"}
           </h2>
@@ -93,9 +95,7 @@ export default function Example({
             className="justify-self-start"
             onClick={() => {
               setSaved(false)
-              requestAnimationFrame(() =>
-                heading.current?.focus({ preventScroll: true })
-              )
+              requestAnimationFrame(revealHeading)
             }}
           >
             다시 선택

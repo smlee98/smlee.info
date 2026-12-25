@@ -225,12 +225,18 @@ export default function Example({ records = invoices }: Props = {}) {
                       <span className="block text-[13px] font-medium break-keep">
                         {row.item}
                       </span>
-                      <time
-                        dateTime={row.date}
-                        className="mt-0.5 block text-xs text-muted-foreground"
-                      >
-                        {row.date}
-                      </time>
+                      <span className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-xs text-muted-foreground">
+                        <time dateTime={row.date}>{row.date}</time>
+                        <span
+                          className={
+                            row.paid
+                              ? "text-emerald-800 dark:text-emerald-300"
+                              : "text-amber-800 dark:text-amber-200"
+                          }
+                        >
+                          {row.paid ? "완료" : "예정"}
+                        </span>
+                      </span>
                     </span>
                     <span className="flex shrink-0 items-center gap-1.5 text-[13px] font-semibold tabular-nums">
                       {won(row.amount)}
@@ -241,7 +247,9 @@ export default function Example({ records = invoices }: Props = {}) {
                     </span>
                   </CollapsibleTrigger>
                   <CollapsibleContent className="flex flex-wrap items-center justify-between gap-2 px-3 pb-3">
-                    <Status paid={row.paid} />
+                    <span className="text-xs text-muted-foreground">
+                      {row.id}
+                    </span>
                     {receiptButton(row)}
                   </CollapsibleContent>
                 </Collapsible>
