@@ -49,7 +49,7 @@
 
 /* Frames describe available space. Product controls keep their own skin and motion. */
 :is([data-ui-theme="studio"], [data-ui-theme="featured"]) {
-  --show-paper: var(--background);
+  --show-paper: color-mix(in srgb, var(--background), var(--muted) 75%);
   --show-stage: color-mix(in srgb, var(--background), #8194af 7%);
   --show-line: color-mix(in srgb, var(--foreground) 10%, transparent);
   --show-gap: 20px;
@@ -64,6 +64,7 @@
   --show-line: color-mix(in srgb, #cbd9f1 14%, transparent);
 }
 [data-ui-theme="featured"] {
+  --show-paper: var(--background);
   --show-accent: var(--ui-action);
   --show-height: 172px;
   --show-row: 18px;
@@ -120,38 +121,34 @@
   align-items: center;
   justify-content: center;
   min-width: 0;
-  background: var(--show-paper);
   border-radius: var(--show-radius);
   padding: 20px 16px;
-  box-shadow: inset 0 0 0 1px var(--show-line);
 }
-.showcase-grid > li {
+[data-ui-theme="featured"] .showcase-grid > li {
   align-self: start;
 }
-[data-component-group="주요 컴포넌트"] .showcase-grid > li {
-  align-self: stretch;
+[data-ui-theme="featured"] .showcase-frame {
+  box-shadow: inset 0 0 0 1px var(--show-line);
 }
 .showcase-frame {
   flex: 1;
   min-height: var(--show-height);
+  background: var(--show-paper);
 }
 .showcase-frame[data-configurable="true"] {
-  padding-block: 48px 56px;
+  padding-block: 56px;
 }
 [data-frame="group"] > .showcase-frame {
   padding-inline: 20px;
 }
-[data-frame="scene"] > .showcase-frame,
-[data-frame="wide"] > .showcase-frame,
-.showcase-detail {
-  background: var(--show-stage);
-  box-shadow: none;
+[data-frame="scene"] > .showcase-frame {
   min-height: 260px;
 }
 [data-frame="wide"] > .showcase-frame {
   min-height: 330px;
 }
 .showcase-detail {
+  background: var(--show-stage);
   min-height: 320px;
   padding: clamp(16px, 4vw, 36px);
   flex-direction: column;
@@ -253,7 +250,7 @@
     --show-row: 22px;
   }
   .showcase-frame[data-configurable="true"] {
-    padding-block: 36px 64px;
+    padding-block: 64px;
   }
   .showcase-frame > [data-slot="demo-controls"] {
     inset-inline: 8px;

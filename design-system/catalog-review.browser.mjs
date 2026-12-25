@@ -84,6 +84,7 @@ try {
             !el.matches("style,script,[hidden],.sr-only")
         )
         const caption = n.querySelector(".showcase-caption")
+        const surface = getComputedStyle(frame)
         // The spotlight canvas is an intentional full-bleed interactive background.
         const overlap =
           controls && slug !== "dot-grid-spotlight"
@@ -133,6 +134,10 @@ try {
           ),
           row: !!controls && rect(controls).height > 40,
           missing: !caption,
+          top: rect(n).top,
+          captionTop: caption && rect(caption).top,
+          background: surface.backgroundColor,
+          framed: surface.boxShadow !== "none" || surface.borderWidth !== "0px",
           width: rect(frame).width,
           height: rect(frame).height,
         }
@@ -201,9 +206,30 @@ try {
     await page.close()
     assert.deepEqual(errors, [])
     assert.deepEqual(duplicates, [])
+    assert.equal(new Set(audit.map((card) => card.background)).size, 1)
+    // Share tracks within a row, not a fixed height across the entire gallery.
+    const rows = new Map()
+    for (const card of audit) {
+      const first = rows.get(card.top)
+      if (!first) {
+        rows.set(card.top, card)
+        continue
+      }
+      const pair = width + "px: " + first.slug + " / " + card.slug
+      assert.equal(card.height, first.height, pair + " preview height")
+      assert.equal(
+        card.captionTop,
+        first.captionTop,
+        pair + " caption alignment"
+      )
+    }
     const badCards = audit.filter(
       (a) =>
-        a.missing || a.protrude.length || a.overlap.length || a.overflow > 1
+        a.missing ||
+        a.framed ||
+        a.protrude.length ||
+        a.overlap.length ||
+        a.overflow > 1
     )
     assert.deepEqual(
       badCards,

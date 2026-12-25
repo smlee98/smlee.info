@@ -42,7 +42,9 @@
 
 ## Components
 
-제품은 `src/components/ui`, 시연 상태와 예시는 `src/features/system/examples`, 목록과 배치는 `gallery.tsx`와 `groups.ts`가 소유한다. 정적 요소는 읽을 문맥을 제공하고, 선택은 바뀐 위치를 보여주며, 요청은 실제 완료와 실패를 구분한다. 차트·표·대화처럼 공간이 필요한 예제는 작은 버튼과 같은 높이에 억지로 넣지 않는다.
+제품은 `src/components/ui`, 시연 상태와 예시는 `src/features/system/examples`, 목록과 배치는 `gallery.tsx`와 `groups.ts`가 소유한다. 정적 요소는 읽을 문맥을 제공하고, 선택은 바뀐 위치를 보여주며, 요청은 실제 완료와 실패를 구분한다.
+
+컴포넌트 목록은 테두리 없는 중립색 배경에 예제를 가로·세로 중앙 정렬한다. 같은 행은 가장 큰 예제에 맞춰 미리보기 높이와 제목 시작선을 공유한다. 차트·표·대화에 필요한 높이는 다른 행에 적용하지 않는다.
 
 ## Accessibility
 

@@ -448,7 +448,7 @@ function ComponentGrid({
           <ul className="showcase-grid">
             {items.map((item, index) => (
               <li
-                className="group/card flex min-w-0 flex-col"
+                className="group/card row-span-2 grid min-w-0 grid-cols-1 grid-rows-subgrid gap-y-0"
                 data-frame={item.frame}
                 data-behavior={item.behavior}
                 data-playback={item.playback}
