@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/pie-chart.tsx",
-      "content": "\"use client\"\n\nimport { PieChart } from \"@/components/ui/chart\"\n\nconst data = [\n  { label: \"문서\", data: 58 },\n  { label: \"검색\", data: 29 },\n  { label: \"챗\", data: 13 },\n]\nconst series = [\n  {\n    key: \"data\",\n    label: \"비율\",\n    color: \"var(--ui-solid,var(--ui-action,#2563eb))\",\n  },\n]\n\nexport default function Example() {\n  return <PieChart data={data} series={series} title=\"기능별 이용률\" unit=\"%\" />\n}\n",
+      "content": "\"use client\"\n\nimport { PieChart } from \"@/components/ui/chart\"\n\nconst data = [\n  { label: \"문서\", data: 58 },\n  { label: \"검색\", data: 29 },\n  { label: \"대화\", data: 13 },\n]\nconst series = [\n  {\n    key: \"data\",\n    label: \"비중\",\n    color: \"var(--ui-solid,var(--ui-action,#2563eb))\",\n  },\n]\n\nexport default function Example() {\n  return (\n    <PieChart data={data} series={series} title=\"기능별 이용 비중\" unit=\"%\" />\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/pie-chart.tsx"
     }
@@ -25,6 +25,104 @@
           "series",
           "title",
           "unit"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "PieChart",
+        "path": "@/components/ui/chart",
+        "fields": [
+          {
+            "name": "data",
+            "type": "readonly ChartDatum[]",
+            "optional": false
+          },
+          {
+            "name": "series",
+            "type": "readonly ChartSeries[]",
+            "optional": false
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultActive",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "tooltip",
+            "type": "ComponentType<ChartTooltipProps>",
+            "optional": true
+          },
+          {
+            "name": "showLegend",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "plotWidth",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "stacked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "radarMax",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "innerRadius",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "interactiveLegend",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "selectedSlice",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "onSliceSelect",
+            "type": "((index: number) => void)",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
         ]
       }
     ]

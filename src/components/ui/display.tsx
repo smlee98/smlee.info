@@ -768,7 +768,7 @@ export function KPI({
                 ? "text-muted-foreground"
                 : trend > 0
                   ? "text-emerald-700 dark:text-emerald-300"
-                  : "text-destructive"
+                  : "text-red-700 dark:text-red-300"
             )}
           >
             {trend === 0 ? null : trend > 0 ? (

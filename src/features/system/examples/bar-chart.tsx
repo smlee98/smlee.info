@@ -3,19 +3,19 @@
 import { BarChart } from "@/components/ui/chart"
 
 const data = [
-  { label: "월", traffic: 41, signups: 18 },
-  { label: "화", traffic: 58, signups: -12 },
-  { label: "수", traffic: 54, signups: 30 },
-  { label: "목", traffic: 76, signups: 48 },
-  { label: "금", traffic: 91, signups: 52 },
+  { label: "월", added: 41, removed: -18 },
+  { label: "화", added: 58, removed: -12 },
+  { label: "수", added: 54, removed: -30 },
+  { label: "목", added: 76, removed: -48 },
+  { label: "금", added: 91, removed: -52 },
 ]
 const series = [
   {
-    key: "traffic",
+    key: "added",
     label: "추가",
     color: "var(--ui-solid,var(--ui-action,#2563eb))",
   },
-  { key: "signups", label: "순증", color: "#0d9f89" },
+  { key: "removed", label: "삭제", color: "#0d9f89" },
 ]
 
 export default function Example({
@@ -28,7 +28,8 @@ export default function Example({
       loading={dataset === "불러오는 중"}
       data={dataset === "빈 데이터" ? [] : data}
       series={series}
-      title="작업 추가와 순증"
+      unit="건"
+      title="작업 증감"
     />
   )
 }

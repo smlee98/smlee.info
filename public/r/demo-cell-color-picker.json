@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/cell-color-picker.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { blue, ColorPicker } from \"@/components/ui/color-picker\"\n\nexport default function Example() {\n  const [value, setValue] = useState(blue)\n  return (\n    <div className=\"flex items-center gap-3 rounded-xl border border-border/70 bg-card px-3 py-1.5\">\n      <span className=\"text-sm\">레이블 색상</span>\n      <ColorPicker value={value} onValueChange={setValue} />\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { blue, ColorPicker } from \"@/components/ui/color-picker\"\n\nexport default function Example() {\n  const [value, setValue] = useState(blue)\n  return (\n    <div className=\"w-full max-w-72 overflow-hidden rounded-2xl border border-border/70 bg-card\">\n      <table className=\"w-full table-fixed text-left text-sm\">\n        <thead className=\"bg-muted/60 text-xs text-muted-foreground\">\n          <tr>\n            <th scope=\"col\" className=\"w-[40%] px-3 py-2.5 font-medium\">\n              팀\n            </th>\n            <th scope=\"col\" className=\"px-2 py-2.5 font-medium\">\n              레이블 색상\n            </th>\n          </tr>\n        </thead>\n        <tbody>\n          <tr className=\"border-t border-border/70\">\n            <th scope=\"row\" className=\"px-3 py-3 font-medium break-keep\">\n              디자인\n            </th>\n            <td className=\"h-14 px-2 py-2\">\n              <ColorPicker value={value} onValueChange={setValue} />\n            </td>\n          </tr>\n        </tbody>\n      </table>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/cell-color-picker.tsx"
     }
@@ -23,6 +23,24 @@
         "props": [
           "value",
           "onValueChange"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "ColorPicker",
+        "path": "@/components/ui/color-picker",
+        "fields": [
+          {
+            "name": "value",
+            "type": "Color",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: Color) => void",
+            "optional": false
+          }
         ]
       }
     ]

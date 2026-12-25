@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/cell-switch.tsx",
-      "content": "\"use client\"\n\nimport { Switch } from \"@/components/ui/switch\"\n\nexport default function Example() {\n  return (\n    <label className=\"flex w-full max-w-56 items-center justify-between rounded-xl border border-border/70 bg-card px-3 py-2 text-sm\">\n      공개 상태\n      <Switch size=\"sm\" defaultChecked />\n    </label>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Switch } from \"@/components/ui/switch\"\n\nexport default function Example() {\n  return (\n    <div className=\"w-full max-w-72 overflow-hidden rounded-2xl border border-border/70 bg-card\">\n      <table className=\"w-full table-fixed text-left text-sm\">\n        <thead className=\"bg-muted/60 text-xs text-muted-foreground\">\n          <tr>\n            <th scope=\"col\" className=\"w-[40%] px-3 py-2.5 font-medium\">\n              문서\n            </th>\n            <th scope=\"col\" className=\"px-2 py-2.5 font-medium\">\n              공개 상태\n            </th>\n          </tr>\n        </thead>\n        <tbody>\n          <tr className=\"border-t border-border/70\">\n            <th scope=\"row\" className=\"px-3 py-3 font-medium break-keep\">\n              프로젝트 소개\n            </th>\n            <td className=\"h-14 px-2 py-2\">\n              <Switch size=\"sm\" aria-label=\"공개 상태\" defaultChecked />\n            </td>\n          </tr>\n        </tbody>\n      </table>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/cell-switch.tsx"
     }
@@ -22,7 +22,102 @@
         "path": "@/components/ui/switch",
         "props": [
           "size",
+          "aria-label",
           "defaultChecked"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "Switch",
+        "path": "@/components/ui/switch",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onCheckedChange",
+            "type": "((checked: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "ChangeEventHandler<HTMLButtonElement, Element>",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
         ]
       }
     ]

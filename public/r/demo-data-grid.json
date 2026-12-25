@@ -11,7 +11,7 @@
   "files": [
     {
       "path": "src/features/system/examples/data-grid.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { DataGrid } from \"@/components/ui/interactive-display\"\n\nconst extra = Array.from({ length: 24 }, (_, i) => ({\n  id: \"batch-\" + i,\n  label: \"화면 \" + (i + 1),\n  status: [\"대기\", \"완료\", \"진행 중\"][i % 3],\n}))\nexport default function Example() {\n  const [rows, setRows] = useState([\n    { id: \"1\", label: \"검색\", status: \"검토 중\" },\n    { id: \"2\", label: \"설정\", status: \"완료\" },\n    { id: \"3\", label: \"탭\", status: \"진행 중\" },\n    ...extra,\n  ])\n  return (\n    <div className=\"w-full max-w-xl\">\n      <DataGrid\n        pageSize={3}\n        rows={rows.map((row) => ({\n          ...row,\n          sortStatus: row.status,\n          status: (\n            <Badge\n              variant={\n                row.status === \"완료\"\n                  ? \"success\"\n                  : row.status === \"검토 중\"\n                    ? \"secondary\"\n                    : \"info\"\n              }\n            >\n              {row.status}\n            </Badge>\n          ),\n        }))}\n        onEdit={(id, label) =>\n          setRows(rows.map((row) => (row.id === id ? { ...row, label } : row)))\n        }\n      />\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { DataGrid } from \"@/components/ui/interactive-display\"\n\nconst names = [\n  \"결제 내역\",\n  \"고객 문의\",\n  \"공지 작성\",\n  \"권한 설정\",\n  \"기기 연결\",\n  \"내 정보\",\n  \"댓글 알림\",\n  \"로그인\",\n  \"메일 인증\",\n  \"문서 공유\",\n  \"배송 조회\",\n  \"비밀번호\",\n  \"사진 첨부\",\n  \"상품 검색\",\n  \"설문 참여\",\n  \"소셜 가입\",\n  \"신고 접수\",\n  \"알림 설정\",\n  \"예약 변경\",\n  \"오늘의 일정\",\n  \"이용 약관\",\n  \"장바구니\",\n  \"주소 입력\",\n  \"주문 취소\",\n  \"초대 링크\",\n  \"쿠폰 등록\",\n  \"회원 탈퇴\",\n]\nconst tasks = names.map((label, index) => ({\n  id: String(index),\n  label,\n  status: [\"검토 중\", \"완료\", \"진행 중\"][index % 3],\n}))\n\nexport default function Example() {\n  const [rows, setRows] = useState(tasks)\n  return (\n    <div className=\"grid w-full max-w-xl gap-2\">\n      <div className=\"flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 px-1\">\n        <strong className=\"text-sm font-semibold tracking-tight\">\n          출시 전 점검\n        </strong>\n        <span className=\"text-xs text-muted-foreground\">\n          이름을 눌러 수정해요\n        </span>\n      </div>\n      <DataGrid\n        pageSize={3}\n        rows={rows.map((row) => ({\n          ...row,\n          sortStatus: row.status,\n          status: (\n            <Badge\n              variant={\n                row.status === \"완료\"\n                  ? \"success\"\n                  : row.status === \"검토 중\"\n                    ? \"secondary\"\n                    : \"info\"\n              }\n            >\n              {row.status}\n            </Badge>\n          ),\n        }))}\n        onEdit={(id, label) =>\n          setRows((current) =>\n            current.map((row) => (row.id === id ? { ...row, label } : row))\n          )\n        }\n      />\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/data-grid.tsx"
     }
@@ -32,6 +32,66 @@
         "path": "@/components/ui/badge",
         "props": [
           "variant"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "DataGrid",
+        "path": "@/components/ui/interactive-display",
+        "fields": [
+          {
+            "name": "rows",
+            "type": "GridRow[]",
+            "optional": false
+          },
+          {
+            "name": "onEdit",
+            "type": "(id: string, label: string) => void",
+            "optional": false
+          },
+          {
+            "name": "pageSize",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "8"
+          }
+        ]
+      },
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"default\" | \"secondary\" | \"outline\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"danger\" | null",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          }
         ]
       }
     ]

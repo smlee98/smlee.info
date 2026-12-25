@@ -31,6 +31,8 @@ type ChartProps = {
   /** Cartesian plot width in SVG units, including axes. Defaults to 292. */
   plotWidth?: number
   stacked?: boolean
+  /** Upper bound for a radar scale, expanded if a value exceeds it. */
+  radarMax?: number
   innerRadius?: number
   interactiveLegend?: boolean
   loading?: boolean
@@ -96,6 +98,7 @@ function Chart({
   showLegend = true,
   plotWidth = 292,
   stacked = false,
+  radarMax = 0,
   innerRadius = 40,
   interactiveLegend = true,
   loading = false,
@@ -155,6 +158,13 @@ function Chart({
   const x = (i: number) => 39 + band * (i + 0.5)
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
   const style = (j: number) => seriesColor(j)
+  const radarScale =
+    Math.max(max, Number.isFinite(radarMax) ? radarMax : 0) || 1
+  const dashed = (item: ChartSeries) =>
+    !circular &&
+    mode !== "bar" &&
+    mode !== "composed" &&
+    originalSeries.indexOf(item) % 2 === 1
   const layer = (index: number, j: number) => {
     const value = raw(index, j)
     const prior =
@@ -273,6 +283,7 @@ function Chart({
                       d={path}
                       fill="none"
                       stroke={style(j)}
+                      strokeDasharray={dashed(item) ? "5 3" : undefined}
                       strokeWidth={2}
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -452,7 +463,7 @@ function Chart({
           className="fill-foreground text-[11px] font-semibold"
         >
           {active === undefined
-            ? "이용률"
+            ? series[0].label
             : number.format(positive(active)) + unit}
         </text>
       </>
@@ -481,7 +492,7 @@ function Chart({
                 point(
                   146,
                   85,
-                  (64 * Math.max(0, raw(i, j) ?? 0)) / (max || 1),
+                  (64 * Math.max(0, raw(i, j) ?? 0)) / radarScale,
                   (i * tau) / data.length
                 ).join(" ")
               )
@@ -489,6 +500,7 @@ function Chart({
             fill={style(j)}
             fillOpacity={0.15}
             stroke={style(j)}
+            strokeDasharray={dashed(s) ? "5 3" : undefined}
             strokeWidth={1.5}
           />
         ))}
@@ -527,7 +539,7 @@ function Chart({
                   const pt = point(
                     146,
                     85,
-                    (64 * Math.max(0, raw(i, j) ?? 0)) / (max || 1),
+                    (64 * Math.max(0, raw(i, j) ?? 0)) / radarScale,
                     (i * tau) / data.length
                   )
                   return (
@@ -553,8 +565,13 @@ function Chart({
         className
       )}
     >
-      <figcaption id={titleId} className="px-1 text-xs font-semibold">
-        {title}
+      <figcaption className="px-1 text-xs font-semibold">
+        <span id={titleId}>{title}</span>
+        {!polar && unit && (
+          <span className="ms-2 font-normal text-muted-foreground">
+            단위: {unit}
+          </span>
+        )}
       </figcaption>
       {error || loading ? (
         <p
@@ -620,7 +637,9 @@ function Chart({
               role="status"
               className={cn(
                 "pointer-events-none absolute top-1 z-10",
-                !polar && active !== undefined && active >= data.length / 2
+                !polar &&
+                  active !== undefined &&
+                  active >= (data.length - 1) / 2
                   ? "start-1"
                   : "end-1"
               )}
@@ -654,19 +673,30 @@ function Chart({
                 key: String(i),
                 label,
                 color: chartColors[i % chartColors.length],
+                dashed: false,
               }))
             : originalSeries.map((s) => ({
                 key: s.key,
                 label: s.label,
                 color: colorOf(s),
+                dashed: dashed(s),
               }))
           ).map((item) => {
             const visible = !hidden.includes(item.key)
             const content = (
               <>
                 <span
-                  className="size-2 rounded-[3px]"
-                  style={{ background: item.color }}
+                  aria-hidden="true"
+                  className={cn(
+                    item.dashed
+                      ? "w-4 border-t-2 border-dashed"
+                      : "size-2 rounded-[3px]"
+                  )}
+                  style={
+                    item.dashed
+                      ? { borderColor: item.color }
+                      : { background: item.color }
+                  }
                 />
                 <span
                   className={cn(

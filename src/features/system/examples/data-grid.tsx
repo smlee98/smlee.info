@@ -5,20 +5,53 @@ import { useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { DataGrid } from "@/components/ui/interactive-display"
 
-const extra = Array.from({ length: 24 }, (_, i) => ({
-  id: "batch-" + i,
-  label: "화면 " + (i + 1),
-  status: ["대기", "완료", "진행 중"][i % 3],
+const names = [
+  "결제 내역",
+  "고객 문의",
+  "공지 작성",
+  "권한 설정",
+  "기기 연결",
+  "내 정보",
+  "댓글 알림",
+  "로그인",
+  "메일 인증",
+  "문서 공유",
+  "배송 조회",
+  "비밀번호",
+  "사진 첨부",
+  "상품 검색",
+  "설문 참여",
+  "소셜 가입",
+  "신고 접수",
+  "알림 설정",
+  "예약 변경",
+  "오늘의 일정",
+  "이용 약관",
+  "장바구니",
+  "주소 입력",
+  "주문 취소",
+  "초대 링크",
+  "쿠폰 등록",
+  "회원 탈퇴",
+]
+const tasks = names.map((label, index) => ({
+  id: String(index),
+  label,
+  status: ["검토 중", "완료", "진행 중"][index % 3],
 }))
+
 export default function Example() {
-  const [rows, setRows] = useState([
-    { id: "1", label: "검색", status: "검토 중" },
-    { id: "2", label: "설정", status: "완료" },
-    { id: "3", label: "탭", status: "진행 중" },
-    ...extra,
-  ])
+  const [rows, setRows] = useState(tasks)
   return (
-    <div className="w-full max-w-xl">
+    <div className="grid w-full max-w-xl gap-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 px-1">
+        <strong className="text-sm font-semibold tracking-tight">
+          출시 전 점검
+        </strong>
+        <span className="text-xs text-muted-foreground">
+          이름을 눌러 수정해요
+        </span>
+      </div>
       <DataGrid
         pageSize={3}
         rows={rows.map((row) => ({
@@ -39,7 +72,9 @@ export default function Example() {
           ),
         }))}
         onEdit={(id, label) =>
-          setRows(rows.map((row) => (row.id === id ? { ...row, label } : row)))
+          setRows((current) =>
+            current.map((row) => (row.id === id ? { ...row, label } : row))
+          )
         }
       />
     </div>

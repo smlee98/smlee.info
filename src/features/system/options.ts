@@ -100,7 +100,7 @@ export const options: Record<string, Fields> = {
     indeterminate: ["진행률 미정", false, true],
   },
   "area-chart": {
-    stacked: ["누적", false, true],
+    stacked: ["쌓기", false, true],
     dataset: ["데이터", "기본", "빈 데이터", "불러오는 중"],
   },
   "bar-chart": {

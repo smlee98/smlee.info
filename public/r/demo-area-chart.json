@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/area-chart.tsx",
-      "content": "\"use client\"\n\nimport { AreaChart } from \"@/components/ui/chart\"\n\nconst data = [\n  { label: \"월\", traffic: 41, signups: 18 },\n  { label: \"화\", traffic: 58, signups: 26 },\n  { label: \"수\", traffic: 54, signups: 30 },\n  { label: \"목\", traffic: 76, signups: 48 },\n  { label: \"금\", traffic: 91, signups: 52 },\n]\nconst series = [\n  {\n    key: \"traffic\",\n    label: \"방문\",\n    color: \"var(--ui-solid,var(--ui-action,#2563eb))\",\n  },\n  { key: \"signups\", label: \"신청\", color: \"#0d9f89\" },\n]\n\nexport default function Example({\n  stacked = false,\n  dataset = \"기본\",\n}: { stacked?: boolean; dataset?: \"기본\" | \"빈 데이터\" | \"불러오는 중\" } = {}) {\n  return (\n    <AreaChart\n      stacked={stacked}\n      loading={dataset === \"불러오는 중\"}\n      data={dataset === \"빈 데이터\" ? [] : data}\n      series={series}\n      title=\"평일 방문과 신청\"\n    />\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { AreaChart } from \"@/components/ui/chart\"\n\nconst data = [\n  { label: \"월\", search: 41, referral: 18 },\n  { label: \"화\", search: 58, referral: 26 },\n  { label: \"수\", search: 54, referral: 30 },\n  { label: \"목\", search: 76, referral: 48 },\n  { label: \"금\", search: 91, referral: 52 },\n]\nconst series = [\n  {\n    key: \"search\",\n    label: \"검색\",\n    color: \"var(--ui-solid,var(--ui-action,#2563eb))\",\n  },\n  { key: \"referral\", label: \"추천\", color: \"#0d9f89\" },\n]\n\nexport default function Example({\n  stacked = false,\n  dataset = \"기본\",\n}: { stacked?: boolean; dataset?: \"기본\" | \"빈 데이터\" | \"불러오는 중\" } = {}) {\n  return (\n    <AreaChart\n      stacked={stacked}\n      loading={dataset === \"불러오는 중\"}\n      data={dataset === \"빈 데이터\" ? [] : data}\n      series={series}\n      unit=\"건\"\n      title=\"평일 유입 추이\"\n    />\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/area-chart.tsx"
     }
@@ -25,7 +25,96 @@
           "loading",
           "data",
           "series",
+          "unit",
           "title"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "AreaChart",
+        "path": "@/components/ui/chart",
+        "fields": [
+          {
+            "name": "data",
+            "type": "readonly ChartDatum[]",
+            "optional": false
+          },
+          {
+            "name": "series",
+            "type": "readonly ChartSeries[]",
+            "optional": false
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultActive",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "tooltip",
+            "type": "ComponentType<ChartTooltipProps>",
+            "optional": true
+          },
+          {
+            "name": "showLegend",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "plotWidth",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "stacked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "radarMax",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "innerRadius",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "interactiveLegend",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
         ]
       }
     ]

@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/radial-chart.tsx",
-      "content": "\"use client\"\n\nimport { RadialChart } from \"@/components/ui/chart\"\n\nconst data = [\n  { label: \"문서\", data: 84 },\n  { label: \"검색\", data: 62 },\n  { label: \"대화\", data: 38 },\n]\nconst series = [\n  {\n    key: \"data\",\n    label: \"비율\",\n    color: \"var(--ui-solid,var(--ui-action,#2563eb))\",\n  },\n]\n\nexport default function Example() {\n  return (\n    <RadialChart\n      data={data}\n      series={series}\n      title=\"기능별 목표 달성률\"\n      unit=\"%\"\n    />\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { RadialChart } from \"@/components/ui/chart\"\n\nconst data = [\n  { label: \"문서\", data: 84 },\n  { label: \"검색\", data: 62 },\n  { label: \"대화\", data: 38 },\n]\nconst series = [\n  {\n    key: \"data\",\n    label: \"달성률\",\n    color: \"var(--ui-solid,var(--ui-action,#2563eb))\",\n  },\n]\n\nexport default function Example() {\n  return (\n    <RadialChart\n      data={data}\n      series={series}\n      title=\"기능별 목표 달성률\"\n      unit=\"%\"\n    />\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/radial-chart.tsx"
     }
@@ -25,6 +25,94 @@
           "series",
           "title",
           "unit"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "RadialChart",
+        "path": "@/components/ui/chart",
+        "fields": [
+          {
+            "name": "data",
+            "type": "readonly ChartDatum[]",
+            "optional": false
+          },
+          {
+            "name": "series",
+            "type": "readonly ChartSeries[]",
+            "optional": false
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultActive",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "tooltip",
+            "type": "ComponentType<ChartTooltipProps>",
+            "optional": true
+          },
+          {
+            "name": "showLegend",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "plotWidth",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "stacked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "radarMax",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "innerRadius",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "interactiveLegend",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
         ]
       }
     ]

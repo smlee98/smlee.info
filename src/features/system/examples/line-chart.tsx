@@ -19,5 +19,7 @@ const series = [
 ]
 
 export default function Example() {
-  return <LineChart data={data} series={series} title="일자별 참여 추이" />
+  return (
+    <LineChart data={data} series={series} unit="건" title="일자별 참여 추이" />
+  )
 }

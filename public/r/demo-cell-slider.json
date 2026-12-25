@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/cell-slider.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Slider } from \"@/components/ui/slider\"\n\nexport default function Example() {\n  const [value, setValue] = useState([55])\n  return (\n    <div className=\"flex w-full max-w-64 items-center gap-2.5 rounded-xl border bg-card px-3 py-1 text-sm\">\n      <span className=\"shrink-0\">완성도</span>\n      <Slider labels={[\"완성도\"]} value={value} onValueChange={setValue} />\n      <output className=\"w-9 shrink-0 text-right tabular-nums\">\n        {value[0]}%\n      </output>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Slider } from \"@/components/ui/slider\"\n\nexport default function Example() {\n  const [value, setValue] = useState([55])\n  return (\n    <div className=\"w-full max-w-72 overflow-hidden rounded-2xl border border-border/70 bg-card\">\n      <table className=\"w-full table-fixed text-left text-sm\">\n        <thead className=\"bg-muted/60 text-xs text-muted-foreground\">\n          <tr>\n            <th scope=\"col\" className=\"w-[40%] px-3 py-2.5 font-medium\">\n              작업\n            </th>\n            <th scope=\"col\" className=\"px-2 py-2.5 font-medium\">\n              완성도\n            </th>\n          </tr>\n        </thead>\n        <tbody>\n          <tr className=\"border-t border-border/70\">\n            <th scope=\"row\" className=\"px-3 py-3 font-medium break-keep\">\n              가이드\n            </th>\n            <td className=\"h-14 px-2 py-2\">\n              <div className=\"flex min-w-0 items-center gap-2\">\n                <Slider\n                  labels={[\"완성도\"]}\n                  value={value}\n                  onValueChange={setValue}\n                />\n                <output className=\"w-9 shrink-0 text-right tabular-nums\">\n                  {value[0]}%\n                </output>\n              </div>\n            </td>\n          </tr>\n        </tbody>\n      </table>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/cell-slider.tsx"
     }
@@ -24,6 +24,116 @@
           "labels",
           "value",
           "onValueChange"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "Slider",
+        "path": "@/components/ui/slider",
+        "fields": [
+          {
+            "name": "min",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "0"
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "100"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "minStepsBetweenThumbs",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "number[]",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "number[]",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: number[]) => void)",
+            "optional": true
+          },
+          {
+            "name": "onValueCommit",
+            "type": "((value: number[]) => void)",
+            "optional": true
+          },
+          {
+            "name": "inverted",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "form",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "labels",
+            "type": "readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          }
         ]
       }
     ]

@@ -3,21 +3,29 @@
 import { ComposedChart } from "@/components/ui/chart"
 
 const data = [
-  { label: "월", traffic: 41, signups: 18 },
-  { label: "화", traffic: 58, signups: 26 },
-  { label: "수", traffic: 54, signups: 30 },
-  { label: "목", traffic: 76, signups: 48 },
-  { label: "금", traffic: 91, signups: 52 },
+  { label: "월", received: 41, resolved: 18 },
+  { label: "화", received: 58, resolved: 26 },
+  { label: "수", received: 54, resolved: 30 },
+  { label: "목", received: 76, resolved: 48 },
+  { label: "금", received: 91, resolved: 52 },
 ]
 const series = [
   {
-    key: "traffic",
+    key: "received",
     label: "접수",
+    kind: "bar" as const,
     color: "var(--ui-solid,var(--ui-action,#2563eb))",
   },
-  { key: "signups", label: "해결", color: "#0d9f89" },
+  { key: "resolved", label: "해결", kind: "line" as const, color: "#0d9f89" },
 ]
 
 export default function Example() {
-  return <ComposedChart data={data} series={series} title="문의 접수와 해결" />
+  return (
+    <ComposedChart
+      data={data}
+      series={series}
+      unit="건"
+      title="문의 접수와 해결"
+    />
+  )
 }

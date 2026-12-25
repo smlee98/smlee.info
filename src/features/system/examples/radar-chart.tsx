@@ -3,21 +3,29 @@
 import { RadarChart } from "@/components/ui/chart"
 
 const data = [
-  { label: "사용성", traffic: 41, signups: 18 },
-  { label: "속도", traffic: 58, signups: 26 },
-  { label: "신뢰", traffic: 54, signups: 30 },
-  { label: "시각", traffic: 76, signups: 48 },
-  { label: "탐색", traffic: 91, signups: 52 },
+  { label: "사용성", before: 72, after: 88 },
+  { label: "속도", before: 65, after: 90 },
+  { label: "신뢰", before: 84, after: 86 },
+  { label: "가독성", before: 80, after: 92 },
+  { label: "탐색", before: 58, after: 82 },
 ]
 const series = [
   {
-    key: "traffic",
-    label: "방문",
+    key: "before",
+    label: "개편 전",
     color: "var(--ui-solid,var(--ui-action,#2563eb))",
   },
-  { key: "signups", label: "신청", color: "#0d9f89" },
+  { key: "after", label: "개편 후", color: "#0d9f89" },
 ]
 
 export default function Example() {
-  return <RadarChart data={data} series={series} title="사용 경험 비교" />
+  return (
+    <RadarChart
+      data={data}
+      series={series}
+      title="사용 경험 비교 (100점 만점)"
+      radarMax={100}
+      unit="점"
+    />
+  )
 }

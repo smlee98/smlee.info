@@ -23,7 +23,7 @@ export default function Example() {
     <LineChart
       data={data}
       series={series}
-      title="하루의 지표 비교"
+      title="평일 방문과 신청"
       unit="건"
       defaultActive={2}
       tooltip={ChartTooltip}

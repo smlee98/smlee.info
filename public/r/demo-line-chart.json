@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/line-chart.tsx",
-      "content": "\"use client\"\n\nimport { LineChart } from \"@/components/ui/chart\"\n\nconst data = [\n  { label: \"월\", traffic: 41, signups: 18 },\n  { label: \"화\", traffic: 58, signups: 26 },\n  { label: \"수\", traffic: 54, signups: null },\n  { label: \"목\", traffic: 76, signups: 48 },\n  { label: \"금\", traffic: 91, signups: 52 },\n]\nconst series = [\n  {\n    key: \"traffic\",\n    label: \"방문\",\n    color: \"var(--ui-solid,var(--ui-action,#2563eb))\",\n  },\n  { key: \"signups\", label: \"신청\", color: \"#0d9f89\" },\n]\n\nexport default function Example() {\n  return <LineChart data={data} series={series} title=\"일자별 참여 추이\" />\n}\n",
+      "content": "\"use client\"\n\nimport { LineChart } from \"@/components/ui/chart\"\n\nconst data = [\n  { label: \"월\", traffic: 41, signups: 18 },\n  { label: \"화\", traffic: 58, signups: 26 },\n  { label: \"수\", traffic: 54, signups: null },\n  { label: \"목\", traffic: 76, signups: 48 },\n  { label: \"금\", traffic: 91, signups: 52 },\n]\nconst series = [\n  {\n    key: \"traffic\",\n    label: \"방문\",\n    color: \"var(--ui-solid,var(--ui-action,#2563eb))\",\n  },\n  { key: \"signups\", label: \"신청\", color: \"#0d9f89\" },\n]\n\nexport default function Example() {\n  return (\n    <LineChart data={data} series={series} unit=\"건\" title=\"일자별 참여 추이\" />\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/line-chart.tsx"
     }
@@ -23,7 +23,96 @@
         "props": [
           "data",
           "series",
+          "unit",
           "title"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "LineChart",
+        "path": "@/components/ui/chart",
+        "fields": [
+          {
+            "name": "data",
+            "type": "readonly ChartDatum[]",
+            "optional": false
+          },
+          {
+            "name": "series",
+            "type": "readonly ChartSeries[]",
+            "optional": false
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultActive",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "tooltip",
+            "type": "ComponentType<ChartTooltipProps>",
+            "optional": true
+          },
+          {
+            "name": "showLegend",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "plotWidth",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "stacked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "radarMax",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "innerRadius",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "interactiveLegend",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
         ]
       }
     ]

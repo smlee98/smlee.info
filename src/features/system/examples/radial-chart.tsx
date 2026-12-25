@@ -10,7 +10,7 @@ const data = [
 const series = [
   {
     key: "data",
-    label: "비율",
+    label: "달성률",
     color: "var(--ui-solid,var(--ui-action,#2563eb))",
   },
 ]
