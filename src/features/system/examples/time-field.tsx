@@ -1,20 +1,27 @@
 "use client"
 
-import { useState } from "react"
+import { toast } from "sonner"
 
+import { useToastOptions } from "@/hooks/use-toast-options"
 import { Button } from "@/components/ui/button"
 import { TimeField } from "@/components/ui/date-picker"
 
 export default function Example() {
-  const [saved, save] = useState("")
+  const toastOptions = useToastOptions()
   return (
     <form
       className="grid w-full max-w-64 gap-3"
       onSubmit={(event) => {
         event.preventDefault()
-        save(String(new FormData(event.currentTarget).get("reminder")))
+        const time = new FormData(event.currentTarget).get("reminder")
+        if (
+          typeof time !== "string" ||
+          !time ||
+          !event.currentTarget.checkValidity()
+        )
+          return
+        toast.success(`${time}에 알려드려요.`, toastOptions())
       }}
-      onReset={() => save("")}
     >
       <TimeField
         label="알림 시간"
@@ -32,11 +39,6 @@ export default function Example() {
           초기화
         </Button>
       </div>
-      {saved && (
-        <p role="status" className="text-xs text-muted-foreground">
-          {saved}에 알려드려요.
-        </p>
-      )}
     </form>
   )
 }

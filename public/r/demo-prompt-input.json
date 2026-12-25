@@ -3,15 +3,19 @@
   "name": "demo-prompt-input",
   "title": "PromptInput",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
+  "dependencies": [
+    "sonner"
+  ],
   "registryDependencies": [
     "https://smlee.info/r/chat-content.json",
-    "https://smlee.info/r/chat-input.json"
+    "https://smlee.info/r/chat-input.json",
+    "https://smlee.info/r/sonner.json",
+    "https://smlee.info/r/use-toast-options.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/prompt-input.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\n\nimport { ChatAttachment } from \"@/components/ui/chat-content\"\nimport { PromptInput } from \"@/components/ui/chat-input\"\n\nexport default function Example() {\n  const [text, setText] = useState(\"\")\n  const [sent, setSent] = useState(\"\")\n  const [file, setFile] = useState<File | null>(null)\n  const [streaming, setStreaming] = useState(false)\n  const input = useRef<HTMLInputElement>(null)\n  const timer = useRef<number>(undefined)\n  useEffect(() => () => window.clearTimeout(timer.current), [])\n  return (\n    <div className=\"grid w-full max-w-lg min-w-0 gap-2\">\n      <input\n        type=\"file\"\n        ref={input}\n        hidden\n        onChange={(e) => {\n          setFile(e.target.files?.[0] ?? null)\n          e.target.value = \"\"\n        }}\n      />\n      <PromptInput\n        value={text}\n        onValueChange={setText}\n        onAttach={() => input.current?.click()}\n        streaming={streaming}\n        onStop={() => {\n          window.clearTimeout(timer.current)\n          setStreaming(false)\n          setSent(\"응답 생성을 중지했어요.\")\n        }}\n        onSend={(value) => {\n          setSent(\"응답을 준비해요.\")\n          setText(\"\")\n          setFile(null)\n          setStreaming(true)\n          timer.current = window.setTimeout(() => {\n            setSent(\"로컬 예제에서만 메시지를 받았어요: \" + value)\n            setStreaming(false)\n          }, 800)\n        }}\n      >\n        {file && (\n          <ChatAttachment\n            name={file.name}\n            description=\"로컬 첨부 · 전송하지 않아요.\"\n            onRemove={() => setFile(null)}\n          />\n        )}\n      </PromptInput>\n      <p\n        role=\"status\"\n        className=\"min-h-4 px-1 text-xs wrap-anywhere text-muted-foreground\"\n      >\n        {sent}\n      </p>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { ChatAttachment } from \"@/components/ui/chat-content\"\nimport { PromptInput } from \"@/components/ui/chat-input\"\n\nexport default function Example() {\n  const [text, setText] = useState(\"\")\n  const toastOptions = useToastOptions()\n  const [file, setFile] = useState<File | null>(null)\n  const [phase, setPhase] = useState<\"idle\" | \"pending\" | \"stopped\">(\"idle\")\n  const input = useRef<HTMLInputElement>(null)\n  const timer = useRef<number>(undefined)\n  useEffect(() => () => window.clearTimeout(timer.current), [])\n  return (\n    <div className=\"grid w-full max-w-lg min-w-0 gap-2\">\n      <input\n        type=\"file\"\n        ref={input}\n        hidden\n        onChange={(e) => {\n          setFile(e.target.files?.[0] ?? null)\n          e.target.value = \"\"\n        }}\n      />\n      <p className=\"px-1 text-sm leading-5 font-medium break-keep\">\n        회의록을 첨부해 할 일을 물어보세요.\n      </p>\n      <PromptInput\n        value={text}\n        onValueChange={setText}\n        onAttach={() => input.current?.click()}\n        streaming={phase === \"pending\"}\n        onStop={() => {\n          window.clearTimeout(timer.current)\n          setPhase(\"stopped\")\n        }}\n        onSend={() => {\n          setPhase(\"pending\")\n          setText(\"\")\n          setFile(null)\n          timer.current = window.setTimeout(() => {\n            setPhase(\"idle\")\n            toast.success(\"예시 메시지를 받았어요.\", toastOptions())\n          }, 800)\n        }}\n      >\n        {file && (\n          <ChatAttachment\n            name={file.name}\n            description=\"로컬 첨부 · 전송하지 않아요.\"\n            onRemove={() => setFile(null)}\n          />\n        )}\n      </PromptInput>\n      <p\n        role=\"status\"\n        className=\"min-h-4 px-1 text-xs wrap-anywhere text-muted-foreground\"\n      >\n        {phase === \"pending\"\n          ? \"응답을 준비해요.\"\n          : phase === \"stopped\"\n            ? \"응답 생성을 중지했어요.\"\n            : \"예시 입력 · 파일은 기기 밖으로 보내지 않아요.\"}\n      </p>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/prompt-input.tsx"
     }
@@ -39,7 +43,128 @@
           "onRemove"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "PromptInput",
+        "path": "@/components/ui/chat-input",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          },
+          {
+            "name": "onSend",
+            "type": "(value: string) => void | Promise<void>",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"무엇이든 물어보세요\""
+          },
+          {
+            "name": "onStop",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "onAttach",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "streaming",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "leadingTools",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "tools",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ChatAttachment",
+        "path": "@/components/ui/chat-content",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "progress",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onRemove",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

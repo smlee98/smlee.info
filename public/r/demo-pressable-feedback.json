@@ -4,15 +4,19 @@
   "title": "PressableFeedback",
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [
-    "lucide-react"
+    "lucide-react",
+    "sonner"
   ],
   "registryDependencies": [
-    "https://smlee.info/r/button.json"
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/sonner.json",
+    "https://smlee.info/r/use-pending-focus.json",
+    "https://smlee.info/r/use-toast-options.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/pressable-feedback.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\nimport { Check, RotateCcw, Send } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\n\nexport default function Example() {\n  const [pending, setPending] = useState(false)\n  const [count, setCount] = useState(0)\n  useEffect(() => {\n    if (!pending) return\n    const id = setTimeout(() => {\n      setCount((v) => v + 1)\n      setPending(false)\n    }, 900)\n    return () => clearTimeout(id)\n  }, [pending])\n  return (\n    <div className=\"flex w-full max-w-64 items-center gap-2\">\n      <Button\n        className=\"flex-1\"\n        loading={pending}\n        onClick={() => setPending(true)}\n      >\n        {count ? <Check /> : <Send />}\n        {count ? count + \"건 보냈어요\" : \"보내기\"}\n      </Button>\n      <Button\n        aria-label=\"초기화\"\n        size=\"icon\"\n        variant=\"outline\"\n        disabled={pending}\n        onClick={() => setCount(0)}\n      >\n        <RotateCcw />\n      </Button>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\nimport { RotateCcw, Send } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { usePendingFocus } from \"@/hooks/use-pending-focus\"\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\n\nexport default function Example() {\n  const toastOptions = useToastOptions()\n  const [pending, setPending] = useState(false)\n  const [count, setCount] = useState(0)\n  const rememberFocus = usePendingFocus(pending)\n  useEffect(() => {\n    if (!pending) return\n    const timer = setTimeout(() => {\n      setCount((v) => v + 1)\n      setPending(false)\n      toast.success(\"메시지를 보냈어요.\", toastOptions())\n    }, 900)\n    return () => clearTimeout(timer)\n  }, [pending, toastOptions])\n  return (\n    <div className=\"flex w-full max-w-64 items-center gap-2\">\n      <Button\n        className=\"flex-1\"\n        loading={pending}\n        onClick={(event) => {\n          rememberFocus(event.currentTarget)\n          setPending(true)\n        }}\n      >\n        <Send /> 보내기\n        {count > 0 && <span className=\"tabular-nums\">{count}건</span>}\n      </Button>\n      <Button\n        aria-label=\"초기화\"\n        size=\"icon\"\n        variant=\"outline\"\n        disabled={pending}\n        onClick={() => setCount(0)}\n      >\n        <RotateCcw />\n      </Button>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/pressable-feedback.tsx"
     }
@@ -32,7 +36,90 @@
           "disabled"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

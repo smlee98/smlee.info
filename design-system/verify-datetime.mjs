@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import fs from "node:fs/promises"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )("playwright-core")
@@ -40,7 +42,7 @@ try {
       )
       return demo
     }
-    const date = await open("date-picker")
+    const date = await open("date-field")
     const input = date.getByRole("textbox")
     await input.fill("2027-02-29")
     await input.blur()
@@ -143,10 +145,29 @@ try {
     await toggle.and(page.locator(":focus")).waitFor()
     assert.equal(await clock.inputValue(), "13:15")
     await time.getByRole("button", { name: "적용", exact: true }).click()
-    await time.getByRole("status").getByText("13:15에 알려드려요.").waitFor()
+    await expectToast(time, "13:15에 알려드려요.")
     await time.getByRole("button", { name: "초기화", exact: true }).click()
     assert.equal(await clock.inputValue(), "09:30")
     assert.equal(await clock.evaluate((e) => e.checkValidity()), true)
+    for (const bad of ["22:01", "07:59", ""]) {
+      await clock.fill(bad)
+      await clock.press("Enter")
+      assert.equal(await clock.evaluate((node) => node.validity.valid), false)
+      await time.getByRole("button", { name: "초기화" }).click()
+      await page.waitForFunction(() => {
+        const input = document.querySelector('input[name="reminder"]')
+        return input.value === "09:30" && input.validity.valid
+      })
+      assert.equal(
+        await page
+          .locator("[data-sonner-toast]")
+          .getByText("09:30에 알려드려요.")
+          .count(),
+        0
+      )
+    }
+    await clock.press("Enter")
+    await expectToast(time, "09:30에 알려드려요.")
     assert.deepEqual(errors, [])
     console.log(
       "통과: 날짜 윤일·키보드·패널 포커스, 범위 입력·연속 선택 표시, 시간 범위·시간/분 선택과 제출·리셋",

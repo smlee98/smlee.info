@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-pending-focus",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/hooks/use-pending-focus.ts",
+      "content": "\"use client\"\n\nimport { useLayoutEffect, useRef } from \"react\"\n\nexport function usePendingFocus(pending: boolean) {\n  // Native disabled buttons lose focus during the simulated request. Return\n  // keyboard focus only when the visitor has not moved on to another control.\n  const returnTo = useRef<HTMLButtonElement | null>(null)\n  useLayoutEffect(() => {\n    if (!pending) {\n      if (document.activeElement === document.body)\n        returnTo.current?.focus({ preventScroll: true })\n      returnTo.current = null\n      return\n    }\n    const cancel = () => {\n      returnTo.current = null\n    }\n    const events = new AbortController()\n    for (const type of [\"pointerdown\", \"focusin\", \"keydown\"])\n      document.addEventListener(type, cancel, { signal: events.signal })\n    return () => events.abort()\n  }, [pending])\n\n  return function rememberFocus(button: HTMLButtonElement) {\n    if (button === document.activeElement) returnTo.current = button\n  }\n}\n",
+      "type": "registry:hook",
+      "target": "@hooks/use-pending-focus.ts"
+    }
+  ],
+  "type": "registry:hook"
+}

@@ -1,20 +1,26 @@
 "use client"
 
 import { useLayoutEffect, useRef, useState } from "react"
+import { Archive } from "lucide-react"
+import { toast } from "sonner"
 
+import { useToastOptions } from "@/hooks/use-toast-options"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ActionBar } from "@/components/ui/display"
 
 const documents = [
-  { name: "메모", date: "오늘" },
-  { name: "회의록", date: "어제" },
+  { name: "기획 메모", date: "오늘" },
+  { name: "주간 회의록", date: "어제" },
 ]
 
 export default function Example() {
-  const [archived, setArchived] = useState<string[]>([])
-  const [selection, setSelection] = useState<string[]>([])
-  const [batch, setBatch] = useState<string[]>([])
+  const toastOptions = useToastOptions()
+  const [batches, setBatches] = useState<string[][]>([])
+  // Start the example at the point where a document has been selected.
+  const [selection, setSelection] = useState<string[]>([documents[0].name])
+  const batch = batches.at(-1)
+  const archived = batches.flat()
   const heading = useRef<HTMLHeadingElement>(null)
   const restoreFocus = useRef(false)
   const items = documents.filter(({ name }) => !archived.includes(name))
@@ -23,7 +29,7 @@ export default function Example() {
     if (!restoreFocus.current) return
     restoreFocus.current = false
     heading.current?.focus()
-  }, [archived, selection])
+  }, [batches, selection])
 
   function clear() {
     restoreFocus.current = true
@@ -49,7 +55,7 @@ export default function Example() {
           {items.map(({ name, date }) => (
             <label
               key={name}
-              className="flex min-h-10.5 cursor-pointer items-center gap-2.5 border-b border-border/70 px-3 text-sm transition-colors last:border-b-0 hover:bg-muted/50 has-[[data-state=checked]]:bg-muted motion-reduce:transition-none"
+              className="flex min-h-10.5 cursor-pointer items-center gap-2.5 border-b border-border/70 px-3 text-sm transition-colors last:border-b-0 hover:bg-muted/50 has-[[data-state=checked]]:bg-[color-mix(in_srgb,var(--ui-action)_8%,transparent)] motion-reduce:transition-none"
             >
               <Checkbox
                 aria-label={name}
@@ -79,30 +85,37 @@ export default function Example() {
         {selection.length > 0 ? (
           <ActionBar count={selection.length} onClear={clear}>
             <Button
-              size="xs"
+              size="sm"
+              className="ms-auto"
               onClick={() => {
-                setBatch(selection)
-                setArchived((current) => [...current, ...selection])
+                setBatches((current) => [...current, selection])
+                toast.success(
+                  selection.length + "개 보관했어요.",
+                  toastOptions("archive")
+                )
                 clear()
               }}
             >
+              <Archive aria-hidden />
               보관
             </Button>
           </ActionBar>
-        ) : batch.length > 0 ? (
+        ) : batch ? (
           <div className="flex items-center justify-between gap-1 rounded-xl border border-border/70 bg-popover px-2 py-1.5">
-            <span role="status" className="text-xs text-muted-foreground">
-              {batch.length}개 보관했어요
+            <span className="ps-1 text-xs text-muted-foreground">
+              최근 보관 · {batch.length}개
             </span>
             <Button
               variant="ghost"
-              size="xs"
+              size="sm"
+              className="ms-auto"
               onClick={() => {
                 restoreFocus.current = true
-                setArchived((current) =>
-                  current.filter((item) => !batch.includes(item))
+                setBatches((current) => current.slice(0, -1))
+                toast.success(
+                  batch.length + "개 복원했어요.",
+                  toastOptions("restore")
                 )
-                setBatch([])
               }}
             >
               되돌리기

@@ -11,7 +11,7 @@ export default function BookmarkButtonDemo() {
     <div className="flex flex-col items-center gap-3">
       <BookmarkButton pressed={pressed} onPressedChange={setPressed} />
       <span className="text-sm text-muted-foreground">
-        {pressed ? "저장했어요" : "클릭해서 저장해 보세요"}
+        {pressed ? "저장됨" : "클릭해서 저장해 보세요"}
       </span>
     </div>
   )

@@ -3,6 +3,8 @@
 import assert from "node:assert/strict"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )("playwright-core")
@@ -194,10 +196,24 @@ async function run() {
   const alert = await demo("alert-dialog")
   await alert.getByText("초안 삭제").tap()
   const a = page.getByRole("alertdialog")
-  await a.getByText("취소").waitFor()
-  await a.getByText("취소").and(page.locator(":focus")).waitFor()
-  await a.getByText("삭제", { exact: true }).tap()
-  await alert.getByText("예시 초안을 삭제했어요.").waitFor()
+  const cancel = a.getByRole("button", { name: "취소", exact: true })
+  await cancel.and(page.locator(":focus")).waitFor()
+  const confirm = a.getByRole("button", { name: "삭제", exact: true })
+  for (const action of [cancel, confirm]) {
+    assert.equal(
+      await action.evaluate(
+        (el) => getComputedStyle(el, "::before").transitionDuration
+      ),
+      "0s"
+    )
+  }
+  await confirm.tap()
+  await a.waitFor({ state: "detached" })
+  await alert
+    .getByRole("button", { name: "초안 삭제" })
+    .and(page.locator(":focus"))
+    .waitFor()
+  await expectToast(alert, "예시 초안을 삭제했어요.")
 
   const toast = await demo("toast")
   await toast.getByRole("button", { name: "보관", exact: true }).tap()
@@ -220,25 +236,27 @@ async function run() {
   await page.keyboard.press("ArrowDown")
   assert.equal(
     await dataGrid
-      .getByRole("button", { name: "검색 편집" })
+      .getByRole("button", { name: "결제 내역 편집" })
       .evaluate((n) => n === document.activeElement),
     true
   )
   await page.keyboard.press("ArrowLeft")
   assert.equal(
     await dataGrid
-      .getByRole("checkbox", { name: "검색 선택" })
+      .getByRole("checkbox", { name: "결제 내역 선택" })
       .evaluate((n) => n === document.activeElement),
     true
   )
   const columnWidth = dataGrid.getByRole("separator", { name: "이름 열 너비" })
   await columnWidth.press("End")
   assert.equal(await columnWidth.getAttribute("aria-valuenow"), "160")
-  await dataGrid.getByRole("button", { name: "검색 편집" }).tap()
-  await dataGrid.getByRole("textbox", { name: "이름 편집" }).fill("찾기")
+  await dataGrid.getByRole("button", { name: "결제 내역 편집" }).tap()
+  await dataGrid
+    .getByRole("textbox", { name: "이름 편집" })
+    .fill("결제 내역 확인")
   await dataGrid.getByRole("textbox", { name: "이름 편집" }).press("Enter")
-  await dataGrid.getByRole("button", { name: "찾기 편집" }).waitFor()
-  await dataGrid.getByRole("button", { name: "찾기 편집" }).tap()
+  await dataGrid.getByRole("button", { name: "결제 내역 확인 편집" }).waitFor()
+  await dataGrid.getByRole("button", { name: "결제 내역 확인 편집" }).tap()
   await dataGrid.getByRole("textbox", { name: "이름 편집" }).fill("취소 후보")
   await dataGrid
     .getByRole("textbox", { name: "이름 편집" })
@@ -253,9 +271,21 @@ async function run() {
   )
   await dataGrid.getByRole("textbox", { name: "이름 편집" }).press("Escape")
   await dataGrid
-    .getByRole("button", { name: "찾기 편집" })
+    .getByRole("button", { name: "결제 내역 확인 편집" })
     .and(page.locator(":focus"))
     .waitFor()
+  // A committed edit may sort the row off this page. Keep keyboard focus in the grid.
+  await dataGrid.getByRole("button", { name: "결제 내역 확인 편집" }).tap()
+  await dataGrid.getByRole("textbox", { name: "이름 편집" }).fill("찾기")
+  await dataGrid.getByRole("textbox", { name: "이름 편집" }).press("Enter")
+  await dataGrid
+    .getByRole("button", { name: "상태", exact: true })
+    .and(page.locator(":focus"))
+    .waitFor()
+  assert.equal(
+    await dataGrid.getByRole("button", { name: "찾기 편집" }).count(),
+    0
+  )
   await dataGrid.getByRole("checkbox", { name: "이 페이지 모두 선택" }).tap()
   await dataGrid.getByText("3개 선택", { exact: true }).waitFor()
   await dataGrid.getByRole("button", { name: "다음 표 페이지" }).tap()
@@ -359,7 +389,8 @@ async function run() {
       await d.getByRole("button", { name: "항목 정리" }).focus()
       await page.keyboard.press("ArrowDown")
       await page.getByRole("menuitem", { name: "즐겨찾기에 추가" }).tap()
-      await d.getByRole("button", { name: "즐겨찾기에 등록됨" }).waitFor()
+      await expectToast(d, "즐겨찾기에 추가했어요.", "즐겨찾기에 등록됨")
+      await d.getByRole("button", { name: "항목 정리" }).waitFor()
     },
     tooltip: async (d) => {
       await d.getByRole("button", { name: "자동 저장" }).focus()
@@ -383,7 +414,7 @@ async function run() {
     "context-menu": async (d) => {
       await d.getByText("회의 기록").click({ button: "right" })
       await page.getByRole("menuitem", { name: "새 폴더" }).tap()
-      await d.getByText("새 폴더를 만들었어요").waitFor()
+      await expectToast(d, "새 폴더를 만들었어요.", "새 폴더를 만들었어요")
       await d.getByRole("button", { name: "더보기" }).tap()
       await page.getByRole("menuitem", { name: "새 폴더" }).waitFor()
       await page.keyboard.press("Escape")
@@ -405,12 +436,16 @@ async function run() {
       await d.getByText("최근 30일").waitFor()
     },
     sidebar: async (d) => {
-      await d.getByRole("button", { name: "사이드바 토글" }).tap()
-      await page
-        .getByRole("dialog")
-        .getByRole("button", { name: "블로그" })
-        .waitFor()
-      await page.keyboard.press("Escape")
+      const trigger = d.getByRole("button", { name: "사이드바 토글" })
+      const panel = page.getByRole("dialog")
+      for (const input of ["tap", "Enter"]) {
+        if (input === "tap") await trigger.tap()
+        else await trigger.press(input)
+        await panel.getByRole("button", { name: "블로그" }).waitFor()
+        await page.keyboard.press("Escape")
+        await panel.waitFor({ state: "detached" })
+        await trigger.and(page.locator(":focus")).waitFor()
+      }
     },
     stepper: async (d) => {
       await d.getByRole("button", { name: /검토/ }).tap()
@@ -429,11 +464,16 @@ async function run() {
       assert.ok((await left.boundingBox()).width > start)
     },
     "action-bar": async (d) => {
-      assert.equal(await d.getByRole("button", { name: "보관" }).count(), 0)
-      await d.getByRole("checkbox", { name: "메모", exact: true }).tap()
-      await d.getByRole("checkbox", { name: "회의록", exact: true }).tap()
+      assert.equal(await d.getByRole("button", { name: "보관" }).count(), 1)
+      assert.equal(
+        await d
+          .getByRole("checkbox", { name: "기획 메모", exact: true })
+          .isChecked(),
+        true
+      )
+      await d.getByRole("checkbox", { name: "주간 회의록", exact: true }).tap()
       await d.getByRole("button", { name: "보관" }).tap()
-      await d.getByRole("status").getByText("2개 보관했어요").waitFor()
+      await expectToast(d, "2개 보관했어요.", "2개 보관했어요")
       assert.equal(await d.getByRole("checkbox").count(), 0)
       assert.equal(
         await d
@@ -442,10 +482,11 @@ async function run() {
         true
       )
       await d.getByRole("button", { name: "되돌리기" }).tap()
+      await expectToast(d, "2개 복원했어요.")
       assert.equal(await d.getByRole("checkbox").count(), 2)
       assert.equal(
         await d
-          .getByRole("checkbox", { name: "메모", exact: true })
+          .getByRole("checkbox", { name: "기획 메모", exact: true })
           .isChecked(),
         false
       )

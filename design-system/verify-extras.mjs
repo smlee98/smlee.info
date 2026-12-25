@@ -1,6 +1,8 @@
 import assert from "node:assert/strict"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )("playwright-core")
@@ -41,7 +43,7 @@ const tests = {
       .fill("이 문구를 복사해요")
     await demo.getByText("이 문구를 복사해요", { exact: true }).waitFor()
     await demo.getByRole("button", { name: "샘플 문구 복사" }).click()
-    await demo.getByRole("status").getByText("복사했어요").waitFor()
+    await expectToast(demo, "문구를 복사했어요.", "복사했어요")
     assert.equal(
       await page.evaluate(() => navigator.clipboard.readText()),
       "이 문구를 복사해요"

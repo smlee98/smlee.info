@@ -1,13 +1,19 @@
-import { homedir } from "node:os"
-import { join } from "node:path"
 import assert from "node:assert/strict"
 import fs from "node:fs/promises"
 import { createRequire } from "node:module"
+import { homedir } from "node:os"
+import { join } from "node:path"
+
+import { expectToast } from "./expect-toast.mjs"
 
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )("playwright-core")
-const out = join(process.env.SML_REVIEW_DIR ?? join(homedir(), ".sml-review"), "feedback") + "/"
+const out =
+  join(
+    process.env.SML_REVIEW_DIR ?? join(homedir(), ".sml-review"),
+    "feedback"
+  ) + "/"
 await fs.mkdir(out, { recursive: true })
 const b = await chromium.launch({
   executablePath:
@@ -190,7 +196,7 @@ try {
     )
     // Standalone showcase cards start quietly. Replay only after an explicit action.
     for (const [slug, trigger, slot, count, ready] of [
-      ["spinner", "새로고침", "spinner", 1, "최신 상태예요."],
+      ["spinner", "새로고침", "spinner", 1, "받은 편지함을 업데이트했어요."],
       ["skeleton", "다시 불러오기", "skeleton", 3, "프론트엔드 개발자"],
     ]) {
       await page.goto(url.replace("scenario-feedback", slug), {
@@ -208,7 +214,8 @@ try {
       await button.press("Enter")
       await indicators.first().waitFor({ state: "attached" })
       assert.equal(await indicators.count(), count)
-      assert.equal(await button.isDisabled(), true)
+      // The busy label may change while the same control stays disabled.
+      assert.equal(await demo.getByRole("button").isDisabled(), true)
       assert.equal(
         await indicators
           .first()
@@ -216,7 +223,8 @@ try {
         reducedMotion === "no-preference"
       )
       await indicators.first().waitFor({ state: "detached" })
-      await demo.getByText(ready, { exact: true }).waitFor()
+      if (slug === "spinner") await expectToast(demo, ready, "최신 상태예요.")
+      else await demo.getByText(ready, { exact: true }).waitFor()
       assert.equal(await button.isEnabled(), true)
     }
     console.log(reducedMotion + ": on-demand Spinner and Skeleton passed")

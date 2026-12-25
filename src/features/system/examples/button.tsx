@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Check } from "lucide-react"
 
+import { usePendingFocus } from "@/hooks/use-pending-focus"
 import { Button } from "@/components/ui/button"
 
 export default function Example({
@@ -33,8 +34,11 @@ export default function Example({
     []
   )
 
-  function save() {
+  const rememberFocus = usePendingFocus(pending)
+
+  function save(event: React.MouseEvent<HTMLButtonElement>) {
     if (request.current !== undefined || loading) return
+    rememberFocus(event.currentTarget)
     setSaved(false)
     setPending(true)
     onLoadingChange?.(true)
@@ -49,26 +53,21 @@ export default function Example({
     }, 720)
   }
   return (
-    <>
-      <Button
-        variant={variant}
-        size={size}
-        className={size === "lg" ? "h-11 min-w-40 text-sm" : "min-w-36"}
-        style={{
-          borderRadius:
-            radius === "round" ? 999 : radius === "square" ? 4 : undefined,
-        }}
-        aria-busy={pending || loading}
-        disabled={disabled || pending}
-        loading={showLoader || loading}
-        onClick={save}
-      >
-        {saved && <Check aria-hidden />}
-        {saved ? "저장했어요" : "변경사항 저장"}
-      </Button>
-      <span className="sr-only" role="status">
-        {saved ? "변경사항을 저장했어요." : ""}
-      </span>
-    </>
+    <Button
+      variant={variant}
+      size={size}
+      className={size === "lg" ? "min-w-40" : "min-w-36"}
+      style={{
+        borderRadius:
+          radius === "round" ? 999 : radius === "square" ? 4 : undefined,
+      }}
+      aria-busy={pending || loading}
+      disabled={disabled || pending}
+      loading={showLoader || loading}
+      onClick={save}
+    >
+      {saved && <Check aria-hidden />}
+      <span aria-live="polite">{saved ? "저장했어요" : "변경사항 저장"}</span>
+    </Button>
   )
 }

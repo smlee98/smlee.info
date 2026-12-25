@@ -358,6 +358,12 @@
   --fade-bottom-height: --spacing(24);
 }
 
+@media (width < 40rem) {
+  :root:has([data-slot="site-bottom-nav"]) {
+    --ui-toast-clearance: calc(3.75rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 .dark,
 [data-foundation-theme="dark"] {
   /* zinc-950 */

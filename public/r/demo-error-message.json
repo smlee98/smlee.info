@@ -3,16 +3,20 @@
   "name": "demo-error-message",
   "title": "ErrorMessage",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
+  "dependencies": [
+    "sonner"
+  ],
   "registryDependencies": [
     "https://smlee.info/r/button.json",
     "https://smlee.info/r/field.json",
-    "https://smlee.info/r/input.json"
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/sonner.json",
+    "https://smlee.info/r/use-toast-options.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/error-message.tsx",
-      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Field, FieldError, FieldLabel } from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\n\nexport default function Example() {\n  const address = useRef<HTMLInputElement>(null)\n  const [state, setState] = useState<\"invalid\" | \"editing\" | \"verified\">(\n    \"invalid\"\n  )\n  const failed = state === \"invalid\"\n  return (\n    <Field className=\"max-w-64 gap-1.5\">\n      <FieldLabel htmlFor=\"invalid-address\">이메일</FieldLabel>\n      <Input\n        id=\"invalid-address\"\n        type=\"email\"\n        ref={address}\n        required\n        defaultValue=\"hello@\"\n        onChange={() => setState(\"editing\")}\n        aria-invalid={failed}\n        aria-describedby={failed ? \"invalid-address-error\" : undefined}\n      />\n      {failed ? (\n        <FieldError id=\"invalid-address-error\">\n          이메일 주소를 끝까지 입력해 주세요.\n        </FieldError>\n      ) : state === \"editing\" ? (\n        <p className=\"text-xs text-muted-foreground\">\n          확인할 이메일 주소를 입력해 주세요.\n        </p>\n      ) : (\n        <p role=\"status\" className=\"text-xs text-muted-foreground\">\n          이메일 주소를 확인했어요.\n        </p>\n      )}\n      <Button\n        size=\"sm\"\n        variant=\"secondary\"\n        className=\"justify-self-start\"\n        onClick={() => {\n          const input = address.current\n          if (!input?.value || !input.checkValidity()) {\n            input?.focus()\n            setState(\"invalid\")\n            return\n          }\n          setState(\"verified\")\n        }}\n      >\n        다시 확인\n      </Button>\n    </Field>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\nimport { Field, FieldError, FieldLabel } from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\n\nexport default function Example() {\n  const address = useRef<HTMLInputElement>(null)\n  const id = useId()\n  const toastOptions = useToastOptions()\n  const [failed, setFailed] = useState(true)\n  return (\n    <Field className=\"max-w-64 gap-1.5\">\n      <FieldLabel htmlFor={id}>이메일</FieldLabel>\n      <Input\n        id={id}\n        type=\"email\"\n        ref={address}\n        required\n        defaultValue=\"hello@\"\n        onChange={() => setFailed(false)}\n        aria-invalid={failed}\n        aria-describedby={failed ? id + \"-error\" : undefined}\n      />\n      {failed ? (\n        <FieldError id={id + \"-error\"}>\n          이메일 주소를 끝까지 입력해 주세요.\n        </FieldError>\n      ) : (\n        <p className=\"text-xs text-muted-foreground\">\n          이메일 주소는 이름과 도메인을 포함해야 해요.\n        </p>\n      )}\n      <Button\n        size=\"sm\"\n        variant=\"secondary\"\n        className=\"justify-self-start\"\n        onClick={() => {\n          const input = address.current\n          if (!input?.value || !input.checkValidity()) {\n            input?.focus()\n            setFailed(true)\n            return\n          }\n          setFailed(false)\n          toast.success(\"이메일 주소를 확인했어요.\", toastOptions())\n        }}\n      >\n        다시 확인\n      </Button>\n    </Field>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/error-message.tsx"
     }
@@ -64,7 +68,366 @@
           "onClick"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "Field",
+        "path": "@/components/ui/field",
+        "fields": [
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\" | \"responsive\" | null",
+            "optional": true,
+            "defaultValue": "\"vertical\""
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "FieldLabel",
+        "path": "@/components/ui/field",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "htmlFor",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLLabelElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLLabelElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"default\" | \"secondary\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "autoComplete",
+            "type": "React.HTMLInputAutoCompleteAttribute",
+            "optional": true
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "max",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "maxLength",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "min",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "minLength",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "pattern",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "step",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "React.ChangeEventHandler<HTMLInputElement, HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "autoCapitalize",
+            "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "spellCheck",
+            "type": "Booleanish",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "inputMode",
+            "type": "\"search\" | \"text\" | \"none\" | \"tel\" | \"url\" | \"email\" | \"numeric\" | \"decimal\"",
+            "optional": true
+          },
+          {
+            "name": "onInput",
+            "type": "React.InputEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "React.HTMLInputTypeAttribute",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLInputElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "FieldError",
+        "path": "@/components/ui/field",
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "role",
+            "type": "AriaRole",
+            "optional": true
+          },
+          {
+            "name": "errors",
+            "type": "({ message?: string; } | undefined)[]",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

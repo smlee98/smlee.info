@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-toast-options",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/hooks/use-toast-options.ts",
+      "content": "\"use client\"\n\nimport { useCallback, useId, useRef } from \"react\"\n\n// Sonner updates a live toast by ID, but cannot revive one already animating out.\nexport function useToastOptions() {\n  const scope = useId()\n  const generations = useRef(new Map<string, number>())\n  return useCallback(\n    (action = \"default\") => {\n      const current = generations.current.get(action) ?? 0\n      const release = () => {\n        generations.current.set(action, current + 1)\n      }\n      return {\n        id: scope + \":\" + action + \":\" + current,\n        onAutoClose: release,\n        onDismiss: release,\n      }\n    },\n    [scope]\n  )\n}\n",
+      "type": "registry:hook",
+      "target": "@hooks/use-toast-options.ts"
+    }
+  ],
+  "type": "registry:hook"
+}

@@ -39,7 +39,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           <KeyboardShortcuts />
         </ProgressProvider>
 
-        <Toaster position="top-center" />
+        <Toaster position="bottom-center" />
       </ThemeProvider>
     </JotaiProvider>
   )

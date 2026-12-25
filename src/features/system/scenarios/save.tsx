@@ -159,7 +159,9 @@ export default function Example() {
           className="min-w-30 flex-1"
         >
           {result === "saved" && <Check aria-hidden />}
-          {result === "saved" ? "저장했어요" : "저장하기"}
+          <span aria-live="polite">
+            {result === "saved" ? "저장했어요" : "저장하기"}
+          </span>
         </Button>
         <Select
           value={mode}
@@ -180,9 +182,6 @@ export default function Example() {
         role="status"
         className="min-h-5 text-xs leading-5 text-muted-foreground"
       >
-        {result === "saved" && (
-          <span className="sr-only">알림 설정을 저장했어요.</span>
-        )}
         {result === "dirty" &&
           "저장 중에 바꾼 설정이 있어요. 한 번 더 저장해 주세요."}
         {result === "error" && (
@@ -190,7 +189,8 @@ export default function Example() {
             저장하지 못했어요. 다시 시도해 주세요.
           </span>
         )}
-        {result === "idle" && "예제 설정은 이 브라우저 탭에만 저장돼요."}
+        {(result === "idle" || result === "saved" || result === "saving") &&
+          "예제 설정은 이 브라우저 탭에만 저장돼요."}
       </p>
     </form>
   )

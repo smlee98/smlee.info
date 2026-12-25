@@ -208,16 +208,22 @@ function TemporalField({
       )
     update()
     const owner = input.form
-    const reset = (event: Event) =>
-      queueMicrotask(() => {
-        if (!event.defaultPrevented) {
-          update()
-          setTouched(false)
-          setError("")
-        }
-      })
+    let resetTimer: number | undefined
+    const reset = (event: Event) => {
+      // Native reset may restore the value after listener microtasks have run.
+      window.clearTimeout(resetTimer)
+      resetTimer = window.setTimeout(() => {
+        if (event.defaultPrevented) return
+        update()
+        setTouched(false)
+        setError("")
+      }, 0)
+    }
     owner?.addEventListener("reset", reset)
-    return () => owner?.removeEventListener("reset", reset)
+    return () => {
+      window.clearTimeout(resetTimer)
+      owner?.removeEventListener("reset", reset)
+    }
   }, [kind, min, max, step, value, defaultValue, form])
 
   function choose(next: string) {

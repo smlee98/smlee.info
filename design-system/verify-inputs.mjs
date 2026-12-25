@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import fs from "node:fs"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const require = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )
@@ -275,11 +277,11 @@ Object.assign(tests, {
     assert.equal(await i.getAttribute("aria-invalid"), "true")
     assert.equal(
       await i.getAttribute("aria-describedby"),
-      "invalid-address-error"
+      (await i.getAttribute("id")) + "-error"
     )
     await i.fill("team@example.com")
     await d.getByRole("button", { name: "다시 확인" }).click()
-    await d.getByRole("status").getByText("이메일 주소를 확인했어요.").waitFor()
+    await expectToast(d, "이메일 주소를 확인했어요.")
   },
   "field-error": async (d) => {
     const i = d.getByRole("textbox", { name: "사용자 이름" })
@@ -347,10 +349,20 @@ Object.assign(tests, {
         .getAttribute("aria-pressed"),
       "true"
     )
-    await p.locator('[data-day="2028-02-28"]').click()
+    assert.equal(
+      await p.locator('[data-day="2028-02-28"]').getAttribute("aria-disabled"),
+      "true"
+    )
+    await p.keyboard.press("Escape")
+    await p
+      .locator("[data-slot=popover-content]")
+      .waitFor({ state: "detached" })
+    await d.locator("input[data-slot=input]").fill("2026-12-29")
+    await d.getByRole("button", { name: "달력 열기" }).click()
+    await p.locator('[data-day="2026-12-28"]').click()
     assert.equal(
       await d.locator("input[data-slot=input]").inputValue(),
-      "2028-02-28"
+      "2026-12-28"
     )
   },
   "range-calendar": async (d) => {

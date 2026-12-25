@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/date-picker.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { DatePicker } from \"@/components/ui/date-picker\"\n\nexport default function Example() {\n  const [date, select] = useState(\"2026-12-23\")\n  return <DatePicker label=\"예약일\" value={date} onValueChange={select} />\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { DatePicker } from \"@/components/ui/date-picker\"\n\nexport default function Example() {\n  const [date, select] = useState(\"2026-12-23\")\n  return (\n    <div className=\"grid w-full max-w-60 gap-2\">\n      <p className=\"text-sm font-medium\">회의실 예약</p>\n      <DatePicker\n        label=\"예약일\"\n        value={date}\n        onValueChange={select}\n        min=\"2026-12-21\"\n        max=\"2026-12-31\"\n      />\n      <p className=\"text-xs text-muted-foreground\">\n        12월 21일부터 31일까지 예약할 수 있어요.\n      </p>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/date-picker.tsx"
     }
@@ -23,7 +23,68 @@
         "props": [
           "label",
           "value",
-          "onValueChange"
+          "onValueChange",
+          "min",
+          "max"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "DatePicker",
+        "path": "@/components/ui/date-picker",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"날짜\""
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "max",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "min",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          }
         ]
       }
     ]

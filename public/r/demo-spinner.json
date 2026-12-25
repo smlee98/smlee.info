@@ -4,16 +4,20 @@
   "title": "Spinner",
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [
-    "lucide-react"
+    "lucide-react",
+    "sonner"
   ],
   "registryDependencies": [
     "https://smlee.info/r/button.json",
-    "https://smlee.info/r/spinner.json"
+    "https://smlee.info/r/sonner.json",
+    "https://smlee.info/r/spinner.json",
+    "https://smlee.info/r/use-pending-focus.json",
+    "https://smlee.info/r/use-toast-options.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/spinner.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\nimport { RefreshCw } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Spinner } from \"@/components/ui/spinner\"\n\nexport default function Example() {\n  const [loading, setLoading] = useState(false)\n  const [complete, setComplete] = useState(false)\n  useEffect(() => {\n    if (!loading) return\n    const timer = setTimeout(() => {\n      setLoading(false)\n      setComplete(true)\n    }, 1200)\n    return () => clearTimeout(timer)\n  }, [loading])\n\n  return (\n    <div className=\"grid justify-items-center gap-2\">\n      <Button\n        variant=\"secondary\"\n        disabled={loading}\n        aria-busy={loading}\n        onClick={() => {\n          setComplete(false)\n          setLoading(true)\n        }}\n      >\n        {loading ? <Spinner aria-hidden /> : <RefreshCw aria-hidden />}\n        새로고침\n      </Button>\n      <p role=\"status\" className=\"min-h-5 text-xs text-muted-foreground\">\n        {loading ? \"업데이트 중\" : complete ? \"최신 상태예요.\" : \"\"}\n      </p>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\nimport { RefreshCw } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { usePendingFocus } from \"@/hooks/use-pending-focus\"\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\nimport { Spinner } from \"@/components/ui/spinner\"\n\nexport default function Example() {\n  const [loading, setLoading] = useState(false)\n  const toastOptions = useToastOptions()\n  const rememberFocus = usePendingFocus(loading)\n  useEffect(() => {\n    if (!loading) return\n    const timer = setTimeout(() => {\n      setLoading(false)\n      toast.success(\"받은 편지함을 업데이트했어요.\", toastOptions())\n    }, 1200)\n    return () => clearTimeout(timer)\n  }, [loading, toastOptions])\n\n  return (\n    <div className=\"grid justify-items-center gap-2\">\n      <Button\n        variant=\"secondary\"\n        disabled={loading}\n        aria-busy={loading}\n        onClick={(event) => {\n          rememberFocus(event.currentTarget)\n          setLoading(true)\n        }}\n      >\n        {loading ? <Spinner aria-hidden /> : <RefreshCw aria-hidden />}\n        새로고침\n      </Button>\n      <p role=\"status\" className=\"min-h-5 text-xs text-muted-foreground\">\n        {loading ? \"업데이트 중\" : \"받은 편지함을 업데이트해요.\"}\n      </p>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/spinner.tsx"
     }
@@ -37,7 +41,127 @@
           "aria-hidden"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Spinner",
+        "path": "@/components/ui/spinner",
+        "fields": [
+          {
+            "name": "strokeWidth",
+            "type": "string | number",
+            "optional": true,
+            "defaultValue": "2.75"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<SVGSVGElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<SVGSVGElement>",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

@@ -3,15 +3,19 @@
   "name": "demo-time-field",
   "title": "TimeField",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
+  "dependencies": [
+    "sonner"
+  ],
   "registryDependencies": [
     "https://smlee.info/r/button.json",
-    "https://smlee.info/r/date-picker.json"
+    "https://smlee.info/r/date-picker.json",
+    "https://smlee.info/r/sonner.json",
+    "https://smlee.info/r/use-toast-options.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/time-field.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { TimeField } from \"@/components/ui/date-picker\"\n\nexport default function Example() {\n  const [saved, save] = useState(\"\")\n  return (\n    <form\n      className=\"grid w-full max-w-64 gap-3\"\n      onSubmit={(event) => {\n        event.preventDefault()\n        save(String(new FormData(event.currentTarget).get(\"reminder\")))\n      }}\n      onReset={() => save(\"\")}\n    >\n      <TimeField\n        label=\"알림 시간\"\n        name=\"reminder\"\n        defaultValue=\"09:30\"\n        required\n        min=\"08:00\"\n        max=\"22:00\"\n      />\n      <div className=\"flex items-center gap-2\">\n        <Button type=\"submit\" size=\"sm\">\n          적용\n        </Button>\n        <Button type=\"reset\" size=\"sm\" variant=\"ghost\">\n          초기화\n        </Button>\n      </div>\n      {saved && (\n        <p role=\"status\" className=\"text-xs text-muted-foreground\">\n          {saved}에 알려드려요.\n        </p>\n      )}\n    </form>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\nimport { TimeField } from \"@/components/ui/date-picker\"\n\nexport default function Example() {\n  const toastOptions = useToastOptions()\n  return (\n    <form\n      className=\"grid w-full max-w-64 gap-3\"\n      onSubmit={(event) => {\n        event.preventDefault()\n        const time = new FormData(event.currentTarget).get(\"reminder\")\n        if (\n          typeof time !== \"string\" ||\n          !time ||\n          !event.currentTarget.checkValidity()\n        )\n          return\n        toast.success(`${time}에 알려드려요.`, toastOptions())\n      }}\n    >\n      <TimeField\n        label=\"알림 시간\"\n        name=\"reminder\"\n        defaultValue=\"09:30\"\n        required\n        min=\"08:00\"\n        max=\"22:00\"\n      />\n      <div className=\"flex items-center gap-2\">\n        <Button type=\"submit\" size=\"sm\">\n          적용\n        </Button>\n        <Button type=\"reset\" size=\"sm\" variant=\"ghost\">\n          초기화\n        </Button>\n      </div>\n    </form>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/time-field.tsx"
     }
@@ -39,7 +43,211 @@
           "variant"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "TimeField",
+        "path": "@/components/ui/date-picker",
+        "fields": [
+          {
+            "name": "label",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "max",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "min",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "step",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "ChangeEventHandler<HTMLInputElement, HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "picker",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "HTMLInputTypeAttribute",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLInputElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

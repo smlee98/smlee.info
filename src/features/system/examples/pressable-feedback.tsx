@@ -1,30 +1,39 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Check, RotateCcw, Send } from "lucide-react"
+import { RotateCcw, Send } from "lucide-react"
+import { toast } from "sonner"
 
+import { usePendingFocus } from "@/hooks/use-pending-focus"
+import { useToastOptions } from "@/hooks/use-toast-options"
 import { Button } from "@/components/ui/button"
 
 export default function Example() {
+  const toastOptions = useToastOptions()
   const [pending, setPending] = useState(false)
   const [count, setCount] = useState(0)
+  const rememberFocus = usePendingFocus(pending)
   useEffect(() => {
     if (!pending) return
-    const id = setTimeout(() => {
+    const timer = setTimeout(() => {
       setCount((v) => v + 1)
       setPending(false)
+      toast.success("메시지를 보냈어요.", toastOptions())
     }, 900)
-    return () => clearTimeout(id)
-  }, [pending])
+    return () => clearTimeout(timer)
+  }, [pending, toastOptions])
   return (
     <div className="flex w-full max-w-64 items-center gap-2">
       <Button
         className="flex-1"
         loading={pending}
-        onClick={() => setPending(true)}
+        onClick={(event) => {
+          rememberFocus(event.currentTarget)
+          setPending(true)
+        }}
       >
-        {count ? <Check /> : <Send />}
-        {count ? count + "건 보냈어요" : "보내기"}
+        <Send /> 보내기
+        {count > 0 && <span className="tabular-nums">{count}건</span>}
       </Button>
       <Button
         aria-label="초기화"

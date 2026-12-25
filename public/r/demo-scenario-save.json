@@ -15,7 +15,7 @@
   "files": [
     {
       "path": "src/features/system/scenarios/save.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useId, useRef, useState } from \"react\"\nimport { Check } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\nimport { Switch } from \"@/components/ui/switch\"\nimport { Tabs, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\n\nconst channels = [\n  { value: \"push\", label: \"앱 푸시\" },\n  { value: \"email\", label: \"이메일\" },\n  { value: \"sms\", label: \"문자 메시지\" },\n] as const\nconst rows = [\n  { title: \"새 댓글\", description: \"내 작업에 댓글이 달릴 때 알려드려요.\" },\n  {\n    title: \"새로운 팔로워\",\n    description: \"누군가 나를 팔로우할 때 알려드려요.\",\n  },\n  { title: \"주간 활동 요약\", description: \"한 주의 작업을 모아 보여 드려요.\" },\n]\ntype Channel = (typeof channels)[number][\"value\"]\ntype Mode = \"fast\" | \"slow\" | \"fail\"\ntype Result = \"idle\" | \"saving\" | \"saved\" | \"dirty\" | \"error\"\n\nexport default function Example() {\n  const id = useId()\n  const [channel, select] = useState<Channel>(\"push\")\n  const [preferences, setPreferences] = useState({\n    push: [true, false, true],\n    email: [false, false, true],\n    sms: [false, false, false],\n  })\n  const [mode, setMode] = useState<Mode>(\"slow\")\n  const [result, setResult] = useState<Result>(\"idle\")\n  const [showLoader, setShowLoader] = useState(false)\n  const request = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)\n  const reveal = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)\n  const revision = useRef(0)\n  const pending = result === \"saving\"\n\n  useEffect(\n    () => () => {\n      clearTimeout(request.current)\n      clearTimeout(reveal.current)\n    },\n    []\n  )\n\n  function save() {\n    if (request.current !== undefined) return\n    const snapshot = preferences\n    const savedRevision = revision.current\n    setResult(\"saving\")\n    reveal.current = setTimeout(() => setShowLoader(true), 150)\n    request.current = setTimeout(\n      () => {\n        request.current = undefined\n        clearTimeout(reveal.current)\n        setShowLoader(false)\n        try {\n          if (mode === \"fail\") throw new Error(\"Demo rejection\")\n          sessionStorage.setItem(\n            \"ui:example:notifications\",\n            JSON.stringify(snapshot)\n          )\n          setResult(revision.current === savedRevision ? \"saved\" : \"dirty\")\n        } catch {\n          setResult(\"error\")\n        }\n      },\n      mode === \"fast\" ? 40 : 1000\n    )\n  }\n\n  return (\n    <form\n      className=\"@container/save grid w-full max-w-sm min-w-0 grid-cols-1 gap-3 rounded-[22px] border border-border/70 bg-card px-4 py-5 text-sm sm:px-5\"\n      onSubmit={(event) => {\n        event.preventDefault()\n        save()\n      }}\n    >\n      <div>\n        <h3 className=\"text-base leading-6 font-semibold tracking-tight\">\n          알림 설정\n        </h3>\n        <p className=\"text-xs text-muted-foreground\">\n          채널마다 받고 싶은 소식을 골라요.\n        </p>\n      </div>\n      <Tabs value={channel} onValueChange={(value) => select(value as Channel)}>\n        <TabsList\n          variant=\"line\"\n          aria-label=\"알림 채널\"\n          className=\"@max-[16rem]/save:gap-1.5\"\n        >\n          {channels.map(({ value, label }) => (\n            <TabsTrigger\n              className=\"@max-[16rem]/save:px-2!\"\n              key={value}\n              value={value}\n              id={id + \"-channel-\" + value}\n              aria-controls={id + \"-rows\"}\n            >\n              {label}\n            </TabsTrigger>\n          ))}\n        </TabsList>\n      </Tabs>\n      <div\n        role=\"tabpanel\"\n        id={id + \"-rows\"}\n        aria-labelledby={id + \"-channel-\" + channel}\n        className=\"divide-y divide-border/70\"\n      >\n        {rows.map(({ title, description }, index) => (\n          <label\n            key={title}\n            className=\"flex min-h-13 cursor-pointer items-center justify-between gap-3 py-2\"\n          >\n            <span className=\"min-w-0\">\n              <span className=\"block text-sm font-medium\">{title}</span>\n              <span className=\"block text-xs leading-4 text-muted-foreground\">\n                {description}\n              </span>\n            </span>\n            <Switch\n              aria-label={title}\n              checked={preferences[channel][index]}\n              onCheckedChange={(checked) => {\n                revision.current++\n                setPreferences((before) => ({\n                  ...before,\n                  [channel]: before[channel].map((state, i) =>\n                    i === index ? checked : state\n                  ),\n                }))\n                setResult((before) => (before === \"saving\" ? before : \"idle\"))\n              }}\n            />\n          </label>\n        ))}\n      </div>\n      <div className=\"flex flex-wrap items-center gap-2\">\n        <Button\n          type=\"submit\"\n          aria-busy={pending}\n          disabled={pending}\n          loading={showLoader}\n          className=\"min-w-30 flex-1\"\n        >\n          {result === \"saved\" && <Check aria-hidden />}\n          {result === \"saved\" ? \"저장했어요\" : \"저장하기\"}\n        </Button>\n        <Select\n          value={mode}\n          onValueChange={(value) => setMode(value as Mode)}\n          disabled={pending}\n        >\n          <SelectTrigger size=\"sm\" className=\"w-28\" aria-label=\"예제 응답\">\n            <SelectValue />\n          </SelectTrigger>\n          <SelectContent position=\"popper\" align=\"end\">\n            <SelectItem value=\"fast\">즉시 응답</SelectItem>\n            <SelectItem value=\"slow\">1초 대기</SelectItem>\n            <SelectItem value=\"fail\">저장 실패</SelectItem>\n          </SelectContent>\n        </Select>\n      </div>\n      <p\n        role=\"status\"\n        className=\"min-h-5 text-xs leading-5 text-muted-foreground\"\n      >\n        {result === \"saved\" && (\n          <span className=\"sr-only\">알림 설정을 저장했어요.</span>\n        )}\n        {result === \"dirty\" &&\n          \"저장 중에 바꾼 설정이 있어요. 한 번 더 저장해 주세요.\"}\n        {result === \"error\" && (\n          <span className=\"text-destructive\">\n            저장하지 못했어요. 다시 시도해 주세요.\n          </span>\n        )}\n        {result === \"idle\" && \"예제 설정은 이 브라우저 탭에만 저장돼요.\"}\n      </p>\n    </form>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useEffect, useId, useRef, useState } from \"react\"\nimport { Check } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\nimport { Switch } from \"@/components/ui/switch\"\nimport { Tabs, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\n\nconst channels = [\n  { value: \"push\", label: \"앱 푸시\" },\n  { value: \"email\", label: \"이메일\" },\n  { value: \"sms\", label: \"문자 메시지\" },\n] as const\nconst rows = [\n  { title: \"새 댓글\", description: \"내 작업에 댓글이 달릴 때 알려드려요.\" },\n  {\n    title: \"새로운 팔로워\",\n    description: \"누군가 나를 팔로우할 때 알려드려요.\",\n  },\n  { title: \"주간 활동 요약\", description: \"한 주의 작업을 모아 보여 드려요.\" },\n]\ntype Channel = (typeof channels)[number][\"value\"]\ntype Mode = \"fast\" | \"slow\" | \"fail\"\ntype Result = \"idle\" | \"saving\" | \"saved\" | \"dirty\" | \"error\"\n\nexport default function Example() {\n  const id = useId()\n  const [channel, select] = useState<Channel>(\"push\")\n  const [preferences, setPreferences] = useState({\n    push: [true, false, true],\n    email: [false, false, true],\n    sms: [false, false, false],\n  })\n  const [mode, setMode] = useState<Mode>(\"slow\")\n  const [result, setResult] = useState<Result>(\"idle\")\n  const [showLoader, setShowLoader] = useState(false)\n  const request = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)\n  const reveal = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)\n  const revision = useRef(0)\n  const pending = result === \"saving\"\n\n  useEffect(\n    () => () => {\n      clearTimeout(request.current)\n      clearTimeout(reveal.current)\n    },\n    []\n  )\n\n  function save() {\n    if (request.current !== undefined) return\n    const snapshot = preferences\n    const savedRevision = revision.current\n    setResult(\"saving\")\n    reveal.current = setTimeout(() => setShowLoader(true), 150)\n    request.current = setTimeout(\n      () => {\n        request.current = undefined\n        clearTimeout(reveal.current)\n        setShowLoader(false)\n        try {\n          if (mode === \"fail\") throw new Error(\"Demo rejection\")\n          sessionStorage.setItem(\n            \"ui:example:notifications\",\n            JSON.stringify(snapshot)\n          )\n          setResult(revision.current === savedRevision ? \"saved\" : \"dirty\")\n        } catch {\n          setResult(\"error\")\n        }\n      },\n      mode === \"fast\" ? 40 : 1000\n    )\n  }\n\n  return (\n    <form\n      className=\"@container/save grid w-full max-w-sm min-w-0 grid-cols-1 gap-3 rounded-[22px] border border-border/70 bg-card px-4 py-5 text-sm sm:px-5\"\n      onSubmit={(event) => {\n        event.preventDefault()\n        save()\n      }}\n    >\n      <div>\n        <h3 className=\"text-base leading-6 font-semibold tracking-tight\">\n          알림 설정\n        </h3>\n        <p className=\"text-xs text-muted-foreground\">\n          채널마다 받고 싶은 소식을 골라요.\n        </p>\n      </div>\n      <Tabs value={channel} onValueChange={(value) => select(value as Channel)}>\n        <TabsList\n          variant=\"line\"\n          aria-label=\"알림 채널\"\n          className=\"@max-[16rem]/save:gap-1.5\"\n        >\n          {channels.map(({ value, label }) => (\n            <TabsTrigger\n              className=\"@max-[16rem]/save:px-2!\"\n              key={value}\n              value={value}\n              id={id + \"-channel-\" + value}\n              aria-controls={id + \"-rows\"}\n            >\n              {label}\n            </TabsTrigger>\n          ))}\n        </TabsList>\n      </Tabs>\n      <div\n        role=\"tabpanel\"\n        id={id + \"-rows\"}\n        aria-labelledby={id + \"-channel-\" + channel}\n        className=\"divide-y divide-border/70\"\n      >\n        {rows.map(({ title, description }, index) => (\n          <label\n            key={title}\n            className=\"flex min-h-13 cursor-pointer items-center justify-between gap-3 py-2\"\n          >\n            <span className=\"min-w-0\">\n              <span className=\"block text-sm font-medium\">{title}</span>\n              <span className=\"block text-xs leading-4 text-muted-foreground\">\n                {description}\n              </span>\n            </span>\n            <Switch\n              aria-label={title}\n              checked={preferences[channel][index]}\n              onCheckedChange={(checked) => {\n                revision.current++\n                setPreferences((before) => ({\n                  ...before,\n                  [channel]: before[channel].map((state, i) =>\n                    i === index ? checked : state\n                  ),\n                }))\n                setResult((before) => (before === \"saving\" ? before : \"idle\"))\n              }}\n            />\n          </label>\n        ))}\n      </div>\n      <div className=\"flex flex-wrap items-center gap-2\">\n        <Button\n          type=\"submit\"\n          aria-busy={pending}\n          disabled={pending}\n          loading={showLoader}\n          className=\"min-w-30 flex-1\"\n        >\n          {result === \"saved\" && <Check aria-hidden />}\n          <span aria-live=\"polite\">\n            {result === \"saved\" ? \"저장했어요\" : \"저장하기\"}\n          </span>\n        </Button>\n        <Select\n          value={mode}\n          onValueChange={(value) => setMode(value as Mode)}\n          disabled={pending}\n        >\n          <SelectTrigger size=\"sm\" className=\"w-28\" aria-label=\"예제 응답\">\n            <SelectValue />\n          </SelectTrigger>\n          <SelectContent position=\"popper\" align=\"end\">\n            <SelectItem value=\"fast\">즉시 응답</SelectItem>\n            <SelectItem value=\"slow\">1초 대기</SelectItem>\n            <SelectItem value=\"fail\">저장 실패</SelectItem>\n          </SelectContent>\n        </Select>\n      </div>\n      <p\n        role=\"status\"\n        className=\"min-h-5 text-xs leading-5 text-muted-foreground\"\n      >\n        {result === \"dirty\" &&\n          \"저장 중에 바꾼 설정이 있어요. 한 번 더 저장해 주세요.\"}\n        {result === \"error\" && (\n          <span className=\"text-destructive\">\n            저장하지 못했어요. 다시 시도해 주세요.\n          </span>\n        )}\n        {(result === \"idle\" || result === \"saved\" || result === \"saving\") &&\n          \"예제 설정은 이 브라우저 탭에만 저장돼요.\"}\n      </p>\n    </form>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/scenario-save.tsx"
     }
@@ -106,6 +106,654 @@
         "path": "@/components/ui/select",
         "props": [
           "value"
+        ]
+      }
+    ],
+    "api": [
+      {
+        "name": "Tabs",
+        "path": "@/components/ui/tabs",
+        "fields": [
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true,
+            "defaultValue": "\"horizontal\""
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "activationMode",
+            "type": "\"manual\" | \"automatic\"",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TabsList",
+        "path": "@/components/ui/tabs",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"line\" | \"default\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TabsTrigger",
+        "path": "@/components/ui/tabs",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Switch",
+        "path": "@/components/ui/switch",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onCheckedChange",
+            "type": "((checked: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "ChangeEventHandler<HTMLButtonElement, Element>",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Select",
+        "path": "@/components/ui/select",
+        "fields": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "autoComplete",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "form",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SelectTrigger",
+        "path": "@/components/ui/select",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SelectValue",
+        "path": "@/components/ui/select",
+        "fields": [
+          {
+            "name": "placeholder",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SelectContent",
+        "path": "@/components/ui/select",
+        "fields": [
+          {
+            "name": "position",
+            "type": "\"item-aligned\" | \"popper\"",
+            "optional": true,
+            "defaultValue": "\"item-aligned\""
+          },
+          {
+            "name": "sideOffset",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "5"
+          },
+          {
+            "name": "align",
+            "type": "\"center\" | \"start\" | \"end\"",
+            "optional": true,
+            "defaultValue": "\"center\""
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "onCloseAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "((event: PointerDownOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "side",
+            "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+            "optional": true
+          },
+          {
+            "name": "alignOffset",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "arrowPadding",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "avoidCollisions",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "collisionBoundary",
+            "type": "Boundary | Boundary[]",
+            "optional": true
+          },
+          {
+            "name": "collisionPadding",
+            "type": "number | Partial<Record<\"top\" | \"right\" | \"bottom\" | \"left\", number>>",
+            "optional": true
+          },
+          {
+            "name": "sticky",
+            "type": "\"partial\" | \"always\"",
+            "optional": true
+          },
+          {
+            "name": "hideWhenDetached",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "updatePositionStrategy",
+            "type": "\"always\" | \"optimized\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SelectItem",
+        "path": "@/components/ui/select",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "textValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
         ]
       }
     ]
