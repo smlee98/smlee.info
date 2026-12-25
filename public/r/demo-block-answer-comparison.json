@@ -4,19 +4,22 @@
   "title": "Answer Comparison",
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [
-    "lucide-react"
+    "lucide-react",
+    "sonner"
   ],
   "registryDependencies": [
     "https://smlee.info/r/button.json",
     "https://smlee.info/r/chat-content.json",
     "https://smlee.info/r/radio-group.json",
+    "https://smlee.info/r/sonner.json",
     "https://smlee.info/r/studio-primitives.json",
-    "https://smlee.info/r/tabs.json"
+    "https://smlee.info/r/tabs.json",
+    "https://smlee.info/r/use-toast-options.json"
   ],
   "files": [
     {
       "path": "src/features/system/blocks/answer-comparison.tsx",
-      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\nimport { Check, Columns2 } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { ChatMessage, ChatMessageActions } from \"@/components/ui/chat-content\"\nimport { RadioGroup, RadioGroupItem } from \"@/components/ui/radio-group\"\nimport { Tabs, TabsContent, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\n\nconst answers = [\n  {\n    id: \"A\",\n    title: \"짧고 명확하게\",\n    text: \"금요일 새벽 2시부터 3시까지는 점검으로 송금할 수 없어요. 급한 송금은 미리 해주세요.\",\n  },\n  {\n    id: \"B\",\n    title: \"이유를 먼저\",\n    text: \"더 안전한 송금을 위해 금요일 새벽에 시스템을 점검해요. 새벽 2시부터 한 시간 동안 송금이 잠시 멈춰요.\",\n  },\n]\n\nexport default function Example({\n  onSelect,\n}: {\n  onSelect?: (id: string, text: string) => void\n} = {}) {\n  const id = useId()\n  const [choice, setChoice] = useState(\"\")\n  function choose(value: string) {\n    const answer = answers.find((a) => a.id === value)\n    if (!answer || value === choice) return\n    setChoice(value)\n    onSelect?.(value, answer.text)\n  }\n  function response(answer: (typeof answers)[number], compact: boolean) {\n    const selected = choice === answer.id\n    return (\n      <div\n        data-selected={selected}\n        className=\"flex h-full min-w-0 flex-col gap-3 rounded-2xl border border-border/80 p-4 transition-colors duration-200 data-[selected=true]:border-[var(--ui-action,var(--primary))]/50 data-[selected=true]:bg-[color-mix(in_oklab,var(--ui-action,var(--primary))_5%,var(--card))] motion-reduce:transition-none\"\n      >\n        <div className=\"flex items-center justify-between gap-2\">\n          <h4 className=\"text-sm font-semibold tracking-tight\">\n            {answer.title}\n          </h4>\n          <ChatMessageActions text={answer.text} />\n        </div>\n        <ChatMessage\n          speaker=\"assistant\"\n          roleName={\"답변 \" + answer.id}\n          className=\"flex-1\"\n        >\n          {answer.text}\n        </ChatMessage>\n        {compact ? (\n          <Button\n            type=\"button\"\n            size=\"sm\"\n            variant={selected ? \"secondary\" : \"tertiary\"}\n            aria-pressed={selected}\n            onClick={() => choose(answer.id)}\n          >\n            {selected && <Check aria-hidden />}\n            {answer.id} {selected ? \"선택됨\" : \"선택\"}\n          </Button>\n        ) : (\n          <label\n            htmlFor={id + answer.id}\n            className=\"flex cursor-pointer items-center gap-2 border-t border-border/60 pt-3 text-[13px] font-medium\"\n          >\n            <RadioGroupItem\n              id={id + answer.id}\n              value={answer.id}\n              aria-label={answer.id + \" 선택\"}\n            />\n            {answer.id} {selected ? \"선택됨\" : \"선택\"}\n          </label>\n        )}\n      </div>\n    )\n  }\n  return (\n    <section\n      data-block-preview=\"answer-comparison\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded max-w-[50rem] text-sm\"\n    >\n      <header className=\"mb-4 flex items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <Columns2 className=\"size-4\" aria-hidden />\n        </span>\n        <h3 id={id} className=\"text-base/5 font-semibold tracking-tight\">\n          어떤 답변이 더 나은가요?\n        </h3>\n      </header>\n      <p className=\"mb-5 text-sm/6 break-keep text-muted-foreground\">\n        금요일 새벽 2시부터 3시까지 송금이 중단돼. 고객에게 보낼 점검 안내를\n        써줘.\n      </p>\n      <RadioGroup\n        aria-label=\"더 나은 답변\"\n        value={choice}\n        onValueChange={choose}\n        className=\"hidden grid-cols-2 gap-3 @min-[36rem]:grid\"\n      >\n        {answers.map((answer) => (\n          <div key={answer.id}>{response(answer, false)}</div>\n        ))}\n      </RadioGroup>\n      <Tabs defaultValue=\"A\" className=\"@min-[36rem]:hidden\">\n        <TabsList className=\"w-full\" aria-label=\"답변 미리보기\">\n          {answers.map((answer) => (\n            <TabsTrigger key={answer.id} value={answer.id} className=\"flex-1\">\n              답변 {answer.id}\n              {choice === answer.id && (\n                <Check aria-label=\"선택됨\" className=\"size-3.5\" />\n              )}\n            </TabsTrigger>\n          ))}\n        </TabsList>\n        {answers.map((answer) => (\n          <TabsContent key={answer.id} value={answer.id}>\n            {response(answer, true)}\n          </TabsContent>\n        ))}\n      </Tabs>\n    </section>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\nimport { Check, Columns2 } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\nimport { ChatMessage, ChatMessageActions } from \"@/components/ui/chat-content\"\nimport { RadioGroup, RadioGroupItem } from \"@/components/ui/radio-group\"\nimport { Tabs, TabsContent, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\n\nconst answers = [\n  {\n    id: \"A\",\n    title: \"짧고 명확하게\",\n    text: \"금요일 새벽 2시부터 3시까지는 점검으로 송금할 수 없어요. 급한 송금은 미리 해주세요.\",\n  },\n  {\n    id: \"B\",\n    title: \"이유를 먼저\",\n    text: \"더 안전한 송금을 위해 금요일 새벽에 시스템을 점검해요. 새벽 2시부터 한 시간 동안 송금이 잠시 멈춰요.\",\n  },\n]\n\nexport default function Example({\n  onSelect,\n}: {\n  onSelect?: (id: string, text: string) => void\n} = {}) {\n  const id = useId()\n  const toastOptions = useToastOptions()\n  const [choice, setChoice] = useState(\"\")\n  function choose(value: string) {\n    const answer = answers.find((a) => a.id === value)\n    if (!answer || value === choice) return\n    setChoice(value)\n    onSelect?.(value, answer.text)\n  }\n  function response(answer: (typeof answers)[number], compact: boolean) {\n    const selected = choice === answer.id\n    return (\n      <div\n        data-selected={selected}\n        className=\"flex h-full min-w-0 flex-col gap-3 rounded-2xl border border-border/80 p-4 transition-colors duration-200 data-[selected=true]:border-[var(--ui-action,var(--primary))]/50 data-[selected=true]:bg-[color-mix(in_oklab,var(--ui-action,var(--primary))_5%,var(--card))] motion-reduce:transition-none\"\n      >\n        <div className=\"flex items-center justify-between gap-2\">\n          <h4 className=\"text-sm font-semibold tracking-tight\">\n            {answer.title}\n          </h4>\n          <ChatMessageActions\n            text={answer.text}\n            onCopySuccess={() =>\n              toast.success(\"응답을 복사했어요.\", toastOptions(answer.id))\n            }\n          />\n        </div>\n        <ChatMessage\n          speaker=\"assistant\"\n          roleName={\"답변 \" + answer.id}\n          className=\"flex-1\"\n        >\n          {answer.text}\n        </ChatMessage>\n        {compact ? (\n          <Button\n            type=\"button\"\n            size=\"sm\"\n            variant={selected ? \"secondary\" : \"tertiary\"}\n            aria-pressed={selected}\n            onClick={() => choose(answer.id)}\n          >\n            {selected && <Check aria-hidden />}\n            {answer.id} {selected ? \"선택됨\" : \"선택\"}\n          </Button>\n        ) : (\n          <label\n            htmlFor={id + answer.id}\n            className=\"flex cursor-pointer items-center gap-2 border-t border-border/60 pt-3 text-[13px] font-medium\"\n          >\n            <RadioGroupItem\n              id={id + answer.id}\n              value={answer.id}\n              aria-label={answer.id + \" 선택\"}\n            />\n            {answer.id} {selected ? \"선택됨\" : \"선택\"}\n          </label>\n        )}\n      </div>\n    )\n  }\n  return (\n    <section\n      data-block-preview=\"answer-comparison\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded max-w-[50rem] text-sm\"\n    >\n      <header className=\"mb-4 flex items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <Columns2 className=\"size-4\" aria-hidden />\n        </span>\n        <h3 id={id} className=\"text-base/5 font-semibold tracking-tight\">\n          어떤 답변이 더 나은가요?\n        </h3>\n      </header>\n      <p className=\"mb-5 text-sm/6 break-keep text-muted-foreground\">\n        금요일 새벽 2시부터 3시까지 송금이 중단돼. 고객에게 보낼 점검 안내를\n        써줘.\n      </p>\n      <RadioGroup\n        aria-label=\"더 나은 답변\"\n        value={choice}\n        onValueChange={choose}\n        className=\"hidden grid-cols-2 gap-3 @min-[36rem]:grid\"\n      >\n        {answers.map((answer) => (\n          <div key={answer.id}>{response(answer, false)}</div>\n        ))}\n      </RadioGroup>\n      <Tabs defaultValue=\"A\" className=\"@min-[36rem]:hidden\">\n        <TabsList className=\"w-full\" aria-label=\"답변 미리보기\">\n          {answers.map((answer) => (\n            <TabsTrigger key={answer.id} value={answer.id} className=\"flex-1\">\n              답변 {answer.id}\n              {choice === answer.id && (\n                <Check aria-label=\"선택됨\" className=\"size-3.5\" />\n              )}\n            </TabsTrigger>\n          ))}\n        </TabsList>\n        {answers.map((answer) => (\n          <TabsContent key={answer.id} value={answer.id}>\n            {response(answer, true)}\n          </TabsContent>\n        ))}\n      </Tabs>\n    </section>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/block-answer-comparison.tsx"
     }
@@ -27,7 +30,8 @@
         "name": "ChatMessageActions",
         "path": "@/components/ui/chat-content",
         "props": [
-          "text"
+          "text",
+          "onCopySuccess"
         ]
       },
       {
@@ -102,7 +106,505 @@
           "value"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "ChatMessageActions",
+        "path": "@/components/ui/chat-content",
+        "fields": [
+          {
+            "name": "text",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onCopySuccess",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "onRetry",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "feedback",
+            "type": "\"up\" | \"down\" | null",
+            "optional": true
+          },
+          {
+            "name": "onFeedback",
+            "type": "((value: \"up\" | \"down\" | null) => void)",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ChatMessage",
+        "path": "@/components/ui/chat-content",
+        "fields": [
+          {
+            "name": "speaker",
+            "type": "\"assistant\" | \"user\"",
+            "optional": false
+          },
+          {
+            "name": "roleName",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "streaming",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "failed",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "RadioGroupItem",
+        "path": "@/components/ui/radio-group",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "RadioGroup",
+        "path": "@/components/ui/radio-group",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "form",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | null",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Tabs",
+        "path": "@/components/ui/tabs",
+        "fields": [
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true,
+            "defaultValue": "\"horizontal\""
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "activationMode",
+            "type": "\"manual\" | \"automatic\"",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TabsList",
+        "path": "@/components/ui/tabs",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"line\" | \"default\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TabsTrigger",
+        "path": "@/components/ui/tabs",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TabsContent",
+        "path": "@/components/ui/tabs",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

@@ -2,7 +2,9 @@
 
 import { useId, useState } from "react"
 import { Check, Columns2 } from "lucide-react"
+import { toast } from "sonner"
 
+import { useToastOptions } from "@/hooks/use-toast-options"
 import { Button } from "@/components/ui/button"
 import { ChatMessage, ChatMessageActions } from "@/components/ui/chat-content"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
@@ -27,6 +29,7 @@ export default function Example({
   onSelect?: (id: string, text: string) => void
 } = {}) {
   const id = useId()
+  const toastOptions = useToastOptions()
   const [choice, setChoice] = useState("")
   function choose(value: string) {
     const answer = answers.find((a) => a.id === value)
@@ -45,7 +48,12 @@ export default function Example({
           <h4 className="text-sm font-semibold tracking-tight">
             {answer.title}
           </h4>
-          <ChatMessageActions text={answer.text} />
+          <ChatMessageActions
+            text={answer.text}
+            onCopySuccess={() =>
+              toast.success("응답을 복사했어요.", toastOptions(answer.id))
+            }
+          />
         </div>
         <ChatMessage
           speaker="assistant"

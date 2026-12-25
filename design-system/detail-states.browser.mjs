@@ -1,6 +1,8 @@
 import assert from "node:assert/strict"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )("playwright-core")
@@ -39,17 +41,17 @@ try {
   const email = page.getByRole("textbox", { name: "이메일" })
   await email.fill("team@example.com")
   await page.getByRole("button", { name: "다시 확인" }).tap()
-  const success = page
-    .locator(".showcase-detail")
-    .getByText("이메일 주소를 확인했어요.", { exact: true })
-  await success.waitFor()
+  const success = await expectToast(
+    page.locator(".showcase-detail"),
+    "이메일 주소를 확인했어요."
+  )
   await email.fill("wrong")
   await success.waitFor({ state: "hidden" })
   await page.getByRole("button", { name: "다시 확인" }).tap()
   assert.equal(await email.getAttribute("aria-invalid"), "true")
   assert.ok(await email.evaluate((el) => el.matches(":focus")))
   console.log(
-    "PASS editing invalidates checked message and restores error focus"
+    "PASS editing after success restores error focus, without a second success"
   )
   let offline = true
   await page.route("**/r/demo-switch.json", (route) =>

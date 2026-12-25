@@ -3,7 +3,9 @@
 import { useRef, useState } from "react"
 import { FileTextIcon, SmartphoneIcon } from "lucide-react"
 import { useReducedMotion } from "motion/react"
+import { toast } from "sonner"
 
+import { useToastOptions } from "@/hooks/use-toast-options"
 import { Button } from "@/components/ui/button"
 import { haptic } from "@/registry/lib/haptic"
 import {
@@ -21,8 +23,14 @@ import { MiddleTruncation } from "@/registry/transformed/components/middle-trunc
 import type { Values } from "./catalog"
 import { activities, filename, options } from "./secondary-code"
 
-function CopyDemo({ text }: { text: string }) {
-  const [status, setStatus] = useState("")
+function CopyDemo({
+  text,
+  onSuccess,
+}: {
+  text: string
+  onSuccess: () => void
+}) {
+  const [failed, setFailed] = useState(false)
 
   return (
     <div className="relative flex w-full max-w-60 min-w-0 flex-col items-center">
@@ -36,16 +44,19 @@ function CopyDemo({ text }: { text: string }) {
           size="icon-sm"
           variant="secondary"
           text={text}
-          onCopySuccess={() => setStatus("복사했어요")}
-          onCopyError={() => setStatus("복사하지 못했어요")}
+          onClick={() => setFailed(false)}
+          onCopySuccess={onSuccess}
+          onCopyError={() => setFailed(true)}
         />
       </div>
-      <p
-        className="absolute top-full mt-2 min-h-4 text-xs text-muted-foreground"
-        role="status"
-      >
-        {status}
-      </p>
+      {failed && (
+        <p
+          className="absolute top-full mt-2 text-xs text-destructive"
+          role="status"
+        >
+          복사하지 못했어요. 다시 시도해 주세요.
+        </p>
+      )}
     </div>
   )
 }
@@ -91,7 +102,7 @@ function HapticDemo({ pattern }: { pattern: number | number[] }) {
           haptic(pattern)
           setStatus(
             "vibrate" in navigator
-              ? "선택한 패턴으로 진동을 요청했어요"
+              ? "기기 설정에 따라 진동이 느껴지지 않을 수 있어요"
               : "기기에 따라 기본 진동만 느낄 수 있어요"
           )
         }}
@@ -113,11 +124,18 @@ export function SecondaryDemo({
   slug: string
   values: Values
 }) {
+  const toastOptions = useToastOptions()
   const { text, duration, pattern, width, ellipsis, palette } = options(values)
 
   switch (slug) {
     case "copy-button":
-      return <CopyDemo key={text} text={text} />
+      return (
+        <CopyDemo
+          key={text}
+          onSuccess={() => toast.success("문구를 복사했어요.", toastOptions())}
+          text={text}
+        />
+      )
     case "chevrons-up-down-icon":
       return <ChevronDemo duration={duration} />
     case "haptic":

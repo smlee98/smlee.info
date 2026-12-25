@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import fs from "node:fs/promises"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const require = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )
@@ -101,17 +103,32 @@ try {
   await d.getByRole("list").getByText("· 중단", { exact: true }).waitFor()
   await d.getByRole("button", { name: "오류 표시" }).click()
   await d.getByRole("list").getByText("· 오류", { exact: true }).waitFor()
-  await visit("approval-card")
+  d = await visit("approval-card")
   assert.ok(await button("계속").isDisabled())
-  await page.getByRole("radio", { name: /패스키/ }).check()
-  await button("계속").click()
-  await status("승인됨")
+  await button("오류 재현").click()
+  await page.getByRole("radio", { name: /요약만/ }).check()
+  await button("계속").press("Enter")
+  const outcome = d.getByRole("status")
+  await outcome
+    .filter({ hasText: "처리 중" })
+    .and(page.locator(":focus"))
+    .waitFor()
+  await outcome.filter({ hasText: "다시 시도" }).waitFor()
+  await button("계속").and(page.locator(":focus")).waitFor()
+  await button("계속").press("Enter")
+  await outcome
+    .filter({ hasText: "승인됨" })
+    .and(page.locator(":focus"))
+    .waitFor()
+  await button("다시 시작").press("Enter")
+  await button("오류 재현").and(page.locator(":focus")).waitFor()
+  assert.ok(await button("계속").isDisabled())
   d = await visit("chain-of-thought")
   await page.getByRole("button", { name: /공개 작업 단계/ }).press("Space")
   await d.getByText("공개 문서를 찾았어요.", { exact: false }).waitFor()
-  await visit("chat-attachment")
+  d = await visit("chat-attachment")
   await button("미리보기").click()
-  await page
+  await d
     .getByText("첫 주 베타 피드백을 반영했어요.", { exact: true })
     .waitFor()
   await button("오류 상태 보기").click()
@@ -153,6 +170,7 @@ try {
   )
   d = await visit("chat-message-actions")
   await button("응답 복사").click()
+  await expectToast(d, "응답을 복사했어요.", "복사했어요.")
   assert.match(
     await page.evaluate(() => navigator.clipboard.readText()),
     /요점을 한 줄/
@@ -178,12 +196,15 @@ try {
   d = await visit("chat-tool")
   await page.getByRole("button", { name: /일정 조회/ }).click()
   await d.locator("code").filter({ hasText: "milestone" }).waitFor()
+  await d.getByRole("button", { name: "코드 복사" }).click()
+  await expectToast(d, "코드를 복사했어요.", "복사했어요")
   await button("실패").click()
   await d.getByText("일정을 불러오지 못했어요.").waitFor()
   await button("완료").click()
   await d.locator("code").filter({ hasText: "milestone" }).waitFor()
   d = await visit("code-block")
   await d.getByRole("button", { name: "코드 복사", exact: true }).click()
+  await expectToast(d, "코드를 복사했어요.", "복사했어요")
   assert.match(
     await page.evaluate(() => navigator.clipboard.readText()),
     /function greet/
@@ -204,6 +225,8 @@ try {
   )
   await button("정지").click()
   d = await visit("markdown")
+  await d.getByRole("button", { name: "코드 복사" }).click()
+  await expectToast(d, "코드를 복사했어요.", "복사했어요")
   await d.getByRole("link", { name: "공식 문서를 참고해요" }).click()
   await d.getByText(/문서 요약:/).waitFor()
   await d
@@ -215,7 +238,7 @@ try {
   await page.getByRole("searchbox", { name: "모델 검색" }).fill("max")
   await page.getByRole("button", { name: /Compass Max/ }).click()
   await button("모델: Compass Max").waitFor()
-  await visit("prompt-input")
+  d = await visit("prompt-input")
   const prompt = page.getByRole("textbox", { name: "무엇이든 물어보세요" })
   await prompt.fill("한글 문장")
   await prompt.dispatchEvent("compositionstart")
@@ -228,7 +251,8 @@ try {
   await prompt.press("Shift+Enter")
   assert.match(await prompt.inputValue(), /\n/)
   await prompt.press("Enter")
-  await status("로컬 예제에서만 메시지를 받았어요")
+  await expectToast(d, "예시 메시지를 받았어요.")
+  assert.doesNotMatch(await d.innerText(), /한글 문장/)
   await visit("prompt-suggestion")
   await button("제품 출시 체크리스트를 만들어 줘").click()
   assert.equal(await prompt.inputValue(), "제품 출시 체크리스트를 만들어 줘")

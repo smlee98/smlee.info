@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )("playwright-core")
@@ -106,6 +108,7 @@ try {
     await activate(
       detail.getByRole("button", { name: "코드 복사", exact: true })
     )
+    await expectToast(detail, "코드를 복사했어요.", "복사했어요")
     assert.equal(
       (await page.evaluate(() => navigator.clipboard.readText())).replaceAll(
         "\r\n",

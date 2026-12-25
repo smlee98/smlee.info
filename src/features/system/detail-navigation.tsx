@@ -10,9 +10,11 @@ import {
   Link2,
   TriangleAlert,
 } from "lucide-react"
+import { toast } from "sonner"
 
 import { cn } from "@/lib/utils"
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
+import { useToastOptions } from "@/hooks/use-toast-options"
 
 import { detailPath } from "./detail-path"
 
@@ -25,15 +27,13 @@ export function ShareDetail({
   block: boolean
   query: string
 }) {
-  const { copy, state } = useCopyToClipboard()
+  const toastOptions = useToastOptions()
+  const { copy, state } = useCopyToClipboard({
+    onCopySuccess: () => toast.success("링크를 복사했어요.", toastOptions()),
+  })
   const Icon =
     state === "done" ? Check : state === "error" ? TriangleAlert : Link2
-  const message =
-    state === "done"
-      ? "링크를 복사했어요."
-      : state === "error"
-        ? "링크를 복사하지 못했어요."
-        : ""
+  const message = state === "error" ? "링크를 복사하지 못했어요." : ""
   return (
     <button
       type="button"
@@ -52,11 +52,7 @@ export function ShareDetail({
     >
       <Icon size={16} aria-hidden />
       <span className="hidden sm:inline">
-        {state === "done"
-          ? "복사했어요"
-          : state === "error"
-            ? "복사 실패"
-            : "링크 복사"}
+        {state === "error" ? "복사 실패" : "링크 복사"}
       </span>
       <span aria-live="polite" className="sr-only">
         {message}

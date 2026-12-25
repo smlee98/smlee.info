@@ -1,7 +1,9 @@
 "use client"
 
 import { useId, useState } from "react"
+import { toast } from "sonner"
 
+import { useToastOptions } from "@/hooks/use-toast-options"
 import { Markdown } from "@/components/ui/chat-format"
 
 const text = [
@@ -22,6 +24,7 @@ const text = [
 ].join("\n")
 export default function Example() {
   const id = useId()
+  const toastOptions = useToastOptions()
   const [shown, show] = useState(false)
   const target = "#" + id
   return (
@@ -37,7 +40,13 @@ export default function Example() {
         show(true)
       }}
     >
-      <Markdown>{text.replace("SOURCE", target)}</Markdown>
+      <Markdown
+        onCopySuccess={() =>
+          toast.success("코드를 복사했어요.", toastOptions())
+        }
+      >
+        {text.replace("SOURCE", target)}
+      </Markdown>
       <p
         id={id}
         hidden={!shown}

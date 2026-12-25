@@ -62,10 +62,30 @@ export function secondaryCode(slug: string, values: Values): string {
     case "copy-button":
       return `"use client"
 
+import { useState } from "react"
+import { useToastOptions } from "@/hooks/use-toast-options"
+import { toast } from "sonner"
 import { CopyButton } from "@/components/copy-button"
 
+// 공통 레이아웃에 Toaster가 없다면 "@/components/ui/sonner"에서 가져와
+// <Toaster position="bottom-center" />를 한 번만 렌더링해 주세요.
+
 export default function Example() {
-  return <CopyButton aria-label="샘플 문구 복사" text={${JSON.stringify(text)}} />
+  const toastOptions = useToastOptions()
+  const [failed, setFailed] = useState(false)
+
+  return (
+    <>
+      <CopyButton
+        aria-label="샘플 문구 복사"
+        text={${JSON.stringify(text)}}
+        onClick={() => setFailed(false)}
+        onCopySuccess={() => toast.success("문구를 복사했어요.", toastOptions())}
+        onCopyError={() => setFailed(true)}
+      />
+      {failed && <p role="status">복사하지 못했어요. 다시 시도해 주세요.</p>}
+    </>
+  )
 }`
     case "chevrons-up-down-icon":
       return `"use client"

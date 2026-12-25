@@ -3,17 +3,21 @@
   "name": "demo-chat-tool",
   "title": "ChatTool",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
+  "dependencies": [
+    "sonner"
+  ],
   "registryDependencies": [
     "https://smlee.info/r/agent-progress.json",
     "https://smlee.info/r/button.json",
     "https://smlee.info/r/chat-content.json",
-    "https://smlee.info/r/chat-format.json"
+    "https://smlee.info/r/chat-format.json",
+    "https://smlee.info/r/sonner.json",
+    "https://smlee.info/r/use-toast-options.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/chat-tool.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport type { WorkStatus } from \"@/components/ui/agent-progress\"\nimport { Button } from \"@/components/ui/button\"\nimport { ChatMessage, ChatTool } from \"@/components/ui/chat-content\"\nimport { CodeBlock } from \"@/components/ui/chat-format\"\n\nexport default function Example() {\n  const [status, setStatus] = useState<WorkStatus>(\"complete\")\n  return (\n    <div className=\"grid w-full max-w-xs gap-2\">\n      <ChatMessage speaker=\"assistant\">\n        <p>\n          {status === \"complete\"\n            ? \"공개 일정에서 다음 릴리스를 찾았어요.\"\n            : status === \"error\"\n              ? \"일정을 불러오지 못했어요.\"\n              : \"공개 일정을 확인하고 있어요.\"}\n        </p>\n        <ChatTool name=\"일정 조회\" status={status}>\n          {status === \"complete\" ? (\n            <CodeBlock\n              language=\"json\"\n              code={'{\\n  \"release\": \"2.4\",\\n  \"milestone\": \"베타\"\\n}'}\n            />\n          ) : (\n            <p className=\"text-[13px]\">\n              {status === \"error\"\n                ? \"공개 일정에 연결하지 못했어요.\"\n                : \"공개 일정에서 다음 배포일을 찾고 있어요.\"}\n            </p>\n          )}\n        </ChatTool>\n      </ChatMessage>\n      <div\n        role=\"group\"\n        aria-label=\"도구 실행 상태 바꾸기\"\n        className=\"flex flex-wrap gap-1 border-t border-border/70 pt-2\"\n      >\n        {(\n          [\n            [\"running\", \"확인 중\"],\n            [\"complete\", \"완료\"],\n            [\"error\", \"실패\"],\n          ] as const\n        ).map(([value, label]) => (\n          <Button\n            size=\"xs\"\n            key={value}\n            variant={status === value ? \"secondary\" : \"ghost\"}\n            aria-pressed={status === value}\n            onClick={() => setStatus(value)}\n          >\n            {label}\n          </Button>\n        ))}\n      </div>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport type { WorkStatus } from \"@/components/ui/agent-progress\"\nimport { Button } from \"@/components/ui/button\"\nimport { ChatMessage, ChatTool } from \"@/components/ui/chat-content\"\nimport { CodeBlock } from \"@/components/ui/chat-format\"\n\nexport default function Example() {\n  const toastOptions = useToastOptions()\n  const [status, setStatus] = useState<WorkStatus>(\"complete\")\n  return (\n    <div className=\"grid w-full max-w-xs gap-2\">\n      <ChatMessage speaker=\"assistant\">\n        <p>\n          {status === \"complete\"\n            ? \"공개 일정에서 다음 릴리스를 찾았어요.\"\n            : status === \"error\"\n              ? \"일정을 불러오지 못했어요.\"\n              : \"공개 일정을 확인하고 있어요.\"}\n        </p>\n        <ChatTool name=\"일정 조회\" status={status}>\n          {status === \"complete\" ? (\n            <CodeBlock\n              onCopySuccess={() =>\n                toast.success(\"코드를 복사했어요.\", toastOptions())\n              }\n              language=\"json\"\n              code={'{\\n  \"release\": \"2.4\",\\n  \"milestone\": \"베타\"\\n}'}\n            />\n          ) : (\n            <p className=\"text-[13px]\">\n              {status === \"error\"\n                ? \"공개 일정에 연결하지 못했어요.\"\n                : \"공개 일정에서 다음 배포일을 찾고 있어요.\"}\n            </p>\n          )}\n        </ChatTool>\n      </ChatMessage>\n      <div\n        role=\"group\"\n        aria-label=\"도구 실행 상태 바꾸기\"\n        className=\"flex flex-wrap gap-1 border-t border-border/70 pt-2\"\n      >\n        {(\n          [\n            [\"running\", \"확인 중\"],\n            [\"complete\", \"완료\"],\n            [\"error\", \"실패\"],\n          ] as const\n        ).map(([value, label]) => (\n          <Button\n            size=\"xs\"\n            key={value}\n            variant={status === value ? \"secondary\" : \"ghost\"}\n            aria-pressed={status === value}\n            onClick={() => setStatus(value)}\n          >\n            {label}\n          </Button>\n        ))}\n      </div>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/chat-tool.tsx"
     }
@@ -39,6 +43,7 @@
         "name": "CodeBlock",
         "path": "@/components/ui/chat-format",
         "props": [
+          "onCopySuccess",
           "language",
           "code"
         ]
@@ -54,7 +59,184 @@
           "onClick"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "ChatMessage",
+        "path": "@/components/ui/chat-content",
+        "fields": [
+          {
+            "name": "speaker",
+            "type": "\"assistant\" | \"user\"",
+            "optional": false
+          },
+          {
+            "name": "roleName",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "streaming",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "failed",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ChatTool",
+        "path": "@/components/ui/chat-content",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "status",
+            "type": "WorkStatus",
+            "optional": false
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CodeBlock",
+        "path": "@/components/ui/chat-format",
+        "fields": [
+          {
+            "name": "code",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"text\""
+          },
+          {
+            "name": "onCopySuccess",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

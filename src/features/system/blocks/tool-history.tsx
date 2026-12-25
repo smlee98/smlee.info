@@ -2,7 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from "react"
 import { CircleHelp, LockKeyhole, RotateCcw, Wrench } from "lucide-react"
+import { toast } from "sonner"
 
+import { useToastOptions } from "@/hooks/use-toast-options"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ChatTool } from "@/components/ui/chat-content"
@@ -53,6 +55,7 @@ export default function Example({
   lookup = localLookup,
 }: { lookup?: Lookup } = {}) {
   const id = useId()
+  const toastOptions = useToastOptions()
   const [operation, choose] = useState<Operation>("schedule")
   const [part, switchPart] = useState("response")
   const [results, setResults] = useState(initial)
@@ -211,6 +214,9 @@ export default function Example({
             <TabsContent value="request" className="min-w-0">
               <CodeBlock
                 key={operation}
+                onCopySuccess={() =>
+                  toast.success("코드를 복사했어요.", toastOptions("request"))
+                }
                 language="JSON"
                 code={input}
                 className="bg-card"
@@ -227,6 +233,12 @@ export default function Example({
               ) : (
                 <CodeBlock
                   key={operation}
+                  onCopySuccess={() =>
+                    toast.success(
+                      "코드를 복사했어요.",
+                      toastOptions("response")
+                    )
+                  }
                   language="JSON"
                   code={output}
                   className="bg-card"

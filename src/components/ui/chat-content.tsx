@@ -24,6 +24,7 @@ import {
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { useChatCopy } from "@/hooks/use-chat-copy"
 import { WorkDisclosure, type WorkStatus } from "@/components/ui/agent-progress"
 import { Button } from "@/components/ui/button"
 import {
@@ -294,19 +295,25 @@ function ChatConversation({
 
 function ChatMessageActions({
   text,
+  onCopySuccess,
   onRetry,
   feedback,
   onFeedback,
 }: {
   text: string
+  onCopySuccess?: () => void
   onRetry?: () => void
   feedback?: "up" | "down" | null
   onFeedback?: (value: "up" | "down" | null) => void
 }) {
-  const [status, setStatus] = useState("")
-  const reset = useRef<number | undefined>(undefined)
-  useEffect(() => () => window.clearTimeout(reset.current), [])
-  const copied = status === "복사했어요."
+  const { status, copy, reset } = useChatCopy(text, 1700, onCopySuccess)
+  const copied = status === "done"
+  const message =
+    status === "error"
+      ? "복사하지 못했어요."
+      : copied && !onCopySuccess
+        ? "복사했어요."
+        : ""
   return (
     <div
       data-slot="chat-message-actions"
@@ -319,17 +326,8 @@ function ChatMessageActions({
         variant="ghost"
         size="icon-sm"
         aria-label="응답 복사"
-        title={status || "응답 복사"}
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(text)
-            setStatus("복사했어요.")
-          } catch {
-            setStatus("복사하지 못했어요.")
-          }
-          window.clearTimeout(reset.current)
-          reset.current = window.setTimeout(() => setStatus(""), 1700)
-        }}
+        title={message || "응답 복사"}
+        onClick={copy}
       >
         {copied ? (
           <Check className="text-[var(--ui-secondary-fg,var(--foreground))]" />
@@ -345,7 +343,7 @@ function ChatMessageActions({
           aria-label="다시 생성"
           title="다시 생성"
           onClick={() => {
-            setStatus("")
+            reset()
             onRetry()
           }}
         >
@@ -374,12 +372,14 @@ function ChatMessageActions({
             </Button>
           )
         })}
-      <span
-        role="status"
-        className={copied ? "sr-only" : "ms-1 text-xs text-destructive"}
-      >
-        {status}
-      </span>
+      {message && (
+        <span
+          role="status"
+          className={copied ? "sr-only" : "ms-1 text-xs text-destructive"}
+        >
+          {message}
+        </span>
+      )}
     </div>
   )
 }
@@ -407,7 +407,10 @@ function ChatSource({
           <span className="truncate">{name}</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="max-w-[min(18rem,85vw)] space-y-1.5 rounded-(--ui-radius-floating) p-4 text-sm wrap-anywhere">
+      <PopoverContent
+        collisionPadding={12}
+        className="max-w-[min(18rem,85vw)] space-y-1.5 rounded-(--ui-radius-floating) p-4 text-sm wrap-anywhere"
+      >
         <div className="font-semibold wrap-anywhere">{name}</div>
         <div className="text-muted-foreground">{children}</div>
         {safe && (

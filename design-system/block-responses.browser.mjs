@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )("playwright-core")
@@ -90,7 +92,12 @@ async function run(width, colorScheme) {
   }
   const copied = compare.getByRole("article", { name: "답변 B" })
   await click(compare.getByRole("button", { name: "응답 복사" }).last())
-  await compare.locator('button[title="복사했어요."]:visible').waitFor()
+  await compare
+    .getByRole("button", { name: "응답 복사" })
+    .last()
+    .locator(".lucide-check")
+    .waitFor()
+  await expectToast(compare, "응답을 복사했어요.", "복사했어요.")
   assert.equal(
     await p.evaluate(() => navigator.clipboard.readText()),
     await copied.innerText()

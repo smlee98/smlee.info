@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState, useSyncExternalStore } from "react"
-import { getRegistryItemUrl } from "@/utils/registry"
+import { getRegistryItemUrl, toasterSetup } from "@/utils/registry"
 import { RotateCcw } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -239,10 +239,19 @@ export function DetailPlayground({
       <div className="showcase-doc-resources">
         <h3 className="showcase-doc-reference">프로젝트에서 사용하기</h3>
         <InstallPanel
+          note={slug === "copy-button" ? toasterSetup : undefined}
           command={
             "npx shadcn@latest add " +
             getRegistryItemUrl(slug) +
-            (slug === "progress-ring" ? " " + getRegistryItemUrl("slider") : "")
+            (slug === "progress-ring"
+              ? " " + getRegistryItemUrl("slider")
+              : "") +
+            (slug === "copy-button"
+              ? " " +
+                getRegistryItemUrl("sonner") +
+                " " +
+                getRegistryItemUrl("use-toast-options")
+              : "")
           }
         />
         <ExamplePanel

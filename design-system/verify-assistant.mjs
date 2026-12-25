@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import fs from "node:fs/promises"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const require = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )
@@ -80,9 +82,8 @@ try {
       1
     )
     await button("응답 복사").click()
-    await button("응답 복사")
-      .and(page.locator('[title="복사했어요."]'))
-      .waitFor()
+    await button("응답 복사").locator(".lucide-check").waitFor()
+    await expectToast(app, "응답을 복사했어요.", "복사했어요.")
     assert.match(
       await page.evaluate(() => navigator.clipboard.readText()),
       /주문서에 최근 배송지/

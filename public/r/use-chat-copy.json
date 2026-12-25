@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-chat-copy",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/hooks/use-chat-copy.ts",
+      "content": "\"use client\"\n\nimport { useCallback, useLayoutEffect, useRef, useState } from \"react\"\n\nexport function useChatCopy(\n  text: string,\n  resetDelay: number,\n  onCopySuccess?: () => void\n) {\n  const [last, setLast] = useState<{\n    text: string\n    status: \"done\" | \"error\"\n  } | null>(null)\n  if (last && last.text !== text) setLast(null)\n  const pending = useRef<symbol | null>(null)\n  const timer = useRef<number | undefined>(undefined)\n\n  const cancel = useCallback(() => {\n    pending.current = null\n    window.clearTimeout(timer.current)\n  }, [])\n\n  useLayoutEffect(() => cancel, [text, cancel])\n\n  function reset() {\n    cancel()\n    setLast(null)\n  }\n\n  async function copy() {\n    if (pending.current) return\n    const request = Symbol()\n    pending.current = request\n    window.clearTimeout(timer.current)\n    let result: \"done\" | \"error\"\n    try {\n      await navigator.clipboard.writeText(text)\n      result = \"done\"\n    } catch {\n      result = \"error\"\n    }\n    if (pending.current !== request) return\n    pending.current = null\n    setLast({ text, status: result })\n    timer.current = window.setTimeout(reset, resetDelay)\n    if (result === \"done\") onCopySuccess?.()\n  }\n\n  return { status: last?.status ?? \"idle\", copy, reset }\n}\n",
+      "type": "registry:hook",
+      "target": "@hooks/use-chat-copy.ts"
+    }
+  ],
+  "type": "registry:hook"
+}

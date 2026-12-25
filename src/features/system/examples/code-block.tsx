@@ -1,10 +1,15 @@
 "use client"
 
+import { toast } from "sonner"
+
+import { useToastOptions } from "@/hooks/use-toast-options"
 import { CodeBlock } from "@/components/ui/chat-format"
 
 export default function Example() {
+  const toastOptions = useToastOptions()
   return (
     <CodeBlock
+      onCopySuccess={() => toast.success("코드를 복사했어요.", toastOptions())}
       className="w-full max-w-md"
       language="typescript"
       code={

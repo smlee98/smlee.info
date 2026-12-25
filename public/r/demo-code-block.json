@@ -3,14 +3,18 @@
   "name": "demo-code-block",
   "title": "CodeBlock",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
+  "dependencies": [
+    "sonner"
+  ],
   "registryDependencies": [
-    "https://smlee.info/r/chat-format.json"
+    "https://smlee.info/r/chat-format.json",
+    "https://smlee.info/r/sonner.json",
+    "https://smlee.info/r/use-toast-options.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/code-block.tsx",
-      "content": "\"use client\"\n\nimport { CodeBlock } from \"@/components/ui/chat-format\"\n\nexport default function Example() {\n  return (\n    <CodeBlock\n      className=\"w-full max-w-md\"\n      language=\"typescript\"\n      code={\n        'function greet(name: string) {\\n  return `안녕하세요, ${name}님!`\\n}\\n\\nconsole.log(greet(\"프론트엔드\"))'\n      }\n    />\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { CodeBlock } from \"@/components/ui/chat-format\"\n\nexport default function Example() {\n  const toastOptions = useToastOptions()\n  return (\n    <CodeBlock\n      onCopySuccess={() => toast.success(\"코드를 복사했어요.\", toastOptions())}\n      className=\"w-full max-w-md\"\n      language=\"typescript\"\n      code={\n        'function greet(name: string) {\\n  return `안녕하세요, ${name}님!`\\n}\\n\\nconsole.log(greet(\"프론트엔드\"))'\n      }\n    />\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/code-block.tsx"
     }
@@ -21,12 +25,43 @@
         "name": "CodeBlock",
         "path": "@/components/ui/chat-format",
         "props": [
+          "onCopySuccess",
           "className",
           "language",
           "code"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "CodeBlock",
+        "path": "@/components/ui/chat-format",
+        "fields": [
+          {
+            "name": "code",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"text\""
+          },
+          {
+            "name": "onCopySuccess",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

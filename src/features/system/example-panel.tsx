@@ -11,19 +11,48 @@ import {
   TriangleAlert,
   WrapText,
 } from "lucide-react"
+import { toast } from "sonner"
 
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 import { useMediaQuery } from "@/hooks/use-media-query"
+import { useToastOptions } from "@/hooks/use-toast-options"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 import { CodeView } from "./code-view"
 import { installCommand, managers } from "./install-command"
 import { savePreference, usePreference } from "./preference"
 
-export function CopyAction({ text, label }: { text: string; label: string }) {
-  const [copied, setCopied] = useState<string>()
-  const { copy, state: result } = useCopyToClipboard()
-  const state = copied === text ? result : "idle"
+export function CopyAction({
+  text,
+  label,
+  message = "복사했어요.",
+}: {
+  text: string
+  label: string
+  message?: string
+}) {
+  const toastOptions = useToastOptions()
+  return (
+    <CopyTrigger
+      key={text}
+      text={text}
+      label={label}
+      onSuccess={() => toast.success(message, toastOptions())}
+    />
+  )
+}
+
+// Changing the copied value cancels the previous request, not the action's toast identity.
+function CopyTrigger({
+  text,
+  label,
+  onSuccess,
+}: {
+  text: string
+  label: string
+  onSuccess: () => void
+}) {
+  const { copy, state } = useCopyToClipboard({ onCopySuccess: onSuccess })
   const Icon =
     state === "done" ? Check : state === "error" ? TriangleAlert : Copy
   return (
@@ -32,17 +61,10 @@ export function CopyAction({ text, label }: { text: string; label: string }) {
       className="showcase-doc-action"
       aria-live="polite"
       disabled={!text}
-      onClick={() => {
-        setCopied(text)
-        void copy(text)
-      }}
+      onClick={() => void copy(text)}
     >
       <Icon aria-hidden size={14} />
-      {state === "done"
-        ? "복사했어요"
-        : state === "error"
-          ? "복사 실패"
-          : label}
+      {state === "error" ? "복사 실패" : label}
     </button>
   )
 }
@@ -127,7 +149,11 @@ export function ExamplePanel({
           >
             <ExpandIcon size={15} aria-hidden />
           </button>
-          <CopyAction key={file} text={code ?? ""} label="코드 복사" />
+          <CopyAction
+            text={code ?? ""}
+            label="코드 복사"
+            message="코드를 복사했어요."
+          />
         </div>
       </div>
       {registry || all.length ? (
@@ -159,7 +185,13 @@ export function ExamplePanel({
   )
 }
 
-export function InstallPanel({ command }: { command: string }) {
+export function InstallPanel({
+  command,
+  note,
+}: {
+  command: string
+  note?: string
+}) {
   const name = useId()
   const saved = usePreference("showcase:manager")
   const manager = managers.find((item) => item === saved) ?? "npm"
@@ -188,11 +220,20 @@ export function InstallPanel({ command }: { command: string }) {
             </label>
           ))}
         </fieldset>
-        <CopyAction key={manager} text={text} label="설치 명령 복사" />
+        <CopyAction
+          text={text}
+          label="설치 명령 복사"
+          message="설치 명령을 복사했어요."
+        />
       </div>
       <code className="showcase-doc-snippet wrap-anywhere" aria-live="polite">
         {text}
       </code>
+      {note && (
+        <p className="border-t px-4 py-3 text-xs leading-5 break-keep text-muted-foreground">
+          {note}
+        </p>
+      )}
     </section>
   )
 }

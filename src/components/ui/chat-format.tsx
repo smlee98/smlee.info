@@ -5,7 +5,6 @@ import {
   isValidElement,
   useEffect,
   useRef,
-  useState,
   type ReactNode,
 } from "react"
 import { Check, Copy, LoaderCircle } from "lucide-react"
@@ -13,20 +12,22 @@ import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 
 import { cn } from "@/lib/utils"
+import { useChatCopy } from "@/hooks/use-chat-copy"
 import { Button } from "@/components/ui/button"
 
 function CodeBlock({
   code,
   language = "text",
   className,
+  onCopySuccess,
 }: {
   code: string
   language?: string
   className?: string
+  onCopySuccess?: () => void
 }) {
-  const [status, setStatus] = useState<"idle" | "done" | "error">("idle")
-  const reset = useRef<number | undefined>(undefined)
-  useEffect(() => () => window.clearTimeout(reset.current), [])
+  const { status, copy } = useChatCopy(code, 2000, onCopySuccess)
+  const announceSuccess = status === "done" && !onCopySuccess
 
   return (
     <section
@@ -46,19 +47,10 @@ function CodeBlock({
           className="min-w-24 shrink-0 px-2 text-muted-foreground hover:text-foreground"
           type="button"
           aria-label="코드 복사"
-          onClick={async () => {
-            window.clearTimeout(reset.current)
-            try {
-              await navigator.clipboard.writeText(code)
-              setStatus("done")
-            } catch {
-              setStatus("error")
-            }
-            reset.current = window.setTimeout(() => setStatus("idle"), 2000)
-          }}
+          onClick={copy}
         >
           {status === "done" ? <Check /> : <Copy />}
-          {status === "done"
+          {announceSuccess
             ? "복사했어요"
             : status === "error"
               ? "다시 복사"
@@ -71,13 +63,11 @@ function CodeBlock({
       >
         <code>{code}</code>
       </pre>
-      <span className="sr-only" role="status">
-        {status === "done"
-          ? "코드를 복사했어요."
-          : status === "error"
-            ? "복사하지 못했어요."
-            : ""}
-      </span>
+      {(announceSuccess || status === "error") && (
+        <span className="sr-only" role="status">
+          {announceSuccess ? "코드를 복사했어요." : "복사하지 못했어요."}
+        </span>
+      )}
     </section>
   )
 }
@@ -85,9 +75,11 @@ function CodeBlock({
 function Markdown({
   children,
   className,
+  onCopySuccess,
 }: {
   children: string
   className?: string
+  onCopySuccess?: () => void
 }) {
   return (
     <div
@@ -126,6 +118,7 @@ function Markdown({
             )
               return (
                 <CodeBlock
+                  onCopySuccess={onCopySuccess}
                   language={child.props.className?.match(/language-(\S+)/)?.[1]}
                   code={child.props.children.replace(/\n$/, "")}
                 />

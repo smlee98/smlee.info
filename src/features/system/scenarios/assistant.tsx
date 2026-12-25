@@ -2,7 +2,9 @@
 
 import { useRef, useState } from "react"
 import { ChevronDown, RotateCcw } from "lucide-react"
+import { toast } from "sonner"
 
+import { useToastOptions } from "@/hooks/use-toast-options"
 import { ApprovalCard, WorkDisclosure } from "@/components/ui/agent-progress"
 import { Button } from "@/components/ui/button"
 import {
@@ -162,6 +164,7 @@ export default function Example() {
 }
 
 function Conversation({ onReset }: { onReset: () => void }) {
+  const toastOptions = useToastOptions()
   const [text, setText] = useState("")
   const [file, setFile] = useState<File | null>(null)
   const [fileError, setFileError] = useState("")
@@ -287,6 +290,9 @@ function Conversation({ onReset }: { onReset: () => void }) {
             {reply.phase === "complete" && (
               <ChatMessageActions
                 text={reply.text}
+                onCopySuccess={() =>
+                  toast.success("응답을 복사했어요.", toastOptions())
+                }
                 onRetry={retryReply}
                 feedback={feedback}
                 onFeedback={setFeedback}
