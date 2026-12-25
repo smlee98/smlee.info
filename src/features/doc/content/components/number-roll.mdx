@@ -2,7 +2,7 @@
 title: Number Roll
 description: 숫자 값이 바뀌면 달라진 자릿수만 위아래로 굴러가요.
 createdAt: 2026-12-23
-updatedAt: 2026-12-23
+updatedAt: 2026-12-25
 new: true
 ---
 
@@ -49,7 +49,7 @@ npm install motion
 
 ## 사용법
 
-잔액이나 장바구니 수량처럼 증감이 중요한 값에 사용할 수 있어요. 천 단위마다 쉼표를 넣고 정수로 보여줘요.
+잔액이나 장바구니 수량처럼 증감이 중요한 값에 사용할 수 있어요. 천 단위마다 쉼표를 넣고 기본값으로 정수를 보여줘요. 소수점 아래 자릿수는 `fractionDigits`로 0부터 6까지 지정해요. 예를 들어 `<NumberRoll value={12.5} fractionDigits={2} />`는 `12.50`을 표시해요.
 
 ```tsx
 import { NumberRoll } from "@/components/number-roll"
