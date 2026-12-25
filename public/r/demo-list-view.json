@@ -26,6 +26,29 @@
           "onValueChange"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "ListView",
+        "path": "@/components/ui/display",
+        "fields": [
+          {
+            "name": "items",
+            "type": "{ id: string; label: string; detail?: string; disabled?: boolean; }[]",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

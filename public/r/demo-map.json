@@ -28,6 +28,54 @@
           "onValueChange"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "PointMap",
+        "path": "@/components/ui/display",
+        "fields": [
+          {
+            "name": "points",
+            "type": "MapPoint[]",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(id: string) => void",
+            "optional": false
+          },
+          {
+            "name": "image",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "viewport",
+            "type": "MapViewport",
+            "optional": true
+          },
+          {
+            "name": "onViewportChange",
+            "type": "((value: MapViewport) => void)",
+            "optional": true
+          },
+          {
+            "name": "renderMap",
+            "type": "((value: MapViewport) => ReactNode)",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

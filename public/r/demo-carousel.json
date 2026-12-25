@@ -28,6 +28,30 @@
           "label"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "Carousel",
+        "path": "@/components/ui/display",
+        "fields": [
+          {
+            "name": "slides",
+            "type": "{ id: string; content: ReactNode; thumbnail?: ReactNode; title?: string; }[]",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"캐러셀\""
+          },
+          {
+            "name": "pagination",
+            "type": "\"banner\" | \"card\"",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

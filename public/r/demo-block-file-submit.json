@@ -56,6 +56,174 @@
           "className"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "DropZone",
+        "path": "@/components/ui/drop-zone",
+        "fields": [
+          {
+            "name": "onFiles",
+            "type": "(files: File[]) => void",
+            "optional": false
+          },
+          {
+            "name": "maxSize",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "10_000_000"
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"이 데모에서는 파일을 전송하지 않아요.\""
+          },
+          {
+            "name": "accept",
+            "type": "readonly string[]",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Progress",
+        "path": "@/components/ui/progress",
+        "fields": [
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "number | null",
+            "optional": true
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "indicatorClassName",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

@@ -4,7 +4,8 @@ import { registrySchema, type Registry } from "shadcn/schema"
 import ts from "typescript"
 
 import { patterns } from "../features/system/showcase"
-import { getRegistryItemUrl } from "../utils/registry"
+import { getRegistryItemUrl, toasterSetup } from "../utils/registry"
+import { createPublicApi } from "./public-api.js"
 
 // Extract only props actually used in the public example, not the entire UI API.
 // Keeping this in the build avoids shipping a TSX parser to the browser.
@@ -44,7 +45,7 @@ function exampleUsage(source: ts.SourceFile) {
   collect(source)
   return Array.from(usage, ([name, props]) => ({
     name,
-    path: modules.get(name),
+    path: modules.get(name)!,
     props: [...props],
   }))
 }
@@ -194,6 +195,12 @@ export function systemRegistry() {
         )
       }
     }
+    // A hosted demo needs one layout-level receiver, not a Toaster per card.
+    const needsToaster =
+      kind === "registry:block" &&
+      packages.has("sonner") &&
+      !dependencies.has(getRegistryItemUrl("sonner"))
+    if (needsToaster) dependencies.add(getRegistryItemUrl("sonner"))
     const target =
       kind === "registry:hook"
         ? "@hooks/" + name + ".ts"
@@ -207,6 +214,7 @@ export function systemRegistry() {
       type: kind,
       ...(kind === "registry:block" && {
         meta: { usage: exampleUsage(source) },
+        ...(needsToaster && { docs: toasterSetup }),
       }),
       files: [{ path, type, target }],
       dependencies: [...packages].sort(),
@@ -243,6 +251,21 @@ export function systemRegistry() {
       "registry:block",
       block.name
     )
+  const ui = items.filter((item) => item.type === "registry:ui")
+  const api = createPublicApi(
+    ui.map((item) => "@/components/ui/" + item.name),
+    items.flatMap(
+      (item) =>
+        (item.meta?.usage as ReturnType<typeof exampleUsage> | undefined) ?? []
+    )
+  )
+  for (const item of items) {
+    if (item.type === "registry:block" && item.meta?.usage) {
+      item.meta.api = (item.meta.usage as ReturnType<typeof exampleUsage>).map(
+        api
+      )
+    }
+  }
   return registrySchema.parse({
     name: "smlee",
     homepage: "https://smlee.info/components",

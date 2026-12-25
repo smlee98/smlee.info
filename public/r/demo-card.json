@@ -81,6 +81,344 @@
           "className"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "Card",
+        "path": "@/components/ui/card",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CardHeader",
+        "path": "@/components/ui/card",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CardTitle",
+        "path": "@/components/ui/card",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CardDescription",
+        "path": "@/components/ui/card",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CardAction",
+        "path": "@/components/ui/card",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Toggle",
+        "path": "@/components/ui/toggle",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"default\" | \"outline\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "pressed",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultPressed",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onPressedChange",
+            "type": "((pressed: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CardFooter",
+        "path": "@/components/ui/card",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CardContent",
+        "path": "@/components/ui/card",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

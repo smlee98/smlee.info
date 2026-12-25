@@ -33,6 +33,40 @@
           "label"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "ColorArea",
+        "path": "@/components/ui/color-picker",
+        "fields": [
+          {
+            "name": "value",
+            "type": "Color",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: Color) => void",
+            "optional": false
+          }
+        ]
+      },
+      {
+        "name": "ColorSwatch",
+        "path": "@/components/ui/color-picker",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

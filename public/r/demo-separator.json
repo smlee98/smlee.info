@@ -26,6 +26,51 @@
           "className"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "Separator",
+        "path": "@/components/ui/separator",
+        "fields": [
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true,
+            "defaultValue": "\"horizontal\""
+          },
+          {
+            "name": "decorative",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

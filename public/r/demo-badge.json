@@ -43,6 +43,130 @@
           "className"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "NotificationBadge",
+        "path": "@/components/ui/badge",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"default\" | \"secondary\" | \"outline\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"danger\" | null",
+            "optional": true,
+            "defaultValue": "\"destructive\""
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "99"
+          },
+          {
+            "name": "placement",
+            "type": "\"top\" | \"bottom\"",
+            "optional": true,
+            "defaultValue": "\"top\""
+          },
+          {
+            "name": "count",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Avatar",
+        "path": "@/components/ui/avatar",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AvatarFallback",
+        "path": "@/components/ui/avatar",
+        "fields": [
+          {
+            "name": "delayMs",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

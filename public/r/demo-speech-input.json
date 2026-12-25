@@ -36,6 +36,101 @@
           "onTranscript"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "PromptInput",
+        "path": "@/components/ui/chat-input",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          },
+          {
+            "name": "onSend",
+            "type": "(value: string) => void | Promise<void>",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"무엇이든 물어보세요\""
+          },
+          {
+            "name": "onStop",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "onAttach",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "streaming",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "leadingTools",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "tools",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SpeechInput",
+        "path": "@/components/ui/voice-input",
+        "fields": [
+          {
+            "name": "adapter",
+            "type": "SpeechAdapter",
+            "optional": false
+          },
+          {
+            "name": "onTranscript",
+            "type": "(text: string) => void",
+            "optional": false
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

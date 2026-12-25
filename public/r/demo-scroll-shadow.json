@@ -27,6 +27,56 @@
           "tabIndex"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "ScrollShadow",
+        "path": "@/components/ui/scroll-shadow",
+        "fields": [
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true,
+            "defaultValue": "\"vertical\""
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "36"
+          },
+          {
+            "name": "tabIndex",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "role",
+            "type": "AriaRole",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

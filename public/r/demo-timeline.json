@@ -24,6 +24,19 @@
           "events"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "Timeline",
+        "path": "@/components/ui/display",
+        "fields": [
+          {
+            "name": "events",
+            "type": "{ id: string; time: string; label: string; detail?: string; }[]",
+            "optional": false
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

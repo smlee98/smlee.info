@@ -24,6 +24,54 @@
           "speaker"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "ChatMessage",
+        "path": "@/components/ui/chat-content",
+        "fields": [
+          {
+            "name": "speaker",
+            "type": "\"assistant\" | \"user\"",
+            "optional": false
+          },
+          {
+            "name": "roleName",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "streaming",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "failed",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLElement>",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

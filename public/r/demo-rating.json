@@ -26,6 +26,96 @@
           "onValueChange"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "Rating",
+        "path": "@/components/ui/rating",
+        "fields": [
+          {
+            "name": "defaultValue",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "0"
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "5"
+          },
+          {
+            "name": "form",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: number) => void)",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

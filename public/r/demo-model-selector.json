@@ -36,6 +36,96 @@
           "onValueChange"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "PromptInput",
+        "path": "@/components/ui/chat-input",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          },
+          {
+            "name": "onSend",
+            "type": "(value: string) => void | Promise<void>",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"무엇이든 물어보세요\""
+          },
+          {
+            "name": "onStop",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "onAttach",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "streaming",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "leadingTools",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "tools",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ModelSelector",
+        "path": "@/components/ui/chat-input",
+        "fields": [
+          {
+            "name": "models",
+            "type": "ChatModel[]",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

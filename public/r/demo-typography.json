@@ -24,6 +24,35 @@
           "as"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "Typography",
+        "path": "@/components/ui/typography-text",
+        "fields": [
+          {
+            "name": "as",
+            "type": "\"code\" | \"h1\" | \"h2\" | \"h3\" | \"h4\" | \"p\" | \"small\"",
+            "optional": true,
+            "defaultValue": "\"p\""
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLElement>",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

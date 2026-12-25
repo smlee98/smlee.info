@@ -26,6 +26,48 @@
           "onFiles"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "DropZone",
+        "path": "@/components/ui/drop-zone",
+        "fields": [
+          {
+            "name": "onFiles",
+            "type": "(files: File[]) => void",
+            "optional": false
+          },
+          {
+            "name": "maxSize",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "10_000_000"
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"이 데모에서는 파일을 전송하지 않아요.\""
+          },
+          {
+            "name": "accept",
+            "type": "readonly string[]",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

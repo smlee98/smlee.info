@@ -25,6 +25,24 @@
           "onValueChange"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "ColorPicker",
+        "path": "@/components/ui/color-picker",
+        "fields": [
+          {
+            "name": "value",
+            "type": "Color",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: Color) => void",
+            "optional": false
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

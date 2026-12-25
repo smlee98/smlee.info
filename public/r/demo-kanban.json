@@ -27,6 +27,39 @@
           "onMove"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "Kanban",
+        "path": "@/components/ui/interactive-display",
+        "fields": [
+          {
+            "name": "tasks",
+            "type": "KanbanTask[]",
+            "optional": false
+          },
+          {
+            "name": "lanes",
+            "type": "{ id: string; label: string; }[]",
+            "optional": false
+          },
+          {
+            "name": "onChange",
+            "type": "(task: KanbanTask) => void",
+            "optional": false
+          },
+          {
+            "name": "onReorder",
+            "type": "((taskId: string, beforeId: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "onMove",
+            "type": "((task: KanbanTask, beforeId?: string) => void)",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

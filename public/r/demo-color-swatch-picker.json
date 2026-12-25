@@ -25,6 +25,46 @@
           "onValueChange"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "ColorSwatchPicker",
+        "path": "@/components/ui/color-picker",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"색상\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "colors",
+            "type": "readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "labels",
+            "type": "Readonly<Record<string, string>>",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

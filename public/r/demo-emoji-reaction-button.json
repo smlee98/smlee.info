@@ -26,6 +26,80 @@
           "defaultPressed"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "EmojiReactionButton",
+        "path": "@/components/ui/emoji-reaction-button",
+        "fields": [
+          {
+            "name": "emoji",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "count",
+            "type": "number",
+            "optional": false
+          },
+          {
+            "name": "defaultPressed",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "variant",
+            "type": "\"default\" | \"outline\" | null",
+            "optional": true
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\" | null",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "pressed",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onPressedChange",
+            "type": "((pressed: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

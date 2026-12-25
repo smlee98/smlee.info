@@ -125,6 +125,375 @@
         "path": "@/components/ui/lab-feedback",
         "props": []
       }
+    ],
+    "api": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ProgressCircle",
+        "path": "@/components/ui/progress",
+        "fields": [
+          {
+            "name": "size",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "40"
+          },
+          {
+            "name": "strokeWidth",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "3"
+          },
+          {
+            "name": "value",
+            "type": "number | null",
+            "optional": true
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "indicatorClassName",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Progress",
+        "path": "@/components/ui/progress",
+        "fields": [
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "number | null",
+            "optional": true
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "indicatorClassName",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ReactionMark",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "\"bookmark\" | \"like\" | \"good\"",
+            "optional": false
+          },
+          {
+            "name": "pressed",
+            "type": "boolean",
+            "optional": false
+          },
+          {
+            "name": "onPressedChange",
+            "type": "(next: boolean) => void",
+            "optional": false
+          },
+          {
+            "name": "count",
+            "type": "ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "NumberValue",
+        "path": "@/components/ui/number-value",
+        "fields": [
+          {
+            "name": "value",
+            "type": "number",
+            "optional": false
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"ko-KR\""
+          },
+          {
+            "name": "options",
+            "type": "Intl.NumberFormatOptions",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CheckResult",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"pop\" | \"ring\"",
+            "optional": true,
+            "defaultValue": "\"pop\""
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "NumberSlot",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "value",
+            "type": "number",
+            "optional": false
+          }
+        ]
+      },
+      {
+        "name": "CountUp",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "value",
+            "type": "number",
+            "optional": false
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"display\" | \"inline\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "OrbitLoader",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"radial\" | \"thinking\"",
+            "optional": true,
+            "defaultValue": "\"radial\""
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Spinner",
+        "path": "@/components/ui/spinner",
+        "fields": [
+          {
+            "name": "strokeWidth",
+            "type": "string | number",
+            "optional": true,
+            "defaultValue": "2.75"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<SVGSVGElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<SVGSVGElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SearchLoader",
+        "path": "@/components/ui/lab-feedback",
+        "fields": []
+      }
     ]
   },
   "type": "registry:block"

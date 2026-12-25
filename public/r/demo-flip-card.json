@@ -28,6 +28,34 @@
           "back"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "FlipCard",
+        "path": "@/components/ui/lab-motion",
+        "fields": [
+          {
+            "name": "front",
+            "type": "ReactNode",
+            "optional": false
+          },
+          {
+            "name": "back",
+            "type": "ReactNode",
+            "optional": false
+          },
+          {
+            "name": "flipped",
+            "type": "boolean",
+            "optional": false
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

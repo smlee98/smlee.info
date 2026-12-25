@@ -1,6 +1,8 @@
 import assert from "node:assert/strict"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const require = createRequire(import.meta.url)
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
@@ -89,6 +91,11 @@ try {
     await code.waitFor()
     await check(page, "button")
     await action("링크 복사").click()
+    await expectToast(
+      page.locator(".showcase-reset"),
+      "링크를 복사했어요.",
+      "복사했어요"
+    )
     await page.locator(".showcase-reset .lucide-check").waitFor()
     assert.equal(await read(), base + "/view/button")
     const managers = page.getByRole("group", { name: "패키지 매니저" })
@@ -109,6 +116,11 @@ try {
         cmd
       )
       await action("설치 명령 복사").click()
+      await expectToast(
+        page.locator(".showcase-doc-panel-header"),
+        "설치 명령을 복사했어요.",
+        "복사했어요"
+      )
       await page
         .locator(".showcase-doc-panel-header .lucide-check")
         .first()
@@ -155,6 +167,11 @@ try {
       .click()
     await code.filter({ hasText: 'selected = "activity"' }).waitFor()
     await action("코드 복사").click()
+    await expectToast(
+      page.locator(".code-panel"),
+      "코드를 복사했어요.",
+      "복사했어요"
+    )
     await page
       .locator(".showcase-doc-panel-header .lucide-check")
       .first()

@@ -27,6 +27,39 @@
           "trend"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "KPI",
+        "path": "@/components/ui/display",
+        "fields": [
+          {
+            "name": "label",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "optional": false
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "trend",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

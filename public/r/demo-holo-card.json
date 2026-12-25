@@ -26,6 +26,34 @@
           "className"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "HoloCard",
+        "path": "@/components/ui/interactive-display",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "Ref<HTMLElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLElement>",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

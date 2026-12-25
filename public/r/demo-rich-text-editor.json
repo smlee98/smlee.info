@@ -25,6 +25,52 @@
           "onValueChange"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "RichTextEditor",
+        "path": "@/components/ui/rich-text-editor",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"본문\""
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"내용을 입력하세요.\""
+          },
+          {
+            "name": "onDocumentChange",
+            "type": "((value: RichTextDocument) => void)",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

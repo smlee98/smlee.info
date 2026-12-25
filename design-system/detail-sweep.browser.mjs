@@ -93,9 +93,9 @@ try {
       })
       await copy.waitFor()
       await resources
-        .locator("pre")
-        .first()
+        .locator(legacy ? "pre" : 'pre[aria-label="사용 예제 코드"]')
         .filter({ hasText: /\bimport\b|\bexport\b/ })
+        .first()
         .waitFor({ state: "attached" })
       if (!(await copy.isEnabled())) issues.push("Code copy disabled")
       const registryName = legacy ? slug : "demo-" + slug

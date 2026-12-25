@@ -30,6 +30,61 @@
           "aria-valuenow"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "ProgressCircle",
+        "path": "@/components/ui/progress",
+        "fields": [
+          {
+            "name": "size",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "40"
+          },
+          {
+            "name": "strokeWidth",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "3"
+          },
+          {
+            "name": "value",
+            "type": "number | null",
+            "optional": true
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "indicatorClassName",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

@@ -33,6 +33,46 @@
           "label"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "ColorSlider",
+        "path": "@/components/ui/color-picker",
+        "fields": [
+          {
+            "name": "value",
+            "type": "Color",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: Color) => void",
+            "optional": false
+          },
+          {
+            "name": "channel",
+            "type": "\"a\" | \"h\"",
+            "optional": true,
+            "defaultValue": "\"h\""
+          }
+        ]
+      },
+      {
+        "name": "ColorSwatch",
+        "path": "@/components/ui/color-picker",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

@@ -27,6 +27,40 @@
           "level"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "Surface",
+        "path": "@/components/ui/surface",
+        "fields": [
+          {
+            "name": "level",
+            "type": "\"default\" | \"secondary\" | \"tertiary\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

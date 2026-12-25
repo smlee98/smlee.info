@@ -28,6 +28,66 @@
           "onValueChange"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "ListBox",
+        "path": "@/components/ui/list-box",
+        "fields": [
+          {
+            "name": "items",
+            "type": "readonly ListBoxItem[]",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "readonly string[]",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string[]) => void",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "focusable",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "emptyMessage",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"검색 결과가 없어요.\""
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "listId",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "active",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onActivate",
+            "type": "((item: string) => void)",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

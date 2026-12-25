@@ -28,6 +28,54 @@
           "src"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "AudioPlayer",
+        "path": "@/components/ui/audio-player",
+        "fields": [
+          {
+            "name": "title",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "src",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "samples",
+            "type": "readonly number[]",
+            "optional": false
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLElement>",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

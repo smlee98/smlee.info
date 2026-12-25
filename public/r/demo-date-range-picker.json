@@ -28,6 +28,24 @@
           "onValueChange"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "DateRangePicker",
+        "path": "@/components/ui/date-picker",
+        "fields": [
+          {
+            "name": "value",
+            "type": "DateRange | undefined",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(range: DateRange | undefined) => void",
+            "optional": false
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

@@ -29,6 +29,34 @@
           "label"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "BottomTab",
+        "path": "@/components/ui/lab-navigation",
+        "fields": [
+          {
+            "name": "items",
+            "type": "readonly { value: string; label: string; icon: ReactNode; }[]",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(next: string) => void",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": false
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

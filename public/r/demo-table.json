@@ -53,6 +53,156 @@
           "onLoadMore"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "DateRangePicker",
+        "path": "@/components/ui/date-picker",
+        "fields": [
+          {
+            "name": "value",
+            "type": "DateRange | undefined",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(range: DateRange | undefined) => void",
+            "optional": false
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DataTable",
+        "path": "@/components/ui/data-table",
+        "fields": [
+          {
+            "name": "rows",
+            "type": "readonly T[]",
+            "optional": false
+          },
+          {
+            "name": "columns",
+            "type": "Column<T>[]",
+            "optional": false
+          },
+          {
+            "name": "rowKey",
+            "type": "(row: T) => string",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "empty",
+            "type": "ReactNode",
+            "optional": true,
+            "defaultValue": "\"표시할 항목이 없어요.\""
+          },
+          {
+            "name": "selected",
+            "type": "string[]",
+            "optional": true
+          },
+          {
+            "name": "onSelectionChange",
+            "type": "((ids: string[]) => void)",
+            "optional": true
+          },
+          {
+            "name": "onLoadMore",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

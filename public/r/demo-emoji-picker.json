@@ -24,6 +24,24 @@
           "onValueChange"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "EmojiPicker",
+        "path": "@/components/ui/emoji-picker",
+        "fields": [
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          },
+          {
+            "name": "items",
+            "type": "EmojiItem[]",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

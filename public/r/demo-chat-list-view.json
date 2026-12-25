@@ -28,6 +28,39 @@
           "onRemove"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "ChatListView",
+        "path": "@/components/ui/chat-input",
+        "fields": [
+          {
+            "name": "items",
+            "type": "ChatEntry[]",
+            "optional": false
+          },
+          {
+            "name": "onSelect",
+            "type": "(id: string) => void",
+            "optional": false
+          },
+          {
+            "name": "active",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onRemove",
+            "type": "((id: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

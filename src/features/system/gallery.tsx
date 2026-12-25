@@ -79,7 +79,7 @@ import {
   type Block,
   type Exhibit,
 } from "./showcase"
-import { UsageGuide, type Usage } from "./usage"
+import { UsageGuide, type PublicApi, type Usage } from "./usage"
 import { useGalleryNavigation } from "./use-gallery-navigation"
 
 const swatches = Object.keys(palette)
@@ -182,9 +182,11 @@ const ListPreview = memo(function ListPreview({
 })
 
 function Resources({ item, values }: Pick<PreviewProps, "item" | "values">) {
+  const [installNote, setInstallNote] = useState<string>()
   const [raw, setCode] = useState<string | null>("")
   const [files, setFiles] = useState<SourceFile[]>([])
   const [usage, setUsage] = useState<Usage[]>([])
+  const [api, setApi] = useState<PublicApi[]>([])
   const code = raw && exampleSource(raw, item.slug, values)
   const [attempt, retry] = useState(0)
   useEffect(() => {
@@ -194,15 +196,18 @@ function Resources({ item, values }: Pick<PreviewProps, "item" | "values">) {
         if (!r.ok) throw new Error("예제 없음")
         return r.json() as Promise<{
           files: SourceFile[]
-          meta?: { usage: Usage[] }
+          docs?: string
+          meta?: { usage: Usage[]; api?: PublicApi[] }
         }>
       })
       .then((data) => {
         const content = data.files[0]?.content
         if (!content) throw new Error("빈 예제")
+        setInstallNote(data.docs)
         setCode(content)
         setFiles(data.files.slice(1))
         setUsage(data.meta?.usage ?? [])
+        setApi(data.meta?.api ?? [])
       })
       .catch(() => {
         if (!controller.signal.aborted) setCode(null)
@@ -214,12 +219,14 @@ function Resources({ item, values }: Pick<PreviewProps, "item" | "values">) {
     <div className="showcase-doc-resources">
       <h3 className="showcase-doc-reference">프로젝트에서 사용하기</h3>
       <InstallPanel
+        note={installNote}
         command={
           "npx shadcn@latest add " + getRegistryItemUrl("demo-" + item.slug)
         }
       />
       {item.block && <BlockLinks usage={usage} />}
       <UsageGuide
+        api={api}
         usage={usage}
         group={item.group}
         slug={item.slug}

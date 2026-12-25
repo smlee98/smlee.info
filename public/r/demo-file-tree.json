@@ -26,6 +26,29 @@
           "onValueChange"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "FileTree",
+        "path": "@/components/ui/interactive-display",
+        "fields": [
+          {
+            "name": "nodes",
+            "type": "FileNode[]",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(id: string) => void",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

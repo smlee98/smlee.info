@@ -28,6 +28,69 @@
           "onSelect"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "Calendar",
+        "path": "@/components/ui/calendar",
+        "fields": [
+          {
+            "name": "month",
+            "type": "Date",
+            "optional": true
+          },
+          {
+            "name": "defaultMonth",
+            "type": "Date",
+            "optional": true
+          },
+          {
+            "name": "onMonthChange",
+            "type": "((date: Date) => void)",
+            "optional": true
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "weekStartsOn",
+            "type": "0 | 1 | 2 | 4 | 3 | 5 | 6",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "\"ltr\" | \"rtl\"",
+            "optional": true
+          },
+          {
+            "name": "mode",
+            "type": "\"single\" | \"range\"",
+            "optional": true
+          },
+          {
+            "name": "selected",
+            "type": "Date | DateRange",
+            "optional": true
+          },
+          {
+            "name": "onSelect",
+            "type": "((date: Date) => void) | ((range: DateRange) => void)",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "((date: Date) => boolean)",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"

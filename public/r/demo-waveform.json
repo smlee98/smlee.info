@@ -28,6 +28,73 @@
           "onSeek"
         ]
       }
+    ],
+    "api": [
+      {
+        "name": "Waveform",
+        "path": "@/components/ui/audio-player",
+        "fields": [
+          {
+            "name": "samples",
+            "type": "readonly number[]",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "0"
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "1"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"재생 위치\""
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "0.01"
+          },
+          {
+            "name": "onSeek",
+            "type": "((time: number) => void)",
+            "optional": true
+          },
+          {
+            "name": "formatValue",
+            "type": "((value: number) => string)",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      }
     ]
   },
   "type": "registry:block"
