@@ -1,12 +1,66 @@
 "use client"
 
-import { useLayoutEffect, useRef } from "react"
+import {
+  startTransition,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+} from "react"
 import type { Route } from "next"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { createLoader, parseAsString, useQueryStates } from "nuqs"
 
 import { detailPath } from "./detail-path"
+import {
+  consumeGalleryRequest,
+  requestFor,
+  subscribeToGalleryRequest,
+} from "./gallery-request"
 import { numberExamples } from "./samples"
 import { exhibits, type Exhibit } from "./showcase"
+
+const editable = {
+  q: parseAsString.withDefault(""),
+  group: parseAsString.withDefault(""),
+  component: parseAsString.withDefault(""),
+}
+const readFilters = createLoader(editable)
+
+export function useGalleryQuery() {
+  const [values, set] = useQueryStates(editable)
+  const pathname = usePathname()
+  const current = useSearchParams()
+  const requested = useSyncExternalStore(
+    subscribeToGalleryRequest,
+    () => requestFor(pathname),
+    () => null
+  )
+
+  useLayoutEffect(() => {
+    if (!requested || requested !== requestFor(location.pathname)) return
+    if (location.search !== requested.search) {
+      window.history.replaceState(null, "", requested)
+    }
+    // History updates synchronously, but the router reads it in a transition.
+    if (current.toString() === requested.searchParams.toString()) {
+      consumeGalleryRequest(requested)
+    }
+  }, [current, requested])
+
+  // Never seed a local draft from a cached share URL while it is being
+  // reconciled. Only the editable filters need optimistic nuqs updates.
+  const params = requested?.searchParams ?? current
+  return [
+    {
+      ...(requested ? readFilters(requested) : values),
+      settings: params.get("settings") ?? "",
+      accent: params.get("accent") ?? "",
+      motion: params.get("motion") ?? "",
+    },
+    set,
+  ] as const
+}
 
 type Position = {
   filters: string
@@ -96,11 +150,18 @@ function restore(root: HTMLElement, position: Position) {
   return stop
 }
 
+type FilterChange = { q?: string | null; group?: string | null }
+type PendingFilter = { follow?: () => void }
+
 export function useGalleryNavigation(
   tab: Exhibit,
   detail: string | undefined,
   q: string,
-  group: string | null
+  group: string | null,
+  set: (
+    values: FilterChange,
+    options: { scroll: boolean; startTransition: typeof startTransition }
+  ) => Promise<URLSearchParams>
 ) {
   const router = useRouter()
   const gallery = useRef<HTMLDivElement>(null)
@@ -109,26 +170,77 @@ export function useGalleryNavigation(
   const returnTarget = useRef<HTMLElement | null>(null)
   const selectedTab = useRef<Exhibit | undefined>(undefined)
   const openedFromList = useRef<string | undefined>(undefined)
+  const pending = useRef<PendingFilter | null>(null)
   const params = new URLSearchParams()
   if (group) params.set("group", group)
   if (q) params.set("q", q)
   const filters = params.size ? "?" + params.toString() : ""
 
+  // nuqs renders results before its throttled history write. Don't push a
+  // detail or tab until the outgoing entry holds the filters we displayed.
+  // A newer edit supersedes both the old write and its queued destination.
+  // A late replaceState would cancel a slower App Router navigation. Guard
+  // the history write itself, not only the caption that follows its promise.
+  const writeFilter = useCallback<typeof startTransition>((write) => {
+    if (pending.current) startTransition(write)
+  }, [])
+  const filter = useCallback(
+    (values: FilterChange, scroll = false) => {
+      const change: PendingFilter = {}
+      pending.current = change
+      const finish = (applied: boolean) => {
+        if (pending.current !== change) return
+        pending.current = null
+        if (applied && gallery.current) change.follow?.()
+      }
+      void set(values, { scroll, startTransition: writeFilter }).then(
+        () => finish(true),
+        () => finish(false)
+      )
+    },
+    [set, writeFilter]
+  )
+
+  useLayoutEffect(() => {
+    // Only a route commit can invalidate the launch. A list's pending paint
+    // may run after Enter captured the card and before the detail arrives.
+    if (openedFromList.current !== detail) openedFromList.current = undefined
+
+    // nuqs resolves (rather than rejects) cancelled writes on history traversal.
+    // Browser Back must win over any destination waiting for a filter change.
+    const cancel = () => {
+      pending.current = null
+    }
+    const unsubscribe = subscribeToGalleryRequest((started) => {
+      if (started) cancel()
+    })
+    window.addEventListener("popstate", cancel, true)
+    return () => {
+      unsubscribe()
+      window.removeEventListener("popstate", cancel, true)
+      cancel()
+    }
+  }, [tab, detail])
+
   function remember(opened?: string) {
     openedFromList.current = opened
-    if (!detail && gallery.current)
+    if (!detail && gallery.current) {
       positions.current.set(tab, capture(gallery.current, filters, opened))
+    }
   }
 
   function switchTab(next: string) {
     const target = exhibits.find((entry) => entry.ready && entry.id === next)
     if (!target || target.id === tab) return
+    if (pending.current) {
+      pending.current.follow = () => switchTab(next)
+      return
+    }
     remember()
     selectedTab.current = target.id
     const saved = positions.current.get(target.id)
-    router.push((target.path + (saved?.filters ?? "")) as Route, {
-      scroll: false,
-    })
+    const route = (target.path + (saved?.filters ?? "")) as Route
+    router.push(route, { scroll: false })
   }
 
   function href(slug: string) {
@@ -139,6 +251,29 @@ export function useGalleryNavigation(
         "component=" +
         slug) as Route
     return (detailPath(tab, slug) + filters) as Route
+  }
+
+  function open(
+    event: { preventDefault(): void },
+    slug: string,
+    openTemplate?: (slug: string) => void
+  ) {
+    if (pending.current) {
+      event.preventDefault()
+      pending.current.follow = () => {
+        remember(slug)
+        if (openTemplate) openTemplate(slug)
+        else router.push(href(slug), { scroll: false })
+      }
+      return
+    }
+    remember(slug)
+    // Only templates use a same-route query change. Leave ordinary links
+    // and modified clicks to the router and browser.
+    if (openTemplate) {
+      event.preventDefault()
+      openTemplate(slug)
+    }
   }
 
   function back() {
@@ -161,22 +296,24 @@ export function useGalleryNavigation(
     // Radix mounts the selected panel after the parent's layout effects.
     // Wait for the panel before measuring cards or applying focus.
     let cleanup: (() => void) | undefined
+    const from = previous.current
+    // Back can commit before the heading's first paint. Remember the detail
+    // now, but only consume the return position once the list is measurable.
+    if (detail) previous.current = { tab, detail }
     const frame = requestAnimationFrame(() => {
-      const from = previous.current
-      previous.current = { tab, detail }
       if (detail) {
-        if (from.detail && from.detail !== detail)
-          openedFromList.current = undefined
         returnTarget.current = null
         if (location.hash) return
         if (from.detail !== detail || from.tab !== tab)
           window.scrollTo({ top: 0, behavior: "instant" })
-        root
-          .querySelector<HTMLElement>("#component-heading")
-          ?.focus({ preventScroll: true })
+        if (!root.querySelector(".showcase-doc :focus")) {
+          root
+            .querySelector<HTMLElement>("#component-heading")
+            ?.focus({ preventScroll: true })
+        }
         return
       }
-      openedFromList.current = undefined
+      previous.current = { tab, detail }
       if (from.tab === tab && !from.detail) {
         // Suspense can briefly hide the just-restored list during navigation.
         // Reclaim lost focus only if the original card is still mounted.
@@ -190,7 +327,12 @@ export function useGalleryNavigation(
       }
       returnTarget.current = null
       const saved = positions.current.get(tab)
-      const returning = from.tab === tab && from.detail
+      const returning =
+        from.tab === tab &&
+        from.detail &&
+        (tab === "templates" && saved?.filters === filters && saved.opened
+          ? saved.opened
+          : from.detail)
       const explicit = selectedTab.current === tab
       selectedTab.current = undefined
       const matching =
@@ -224,5 +366,5 @@ export function useGalleryNavigation(
     }
   }, [tab, detail, filters])
 
-  return { gallery, switchTab, remember, href, back }
+  return { gallery, filter, switchTab, open, href, back }
 }

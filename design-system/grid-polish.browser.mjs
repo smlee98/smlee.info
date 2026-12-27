@@ -125,7 +125,7 @@ try {
       bands.every(
         (band) =>
           band.height === band.buttonHeight &&
-          band.height === 32 &&
+          band.height === (width === 320 ? 36 : 32) &&
           band.bg === start.bg
       )
     )

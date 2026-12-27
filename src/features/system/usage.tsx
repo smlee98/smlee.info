@@ -78,6 +78,15 @@ const specific: Record<string, string> = {
   "ApprovalCard.onDecision":
     "선택한 ID 또는 거절을 뜻하는 null을 받아요. 비동기 작업이 실패하면 다시 시도할 수 있어요.",
   "ActionBar.count": "선택한 항목 수예요. 0이면 작업 표시줄이 사라져요.",
+  "ColorPicker.commitMode":
+    "값을 바로 바꾸려면 immediate, 이전 색과 비교하고 적용할 때만 바꾸려면 confirm을 사용해요.",
+  "ColorPicker.onValueChange":
+    "색상각, 채도, 밝기와 불투명도를 받아요. 확인 모드에서 취소하면 호출하지 않아요.",
+  "ColorSlider.channel":
+    "h는 색상각(0~359도), a는 불투명도(0%는 투명, 100%는 불투명)를 조절해요.",
+  "ColorField.onValueChange":
+    "유효한 HEX 코드를 입력하면 색상을 받아요. 아직 완성하지 않은 값은 입력란에 남아요.",
+  "ColorSwatchPicker.labels": "색상 코드에 맞춰 읽어 줄 이름을 연결해요.",
   "CheckResult.variant": "ring은 테두리부터, pop은 면부터 완료를 보여줘요.",
   "Input.size":
     "입력란에 표시할 문자 수의 기준이에요. 제품 높이와는 구분해 주세요.",
@@ -117,9 +126,9 @@ const motion: Record<string, string> = {
   "number-value":
     "값이 달라지면 바뀐 자리만 450ms 동안 교체해요. 높아질 때와 낮아질 때의 방향을 구분하고, 자릿수가 늘어나도 일의 자리부터 맞춰요.",
   "text-typing":
-    "재생을 누르면 한글을 자모 조합 순서로 보여줘요. 각 단계는 70ms, 줄바꿈은 250ms예요. 다시 재생하면 처음부터 시작하고, 읽기 도구에는 완성된 문장을 전달해요.",
+    "재생을 누르면 한글을 자모 조합 순서로 보여줘요. 각 단계는 70ms, 줄바꿈은 250ms예요. 일시 정지 후에는 멈춘 자리에서 이어서 볼 수 있어요. 읽기 도구에는 완성된 문장을 전달해요.",
   "text-reveal":
-    "한 줄씩 150ms 간격으로 나타나요. 각 줄은 700ms 동안 cubic-bezier(0.2, 0.8, 0.2, 1)로 움직여요. 다시 재생하면 첫 줄부터 시작해요.",
+    "줄 단위는 150ms 간격으로 700ms 동안, 글자 단위는 40ms 간격으로 500ms 동안 나타나요. 긴 문장은 간격을 좁혀요. 재생 중 단위를 바꾸면 이전 효과를 멈추고 완성된 문장을 보여줘요.",
   spinner:
     "처리 중에는 원호의 길이와 방향이 1,200ms를 주기로 바뀌어요. 예제는 1,200ms 뒤에 완료 상태로 전환하지만, 실제 화면에서는 작업 결과에 맞춰 로더를 닫아 주세요.",
   button:
@@ -130,7 +139,7 @@ const motion: Record<string, string> = {
   "bottom-tab":
     "위치 스프링은 강성 170, 감쇠 18, 질량 1이에요. 드래그를 취소하면 원래 선택으로 돌아가요. 이동 중 다시 선택해도 현재 위치에서 이어지고, 움직임을 줄이면 바로 정착해요.",
   "check-result":
-    "ring은 1,050ms 동안 바깥선을 움직이고, pop은 600ms 동안 면을 키워요. 체크는 550ms 뒤부터 350ms 동안 그려져요. 예제는 완료 상태로 시작하고 재생을 누르면 다시 보여줘요.",
+    "ring은 460ms에 걸쳐 테두리를 그려요. 390ms부터 안쪽을 채우고 490ms부터 체크를 그려 800ms에 마쳐요. pop은 600ms 동안 면을 키웠다가 줄이고, 550ms부터 350ms 동안 체크를 그려요. 모션 재생을 누르면 다시 볼 수 있어요.",
   input:
     "입력란에 초점을 두거나 값을 입력하면 레이블이 250ms 동안 이동해요. 값을 지우고 초점을 옮기면 원래 자리로 돌아와요.",
   "text-field":
@@ -144,6 +153,8 @@ const minimal: Record<string, string> = {
   input: '<FloatingField label="이름" />',
   "text-field": '<FloatingField label="이름" appearance="line" />',
   "check-result": "<CheckResult />",
+  "color-picker":
+    '<ColorPicker value={color} onValueChange={setColor}\n  commitMode="confirm" />',
   "number-value": "<NumberValue value={1000} />",
   "action-bar":
     "<ActionBar count={1} onClear={clearSelection}>\n  <Button onClick={archive}>보관</Button>\n</ActionBar>",

@@ -1,18 +1,18 @@
 "use client"
 
-import { useId } from "react"
+import { lazy, useId } from "react"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
 import { BlockView } from "./block-preview"
-import { examples } from "./examples"
 import { PreviewCollection, PreviewFrame } from "./preview"
-import { scenarios } from "./scenarios"
 import { SearchLabel } from "./search-label"
 import { blockGroups, type Block } from "./showcase"
 import type { useGalleryNavigation } from "./use-gallery-navigation"
+
+const TemplateThumbnail = lazy(() => import("./studio/thumbnail"))
 
 type PatternItem =
   | Block
@@ -25,16 +25,17 @@ type PatternItem =
 export function PatternGrid({
   items,
   query,
-  templates,
+  onOpenTemplate,
   navigation,
   filtered,
 }: {
   items: readonly PatternItem[]
   query: string
-  templates: boolean
-  navigation: Pick<ReturnType<typeof useGalleryNavigation>, "href" | "remember">
+  onOpenTemplate?: (slug: string) => void
+  navigation: Pick<ReturnType<typeof useGalleryNavigation>, "href" | "open">
   filtered: boolean
 }) {
+  const templates = !!onOpenTemplate
   const descriptions = useId()
 
   function list(rows: readonly PatternItem[], first: boolean) {
@@ -50,10 +51,14 @@ export function PatternGrid({
       }
     }
     return (
-      <ul className="grid gap-x-5 gap-y-8 @min-[44rem]/patterns:grid-cols-2">
+      <ul
+        className={cn(
+          "grid gap-x-5 gap-y-8 @min-[44rem]/patterns:grid-cols-2",
+          templates && "@min-[56rem]/patterns:grid-cols-3"
+        )}
+      >
         {rows.map((item, index) => {
           const block = "group" in item ? item : undefined
-          const View = examples[item.slug] ?? scenarios[item.slug]?.view
           return (
             <li
               key={item.slug}
@@ -68,13 +73,13 @@ export function PatternGrid({
                   className="flex min-h-68 flex-1 items-center justify-center rounded-(--show-radius) bg-(--show-stage) p-[clamp(0.75rem,2.8cqw,1.5rem)]"
                 >
                   <div className="showcase-pattern-shell w-full max-w-3xl min-w-0 rounded-(--ui-radius-surface) border border-border/75 bg-card shadow-(--ui-shadow-card)">
-                    <div className="flex items-center gap-2 border-b border-border/70 px-3 py-2.5 text-xs font-medium tracking-tight text-muted-foreground">
+                    <div className="flex items-center gap-2 border-b border-border/70 px-4 py-3 text-xs font-medium tracking-tight text-muted-foreground">
                       <span className="size-1.5 rounded-full bg-(--ui-action)" />
-                      {item.title}
+                      회원가입 안내
                     </div>
                     <PreviewFrame slug={item.slug} eager={first && index < 2}>
-                      <div className="grid w-full min-w-0 [zoom:0.8] justify-items-center @min-[44rem]/patterns:[zoom:0.86]">
-                        <View />
+                      <div className="w-full min-w-0">
+                        <TemplateThumbnail slug={item.slug} />
                       </div>
                     </PreviewFrame>
                   </div>
@@ -97,7 +102,9 @@ export function PatternGrid({
                 )}
                 aria-label={item.title + " 상세 보기"}
                 aria-describedby={descriptions + item.slug}
-                onNavigate={() => navigation.remember(item.slug)}
+                onNavigate={(event) =>
+                  navigation.open(event, item.slug, onOpenTemplate)
+                }
               >
                 <span className="grid min-w-0 gap-1 wrap-anywhere break-keep">
                   <span>

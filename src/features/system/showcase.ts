@@ -262,7 +262,7 @@ export const patterns = {
       group: "탐색",
       title: "빠른 명령",
       wide: false,
-      description: "키보드로 명령을 찾고 원하는 작업을 실행해요.",
+      description: "명령을 검색해 원하는 작업을 실행해요.",
       keywords: "검색 단축키 실행 command",
       note: "단축키가 다른 입력과 충돌하지 않도록 현재 작업 범위에서만 사용하세요.",
     },
@@ -412,7 +412,7 @@ export const patterns = {
       group: "분석",
       title: "지표 비교",
       wide: true,
-      description: "선택한 기간과 직전 기간의 방문 추이를 비교해요.",
+      description: "직전 기간이나 직접 고른 날짜와 방문 추이를 비교해요.",
       keywords: "기간 비교 추이 누락 선 그래프 chart",
       note: "같은 일수의 두 기간을 비교해요. 누락된 날은 0명으로 집계하거나 선으로 잇지 마세요.",
     },
@@ -422,7 +422,8 @@ export const patterns = {
       group: "업무",
       title: "일별 일정",
       wide: false,
-      description: "날짜를 옮겨가며 빈 시간에 일정을 추가해요.",
+      description:
+        "날짜를 옮겨가며 빈 시간에 일정을 추가하거나 시간을 수정해요.",
       keywords: "일정 날짜 시간 충돌 agenda calendar",
       note: "시작과 종료 시각을 확인한 뒤, 겹치는 일정이 있으면 저장 전에 알려주세요.",
     },
@@ -642,19 +643,19 @@ export const patterns = {
     {
       slug: "scenario-dashboard",
       title: "프로젝트 대시보드",
-      description: "목표 달성률과 주간 작업 추이 비교하기",
+      description: "가입 추이에서 날짜를 골라 관련 작업을 확인해요.",
     },
     {
       slug: "kanban",
       title: "칸반 보드",
-      description: "진행 단계별로 작업을 옮기고 정리하기",
+      description: "담당자와 마감일을 확인하고 문구 검토를 요청해요.",
     },
     {
       slug: "scenario-assistant",
       title: "AI 어시스턴트",
-      description: "파일 첨부부터 답변 생성과 초안 승인까지",
+      description: "근거와 문장별 변경점을 살피고 초안을 승인해요.",
     },
-  ],
+  ] as const,
 }
 
 export type Block = (typeof patterns.blocks)[number]

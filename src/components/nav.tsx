@@ -33,6 +33,7 @@ export function Nav({
           <NavItem
             key={href}
             href={href}
+            prefetch={isActive ? false : undefined}
             aria-current={isActive ? "page" : undefined}
           >
             {title}

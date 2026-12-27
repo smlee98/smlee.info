@@ -33,6 +33,19 @@ const cases = {
   button: async (d) => {
     const button = d.getByRole("button", { name: /변경사항 저장|저장했어요/ })
     const opts = d.locator("[data-slot=demo-controls]")
+    // Only the save button is server-rendered. Time the interaction from
+    // mounted controls rather than including hydration in the hover budget.
+    await opts.waitFor({ state: "attached" })
+    const resting = await opts.evaluate(async (el) => {
+      await document.fonts.ready
+      // Let the initial hidden style paint before sending the pointer event.
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve))
+      )
+      const style = getComputedStyle(el)
+      return [style.opacity, style.transitionDuration, style.transitionDelay]
+    })
+    assert.deepEqual(resting, ["0", "0.17s, 0.19s", "0s, 0s"])
     await d.hover()
     await p.waitForTimeout(220)
     assert.equal(await opts.evaluate((el) => getComputedStyle(el).opacity), "1")
@@ -58,7 +71,9 @@ const cases = {
     assert.equal(await button.isEnabled(), true)
     await button.press("Space")
     assert.ok(await button.isDisabled())
-    await button.getByText("저장했어요").waitFor()
+    await expectToast(d, "변경사항을 저장했어요.", "저장했어요")
+    assert.equal(await button.innerText(), "변경사항 저장")
+    assert.ok(await button.isEnabled())
     assert.equal((await button.boundingBox()).width, rect.width)
     for (const [variant, label] of Object.entries({
       default: "기본",
@@ -119,7 +134,8 @@ const cases = {
   },
   alert: async (d) => {
     await d.getByText("재시도").click()
-    await d.getByText("저장했어요").waitFor()
+    await d.getByRole("status").getByText("연결됨").waitFor()
+    assert.equal(await d.getByRole("status").count(), 1)
   },
   meter: async (d) => {
     assert.equal(await d.locator("meter").evaluate((m) => m.value / m.max), 0.6)
@@ -145,6 +161,8 @@ const cases = {
     const loading = d.locator("[data-slot=skeleton]")
     assert.equal(await loading.count(), 0)
     await d.getByRole("button").click()
+    assert.equal(await loading.count(), 0)
+    await loading.first().waitFor()
     assert.equal(await loading.count(), 3)
     await loading.first().waitFor({ state: "detached" })
   },
@@ -219,7 +237,36 @@ const cases = {
     await p.keyboard.press("Escape")
   },
   kbd: async (d) => {
-    assert.equal(await d.locator("kbd > kbd").count(), 4)
+    assert.equal(await d.locator("kbd > kbd").count(), 2)
+    const trigger = d.getByRole("button", { name: "예제 검색" })
+    const apple = await p.evaluate(() =>
+      /Mac|iPhone|iPad|iPod/.test(navigator.platform)
+    )
+    const keys = apple ? "Meta+K" : "Control+K"
+    assert.equal(await trigger.getAttribute("aria-keyshortcuts"), keys)
+    assert.deepEqual(await d.locator("kbd > kbd").allTextContents(), [
+      apple ? "⌘" : "Ctrl",
+      "K",
+    ])
+    await trigger.press(keys)
+    const search = p.getByRole("searchbox", { name: "예제 이름" })
+    await search.and(p.locator(":focus")).waitFor()
+    await search.fill("라벨")
+    await p
+      .getByRole("list", { name: "검색 결과" })
+      .getByText("입력 라벨")
+      .waitFor()
+    await p.waitForTimeout(320)
+    assert.equal(
+      await p.getByLabel("사이트 검색어", { exact: true }).count(),
+      0
+    )
+    assert.ok(await search.evaluate((el) => el === document.activeElement))
+    await search.press("Escape")
+    await p
+      .getByRole("dialog", { name: "예제 검색" })
+      .waitFor({ state: "hidden" })
+    await trigger.and(p.locator(":focus")).waitFor()
   },
   typography: async (d) => {
     await d.getByRole("heading", { level: 2 }).waitFor()
@@ -331,6 +378,14 @@ const cases = {
       "-2.1%",
       "0%",
     ])
+    await d.getByRole("radio", { name: "지난달 대비" }).click()
+    assert.deepEqual(await d.locator("[data-slot=badge]").allTextContents(), [
+      "0%",
+      "+8%",
+      "+5.4%",
+    ])
+    assert.match(await d.locator("dd").first().innerText(), /변동 없음/)
+    assert.match(await d.locator("dd").nth(1).innerText(), /악화/)
   },
 }
 try {
@@ -398,6 +453,7 @@ try {
   await categories.getByRole("tab", { name: "전체", exact: true }).click()
   await search.fill("체크박스")
   await p.locator("[data-ui-demo=checkbox]").waitFor()
+  // Open the result as soon as it renders, before a throttled URL update.
   await p.getByRole("link", { name: /할 일 체크\s*Checkbox/ }).click()
   await p.waitForFunction(() =>
     document.querySelector(".code-panel pre")?.textContent.includes("import")
@@ -415,6 +471,10 @@ try {
   await firstCopy.waitFor({ state: "hidden" })
   await p.getByText("목록으로", { exact: true }).click()
   await p.locator("[data-demo=checkbox] .showcase-caption").waitFor()
+  const returned = new URL(p.url())
+  assert.equal(returned.searchParams.get("q"), "체크박스")
+  assert.equal(returned.searchParams.has("group"), false)
+  assert.equal(await search.inputValue(), "체크박스")
   await p.waitForFunction(
     () =>
       document.activeElement

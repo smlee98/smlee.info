@@ -1,8 +1,20 @@
 "use client"
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  LayoutGrid,
+} from "lucide-react"
 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 type Props = {
@@ -25,19 +37,28 @@ export function CategoryTabs({
   const rail = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
-  const [edges, setEdges] = useState({ start: false, end: false })
+  const [edges, setEdges] = useState({
+    start: false,
+    end: false,
+    overflow: false,
+  })
   const active = value || "all"
 
   useLayoutEffect(() => {
     const view = rail.current
     const track = list.current
-    if (!view || !track) return
+    const container = view?.closest<HTMLElement>(".showcase-categories")
+    if (!view || !track || !container) return
     function update() {
-      if (!view) return
+      if (!view || !track || !container) return
+      // Measure the full row, not the space left after the menu takes its share.
+      const overflow = track.scrollWidth > container.clientWidth + 1
       const start = view.scrollLeft > 1
       const end = view.scrollLeft + view.clientWidth < view.scrollWidth - 1
       setEdges((prev) =>
-        prev.start === start && prev.end === end ? prev : { start, end }
+        prev.start === start && prev.end === end && prev.overflow === overflow
+          ? prev
+          : { start, end, overflow }
       )
     }
     // Reveal only within the horizontal rail: a deep link or history change
@@ -47,11 +68,19 @@ export function CategoryTabs({
         '[aria-selected="true"]'
       )
       if (!selected) return
-      const left = selected.offsetLeft
-      const right = left + selected.offsetWidth
-      if (left < view.scrollLeft + 40) view.scrollLeft = left - 40
-      else if (right > view.scrollLeft + view.clientWidth - 40)
-        view.scrollLeft = right - view.clientWidth + 40
+      const tab = selected.getBoundingClientRect()
+      const bounds = view.getBoundingClientRect()
+      const inset = Math.max(0, Math.min(44, (bounds.width - tab.width) / 2))
+      if (tab.left < bounds.left + inset)
+        view.scrollBy({
+          left: tab.left - bounds.left - inset,
+          behavior: "instant",
+        })
+      else if (tab.right > bounds.right - inset)
+        view.scrollBy({
+          left: tab.right - bounds.right + inset,
+          behavior: "instant",
+        })
       update()
     }
     reveal()
@@ -65,12 +94,13 @@ export function CategoryTabs({
     })
     resize.observe(view)
     resize.observe(track)
+    resize.observe(container)
     view.addEventListener("scroll", update, { passive: true })
     return () => {
       view.removeEventListener("scroll", update)
       resize.disconnect()
     }
-  }, [active, categories])
+  }, [active, categories, edges.overflow])
 
   useLayoutEffect(() => {
     const panel = content.current
@@ -138,61 +168,101 @@ export function CategoryTabs({
   }
 
   if (!categories.length) return children
+  const choices = ["all", ...categories]
+  const choose = (next: string) => onChange(next === "all" ? null : next)
   return (
-    <Tabs
-      className="min-w-0 gap-0"
-      value={active}
-      onValueChange={(next) => onChange(next === "all" ? null : next)}
-    >
+    <Tabs className="min-w-0 gap-0" value={active} onValueChange={choose}>
       <div
         className="showcase-categories"
         data-start={edges.start}
         data-end={edges.end}
       >
-        <div ref={rail} className="category-rail">
-          <TabsList
-            ref={list}
-            aria-label={label}
-            className="w-max max-w-none gap-1 overflow-visible rounded-none bg-transparent p-0 xl:gap-0.5"
-          >
-            {["all", ...categories].map((category) => (
-              <TabsTrigger
-                key={category}
-                value={category}
-                aria-description={(counts.get(category) ?? 0) + "개"}
-                className="h-9 gap-1.5 px-3.5 font-medium data-[state=active]:font-semibold data-[state=active]:text-[var(--ui-secondary-fg,var(--foreground))] data-[state=inactive]:hover:bg-muted/70 xl:px-2.5"
-              >
-                {category === "all" ? "전체" : category}
-                <span
-                  aria-hidden="true"
-                  className="text-xs font-medium tracking-normal tabular-nums"
+        <div className="relative min-w-0 flex-1">
+          <div ref={rail} className="category-rail">
+            <TabsList
+              ref={list}
+              aria-label={label}
+              className="w-max max-w-none gap-1 overflow-visible rounded-none bg-transparent p-0 xl:gap-0.5"
+            >
+              {choices.map((category) => (
+                <TabsTrigger
+                  key={category}
+                  value={category}
+                  aria-description={(counts.get(category) ?? 0) + "개"}
+                  className="h-9 gap-1.5 px-3.5 font-medium data-[state=active]:font-semibold data-[state=active]:text-[var(--ui-secondary-fg,var(--foreground))] data-[state=inactive]:hover:bg-muted/70 xl:px-2.5"
                 >
-                  {counts.get(category) ?? 0}
-                </span>
-              </TabsTrigger>
-            ))}
-          </TabsList>
+                  {category === "all" ? "전체" : category}
+                  <span
+                    aria-hidden="true"
+                    className="text-xs font-medium tracking-normal tabular-nums"
+                  >
+                    {counts.get(category) ?? 0}
+                  </span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="이전 분류 보기"
+            className="category-page left-0"
+            hidden={!edges.start}
+            onClick={() => page(-1)}
+          >
+            <ChevronLeft aria-hidden size={16} />
+          </button>
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="다음 분류 보기"
+            className="category-page right-0"
+            hidden={!edges.end}
+            onClick={() => page(1)}
+          >
+            <ChevronRight aria-hidden size={16} />
+          </button>
         </div>
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label="이전 분류 보기"
-          className="category-page left-0"
-          hidden={!edges.start}
-          onClick={() => page(-1)}
-        >
-          <ChevronLeft aria-hidden size={16} />
-        </button>
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label="다음 분류 보기"
-          className="category-page right-0"
-          hidden={!edges.end}
-          onClick={() => page(1)}
-        >
-          <ChevronRight aria-hidden size={16} />
-        </button>
+        {edges.overflow && (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              aria-label="전체 분류 보기"
+              title="전체 분류 보기"
+              className="inline-flex size-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-muted text-[13px] font-medium transition-colors hover:bg-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[state=open]:bg-foreground/10 md:h-9 md:w-auto md:px-3.5"
+            >
+              <LayoutGrid className="size-4" aria-hidden />
+              <span className="max-md:sr-only">전체 분류</span>
+              <ChevronDown className="size-3.5 max-md:hidden" aria-hidden />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              aria-label={label}
+              aria-labelledby={undefined}
+              align="end"
+              sideOffset={8}
+              collisionPadding={12}
+              className="max-h-[min(28rem,var(--radix-dropdown-menu-content-available-height))] w-56 max-w-[calc(100vw_-_1.5rem)] overscroll-contain"
+            >
+              <DropdownMenuRadioGroup value={active} onValueChange={choose}>
+                {choices.map((category) => (
+                  <DropdownMenuRadioItem
+                    value={category}
+                    key={category}
+                    aria-description={(counts.get(category) ?? 0) + "개"}
+                    className="min-h-10 justify-between gap-4 data-[state=checked]:font-semibold"
+                  >
+                    {category === "all" ? "전체" : category}
+                    <span
+                      aria-hidden
+                      className="text-xs text-muted-foreground tabular-nums"
+                    >
+                      {counts.get(category) ?? 0}
+                    </span>
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
       <TabsContent ref={content} value={active} tabIndex={-1} className="mt-4">
         {children}

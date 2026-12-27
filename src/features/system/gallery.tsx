@@ -1,7 +1,9 @@
 "use client"
 
 import {
+  lazy,
   memo,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -13,20 +15,13 @@ import {
 import Link from "next/link"
 import { useParams, useSelectedLayoutSegment } from "next/navigation"
 import { getRegistryItemUrl } from "@/utils/registry"
-import { ArrowLeft, Maximize2, RotateCcw, Search } from "lucide-react"
-import { parseAsString, useQueryStates } from "nuqs"
+import { ArrowLeft, RotateCcw, Search, X } from "lucide-react"
 
 import { palette } from "@/config/studio"
 import { cn } from "@/lib/utils"
 import { useIsClient } from "@/hooks/use-is-client"
 import { Button } from "@/components/ui/button"
 import { ColorSwatchPicker } from "@/components/ui/color-picker"
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -80,8 +75,14 @@ import {
   type Exhibit,
 } from "./showcase"
 import { UsageGuide, type PublicApi, type Usage } from "./usage"
-import { useGalleryNavigation } from "./use-gallery-navigation"
+import { useGalleryNavigation, useGalleryQuery } from "./use-gallery-navigation"
 
+function StandaloneExample({ slug }: { slug: string }) {
+  const View = examples[slug] ?? scenarios[slug].view
+  return <View />
+}
+
+const TemplateStudio = lazy(() => import("./studio"))
 const swatches = Object.keys(palette)
 type Item = Pick<
   (typeof catalog)[number],
@@ -255,7 +256,6 @@ function Detail({
   appearance,
   related,
   neighbors,
-  expanded,
   item,
   back,
   values,
@@ -265,7 +265,6 @@ function Detail({
   accent: string
   reduce: boolean
   back: () => void
-  expanded?: boolean
   appearance: ReactNode
   related?: string[]
   neighbors: ReactNode
@@ -289,9 +288,7 @@ function Detail({
             <ArrowLeft size={16} aria-hidden="true" />
             목록으로
           </button>
-          {!expanded && (item.block || item.title) && (
-            <SaveDetail slug={item.slug} />
-          )}
+          {(item.block || item.title) && <SaveDetail slug={item.slug} />}
         </div>
         {appearance}
       </div>
@@ -306,7 +303,7 @@ function Detail({
           {item.title && <span lang="en">{item.name}</span>}
         </h1>
         <div className="flex shrink-0 items-center gap-1 sm:gap-3">
-          {!expanded && (item.block || item.title) && (
+          {(item.block || item.title) && (
             <ShareDetail
               key={query.toString()}
               query={query.size ? "?" + query.toString() : ""}
@@ -330,30 +327,6 @@ function Detail({
           <span aria-live="polite" className="sr-only">
             {revision > 0 && <span key={revision}>예제를 초기화했어요.</span>}
           </span>
-          {expanded && (
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button size="sm" variant="secondary">
-                  <Maximize2 className="size-3.5" />
-                  크게 보기
-                </Button>
-              </DialogTrigger>
-              <DialogContent
-                aria-describedby={undefined}
-                className="h-[min(94dvh,60rem)] w-[96vw] max-w-none grid-rows-[auto_1fr] p-4 sm:max-w-7xl sm:p-7"
-              >
-                <DialogTitle className="pe-8">
-                  {item.title ?? item.name}
-                </DialogTitle>
-                <div
-                  data-ui-theme="studio"
-                  className="grid min-w-0 items-center"
-                >
-                  <Example item={item} values={values} change={change} detail />
-                </div>
-              </DialogContent>
-            </Dialog>
-          )}
         </div>
       </header>
       {legacy ? (
@@ -429,7 +402,7 @@ function ComponentGrid({
   edits: Edits
   update: Dispatch<SetStateAction<Edits>>
   connect: (root: HTMLElement) => ReturnType<typeof observeHints>
-  navigation: Pick<ReturnType<typeof useGalleryNavigation>, "href" | "remember">
+  navigation: Pick<ReturnType<typeof useGalleryNavigation>, "href" | "open">
   filtered: boolean
 }) {
   return (
@@ -475,8 +448,9 @@ function ComponentGrid({
                   prefetch={false}
                   scroll={false}
                   data-show-code={item.kind === "system" ? "" : undefined}
+                  aria-description="컴포넌트 상세 보기"
                   className="showcase-caption"
-                  onNavigate={() => navigation.remember(item.slug)}
+                  onNavigate={(event) => navigation.open(event, item.slug)}
                 >
                   <span>
                     <SearchLabel text={item.title} query={query} />
@@ -583,6 +557,7 @@ export function SystemGallery({
   entries: Entry[]
   relatedBlocks: Record<string, string[]>
 }) {
+  const ready = useIsClient()
   const segment = useSelectedLayoutSegment()
   const { slug } = useParams<{ slug?: string }>()
   const exhibit = exhibits.find((entry) => entry.id === segment) ?? exhibits[0]
@@ -597,14 +572,7 @@ export function SystemGallery({
       motion,
     },
     set,
-  ] = useQueryStates({
-    q: parseAsString.withDefault(""),
-    group: parseAsString.withDefault(""),
-    settings: parseAsString.withDefault(""),
-    accent: parseAsString.withDefault(""),
-    motion: parseAsString.withDefault(""),
-    component: parseAsString.withDefault(""),
-  })
+  ] = useGalleryQuery()
   const [edits, update] = useState<Edits>({})
   function previewProps(slug: string) {
     return {
@@ -640,9 +608,13 @@ export function SystemGallery({
         tab,
         slug ? (tab === "blocks" ? "block-" + slug : slug) : component
       )
+  const template =
+    tab === "templates"
+      ? patterns.templates.find((t) => t.slug === current?.slug)
+      : undefined
   const incoming =
     current && (shared || color || motion)
-      ? [current.slug, shared, color, motion].join(":")
+      ? [template ? "templates" : current.slug, shared, color, motion].join(":")
       : ""
   const [applied, apply] = useState("")
   if (applied !== incoming) {
@@ -650,7 +622,7 @@ export function SystemGallery({
     if (current && incoming) {
       setAccent(swatches.find((c) => c.slice(1) === color) ?? swatches[0])
       setReduce(motion === "reduce")
-      if (!documentEntry)
+      if (!documentEntry && !template)
         update({
           ...edits,
           [current.slug]: decodeSettings(current.slug, shared),
@@ -664,12 +636,6 @@ export function SystemGallery({
       ? blockGroups
       : []
   const group = resolveGroup(categories, requestedGroup)
-  useEffect(() => {
-    const key = groupKey(group)
-    if (key && key !== requestedGroup)
-      void set({ group: key }, { history: "replace", scroll: false })
-  }, [group, requestedGroup, set])
-
   const inventory = useMemo(() => groupComponents(entries, "", ""), [entries])
   const query = normalize(q)
   const found = useMemo(
@@ -754,9 +720,15 @@ export function SystemGallery({
     tab,
     current?.slug,
     q,
-    groupKey(group)
+    groupKey(group),
+    set
   )
-  const { gallery } = navigation
+  const { gallery, filter } = navigation
+  useEffect(() => {
+    const key = groupKey(group)
+    if (key && key !== requestedGroup) filter({ group: key })
+  }, [filter, group, requestedGroup])
+
   function search(value: string) {
     // Start at the first result without moving an already pinned search field.
     const root = gallery.current
@@ -767,32 +739,80 @@ export function SystemGallery({
     ) {
       root.scrollIntoView({ block: "start", behavior: "instant" })
     }
-    void set({ q: value || null })
+    filter({ q: value || null })
   }
   const onList = !current
+  function clearFilters(filters: { q?: null; group?: null }) {
+    filter(filters)
+    gallery.current
+      ?.querySelector<HTMLInputElement>("[data-gallery-search]")
+      ?.focus()
+  }
   useEffect(() => {
     if (!onList) return
     const shortcut = (event: KeyboardEvent) => {
       if (
-        event.key !== "/" ||
         event.altKey ||
         event.metaKey ||
         event.ctrlKey ||
         event.isComposing ||
-        event.defaultPrevented
+        event.keyCode === 229 ||
+        event.defaultPrevented ||
+        !(event.target instanceof HTMLElement)
       )
         return
+      const root = gallery.current
+      if (!root) return
+      const field = root.querySelector<HTMLInputElement>(
+        "[data-gallery-search]"
+      )
+      if (!field) return
       if (
-        !(event.target instanceof HTMLElement) ||
+        query &&
+        (event.target === field || event.target.matches(".showcase-caption")) &&
+        ["ArrowDown", "ArrowUp", "Escape", "Enter"].includes(event.key) &&
+        !event.shiftKey &&
+        root.contains(event.target)
+      ) {
+        const links = Array.from(
+          root.querySelectorAll<HTMLAnchorElement>("a.showcase-caption")
+        )
+        const inField = event.target === field
+        if (
+          !links.length ||
+          (inField && event.key === "Escape") ||
+          (!inField && event.key === "Enter")
+        )
+          return
+        event.preventDefault()
+        if (event.key === "Enter") {
+          links[0].click()
+          return
+        }
+        const step = event.key === "ArrowDown" ? 1 : -1
+        const index = inField
+          ? step > 0
+            ? 0
+            : links.length - 1
+          : links.indexOf(event.target as HTMLAnchorElement) + step
+        const link = event.key === "Escape" ? undefined : links[index]
+        if (!link) {
+          root.scrollIntoView({ block: "start", behavior: "instant" })
+          field.focus({ preventScroll: true })
+        } else {
+          link.focus({ preventScroll: true })
+          link.scrollIntoView({ block: "nearest", behavior: "instant" })
+        }
+        return
+      }
+      if (
+        event.key !== "/" ||
         event.target.closest(
           "input,textarea,select,[contenteditable],[role=textbox],[role=dialog],[role=combobox],[data-ui-demo]"
         ) ||
         document.querySelector("[aria-modal=true]")
       )
         return
-      const field =
-        gallery.current?.querySelector<HTMLInputElement>("input[type=search]")
-      if (!field) return
       event.preventDefault()
       event.stopPropagation()
       field.focus({ preventScroll: true })
@@ -807,7 +827,7 @@ export function SystemGallery({
     }
     window.addEventListener("keydown", shortcut, true)
     return () => window.removeEventListener("keydown", shortcut, true)
-  }, [gallery, onList])
+  }, [gallery, onList, query])
   const searchLabel = exhibit.title + " 검색"
   const tools = !current && (
     <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-1.5 pt-3 md:w-auto md:flex-1 md:flex-nowrap md:pt-0 md:pb-2 lg:gap-4">
@@ -815,6 +835,12 @@ export function SystemGallery({
         <Search aria-hidden className="size-4 shrink-0" />
         <Input
           type="search"
+          data-gallery-search=""
+          aria-description={
+            query
+              ? "위아래 방향키로 결과를 고르고 Enter로 상세를 열어요."
+              : undefined
+          }
           aria-keyshortcuts="/"
           title={searchLabel + " (/)"}
           aria-label={searchLabel}
@@ -823,7 +849,12 @@ export function SystemGallery({
           value={q}
           onChange={(e) => search(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Escape" && !e.nativeEvent.isComposing) search("")
+            if (
+              e.key === "Escape" &&
+              !e.nativeEvent.isComposing &&
+              e.keyCode !== 229
+            )
+              search("")
           }}
         />
         {!q && (
@@ -845,8 +876,9 @@ export function SystemGallery({
       data-ui-theme="studio"
       ref={gallery}
       className="scroll-mt-(--header-height)"
-      data-gallery-ready={useIsClient()}
+      data-gallery-ready={ready}
       data-studio-blue={accent === swatches[0]}
+      data-studio-accent={accent}
       data-ui-motion={reduce ? "reduce" : "auto"}
     >
       {!current && <h1 className="sr-only">{exhibit.title}</h1>}
@@ -864,7 +896,29 @@ export function SystemGallery({
         }}
       >
         <ReducePreviewMotion.Provider value={reduce}>
-          {current ? (
+          {template ? (
+            <Suspense
+              fallback={
+                <p
+                  className="py-12 text-center text-sm text-muted-foreground"
+                  role="status"
+                >
+                  작업실을 불러오고 있어요.
+                </p>
+              }
+            >
+              {ready && (
+                <TemplateStudio
+                  screen={template.slug}
+                  title={template.title}
+                  accent={accent}
+                  reduce={reduce}
+                  appearance={appearance}
+                  example={<StandaloneExample slug={template.slug} />}
+                />
+              )}
+            </Suspense>
+          ) : current ? (
             <Detail
               accent={accent}
               reduce={reduce}
@@ -872,7 +926,6 @@ export function SystemGallery({
               {...previewProps(current.slug)}
               key={current.slug}
               item={current}
-              expanded={tab === "templates"}
               back={
                 !slug && component
                   ? () => void set({ component: null })
@@ -897,12 +950,37 @@ export function SystemGallery({
               counts={counts}
               value={group}
               onChange={(next) =>
-                set({ group: next ? groupKey(next) : null }, { scroll: true })
+                filter({ group: next ? groupKey(next) : null }, true)
               }
             >
-              <span className="sr-only" role="status">
-                검색 결과 {count}개
-              </span>
+              <div
+                role="status"
+                className={
+                  query && count
+                    ? "mb-4 flex flex-wrap items-center gap-2 px-1 text-[13px] text-muted-foreground"
+                    : "sr-only"
+                }
+              >
+                <span>
+                  {exhibit.title} 검색 결과{" "}
+                  <strong className="font-semibold text-foreground tabular-nums">
+                    {count}개
+                  </strong>
+                </span>
+                {query && count > 0 && (
+                  <span
+                    aria-hidden
+                    className="ms-auto hidden text-xs lg:inline"
+                  >
+                    ↑ ↓ 이동 · Enter 상세 보기
+                  </span>
+                )}
+              </div>
+              {tab === "templates" && component && (
+                <p role="status" className="mb-5 text-sm text-muted-foreground">
+                  이 화면을 찾지 못했어요. 목록에서 다시 선택해 주세요.
+                </p>
+              )}
               {isComponentList ? (
                 <ComponentGrid
                   query={query}
@@ -918,32 +996,56 @@ export function SystemGallery({
                 <PatternGrid
                   query={query}
                   items={matches}
-                  templates={tab === "templates"}
+                  onOpenTemplate={
+                    tab === "templates"
+                      ? (component) =>
+                          void set(
+                            { component },
+                            { history: "push", scroll: false }
+                          )
+                      : undefined
+                  }
                   navigation={navigation}
                   filtered={Boolean(group)}
                 />
               )}
               {!count && (
-                <div className="grid justify-items-center gap-3 py-20 text-sm">
-                  <p>
+                <div className="grid justify-items-center gap-4 py-16 text-sm">
+                  <p className="text-base font-semibold">
                     조건에 맞는 {exhibit.title}
                     {isComponentList ? "가" : "이"} 없어요.
                   </p>
-                  <div className="flex items-center gap-2">
+                  <div className="flex w-full min-w-0 flex-wrap items-center justify-center gap-2">
                     {q && (
                       <Button
                         variant="secondary"
                         size="sm"
-                        onClick={() => search("")}
+                        className="max-w-full"
+                        aria-label="검색어 지우기"
+                        title="검색어 지우기"
+                        onClick={() => clearFilters({ q: null })}
                       >
-                        검색어 지우기
+                        <span className="max-w-48 truncate">{q}</span>
+                        <X aria-hidden />
                       </Button>
                     )}
-                    {(!q || Boolean(group)) && (
+                    {group && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        aria-label="분류 해제"
+                        title="분류 해제"
+                        onClick={() => clearFilters({ group: null })}
+                      >
+                        {group}
+                        <X aria-hidden />
+                      </Button>
+                    )}
+                    {q && group && (
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => set({ q: null, group: null })}
+                        onClick={() => clearFilters({ q: null, group: null })}
                       >
                         전체 보기
                       </Button>

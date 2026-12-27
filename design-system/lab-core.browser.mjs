@@ -1,8 +1,10 @@
-import { homedir } from "node:os"
-import { join } from "node:path"
 import assert from "node:assert/strict"
 import fs from "node:fs/promises"
 import { createRequire } from "node:module"
+import { homedir } from "node:os"
+import { join } from "node:path"
+
+import { expectToast } from "./expect-toast.mjs"
 
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
@@ -12,7 +14,9 @@ const b = await chromium.launch({
     process.env.CHROME_PATH ??
     "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
 })
-const dir = join(process.env.SML_REVIEW_DIR ?? join(homedir(), ".sml-review"), "verify") + "/"
+const dir =
+  join(process.env.SML_REVIEW_DIR ?? join(homedir(), ".sml-review"), "verify") +
+  "/"
 await fs.mkdir(dir, { recursive: true })
 try {
   for (const reduced of [false, true]) {
@@ -77,6 +81,8 @@ try {
     assert.equal((await save.boundingBox()).width, width)
     await save.screenshot({ path: dir + "loading-" + reduced + ".png" })
     await d.getByText(/저장하지 못했어요/).waitFor()
+    await save.and(p.locator(":focus")).waitFor()
+    assert.equal(await p.locator("[data-sonner-toast]").count(), 0)
     assert.equal(
       await p.evaluate(() =>
         sessionStorage.getItem("ui:example:notifications")
@@ -90,6 +96,8 @@ try {
     await first.press("Space")
     assert.notEqual(await first.getAttribute("aria-checked"), previous)
     await d.getByText(/저장 중에 바꾼 설정/).waitFor()
+    await first.and(p.locator(":focus")).waitFor()
+    assert.equal(await p.locator("[data-sonner-toast]").count(), 0)
     assert.equal(
       await p.evaluate(
         () =>
@@ -99,7 +107,10 @@ try {
     )
     await setMode("즉시 응답")
     await save.click()
-    await d.getByRole("button", { name: "저장했어요" }).waitFor()
+    await expectToast(d, "알림 설정을 저장했어요.", "저장했어요")
+    await save.and(p.locator(":focus")).waitFor()
+    assert.equal(await save.innerText(), "저장하기")
+    assert.equal((await save.boundingBox()).width, width)
     assert.equal(await dots.count(), 0)
     assert.equal(
       await p.evaluate(

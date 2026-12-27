@@ -7,10 +7,27 @@ const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )("playwright-core")
 const root = process.env.SITE_URL ?? "http://127.0.0.1:3174"
-const dir = ".omx/hero/local"
-const catalog = JSON.parse(fs.readFileSync("src/features/system/catalog.json"))
-const hiddenDetails = 2 // NumberField and NumberStepper remain addressable
-const total = 148 - hiddenDetails + 12 + 9
+const dir = process.env.SML_REVIEW_DIR ?? ".omx/hero/local"
+const catalog = JSON.parse(
+  fs.readFileSync(
+    new URL("../src/features/system/catalog.json", import.meta.url),
+    "utf8"
+  )
+)
+const hiddenDetails = new Set(["number-field", "number-stepper"])
+const catalogSlugs = catalog
+  .map((item) => item.slug)
+  .filter((slug) => !hiddenDetails.has(slug))
+const documentSlugs = fs
+  .readdirSync(
+    new URL("../src/features/doc/content/components/", import.meta.url)
+  )
+  .filter((file) => file.endsWith(".mdx"))
+  .map((file) => file.slice(0, -4))
+assert.equal(catalogSlugs.length, 155)
+assert.equal(documentSlugs.length, 12)
+const expected = [...catalogSlugs, ...documentSlugs].sort()
+const total = expected.length
 fs.mkdirSync(dir, { recursive: true })
 const browser = await chromium.launch({
   executablePath:
@@ -63,19 +80,27 @@ try {
       await page.getByText(/^(Free|Pro|인터랙션|디자인 시스템)$/).count(),
       0
     )
-    assert.equal(await cards.count(), catalog.length - hiddenDetails)
+    // Both kinds use PreviewFrame. Check the mounted slug as well as the card.
+    assert.equal(await cards.count(), total)
     const slugs = await all.evaluateAll((nodes) =>
       nodes.map((n) => n.dataset.demo)
     )
     assert.equal(new Set(slugs).size, total)
+    assert.deepEqual([...slugs].sort(), expected)
+    assert.deepEqual(
+      await cards.evaluateAll((nodes) => nodes.map((n) => n.dataset.uiDemo)),
+      slugs
+    )
     assert.deepEqual(slugs.slice(0, 6), [
       "button",
       "switch",
-      "tabs",
+      "bottom-tab",
       "number-roll",
-      "input",
-      "toast",
+      "check-result",
+      "line-chart",
     ])
+    for (const slug of ["tabs", "input", "toast"])
+      assert.ok(slugs.includes(slug), slug + " must remain available")
     const propagation = await page.evaluate(() => {
       const root = document.querySelector("[data-ui-theme]")
       const frames = [...document.querySelectorAll(".showcase-frame")]
@@ -96,14 +121,15 @@ try {
     })
     assert.deepEqual(propagation, [total, true])
     const results = []
-    for (const entry of await page
-      .locator("[data-demo]:not(:has([data-ui-demo]))")
-      .all()) {
+    for (const slug of documentSlugs) {
+      const entry = page.locator('[data-demo="' + slug + '"]')
       await entry.evaluate((node) =>
         node.scrollIntoView({ block: "center", behavior: "instant" })
       )
-      const slug = await entry.getAttribute("data-demo")
-      await entry.locator('a[href="/components/' + slug + '"]').waitFor()
+      assert.equal(
+        await entry.locator("a.showcase-caption").getAttribute("href"),
+        "/components/" + slug
+      )
       assert.ok(
         await entry.evaluate((n) => n.scrollWidth <= n.clientWidth + 1),
         slug + " overflow"
@@ -119,8 +145,14 @@ try {
       }
       console.log(theme, "settings", slug)
       await page.waitForFunction((s) => {
-        const g = document.querySelector('[data-demo="' + s + '"] [role=group]')
-        return g && Number(getComputedStyle(g).opacity) > 0
+        const g = document.querySelector(
+          '[data-demo="' + s + '"] [data-slot="demo-controls"]'
+        )
+        return (
+          g &&
+          getComputedStyle(g).opacity === "1" &&
+          getComputedStyle(g).pointerEvents !== "none"
+        )
       }, slug)
     }
     for (const [i, slug] of slugs.entries()) {

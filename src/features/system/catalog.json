@@ -6,7 +6,7 @@
     "keywords": "버튼",
     "title": "저장 버튼",
     "behavior": "행동",
-    "verify": "변경사항 저장 → 점 로더 → 저장했어요. 짧은 응답에서는 로더 생략",
+    "verify": "변경사항 저장을 연달아 눌러도 버튼 너비는 그대로이고, 대기 후 하단 저장 알림이 한 번만 뜬다",
     "frame": "single",
     "playback": "interactive"
   },
@@ -39,7 +39,7 @@
     "keywords": "토글버튼 좋아요",
     "title": "좋아요",
     "behavior": "선택",
-    "verify": "윤곽 북마크를 눌러 채움과 해제의 다른 복귀감을 비교한다",
+    "verify": "좋아요를 두 번 눌러 하트 채움과 눌림 상태가 함께 바뀌고 돌아오는지 확인한다",
     "frame": "single",
     "playback": "interactive"
   },
@@ -72,7 +72,7 @@
     "keywords": "체크박스그룹",
     "title": "알림 전체 선택",
     "behavior": "선택",
-    "verify": "일정·댓글을 개별 선택해 전체 항목의 부분 선택 상태를 만든다",
+    "verify": "이메일과 앱 알림 중 하나만 해제하면 전체 선택이 일부 선택으로 바뀌어요.",
     "frame": "group",
     "playback": "interactive"
   },
@@ -83,7 +83,7 @@
     "keywords": "설명 도움말",
     "title": "이름 도움말",
     "behavior": "설명",
-    "verify": "‘프로젝트 이름’ 아래 한 줄 도움말과 입력란의 시각적 간격을 보여 준다",
+    "verify": "프로젝트 이름 입력란의 시작선과 도움말이 정렬되고 초점 시 설명이 연결된다",
     "frame": "single",
     "playback": "static"
   },
@@ -94,7 +94,7 @@
     "keywords": "오류메시지 에러",
     "title": "오류 알림",
     "behavior": "피드백",
-    "verify": "실패한 예시 요청에서 다시 시도하면 해당 메시지가 사라진다",
+    "verify": "이메일 주소를 고치면 오류가 사라져요. 다시 확인하면 결과를 한 번 알려줘요.",
     "frame": "single",
     "playback": "interactive"
   },
@@ -102,10 +102,10 @@
     "name": "FieldError",
     "slug": "field-error",
     "group": "폼",
-    "keywords": "필드오류 유효성",
+    "keywords": "필드오류 유효성 사용자 이름 길이",
     "title": "이름 확인",
     "behavior": "입력",
-    "verify": "이메일 형식을 고치면 연결된 오류만 해제된다",
+    "verify": "사용자 이름을 두 글자에서 세 글자로 고치면 이름에 연결된 오류가 해제된다",
     "frame": "single",
     "playback": "interactive"
   },
@@ -127,7 +127,7 @@
     "keywords": "폼 프로필 수정",
     "title": "프로필 수정",
     "behavior": "장면",
-    "verify": "이름과 날짜로 일정을 추가해 유효성 검사와 제출 결과를 확인한다",
+    "verify": "프로필의 이름과 공개 범위를 바꿔 취소한 뒤 다시 열고, 저장한 값만 반영되는지 확인한다",
     "frame": "scene",
     "playback": "interactive"
   },
@@ -168,10 +168,10 @@
     "name": "Label",
     "slug": "label",
     "group": "폼",
-    "keywords": "레이블 라벨",
+    "keywords": "레이블 라벨 필수 이메일",
     "title": "입력 라벨",
     "behavior": "설명",
-    "verify": "‘받는 사람’을 누르면 연결된 입력란에 커서가 놓인다",
+    "verify": "필수 이메일 라벨을 누르면 같은 예제의 입력란에 커서가 놓인다",
     "frame": "single",
     "playback": "interactive"
   },
@@ -201,7 +201,7 @@
     "name": "SearchField",
     "slug": "search-field",
     "group": "폼",
-    "keywords": "검색창",
+    "keywords": "검색창 작업 이름 회의 검색어 초기화",
     "title": "검색",
     "behavior": "입력",
     "verify": "‘회의’로 검색하고 지우기를 눌러 목록과 입력 포커스를 복원한다",
@@ -237,7 +237,7 @@
     "keywords": "달력 캘린더",
     "title": "날짜 선택",
     "behavior": "탐색",
-    "verify": "이번 달을 열어 오늘과 선택한 날짜의 모양을 구별한다",
+    "verify": "예시 선택일과 실제 오늘 표시를 구별하고, 방향키로 달을 넘긴 뒤 Enter로 선택해요.",
     "frame": "scene",
     "playback": "interactive"
   },
@@ -270,7 +270,7 @@
     "keywords": "기간선택 범위선택",
     "title": "조회 기간",
     "behavior": "레이어",
-    "verify": "두 날짜를 골라 기간과 총 일수를 함께 반영한다",
+    "verify": "시작일을 고르고 종료일을 탐색해요. 선택 중인 일수와 확정 기간을 비교해요.",
     "frame": "single",
     "playback": "interactive"
   },
@@ -292,7 +292,7 @@
     "keywords": "시간입력",
     "title": "알림 시간",
     "behavior": "입력",
-    "verify": "분 단위를 증감해 시간 경계와 키보드 조작을 확인한다",
+    "verify": "08:00부터 22:00까지 입력할 수 있다. 18:45를 적용하면 한 번만 알리고 범위 밖이거나 초기화하면 알리지 않는다",
     "frame": "single",
     "playback": "interactive"
   },
@@ -333,10 +333,10 @@
     "name": "DisclosureGroup",
     "slug": "disclosure-group",
     "group": "탐색",
-    "keywords": "펼침목록",
+    "keywords": "펼침목록 배송 교환 반품",
     "title": "배송과 반품",
     "behavior": "탐색",
-    "verify": "알림·보안 옵션을 독립적으로 열어 상태 유지를 확인한다",
+    "verify": "배송과 교환·반품을 각각 펼치고 한쪽을 접어도 다른 안내는 열린 채로 남는다",
     "frame": "single",
     "playback": "interactive"
   },
@@ -358,7 +358,7 @@
     "keywords": "페이지네이션 페이지이동",
     "title": "페이지 이동",
     "behavior": "탐색",
-    "verify": "이전·다음으로 세 항목씩 바뀌고 마지막 페이지에서 다음이 비활성화된다",
+    "verify": "한 번에 세 항목씩 넘겨요. 9쪽에서 10쪽으로 이동하고 마지막 12쪽에서 다음이 비활성화되는지 확인해요.",
     "frame": "group",
     "playback": "interactive"
   },
@@ -424,7 +424,7 @@
     "keywords": "시트 패널",
     "title": "하단 시트",
     "behavior": "레이어",
-    "verify": "필터를 열고 중간 높이와 최대 높이 사이를 이동한 뒤 본문을 스크롤한다",
+    "verify": "장소 목록에서 손잡이로 높이를 바꾸고 본문을 스크롤해요. 이용 안내를 닫아도 하단 시트는 유지돼요.",
     "frame": "single",
     "playback": "interactive"
   },
@@ -435,7 +435,7 @@
     "keywords": "토스트 알림",
     "title": "보관 알림",
     "behavior": "피드백",
-    "verify": "샘플을 보관하면 하단에 알림이 뜨고 실행 취소로 복원한다",
+    "verify": "여행 계획을 보관한 뒤 알림에서 되돌리기를 누르면 그 문서만 복원된다",
     "frame": "single",
     "playback": "interactive"
   },
@@ -457,7 +457,7 @@
     "keywords": "드롭다운 메뉴",
     "title": "항목 정리",
     "behavior": "레이어",
-    "verify": "더보기로 복제·이름 변경·보관을 열고 항목별 반응을 본다",
+    "verify": "항목 정리에서 고정과 정렬을 변경해요. 보관하거나 휴지통으로 옮긴 항목은 같은 메뉴에서 복원해요.",
     "frame": "single",
     "playback": "interactive"
   },
@@ -468,7 +468,7 @@
     "keywords": "목록 리스트박스",
     "title": "목록 선택",
     "behavior": "선택",
-    "verify": "문자로 도시를 찾고 방향키로 이동한 뒤 선택을 확정한다",
+    "verify": "관련 팀에서 방향키로 항목을 탐색하고 Enter로 선택해요. 현재 탐색 중인 팀과 선택한 팀을 구별해요.",
     "frame": "single",
     "playback": "interactive"
   },
@@ -512,7 +512,7 @@
     "keywords": "알림 경고",
     "title": "상태 안내",
     "behavior": "설명",
-    "verify": "동기화가 지연된 이유와 다시 시도 동작을 한 줄로 제시한다",
+    "verify": "동기화가 멈춘 이유를 읽고 재시도로 연결을 복구한다",
     "frame": "single",
     "playback": "static"
   },
@@ -523,7 +523,7 @@
     "keywords": "미터 측정",
     "title": "사용량",
     "behavior": "수치",
-    "verify": "남은 저장 공간을 바꿔 구간별 상태와 단위가 어떻게 읽히는지 보여 준다",
+    "verify": "2GB씩 추가해 남은 용량과 한도 초과량을 확인하고 초기화한다",
     "frame": "single",
     "playback": "interactive"
   },
@@ -534,7 +534,7 @@
     "keywords": "진행률 진행바 프로그레스",
     "title": "전송 진행률",
     "behavior": "수치",
-    "verify": "샘플 전송을 시작하면 숫자와 막대가 같은 값에서 끝난다",
+    "verify": "다음 단계로 전송량을 늘리면 숫자와 막대가 같은 값에서 끝난다",
     "frame": "single",
     "playback": "interactive"
   },
@@ -578,7 +578,7 @@
     "keywords": "카드",
     "title": "문서 카드",
     "behavior": "설명",
-    "verify": "문서 미리보기를 펼치고 저장 상태를 별도로 바꾼다",
+    "verify": "제목으로 문서를 열고, 미리보기와 글자 크기·저장 상태를 따로 바꾼다",
     "frame": "scene",
     "playback": "interactive"
   },
@@ -589,9 +589,9 @@
     "keywords": "구분선",
     "title": "구분선",
     "behavior": "설명",
-    "verify": "내역과 합계 사이에 짧은 선을 두고 간격과 정렬을 보여 준다",
+    "verify": "월간·연간 이용권을 탭으로 이동할 때 장식선을 건너뛰고 합계 앞 구분선만 읽힌다",
     "frame": "single",
-    "playback": "static"
+    "playback": "interactive"
   },
   {
     "name": "Surface",
@@ -600,7 +600,7 @@
     "keywords": "표면 서피스",
     "title": "표면 위계",
     "behavior": "설명",
-    "verify": "기본 바탕·내용 면·떠 있는 메뉴 세 단계만 작은 장면에 배치한다",
+    "verify": "공유 대상 검색과 권한 선택으로 입력·내용·메뉴의 경계를 구분한다",
     "frame": "group",
     "playback": "static"
   },
@@ -641,10 +641,10 @@
     "name": "Autocomplete",
     "slug": "autocomplete",
     "group": "선택",
-    "keywords": "자동완성 다중선택",
+    "keywords": "자동완성 다중선택 담당 영역 검색",
     "title": "검색해서 선택",
     "behavior": "레이어",
-    "verify": "담당자 선택을 열고 내부 검색란에서 한글 이름을 찾는다",
+    "verify": "담당 영역에서 기획을 검색해 선택하고 기존 디자인 선택이 유지되는지 확인해요.",
     "frame": "single",
     "playback": "interactive"
   },
@@ -652,10 +652,10 @@
     "name": "ComboBox",
     "slug": "combo-box",
     "group": "선택",
-    "keywords": "콤보박스 검색선택",
+    "keywords": "콤보박스 검색선택 직접 입력 추천 담당 영역",
     "title": "직접 입력과 추천",
     "behavior": "입력",
-    "verify": "본문에 도시를 입력해 추천 항목을 고르거나 자유 입력을 유지한다",
+    "verify": "담당 영역을 추천에서 고르거나 새로 입력해요. 목록만 닫아도 입력한 값이 남아요.",
     "frame": "single",
     "playback": "interactive"
   },
@@ -663,10 +663,10 @@
     "name": "Select",
     "slug": "select",
     "group": "선택",
-    "keywords": "셀렉트 선택목록",
+    "keywords": "셀렉트 선택목록 이메일 요약 알림 주기",
     "title": "알림 주기",
     "behavior": "레이어",
-    "verify": "나만 보기·팀 공개 중 하나를 골라 선택과 포커스의 차이를 본다",
+    "verify": "매주에서 매월로 이동해 Esc로 닫으면 매주가 유지되고, 다시 열어 확정하면 매월로 바뀐다",
     "frame": "group",
     "playback": "interactive"
   },
@@ -677,9 +677,9 @@
     "keywords": "키보드 단축키",
     "title": "단축키",
     "behavior": "설명",
-    "verify": "검색 동작 옆에 플랫폼에 맞는 조합키를 정렬한다",
+    "verify": "검색 버튼에 초점을 두고 표시된 키 조합을 누르면 예제 이름을 검색할 수 있다",
     "frame": "single",
-    "playback": "static"
+    "playback": "interactive"
   },
   {
     "name": "Typography",
@@ -721,7 +721,7 @@
     "keywords": "테이블 표 정렬",
     "title": "작업 내역",
     "behavior": "장면",
-    "verify": "날짜·항목·금액 세 열에서 금액을 정렬하고 한 행을 선택한다",
+    "verify": "기간을 선택하고 금액을 정렬해도 각 작업의 선택을 유지한다",
     "frame": "wide",
     "playback": "interactive"
   },
@@ -729,7 +729,7 @@
     "name": "ColorArea",
     "slug": "color-area",
     "group": "색상",
-    "keywords": "색상영역",
+    "keywords": "색상영역 채도 밝기",
     "title": "색상 영역",
     "behavior": "선택",
     "verify": "두 축을 움직여 선택점과 결과 표본이 같이 변한다",
@@ -740,7 +740,7 @@
     "name": "ColorField",
     "slug": "color-field",
     "group": "색상",
-    "keywords": "색상입력",
+    "keywords": "색상입력 HEX 컬러 코드",
     "title": "색상 코드",
     "behavior": "입력",
     "verify": "HEX 값을 입력하고 불완전한 값과 유효한 값을 구별한다",
@@ -751,10 +751,10 @@
     "name": "ColorPicker",
     "slug": "color-picker",
     "group": "색상",
-    "keywords": "색상선택 컬러피커",
+    "keywords": "색상선택 컬러피커 불투명도 비교",
     "title": "색상 선택",
     "behavior": "레이어",
-    "verify": "색 표본을 열어 채널과 투명도를 바꾸고 결과를 원래 표본에 적용한다",
+    "verify": "색상과 불투명도를 바꿔 두 표본을 비교해요. 취소하면 기존 색이 남고 적용하면 새 색이 표시돼요.",
     "frame": "single",
     "playback": "interactive"
   },
@@ -762,10 +762,10 @@
     "name": "ColorSlider",
     "slug": "color-slider",
     "group": "색상",
-    "keywords": "색상슬라이더",
+    "keywords": "색상슬라이더 불투명도 색상각",
     "title": "색상 채널",
     "behavior": "선택",
-    "verify": "색상각을 움직일 때 커서와 색상 코드가 동시에 변한다",
+    "verify": "색상이나 불투명도를 움직이면 해당 값과 표본, 색상 코드가 함께 바뀌어요.",
     "frame": "single",
     "playback": "interactive"
   },
@@ -784,7 +784,7 @@
     "name": "ColorSwatchPicker",
     "slug": "color-swatch-picker",
     "group": "색상",
-    "keywords": "색상견본선택",
+    "keywords": "색상견본선택 팔레트 테마색",
     "title": "테마 색",
     "behavior": "선택",
     "verify": "색을 선택하면 체크가 이동하고 예시 버튼에 반영된다",
@@ -820,7 +820,7 @@
     "keywords": "셀색상",
     "title": "셀 색상",
     "behavior": "레이어",
-    "verify": "표 안에서 색 하나만 바꾸고 원래 셀에 포커스를 돌려준다",
+    "verify": "개발 팀 레이블 색상을 바꿔도 디자인 팀의 색은 남고 닫으면 같은 셀로 돌아와요.",
     "frame": "single",
     "playback": "interactive"
   },
@@ -831,7 +831,7 @@
     "keywords": "셀선택",
     "title": "셀 선택",
     "behavior": "레이어",
-    "verify": "작업 행의 진행 상태만 수정하고 선택한 행은 유지한다",
+    "verify": "가입 화면의 상태를 탐색한 뒤 Esc로 취소하거나 완료를 선택해요.",
     "frame": "single",
     "playback": "interactive"
   },
@@ -842,7 +842,7 @@
     "keywords": "셀슬라이더",
     "title": "셀 슬라이더",
     "behavior": "선택",
-    "verify": "완성도 막대를 조절해도 행의 다른 동작은 발생하지 않는다",
+    "verify": "가이드 완성도를 끝까지 조절하면 손잡이와 수치가 함께 100%에 도달해요.",
     "frame": "single",
     "playback": "interactive"
   },
@@ -850,10 +850,10 @@
     "name": "CellSwitch",
     "slug": "cell-switch",
     "group": "폼",
-    "keywords": "셀스위치",
+    "keywords": "셀스위치 문서 공개 상태",
     "title": "셀 스위치",
     "behavior": "선택",
-    "verify": "작은 표의 알림 열만 켜고 행 강조가 덩달아 바뀌지 않는지 본다",
+    "verify": "디자인 원칙의 공개 상태만 바뀌고 프로젝트 소개는 그대로예요.",
     "frame": "single",
     "playback": "interactive"
   },
@@ -861,7 +861,7 @@
     "name": "CheckboxButtonGroup",
     "slug": "checkbox-button-group",
     "group": "폼",
-    "keywords": "체크박스버튼",
+    "keywords": "체크박스버튼 요일 반복 선택",
     "title": "요일 선택",
     "behavior": "선택",
     "verify": "월·수·금처럼 여러 요일을 고르고 선택 요약을 본다",
@@ -875,7 +875,7 @@
     "keywords": "파일업로드 드롭존",
     "title": "파일 추가",
     "behavior": "입력",
-    "verify": "파일을 놓거나 선택해 로컬 파일명과 거부 이유를 확인한다",
+    "verify": "이미지와 PDF는 유지하고 형식이 다른 파일만 골라 다시 추가하거나 지워요.",
     "frame": "single",
     "playback": "interactive"
   },
@@ -886,7 +886,7 @@
     "keywords": "인라인선택",
     "title": "알림 요일",
     "behavior": "입력",
-    "verify": "‘매주 월요일에 알려드려요’에서 요일만 바꾼다",
+    "verify": "매주 월요일에 알려줘요 문장에서 요일만 바꿔요.",
     "frame": "single",
     "playback": "interactive"
   },
@@ -894,10 +894,10 @@
     "name": "NativeSelect",
     "slug": "native-select",
     "group": "폼",
-    "keywords": "네이티브선택",
+    "keywords": "네이티브선택 배포 환경 기기 기본 브라우저",
     "title": "기본 선택기",
     "behavior": "입력",
-    "verify": "언어를 기기 고유 선택기로 변경한다",
+    "verify": "배포 환경에서 기기 기본 선택창을 열고 취소한 뒤 미리보기와 운영을 전환해요.",
     "frame": "single",
     "playback": "interactive"
   },
@@ -919,7 +919,7 @@
     "keywords": "라디오버튼그룹",
     "title": "결제 주기",
     "behavior": "선택",
-    "verify": "월간·연간 중 하나를 선택하면 해당 단가가 바뀐다",
+    "verify": "월간과 연간을 전환하면 1인당 월 요금과 결제 기준이 함께 달라져요.",
     "frame": "single",
     "playback": "interactive"
   },
@@ -930,7 +930,7 @@
     "keywords": "에디터 편집기 마크다운",
     "title": "문서 편집",
     "behavior": "장면",
-    "verify": "두 줄 메모에서 단어를 선택하고 굵기와 링크를 바꾼다",
+    "verify": "본문 일부를 굵게 바꾼 후 실행 취소하고 Markdown으로 원문을 확인해요.",
     "frame": "wide",
     "playback": "interactive"
   },
@@ -982,10 +982,10 @@
     "name": "Segment",
     "slug": "segment",
     "group": "탐색",
-    "keywords": "세그먼트",
+    "keywords": "세그먼트 기간 일별 주별 월별",
     "title": "기간 전환",
     "behavior": "선택",
-    "verify": "목록·격자 중 선택한 쪽으로 배경 표시기가 이동한다",
+    "verify": "일별·주별·월별을 빠르게 바꿔도 표시기와 요약 범위가 마지막으로 고른 기간과 일치한다",
     "frame": "group",
     "playback": "interactive"
   },
@@ -996,7 +996,7 @@
     "keywords": "사이드바",
     "title": "사이드바",
     "behavior": "탐색",
-    "verify": "접으면 아이콘과 현재 위치만 남고 펼치면 이름이 복원된다",
+    "verify": "컴포넌트에서 보관함을 선택하고 사이드바를 접었다 펼쳐 현재 폴더가 유지되는지 확인해요.",
     "frame": "scene",
     "playback": "interactive"
   },
@@ -1007,7 +1007,7 @@
     "keywords": "단계 스테퍼",
     "title": "단계 이동",
     "behavior": "탐색",
-    "verify": "정보 입력·확인·완료를 앞뒤로 이동해 현재와 완료 상태를 구분한다",
+    "verify": "팀 이름과 주소를 검토한 뒤 이전 단계에서 고쳐요. 완료 화면에도 수정한 값이 남아요.",
     "frame": "scene",
     "playback": "interactive"
   },
@@ -1018,7 +1018,7 @@
     "keywords": "이모지선택",
     "title": "이모지 선택",
     "behavior": "레이어",
-    "verify": "검색어로 한 항목을 찾아 메시지 끝에 넣는다",
+    "verify": "검색어로 이모지를 찾아 문장 끝에 넣어요. 다시 열면 선택한 기호와 이름을 확인할 수 있어요.",
     "frame": "single",
     "playback": "interactive"
   },
@@ -1029,7 +1029,7 @@
     "keywords": "숫자표시 화폐",
     "title": "금액 변화",
     "behavior": "수치",
-    "verify": "9,900원에서 10,000원으로 바뀔 때 단위와 쉼표 정렬을 유지한다",
+    "verify": "99,000원에 천 원을 더한 뒤 통화를 바꿔 구분 기호와 소수 자리를 확인한다",
     "frame": "single",
     "playback": "interactive"
   },
@@ -1040,7 +1040,7 @@
     "keywords": "누르기 반응",
     "title": "누름 피드백",
     "behavior": "행동",
-    "verify": "아이콘·일반 버튼·넓은 행에서 가장자리 이동량을 비교한다",
+    "verify": "보내기를 누른 채 밖으로 끌면 취소되고, 안에서 떼면 전송 건수가 늘어난다",
     "frame": "single",
     "playback": "interactive"
   },
@@ -1059,10 +1059,10 @@
     "name": "TrendChip",
     "slug": "trend-chip",
     "group": "피드백",
-    "keywords": "추세 증감",
+    "keywords": "추세 증감 방문자 처리 시간 완료율 비교 기간",
     "title": "증감 표시",
     "behavior": "수치",
-    "verify": "상승·보합·하락을 부호와 방향으로도 읽을 수 있다",
+    "verify": "지난달 대비로 바꾸면 방문자 수는 변동 없음, 처리 시간 증가는 악화로 표시된다",
     "frame": "single",
     "playback": "interactive"
   },
@@ -1095,7 +1095,7 @@
     "keywords": "일정",
     "title": "주간 일정",
     "behavior": "탐색",
-    "verify": "주간 시간표와 날짜별 목록을 전환하고 비어 있는 날을 확인해요.",
+    "verify": "일요일에서 다음 월요일로 이동해요. 넓은 화면에서는 주간 보기와 목록을 전환해 날짜와 일정을 비교해요.",
     "frame": "wide",
     "playback": "interactive"
   },
@@ -1106,7 +1106,7 @@
     "keywords": "캐러셀 슬라이드",
     "title": "카드 넘기기",
     "behavior": "탐색",
-    "verify": "카드를 넘기면 아래 활성 점이 짧은 막대로 늘어난다",
+    "verify": "카드를 밀거나 아래 미리보기를 선택해 현재 장소와 순서를 확인한다",
     "frame": "single",
     "playback": "interactive"
   },
@@ -1139,7 +1139,7 @@
     "keywords": "파일트리 폴더",
     "title": "파일 탐색",
     "behavior": "탐색",
-    "verify": "폴더를 열고 하위 문서를 선택해 현재 경로를 보여 준다",
+    "verify": "화살표로 폴더를 펼친 뒤 하위 문서를 선택해 경로를 확인한다",
     "frame": "scene",
     "playback": "interactive"
   },
@@ -1172,7 +1172,7 @@
     "keywords": "호버카드",
     "title": "작성자 정보",
     "behavior": "레이어",
-    "verify": "이름에서 프로필로 포인터가 이동해도 내용이 유지된다",
+    "verify": "이름에서 작성자 정보로 포인터를 옮기고 가이드 요약을 열어 보세요. Esc를 누르면 원래 버튼으로 돌아와요.",
     "frame": "single",
     "playback": "interactive"
   },
@@ -1183,7 +1183,7 @@
     "keywords": "항목카드",
     "title": "파일 요약",
     "behavior": "설명",
-    "verify": "파일명·크기·더보기의 우선순위를 한 장에 보여 준다",
+    "verify": "파일명으로 내용을 열고, 더보기에서 오프라인 보기를 바꾼다",
     "frame": "scene",
     "playback": "interactive"
   },
@@ -1205,7 +1205,7 @@
     "keywords": "칸반 보드",
     "title": "작업 보드",
     "behavior": "장면",
-    "verify": "검토 중 작업을 완료 열로 옮기면 두 열의 개수가 바뀐다",
+    "verify": "작업을 다른 열로 옮겨 개수를 확인한 뒤 되돌리기로 순서까지 복구한다",
     "frame": "wide",
     "playback": "interactive"
   },
@@ -1216,7 +1216,7 @@
     "keywords": "성과지표",
     "title": "핵심 수치",
     "behavior": "수치",
-    "verify": "이번 달 방문자와 전월 변화를 한 가지 숫자 중심으로 읽는다",
+    "verify": "이달 방문 횟수를 지난달과 비교하고 기준이 0회일 때 차이를 확인한다",
     "frame": "single",
     "playback": "interactive"
   },
@@ -1227,7 +1227,7 @@
     "keywords": "성과지표그룹",
     "title": "지표 묶음",
     "behavior": "수치",
-    "verify": "기간을 바꾸면 관련 지표의 단위와 기준선이 함께 유지된다",
+    "verify": "기간과 지표를 바꾸면 합계와 추이의 단위가 함께 바뀐다",
     "frame": "scene",
     "playback": "interactive"
   },
@@ -1238,7 +1238,7 @@
     "keywords": "리스트 목록",
     "title": "팀원 목록",
     "behavior": "탐색",
-    "verify": "행 선택과 개별 메뉴를 분리하고 아래에서 항목을 추가한다",
+    "verify": "이름이나 직무로 팀원을 찾고 필터를 지워도 선택을 유지한다",
     "frame": "scene",
     "playback": "interactive"
   },
@@ -1260,7 +1260,7 @@
     "keywords": "타임라인",
     "title": "변경 이력",
     "behavior": "설명",
-    "verify": "세 시점의 날짜·점·선·설명을 좁은 폭에서도 정렬한다",
+    "verify": "검토 내용을 펼쳐도 날짜와 제목, 다음 사건의 점이 나란히 놓인다",
     "frame": "scene",
     "playback": "static"
   },
@@ -1271,7 +1271,7 @@
     "keywords": "위젯",
     "title": "오늘의 작업",
     "behavior": "장면",
-    "verify": "간단한 일정 위젯에서 로딩·내용·빈 상태를 전환한다",
+    "verify": "새로고침에 실패해도 이전 작업 수를 유지하고 재시도 때 기준 시각까지 갱신한다",
     "frame": "scene",
     "playback": "interactive"
   },
@@ -1293,7 +1293,7 @@
     "keywords": "막대차트",
     "title": "항목 비교",
     "behavior": "수치",
-    "verify": "막대 하나를 선택하면 해당 항목과 수치만 강조된다",
+    "verify": "추가와 삭제가 0을 기준으로 갈리고, 0과 누락을 선택하면 실제 0과 값 없음을 구분해요.",
     "frame": "scene",
     "playback": "interactive"
   },
@@ -1323,10 +1323,10 @@
     "name": "LineChart",
     "slug": "line-chart",
     "group": "차트",
-    "keywords": "선차트 꺾은선",
+    "keywords": "선차트 꺾은선 방문 신청 0 누락",
     "title": "일자별 참여 추이",
     "behavior": "수치",
-    "verify": "방문과 신청을 비교하고 수요일에 신청 집계가 빠진 구간을 확인해요.",
+    "verify": "0과 누락 데이터에서 수요일은 값 없음, 목요일은 신청 0건으로 안내해요.",
     "frame": "scene",
     "playback": "interactive"
   },
@@ -1337,7 +1337,7 @@
     "keywords": "원차트 파이",
     "title": "구성 비율",
     "behavior": "수치",
-    "verify": "한 조각을 선택하면 해당 범주와 비율을 읽을 수 있다",
+    "verify": "대화를 선택하면 가운데에 26건과 13%를 표시하고, 전체 200건은 그대로예요.",
     "frame": "scene",
     "playback": "interactive"
   },
@@ -1403,7 +1403,7 @@
     "keywords": "대화첨부",
     "title": "첨부 미리보기",
     "behavior": "입력",
-    "verify": "업로드 진행률과 미리보기, 오류, 제거와 복원을 확인해요.",
+    "verify": "첨부 두 개 중 실패한 파일만 다시 보내거나 제거해도 메시지는 그대로 남는다",
     "frame": "scene",
     "playback": "interactive"
   },
@@ -1425,7 +1425,7 @@
     "keywords": "대화목록",
     "title": "대화 목록",
     "behavior": "탐색",
-    "verify": "대화 선택과 행의 이름 변경을 따로 조작한다",
+    "verify": "읽지 않은 대화를 선택하고 공유받은 대화를 추가해도 선택과 읽던 위치를 유지한다",
     "frame": "scene",
     "playback": "interactive"
   },
@@ -1447,7 +1447,7 @@
     "keywords": "채팅메시지",
     "title": "메시지",
     "behavior": "설명",
-    "verify": "질문과 긴 답변에서 발신자와 내용의 위계를 보여 준다",
+    "verify": "질문과 답변을 구분하고 긴 주소와 코드를 펼쳐 읽는다",
     "frame": "scene",
     "playback": "static"
   },
@@ -1458,7 +1458,7 @@
     "keywords": "메시지작업",
     "title": "메시지 동작",
     "behavior": "행동",
-    "verify": "복사하면 같은 아이콘 자리에서 짧게 완료를 알린다",
+    "verify": "두 답변의 복사·다시 생성·평가가 서로 영향을 주지 않는다",
     "frame": "single",
     "playback": "interactive"
   },
@@ -1469,7 +1469,7 @@
     "keywords": "출처",
     "title": "출처 보기",
     "behavior": "레이어",
-    "verify": "답변의 출처를 눌러 발췌를 확인하고 초점을 돌려보세요.",
+    "verify": "본문의 인용 번호와 출처를 연결하고 발췌를 닫으면 초점을 원래 번호로 돌린다",
     "frame": "single",
     "playback": "interactive"
   },
@@ -1491,7 +1491,7 @@
     "keywords": "코드블록",
     "title": "코드 조각",
     "behavior": "행동",
-    "verify": "두세 줄 코드를 복사하고 긴 줄의 가로 스크롤을 확인한다",
+    "verify": "가로로 긴 코드를 끝까지 읽고 전체 줄을 들여쓰기와 함께 복사한다",
     "frame": "scene",
     "playback": "interactive"
   },
@@ -1499,10 +1499,10 @@
     "name": "Loader",
     "slug": "loader",
     "group": "AI",
-    "keywords": "로더 로딩",
+    "keywords": "로더 로딩 방사형 검색 대기",
     "title": "대기 상태",
     "behavior": "피드백",
-    "verify": "작업이 진행되는 동안만 선택한 로더 한 종류가 보인다",
+    "verify": "방사형을 재생하고 동작 줄이기를 켜면 대기 상태는 남고 회전만 멈춘다",
     "frame": "single",
     "playback": "interactive"
   },
@@ -1513,7 +1513,7 @@
     "keywords": "마크다운",
     "title": "서식 있는 답변",
     "behavior": "설명",
-    "verify": "짧은 제목·목록·인라인 코드가 섞인 문단을 읽는다",
+    "verify": "중첩 목록·인용문·표를 읽고 문서 요약을 연 뒤 코드를 복사한다",
     "frame": "scene",
     "playback": "static"
   },
@@ -1524,7 +1524,7 @@
     "keywords": "모델선택",
     "title": "모델 선택",
     "behavior": "레이어",
-    "verify": "모델 설명을 비교하고 선택하면 입력 영역의 이름이 바뀐다",
+    "verify": "모델 설명을 비교해 바꾸거나 취소해도 질문과 첨부가 유지된다",
     "frame": "single",
     "playback": "interactive"
   },
@@ -1557,7 +1557,7 @@
     "keywords": "작업요약 추론",
     "title": "요약 펼치기",
     "behavior": "탐색",
-    "verify": "제공된 공개용 설명만 접고 펼치며 본문 위치를 유지한다",
+    "verify": "사용한 자료와 제외한 범위를 접은 채 변경 사항을 다시 확인한다",
     "frame": "single",
     "playback": "interactive"
   },
@@ -1623,7 +1623,7 @@
     "keywords": "파형",
     "title": "파형 탐색",
     "behavior": "수치",
-    "verify": "파형 위 재생 위치를 옮기면 시간 표시가 동기화된다",
+    "verify": "재생 중 너비를 바꿔도 파형 위 재생선이 같은 시간 비율을 가리킨다",
     "frame": "single",
     "playback": "interactive"
   },

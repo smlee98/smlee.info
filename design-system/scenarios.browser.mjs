@@ -4,6 +4,8 @@ import assert from "node:assert/strict"
 import { mkdirSync } from "node:fs"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const require = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )
@@ -89,6 +91,78 @@ async function account(page, demo) {
   await join.click()
   await demo.getByText("입력을 확인했어요", { exact: true }).waitFor()
 }
+async function linkedProject(page, demo) {
+  const button = (root, name) => root.getByRole("button", { name, exact: true })
+  const board = page.locator('[data-template="kanban"]')
+  const assistant = page.locator('[data-template="scenario-assistant"]')
+  const chart = demo.getByRole("group", { name: "일별 가입 추이" })
+  await demo.getByRole("heading", { name: /가입 합계 344\s*명/ }).waitFor()
+  await chart.press("ArrowLeft")
+  assert.match(await chart.getByRole("status").innerText(), /68명/)
+  assert.match(await demo.getByLabel("선택 날짜").innerText(), /23일/)
+  await chart.press("Enter")
+  await page.waitForURL((next) => next.searchParams.get("day") === "2026-12-22")
+  await button(demo, "작업 보기").click()
+  await board.getByRole("heading", { name: /22일 작업 2건/ }).waitFor()
+  await page.waitForURL(
+    (next) => next.searchParams.get("component") === "kanban"
+  )
+  await page.goBack()
+  await demo.waitFor()
+  assert.match(await demo.getByLabel("선택 날짜").innerText(), /22일/)
+  await button(demo, "작업 보기").click()
+  await button(board, "가입 안내 문구 검토 이동").press("Enter")
+  assert.equal(
+    await page
+      .getByRole("menuitem", { name: "할 일 → 완료" })
+      .getAttribute("aria-disabled"),
+    "true"
+  )
+  await page.getByRole("menuitem", { name: "할 일 → 진행 중" }).press("Enter")
+  await button(board, "되돌리기").click()
+  const card = board.locator('[data-open-task="welcome"]:visible')
+  await card.and(page.locator(":focus")).waitFor()
+  await card.click()
+  const detail = page.getByRole("dialog")
+  await button(detail, "승인 요청하고 검토하기").click()
+  const approve = button(assistant, "승인하고 반영")
+  await approve.waitFor()
+  await button(assistant, "1번 문장 편집").click()
+  await assistant
+    .getByLabel("1번 문장 수정")
+    .fill("가입한 주소로 보낸 메일에서 이메일을 인증해 주세요.")
+  await assistant.getByText(/저장하면 v1 승인 요청이 만료/).waitFor()
+  assert.equal(await approve.count(), 0)
+  await button(assistant, "새 버전 저장").click()
+  await assistant.getByText(/v1 승인 요청은 만료/).waitFor()
+  assert.equal(await approve.count(), 0)
+  await button(assistant, "승인 요청").click()
+  await approve.evaluate((el) => {
+    el.click()
+    el.click()
+  })
+  await button(assistant, "보드에서 보기").waitFor()
+  const toast = page
+    .locator("[data-sonner-toast][data-visible=true]")
+    .filter({ hasText: "가입 안내 문구를 시연 화면에 반영했어요." })
+  await toast.waitFor()
+  assert.equal(await toast.count(), 1)
+  assert.equal(
+    await toast.evaluate(
+      (node) => node.closest("[data-sonner-toaster]").dataset.yPosition
+    ),
+    "bottom"
+  )
+  await button(assistant, "보드에서 보기").click()
+  assert.match(await card.innerText(), /반영 완료/)
+  await button(board, "개요").click()
+  await demo.getByRole("heading", { name: /남은 검토 0건/ }).waitFor()
+  await demo.getByRole("heading", { name: /가입 합계 344\s*명/ }).waitFor()
+  await button(page, "예제 초기화").click()
+  await button(page, "시연 초기화").click()
+  await demo.getByRole("heading", { name: /남은 검토 1건/ }).waitFor()
+}
+
 async function dashboard(page, demo) {
   const project = demo.getByRole("combobox", { name: "프로젝트" })
   const progress = demo.getByRole("progressbar", { name: "작업 완료율" })
@@ -133,9 +207,11 @@ async function preferences(page, demo) {
   await nested.getByRole("button", { name: "적용" }).tap()
   await nested.waitFor({ state: "hidden" })
   assert.match(await period.textContent(), /일주일에 한 번/)
+  assert.equal(await page.locator("[data-sonner-toast]").count(), 0)
   await drawer.getByRole("button", { name: "저장", exact: true }).tap()
   await drawer.waitFor({ state: "hidden" })
   assert.match(await open.textContent(), /일주일에 한 번/)
+  await expectToast(demo, "알림 설정을 저장했어요.")
   assert.equal(
     await open.evaluate((node) => node === document.activeElement),
     true
@@ -155,6 +231,7 @@ async function preferences(page, demo) {
   await drawer.getByRole("button", { name: "저장", exact: true }).tap()
   await drawer.waitFor({ state: "hidden" })
   assert.match(await open.textContent(), /꺼짐/)
+  await expectToast(demo, "작업 알림을 껐어요.")
 }
 async function profile(page, demo) {
   const trigger = demo.getByRole("button", { name: "프로필 수정" })
@@ -279,7 +356,12 @@ async function save(page, demo) {
   await responseMode.click()
   await page.getByRole("option", { name: "즉시 응답", exact: true }).click()
   await demo.getByRole("button", { name: "저장하기", exact: true }).click()
-  await demo.getByRole("button", { name: "저장했어요", exact: true }).waitFor()
+  await expectToast(demo, "알림 설정을 저장했어요.", "저장했어요")
+  assert.ok(
+    await demo
+      .getByRole("button", { name: "저장하기", exact: true })
+      .isEnabled()
+  )
   assert.equal(await comments.getAttribute("aria-checked"), "true")
 }
 
@@ -338,6 +420,14 @@ try {
       await demo.waitFor()
       await demo.locator("> :not([role=status])").first().waitFor()
       await page.waitForLoadState("networkidle")
+      if (slug === "scenario-dashboard") await linkedProject(page, demo)
+      if (section === "templates") {
+        // Run the original standalone scenarios in addition to the connected project.
+        await demo
+          .getByRole("button", { name: "개별 예제", exact: true })
+          .click()
+        await demo.getByRole("button", { name: "연결된 화면 보기" }).waitFor()
+      }
       await run(page, demo)
       if (out) await page.screenshot({ path: out + "/" + slug + ".png" })
       await page.getByRole("button", { name: "목록으로", exact: true }).click()

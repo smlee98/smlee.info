@@ -137,11 +137,72 @@ try {
     await press(p.getByRole("button", { name: "목록으로", exact: true }))
     await caption.and(p.locator(":focus")).waitFor()
     assert.equal(await search.inputValue(), "활동")
+    await press(tab("컴포넌트"))
+    await p.waitForURL(base)
+    await press(p.getByRole("button", { name: "전체 분류 보기" }))
+    const all = p.getByRole("menu", { name: "컴포넌트 분류" })
+    await all.waitFor()
+    assert.equal(await all.getByRole("menuitemradio").count(), 19)
+    await press(all.getByRole("menuitemradio", { name: "음성" }))
+    await p.waitForURL((url) => url.searchParams.get("group") === "voice")
+    const query = p.getByRole("searchbox", { name: "컴포넌트 검색" })
+    await query.fill("button")
+    await press(p.getByRole("button", { name: "분류 해제" }))
+    await p.waitForURL(
+      (url) =>
+        !url.searchParams.has("group") && url.searchParams.get("q") === "button"
+    )
+    await query.press("ArrowDown")
+    const result = p.locator(".showcase-caption:focus")
+    const first = await result.getAttribute("href")
+    await result.press("ArrowDown")
+    assert.notEqual(await result.getAttribute("href"), first)
+    await result.press("ArrowUp")
+    assert.equal(await result.getAttribute("href"), first)
+    await result.press("Escape")
+    await query.and(p.locator(":focus")).waitFor()
+    await query.press("ArrowDown")
+    await result.press("Enter")
+    await p.waitForURL(new URL(first, base).href)
+    await press(p.getByRole("button", { name: "목록으로", exact: true }))
+    assert.equal(await result.getAttribute("href"), first)
+    assert.equal(await query.inputValue(), "button")
     assert.ok(
       await p.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth + 1
       )
     )
+    // Enter before the filtered list paints must return to the same history
+    // entry, not a new URL reconstructed from only the gallery filters.
+    await p.goto(base + "?from=internal%20qa&extra=A%2BB&q=copy#kept", {
+      waitUntil: "domcontentloaded",
+    })
+    await p.locator('[data-gallery-ready="true"]').waitFor()
+    await query.fill("체크")
+    await query.fill("체크박스")
+    await p.keyboard.press("Enter")
+    await p.waitForURL((url) => url.pathname === "/components/view/checkbox")
+    await press(p.getByRole("button", { name: "목록으로", exact: true }))
+    await p.locator("[data-demo=checkbox] .showcase-caption:focus").waitFor()
+    const restored = new URL(p.url())
+    assert.equal(restored.searchParams.get("q"), "체크박스")
+    assert.equal(restored.searchParams.get("from"), "internal qa")
+    assert.equal(restored.searchParams.get("extra"), "A+B")
+    assert.equal(restored.hash, "#kept")
+
+    // A prefetched self-link must not replace the latest filters with the
+    // initial query when returning from another exhibit.
+    await p.goto(base + "?q=copy", { waitUntil: "domcontentloaded" })
+    await p.locator('[data-gallery-ready="true"]').waitFor()
+    await query.fill("체크")
+    await query.fill("체크박스")
+    await press(tab("블록"))
+    await search.waitFor()
+    await press(tab("컴포넌트"))
+    await query.waitFor()
+    assert.equal(await query.inputValue(), "체크박스")
+    assert.equal(new URL(p.url()).searchParams.get("q"), "체크박스")
+    await p.locator("[data-demo=checkbox] .showcase-caption").waitFor()
     console.log(
       "PASS reading location, filter recovery, tab and detail restoration",
       width

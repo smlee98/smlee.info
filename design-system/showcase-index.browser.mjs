@@ -181,10 +181,10 @@ try {
   assert.deepEqual((await actual(page)).slice(0, 6), [
     "button",
     "switch",
-    "tabs",
+    "bottom-tab",
     "number-roll",
-    "input",
-    "toast",
+    "check-result",
+    "line-chart",
   ])
   const entries = await page
     .locator("[data-demo]")

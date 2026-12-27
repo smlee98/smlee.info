@@ -160,6 +160,17 @@ async function filters(page) {
   await page.getByRole("button", { name: "전체 보기", exact: true }).click()
   await page.waitForURL(base)
   assert.equal(await items.count(), slugs.length)
+
+  // Reopening the same static route must not resurrect the cached AI search.
+  assert.equal(await last.getAttribute("href"), "/components/blocks/execution")
+  await last.press("Enter")
+  await page.locator(".block-studio").waitFor()
+  await page.waitForURL(base + "/execution")
+  await page.getByRole("button", { name: "목록으로", exact: true }).click()
+  await last.and(page.locator(":focus")).waitFor()
+  assert.equal(page.url(), base)
+  assert.equal(await search.inputValue(), "")
+  assert.equal(await items.count(), slugs.length)
 }
 async function detail(page, id, compact) {
   await caption(page, id).click()
