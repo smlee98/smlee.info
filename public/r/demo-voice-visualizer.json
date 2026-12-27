@@ -53,7 +53,7 @@
           },
           {
             "name": "seconds",
-            "type": "number",
+            "type": "number | null",
             "optional": true,
             "defaultValue": "0"
           },
@@ -62,6 +62,11 @@
             "type": "\"idle\" | \"connecting\" | \"recording\"",
             "optional": true,
             "defaultValue": "\"idle\""
+          },
+          {
+            "name": "statusLabel",
+            "type": "string",
+            "optional": true
           },
           {
             "name": "ref",
@@ -114,6 +119,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -121,6 +131,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

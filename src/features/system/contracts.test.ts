@@ -275,10 +275,19 @@ describe("studio component contracts", () => {
     expect(markup).toContain('disabled=""')
   })
   it("publishes every example and all its local dependencies without stale source", () => {
+    const { items } = JSON.parse(
+      readFileSync("public/r/registry.json", "utf8")
+    ) as { items: { name: string }[] }
+    const registered = items.map((item) => item.name)
     const visited = new Set<string>()
     function verify(name: string, ancestors: string[]) {
       expect(ancestors).not.toContain(name)
       if (visited.has(name)) return
+      // A stale file from a previous build must not mask a missing manifest entry.
+      expect(
+        registered,
+        name + " is missing from the registry index"
+      ).toContain(name)
       visited.add(name)
       const item = JSON.parse(
         readFileSync("public/r/" + name + ".json", "utf8")
@@ -298,11 +307,8 @@ describe("studio component contracts", () => {
         expect(item.registryDependencies, name).toContain(
           getRegistryItemUrl("sonner")
         )
-        if (name === "demo-toast") expect(item.docs).toBeUndefined()
-        else {
-          expect(item.docs, name).toBe(toasterSetup)
-          expect(item.files[0].content, name).not.toContain("<Toaster")
-        }
+        expect(item.docs, name).toBe(toasterSetup)
+        expect(item.files[0].content, name).not.toContain("<Toaster")
       }
       for (const file of item.files) {
         expect(file.content.replaceAll("\r\n", "\n"), file.path).toBe(
@@ -314,11 +320,14 @@ describe("studio component contracts", () => {
           .split("/")
           .pop()!
           .replace(/\.json$/, "")
+        expect(dep).toBe(getRegistryItemUrl(child))
         verify(child, [...ancestors, name])
       }
     }
+    for (const slug of Object.keys(playground)) verify(slug, [])
     for (const { slug } of catalog) verify("demo-" + slug, [])
     for (const { slug } of patterns.blocks) verify("demo-" + slug, [])
     for (const slug of Object.keys(scenarios)) verify("demo-" + slug, [])
+    expect([...visited].sort()).toEqual(registered.sort())
   })
 })

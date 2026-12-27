@@ -75,6 +75,36 @@
             "optional": true
           },
           {
+            "name": "emptyMessage",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onQueryChange",
+            "type": "((query: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "onQueryCompositionStart",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "filterMode",
+            "type": "\"local\" | \"remote\"",
+            "optional": true
+          },
+          {
+            "name": "aria-invalid",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "aria-describedby",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "disabled",
             "type": "boolean",
             "optional": true

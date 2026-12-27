@@ -55,6 +55,21 @@
             "optional": true
           },
           {
+            "name": "timeZone",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onDayPreview",
+            "type": "((day?: Date) => void)",
+            "optional": true
+          },
+          {
+            "name": "previewEnd",
+            "type": "Date",
+            "optional": true
+          },
+          {
             "name": "weekStartsOn",
             "type": "0 | 1 | 2 | 4 | 3 | 5 | 6",
             "optional": true

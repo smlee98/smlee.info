@@ -185,9 +185,10 @@
             "optional": false
           },
           {
-            "name": "status",
-            "type": "WorkStatus",
-            "optional": false
+            "name": "showStatus",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
           },
           {
             "name": "defaultOpen",
@@ -207,6 +208,11 @@
           {
             "name": "asChild",
             "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "status",
+            "type": "WorkStatus",
             "optional": true
           },
           {
@@ -380,6 +386,11 @@
             "optional": true
           },
           {
+            "name": "onRetry",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
             "name": "ref",
             "type": "Ref<HTMLDivElement>",
             "optional": true
@@ -413,7 +424,7 @@
           {
             "name": "status",
             "type": "WorkStatus",
-            "optional": false
+            "optional": true
           },
           {
             "name": "children",
@@ -473,6 +484,18 @@
             "optional": false
           },
           {
+            "name": "pendingMessage",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"처리 중…\""
+          },
+          {
+            "name": "approvedMessage",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"승인됨\""
+          },
+          {
             "name": "className",
             "type": "string",
             "optional": true
@@ -528,6 +551,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -535,6 +563,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
@@ -615,6 +658,16 @@
             "optional": true
           },
           {
+            "name": "inputRef",
+            "type": "Ref<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "sendDisabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
             "name": "streaming",
             "type": "boolean",
             "optional": true
@@ -680,6 +733,11 @@
             "name": "onTranscript",
             "type": "(text: string) => void",
             "optional": false
+          },
+          {
+            "name": "onActivityChange",
+            "type": "((active: boolean) => void)",
+            "optional": true
           },
           {
             "name": "disabled",
@@ -838,6 +896,12 @@
             "defaultValue": "\"center\""
           },
           {
+            "name": "collisionPadding",
+            "type": "number | Partial<Record<\"top\" | \"right\" | \"bottom\" | \"left\", number>>",
+            "optional": true,
+            "defaultValue": "12"
+          },
+          {
             "name": "forceMount",
             "type": "true",
             "optional": true
@@ -875,11 +939,6 @@
           {
             "name": "collisionBoundary",
             "type": "Boundary | Boundary[]",
-            "optional": true
-          },
-          {
-            "name": "collisionPadding",
-            "type": "number | Partial<Record<\"top\" | \"right\" | \"bottom\" | \"left\", number>>",
             "optional": true
           },
           {

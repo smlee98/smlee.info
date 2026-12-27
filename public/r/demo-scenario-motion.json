@@ -165,6 +165,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -172,6 +177,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
@@ -232,6 +252,12 @@
           },
           {
             "name": "progress",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "largeTitle",
             "type": "boolean",
             "optional": true,
             "defaultValue": "false"
@@ -334,6 +360,16 @@
             "type": "boolean",
             "optional": true,
             "defaultValue": "true"
+          },
+          {
+            "name": "paused",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onComplete",
+            "type": "(() => void)",
+            "optional": true
           }
         ]
       },
@@ -356,6 +392,12 @@
             "name": "text",
             "type": "string",
             "optional": false
+          },
+          {
+            "name": "delay",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "0"
           }
         ]
       },
@@ -394,6 +436,11 @@
             "name": "flipped",
             "type": "boolean",
             "optional": false
+          },
+          {
+            "name": "onSettled",
+            "type": "((back: boolean) => void)",
+            "optional": true
           },
           {
             "name": "className",

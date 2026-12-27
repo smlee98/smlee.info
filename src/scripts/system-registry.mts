@@ -64,7 +64,13 @@ export function systemRegistry() {
   function css(parent: Container): Record<string, unknown> {
     const result: Record<string, unknown> = {}
     parent.each((node) => {
-      if (node.type === "decl") result[node.prop] = node.value
+      // PostCSS keeps priority separate from the value. The CLI groups media
+      // queries across items, so a reduced-motion reset can precede its base rule.
+      if (node.type === "decl") {
+        result[node.prop] = node.important
+          ? node.value + " !important"
+          : node.value
+      }
       if (node.type === "rule" || node.type === "atrule") {
         const key =
           node.type === "rule"
@@ -75,21 +81,36 @@ export function systemRegistry() {
     })
     return result
   }
+  // The CLI merges nested pseudo-class declarations into the parent rule.
+  // Expand them first; :is() keeps the selector list and nesting specificity.
+  function registryStyles(source: string) {
+    const root = parse(source)
+    root.walkRules((rule) => {
+      const parent = rule.parent
+      if (parent?.type !== "rule") return
+      if (!/^&:[\w-]+$/.test(rule.selector)) {
+        throw new Error(
+          "Unsupported nested registry selector: " + rule.selector
+        )
+      }
+      rule.selector = ":is(" + parent.selector + ")" + rule.selector.slice(1)
+      parent.after(rule.remove())
+    })
+    return css(root)
+  }
   items.push({
     name: primitives,
     type: "registry:style",
-    css: css(parse(read("src/styles/primitives.css"))),
+    css: registryStyles(read("src/styles/primitives.css")),
   })
   items.push({
     name: styles,
     registryDependencies: [getRegistryItemUrl(primitives)],
     type: "registry:style",
-    css: css(
-      parse(
-        read("src/styles/panels.css") +
-          "\n" +
-          read("src/styles/floating-panels.css")
-      )
+    css: registryStyles(
+      read("src/styles/panels.css") +
+        "\n" +
+        read("src/styles/floating-panels.css")
     ),
   })
   const labStyles: Record<string, string[]> = {
@@ -196,11 +217,11 @@ export function systemRegistry() {
       }
     }
     // A hosted demo needs one layout-level receiver, not a Toaster per card.
-    const needsToaster =
-      kind === "registry:block" &&
-      packages.has("sonner") &&
-      !dependencies.has(getRegistryItemUrl("sonner"))
-    if (needsToaster) dependencies.add(getRegistryItemUrl("sonner"))
+    const needsToaster = kind === "registry:block" && packages.has("sonner")
+    if (needsToaster) {
+      visit("sonner", "src/components/ui/sonner.tsx", "registry:ui")
+      dependencies.add(getRegistryItemUrl("sonner"))
+    }
     const target =
       kind === "registry:hook"
         ? "@hooks/" + name + ".ts"
