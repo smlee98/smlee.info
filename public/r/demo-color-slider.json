@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/color-slider.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport {\n  blue,\n  colorHex,\n  ColorSlider,\n  ColorSwatch,\n} from \"@/components/ui/color-picker\"\n\nexport default function Example() {\n  const [value, select] = useState(blue)\n  return (\n    <div className=\"w-full max-w-56\">\n      <ColorSlider value={value} onValueChange={select} />\n      <div className=\"mt-2 flex items-center gap-2 text-xs text-muted-foreground\">\n        <ColorSwatch value={colorHex(value)} label=\"선택한 색상\" />\n        <output aria-live=\"off\" className=\"font-mono tabular-nums\">\n          {colorHex(value).toUpperCase()}\n        </output>\n      </div>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport {\n  blue,\n  colorHex,\n  ColorSlider,\n  ColorSwatch,\n} from \"@/components/ui/color-picker\"\n\nexport default function Example() {\n  const [value, select] = useState(blue)\n  return (\n    <div className=\"w-full max-w-56\">\n      <div className=\"grid gap-3\">\n        <ColorSlider value={value} onValueChange={select} />\n        <ColorSlider channel=\"a\" value={value} onValueChange={select} />\n      </div>\n      <div className=\"mt-2 flex items-center gap-2 text-xs text-muted-foreground\">\n        <ColorSwatch value={colorHex(value)} label=\"선택한 색상\" />\n        <output aria-live=\"off\" className=\"font-mono tabular-nums\">\n          {colorHex(value).toUpperCase()}\n        </output>\n      </div>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/color-slider.tsx"
     }
@@ -22,7 +22,8 @@
         "path": "@/components/ui/color-picker",
         "props": [
           "value",
-          "onValueChange"
+          "onValueChange",
+          "channel"
         ]
       },
       {
@@ -68,6 +69,11 @@
           },
           {
             "name": "label",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
             "type": "string",
             "optional": true
           }

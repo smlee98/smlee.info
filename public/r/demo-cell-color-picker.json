@@ -5,12 +5,13 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/color-picker.json"
+    "https://smlee.info/r/color-picker.json",
+    "https://smlee.info/r/table.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/cell-color-picker.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { blue, ColorPicker } from \"@/components/ui/color-picker\"\n\nexport default function Example() {\n  const [value, setValue] = useState(blue)\n  return (\n    <div className=\"w-full max-w-72 overflow-hidden rounded-2xl border border-border/70 bg-card\">\n      <table className=\"w-full table-fixed text-left text-sm\">\n        <thead className=\"bg-muted/60 text-xs text-muted-foreground\">\n          <tr>\n            <th scope=\"col\" className=\"w-[40%] px-3 py-2.5 font-medium\">\n              팀\n            </th>\n            <th scope=\"col\" className=\"px-2 py-2.5 font-medium\">\n              레이블 색상\n            </th>\n          </tr>\n        </thead>\n        <tbody>\n          <tr className=\"border-t border-border/70\">\n            <th scope=\"row\" className=\"px-3 py-3 font-medium break-keep\">\n              디자인\n            </th>\n            <td className=\"h-14 px-2 py-2\">\n              <ColorPicker value={value} onValueChange={setValue} />\n            </td>\n          </tr>\n        </tbody>\n      </table>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { blue, ColorPicker } from \"@/components/ui/color-picker\"\nimport { PropertyTable } from \"@/components/ui/table\"\n\nexport default function Example() {\n  const [colors, setColors] = useState([blue, { h: 262, s: 68, v: 83, a: 1 }])\n  return (\n    <PropertyTable\n      subject=\"팀\"\n      property=\"레이블 색상\"\n      rows={[\"디자인\", \"개발\"].map((label, i) => ({\n        label,\n        control: (\n          <ColorPicker\n            label={label + \" 레이블 색상\"}\n            value={colors[i]}\n            onValueChange={(next) =>\n              setColors((prev) =>\n                prev.map((color, row) => (row === i ? next : color))\n              )\n            }\n          />\n        ),\n      }))}\n    />\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/cell-color-picker.tsx"
     }
@@ -18,15 +19,46 @@
   "meta": {
     "usage": [
       {
+        "name": "PropertyTable",
+        "path": "@/components/ui/table",
+        "props": [
+          "subject",
+          "property",
+          "rows"
+        ]
+      },
+      {
         "name": "ColorPicker",
         "path": "@/components/ui/color-picker",
         "props": [
+          "label",
           "value",
           "onValueChange"
         ]
       }
     ],
     "api": [
+      {
+        "name": "PropertyTable",
+        "path": "@/components/ui/table",
+        "fields": [
+          {
+            "name": "subject",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "property",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "rows",
+            "type": "readonly { label: string; control: React.ReactNode; }[]",
+            "optional": false
+          }
+        ]
+      },
       {
         "name": "ColorPicker",
         "path": "@/components/ui/color-picker",
@@ -40,6 +72,17 @@
             "name": "onValueChange",
             "type": "(value: Color) => void",
             "optional": false
+          },
+          {
+            "name": "commitMode",
+            "type": "\"immediate\" | \"confirm\"",
+            "optional": true,
+            "defaultValue": "\"immediate\""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true
           }
         ]
       }

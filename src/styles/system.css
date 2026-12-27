@@ -4,11 +4,11 @@
 [data-foundation-theme] {
   --ui-action: var(--studio-accent, #0084ff);
   --ui-action-fg: #fff;
-  --ui-switch-off: #e6e9ef;
   --ui-focus: var(--ui-action);
   --ui-field: var(--background);
+  --ui-error-text: #b82036;
   --ui-solid: var(--ui-action);
-  --ui-secondary-fg: color-mix(in srgb, var(--ui-action), black 22%);
+  --ui-secondary-fg: color-mix(in srgb, var(--ui-action), black 26%);
 }
 :root.dark:has([data-ui-theme="studio"]),
 .dark [data-ui-theme="featured"],
@@ -16,6 +16,42 @@
   --ui-focus: color-mix(in srgb, var(--ui-action), white 45%);
   --ui-secondary-fg: color-mix(in srgb, var(--ui-action), white 60%);
   --ui-field: #27272a;
+  --ui-error-text: #ff939f;
+  --ui-chart-primary: color-mix(in srgb, var(--ui-solid), white 30%);
+  --ui-chart-secondary: #33c5a8;
+  --ui-chart-warm: #f5a842;
+  --ui-chart-fourth: #b6a1ff;
+}
+/* Small marks sit on a field, not on a solid button. Keep the selected
+   palette value intact and raise only the mark against dark surfaces. */
+:root.dark:has([data-ui-theme="studio"][data-studio-blue="false"]),
+[data-foundation-theme="dark"][data-foundation-blue="false"] {
+  --ui-mark: color-mix(in srgb, var(--ui-action), white 44%);
+  --ui-mark-fg: #131d2b;
+  --ui-switch-on: color-mix(in srgb, var(--ui-action), white 25%);
+}
+:root:not(.dark) :is([data-ui-theme="studio"], [data-ui-theme="featured"]),
+[data-foundation-theme="light"] {
+  --muted-foreground: oklch(0.515 0.016 285.938);
+}
+/* Adjacent series must still differ when the brand swatch is teal or violet. */
+[data-studio-accent="#007960"] {
+  --ui-chart-secondary: #4076e4;
+}
+.dark [data-studio-accent="#007960"] {
+  --ui-chart-secondary: #8cafff;
+}
+[data-studio-accent="#7045d9"] {
+  --ui-chart-fourth: #cb416f;
+}
+.dark [data-studio-accent="#7045d9"] {
+  --ui-chart-fourth: #ff96bb;
+}
+/* Destructive button fills need white copy; their fill is not an error ink. */
+:root:has([data-ui-theme="studio"]) .text-destructive,
+[data-ui-theme="featured"] .text-destructive,
+[data-foundation-theme] .text-destructive {
+  color: var(--ui-error-text);
 }
 :root:has([data-studio-blue="true"]),
 [data-ui-theme="featured"],
@@ -25,11 +61,12 @@
 :root.dark:has([data-studio-blue="true"]),
 .dark [data-ui-theme="featured"],
 [data-foundation-theme="dark"][data-foundation-blue="true"] {
+  --ui-switch-on: #0084ff;
   --ui-action: #56adff;
   --ui-solid: #56adff;
   --ui-action-fg: #132336;
 }
-:root:has([data-ui-motion="reduce"])
+:root:has([data-ui-theme="studio"][data-ui-motion="reduce"])
   :is(
     [data-slot],
     [data-demo],
@@ -37,9 +74,10 @@
     [data-radix-popper-content-wrapper]
   )
   *,
-:root:has([data-ui-motion="reduce"]) [data-slot],
-:root:has([data-ui-motion="reduce"]) [data-slot]::after,
-:root:has([data-ui-motion="reduce"]) [data-slot]::before {
+:root:has([data-ui-theme="studio"][data-ui-motion="reduce"]) [data-slot],
+:root:has([data-ui-theme="studio"][data-ui-motion="reduce"]) [data-slot]::after,
+:root:has([data-ui-theme="studio"][data-ui-motion="reduce"])
+  [data-slot]::before {
   transition-duration: 0s !important;
   animation-delay: 0s !important;
   transition-delay: 0s !important;
@@ -128,9 +166,12 @@
   align-self: start;
 }
 [data-ui-theme="featured"] .showcase-frame {
+  /* The progress ring and the touch-sized slider share the reserved height. */
+  padding-block: 12px;
   box-shadow: inset 0 0 0 1px var(--show-line);
 }
 .showcase-frame {
+  --ui-avatar-surface: var(--show-paper);
   flex: 1;
   min-height: var(--show-height);
   background: var(--show-paper);
@@ -148,6 +189,7 @@
   min-height: 330px;
 }
 .showcase-detail {
+  --ui-avatar-surface: var(--show-stage);
   background: var(--show-stage);
   min-height: 320px;
   padding: clamp(16px, 4vw, 36px);
@@ -209,9 +251,15 @@
 .showcase-caption:is(:hover, :focus-visible) [lang] {
   color: inherit;
 }
-.showcase-caption:focus-visible {
+.showcase-caption:focus {
   outline: 2px solid var(--ui-focus);
   outline-offset: 3px;
+}
+.showcase-doc [data-ui-demo] :focus-visible,
+.showcase-doc
+  .block-studio:not([data-expanded="true"], [data-detached="true"])
+  :focus-visible {
+  scroll-margin-block: calc(var(--header-height) + 4rem) 5rem;
 }
 .showcase-frame > [data-slot="demo-controls"] {
   position: absolute;
@@ -324,6 +372,9 @@
   }
 }
 .showcase-categories {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   position: sticky;
   top: var(--gallery-category-top);
   z-index: 30;
@@ -370,8 +421,8 @@
   top: 50%;
   translate: 0 -50%;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border: 1px solid var(--show-line);
   border-radius: 50%;
   background: var(--background);

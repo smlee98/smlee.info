@@ -3,33 +3,28 @@
 import { useState } from "react"
 
 import { blue, ColorPicker } from "@/components/ui/color-picker"
+import { PropertyTable } from "@/components/ui/table"
 
 export default function Example() {
-  const [value, setValue] = useState(blue)
+  const [colors, setColors] = useState([blue, { h: 262, s: 68, v: 83, a: 1 }])
   return (
-    <div className="w-full max-w-72 overflow-hidden rounded-2xl border border-border/70 bg-card">
-      <table className="w-full table-fixed text-left text-sm">
-        <thead className="bg-muted/60 text-xs text-muted-foreground">
-          <tr>
-            <th scope="col" className="w-[40%] px-3 py-2.5 font-medium">
-              팀
-            </th>
-            <th scope="col" className="px-2 py-2.5 font-medium">
-              레이블 색상
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr className="border-t border-border/70">
-            <th scope="row" className="px-3 py-3 font-medium break-keep">
-              디자인
-            </th>
-            <td className="h-14 px-2 py-2">
-              <ColorPicker value={value} onValueChange={setValue} />
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <PropertyTable
+      subject="팀"
+      property="레이블 색상"
+      rows={["디자인", "개발"].map((label, i) => ({
+        label,
+        control: (
+          <ColorPicker
+            label={label + " 레이블 색상"}
+            value={colors[i]}
+            onValueChange={(next) =>
+              setColors((prev) =>
+                prev.map((color, row) => (row === i ? next : color))
+              )
+            }
+          />
+        ),
+      }))}
+    />
   )
 }

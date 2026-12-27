@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/color-swatch.tsx",
-      "content": "\"use client\"\n\nimport { ColorSwatch } from \"@/components/ui/color-picker\"\n\nexport default function Example() {\n  return (\n    <div className=\"flex items-center gap-8 text-sm\">\n      <div className=\"grid justify-items-center gap-2 text-xs text-muted-foreground\">\n        <ColorSwatch value=\"#076cea\" label=\"불투명 파랑\" />\n        <span>불투명</span>\n      </div>\n      <div className=\"grid justify-items-center gap-2 text-xs text-muted-foreground\">\n        <ColorSwatch value=\"#076cea99\" label=\"반투명 파랑\" />\n        <span>#076CEA99</span>\n      </div>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { ColorSwatch } from \"@/components/ui/color-picker\"\n\nexport default function Example() {\n  return (\n    <div className=\"grid w-full max-w-56 grid-cols-2 gap-x-4 gap-y-3\">\n      {[\"#076CEA\", \"#FFFFFF\"].map((base, index) =>\n        [base, base + \"99\"].map((value, alpha) => (\n          <div key={value} className=\"grid justify-items-center gap-1\">\n            <ColorSwatch\n              value={value}\n              className=\"mb-0.5 size-9\"\n              label={\n                (alpha ? \"반투명 \" : \"불투명 \") + (index ? \"흰색\" : \"파랑\")\n              }\n            />\n            <span className=\"text-xs font-medium\">\n              {alpha ? \"60%\" : \"100%\"}\n            </span>\n            <span className=\"font-mono text-[11px] text-muted-foreground\">\n              {value}\n            </span>\n          </div>\n        ))\n      )}\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/color-swatch.tsx"
     }
@@ -22,6 +22,7 @@
         "path": "@/components/ui/color-picker",
         "props": [
           "value",
+          "className",
           "label"
         ]
       }
@@ -38,6 +39,11 @@
           },
           {
             "name": "label",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
             "type": "string",
             "optional": true
           }

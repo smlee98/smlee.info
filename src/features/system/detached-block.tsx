@@ -26,6 +26,7 @@ export function DetachedBlock({ item }: { item: Block }) {
       className="showcase-doc"
       data-ui-theme="studio"
       data-studio-blue={accent === "#0084ff"}
+      data-studio-accent={accent}
       data-ui-motion={reduce ? "reduce" : "auto"}
     >
       <BlockStage item={item} detached />
