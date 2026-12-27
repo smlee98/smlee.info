@@ -126,7 +126,7 @@ export function ProgressCircle({
           cy="50%"
           r={radius}
           stroke={`url(#${paint})`}
-          strokeLinecap="round"
+          strokeLinecap={percent > 0 && percent < 100 ? "round" : "butt"}
           pathLength="100"
           strokeDasharray="100"
           strokeDashoffset={100 - percent}

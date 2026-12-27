@@ -1,7 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Bell, ChevronRight } from "lucide-react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -31,11 +32,15 @@ export default function Example() {
   const [draft, edit] = useState(saved)
   const [open, setOpen] = useState(false)
   const [pending, select] = useState(saved.period)
+  const committed = useRef(false)
   return (
     <Drawer
       open={open}
       onOpenChange={(v) => {
-        if (v) edit(saved)
+        if (v) {
+          committed.current = false
+          edit(saved)
+        }
         setOpen(v)
       }}
     >
@@ -107,8 +112,15 @@ export default function Example() {
         <DrawerFooter>
           <Button
             onClick={() => {
+              if (committed.current) return
+              committed.current = true
               save(draft)
               setOpen(false)
+              toast.success(
+                draft.enabled
+                  ? "알림 설정을 저장했어요."
+                  : "작업 알림을 껐어요."
+              )
             }}
           >
             저장

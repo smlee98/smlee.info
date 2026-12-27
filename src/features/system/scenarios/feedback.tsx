@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useState, type ReactNode } from "react"
+import { useId, useRef, useState, type ReactNode } from "react"
 import { Minus, Plus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -109,7 +109,8 @@ function ButtonLoader() {
 
 function ProgressDemo({ circle = false }: { circle?: boolean }) {
   const [value, setValue] = useState(0)
-  const pct = useAnimatedValue(value)
+  const node = useRef<HTMLButtonElement>(null)
+  const pct = useAnimatedValue(value, 900, undefined, node)
   return (
     <LabCard name={circle ? "ProgressOval" : "ProgressBar"}>
       {circle ? (
@@ -138,6 +139,7 @@ function ProgressDemo({ circle = false }: { circle?: boolean }) {
       <Button
         size="sm"
         variant="ghost"
+        ref={node}
         onClick={() => setValue(value === 100 ? 0 : value + 50)}
       >
         {value === 100 ? "처음부터" : "50% 진행"}

@@ -28,6 +28,16 @@ export default function Example() {
         className="flex-1"
         loading={pending}
         onClick={(event) => {
+          // Captured touch can dispatch click on its original target after dragging out.
+          const rect = event.currentTarget.getBoundingClientRect()
+          if (
+            event.detail &&
+            (event.clientX < rect.left ||
+              event.clientX > rect.right ||
+              event.clientY < rect.top ||
+              event.clientY > rect.bottom)
+          )
+            return
           rememberFocus(event.currentTarget)
           setPending(true)
         }}
@@ -39,7 +49,7 @@ export default function Example() {
         aria-label="초기화"
         size="icon"
         variant="outline"
-        disabled={pending}
+        disabled={pending || count === 0}
         onClick={() => setCount(0)}
       >
         <RotateCcw />

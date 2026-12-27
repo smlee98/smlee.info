@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { Check } from "lucide-react"
+import { toast } from "sonner"
 
 import { usePendingFocus } from "@/hooks/use-pending-focus"
 import { Button } from "@/components/ui/button"
@@ -23,7 +23,6 @@ export default function Example({
 } = {}) {
   const [pending, setPending] = useState(false)
   const [showLoader, setShowLoader] = useState(false)
-  const [saved, setSaved] = useState(false)
   const request = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const reveal = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(
@@ -39,7 +38,6 @@ export default function Example({
   function save(event: React.MouseEvent<HTMLButtonElement>) {
     if (request.current !== undefined || loading) return
     rememberFocus(event.currentTarget)
-    setSaved(false)
     setPending(true)
     onLoadingChange?.(true)
     reveal.current = setTimeout(() => setShowLoader(true), 150)
@@ -48,7 +46,7 @@ export default function Example({
       request.current = undefined
       setPending(false)
       setShowLoader(false)
-      setSaved(true)
+      toast.success("변경사항을 저장했어요.")
       onLoadingChange?.(false)
     }, 720)
   }
@@ -66,8 +64,7 @@ export default function Example({
       loading={showLoader || loading}
       onClick={save}
     >
-      {saved && <Check aria-hidden />}
-      <span aria-live="polite">{saved ? "저장했어요" : "변경사항 저장"}</span>
+      변경사항 저장
     </Button>
   )
 }

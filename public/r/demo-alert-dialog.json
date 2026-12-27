@@ -4,6 +4,7 @@
   "title": "AlertDialog",
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [
+    "lucide-react",
     "sonner"
   ],
   "registryDependencies": [
@@ -15,7 +16,7 @@
   "files": [
     {
       "path": "src/features/system/examples/alert-dialog.tsx",
-      "content": "\"use client\"\n\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport {\n  AlertDialog,\n  AlertDialogAction,\n  AlertDialogCancel,\n  AlertDialogContent,\n  AlertDialogDescription,\n  AlertDialogFooter,\n  AlertDialogTitle,\n  AlertDialogTrigger,\n} from \"@/components/ui/alert-dialog\"\nimport { Button } from \"@/components/ui/button\"\n\nexport default function Example() {\n  const toastOptions = useToastOptions()\n  const title = \"이 초안을 삭제할까요?\"\n  const description = \"주간 회고 초안을 삭제하면 복구할 수 없어요.\"\n  return (\n    <div className=\"grid w-full min-w-0 place-items-center gap-3\">\n      <div className=\"w-full max-w-72 rounded-3xl bg-popover p-5 text-center text-popover-foreground shadow-sm ring-1 ring-border\">\n        <p className=\"text-lg font-semibold tracking-tight\">{title}</p>\n        <p className=\"mt-2 text-sm text-muted-foreground\">{description}</p>\n      </div>\n      <AlertDialog>\n        <AlertDialogTrigger asChild>\n          <Button variant=\"destructive-soft\">초안 삭제</Button>\n        </AlertDialogTrigger>\n        <AlertDialogContent className=\"gap-3 p-5 text-center sm:max-w-80\">\n          <AlertDialogTitle>{title}</AlertDialogTitle>\n          <AlertDialogDescription>{description}</AlertDialogDescription>\n          <AlertDialogFooter className=\"mt-3 grid grid-cols-2 gap-2\">\n            <AlertDialogCancel className=\"h-11\">취소</AlertDialogCancel>\n            <AlertDialogAction\n              variant=\"destructive\"\n              className=\"h-11\"\n              onClick={() =>\n                toast.success(\"예시 초안을 삭제했어요.\", toastOptions())\n              }\n            >\n              삭제\n            </AlertDialogAction>\n          </AlertDialogFooter>\n        </AlertDialogContent>\n      </AlertDialog>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useRef } from \"react\"\nimport { FileText } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport {\n  AlertDialog,\n  AlertDialogAction,\n  AlertDialogCancel,\n  AlertDialogContent,\n  AlertDialogDescription,\n  AlertDialogFooter,\n  AlertDialogTitle,\n  AlertDialogTrigger,\n} from \"@/components/ui/alert-dialog\"\nimport { Button } from \"@/components/ui/button\"\n\nexport default function Example() {\n  const toastOptions = useToastOptions()\n  const confirmed = useRef(false)\n  const title = \"이 초안을 삭제할까요?\"\n  const description = \"주간 회고 초안을 삭제하면 복구할 수 없어요.\"\n  return (\n    <div className=\"grid w-full min-w-0 place-items-center gap-3\">\n      <div className=\"flex w-full max-w-64 items-center gap-3 rounded-[var(--ui-radius-surface)] border border-border/70 bg-card p-4\">\n        <span className=\"grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground\">\n          <FileText aria-hidden className=\"size-5\" />\n        </span>\n        <div className=\"grid gap-0.5\">\n          <strong className=\"text-sm font-semibold\">주간 회고</strong>\n          <span className=\"text-xs text-muted-foreground\">저장된 초안</span>\n        </div>\n      </div>\n      <AlertDialog\n        onOpenChange={(open) => {\n          if (open) confirmed.current = false\n        }}\n      >\n        <AlertDialogTrigger asChild>\n          <Button variant=\"destructive-soft\">초안 삭제</Button>\n        </AlertDialogTrigger>\n        <AlertDialogContent className=\"gap-3 p-5 text-center sm:max-w-80\">\n          <AlertDialogTitle>{title}</AlertDialogTitle>\n          <AlertDialogDescription>{description}</AlertDialogDescription>\n          <AlertDialogFooter className=\"mt-3 grid grid-cols-2 gap-2\">\n            <AlertDialogCancel className=\"h-11\">취소</AlertDialogCancel>\n            <AlertDialogAction\n              variant=\"destructive\"\n              className=\"h-11\"\n              onClick={() => {\n                if (confirmed.current) return\n                confirmed.current = true\n                toast.success(\"예시 초안을 삭제했어요.\", toastOptions())\n              }}\n            >\n              삭제\n            </AlertDialogAction>\n          </AlertDialogFooter>\n        </AlertDialogContent>\n      </AlertDialog>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/alert-dialog.tsx"
     }
@@ -25,7 +26,9 @@
       {
         "name": "AlertDialog",
         "path": "@/components/ui/alert-dialog",
-        "props": []
+        "props": [
+          "onOpenChange"
+        ]
       },
       {
         "name": "AlertDialogTrigger",
@@ -179,6 +182,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -186,6 +194,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

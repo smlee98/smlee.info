@@ -1,6 +1,13 @@
 "use client"
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react"
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type RefObject,
+} from "react"
 import { Bookmark, Heart, ThumbsUp } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -204,7 +211,7 @@ export function CheckResult({
       data-slot="lab-check-result"
       data-variant={variant}
       className={cn(
-        "size-15 overflow-visible text-[color:var(--ui-action,var(--primary))]",
+        "size-15 overflow-visible text-[color:var(--ui-solid,var(--ui-action,var(--primary)))]",
         className
       )}
     >
@@ -218,13 +225,10 @@ export function CheckResult({
           y2="51"
         >
           <stop
-            offset=".3"
-            stopColor="color-mix(in srgb, currentColor 79%, white)"
+            offset="0"
+            stopColor="color-mix(in srgb, currentColor 86%, white)"
           />
-          <stop
-            offset="1"
-            stopColor="color-mix(in srgb, currentColor 28%, white)"
-          />
+          <stop offset="1" stopColor="currentColor" />
         </linearGradient>
       </defs>
       {variant === "ring" && (
@@ -254,20 +258,16 @@ export function CheckResult({
           data-slot="lab-check-line"
           d="M22 31 26.8 35.5 38.2 24.8"
           fill="none"
-          stroke="white"
+          stroke="var(--ui-action-fg,var(--primary-foreground))"
           pathLength="1"
-          strokeWidth="5.6"
+          strokeWidth="5"
           strokeLinecap="round"
-          strokeLinejoin="miter"
+          strokeLinejoin="round"
         />
       </g>
     </svg>
   )
 }
-
-const noMotion = () =>
-  matchMedia("(prefers-reduced-motion: reduce)").matches ||
-  Boolean(document.querySelector('[data-ui-motion="reduce"]'))
 
 function countEase(x: number) {
   // Invert the reference cubic Bézier's x coordinate before sampling y.
@@ -286,32 +286,34 @@ const progressEase = (x: number) => 1 - (1 - x) ** 3
 export function useAnimatedValue(
   value: number,
   duration = 900,
-  ease = progressEase
+  ease = progressEase,
+  target?: RefObject<Element | null>
 ) {
   const current = useRef(value)
   const [sample, setSample] = useState(value)
   useEffect(() => {
     const start = current.current
     if (start === value) return
-    if (noMotion()) {
-      const id = requestAnimationFrame(() => {
-        current.current = value
-        setSample(value)
-      })
-      return () => cancelAnimationFrame(id)
-    }
+    const media = matchMedia("(prefers-reduced-motion: reduce)")
     let id = 0
     let t0: number | undefined
     const tick = (time: number) => {
       if (t0 === undefined) t0 = time
-      const t = Math.min(1, (time - t0) / duration)
+      // Re-read only this control’s motion scope while a frame is pending.
+      const reduce =
+        media.matches ||
+        (target?.current ?? document.body).closest('[data-ui-motion="reduce"]')
+      const t =
+        reduce || duration <= 0 || !Number.isFinite(duration)
+          ? 1
+          : Math.min(1, (time - t0) / duration)
       current.current = start + (value - start) * (t === 1 ? 1 : ease(t))
       setSample(current.current)
       if (t < 1) id = requestAnimationFrame(tick)
     }
     id = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(id)
-  }, [value, duration, ease])
+  }, [value, duration, ease, target])
   return sample
 }
 
@@ -322,9 +324,11 @@ export function CountUp({
   value: number
   className?: string
 }) {
-  const sample = useAnimatedValue(value, 2500, countEase)
+  const node = useRef<HTMLSpanElement>(null)
+  const sample = useAnimatedValue(value, 2500, countEase, node)
   return (
     <span
+      ref={node}
       data-slot="lab-count-up"
       className={cn("font-semibold tabular-nums", className)}
     >

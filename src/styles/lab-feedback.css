@@ -161,7 +161,7 @@
     transform: scale(0.8);
   }
   52% {
-    transform: scale(1.15);
+    transform: scale(1.06);
   }
   78% {
     transform: scale(0.97);
@@ -308,7 +308,7 @@
   }
   [data-slot="lab-check-result"][data-variant="ring"] {
     transform-origin: center;
-    animation: lab-check-envelope 1050ms ease-in-out both;
+    animation: lab-check-envelope 800ms ease-in-out both;
   }
   [data-slot="lab-check-result"][data-variant="pop"]
     [data-slot="lab-check-body"] {
@@ -321,12 +321,12 @@
     --draw-length: 1.009;
     stroke-dasharray: var(--draw-length);
     animation:
-      lab-check-stroke 600ms cubic-bezier(0.65, 0, 0.35, 1) both,
-      lab-check-fill 10ms 550ms linear reverse both;
+      lab-check-stroke 460ms cubic-bezier(0.55, 0, 0.3, 1) both,
+      lab-check-fill 100ms 450ms linear reverse both;
   }
   [data-slot="lab-check-result"][data-variant="ring"]
     [data-slot="lab-check-plate"] {
-    animation: lab-check-fill 10ms 550ms linear both;
+    animation: lab-check-fill 160ms 390ms ease-out both;
   }
   [data-slot="lab-check-line"] {
     --draw-length: 1.045;
@@ -337,7 +337,8 @@
   }
   [data-slot="lab-check-result"][data-variant="ring"]
     [data-slot="lab-check-line"] {
-    animation-delay: 900ms;
+    animation-delay: 490ms;
+    animation-duration: 310ms;
   }
   [data-slot="lab-slot-track"] {
     animation: lab-slot var(--slot-duration) cubic-bezier(0.2, 0.75, 0.2, 1);

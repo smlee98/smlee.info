@@ -12,25 +12,32 @@ import {
 import { Button } from "@/components/ui/button"
 
 export default function Example() {
-  const [saved, save] = useState(false)
+  const [connected, setConnected] = useState(false)
   return (
     <Alert
-      role="status"
+      role="group"
+      aria-label="동기화"
       className="max-w-80"
-      variant={saved ? "success" : "default"}
+      variant={connected ? "success" : "default"}
     >
-      {saved ? <Check /> : <CloudOff />}
-      <AlertTitle>{saved ? "저장했어요" : "연결이 끊겼어요"}</AlertTitle>
-      <AlertDescription>
-        {saved ? "변경 사항을 반영했어요." : "다시 저장해 주세요."}
-      </AlertDescription>
+      {connected ? <Check aria-hidden /> : <CloudOff aria-hidden />}
+      <div
+        role="status"
+        aria-atomic="true"
+        className="row-span-2 min-w-0 space-y-0.5 break-keep"
+      >
+        <AlertTitle>{connected ? "연결됨" : "연결이 끊겼어요"}</AlertTitle>
+        <AlertDescription className="text-current/80">
+          {connected ? "자동으로 동기화해요." : "동기화를 잠시 멈췄어요."}
+        </AlertDescription>
+      </div>
       <AlertAction>
         <Button
           size="sm"
-          variant={saved ? "ghost" : "default"}
-          onClick={() => save(!saved)}
+          variant={connected ? "ghost" : "default"}
+          onClick={() => setConnected(!connected)}
         >
-          {saved ? "초기화" : "재시도"}
+          {connected ? "초기화" : "재시도"}
         </Button>
       </AlertAction>
     </Alert>

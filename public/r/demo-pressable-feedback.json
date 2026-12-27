@@ -16,7 +16,7 @@
   "files": [
     {
       "path": "src/features/system/examples/pressable-feedback.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\nimport { RotateCcw, Send } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { usePendingFocus } from \"@/hooks/use-pending-focus\"\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\n\nexport default function Example() {\n  const toastOptions = useToastOptions()\n  const [pending, setPending] = useState(false)\n  const [count, setCount] = useState(0)\n  const rememberFocus = usePendingFocus(pending)\n  useEffect(() => {\n    if (!pending) return\n    const timer = setTimeout(() => {\n      setCount((v) => v + 1)\n      setPending(false)\n      toast.success(\"메시지를 보냈어요.\", toastOptions())\n    }, 900)\n    return () => clearTimeout(timer)\n  }, [pending, toastOptions])\n  return (\n    <div className=\"flex w-full max-w-64 items-center gap-2\">\n      <Button\n        className=\"flex-1\"\n        loading={pending}\n        onClick={(event) => {\n          rememberFocus(event.currentTarget)\n          setPending(true)\n        }}\n      >\n        <Send /> 보내기\n        {count > 0 && <span className=\"tabular-nums\">{count}건</span>}\n      </Button>\n      <Button\n        aria-label=\"초기화\"\n        size=\"icon\"\n        variant=\"outline\"\n        disabled={pending}\n        onClick={() => setCount(0)}\n      >\n        <RotateCcw />\n      </Button>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\nimport { RotateCcw, Send } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { usePendingFocus } from \"@/hooks/use-pending-focus\"\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\n\nexport default function Example() {\n  const toastOptions = useToastOptions()\n  const [pending, setPending] = useState(false)\n  const [count, setCount] = useState(0)\n  const rememberFocus = usePendingFocus(pending)\n  useEffect(() => {\n    if (!pending) return\n    const timer = setTimeout(() => {\n      setCount((v) => v + 1)\n      setPending(false)\n      toast.success(\"메시지를 보냈어요.\", toastOptions())\n    }, 900)\n    return () => clearTimeout(timer)\n  }, [pending, toastOptions])\n  return (\n    <div className=\"flex w-full max-w-64 items-center gap-2\">\n      <Button\n        className=\"flex-1\"\n        loading={pending}\n        onClick={(event) => {\n          // Captured touch can dispatch click on its original target after dragging out.\n          const rect = event.currentTarget.getBoundingClientRect()\n          if (\n            event.detail &&\n            (event.clientX < rect.left ||\n              event.clientX > rect.right ||\n              event.clientY < rect.top ||\n              event.clientY > rect.bottom)\n          )\n            return\n          rememberFocus(event.currentTarget)\n          setPending(true)\n        }}\n      >\n        <Send /> 보내기\n        {count > 0 && <span className=\"tabular-nums\">{count}건</span>}\n      </Button>\n      <Button\n        aria-label=\"초기화\"\n        size=\"icon\"\n        variant=\"outline\"\n        disabled={pending || count === 0}\n        onClick={() => setCount(0)}\n      >\n        <RotateCcw />\n      </Button>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/pressable-feedback.tsx"
     }
@@ -67,6 +67,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -74,6 +79,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

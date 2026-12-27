@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-step-focus",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/hooks/use-step-focus.ts",
+      "content": "\"use client\"\n\nimport { useLayoutEffect, useRef, type RefObject } from \"react\"\n\n// Disabled form controls drop focus to the body. An async result must not\n// interrupt someone who has already moved on to another part of the page.\nexport function focusInStep(node: HTMLElement | null) {\n  if (!node?.isConnected) return\n  const { activeElement, body } = node.ownerDocument\n  if (\n    activeElement !== body &&\n    !node.closest(\"section\")?.contains(activeElement)\n  )\n    return\n  node.focus({ preventScroll: true })\n  node.scrollIntoView({ block: \"nearest\", inline: \"nearest\" })\n}\n\n// Wait for the new step's DOM and tabIndex, not the next animation frame.\nexport function useStepFocus(\n  step: string | number | boolean,\n  target: RefObject<HTMLElement | null>\n) {\n  const previous = useRef(step)\n  useLayoutEffect(() => {\n    if (previous.current === step) return\n    previous.current = step\n    focusInStep(target.current)\n  }, [step, target])\n}\n",
+      "type": "registry:hook",
+      "target": "@hooks/use-step-focus.ts"
+    }
+  ],
+  "type": "registry:hook"
+}

@@ -9,7 +9,7 @@ import { useToastOptions } from "@/hooks/use-toast-options"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 
-export default function Example() {
+export default function Example({ delay = 1200 }: { delay?: number } = {}) {
   const [loading, setLoading] = useState(false)
   const toastOptions = useToastOptions()
   const rememberFocus = usePendingFocus(loading)
@@ -18,9 +18,9 @@ export default function Example() {
     const timer = setTimeout(() => {
       setLoading(false)
       toast.success("받은 편지함을 업데이트했어요.", toastOptions())
-    }, 1200)
+    }, delay)
     return () => clearTimeout(timer)
-  }, [loading, toastOptions])
+  }, [loading, toastOptions, delay])
 
   return (
     <div className="grid justify-items-center gap-2">
@@ -36,8 +36,9 @@ export default function Example() {
         {loading ? <Spinner aria-hidden /> : <RefreshCw aria-hidden />}
         새로고침
       </Button>
-      <p role="status" className="min-h-5 text-xs text-muted-foreground">
-        {loading ? "업데이트 중" : "받은 편지함을 업데이트해요."}
+      <p className="min-h-5 text-xs text-muted-foreground">
+        <span role="status">{loading ? "업데이트 중" : null}</span>
+        {!loading && "받은 편지함을 업데이트해요."}
       </p>
     </div>
   )

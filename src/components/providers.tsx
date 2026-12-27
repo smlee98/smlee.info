@@ -39,7 +39,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
           <KeyboardShortcuts />
         </ProgressProvider>
 
-        <Toaster position="bottom-center" />
+        <div id="site-notifications">
+          <Toaster position="bottom-center" containerAriaLabel="알림" expand />
+        </div>
       </ThemeProvider>
     </JotaiProvider>
   )

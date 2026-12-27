@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect, useId, useRef, useState } from "react"
-import { Check } from "lucide-react"
+import { useId, useLayoutEffect, useRef, useState } from "react"
+import { toast } from "sonner"
 
+import { usePendingFocus } from "@/hooks/use-pending-focus"
 import { Button } from "@/components/ui/button"
 import {
   Select,
@@ -29,7 +30,7 @@ const rows = [
 ]
 type Channel = (typeof channels)[number]["value"]
 type Mode = "fast" | "slow" | "fail"
-type Result = "idle" | "saving" | "saved" | "dirty" | "error"
+type Result = "idle" | "saving" | "dirty" | "error"
 
 export default function Example() {
   const id = useId()
@@ -44,10 +45,14 @@ export default function Example() {
   const [showLoader, setShowLoader] = useState(false)
   const request = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const reveal = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const revision = useRef(0)
   const pending = result === "saving"
+  const rememberFocus = usePendingFocus(pending)
+  const latest = useRef(preferences)
 
-  useEffect(
+  useLayoutEffect(() => {
+    latest.current = preferences
+  }, [preferences])
+  useLayoutEffect(
     () => () => {
       clearTimeout(request.current)
       clearTimeout(reveal.current)
@@ -55,10 +60,10 @@ export default function Example() {
     []
   )
 
-  function save() {
+  function save(submitter: HTMLElement | null) {
     if (request.current !== undefined) return
-    const snapshot = preferences
-    const savedRevision = revision.current
+    if (submitter instanceof HTMLButtonElement) rememberFocus(submitter)
+    const snapshot = JSON.stringify(preferences)
     setResult("saving")
     reveal.current = setTimeout(() => setShowLoader(true), 150)
     request.current = setTimeout(
@@ -68,14 +73,17 @@ export default function Example() {
         setShowLoader(false)
         try {
           if (mode === "fail") throw new Error("Demo rejection")
-          sessionStorage.setItem(
-            "ui:example:notifications",
-            JSON.stringify(snapshot)
-          )
-          setResult(revision.current === savedRevision ? "saved" : "dirty")
+          sessionStorage.setItem("ui:example:notifications", snapshot)
         } catch {
           setResult("error")
+          return
         }
+        if (JSON.stringify(latest.current) !== snapshot) {
+          setResult("dirty")
+          return
+        }
+        setResult("idle")
+        toast.success("알림 설정을 저장했어요.")
       },
       mode === "fast" ? 40 : 1000
     )
@@ -86,7 +94,7 @@ export default function Example() {
       className="@container/save grid w-full max-w-sm min-w-0 grid-cols-1 gap-3 rounded-[22px] border border-border/70 bg-card px-4 py-5 text-sm sm:px-5"
       onSubmit={(event) => {
         event.preventDefault()
-        save()
+        save((event.nativeEvent as SubmitEvent).submitter)
       }}
     >
       <div>
@@ -137,7 +145,6 @@ export default function Example() {
               aria-label={title}
               checked={preferences[channel][index]}
               onCheckedChange={(checked) => {
-                revision.current++
                 setPreferences((before) => ({
                   ...before,
                   [channel]: before[channel].map((state, i) =>
@@ -158,10 +165,7 @@ export default function Example() {
           loading={showLoader}
           className="min-w-30 flex-1"
         >
-          {result === "saved" && <Check aria-hidden />}
-          <span aria-live="polite">
-            {result === "saved" ? "저장했어요" : "저장하기"}
-          </span>
+          저장하기
         </Button>
         <Select
           value={mode}
@@ -189,7 +193,7 @@ export default function Example() {
             저장하지 못했어요. 다시 시도해 주세요.
           </span>
         )}
-        {(result === "idle" || result === "saved" || result === "saving") &&
+        {(result === "idle" || pending) &&
           "예제 설정은 이 브라우저 탭에만 저장돼요."}
       </p>
     </form>

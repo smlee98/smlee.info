@@ -94,34 +94,65 @@ try {
       .locator("[data-slot=lab-check-result]")
       .evaluate(async (svg) => {
         const animations = svg.getAnimations({ subtree: true })
+        const timing = (slot) => {
+          const el = slot
+            ? svg.querySelector("[data-slot=lab-check-" + slot + "]")
+            : svg
+          return el.getAnimations().map((a) => {
+            const { delay, duration } = a.effect.getTiming()
+            return [delay, duration]
+          })
+        }
+        const times = {
+          container: timing(),
+          line: timing("line"),
+          plate: timing("plate"),
+          body: timing("body"),
+        }
+        if (svg.dataset.variant === "ring") times.outline = timing("outline")
         for (const animation of animations) animation.pause()
         await Promise.all(animations.map((animation) => animation.ready))
         const style = (part) =>
           getComputedStyle(
             svg.querySelector("[data-slot=lab-check-" + part + "]")
           )
-        return [300, 330, 570, 725, 900, 1075, 1250].map((time) => {
-          for (const animation of animations) animation.currentTime = time
-          return {
-            stroke: svg.querySelector("[data-slot=lab-check-outline]")
-              ? Number(style("outline").opacity)
-              : null,
-            fill: Number(style("plate").opacity),
-            check: parseFloat(style("line").strokeDashoffset),
-            scale: new DOMMatrixReadOnly(style("body").transform).a,
+        const samples = [300, 330, 490, 500, 570, 645, 725, 800, 900].map(
+          (time) => {
+            for (const animation of animations) animation.currentTime = time
+            return {
+              stroke: svg.querySelector("[data-slot=lab-check-outline]")
+                ? Number(style("outline").opacity)
+                : null,
+              fill: Number(style("plate").opacity),
+              check: parseFloat(style("line").strokeDashoffset),
+              scale: new DOMMatrixReadOnly(style("body").transform).a,
+            }
           }
-        })
+        )
+        return { samples, times }
       })
-    const [draw, peak, handoff, popMid, popEnd, ringMid, end] = frames
+    const [draw, peak, start, blend, handoff, ringMid, popMid, end, popEnd] =
+      frames.samples
     if (name === "CheckRing") {
+      assert.deepEqual(frames.times.container, [[0, 800]])
+      assert.deepEqual(frames.times.outline, [
+        [0, 460],
+        [450, 100],
+      ])
+      assert.deepEqual(frames.times.plate, [[390, 160]])
+      assert.deepEqual(frames.times.line, [[490, 310]])
       assert.equal(draw.stroke, 1)
       assert.equal(draw.fill, 0)
       assert.equal(handoff.stroke, 0)
       assert.equal(handoff.fill, 1)
-      near(popEnd.check, 1.045, "ring check start")
+      near(start.check, 1.045, "ring check start")
+      near(blend.stroke, 0.5, "outline fades as the check starts")
+      assert.ok(blend.fill > 0.5 && blend.fill < 1)
       near(ringMid.check, 0.5225, "ring check halfway")
       near(end.check, 0, "ring check end")
     } else {
+      assert.deepEqual(frames.times.body, [[0, 600]])
+      assert.deepEqual(frames.times.line, [[550, 350]])
       assert.equal(draw.stroke, null)
       near(peak.scale, 1.15, "pop peak")
       near(popMid.check, 0.5225, "pop check halfway")

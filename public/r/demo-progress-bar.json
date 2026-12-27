@@ -7,12 +7,13 @@
   "registryDependencies": [
     "https://smlee.info/r/button.json",
     "https://smlee.info/r/lab-feedback.json",
-    "https://smlee.info/r/progress.json"
+    "https://smlee.info/r/progress.json",
+    "https://smlee.info/r/use-single-request.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/progress-bar.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { useAnimatedValue } from \"@/components/ui/lab-feedback\"\nimport { Progress } from \"@/components/ui/progress\"\n\nexport default function Example({\n  start = 60,\n  size = 8,\n  indeterminate = false,\n  onEdit,\n}: {\n  start?: 60 | 0 | 20 | 40 | 80 | 100\n  size?: 8 | 4 | 12\n  indeterminate?: boolean\n  onEdit?: (next: { start: number; indeterminate: boolean }) => void\n} = {}) {\n  const [local, setValue] = useState<number | null>(\n    indeterminate ? null : start\n  )\n  const value = onEdit ? (indeterminate ? null : start) : local\n  const sample = useAnimatedValue(value ?? 0)\n  return (\n    <div className=\"grid w-full max-w-64 gap-2 text-sm\">\n      <div className=\"flex items-center justify-between\">\n        <span>업로드</span>\n        <span>{value === null ? \"준비 중\" : Math.round(sample) + \"%\"}</span>\n      </div>\n      <Progress\n        style={{ height: size }}\n        indicatorClassName=\"motion-safe:transition-none!\"\n        aria-label=\"업로드\"\n        aria-valuenow={value ?? undefined}\n        value={value === null ? null : sample}\n      />\n      <Button\n        className=\"justify-self-center\"\n        size=\"sm\"\n        variant=\"ghost\"\n        onClick={() => {\n          const next = value === 100 ? null : Math.min(100, (value ?? 0) + 20)\n          if (onEdit)\n            onEdit({ start: next ?? start, indeterminate: next === null })\n          else setValue(next)\n        }}\n      >\n        {value === 100 ? \"다시 시작\" : \"다음 단계\"}\n      </Button>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\n\nimport { useSingleRequest } from \"@/hooks/use-single-request\"\nimport { Button } from \"@/components/ui/button\"\nimport { useAnimatedValue } from \"@/components/ui/lab-feedback\"\nimport { Progress } from \"@/components/ui/progress\"\n\nexport default function Example({\n  start = 60,\n  size = 8,\n  indeterminate = false,\n  onEdit,\n  onTransfer,\n}: {\n  start?: 60 | 0 | 20 | 40 | 80 | 100\n  size?: 8 | 4 | 12\n  indeterminate?: boolean\n  onTransfer?: (next: number) => Promise<void>\n  onEdit?: (next: { start: number; indeterminate: boolean }) => void\n} = {}) {\n  const [local, setValue] = useState<number | null>(\n    indeterminate ? null : start\n  )\n  const value = onEdit ? (indeterminate ? null : start) : local\n  const node = useRef<HTMLDivElement>(null)\n  const sample = useAnimatedValue(value ?? 0, 900, undefined, node)\n  const { pending, run } = useSingleRequest()\n  const [failedAt, setFailedAt] = useState<number | null | undefined>()\n  const failed = failedAt === value\n  async function advance() {\n    const next = value === 100 ? null : Math.min(100, (value ?? 0) + 20)\n    const result = await run(() =>\n      next === null ? undefined : onTransfer?.(next)\n    )\n    if (!result) return\n    if (!result.ok) {\n      setFailedAt(value)\n      return\n    }\n    setFailedAt(undefined)\n    if (onEdit) onEdit({ start: next ?? start, indeterminate: next === null })\n    else setValue(next)\n  }\n  return (\n    <div ref={node} className=\"grid w-full max-w-64 gap-2 text-sm\">\n      <div className=\"flex items-center justify-between\">\n        <span>{value === 100 ? \"업로드 완료\" : \"업로드\"}</span>\n        <span className=\"tabular-nums\">\n          {value === null ? \"준비 중\" : Math.round(sample) + \"%\"}\n        </span>\n      </div>\n      <Progress\n        style={{ height: size }}\n        indicatorClassName=\"motion-safe:transition-none!\"\n        aria-label=\"업로드\"\n        aria-valuenow={value ?? undefined}\n        value={value === null ? null : sample}\n      />\n      {failed && (\n        <p\n          className=\"text-xs text-[var(--ui-error-text,var(--destructive))]\"\n          role=\"alert\"\n        >\n          전송이 멈췄어요. 이어서 다시 시도해 주세요.\n        </p>\n      )}\n      <Button\n        className=\"justify-self-center\"\n        size=\"sm\"\n        variant=\"ghost\"\n        onClick={advance}\n        loading={pending}\n      >\n        {failed ? \"재시도\" : value === 100 ? \"다시 시작\" : \"다음 단계\"}\n      </Button>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/progress-bar.tsx"
     }
@@ -37,7 +38,8 @@
           "className",
           "size",
           "variant",
-          "onClick"
+          "onClick",
+          "loading"
         ]
       }
     ],
@@ -117,6 +119,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -124,6 +131,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

@@ -1,5 +1,7 @@
 "use client"
 
+import { useRef } from "react"
+
 import { useAnimatedValue } from "@/components/ui/lab-feedback"
 import { ProgressCircle } from "@/components/ui/progress"
 
@@ -14,9 +16,10 @@ export default function Example({
   size?: 56 | 48 | 72 | 88
   indeterminate?: boolean
 } = {}) {
-  const sample = useAnimatedValue(percent)
+  const node = useRef<HTMLDivElement>(null)
+  const sample = useAnimatedValue(percent, 900, undefined, node)
   return (
-    <div className="flex items-center gap-5">
+    <div ref={node} className="flex items-center gap-5">
       <ProgressCircle
         size={size}
         strokeWidth={weight}
@@ -29,10 +32,10 @@ export default function Example({
       </ProgressCircle>
       <div className="text-sm font-medium">
         월간 목표
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted-foreground tabular-nums">
           {indeterminate
             ? "현황을 확인하고 있어요."
-            : "20개 중 " + Math.round(percent / 5) + "개 완료"}
+            : "20개 중 " + Math.round(sample / 5) + "개 완료"}
         </p>
       </div>
     </div>

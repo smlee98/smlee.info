@@ -11,7 +11,7 @@
   "files": [
     {
       "path": "src/features/system/examples/close-button.tsx",
-      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { CloseButton } from \"@/components/ui/close-button\"\n\nexport default function Example() {\n  const [open, setOpen] = useState(true)\n  const trigger = useRef<HTMLButtonElement>(null)\n  return (\n    <div className=\"flex items-center gap-3 rounded-2xl bg-card px-3 py-2 text-sm shadow-xs\">\n      {open && <span className=\"ps-1\">변경 사항을 저장했어요.</span>}\n      <Button\n        className={open ? \"hidden\" : undefined}\n        ref={trigger}\n        variant=\"outline\"\n        onClick={() => setOpen(true)}\n      >\n        안내 다시 보기\n      </Button>\n      {open && (\n        <CloseButton\n          className=\"bg-foreground/5\"\n          onClick={() => {\n            setOpen(false)\n            requestAnimationFrame(() => trigger.current?.focus())\n          }}\n        />\n      )}\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { CloseButton } from \"@/components/ui/close-button\"\n\nexport default function Example() {\n  const [open, setOpen] = useState(true)\n  const trigger = useRef<HTMLButtonElement>(null)\n  const dismiss = useRef<HTMLButtonElement>(null)\n  return (\n    <div className=\"flex items-center gap-3 rounded-2xl bg-card px-3 py-2 text-sm shadow-xs\">\n      {open && <span className=\"ps-1 break-keep\">변경 사항을 저장했어요.</span>}\n      <Button\n        className={open ? \"hidden\" : undefined}\n        ref={trigger}\n        variant=\"outline\"\n        onClick={() => {\n          setOpen(true)\n          requestAnimationFrame(() => dismiss.current?.focus())\n        }}\n      >\n        안내 다시 보기\n      </Button>\n      {open && (\n        <CloseButton\n          ref={dismiss}\n          className=\"bg-foreground/5 pointer-coarse:size-11\"\n          onClick={() => {\n            setOpen(false)\n            requestAnimationFrame(() => trigger.current?.focus())\n          }}\n        />\n      )}\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/close-button.tsx"
     }
@@ -32,6 +32,7 @@
         "name": "CloseButton",
         "path": "@/components/ui/close-button",
         "props": [
+          "ref",
           "className",
           "onClick"
         ]
@@ -67,6 +68,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -74,6 +80,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

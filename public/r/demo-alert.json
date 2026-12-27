@@ -13,7 +13,7 @@
   "files": [
     {
       "path": "src/features/system/examples/alert.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Check, CloudOff } from \"lucide-react\"\n\nimport {\n  Alert,\n  AlertAction,\n  AlertDescription,\n  AlertTitle,\n} from \"@/components/ui/alert\"\nimport { Button } from \"@/components/ui/button\"\n\nexport default function Example() {\n  const [saved, save] = useState(false)\n  return (\n    <Alert\n      role=\"status\"\n      className=\"max-w-80\"\n      variant={saved ? \"success\" : \"default\"}\n    >\n      {saved ? <Check /> : <CloudOff />}\n      <AlertTitle>{saved ? \"저장했어요\" : \"연결이 끊겼어요\"}</AlertTitle>\n      <AlertDescription>\n        {saved ? \"변경 사항을 반영했어요.\" : \"다시 저장해 주세요.\"}\n      </AlertDescription>\n      <AlertAction>\n        <Button\n          size=\"sm\"\n          variant={saved ? \"ghost\" : \"default\"}\n          onClick={() => save(!saved)}\n        >\n          {saved ? \"초기화\" : \"재시도\"}\n        </Button>\n      </AlertAction>\n    </Alert>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Check, CloudOff } from \"lucide-react\"\n\nimport {\n  Alert,\n  AlertAction,\n  AlertDescription,\n  AlertTitle,\n} from \"@/components/ui/alert\"\nimport { Button } from \"@/components/ui/button\"\n\nexport default function Example() {\n  const [connected, setConnected] = useState(false)\n  return (\n    <Alert\n      role=\"group\"\n      aria-label=\"동기화\"\n      className=\"max-w-80\"\n      variant={connected ? \"success\" : \"default\"}\n    >\n      {connected ? <Check aria-hidden /> : <CloudOff aria-hidden />}\n      <div\n        role=\"status\"\n        aria-atomic=\"true\"\n        className=\"row-span-2 min-w-0 space-y-0.5 break-keep\"\n      >\n        <AlertTitle>{connected ? \"연결됨\" : \"연결이 끊겼어요\"}</AlertTitle>\n        <AlertDescription className=\"text-current/80\">\n          {connected ? \"자동으로 동기화해요.\" : \"동기화를 잠시 멈췄어요.\"}\n        </AlertDescription>\n      </div>\n      <AlertAction>\n        <Button\n          size=\"sm\"\n          variant={connected ? \"ghost\" : \"default\"}\n          onClick={() => setConnected(!connected)}\n        >\n          {connected ? \"초기화\" : \"재시도\"}\n        </Button>\n      </AlertAction>\n    </Alert>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/alert.tsx"
     }
@@ -25,6 +25,7 @@
         "path": "@/components/ui/alert",
         "props": [
           "role",
+          "aria-label",
           "className",
           "variant"
         ]
@@ -37,7 +38,9 @@
       {
         "name": "AlertDescription",
         "path": "@/components/ui/alert",
-        "props": []
+        "props": [
+          "className"
+        ]
       },
       {
         "name": "AlertAction",
@@ -203,6 +206,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -210,6 +218,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

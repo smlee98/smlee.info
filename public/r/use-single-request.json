@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-single-request",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/hooks/use-single-request.ts",
+      "content": "\"use client\"\n\nimport { useLayoutEffect, useRef, useState } from \"react\"\n\n// A disabled button alone cannot block a second submit in the same render.\n// Only the current mounted form may apply the result or announce success.\nexport function useSingleRequest() {\n  const active = useRef<symbol | null>(null)\n  const restore = useRef<HTMLElement | null>(null)\n  const [pending, setPending] = useState(false)\n  useLayoutEffect(() => {\n    if (pending) return\n    const node = restore.current\n    restore.current = null\n    if (!node?.isConnected) return\n    // Native disabled controls drop focus. Never steal it if the user moved on.\n    const owner = node.ownerDocument\n    if (\n      owner.activeElement === owner.body ||\n      owner.activeElement === node.closest('[role=\"dialog\"]')\n    )\n      node.focus({ preventScroll: true })\n  }, [pending])\n  useLayoutEffect(\n    () => () => {\n      active.current = null\n      restore.current = null\n    },\n    []\n  )\n\n  // On failure, restore the trigger unless the form focuses an invalid field.\n  // Persistent actions can also specify a return target (e.g. a menu trigger\n  // whose selected option unmounts before the request settles).\n  async function run<T>(\n    action: () => T | Promise<T>,\n    {\n      restoreFocusOnError = true,\n      returnFocusTo,\n    }: {\n      restoreFocusOnError?: boolean\n      returnFocusTo?: HTMLElement\n    } = {}\n  ) {\n    if (active.current) return\n    const token = Symbol()\n    const origin = restoreFocusOnError ? document.activeElement : null\n    restore.current = returnFocusTo ?? null\n    active.current = token\n    setPending(true)\n    try {\n      const value = await action()\n      if (active.current === token) return { ok: true as const, value }\n    } catch (error) {\n      if (active.current === token) {\n        if (origin instanceof HTMLElement) restore.current ??= origin\n        return { ok: false as const, error }\n      }\n    } finally {\n      if (active.current === token) {\n        active.current = null\n        setPending(false)\n      }\n    }\n  }\n  function cancel() {\n    active.current = null\n    restore.current = null\n    setPending(false)\n  }\n  return { pending, run, cancel }\n}\n",
+      "type": "registry:hook",
+      "target": "@hooks/use-single-request.ts"
+    }
+  ],
+  "type": "registry:hook"
+}

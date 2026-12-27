@@ -182,6 +182,7 @@ export function BlockStage({
           node !== branch &&
           node instanceof HTMLElement &&
           !node.inert &&
+          node.id !== "site-notifications" &&
           !node.matches("script,style,link,[data-radix-popper-content-wrapper]")
         ) {
           node.inert = true
@@ -221,6 +222,7 @@ export function BlockStage({
       data-resizing={resizing}
       role={expanded ? "dialog" : "region"}
       aria-modal={expanded || undefined}
+      aria-owns={expanded ? "site-notifications" : undefined}
     >
       <div className="block-tools">
         <span className="block-label text-sm font-medium">

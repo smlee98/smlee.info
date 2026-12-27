@@ -17,7 +17,7 @@
   "files": [
     {
       "path": "src/features/system/examples/spinner.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\nimport { RefreshCw } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { usePendingFocus } from \"@/hooks/use-pending-focus\"\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\nimport { Spinner } from \"@/components/ui/spinner\"\n\nexport default function Example() {\n  const [loading, setLoading] = useState(false)\n  const toastOptions = useToastOptions()\n  const rememberFocus = usePendingFocus(loading)\n  useEffect(() => {\n    if (!loading) return\n    const timer = setTimeout(() => {\n      setLoading(false)\n      toast.success(\"받은 편지함을 업데이트했어요.\", toastOptions())\n    }, 1200)\n    return () => clearTimeout(timer)\n  }, [loading, toastOptions])\n\n  return (\n    <div className=\"grid justify-items-center gap-2\">\n      <Button\n        variant=\"secondary\"\n        disabled={loading}\n        aria-busy={loading}\n        onClick={(event) => {\n          rememberFocus(event.currentTarget)\n          setLoading(true)\n        }}\n      >\n        {loading ? <Spinner aria-hidden /> : <RefreshCw aria-hidden />}\n        새로고침\n      </Button>\n      <p role=\"status\" className=\"min-h-5 text-xs text-muted-foreground\">\n        {loading ? \"업데이트 중\" : \"받은 편지함을 업데이트해요.\"}\n      </p>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\nimport { RefreshCw } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { usePendingFocus } from \"@/hooks/use-pending-focus\"\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\nimport { Spinner } from \"@/components/ui/spinner\"\n\nexport default function Example({ delay = 1200 }: { delay?: number } = {}) {\n  const [loading, setLoading] = useState(false)\n  const toastOptions = useToastOptions()\n  const rememberFocus = usePendingFocus(loading)\n  useEffect(() => {\n    if (!loading) return\n    const timer = setTimeout(() => {\n      setLoading(false)\n      toast.success(\"받은 편지함을 업데이트했어요.\", toastOptions())\n    }, delay)\n    return () => clearTimeout(timer)\n  }, [loading, toastOptions, delay])\n\n  return (\n    <div className=\"grid justify-items-center gap-2\">\n      <Button\n        variant=\"secondary\"\n        disabled={loading}\n        aria-busy={loading}\n        onClick={(event) => {\n          rememberFocus(event.currentTarget)\n          setLoading(true)\n        }}\n      >\n        {loading ? <Spinner aria-hidden /> : <RefreshCw aria-hidden />}\n        새로고침\n      </Button>\n      <p className=\"min-h-5 text-xs text-muted-foreground\">\n        <span role=\"status\">{loading ? \"업데이트 중\" : null}</span>\n        {!loading && \"받은 편지함을 업데이트해요.\"}\n      </p>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/spinner.tsx"
     }
@@ -72,6 +72,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -79,6 +84,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
