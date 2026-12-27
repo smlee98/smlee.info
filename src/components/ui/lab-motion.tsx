@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -13,10 +14,12 @@ import { cn } from "@/lib/utils"
 export function ScrollScene({
   title,
   progress = false,
+  largeTitle = false,
   children,
 }: {
   title: string
   progress?: boolean
+  largeTitle?: boolean
   children: ReactNode
 }) {
   const scroller = useRef<HTMLDivElement>(null)
@@ -31,9 +34,12 @@ export function ScrollScene({
       const total = node.scrollHeight - node.clientHeight
       bar.current?.style.setProperty(
         "--lab-progress",
-        String(total > 0 ? Math.min(1, node.scrollTop / total) : 0)
+        String(total > 0 ? Math.min(1, Math.max(0, node.scrollTop / total)) : 0)
       )
-      heading.current?.toggleAttribute("data-condensed", node.scrollTop > 50)
+      const fold = Math.max(0, Math.min(1, node.scrollTop / 48))
+      heading.current?.toggleAttribute("data-condensed", fold >= 1)
+      if (largeTitle)
+        heading.current?.style.setProperty("--lab-fold", String(fold))
     }
     const update = () => {
       cancelAnimationFrame(frame)
@@ -49,7 +55,7 @@ export function ScrollScene({
       cancelAnimationFrame(frame)
       node.removeEventListener("scroll", update)
     }
-  }, [])
+  }, [progress, largeTitle])
   return (
     <div
       ref={scroller}
@@ -64,7 +70,13 @@ export function ScrollScene({
         data-slot="lab-scroll-header"
         className="sticky top-0 z-10 grid min-h-10 items-center bg-popover/95 px-3 text-xs font-medium text-muted-foreground backdrop-blur-sm"
       >
-        <span>{title}</span>
+        {largeTitle ? (
+          <h3 className="origin-left text-base font-semibold tracking-tight text-foreground motion-safe:scale-[calc(1_-_var(--lab-fold,0)*0.18)] rtl:origin-right">
+            {title}
+          </h3>
+        ) : (
+          <span>{title}</span>
+        )}
         {progress && (
           <div aria-hidden ref={bar} data-slot="lab-scroll-progress" />
         )}
@@ -81,9 +93,22 @@ export function ScrollReveal({ children }: { children: ReactNode }) {
   useEffect(() => {
     const node = ref.current
     if (!node) return
+    const finish = () => {
+      delete node.dataset.revealing
+    }
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
+        if (
+          entries.some(
+            (entry) => entry.isIntersecting && entry.intersectionRatio >= 0.18
+          )
+        ) {
+          if (
+            !node.hasAttribute("data-revealed") &&
+            !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+            !node.closest('[data-ui-motion="reduce"]')
+          )
+            node.dataset.revealing = ""
           node.dataset.revealed = ""
           observer.disconnect()
         }
@@ -91,7 +116,13 @@ export function ScrollReveal({ children }: { children: ReactNode }) {
       { root: node.closest('[data-slot="lab-scroll-scene"]'), threshold: 0.18 }
     )
     observer.observe(node)
-    return () => observer.disconnect()
+    node.addEventListener("animationend", finish)
+    node.addEventListener("animationcancel", finish)
+    return () => {
+      observer.disconnect()
+      node.removeEventListener("animationend", finish)
+      node.removeEventListener("animationcancel", finish)
+    }
   }, [])
   return (
     <div ref={ref} data-slot="lab-scroll-reveal">
@@ -117,7 +148,8 @@ export function Marquee({
       track = rail.current
     if (!row || !track) return
     const compute = () => {
-      const width = row.offsetWidth
+      const width =
+        Number.parseFloat(getComputedStyle(row).width) || row.offsetWidth
       if (!width) return
       track.style.setProperty("--lab-marquee-duration", width / 40 + "s")
       track.style.setProperty("--lab-marquee-travel", -width + "px")
@@ -167,31 +199,64 @@ export function FlipCard({
   back,
   flipped,
   className,
+  onSettled,
 }: {
   front: ReactNode
   back: ReactNode
   flipped: boolean
   className?: string
+  onSettled?: (back: boolean) => void
 }) {
+  const card = useRef<HTMLDivElement>(null)
+  const [pose, setPose] = useState({ back: flipped, moving: false })
+  if (pose.back !== flipped) setPose({ back: flipped, moving: true })
+  const settled = useRef(onSettled)
+  useLayoutEffect(() => {
+    settled.current = onSettled
+  }, [onSettled])
+  useLayoutEffect(() => {
+    if (!pose.moving) {
+      settled.current?.(pose.back)
+      return
+    }
+    // Only the card's transform matters. Child animations may be infinite.
+    const turns =
+      card.current
+        ?.getAnimations()
+        .filter(
+          (animation) =>
+            "transitionProperty" in animation &&
+            animation.transitionProperty === "transform"
+        ) ?? []
+    let current = true
+    void Promise.allSettled(turns.map((turn) => turn.finished)).then(() => {
+      if (current) setPose({ back: pose.back, moving: false })
+    })
+    return () => {
+      current = false
+    }
+  }, [pose])
   return (
     <div data-slot="lab-flip-stage" className={cn("relative", className)}>
       <div
+        ref={card}
+        data-turning={pose.moving ? "" : undefined}
         data-slot="lab-flip-card"
         data-flipped={flipped ? "" : undefined}
         className="grid"
       >
         <div
           data-slot="lab-flip-face"
-          aria-hidden={flipped || undefined}
-          inert={flipped || undefined}
+          aria-hidden={flipped || pose.moving || undefined}
+          inert={flipped || pose.moving || undefined}
         >
           {front}
         </div>
         <div
           data-slot="lab-flip-face"
           data-face="back"
-          aria-hidden={!flipped || undefined}
-          inert={!flipped || undefined}
+          aria-hidden={!flipped || pose.moving || undefined}
+          inert={!flipped || pose.moving || undefined}
         >
           {back}
         </div>

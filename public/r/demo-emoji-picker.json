@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/emoji-picker.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { EmojiPicker } from \"@/components/ui/emoji-picker\"\n\nexport default function Example() {\n  const [emoji, setEmoji] = useState(\"\")\n  return (\n    <div className=\"flex flex-col items-center gap-3\">\n      <p\n        role=\"status\"\n        className=\"rounded-2xl rounded-es-md bg-muted px-4 py-2.5 text-sm\"\n      >\n        잘했어요! <span>{emoji}</span>\n      </p>\n      <EmojiPicker onValueChange={setEmoji} />\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { EmojiPicker } from \"@/components/ui/emoji-picker\"\n\nexport default function Example() {\n  const [emoji, setEmoji] = useState(\"\")\n  return (\n    <div className=\"flex flex-col items-center gap-3\">\n      <p\n        role=\"status\"\n        className=\"rounded-2xl rounded-es-md bg-muted px-4 py-2.5 text-sm\"\n      >\n        잘했어요! <span>{emoji}</span>\n      </p>\n      <EmojiPicker value={emoji} onValueChange={setEmoji} />\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/emoji-picker.tsx"
     }
@@ -21,6 +21,7 @@
         "name": "EmojiPicker",
         "path": "@/components/ui/emoji-picker",
         "props": [
+          "value",
           "onValueChange"
         ]
       }
@@ -38,6 +39,16 @@
           {
             "name": "items",
             "type": "EmojiItem[]",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
             "optional": true
           }
         ]

@@ -1,53 +1,92 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
+import { usePendingFocus } from "@/hooks/use-pending-focus"
+import { useSingleRequest } from "@/hooks/use-single-request"
 import { Button } from "@/components/ui/button"
 import { Widget } from "@/components/ui/display"
 
-export default function Example() {
-  const [status, setStatus] = useState<"ready" | "error" | "loading">("ready")
-  useEffect(() => {
-    if (status !== "loading") return
-    const id = window.setTimeout(() => setStatus("ready"), 520)
-    return () => window.clearTimeout(id)
-  }, [status])
+type Snapshot = { time: string; done: number; total: number }
+
+export default function Example({
+  load,
+}: { load?: () => Promise<Snapshot> } = {}) {
+  const [data, setData] = useState<Snapshot>({
+    time: "09:40",
+    done: 3,
+    total: 5,
+  })
+  const [failed, setFailed] = useState(false)
+  const { pending, run } = useSingleRequest()
+  const rememberFocus = usePendingFocus(pending)
+  async function refresh() {
+    const result = await run(async () => {
+      if (load) return load()
+      await new Promise((resolve) => setTimeout(resolve, 520))
+      if (!failed && data.done === 3) throw new Error("연결이 끊겼어요.")
+      const [h, m] = data.time.split(":").map(Number)
+      const time = new Date(2000, 0, 1, h, m + 5)
+      return {
+        time:
+          String(time.getHours()).padStart(2, "0") +
+          ":" +
+          String(time.getMinutes()).padStart(2, "0"),
+        done: Math.min(data.done + 1, data.total),
+        total: data.total,
+      }
+    })
+    if (!result) return
+    setFailed(!result.ok)
+    if (result.ok) setData(result.value)
+  }
   return (
-    <div className="w-full max-w-68 [&_[role=alert]]:min-h-14 [&_[role=status]]:min-h-14">
+    <div className="w-full max-w-72">
       <Widget
         title="오늘의 작업"
-        status={status}
+        keepContent
+        status={pending ? "loading" : failed ? "error" : "ready"}
         action={
           <Button
             variant="secondary"
-            size="xs"
-            disabled={status === "loading"}
-            onClick={() => setStatus(status === "error" ? "loading" : "error")}
+            size="sm"
+            disabled={pending}
+            onClick={(e) => {
+              rememberFocus(e.currentTarget)
+              void refresh()
+            }}
           >
-            {status === "error"
-              ? "다시 시도"
-              : status === "loading"
-                ? "불러오는 중"
-                : "오류 확인"}
+            {failed ? "다시 시도" : "새로고침"}
           </Button>
         }
       >
-        <div className="flex min-h-14 flex-col justify-center gap-2">
-          <p className="text-xs leading-5 text-muted-foreground">
-            할 일 5개 중 3개를 완료했어요.
+        <div className="grid gap-2 pb-2">
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {data.time} 기준
+          </span>
+          <p className="text-sm">
+            {data.total
+              ? "할 일 " +
+                data.total +
+                "개 중 " +
+                data.done +
+                "개를 완료했어요."
+              : "오늘은 할 일이 없어요."}
           </p>
-          <div className="flex gap-1" aria-hidden>
-            {[0, 1, 2, 3, 4].map((i) => (
-              <span
-                key={i}
-                className={
-                  i < 3
-                    ? "h-1.5 flex-1 rounded-full bg-[var(--ui-action,var(--primary))]"
-                    : "h-1.5 flex-1 rounded-full bg-muted"
-                }
-              />
-            ))}
-          </div>
+          {data.total > 0 && (
+            <div className="flex gap-1" aria-hidden>
+              {Array.from({ length: data.total }, (_, i) => (
+                <span
+                  key={i}
+                  className={
+                    i < data.done
+                      ? "h-1.5 flex-1 rounded-full bg-[var(--ui-action,var(--primary))]"
+                      : "h-1.5 flex-1 rounded-full bg-muted"
+                  }
+                />
+              ))}
+            </div>
+          )}
         </div>
       </Widget>
     </div>

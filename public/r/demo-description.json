@@ -11,7 +11,7 @@
   "files": [
     {
       "path": "src/features/system/examples/description.tsx",
-      "content": "\"use client\"\n\nimport { Field, FieldDescription, FieldLabel } from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\n\nexport default function Example() {\n  return (\n    <Field className=\"max-w-64 gap-1.5\">\n      <FieldLabel htmlFor=\"project-name\">프로젝트 이름</FieldLabel>\n      <Input\n        id=\"project-name\"\n        defaultValue=\"디자인 시스템\"\n        aria-describedby=\"desc-note\"\n      />\n      <FieldDescription id=\"desc-note\">\n        팀원이 프로젝트를 찾을 때 이 이름을 봐요.\n      </FieldDescription>\n    </Field>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId } from \"react\"\n\nimport { Field, FieldDescription, FieldLabel } from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\n\nexport default function Example() {\n  const id = useId()\n  return (\n    <Field className=\"max-w-64 gap-1.5\">\n      <FieldLabel htmlFor={id}>프로젝트 이름</FieldLabel>\n      <Input\n        id={id}\n        defaultValue=\"디자인 시스템\"\n        aria-describedby={id + \"-hint\"}\n      />\n      <FieldDescription\n        className=\"ps-[calc(0.75rem+1px)] text-[13px] leading-5 text-pretty break-keep\"\n        id={id + \"-hint\"}\n      >\n        팀원이 프로젝트를 찾을 때 이 이름을 봐요.\n      </FieldDescription>\n    </Field>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/description.tsx"
     }
@@ -45,6 +45,7 @@
         "name": "FieldDescription",
         "path": "@/components/ui/field",
         "props": [
+          "className",
           "id"
         ]
       }
@@ -241,6 +242,11 @@
           {
             "name": "inputMode",
             "type": "\"search\" | \"text\" | \"none\" | \"tel\" | \"url\" | \"email\" | \"numeric\" | \"decimal\"",
+            "optional": true
+          },
+          {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLInputElement>",
             "optional": true
           },
           {

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 
 import { Agenda, type AgendaEntry } from "@/components/ui/display"
 
@@ -79,15 +79,35 @@ const rows: AgendaEntry[] = [
     durationMinutes: 90,
     tone: "slate",
   },
+  {
+    id: "10",
+    day: "2026-12-28",
+    time: "09:30",
+    title: "주간 회고",
+    detail: "회의실 A",
+    durationMinutes: 60,
+  },
 ]
 export default function Example() {
   const [day, setDay] = useState(demoDay)
   const [view, setView] = useState<"week" | "list">("week")
 
+  const root = useRef<HTMLDivElement>(null)
+  const restore = useRef(false)
+  useLayoutEffect(() => {
+    if (!restore.current) return
+    restore.current = false
+    const buttons = root.current?.querySelectorAll<HTMLButtonElement>(
+      "[data-view-mode][aria-pressed=true]"
+    )
+    Array.from(buttons ?? [])
+      .find((el) => el.offsetWidth)
+      ?.focus({ preventScroll: true })
+  }, [view])
   return (
-    <div className="w-full max-w-5xl">
+    <div ref={root} className="w-full max-w-5xl">
       <p className="mb-2 px-1 text-xs text-muted-foreground">
-        예시 일정 · 2026년 12월 21일~27일
+        예시 일정 · 2026년 12월 21일~28일
       </p>
       <Agenda
         rows={rows}
@@ -105,7 +125,12 @@ export default function Example() {
                 type="button"
                 key={mode}
                 aria-pressed={mode === view}
-                onClick={() => setView(mode)}
+                data-view-mode={mode}
+                onClick={() => {
+                  if (mode === view) return
+                  restore.current = true
+                  setView(mode)
+                }}
                 className="rounded-lg px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-ring aria-pressed:bg-popover aria-pressed:text-foreground aria-pressed:shadow-xs motion-reduce:transition-none"
               >
                 {mode === "week" ? "주간" : "목록"}

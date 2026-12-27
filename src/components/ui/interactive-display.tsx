@@ -1,6 +1,13 @@
 "use client"
 
-import { useId, useMemo, useState, type ReactNode } from "react"
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react"
 import {
   ArrowDown,
   ArrowRight,
@@ -22,12 +29,17 @@ export function FileTree({
   nodes,
   value,
   onValueChange,
+  expanded: controlledExpanded,
+  onExpandedChange,
 }: {
   nodes: FileNode[]
   value?: string
+  expanded?: ReadonlySet<string>
+  onExpandedChange?: (expanded: Set<string>) => void
   onValueChange: (id: string) => void
 }) {
-  const [expanded, setExpanded] = useState(new Set<string>())
+  const [localExpanded, setExpanded] = useState(new Set<string>())
+  const expanded = controlledExpanded ?? localExpanded
   const [focus, setFocus] = useState(nodes[0]?.id)
   const id = useId()
   type Flat = { node: FileNode; depth: number; parent?: string }
@@ -40,13 +52,16 @@ export function FileTree({
     ])
   }
   const rows = flatten(nodes)
-  const toggle = (key: string) =>
-    setExpanded((old) => {
-      const updated = new Set(old)
-      if (updated.has(key)) updated.delete(key)
-      else updated.add(key)
-      return updated
-    })
+  const cursor = rows.some((row) => row.node.id === focus)
+    ? focus
+    : rows[0]?.node.id
+  function toggle(key: string) {
+    const updated = new Set(expanded)
+    if (updated.has(key)) updated.delete(key)
+    else updated.add(key)
+    if (!controlledExpanded) setExpanded(updated)
+    onExpandedChange?.(updated)
+  }
   const move = (key?: string) => {
     if (key) {
       setFocus(key)
@@ -61,8 +76,10 @@ export function FileTree({
     >
       {rows.map(({ node, depth, parent }, index) => (
         <div
+          data-slot="file-tree-item"
           role="treeitem"
-          tabIndex={(focus ?? rows[0]?.node.id) === node.id ? 0 : -1}
+          tabIndex={cursor === node.id ? 0 : -1}
+          onFocus={() => setFocus(node.id)}
           aria-selected={value === node.id}
           key={node.id}
           id={id + node.id}
@@ -74,10 +91,15 @@ export function FileTree({
             depth > 1 &&
               "motion-safe:animate-in motion-safe:duration-[220ms] motion-safe:fade-in motion-safe:slide-in-from-top-1"
           )}
-          onClick={() => {
-            setFocus(node.id)
-            onValueChange(node.id)
-            if (node.children) toggle(node.id)
+          onClick={(e) => {
+            move(node.id)
+            if (
+              node.children &&
+              e.target instanceof Element &&
+              e.target.closest("[data-tree-toggle]")
+            )
+              toggle(node.id)
+            else onValueChange(node.id)
           }}
           onKeyDown={(event) => {
             if (event.key === "ArrowDown") move(rows[index + 1]?.node.id)
@@ -90,26 +112,31 @@ export function FileTree({
             } else if (event.key === "ArrowLeft") {
               if (expanded.has(node.id)) toggle(node.id)
               else move(parent)
-            } else if (event.key === "Enter" || event.key === " ") {
+            } else if (event.key === "Enter" && node.children) toggle(node.id)
+            else if (event.key === "Enter" || event.key === " ") {
               onValueChange(node.id)
-              if (node.children) toggle(node.id)
             } else return
             event.preventDefault()
           }}
         >
           {node.children ? (
-            <ChevronRight
-              aria-hidden
-              size={14}
-              className={cn(
-                "transition-transform duration-150 motion-reduce:transition-none",
-                expanded.has(node.id) && "rotate-90"
-              )}
-            />
+            <span
+              data-tree-toggle=""
+              className="-my-2 -ms-1.5 grid size-8 shrink-0 place-items-center rounded-lg hover:bg-foreground/5"
+            >
+              <ChevronRight
+                aria-hidden
+                size={14}
+                className={cn(
+                  "transition-transform duration-150 motion-reduce:transition-none",
+                  expanded.has(node.id) && "rotate-90"
+                )}
+              />
+            </span>
           ) : (
-            <File size={14} />
+            <File size={14} aria-hidden />
           )}
-          {node.children && <Folders size={14} />}
+          {node.children && <Folders size={14} aria-hidden />}
           <span className="min-w-0 truncate">{node.name}</span>
         </div>
       ))}
@@ -123,23 +150,64 @@ export type KanbanTask = {
   detail?: string
   tag?: string
 }
+export function moveKanbanTask<T extends KanbanTask>(
+  tasks: T[],
+  task: KanbanTask,
+  beforeId?: string
+) {
+  const current = tasks.find((item) => item.id === task.id)
+  if (!current || beforeId === task.id) return tasks
+  const sameLane = tasks.filter((item) => item.lane === task.lane)
+  if (beforeId !== undefined && !sameLane.some((item) => item.id === beforeId))
+    return tasks
+  if (
+    current.lane === task.lane &&
+    sameLane[sameLane.indexOf(current) + 1]?.id === beforeId
+  )
+    return tasks
+  const next = tasks.filter((item) => item !== current)
+  const at = next.findIndex((item) => item.id === beforeId)
+  next.splice(at === -1 ? next.length : at, 0, { ...current, lane: task.lane })
+  return next
+}
 export function Kanban({
   tasks,
   lanes,
   onChange,
   onReorder,
   onMove,
+  renderMenu,
+  renderTask,
+  canMove,
+  onMoveBlocked,
 }: {
   tasks: KanbanTask[]
   lanes: { id: string; label: string }[]
   onChange: (task: KanbanTask) => void
   onReorder?: (taskId: string, beforeId: string) => void
   onMove?: (task: KanbanTask, beforeId?: string) => void
+  renderMenu?: (task: KanbanTask) => ReactNode
+  /** Replaces the card interior. Provide equivalent controls for non-drag input. */
+  renderTask?: (task: KanbanTask) => ReactNode
+  canMove?: (task: KanbanTask, destination: string) => boolean
+  onMoveBlocked?: (task: KanbanTask, destination: string) => void
 }) {
   const boardId = useId()
   const [drag, setDrag] = useState<string>()
   const [target, setTarget] = useState<string>()
   const [announcement, setAnnouncement] = useState("")
+  const dragging = tasks.find((item) => item.id === drag)
+  const destination = target?.startsWith("lane:")
+    ? target.slice(5)
+    : target?.startsWith("task:")
+      ? tasks.find((item) => item.id === target.slice(5))?.lane
+      : undefined
+  const blocked = !!(
+    destination &&
+    dragging &&
+    canMove &&
+    !canMove(dragging, destination)
+  )
   const end = () => {
     setDrag(undefined)
     setTarget(undefined)
@@ -150,14 +218,29 @@ export function Kanban({
     before?: string,
     returnFocus = false
   ) {
-    if (before === task.id) {
+    if (moveKanbanTask(tasks, { ...task, lane }, before) === tasks) {
       end()
+      return
+    }
+    if (canMove && !canMove(task, lane)) {
+      end()
+      onMoveBlocked?.(task, lane)
+      requestAnimationFrame(() =>
+        document.getElementById(boardId + task.id)?.focus()
+      )
       return
     }
     if (onMove) onMove({ ...task, lane }, before)
     else if (before && lane === task.lane && onReorder)
       onReorder(task.id, before)
     else if (lane !== task.lane) onChange({ ...task, lane })
+    else {
+      end()
+      return
+    }
+    reportMove(task, lane, returnFocus)
+  }
+  function reportMove(task: KanbanTask, lane: string, returnFocus: boolean) {
     setAnnouncement(
       task.label +
         " · " +
@@ -184,7 +267,7 @@ export function Kanban({
           key={lane.id}
           className="min-w-0 snap-start"
           onDragOver={(e) => {
-            if (drag) {
+            if (drag && (onMove || dragging?.lane !== lane.id)) {
               e.preventDefault()
               setTarget("lane:" + lane.id)
             }
@@ -208,13 +291,20 @@ export function Kanban({
               aria-hidden
               className="rounded-full bg-muted px-1.5 text-[10px] text-muted-foreground tabular-nums"
             >
-              {tasks.filter((task) => task.lane === lane.id).length}
+              {tasks.filter((task) => task.lane === lane.id).length +
+                (destination && dragging && !blocked
+                  ? Number(destination === lane.id) -
+                    Number(dragging.lane === lane.id)
+                  : 0)}
             </span>
           </h3>
           <ul
             className={cn(
               "grid min-h-24 auto-rows-min gap-1.5 rounded-[20px] bg-foreground/[0.035] p-1.5 ring-1 ring-transparent ring-inset",
-              target === "lane:" + lane.id && "bg-blue-500/8 ring-blue-500/45"
+              blocked && destination === lane.id && "ring-destructive/45",
+              !blocked &&
+                target === "lane:" + lane.id &&
+                "bg-[color-mix(in_srgb,var(--ui-action,var(--primary))_8%,transparent)] ring-[var(--ui-action,var(--primary))]/45"
             )}
           >
             {tasks
@@ -223,11 +313,14 @@ export function Kanban({
                 <li
                   key={task.id}
                   id={boardId + task.id}
+                  data-task-id={task.id}
                   tabIndex={-1}
                   className={cn(
                     "relative rounded-xl bg-popover p-2 text-xs break-words shadow-xs ring-1 ring-foreground/5 focus-visible:outline-2 focus-visible:outline-ring @lg:p-3 @lg:text-sm",
-                    drag === task.id && "opacity-50",
-                    target === "task:" + task.id &&
+                    drag === task.id &&
+                      "border border-dashed border-foreground/35 bg-transparent shadow-none ring-0 *:invisible",
+                    !blocked &&
+                      target === "task:" + task.id &&
                       "before:absolute before:inset-x-1 before:-top-1 before:h-0.5 before:rounded-full before:bg-[var(--ui-action,var(--primary))]"
                   )}
                   draggable
@@ -239,9 +332,13 @@ export function Kanban({
                   onDragEnd={end}
                   onDragOver={(event) => {
                     const origin = tasks.find((item) => item.id === drag)
+                    if (origin?.id === task.id) {
+                      event.stopPropagation()
+                      setTarget(undefined)
+                      return
+                    }
                     if (
                       !origin ||
-                      origin.id === task.id ||
                       !(onMove || (onReorder && origin.lane === lane.id))
                     )
                       return
@@ -251,9 +348,13 @@ export function Kanban({
                   }}
                   onDrop={(event) => {
                     const moving = tasks.find((item) => item.id === drag)
+                    if (moving?.id === task.id) {
+                      event.stopPropagation()
+                      end()
+                      return
+                    }
                     if (
                       !moving ||
-                      moving.id === task.id ||
                       !(onMove || (onReorder && moving.lane === lane.id))
                     )
                       return
@@ -262,82 +363,115 @@ export function Kanban({
                     move(moving, lane.id, task.id)
                   }}
                 >
-                  <span className="font-medium">{task.label}</span>
-                  {task.detail && (
-                    <p className="mt-1 line-clamp-2 text-[11px] text-muted-foreground">
-                      {task.detail}
-                    </p>
-                  )}
-                  {task.tag && (
-                    <span
-                      className={cn(
-                        "mt-1.5 inline-flex rounded-md px-1.5 py-0.5 text-[10px] font-medium @lg:text-xs",
-                        [
-                          "bg-sky-500/10 text-sky-800 dark:text-sky-300",
-                          "bg-violet-500/10 text-violet-800 dark:text-violet-300",
-                          "bg-emerald-500/10 text-emerald-800 dark:text-emerald-300",
-                        ][index % 3]
-                      )}
-                    >
-                      {task.tag}
-                    </span>
-                  )}
-                  <div className="flex flex-wrap justify-end">
-                    {(onReorder || onMove) && taskIndex > 0 && (
-                      <Button
-                        size="icon-xs"
-                        variant="ghost"
-                        aria-label={task.label + " 위로 이동"}
-                        onClick={() =>
-                          move(
-                            task,
-                            lane.id,
-                            currentLane[taskIndex - 1].id,
-                            true
-                          )
-                        }
+                  {renderTask ? (
+                    renderTask(task)
+                  ) : (
+                    <>
+                      <span
+                        className={cn(
+                          "font-medium",
+                          renderMenu && "block min-h-6 pe-7"
+                        )}
                       >
-                        <ArrowUp />
-                      </Button>
-                    )}
-                    {(onReorder || onMove) &&
-                      taskIndex < currentLane.length - 1 && (
-                        <Button
-                          size="icon-xs"
-                          variant="ghost"
-                          aria-label={task.label + " 아래로 이동"}
-                          onClick={() =>
-                            move(currentLane[taskIndex + 1], lane.id, task.id)
-                          }
+                        {task.label}
+                      </span>
+                      {renderMenu && (
+                        <div className="absolute end-1 top-1">
+                          {renderMenu(task)}
+                        </div>
+                      )}
+                      {task.detail && (
+                        <p className="mt-1 line-clamp-2 text-[11px] text-muted-foreground">
+                          {task.detail}
+                        </p>
+                      )}
+                      {task.tag && (
+                        <span
+                          className={cn(
+                            "mt-1.5 inline-flex rounded-md px-1.5 py-0.5 text-[10px] font-medium @lg:text-xs",
+                            [
+                              "bg-sky-500/10 text-sky-800 dark:text-sky-300",
+                              "bg-violet-500/10 text-violet-800 dark:text-violet-300",
+                              "bg-emerald-500/10 text-emerald-800 dark:text-emerald-300",
+                            ][index % 3]
+                          )}
                         >
-                          <ArrowDown />
-                        </Button>
+                          {task.tag}
+                        </span>
                       )}
-                    {index > 0 && (
-                      <Button
-                        size="icon-xs"
-                        variant="ghost"
-                        aria-label={task.label + " 이전 열"}
-                        onClick={() =>
-                          move(task, lanes[index - 1].id, undefined, true)
-                        }
-                      >
-                        <ChevronRight className="rotate-180 rtl:rotate-0" />
-                      </Button>
-                    )}
-                    {index < lanes.length - 1 && (
-                      <Button
-                        size="icon-xs"
-                        variant="ghost"
-                        aria-label={task.label + " 다음 열"}
-                        onClick={() =>
-                          move(task, lanes[index + 1].id, undefined, true)
-                        }
-                      >
-                        <ArrowRight />
-                      </Button>
-                    )}
-                  </div>
+                      <div className="flex flex-wrap justify-end">
+                        {(onReorder || onMove) && taskIndex > 0 && (
+                          <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            aria-label={task.label + " 위로 이동"}
+                            onClick={() =>
+                              move(
+                                task,
+                                lane.id,
+                                currentLane[taskIndex - 1].id,
+                                true
+                              )
+                            }
+                          >
+                            <ArrowUp />
+                          </Button>
+                        )}
+                        {(onReorder || onMove) &&
+                          taskIndex < currentLane.length - 1 && (
+                            <Button
+                              size="icon-sm"
+                              variant="ghost"
+                              aria-label={task.label + " 아래로 이동"}
+                              onClick={() => {
+                                if (onMove) {
+                                  move(
+                                    task,
+                                    lane.id,
+                                    currentLane[taskIndex + 2]?.id,
+                                    true
+                                  )
+                                } else {
+                                  // The legacy callback accepts only a "before" target.
+                                  // Swap the neighbour, but keep focus on the user's card.
+                                  onReorder?.(
+                                    currentLane[taskIndex + 1].id,
+                                    task.id
+                                  )
+                                  reportMove(task, lane.id, true)
+                                }
+                              }}
+                            >
+                              <ArrowDown />
+                            </Button>
+                          )}
+                        {index > 0 && (
+                          <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            aria-label={task.label + " 이전 열"}
+                            onClick={() =>
+                              move(task, lanes[index - 1].id, undefined, true)
+                            }
+                          >
+                            <ChevronRight className="rotate-180 rtl:rotate-0" />
+                          </Button>
+                        )}
+                        {index < lanes.length - 1 && (
+                          <Button
+                            size="icon-sm"
+                            variant="ghost"
+                            aria-label={task.label + " 다음 열"}
+                            onClick={() =>
+                              move(task, lanes[index + 1].id, undefined, true)
+                            }
+                          >
+                            <ArrowRight />
+                          </Button>
+                        )}
+                      </div>
+                    </>
+                  )}
                 </li>
               ))}
           </ul>
@@ -534,7 +668,7 @@ export function DataGrid({
         </colgroup>
         <thead className="bg-muted/50 text-xs text-muted-foreground">
           <tr aria-rowindex={1}>
-            <th scope="col" className="p-2">
+            <th scope="col" className="py-2 ps-3 text-start">
               <Checkbox
                 aria-label="이 페이지 모두 선택"
                 data-grid-control="all"
@@ -559,7 +693,7 @@ export function DataGrid({
             <th
               scope="col"
               aria-sort={ariaSort("label")}
-              className="relative px-2 py-1.5 text-start"
+              className="relative p-1.5 text-start"
             >
               <Button
                 aria-label="이름"
@@ -612,7 +746,7 @@ export function DataGrid({
           {shown.map((row, rowIndex) => (
             <tr
               key={row.id}
-              className="border-t border-foreground/5 transition-colors hover:bg-foreground/4 aria-selected:bg-blue-500/10"
+              className="border-t border-foreground/5 transition-colors hover:bg-foreground/4 aria-selected:bg-[color-mix(in_srgb,var(--ui-action,var(--primary))_10%,transparent)]"
               aria-selected={selected.has(row.id)}
               aria-rowindex={start + rowIndex + 2}
             >
@@ -641,7 +775,7 @@ export function DataGrid({
                   <Input
                     autoFocus
                     aria-label="이름 편집"
-                    className="h-7"
+                    className="h-7 px-2 focus:border-[var(--ui-focus,var(--ring))] focus:ring-2 focus:ring-[var(--ui-focus,var(--ring))]/25"
                     value={editing.label}
                     onChange={(e) =>
                       setEditing({ ...editing, label: e.target.value })
@@ -662,6 +796,7 @@ export function DataGrid({
                         })
                       }
                       if (e.key === "Escape") {
+                        e.preventDefault()
                         e.stopPropagation()
                         setEditing(undefined)
                         requestAnimationFrame(() =>
@@ -758,6 +893,27 @@ export function HoloCard({
   className,
   ...props
 }: React.ComponentProps<"article">) {
+  const surface = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const stage = surface.current?.parentElement
+    if (!stage) return
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const reset = () => clear(stage)
+    const scope = stage.closest("[data-ui-motion]")
+    const observer = scope ? new MutationObserver(reset) : undefined
+    if (scope)
+      observer?.observe(scope, {
+        attributes: true,
+        attributeFilter: ["data-ui-motion"],
+      })
+    window.addEventListener("blur", reset)
+    media.addEventListener("change", reset)
+    return () => {
+      observer?.disconnect()
+      window.removeEventListener("blur", reset)
+      media.removeEventListener("change", reset)
+    }
+  }, [])
   function clear(el: HTMLElement) {
     for (const key of ["--holo-x", "--holo-y", "--pitch", "--yaw"])
       el.style.removeProperty(key)
@@ -768,7 +924,7 @@ export function HoloCard({
       data-holo=""
       {...props}
       className={cn(
-        "group/holo relative isolate overflow-hidden rounded-2xl bg-zinc-950 p-5 text-white shadow-md ring-1 ring-white/10 ring-inset motion-safe:[transform:perspective(760px)_rotateX(var(--pitch,0deg))_rotateY(var(--yaw,0deg))] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:hover:duration-100",
+        "group/holo relative isolate grid min-w-0 rounded-2xl text-white",
         className
       )}
       onPointerMove={(event) => {
@@ -784,6 +940,7 @@ export function HoloCard({
         const rect = el.getBoundingClientRect()
         const x = (event.clientX - rect.left) / rect.width
         const y = (event.clientY - rect.top) / rect.height
+        if (x < 0 || x > 1 || y < 0 || y > 1) return clear(el)
         el.style.setProperty("--holo-x", x * 100 + "%")
         el.style.setProperty("--holo-y", y * 100 + "%")
         el.style.setProperty("--pitch", (0.5 - y) * 13 + "deg")
@@ -798,19 +955,25 @@ export function HoloCard({
         props.onPointerCancel?.(e)
       }}
     >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 opacity-70 transition-opacity duration-300 group-hover/holo:opacity-100"
-        style={{
-          background:
-            "radial-gradient(ellipse at var(--holo-x,85%) var(--holo-y,15%), #80cfff47, #8f6af721 30%, transparent 68%),linear-gradient(125deg,#fff1,transparent 48%,#45c9d71a)",
-        }}
-      />
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(#fff2_0.65px,transparent_0.8px)] bg-size-[4px_4px]"
-      />
-      {children}
+      <div
+        ref={surface}
+        data-slot="holo-surface"
+        className="relative isolate [display:inherit] min-w-0 flex-1 [flex-direction:inherit] [align-items:inherit] [justify-content:inherit] [gap:inherit] overflow-hidden rounded-[inherit] bg-zinc-950 p-5 shadow-md ring-1 ring-white/10 ring-inset motion-safe:[transform:perspective(760px)_rotateX(var(--pitch,0deg))_rotateY(var(--yaw,0deg))] motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover/holo:duration-100 [[data-ui-motion=reduce]_&]:transform-none"
+      >
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 opacity-70 motion-safe:transition-opacity motion-safe:duration-300 motion-safe:group-hover/holo:opacity-100"
+          style={{
+            background:
+              "radial-gradient(ellipse at var(--holo-x,85%) var(--holo-y,15%), #80cfff47, #8f6af721 30%, transparent 68%),linear-gradient(125deg,#fff1,transparent 48%,#45c9d71a)",
+          }}
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(#fff2_0.65px,transparent_0.8px)] bg-size-[4px_4px]"
+        />
+        {children}
+      </div>
     </article>
   )
 }

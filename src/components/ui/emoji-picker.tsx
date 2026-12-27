@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type KeyboardEvent } from "react"
+import { useRef, useState, type KeyboardEvent } from "react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -75,12 +75,20 @@ function moveResultFocus(event: KeyboardEvent<HTMLUListElement>) {
 
 export function EmojiPicker({
   items = defaultItems,
+  value,
+  defaultValue,
   onValueChange,
 }: {
   items?: EmojiItem[]
+  value?: string
+  defaultValue?: string
   onValueChange: (value: string) => void
 }) {
   const [open, setOpen] = useState(false)
+  const [current, setCurrent] = useState(defaultValue)
+  const [active, setActive] = useState("")
+  const selected = value ?? current
+  const committed = useRef(false)
   const [query, setQuery] = useState("")
   const [category, setCategory] = useState("")
   const groups = [...new Set(items.map((item) => item.category))]
@@ -89,12 +97,32 @@ export function EmojiPicker({
       (!category || item.category === category) &&
       item.label.toLowerCase().includes(query.trim().toLowerCase())
   )
+  const highlighted =
+    results.find((item) => item.value === active) ??
+    results.find((item) => item.value === selected) ??
+    results[0]
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        if (next) {
+          committed.current = false
+          setQuery("")
+          setCategory("")
+          setActive("")
+        }
+        setOpen(next)
+      }}
+    >
       <PopoverTrigger asChild>
-        <Button variant="outline">이모지 선택</Button>
+        <Button variant="outline" type="button">
+          이모지 선택
+        </Button>
       </PopoverTrigger>
-      <PopoverContent aria-label="이모지 선택" className="w-60 gap-2.5 p-3">
+      <PopoverContent
+        aria-label="이모지 선택"
+        className="w-[18.5rem] gap-2.5 p-3"
+      >
         <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -105,6 +133,8 @@ export function EmojiPicker({
           {["", ...groups].map((group) => (
             <Button
               key={group}
+              type="button"
+              className="h-8 px-2.5 pointer-coarse:min-h-9"
               variant={category === group ? "secondary" : "ghost"}
               size="xs"
               aria-pressed={group === category}
@@ -117,25 +147,49 @@ export function EmojiPicker({
         <ul
           aria-label="이모지 검색 결과"
           onKeyDown={moveResultFocus}
-          className="grid max-h-48 grid-cols-[repeat(auto-fill,minmax(2rem,1fr))] gap-1 overflow-y-auto px-0.5 py-1"
+          onPointerLeave={() => setActive("")}
+          className="grid max-h-48 grid-cols-6 gap-0.5 overflow-y-auto overscroll-contain py-0.5"
         >
-          {results.map(({ value, label }) => (
-            <li key={value}>
+          {results.map(({ value: emoji, label }) => (
+            <li key={emoji}>
               <Button
                 size="icon-sm"
                 variant="ghost"
-                className="h-8 w-full rounded-lg p-0 text-lg focus-visible:ring-inset"
+                type="button"
+                className="h-11 w-full rounded-xl p-0 text-xl focus-visible:ring-inset aria-pressed:bg-(--ui-action,var(--primary))/15 aria-pressed:ring-1 aria-pressed:ring-(--ui-focus,var(--ring)) aria-pressed:ring-inset"
+                aria-pressed={emoji === selected}
+                onFocus={() => setActive(emoji)}
+                onPointerEnter={(event) => {
+                  if (event.pointerType !== "touch") setActive(emoji)
+                }}
                 aria-label={label}
                 onClick={() => {
-                  onValueChange(value)
+                  if (committed.current) return
+                  committed.current = true
+                  if (value === undefined) setCurrent(emoji)
+                  onValueChange(emoji)
                   setOpen(false)
                 }}
               >
-                {value}
+                {emoji}
               </Button>
             </li>
           ))}
         </ul>
+        {highlighted && (
+          <div
+            aria-hidden
+            className="flex min-h-8 items-center gap-2 border-t border-border/60 px-1 pt-2 text-xs font-medium"
+          >
+            <span className="text-base">{highlighted.value}</span>
+            <span className="truncate">{highlighted.label}</span>
+            {highlighted.value === selected && (
+              <span className="ms-auto shrink-0 text-muted-foreground">
+                선택됨
+              </span>
+            )}
+          </div>
+        )}
         {!results.length && (
           <p role="status" className="px-1 pb-1 text-xs text-muted-foreground">
             찾는 이모지가 없어요.

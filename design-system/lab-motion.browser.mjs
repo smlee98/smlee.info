@@ -1,8 +1,8 @@
-import { homedir } from "node:os"
-import { join } from "node:path"
 import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
 import { createRequire } from "node:module"
+import { homedir } from "node:os"
+import { join } from "node:path"
 
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
@@ -12,7 +12,11 @@ const browser = await chromium.launch({
     process.env.CHROME_PATH ??
     "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
 })
-const out = join(process.env.SML_REVIEW_DIR ?? join(homedir(), ".sml-review"), "local-motion") + "/"
+const out =
+  join(
+    process.env.SML_REVIEW_DIR ?? join(homedir(), ".sml-review"),
+    "local-motion"
+  ) + "/"
 await mkdir(out, { recursive: true })
 try {
   for (const width of [1440, 360]) {
@@ -148,7 +152,29 @@ try {
       await flip.getByRole("button").getAttribute("aria-pressed"),
       "true"
     )
-    if (!reduced) await flip.screenshot({ path: out + "/flip-mid.png" })
+    const card = flip.locator("[data-slot=lab-flip-card]")
+    if (!reduced) {
+      // While the card is turning neither face can be read or tabbed into.
+      const turning = await card.evaluate((node) => ({
+        moving: node.hasAttribute("data-turning"),
+        hidden: node.querySelectorAll(
+          "[data-slot=lab-flip-face][aria-hidden=true][inert]"
+        ).length,
+      }))
+      assert.deepEqual(turning, { moving: true, hidden: 2 })
+      await flip.screenshot({ path: out + "/flip-mid.png" })
+    }
+    await flip
+      .locator("[data-slot=lab-flip-card][data-flipped]:not([data-turning])")
+      .waitFor()
+    assert.equal(
+      await flip.locator("[data-slot=lab-flip-face][inert]").count(),
+      1
+    )
+    assert.equal(
+      await flip.locator("[data-face=back]").getAttribute("inert"),
+      null
+    )
     assert.equal(
       await flip.locator("[data-face=back]").getAttribute("aria-hidden"),
       null

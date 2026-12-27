@@ -28,6 +28,8 @@ export default function Example() {
       <output className="min-w-0 truncate px-2 text-xs text-muted-foreground">
         {(
           {
+            docs: "docs",
+            assets: "assets",
             start: "docs / 시작하기.md",
             next: "docs / 다음 단계.md",
             icon: "assets / 아이콘.svg",

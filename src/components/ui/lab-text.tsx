@@ -1,7 +1,13 @@
 "use client"
 
-import { Fragment, useEffect, useState, type CSSProperties } from "react"
-import { useReducedMotion } from "motion/react"
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react"
 
 function graphemes(text: string) {
   return Array.from(
@@ -32,40 +38,85 @@ function typingFrames(text: string) {
   return frames
 }
 
-export function TextTyping({
-  text,
-  active = true,
-}: {
+type TypingProps = {
   text: string
   active?: boolean
-}) {
-  // Key the run to content, not to each visual frame.
-  return <TypingRun key={text + active} text={text} active={active} />
+  paused?: boolean
+  onComplete?: () => void
+}
+export function TextTyping({ text, active = true, ...props }: TypingProps) {
+  return (
+    <TypingRun key={text + active} text={text} active={active} {...props} />
+  )
 }
 
-function TypingRun({ text, active }: { text: string; active: boolean }) {
+function TypingRun({ text, active, paused, onComplete }: TypingProps) {
+  const node = useRef<HTMLSpanElement>(null)
+  const next = useRef(0)
+  const notify = useRef(onComplete)
   const [display, setDisplay] = useState("")
-  const reduced = useReducedMotion()
+  const frames = useMemo(
+    () => (active ? typingFrames(text) : []),
+    [active, text]
+  )
   useEffect(() => {
-    if (!active || reduced) return
-    const frames = typingFrames(text)
+    notify.current = onComplete
+  }, [onComplete])
+  useEffect(() => {
+    if (!active || !frames.length || next.current >= frames.length) return
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const scope = node.current?.closest("[data-ui-motion]")
     let timer: ReturnType<typeof setTimeout>
-    function draw(index: number) {
-      const frame = frames[index]
-      if (frame)
-        timer = setTimeout(() => {
-          setDisplay(frame.text)
-          draw(index + 1)
-        }, frame.delay)
+    function draw() {
+      clearTimeout(timer)
+      if (next.current >= frames.length) return
+      if (media.matches || scope?.getAttribute("data-ui-motion") === "reduce") {
+        next.current = frames.length
+        setDisplay(text)
+        notify.current?.()
+        return
+      }
+      if (paused) return
+      const frame = frames[next.current]
+      timer = setTimeout(() => {
+        next.current += 1
+        setDisplay(frame.text)
+        if (next.current === frames.length) notify.current?.()
+        else draw()
+      }, frame.delay)
     }
-    draw(0)
-    return () => clearTimeout(timer)
-  }, [text, active, reduced])
+    const observer = scope ? new MutationObserver(draw) : undefined
+    if (scope)
+      observer?.observe(scope, {
+        attributes: true,
+        attributeFilter: ["data-ui-motion"],
+      })
+    media.addEventListener("change", draw)
+    draw()
+    return () => {
+      clearTimeout(timer)
+      observer?.disconnect()
+      media.removeEventListener("change", draw)
+    }
+  }, [active, paused, text, frames])
+  const typing = active && display !== text
   return (
-    <span data-slot="lab-typing">
-      <span className="sr-only">{text}</span>
-      <span aria-hidden className="whitespace-pre-wrap">
-        {reduced || !active ? text : display}
+    <span
+      ref={node}
+      data-slot="lab-typing"
+      className="inline-grid max-w-full align-top whitespace-pre-wrap"
+    >
+      <span className="sr-only select-none">{text}</span>
+      <span
+        className="invisible col-start-1 row-start-1 select-none before:content-[attr(data-reserve)]"
+        data-reserve={text}
+      />
+      <span
+        aria-hidden
+        data-typing={typing ? "" : undefined}
+        className="col-start-1 row-start-1 data-typing:after:-me-[2px] data-typing:after:inline-block data-typing:after:h-[.95em] data-typing:after:w-[2px] data-typing:after:translate-y-[.12em] data-typing:after:rounded-full data-typing:after:bg-[var(--ui-action,currentColor)]"
+      >
+        {active ? display : text}
       </span>
     </span>
   )
@@ -79,7 +130,12 @@ export function TextLineReveal({ lines }: { lines: readonly string[] }) {
           <span
             data-slot="lab-reveal-line"
             className="block"
-            style={{ animationDelay: index * 150 + "ms" }}
+            style={{
+              animationDelay:
+                Math.round(
+                  index * Math.min(150, 640 / Math.max(1, lines.length - 1))
+                ) + "ms",
+            }}
           >
             {line}
           </span>
@@ -89,28 +145,39 @@ export function TextLineReveal({ lines }: { lines: readonly string[] }) {
   )
 }
 
-export function TextStagger({ text }: { text: string }) {
+export function TextStagger({
+  text,
+  delay = 0,
+}: {
+  text: string
+  delay?: number
+}) {
+  const parts: { word: string; letters: string[]; start: number }[] = []
+  let count = 0
+  for (const word of text.split(/(\s+)/)) {
+    if (!word) continue
+    const letters = graphemes(word)
+    parts.push({ word, letters, start: count })
+    count += letters.length
+  }
+  const step = Math.min(40, 760 / Math.max(1, count - 1))
   return (
     <span data-slot="lab-stagger">
-      <span className="sr-only">{text}</span>
+      <span className="sr-only select-none">{text}</span>
       <span aria-hidden>
-        {text.split(/(\s+)/).map((word, i) =>
-          /^\s+$/.test(word) ? (
-            <Fragment key={i}>{word}</Fragment>
-          ) : (
-            <span key={i} className="inline-block whitespace-nowrap">
-              {graphemes(word).map((glyph, j) => (
+        {parts.map(({ word, letters, start }, i) => {
+          if (!word || /^\s+$/.test(word))
+            return <Fragment key={i}>{word}</Fragment>
+          return (
+            <span key={i} className="inline-block max-w-full">
+              {letters.map((glyph, j) => (
                 <span
                   key={j}
                   data-slot="lab-glyph"
                   className="inline-block"
                   style={{
                     animationDelay:
-                      Math.min(
-                        640,
-                        (text.split(/(\s+)/).slice(0, i).join("").length + j) *
-                          40
-                      ) + "ms",
+                      Math.round(delay + (start + j) * step) + "ms",
                   }}
                 >
                   {glyph}
@@ -118,7 +185,7 @@ export function TextStagger({ text }: { text: string }) {
               ))}
             </span>
           )
-        )}
+        })}
       </span>
     </span>
   )
@@ -132,11 +199,13 @@ export function StreamingText({
   text: string
   initialSequence?: boolean
 }) {
-  const tokens = text.match(/\s+|[^\s]+/gu) ?? []
+  // A chunk may stop between the two code units of an emoji. Render only its complete prefix.
+  const visible = text.replace(/(?:\u200D|[\uD800-\uDBFF])+$/u, "")
+  const tokens = visible.match(/\s+|[^\s]+/gu) ?? []
   return (
     <span data-slot="lab-streaming-text" className="whitespace-pre-wrap">
       {/* Hidden visuals are excluded so copying/reading isn't segmented for AT. */}
-      <span className="sr-only">{text}</span>
+      <span className="sr-only select-none">{visible}</span>
       <span aria-hidden>
         {tokens.map((token, i) =>
           /^\s+$/.test(token) ? (

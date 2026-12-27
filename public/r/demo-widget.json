@@ -6,12 +6,14 @@
   "dependencies": [],
   "registryDependencies": [
     "https://smlee.info/r/button.json",
-    "https://smlee.info/r/display.json"
+    "https://smlee.info/r/display.json",
+    "https://smlee.info/r/use-pending-focus.json",
+    "https://smlee.info/r/use-single-request.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/widget.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Widget } from \"@/components/ui/display\"\n\nexport default function Example() {\n  const [status, setStatus] = useState<\"ready\" | \"error\" | \"loading\">(\"ready\")\n  useEffect(() => {\n    if (status !== \"loading\") return\n    const id = window.setTimeout(() => setStatus(\"ready\"), 520)\n    return () => window.clearTimeout(id)\n  }, [status])\n  return (\n    <div className=\"w-full max-w-68 [&_[role=alert]]:min-h-14 [&_[role=status]]:min-h-14\">\n      <Widget\n        title=\"오늘의 작업\"\n        status={status}\n        action={\n          <Button\n            variant=\"secondary\"\n            size=\"xs\"\n            disabled={status === \"loading\"}\n            onClick={() => setStatus(status === \"error\" ? \"loading\" : \"error\")}\n          >\n            {status === \"error\"\n              ? \"다시 시도\"\n              : status === \"loading\"\n                ? \"불러오는 중\"\n                : \"오류 확인\"}\n          </Button>\n        }\n      >\n        <div className=\"flex min-h-14 flex-col justify-center gap-2\">\n          <p className=\"text-xs leading-5 text-muted-foreground\">\n            할 일 5개 중 3개를 완료했어요.\n          </p>\n          <div className=\"flex gap-1\" aria-hidden>\n            {[0, 1, 2, 3, 4].map((i) => (\n              <span\n                key={i}\n                className={\n                  i < 3\n                    ? \"h-1.5 flex-1 rounded-full bg-[var(--ui-action,var(--primary))]\"\n                    : \"h-1.5 flex-1 rounded-full bg-muted\"\n                }\n              />\n            ))}\n          </div>\n        </div>\n      </Widget>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { usePendingFocus } from \"@/hooks/use-pending-focus\"\nimport { useSingleRequest } from \"@/hooks/use-single-request\"\nimport { Button } from \"@/components/ui/button\"\nimport { Widget } from \"@/components/ui/display\"\n\ntype Snapshot = { time: string; done: number; total: number }\n\nexport default function Example({\n  load,\n}: { load?: () => Promise<Snapshot> } = {}) {\n  const [data, setData] = useState<Snapshot>({\n    time: \"09:40\",\n    done: 3,\n    total: 5,\n  })\n  const [failed, setFailed] = useState(false)\n  const { pending, run } = useSingleRequest()\n  const rememberFocus = usePendingFocus(pending)\n  async function refresh() {\n    const result = await run(async () => {\n      if (load) return load()\n      await new Promise((resolve) => setTimeout(resolve, 520))\n      if (!failed && data.done === 3) throw new Error(\"연결이 끊겼어요.\")\n      const [h, m] = data.time.split(\":\").map(Number)\n      const time = new Date(2000, 0, 1, h, m + 5)\n      return {\n        time:\n          String(time.getHours()).padStart(2, \"0\") +\n          \":\" +\n          String(time.getMinutes()).padStart(2, \"0\"),\n        done: Math.min(data.done + 1, data.total),\n        total: data.total,\n      }\n    })\n    if (!result) return\n    setFailed(!result.ok)\n    if (result.ok) setData(result.value)\n  }\n  return (\n    <div className=\"w-full max-w-72\">\n      <Widget\n        title=\"오늘의 작업\"\n        keepContent\n        status={pending ? \"loading\" : failed ? \"error\" : \"ready\"}\n        action={\n          <Button\n            variant=\"secondary\"\n            size=\"sm\"\n            disabled={pending}\n            onClick={(e) => {\n              rememberFocus(e.currentTarget)\n              void refresh()\n            }}\n          >\n            {failed ? \"다시 시도\" : \"새로고침\"}\n          </Button>\n        }\n      >\n        <div className=\"grid gap-2 pb-2\">\n          <span className=\"text-xs text-muted-foreground tabular-nums\">\n            {data.time} 기준\n          </span>\n          <p className=\"text-sm\">\n            {data.total\n              ? \"할 일 \" +\n                data.total +\n                \"개 중 \" +\n                data.done +\n                \"개를 완료했어요.\"\n              : \"오늘은 할 일이 없어요.\"}\n          </p>\n          {data.total > 0 && (\n            <div className=\"flex gap-1\" aria-hidden>\n              {Array.from({ length: data.total }, (_, i) => (\n                <span\n                  key={i}\n                  className={\n                    i < data.done\n                      ? \"h-1.5 flex-1 rounded-full bg-[var(--ui-action,var(--primary))]\"\n                      : \"h-1.5 flex-1 rounded-full bg-muted\"\n                  }\n                />\n              ))}\n            </div>\n          )}\n        </div>\n      </Widget>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/widget.tsx"
     }
@@ -23,6 +25,7 @@
         "path": "@/components/ui/display",
         "props": [
           "title",
+          "keepContent",
           "status",
           "action"
         ]
@@ -60,6 +63,12 @@
             "defaultValue": "\"ready\""
           },
           {
+            "name": "keepContent",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
             "name": "action",
             "type": "ReactNode",
             "optional": true
@@ -95,6 +104,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -102,6 +116,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

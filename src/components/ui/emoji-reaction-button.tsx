@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 
+import { cn } from "@/lib/utils"
 import { NumberValue } from "@/components/ui/number-value"
 import { Toggle } from "@/components/ui/toggle"
 
@@ -15,6 +16,7 @@ export function EmojiReactionButton({
   pressed,
   defaultPressed = false,
   onPressedChange,
+  className,
   ...props
 }: ReactionProps) {
   const [local, setLocal] = useState(defaultPressed)
@@ -30,7 +32,10 @@ export function EmojiReactionButton({
         setLocal(next)
         onPressedChange?.(next)
       }}
-      className="gap-1.5 rounded-full px-2.5 text-xs tabular-nums data-[state=on]:bg-blue-500/10 data-[state=on]:text-blue-700 data-[state=on]:ring-1 data-[state=on]:ring-blue-500/25 dark:data-[state=on]:text-blue-300"
+      className={cn(
+        "gap-1.5 rounded-full px-2.5 text-xs tabular-nums data-[state=on]:bg-[color-mix(in_oklab,var(--ui-action,var(--primary))_10%,var(--card))] data-[state=on]:text-[var(--ui-secondary-fg,var(--foreground))] data-[state=on]:ring-1 data-[state=on]:ring-current/50 forced-colors:data-[state=on]:outline pointer-coarse:min-h-11",
+        className
+      )}
       {...props}
     >
       <span
@@ -42,7 +47,10 @@ export function EmojiReactionButton({
       >
         {emoji}
       </span>
-      <NumberValue value={count + Number(selected)} />
+      <NumberValue
+        className="min-w-[2.1ch] text-center"
+        value={count + Number(selected)}
+      />
     </Toggle>
   )
 }

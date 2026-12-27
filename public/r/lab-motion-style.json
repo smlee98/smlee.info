@@ -66,6 +66,15 @@
       "width": "12px",
       "background": "var(--ui-action, var(--primary))"
     },
+    "@media (forced-colors: active)": {
+      "[data-slot=\"carousel-dots\"] button span": {
+        "forced-color-adjust": "none",
+        "background": "ButtonText"
+      },
+      "[data-slot=\"carousel-dots\"] button[aria-current] span": {
+        "background": "Highlight"
+      }
+    },
     "[data-slot=\"carousel-track\"]": {
       "transition": "transform 600ms cubic-bezier(0.65, 0, 0.35, 1)"
     },
@@ -170,16 +179,16 @@
       "[data-slot=\"lab-stream-word\"]": {
         "animation": "lab-word-show var(--ui-enter, 170ms) var(--ui-ease, ease-out)\n      var(--word-delay, 0ms) both"
       },
-      "[data-slot=\"lab-scroll-reveal\"][data-revealed]": {
+      "[data-slot=\"lab-scroll-reveal\"][data-revealing]": {
         "animation": "lab-scroll-show 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both"
       },
       "[data-slot=\"lab-marquee-track\"]": {
-        "animation": "lab-marquee var(--lab-marquee-duration, 25s) linear infinite\n      reverse"
+        "animation": "lab-marquee var(--lab-marquee-duration, 25s) linear infinite"
       },
       "[data-slot=\"lab-marquee-track\"][data-reverse]": {
-        "animation-direction": "normal"
+        "animation-direction": "reverse"
       },
-      "[data-slot=\"lab-marquee\"][data-paused] > [data-slot=\"lab-marquee-track\"],\n  [data-slot=\"lab-marquee\"]:is(:focus-within, :hover)\n    > [data-slot=\"lab-marquee-track\"]": {
+      "[data-slot=\"lab-marquee\"][data-paused] > [data-slot=\"lab-marquee-track\"],\n  [data-slot=\"marquee-lines\"]:is(:focus-within, :hover)\n    [data-slot=\"lab-marquee-track\"],\n  [data-slot=\"lab-marquee\"]:is(:focus-within, :hover)\n    > [data-slot=\"lab-marquee-track\"]": {
         "animation-play-state": "paused"
       },
       "[data-slot=\"lab-mark-object\"]": {
@@ -230,10 +239,10 @@
     },
     "@media (prefers-reduced-motion: reduce)": {
       "[data-slot=\"carousel-track\"],\n  [data-slot=\"carousel-dots\"] span,\n  [data-slot^=\"lab-scroll-\"],\n  [data-slot=\"lab-scroll-header\"] > span,\n  [data-slot=\"lab-flip-card\"],\n  [data-slot=\"lab-flip-face\"]::after,\n  [data-slot=\"lab-tilt-card\"]::after": {
-        "transition": "none"
+        "transition": "none !important"
       },
       "[data-slot=\"lab-glow-ring\"]": {
-        "animation": "none",
+        "animation": "none !important",
         "opacity": "0"
       }
     }

@@ -93,7 +93,11 @@ async function verifyAgenda(d) {
       .getByRole("button", { name: /12월 28일/ })
       .and(page.locator(":focus"))
       .waitFor()
+    await grid.getByText("주간 회고", { exact: true }).waitFor()
+    await grid.getByRole("button", { name: "다음 주" }).tap()
     await grid.getByText("이 주에는 표시할 일정이 없어요.").waitFor()
+    await grid.getByRole("button", { name: "이전 주" }).tap()
+    await grid.getByText("주간 회고", { exact: true }).waitFor()
     await grid.getByRole("button", { name: "이전 주" }).tap()
     await grid.getByText("한 주 계획", { exact: true }).waitFor()
     await d.getByRole("button", { name: "목록", exact: true }).tap()
@@ -535,7 +539,10 @@ async function run() {
     },
     "hover-card": async (d) => {
       await d.getByRole("button", { name: "이승민 프로필" }).focus()
-      await page.getByText("프론트엔드 엔지니어", { exact: true }).waitFor()
+      await page
+        .locator('[data-slot="hover-card-content"]')
+        .getByText("프론트엔드 엔지니어", { exact: true })
+        .waitFor()
     },
     "item-card": async (d) => {
       await d.getByRole("button", { name: "저장", exact: true }).tap()
@@ -559,7 +566,9 @@ async function run() {
     kpi: async (d) => await d.getByText("8,240", { exact: true }).waitFor(),
     "kpi-group": async (d) => {
       await d.getByText("+12.4%", { exact: true }).waitFor()
-      await d.getByText("-2.6%", { exact: true }).waitFor()
+      await d.getByText("-2.5%", { exact: true }).waitFor()
+      await d.getByRole("button", { name: "저장 추이" }).tap()
+      await d.getByText("저장 · 주별 추이 (건)").waitFor()
       await d.getByText("이번 주", { exact: true }).tap()
       await d.getByText("2,180", { exact: true }).waitFor()
     },
@@ -573,10 +582,11 @@ async function run() {
     timeline: async (d) =>
       assert.equal(await d.getByRole("listitem").count(), 3),
     widget: async (d) => {
-      await d.getByRole("button", { name: "오류 확인" }).tap()
+      await d.getByRole("button", { name: "새로고침" }).tap()
       await d.getByRole("alert").waitFor()
-      await d.getByRole("button", { name: "다시 시도" }).tap()
       await d.getByText("할 일 5개 중 3개를 완료했어요.").waitFor()
+      await d.getByRole("button", { name: "다시 시도" }).tap()
+      await d.getByText("할 일 5개 중 4개를 완료했어요.").waitFor()
     },
   }
   const failed = []

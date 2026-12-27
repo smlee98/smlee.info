@@ -135,7 +135,7 @@ try {
     })
     await test("flip-card", async (stage) => {
       const button = stage.getByRole("button", { name: "여행 카드 뒤집기" })
-      const face = button.locator('[data-slot="lab-flip-face"]')
+      const face = stage.locator('[data-slot="lab-flip-face"]')
       await button.waitFor()
       assert.equal(await button.getAttribute("aria-pressed"), "false")
       assert.equal(await face.last().getAttribute("aria-hidden"), "true")
@@ -143,7 +143,18 @@ try {
       else await button.press("Space")
       assert.equal(await button.getAttribute("aria-pressed"), "true")
       assert.equal(await face.first().getAttribute("inert"), "")
+      await face
+        .last()
+        .and(stage.locator("[data-face=back]:not([inert])"))
+        .waitFor()
       assert.equal(await face.last().getAttribute("aria-hidden"), null)
+      const save = stage.getByRole("button", { name: "코스 저장" })
+      if (width !== 320) {
+        await button.press("Tab")
+        assert.ok(await save.evaluate((el) => document.activeElement === el))
+        await save.press("Space")
+        assert.equal(await save.getAttribute("aria-pressed"), "true")
+      }
       await page.waitForFunction(() =>
         [
           ...document

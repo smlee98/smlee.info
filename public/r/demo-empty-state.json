@@ -13,7 +13,7 @@
   "files": [
     {
       "path": "src/features/system/examples/empty-state.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Search } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { EmptyState, ItemCard } from \"@/components/ui/display\"\n\nexport default function Example() {\n  const [filtered, setFiltered] = useState(true)\n  return filtered ? (\n    <EmptyState\n      icon={<Search />}\n      title=\"조건에 맞는 문서가 없어요\"\n      description=\"필터를 지우면 모든 문서를 볼 수 있어요.\"\n      action={\n        <Button size=\"sm\" onClick={() => setFiltered(false)}>\n          필터 지우기\n        </Button>\n      }\n    />\n  ) : (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <p role=\"status\" className=\"text-xs text-muted-foreground\">\n        문서 2개\n      </p>\n      <ItemCard title=\"디자인 가이드\" description=\"팀 자료실\" />\n      <ItemCard title=\"화면 점검 목록\" description=\"프로젝트 문서\" />\n      <Button variant=\"ghost\" size=\"sm\" onClick={() => setFiltered(true)}>\n        필터 다시 적용\n      </Button>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useLayoutEffect, useRef, useState } from \"react\"\nimport { FilePlus, Search } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { EmptyState, ItemCard } from \"@/components/ui/display\"\n\nconst docs = [\n  { title: \"디자인 가이드\", description: \"팀 자료실\" },\n  { title: \"화면 점검 목록\", description: \"프로젝트 문서\" },\n]\nexport default function Example({\n  initialDocuments = docs,\n}: { initialDocuments?: typeof docs } = {}) {\n  const [documents, setDocuments] = useState(initialDocuments)\n  const [filtered, setFiltered] = useState(true)\n  const action = useRef<HTMLButtonElement>(null)\n  const restore = useRef(false)\n  useLayoutEffect(() => {\n    if (restore.current) {\n      restore.current = false\n      action.current?.focus({ preventScroll: true })\n    }\n  }, [filtered])\n  function filter(value: boolean) {\n    restore.current = true\n    setFiltered(value)\n  }\n  if (!documents.length)\n    return (\n      <EmptyState\n        icon={<FilePlus />}\n        title=\"아직 문서가 없어요\"\n        description=\"첫 문서를 만들어 시작해 보세요.\"\n        action={\n          <Button\n            size=\"sm\"\n            onClick={() => {\n              setDocuments([\n                { title: \"제목 없는 문서\", description: \"내 문서\" },\n              ])\n              filter(false)\n            }}\n          >\n            문서 만들기\n          </Button>\n        }\n      />\n    )\n  return filtered ? (\n    <EmptyState\n      icon={<Search />}\n      title=\"조건에 맞는 문서가 없어요\"\n      description=\"필터를 지우면 모든 문서를 볼 수 있어요.\"\n      action={\n        <Button ref={action} size=\"sm\" onClick={() => filter(false)}>\n          필터 지우기\n        </Button>\n      }\n    />\n  ) : (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <p role=\"status\" className=\"text-xs text-muted-foreground\">\n        문서 {documents.length}개\n      </p>\n      {documents.map((doc) => (\n        <ItemCard key={doc.title} {...doc} />\n      ))}\n      <Button\n        ref={action}\n        variant=\"ghost\"\n        size=\"sm\"\n        onClick={() => filter(true)}\n      >\n        필터 다시 적용\n      </Button>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/empty-state.tsx"
     }
@@ -36,6 +36,7 @@
         "props": [
           "size",
           "onClick",
+          "ref",
           "variant"
         ]
       },
@@ -43,8 +44,7 @@
         "name": "ItemCard",
         "path": "@/components/ui/display",
         "props": [
-          "title",
-          "description"
+          "key"
         ]
       }
     ],
@@ -104,6 +104,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -111,6 +116,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
@@ -161,12 +181,12 @@
         "fields": [
           {
             "name": "title",
-            "type": "string",
+            "type": "ReactNode",
             "optional": false
           },
           {
             "name": "description",
-            "type": "string",
+            "type": "ReactNode",
             "optional": false
           },
           {

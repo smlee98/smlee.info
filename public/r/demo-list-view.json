@@ -5,18 +5,30 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/display.json"
+    "https://smlee.info/r/display.json",
+    "https://smlee.info/r/input.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/list-view.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ListView } from \"@/components/ui/display\"\n\nconst items = [\n  { id: \"one\", label: \"김하늘\", detail: \"프로덕트 디자인\" },\n  { id: \"two\", label: \"박서준\", detail: \"프론트엔드 개발\" },\n  { id: \"three\", label: \"이유진\", detail: \"콘텐츠 디자인\" },\n]\nexport default function Example() {\n  const [value, setValue] = useState(\"one\")\n  const selected = items.find((item) => item.id === value)\n  return (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <ListView items={items} value={value} onValueChange={setValue} />\n      <output className=\"px-2 text-xs text-muted-foreground\">\n        {selected?.label} 선택됨\n      </output>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ListView } from \"@/components/ui/display\"\nimport { Input } from \"@/components/ui/input\"\n\nconst items = [\n  { id: \"one\", label: \"김하늘\", detail: \"프로덕트 디자인\" },\n  { id: \"two\", label: \"박서준\", detail: \"프론트엔드 개발\" },\n  { id: \"three\", label: \"이유진\", detail: \"콘텐츠 디자인\" },\n]\nexport default function Example() {\n  const [value, setValue] = useState(\"one\")\n  const [query, setQuery] = useState(\"\")\n  const visible = items.filter((item) =>\n    (item.label + item.detail)\n      .replaceAll(\" \", \"\")\n      .includes(query.trim().replaceAll(\" \", \"\"))\n  )\n  const selected = items.find((item) => item.id === value)\n  return (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <Input\n        type=\"search\"\n        aria-label=\"팀원 검색\"\n        placeholder=\"이름이나 직무 검색\"\n        value={query}\n        onChange={(event) => setQuery(event.target.value)}\n      />\n      {visible.length ? (\n        <ListView items={visible} value={value} onValueChange={setValue} />\n      ) : (\n        <p className=\"px-2 py-5 text-center text-sm\" role=\"status\">\n          일치하는 팀원이 없어요.\n        </p>\n      )}\n      <output className=\"px-2 text-xs text-muted-foreground\">\n        {selected?.label} 선택됨\n      </output>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/list-view.tsx"
     }
   ],
   "meta": {
     "usage": [
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "props": [
+          "type",
+          "aria-label",
+          "placeholder",
+          "value",
+          "onChange"
+        ]
+      },
       {
         "name": "ListView",
         "path": "@/components/ui/display",
@@ -28,6 +40,178 @@
       }
     ],
     "api": [
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"default\" | \"secondary\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "autoComplete",
+            "type": "React.HTMLInputAutoCompleteAttribute",
+            "optional": true
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "max",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "maxLength",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "min",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "minLength",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "pattern",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "step",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "React.ChangeEventHandler<HTMLInputElement, HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "autoCapitalize",
+            "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "spellCheck",
+            "type": "Booleanish",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "inputMode",
+            "type": "\"search\" | \"text\" | \"none\" | \"tel\" | \"url\" | \"email\" | \"numeric\" | \"decimal\"",
+            "optional": true
+          },
+          {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "onInput",
+            "type": "React.InputEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "React.HTMLInputTypeAttribute",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLInputElement>",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "ListView",
         "path": "@/components/ui/display",

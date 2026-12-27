@@ -17,6 +17,7 @@ import {
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { useCalendarDay } from "@/hooks/use-calendar-day"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { DatePicker } from "@/components/ui/date-picker"
@@ -39,11 +40,14 @@ export function ActionBar({
       aria-label="일괄 작업"
       className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/60 bg-popover p-2"
     >
-      <span role="status" className="px-1 text-sm font-medium">
+      <span
+        role="status"
+        className="px-1 text-sm font-medium whitespace-nowrap tabular-nums"
+      >
         {count}개 선택
       </span>
       {children}
-      <Button variant="ghost" size="xs" onClick={onClear}>
+      <Button variant="ghost" size="sm" onClick={onClear}>
         해제
       </Button>
     </div>
@@ -146,6 +150,8 @@ function agendaSlots(rows: AgendaEntry[]) {
 type AgendaNavigation = {
   day: string
   onDayChange: (value: string) => void
+  today?: string
+  timeZone?: string
   locale: string
   toolbar?: ReactNode
 }
@@ -172,6 +178,8 @@ function AgendaHeader({
   onDayChange,
   locale,
   toolbar,
+  today,
+  timeZone,
   weekly = false,
 }: AgendaNavigation & { weekly?: boolean }) {
   const id = useId()
@@ -196,6 +204,7 @@ function AgendaHeader({
                   if (next) onDayChange(next)
                 }}
                 aria-label="일정 날짜"
+                timeZone={timeZone}
                 locale={locale}
               />
             </div>
@@ -240,6 +249,7 @@ function AgendaHeader({
             aria-pressed={value === day}
             tabIndex={value === day ? 0 : -1}
             data-agenda-day={value}
+            aria-current={today === value ? "date" : undefined}
             className="group flex min-w-0 flex-col items-center gap-1 rounded-lg py-1.5 text-xs text-muted-foreground outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             onClick={() => onDayChange(value)}
             onKeyDown={(event) => {
@@ -275,9 +285,11 @@ function AgendaHeader({
             <span>{agendaDate(locale, value, { weekday: "short" })}</span>
             <span
               className={cn(
-                "grid size-7 place-items-center rounded-full text-sm font-semibold text-foreground tabular-nums transition-colors group-hover:bg-muted motion-reduce:transition-none",
+                "relative grid size-7 place-items-center rounded-full text-sm font-semibold text-foreground tabular-nums transition-colors group-hover:bg-muted motion-reduce:transition-none",
+                value === today &&
+                  "after:absolute after:bottom-0.5 after:mx-auto after:size-[3px] after:rounded-full after:bg-current",
                 value === day &&
-                  "bg-[var(--ui-action,var(--primary))] text-[var(--ui-action-fg,var(--primary-foreground))] group-hover:bg-[var(--ui-action,var(--primary))]"
+                  "bg-[var(--ui-solid,var(--primary))] text-[var(--ui-action-fg,var(--primary-foreground))] group-hover:bg-[var(--ui-solid,var(--primary))]"
               )}
             >
               {agendaDate(locale, value, { day: "numeric" }).replace(/일$/, "")}
@@ -343,7 +355,8 @@ function AgendaWeek({
               month: "long",
               day: "numeric",
             })}
-            className="relative min-w-0 border-s border-border/40"
+            data-selected={value === day || undefined}
+            className="relative min-w-0 border-s border-border/40 data-selected:bg-[color-mix(in_oklab,var(--ui-action,var(--primary))_4%,transparent)]"
           >
             {times.map((hour) => (
               <span
@@ -410,14 +423,19 @@ export function Agenda({
   locale = "ko-KR",
   view = "list",
   toolbar,
+  timeZone,
+  renderEntryAction,
 }: {
   rows: AgendaEntry[]
   day?: string
   onDayChange?: (value: string) => void
   locale?: string
   view?: "list" | "week"
+  timeZone?: string
+  renderEntryAction?: (entry: AgendaEntry) => ReactNode
   toolbar?: ReactNode
 }) {
+  const today = useCalendarDay(timeZone)
   const canNavigate =
     day && onDayChange && !Number.isNaN(new Date(day + "T00:00:00Z").valueOf())
   const showWeek = view === "week" && canNavigate
@@ -433,6 +451,8 @@ export function Agenda({
           rows={rows}
           day={day}
           onDayChange={onDayChange}
+          today={today}
+          timeZone={timeZone}
           locale={locale}
           toolbar={toolbar}
         />
@@ -445,6 +465,8 @@ export function Agenda({
           <AgendaHeader
             day={day}
             onDayChange={onDayChange}
+            today={today}
+            timeZone={timeZone}
             locale={locale}
             toolbar={toolbar}
           />
@@ -495,7 +517,7 @@ export function Agenda({
                           )}
                           aria-hidden
                         />
-                        <span className="min-w-0">
+                        <span className="min-w-0 flex-1 wrap-anywhere break-keep">
                           <span className="font-semibold">{row.title}</span>
                           {row.detail && (
                             <span className="mt-0.5 block text-xs text-muted-foreground">
@@ -503,6 +525,7 @@ export function Agenda({
                             </span>
                           )}
                         </span>
+                        {renderEntryAction?.(row)}
                       </li>
                     ))}
                 </ul>
@@ -529,7 +552,8 @@ export function Carousel({
   pagination?: "banner" | "card"
 }) {
   const [current, setCurrent] = useState(0)
-  const start = useRef<{ x: number; id: number } | null>(null)
+  const start = useRef<{ x: number; id: number; time: number } | null>(null)
+  const moved = useRef(false)
   const [offset, setOffset] = useState(0)
   const [dragging, setDragging] = useState(false)
   const slide = Math.min(current, Math.max(0, slides.length - 1))
@@ -553,24 +577,40 @@ export function Carousel({
       tabIndex={0}
     >
       <div
-        className="cursor-grab touch-pan-y overflow-hidden rounded-2xl bg-muted active:cursor-grabbing"
+        className="cursor-grab touch-pan-y overflow-hidden active:cursor-grabbing"
         data-slot="carousel-slide"
         data-dragging={dragging || undefined}
+        onDragStart={(e) => e.preventDefault()}
+        onClickCapture={(event) => {
+          if (moved.current && event.detail) {
+            event.preventDefault()
+            event.stopPropagation()
+          }
+        }}
         onPointerDown={(e) => {
+          if (!e.isPrimary || e.button !== 0) return
+          // Suppress only the click generated by the preceding drag.
+          moved.current = false
           if (
-            !e.isPrimary ||
-            e.button !== 0 ||
-            (e.target instanceof HTMLElement &&
-              e.target.closest("button,a,input"))
+            e.target instanceof Element &&
+            e.target.closest(
+              "button,input,textarea,select,[contenteditable=true],[role=button]"
+            )
           )
             return
-          start.current = { x: e.clientX, id: e.pointerId }
-          setDragging(true)
-          e.currentTarget.setPointerCapture(e.pointerId)
+          start.current = { x: e.clientX, id: e.pointerId, time: e.timeStamp }
+          if (e.target instanceof Element)
+            e.target.setPointerCapture(e.pointerId)
         }}
         onPointerMove={(e) => {
           if (
-            start.current?.id === e.pointerId &&
+            start.current?.id !== e.pointerId ||
+            (Math.abs(e.clientX - start.current.x) < 5 && !moved.current)
+          )
+            return
+          moved.current = true
+          setDragging(true)
+          if (
             !matchMedia("(prefers-reduced-motion: reduce)").matches &&
             !e.currentTarget.closest('[data-ui-motion="reduce"]')
           ) {
@@ -591,16 +631,19 @@ export function Carousel({
         }}
         onPointerUp={(e) => {
           const previous = start.current
-          if (
-            previous?.id === e.pointerId &&
-            Math.abs(e.clientX - previous.x) > 35
-          )
+          if (previous?.id !== e.pointerId) return
+          const distance = Math.abs(e.clientX - previous.x)
+          const quickSwipe =
+            distance > 35 &&
+            distance / Math.max(1, e.timeStamp - previous.time) > 0.55
+          if (distance >= (e.currentTarget.clientWidth - 16) / 2 || quickSwipe)
             go(slide + (e.clientX < previous.x ? 1 : -1))
           start.current = null
           setDragging(false)
           setOffset(0)
         }}
-        onLostPointerCapture={() => {
+        onLostPointerCapture={(event) => {
+          if (start.current?.id !== event.pointerId) return
           start.current = null
           setDragging(false)
           setOffset(0)
@@ -608,22 +651,34 @@ export function Carousel({
       >
         <div
           data-slot="carousel-track"
-          className="flex select-none"
+          className={cn(
+            "flex select-none",
+            slides.length > 1 && "w-[calc(100%-16px)]"
+          )}
           style={{
             transform:
-              "translateX(calc(" + -slide * 100 + "% + " + offset + "px))",
+              "translateX(calc(" +
+              -slide * 100 +
+              "% + " +
+              (offset + (slide > 0 && slide === slides.length - 1 ? 24 : 0)) +
+              "px))",
           }}
         >
           {slides.map((item, index) => (
             <div
               key={item.id}
-              className="min-w-0 shrink-0 basis-full"
+              className={cn(
+                "min-w-0 shrink-0 basis-full",
+                slides.length > 1 && "pe-2"
+              )}
               aria-roledescription="슬라이드"
               aria-label={item.title ?? index + 1 + " / " + slides.length}
               aria-hidden={index !== slide || undefined}
               inert={index !== slide || undefined}
             >
-              {item.content}
+              <div className="overflow-hidden rounded-2xl bg-muted">
+                {item.content}
+              </div>
             </div>
           ))}
         </div>
@@ -701,20 +756,25 @@ export function ItemCard({
   media,
   action,
 }: {
-  title: string
-  description: string
+  title: ReactNode
+  description: ReactNode
   media?: ReactNode
   action?: ReactNode
 }) {
   return (
-    <article className="flex min-w-0 items-center gap-2.5 rounded-[var(--ui-radius-control,1rem)] border border-border/70 bg-card p-2.5">
+    <article
+      data-slot="item-card"
+      className="flex min-w-0 items-center gap-2.5 rounded-[var(--ui-radius-control,1rem)] border border-border/70 bg-card p-2.5"
+    >
       {media && (
         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted [&_svg]:size-4">
           {media}
         </span>
       )}
       <div className="min-w-0 flex-1">
-        <h3 className="text-sm font-medium break-words">{title}</h3>
+        <h3 className="text-sm font-medium [overflow-wrap:anywhere]">
+          {title}
+        </h3>
         <p className="text-xs text-muted-foreground">{description}</p>
       </div>
       {action}
@@ -738,15 +798,27 @@ export function KPI({
   value,
   unit,
   trend,
+  previous,
+  comparison,
   loading,
 }: {
   label: string
   value: number
   unit?: string
   trend?: number
+  previous?: number | null
+  comparison?: string
   loading?: boolean
 }) {
   const format = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 1 })
+  const ratio =
+    previous === undefined
+      ? trend
+      : previous === null || previous === 0
+        ? null
+        : (100 * (value - previous)) / Math.abs(previous)
+  const change =
+    ratio != null && Number.isFinite(ratio) ? Math.round(ratio * 10) / 10 : null
   return (
     <Card className="min-w-0 gap-0 py-3">
       <CardContent className="px-3">
@@ -755,29 +827,35 @@ export function KPI({
           aria-busy={loading}
           className="mt-1 flex flex-wrap items-baseline gap-1"
         >
-          <strong className="text-2xl font-semibold tracking-tight tabular-nums">
-            {loading ? "—" : format.format(value)}
+          <strong className="min-w-0 text-2xl font-semibold tracking-tight [overflow-wrap:anywhere] tabular-nums">
+            {loading || !Number.isFinite(value) ? "—" : format.format(value)}
           </strong>
           {unit && <span className="text-xs">{unit}</span>}
         </p>
-        {trend !== undefined && !loading && (
-          <p
-            className={cn(
-              "mt-1 flex items-center gap-1 text-xs",
-              trend === 0
-                ? "text-muted-foreground"
-                : trend > 0
-                  ? "text-emerald-700 dark:text-emerald-300"
-                  : "text-red-700 dark:text-red-300"
-            )}
-          >
-            {trend === 0 ? null : trend > 0 ? (
-              <ArrowUpRight size={12} aria-hidden />
+        {ratio !== undefined && !loading && (
+          <p className="mt-1 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-xs text-muted-foreground tabular-nums">
+            {comparison && <span>{comparison}</span>}
+            {change === null ? (
+              "비교 불가"
             ) : (
-              <ArrowDownRight size={12} aria-hidden />
+              <span
+                className={cn(
+                  "inline-flex items-center gap-0.5",
+                  change > 0 && "text-emerald-700 dark:text-emerald-300",
+                  change < 0 && "text-red-700 dark:text-red-300"
+                )}
+              >
+                {change === 0 ? null : change > 0 ? (
+                  <ArrowUpRight size={12} aria-hidden />
+                ) : (
+                  <ArrowDownRight size={12} aria-hidden />
+                )}
+                <span>
+                  {change > 0 ? "+" : ""}
+                  {format.format(Math.abs(change) === 0 ? 0 : change)}%
+                </span>
+              </span>
             )}
-            {trend > 0 ? "+" : ""}
-            {format.format(trend)}%
           </p>
         )}
       </CardContent>
@@ -803,22 +881,59 @@ export function KPIGroup({
 }
 export function Timeline({
   events,
+  collapsibleDetails = false,
 }: {
-  events: { id: string; time: string; label: string; detail?: string }[]
+  collapsibleDetails?: boolean
+  events: { id: string; time: string; label: string; detail?: ReactNode }[]
 }) {
   return (
-    <ol className="space-y-3 border-s ps-4">
+    <ol className="grid min-w-0 grid-cols-[fit-content(35%)_1fr] gap-x-3">
       {events.map((event) => (
-        <li key={event.id} className="relative">
-          <span
-            aria-hidden
-            className="absolute -start-[20px] top-1 size-2 rounded-full bg-[var(--ui-action,var(--primary))]"
-          />
-          <p className="text-xs text-muted-foreground">{event.time}</p>
-          <strong className="text-sm font-medium">{event.label}</strong>
-          {event.detail && (
-            <p className="text-xs text-muted-foreground">{event.detail}</p>
-          )}
+        <li
+          key={event.id}
+          className="col-span-2 grid grid-cols-subgrid items-start [overflow-wrap:anywhere]"
+        >
+          <p className="text-xs leading-5 text-muted-foreground tabular-nums">
+            {event.time}
+          </p>
+          <div className="relative min-w-0 ps-5 pb-4 before:absolute before:start-[3.5px] before:top-2.5 before:-bottom-2.5 before:w-px before:bg-border [li:last-child>&]:pb-0 [li:last-child>&]:before:hidden">
+            <span
+              data-slot="timeline-dot"
+              aria-hidden
+              className="absolute start-0 top-1.5 size-2 rounded-full bg-[var(--ui-action,var(--primary))] ring-2 ring-card"
+            />
+            {collapsibleDetails && event.detail ? (
+              <details className="group/entry">
+                <summary
+                  aria-label={event.time + " " + event.label}
+                  className={cn(
+                    "-my-1.5 flex min-h-8 cursor-pointer list-none items-center justify-between gap-1 rounded-md py-1.5 text-sm leading-5",
+                    focus
+                  )}
+                >
+                  <strong className="font-medium">{event.label}</strong>
+                  <ChevronRight
+                    className="size-3.5 shrink-0 text-muted-foreground group-open/entry:rotate-90 motion-safe:transition-transform"
+                    aria-hidden
+                  />
+                </summary>
+                <div className="mt-1 text-xs leading-5 text-muted-foreground">
+                  {event.detail}
+                </div>
+              </details>
+            ) : (
+              <>
+                <strong className="block text-sm leading-5 font-medium">
+                  {event.label}
+                </strong>
+                {event.detail && (
+                  <div className="mt-0.5 text-xs leading-5 text-muted-foreground">
+                    {event.detail}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </li>
       ))}
     </ol>
@@ -828,11 +943,13 @@ export function Widget({
   title,
   action,
   status = "ready",
+  keepContent = false,
   children,
 }: {
   title: string
   action?: ReactNode
   status?: "loading" | "ready" | "error"
+  keepContent?: boolean
   children: ReactNode
 }) {
   const id = useId()
@@ -848,17 +965,19 @@ export function Widget({
         </h3>
         {action}
       </div>
+      {(keepContent || status === "ready") && children}
       {status === "loading" ? (
         <p role="status" className="text-sm text-muted-foreground">
           불러오고 있어요…
         </p>
       ) : status === "error" ? (
-        <p role="alert" className="text-sm text-destructive">
+        <p
+          role="alert"
+          className="text-sm text-[var(--ui-error-text,var(--destructive))]"
+        >
           불러오지 못했어요.
         </p>
-      ) : (
-        children
-      )}
+      ) : null}
     </section>
   )
 }
@@ -882,19 +1001,19 @@ export function ListView({
   return (
     <fieldset
       aria-label="항목 선택"
-      className="divide-y divide-border overflow-hidden rounded-2xl border bg-popover"
+      className="min-w-0 divide-y divide-border overflow-hidden rounded-2xl border bg-popover"
     >
       {items.map((item) => (
         <label
           key={item.id}
           className={cn(
-            "relative flex gap-2 p-2.5 text-sm transition-colors first:rounded-t-[inherit] last:rounded-b-[inherit] focus-within:ring-2 focus-within:ring-[var(--ui-focus,var(--ring))] focus-within:ring-inset motion-reduce:transition-none",
+            "relative flex min-h-11 items-center gap-2.5 bg-clip-padding p-2.5 text-sm transition-colors first:rounded-t-[inherit] last:rounded-b-[inherit] focus-within:ring-2 focus-within:ring-[var(--ui-focus,var(--ring))] focus-within:ring-inset motion-reduce:transition-none",
             item.disabled ? "opacity-50" : "cursor-pointer hover:bg-muted/50",
             value === item.id && "bg-muted"
           )}
         >
           <input
-            className="accent-[var(--ui-solid,var(--ui-action,var(--primary)))]"
+            className="size-4 shrink-0 accent-[var(--ui-solid,var(--ui-action,var(--primary)))]"
             type="radio"
             name={id}
             value={item.id}
@@ -902,7 +1021,7 @@ export function ListView({
             checked={value === item.id}
             onChange={() => onValueChange(item.id)}
           />
-          <span className="grid">
+          <span className="grid min-w-0 gap-0.5 [overflow-wrap:anywhere]">
             <span>{item.label}</span>
             {item.detail && (
               <span className="text-xs text-muted-foreground">
@@ -1043,7 +1162,7 @@ export function PointMap({
                   : 0
               }
               className={cn(
-                "absolute grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border bg-popover text-popover-foreground shadow-sm aria-pressed:bg-[var(--ui-solid,var(--ui-action,var(--primary)))] aria-pressed:text-[var(--ui-action-fg,var(--primary-foreground))]",
+                "absolute grid size-7 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border bg-popover text-popover-foreground shadow-sm aria-pressed:z-10 aria-pressed:bg-[var(--ui-solid,var(--ui-action,var(--primary)))] aria-pressed:text-[var(--ui-action-fg,var(--primary-foreground))]",
                 focus
               )}
               style={{
@@ -1057,9 +1176,32 @@ export function PointMap({
             </button>
           ))}
         </div>
-        <div className="absolute right-1 bottom-1 flex gap-1">
+        {selected &&
+          Math.abs(selected.x - view.x) * zoom <= 0.5 &&
+          Math.abs(selected.y - view.y) * zoom <= 0.5 && (
+            <span
+              aria-hidden
+              data-slot="map-point-label"
+              className="pointer-events-none absolute z-10 max-w-[min(8rem,90%)] -translate-x-1/2 truncate rounded-lg bg-popover px-2 py-1 text-xs font-medium text-popover-foreground shadow-sm"
+              style={{
+                left:
+                  "clamp(min(4.25rem,50%), " +
+                  (50 + (selected.x - view.x) * 100 * zoom) +
+                  "%, max(50%,100% - 4.25rem))",
+                top:
+                  "clamp(4px, " +
+                  (50 + (selected.y - view.y) * 100 * zoom) +
+                  "% + " +
+                  ((selected.y - view.y) * zoom < -0.12 ? "19px" : "-43px") +
+                  ", 100% - 28px)",
+              }}
+            >
+              {selected.label}
+            </span>
+          )}
+        <div className="absolute right-1 bottom-1 z-10 flex gap-1">
           <Button
-            size="icon-xs"
+            size="icon-sm"
             variant="outline"
             aria-label="축소"
             disabled={zoom <= 1}
@@ -1068,7 +1210,7 @@ export function PointMap({
             −
           </Button>
           <Button
-            size="icon-xs"
+            size="icon-sm"
             variant="outline"
             aria-label="확대"
             disabled={zoom >= 2.5}
@@ -1082,7 +1224,7 @@ export function PointMap({
         {points.map((point) => (
           <li key={point.id}>
             <Button
-              size="xs"
+              size="sm"
               variant={point.id === value ? "secondary" : "ghost"}
               aria-pressed={point.id === value}
               onClick={() => choose(point)}

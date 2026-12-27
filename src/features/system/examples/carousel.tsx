@@ -49,7 +49,7 @@ export default function Example({
 }: { pagination?: "thumbnail" | "banner" | "card" } = {}) {
   const thumbnails = pagination === "thumbnail"
   return (
-    <div className="w-full max-w-60">
+    <div className="w-full max-w-64">
       <Carousel
         pagination={thumbnails ? undefined : pagination}
         slides={

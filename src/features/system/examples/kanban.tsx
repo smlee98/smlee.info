@@ -1,8 +1,13 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 
-import { Kanban } from "@/components/ui/interactive-display"
+import { Button } from "@/components/ui/button"
+import {
+  Kanban,
+  moveKanbanTask,
+  type KanbanTask,
+} from "@/components/ui/interactive-display"
 
 const lanes = [
   { id: "todo", label: "할 일" },
@@ -40,29 +45,48 @@ export default function Example() {
       tag: "검증",
     },
   ])
+
+  const [previous, setPrevious] = useState<{
+    items: typeof tasks
+    id: string
+  }>()
+  const board = useRef<HTMLDivElement>(null)
+  function move(task: KanbanTask, before?: string) {
+    const next = moveKanbanTask(tasks, task, before)
+    if (next === tasks) return
+    setPrevious({ items: tasks, id: task.id })
+    setTasks(next)
+  }
   return (
-    <div className="w-full max-w-2xl min-w-0">
-      <Kanban
-        tasks={tasks}
-        lanes={lanes}
-        onChange={(item) =>
-          setTasks((current) =>
-            current.map((task) =>
-              task.id === item.id ? { ...task, ...item } : task
+    <div className="@container grid w-full max-w-2xl min-w-0 gap-1" ref={board}>
+      <Kanban tasks={tasks} lanes={lanes} onMove={move} onChange={move} />
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <span className="me-auto ps-1 text-xs text-muted-foreground @min-[27.5rem]:hidden">
+          {lanes.length}개 열 · 좌우로 넘기기
+        </span>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={!previous}
+
+          onClick={() => {
+            if (!previous) return
+            setTasks(previous.items)
+            setPrevious(undefined)
+            requestAnimationFrame(() =>
+              Array.from(
+                board.current?.querySelectorAll<HTMLElement>(
+                  "[data-task-id]"
+                ) ?? []
+              )
+                .find((item) => item.dataset.taskId === previous.id)
+                ?.focus()
             )
-          )
-        }
-        onMove={(task, beforeId) =>
-          setTasks((items) => {
-            const old = items.find((item) => item.id === task.id)
-            if (!old) return items
-            const next = items.filter((item) => item.id !== task.id)
-            const at = next.findIndex((item) => item.id === beforeId)
-            next.splice(at < 0 ? next.length : at, 0, { ...old, ...task })
-            return next
-          })
-        }
-      />
+          }}
+        >
+          이동 되돌리기
+        </Button>
+      </div>
     </div>
   )
 }

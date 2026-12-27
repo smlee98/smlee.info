@@ -13,7 +13,7 @@
   "files": [
     {
       "path": "src/features/system/examples/item-card-group.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { BookOpen, File, Image } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { ItemCard, ItemCardGroup } from \"@/components/ui/display\"\n\nconst data = [\n  { title: \"디자인 가이드\", Icon: BookOpen },\n  { title: \"발표 자료\", Icon: File },\n  { title: \"키 비주얼\", Icon: Image },\n]\nexport default function Example() {\n  const [selected, setSelected] = useState(data[0].title)\n  return (\n    <ItemCardGroup className=\"w-full max-w-60\">\n      {data.map(({ title, Icon }) => (\n        <li key={title}>\n          <ItemCard\n            title={title}\n            description=\"팀 자료실\"\n            media={<Icon />}\n            action={\n              <Button\n                size=\"xs\"\n                variant={selected === title ? \"secondary\" : \"ghost\"}\n                aria-label={title + \" 선택\"}\n                aria-pressed={selected === title}\n                onClick={() => setSelected(title)}\n              >\n                {selected === title ? \"선택됨\" : \"선택\"}\n              </Button>\n            }\n          />\n        </li>\n      ))}\n    </ItemCardGroup>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { BookOpen, File, Image } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { ItemCard, ItemCardGroup } from \"@/components/ui/display\"\n\nconst data = [\n  { title: \"디자인 시스템 사용 가이드\", Icon: BookOpen },\n  { title: \"발표 자료\", Icon: File },\n  { title: \"키 비주얼\", Icon: Image },\n]\nexport default function Example() {\n  const [selected, setSelected] = useState(data[0].title)\n  return (\n    <div className=\"@container w-full max-w-xl\">\n      <ItemCardGroup\n        aria-label=\"팀 자료실\"\n        className=\"mx-auto w-full max-w-72 @min-[30rem]:max-w-none @min-[30rem]:grid-cols-3 @min-[30rem]:[&_article]:h-full @min-[30rem]:[&_article]:flex-col @min-[30rem]:[&_article]:items-start @min-[30rem]:[&_article>span]:aspect-[5/2] @min-[30rem]:[&_article>span]:h-auto @min-[30rem]:[&_article>span]:w-full @min-[30rem]:[&_button]:mt-auto @min-[30rem]:[&_button]:w-full\"\n      >\n        {data.map(({ title, Icon }) => (\n          <li\n            key={title}\n            className=\"min-w-0 rounded-[var(--ui-radius-control,1rem)] has-aria-pressed:ring-1 has-aria-pressed:ring-[var(--ui-action,var(--primary))]\"\n          >\n            <ItemCard\n              title={title}\n              description=\"팀 자료실\"\n              media={<Icon />}\n              action={\n                <Button\n                  size=\"sm\"\n                  variant={selected === title ? \"secondary\" : \"ghost\"}\n                  aria-label={title + \" 선택\"}\n                  aria-pressed={selected === title}\n                  onClick={() => setSelected(title)}\n                >\n                  {selected === title ? \"선택됨\" : \"선택\"}\n                </Button>\n              }\n            />\n          </li>\n        ))}\n      </ItemCardGroup>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/item-card-group.tsx"
     }
@@ -24,6 +24,7 @@
         "name": "ItemCardGroup",
         "path": "@/components/ui/display",
         "props": [
+          "aria-label",
           "className"
         ]
       },
@@ -82,12 +83,12 @@
         "fields": [
           {
             "name": "title",
-            "type": "string",
+            "type": "ReactNode",
             "optional": false
           },
           {
             "name": "description",
-            "type": "string",
+            "type": "ReactNode",
             "optional": false
           },
           {
@@ -131,6 +132,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -138,6 +144,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

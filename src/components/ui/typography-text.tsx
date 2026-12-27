@@ -1,9 +1,9 @@
 import { cn } from "@/lib/utils"
 
 const styles = {
-  h1: "text-3xl font-semibold tracking-tight text-balance",
-  h2: "text-2xl font-semibold tracking-tight text-balance",
-  h3: "text-xl font-semibold tracking-tight",
+  h1: "text-3xl leading-[1.3] font-semibold tracking-tight text-balance",
+  h2: "text-2xl leading-[1.35] font-semibold tracking-tight text-balance",
+  h3: "text-xl leading-[1.4] font-semibold tracking-tight",
   h4: "text-lg font-semibold",
   p: "text-sm/6 text-pretty",
   small: "text-xs/5 text-muted-foreground",

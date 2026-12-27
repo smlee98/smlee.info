@@ -32,7 +32,7 @@ export function AvatarFallback({
     <Primitive.Fallback
       data-slot="avatar-fallback"
       className={cn(
-        "grid size-full place-items-center bg-secondary text-secondary-foreground",
+        "grid size-full place-items-center rounded-[inherit] bg-secondary leading-none text-secondary-foreground",
         className
       )}
       {...props}
@@ -71,23 +71,42 @@ export function AvatarGroup({
   children,
   max,
   ...props
-}: React.ComponentProps<"div"> & { max?: number }) {
+}: { max?: number } & (
+  | (React.ComponentProps<"div"> & { as?: "div" })
+  | (React.ComponentProps<"span"> & { as: "span" })
+)) {
   const items = Children.toArray(children)
-  return (
-    <div
-      data-slot="avatar-group"
-      className={cn(
-        "isolate flex items-center -space-x-2.5 *:ring-2 *:ring-background",
-        className
-      )}
-      {...props}
-    >
-      {items.slice(0, max)}
-      {max != null && items.length > max && (
-        <AvatarGroupCount aria-label={"외 " + (items.length - max) + "명"}>
-          +{items.length - max}
+  const visible =
+    max !== undefined && Number.isFinite(max)
+      ? Math.min(items.length, Math.max(0, Math.floor(max)))
+      : items.length
+  const hidden = items.length - visible
+  const body = (
+    <>
+      {items.slice(0, visible)}
+      {hidden > 0 && (
+        <AvatarGroupCount aria-label={"외 " + hidden + "명"}>
+          +{hidden}
         </AvatarGroupCount>
       )}
-    </div>
+    </>
+  )
+  const classes = cn(
+    "isolate flex items-center -space-x-2.5 *:ring-2 *:ring-[color:var(--ui-avatar-surface,var(--background))]",
+    className
+  )
+  if (props.as === "span") {
+    const { as: Tag, ...rest } = props
+    return (
+      <Tag data-slot="avatar-group" className={classes} {...rest}>
+        {body}
+      </Tag>
+    )
+  }
+  const { as: Tag = "div", ...rest } = props
+  return (
+    <Tag data-slot="avatar-group" className={classes} {...rest}>
+      {body}
+    </Tag>
   )
 }

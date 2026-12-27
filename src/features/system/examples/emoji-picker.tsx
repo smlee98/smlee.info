@@ -14,7 +14,7 @@ export default function Example() {
       >
         잘했어요! <span>{emoji}</span>
       </p>
-      <EmojiPicker onValueChange={setEmoji} />
+      <EmojiPicker value={emoji} onValueChange={setEmoji} />
     </div>
   )
 }

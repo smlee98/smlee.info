@@ -5,12 +5,13 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
+    "https://smlee.info/r/button.json",
     "https://smlee.info/r/separator.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/separator.tsx",
-      "content": "\"use client\"\n\nimport { Separator } from \"@/components/ui/separator\"\n\nexport default function Example() {\n  return (\n    <div className=\"w-full max-w-56 text-sm tabular-nums\">\n      <div className=\"flex h-5 items-center gap-2 text-muted-foreground\">\n        보관함 <Separator orientation=\"vertical\" /> 월간 이용권\n        <span className=\"ms-auto\">9,900원</span>\n      </div>\n      <Separator decorative={false} className=\"my-3.5\" />\n      <div className=\"flex justify-between font-semibold\">\n        합계<span>9,900원</span>\n      </div>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Separator } from \"@/components/ui/separator\"\n\nexport default function Example() {\n  const [annual, setAnnual] = useState(false)\n  return (\n    <div className=\"w-full max-w-56 text-sm tabular-nums\">\n      <div\n        role=\"group\"\n        aria-label=\"이용권 선택\"\n        className=\"flex items-center gap-2\"\n      >\n        <Button\n          variant=\"ghost\"\n          size=\"sm\"\n          className=\"flex-1 px-1 text-muted-foreground aria-pressed:bg-muted aria-pressed:font-semibold aria-pressed:text-foreground\"\n          aria-pressed={!annual}\n          onClick={() => setAnnual(false)}\n        >\n          월간 이용권\n        </Button>\n        <Separator\n          orientation=\"vertical\"\n          className=\"h-4 data-vertical:self-center\"\n        />\n        <Button\n          variant=\"ghost\"\n          size=\"sm\"\n          className=\"flex-1 px-1 text-muted-foreground aria-pressed:bg-muted aria-pressed:font-semibold aria-pressed:text-foreground\"\n          aria-pressed={annual}\n          onClick={() => setAnnual(true)}\n        >\n          연간 이용권\n        </Button>\n      </div>\n      <Separator decorative={false} className=\"my-3\" />\n      <div className=\"flex h-8 items-center justify-between px-2 font-semibold\">\n        <span>합계</span>\n        <span role=\"status\">{annual ? \"99,000원\" : \"9,900원\"}</span>\n      </div>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/separator.tsx"
     }
@@ -18,16 +19,127 @@
   "meta": {
     "usage": [
       {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant",
+          "size",
+          "className",
+          "aria-pressed",
+          "onClick"
+        ]
+      },
+      {
         "name": "Separator",
         "path": "@/components/ui/separator",
         "props": [
           "orientation",
-          "decorative",
-          "className"
+          "className",
+          "decorative"
         ]
       }
     ],
     "api": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "Separator",
         "path": "@/components/ui/separator",

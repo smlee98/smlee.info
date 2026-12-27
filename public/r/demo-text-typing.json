@@ -4,7 +4,8 @@
   "title": "TextTyping",
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [
-    "lucide-react"
+    "lucide-react",
+    "motion"
   ],
   "registryDependencies": [
     "https://smlee.info/r/button.json",
@@ -13,7 +14,7 @@
   "files": [
     {
       "path": "src/features/system/examples/text-typing.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Play } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { TextTyping } from \"@/components/ui/lab-text\"\n\nconst messages = {\n  \"한 줄 알림\": \"저장했어요.\",\n  \"두 줄 안내\": \"준비됐어요.\\n이어서 시작해요.\",\n}\n\nfunction TypingPreview({ text }: { text: string }) {\n  const [run, replay] = useState(0)\n  return (\n    <div className=\"grid w-full max-w-60 gap-3\">\n      <div className=\"rounded-2xl border bg-background px-4 py-3.5 shadow-xs\">\n        <p className=\"text-xs font-medium text-muted-foreground\">저장 알림</p>\n        <p className=\"mt-1.5 min-h-[2lh] text-lg leading-7 font-semibold tracking-tight whitespace-pre-wrap\">\n          <TextTyping key={run} text={text} active={run > 0} />\n        </p>\n      </div>\n      <Button\n        type=\"button\"\n        variant=\"secondary\"\n        size=\"sm\"\n        className=\"mx-auto motion-reduce:hidden [[data-ui-motion=reduce]_&]:hidden\"\n        onClick={(event) => {\n          if (!event.currentTarget.closest('[data-ui-motion=\"reduce\"]'))\n            replay((n) => n + 1)\n        }}\n      >\n        <Play aria-hidden />\n        {run > 0 ? \"타이핑 다시 재생\" : \"타이핑 재생\"}\n      </Button>\n    </div>\n  )\n}\n\nexport default function Example({\n  message = \"한 줄 알림\",\n}: { message?: keyof typeof messages } = {}) {\n  return <TypingPreview key={message} text={messages[message]} />\n}\n",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { Pause, Play } from \"lucide-react\"\nimport { useInView, usePageInView } from \"motion/react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { TextTyping } from \"@/components/ui/lab-text\"\n\nconst messages = {\n  \"한 줄 알림\": \"저장했어요.\",\n  \"두 줄 안내\": \"준비됐어요.\\n이어서 시작해요.\",\n}\n\nfunction TypingPreview({ text }: { text: string }) {\n  const [run, replay] = useState(0)\n  const [phase, setPhase] = useState<\"idle\" | \"typing\" | \"paused\" | \"done\">(\n    \"idle\"\n  )\n  const region = useRef<HTMLDivElement>(null)\n  const visible = useInView(region)\n  const foreground = usePageInView()\n  const running = phase === \"typing\"\n  const paused = phase === \"paused\"\n  const action = running\n    ? \"타이핑 일시 정지\"\n    : paused\n      ? \"타이핑 이어서 재생\"\n      : phase === \"done\"\n        ? \"타이핑 다시 재생\"\n        : \"타이핑 재생\"\n  return (\n    <div ref={region} className=\"grid w-full max-w-60 gap-3\">\n      <div className=\"rounded-2xl border bg-background px-4 py-3.5 shadow-xs\">\n        <p className=\"text-xs font-medium text-muted-foreground\">\n          {text.includes(\"\\n\") ? \"시작 안내\" : \"저장 알림\"}\n        </p>\n        <p className=\"mt-1.5 min-h-[2lh] text-lg leading-7 font-semibold tracking-tight whitespace-pre-wrap\">\n          <TextTyping\n            key={run}\n            text={text}\n            active={run > 0}\n            paused={paused || !visible || !foreground}\n            onComplete={() => setPhase(\"done\")}\n          />\n        </p>\n      </div>\n      <Button\n        type=\"button\"\n        variant=\"secondary\"\n        size=\"sm\"\n        data-preview-playing={running ? \"\" : undefined}\n        className=\"mx-auto motion-reduce:hidden [[data-ui-motion=reduce]_&]:hidden\"\n        onClick={(event) => {\n          if (event.currentTarget.closest('[data-ui-motion=\"reduce\"]')) return\n          if (!running && !paused) replay((n) => n + 1)\n          setPhase(running ? \"paused\" : \"typing\")\n        }}\n      >\n        {running ? <Pause aria-hidden /> : <Play aria-hidden />}\n        {action}\n      </Button>\n    </div>\n  )\n}\n\nexport default function Example({\n  message = \"한 줄 알림\",\n}: { message?: keyof typeof messages } = {}) {\n  return <TypingPreview key={message} text={messages[message]} />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/text-typing.tsx"
     }
@@ -26,7 +27,9 @@
         "props": [
           "key",
           "text",
-          "active"
+          "active",
+          "paused",
+          "onComplete"
         ]
       },
       {
@@ -36,6 +39,7 @@
           "type",
           "variant",
           "size",
+          "data-preview-playing",
           "className",
           "onClick"
         ]
@@ -56,6 +60,16 @@
             "type": "boolean",
             "optional": true,
             "defaultValue": "true"
+          },
+          {
+            "name": "paused",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onComplete",
+            "type": "(() => void)",
+            "optional": true
           }
         ]
       },
@@ -88,6 +102,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -95,6 +114,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

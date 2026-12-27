@@ -49,6 +49,7 @@ export default function Example({
     <div ref={region} className="grid w-full max-w-72 min-w-0 gap-3">
       <div
         className="grid min-w-0 gap-2 [mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)]"
+        data-slot="marquee-lines"
         role="group"
         aria-label="문서 주제"
       >
@@ -63,6 +64,7 @@ export default function Example({
       </div>
       <Button
         variant="ghost"
+        data-preview-playing={moving ? "" : undefined}
         size="sm"
         className="justify-self-center motion-reduce:hidden [[data-ui-motion=reduce]_&]:hidden"
         onClick={() => setPlaying((previous) => !previous)}

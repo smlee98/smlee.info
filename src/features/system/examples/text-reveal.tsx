@@ -16,7 +16,9 @@ function RevealPreview({ unit }: { unit: "line" | "character" }) {
         <p className="mb-2 text-xs font-medium text-muted-foreground">
           오늘의 문장
         </p>
+        <span className="sr-only">{lines.join(" ")}</span>
         <div
+          aria-hidden="true"
           key={run}
           className="min-h-14 text-lg leading-7 font-semibold tracking-tight"
         >
@@ -29,9 +31,9 @@ function RevealPreview({ unit }: { unit: "line" | "character" }) {
           ) : unit === "line" ? (
             <TextLineReveal lines={lines} />
           ) : (
-            lines.map((line) => (
+            lines.map((line, index) => (
               <p key={line} className="py-[.08em]">
-                <TextStagger text={line} />
+                <TextStagger text={line} delay={index * 180} />
               </p>
             ))
           )}

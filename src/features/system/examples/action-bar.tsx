@@ -22,17 +22,22 @@ export default function Example() {
   const batch = batches.at(-1)
   const archived = batches.flat()
   const heading = useRef<HTMLHeadingElement>(null)
-  const restoreFocus = useRef(false)
+  const restoreFocus = useRef<"list" | "heading" | null>(null)
+  const list = useRef<HTMLDivElement>(null)
   const items = documents.filter(({ name }) => !archived.includes(name))
 
   useLayoutEffect(() => {
     if (!restoreFocus.current) return
-    restoreFocus.current = false
-    heading.current?.focus()
+    const target =
+      restoreFocus.current === "list"
+        ? list.current?.querySelector<HTMLElement>('[role="checkbox"]')
+        : null
+    restoreFocus.current = null
+    ;(target ?? heading.current)?.focus({ preventScroll: true })
   }, [batches, selection])
 
   function clear() {
-    restoreFocus.current = true
+    restoreFocus.current = "list"
     setSelection([])
   }
 
@@ -51,11 +56,16 @@ export default function Example() {
             {items.length}개
           </span>
         </div>
-        <div className="min-h-21 border-t border-border/70">
+        <div
+          ref={list}
+          role="group"
+          aria-label="문서 목록"
+          className="min-h-21 border-t border-border/70"
+        >
           {items.map(({ name, date }) => (
             <label
               key={name}
-              className="flex min-h-10.5 cursor-pointer items-center gap-2.5 border-b border-border/70 px-3 text-sm transition-colors last:border-b-0 hover:bg-muted/50 has-[[data-state=checked]]:bg-[color-mix(in_srgb,var(--ui-action)_8%,transparent)] motion-reduce:transition-none"
+              className="flex min-h-10.5 cursor-pointer items-center gap-2.5 border-b border-border/70 px-3 text-sm transition-colors last:border-b-0 hover:bg-muted/50 has-[[data-state=checked]]:bg-[color-mix(in_srgb,var(--ui-action,var(--primary))_8%,transparent)] motion-reduce:transition-none"
             >
               <Checkbox
                 aria-label={name}
@@ -110,7 +120,7 @@ export default function Example() {
               size="sm"
               className="ms-auto"
               onClick={() => {
-                restoreFocus.current = true
+                restoreFocus.current = "heading"
                 setBatches((current) => current.slice(0, -1))
                 toast.success(
                   batch.length + "개 복원했어요.",

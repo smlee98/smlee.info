@@ -5,12 +5,13 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
+    "https://smlee.info/r/button.json",
     "https://smlee.info/r/interactive-display.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/kanban.tsx",
-      "content": "\"use client\"\r\n\r\nimport { useState } from \"react\"\r\n\r\nimport { Kanban } from \"@/components/ui/interactive-display\"\r\n\r\nconst lanes = [\r\n  { id: \"todo\", label: \"할 일\" },\r\n  { id: \"doing\", label: \"진행 중\" },\r\n  { id: \"done\", label: \"완료\" },\r\n]\r\nexport default function Example() {\r\n  const [tasks, setTasks] = useState([\r\n    {\r\n      id: \"1\",\r\n      label: \"피드백 정리\",\r\n      lane: \"todo\",\r\n      detail: \"사용성 테스트 3건\",\r\n      tag: \"리서치\",\r\n    },\r\n    {\r\n      id: \"2\",\r\n      label: \"가이드 작성\",\r\n      lane: \"doing\",\r\n      detail: \"카드 사용 규칙\",\r\n      tag: \"문서\",\r\n    },\r\n    {\r\n      id: \"3\",\r\n      label: \"구성 검토\",\r\n      lane: \"todo\",\r\n      detail: \"첫 화면 정리\",\r\n      tag: \"디자인\",\r\n    },\r\n    {\r\n      id: \"4\",\r\n      label: \"동작 확인\",\r\n      lane: \"done\",\r\n      detail: \"키보드와 터치\",\r\n      tag: \"검증\",\r\n    },\r\n  ])\r\n  return (\r\n    <div className=\"w-full max-w-2xl min-w-0\">\r\n      <Kanban\r\n        tasks={tasks}\r\n        lanes={lanes}\r\n        onChange={(item) =>\r\n          setTasks((current) =>\r\n            current.map((task) =>\r\n              task.id === item.id ? { ...task, ...item } : task\r\n            )\r\n          )\r\n        }\r\n        onMove={(task, beforeId) =>\r\n          setTasks((items) => {\r\n            const old = items.find((item) => item.id === task.id)\r\n            if (!old) return items\r\n            const next = items.filter((item) => item.id !== task.id)\r\n            const at = next.findIndex((item) => item.id === beforeId)\r\n            next.splice(at < 0 ? next.length : at, 0, { ...old, ...task })\r\n            return next\r\n          })\r\n        }\r\n      />\r\n    </div>\r\n  )\r\n}\r\n",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Kanban,\n  moveKanbanTask,\n  type KanbanTask,\n} from \"@/components/ui/interactive-display\"\n\nconst lanes = [\n  { id: \"todo\", label: \"할 일\" },\n  { id: \"doing\", label: \"진행 중\" },\n  { id: \"done\", label: \"완료\" },\n]\nexport default function Example() {\n  const [tasks, setTasks] = useState([\n    {\n      id: \"1\",\n      label: \"피드백 정리\",\n      lane: \"todo\",\n      detail: \"사용성 테스트 3건\",\n      tag: \"리서치\",\n    },\n    {\n      id: \"2\",\n      label: \"가이드 작성\",\n      lane: \"doing\",\n      detail: \"카드 사용 규칙\",\n      tag: \"문서\",\n    },\n    {\n      id: \"3\",\n      label: \"구성 검토\",\n      lane: \"todo\",\n      detail: \"첫 화면 정리\",\n      tag: \"디자인\",\n    },\n    {\n      id: \"4\",\n      label: \"동작 확인\",\n      lane: \"done\",\n      detail: \"키보드와 터치\",\n      tag: \"검증\",\n    },\n  ])\n\n  const [previous, setPrevious] = useState<{\n    items: typeof tasks\n    id: string\n  }>()\n  const board = useRef<HTMLDivElement>(null)\n  function move(task: KanbanTask, before?: string) {\n    const next = moveKanbanTask(tasks, task, before)\n    if (next === tasks) return\n    setPrevious({ items: tasks, id: task.id })\n    setTasks(next)\n  }\n  return (\n    <div className=\"@container grid w-full max-w-2xl min-w-0 gap-1\" ref={board}>\n      <Kanban tasks={tasks} lanes={lanes} onMove={move} onChange={move} />\n      <div className=\"flex flex-wrap items-center justify-end gap-2\">\n        <span className=\"me-auto ps-1 text-xs text-muted-foreground @min-[27.5rem]:hidden\">\n          {lanes.length}개 열 · 좌우로 넘기기\n        </span>\n        <Button\n          variant=\"ghost\"\n          size=\"sm\"\n          disabled={!previous}\n\n          onClick={() => {\n            if (!previous) return\n            setTasks(previous.items)\n            setPrevious(undefined)\n            requestAnimationFrame(() =>\n              Array.from(\n                board.current?.querySelectorAll<HTMLElement>(\n                  \"[data-task-id]\"\n                ) ?? []\n              )\n                .find((item) => item.dataset.taskId === previous.id)\n                ?.focus()\n            )\n          }}\n        >\n          이동 되돌리기\n        </Button>\n      </div>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/kanban.tsx"
     }
@@ -23,8 +24,18 @@
         "props": [
           "tasks",
           "lanes",
-          "onChange",
-          "onMove"
+          "onMove",
+          "onChange"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant",
+          "size",
+          "disabled",
+          "onClick"
         ]
       }
     ],
@@ -56,6 +67,126 @@
           {
             "name": "onMove",
             "type": "((task: KanbanTask, beforeId?: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "renderMenu",
+            "type": "((task: KanbanTask) => ReactNode)",
+            "optional": true
+          },
+          {
+            "name": "renderTask",
+            "type": "((task: KanbanTask) => ReactNode)",
+            "optional": true
+          },
+          {
+            "name": "canMove",
+            "type": "((task: KanbanTask, destination: string) => boolean)",
+            "optional": true
+          },
+          {
+            "name": "onMoveBlocked",
+            "type": "((task: KanbanTask, destination: string) => void)",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
             "optional": true
           }
         ]

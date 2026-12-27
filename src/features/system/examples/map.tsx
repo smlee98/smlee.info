@@ -13,6 +13,13 @@ const points = [
     description: "숲길과 정원을 둘러볼 수 있어요.",
   },
   {
+    id: "garden",
+    label: "정원",
+    x: 0.317,
+    y: 0.45,
+    description: "서울숲 안에서 계절 꽃을 볼 수 있어요.",
+  },
+  {
     id: "river",
     label: "한강공원",
     x: 0.67,

@@ -7,12 +7,13 @@
     "lucide-react"
   ],
   "registryDependencies": [
+    "https://smlee.info/r/button.json",
     "https://smlee.info/r/lab-motion.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/flip-card.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { ArrowRightLeft, Bookmark, MapPin } from \"lucide-react\"\n\nimport { FlipCard } from \"@/components/ui/lab-motion\"\n\nconst face =\n  \"grid min-h-28 content-between gap-3 rounded-2xl p-4 text-start shadow-sm\"\n\nexport default function Example() {\n  const [flipped, setFlipped] = useState(false)\n  return (\n    <div className=\"w-full max-w-56\">\n      <button\n        type=\"button\"\n        className=\"block w-full cursor-pointer rounded-2xl outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring\"\n        aria-label=\"여행 카드 뒤집기\"\n        aria-pressed={flipped}\n        onClick={() => setFlipped((previous) => !previous)}\n      >\n        <FlipCard\n          flipped={flipped}\n          front={\n            <span\n              className={\n                face +\n                \" bg-[color:var(--ui-action,var(--primary))] text-[color:var(--ui-action-fg,var(--primary-foreground))]\"\n              }\n            >\n              <span className=\"flex items-center justify-between gap-2\">\n                <MapPin aria-hidden size={18} />\n                <ArrowRightLeft aria-hidden size={15} />\n              </span>\n              <span className=\"text-base font-semibold\">주말에 한강 걷기</span>\n            </span>\n          }\n          back={\n            <span\n              className={\n                face +\n                \" border border-border bg-popover text-popover-foreground\"\n              }\n            >\n              <span className=\"flex items-center justify-between gap-2\">\n                <Bookmark aria-hidden size={18} />\n                <ArrowRightLeft aria-hidden size={15} />\n              </span>\n              <span className=\"grid gap-0.5\">\n                <strong className=\"text-sm font-semibold\">망원 한강공원</strong>\n                <span className=\"text-xs text-muted-foreground\">\n                  도보 · 약 40분\n                </span>\n              </span>\n            </span>\n          }\n        />\n      </button>\n      <p className=\"mt-3 text-center text-xs text-muted-foreground\">\n        카드를 뒤집어 코스를 확인해요.\n      </p>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { ArrowRightLeft, Bookmark, MapPin } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { FlipCard } from \"@/components/ui/lab-motion\"\n\nconst face =\n  \"grid size-full min-h-28 content-between gap-3 rounded-[18px] p-4 text-start\"\n\nexport default function Example() {\n  const [flipped, setFlipped] = useState(false)\n  const [saved, setSaved] = useState(false)\n  const trigger = useRef<HTMLButtonElement>(null)\n  const bookmark = useRef<HTMLButtonElement>(null)\n  const enterBack = useRef(false)\n  return (\n    <div className=\"w-full max-w-56\">\n      <div className=\"relative\">\n        <button\n          type=\"button\"\n          ref={trigger}\n          aria-label=\"여행 카드 뒤집기\"\n          aria-pressed={flipped}\n          className=\"absolute inset-0 cursor-pointer rounded-[18px] outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring\"\n          onClick={() => {\n            enterBack.current = false\n            setFlipped((old) => !old)\n          }}\n          onKeyDown={(event) => {\n            if (!flipped || event.key !== \"Tab\" || event.shiftKey) return\n            const moving = event.currentTarget.parentElement?.querySelector(\n              \"[data-slot=lab-flip-card][data-turning]\"\n            )\n            if (!moving) return\n            // Finish the physical turn before handing a fast Tab to the back face.\n            event.preventDefault()\n            enterBack.current = true\n            moving.getAnimations().forEach((animation) => animation.finish())\n          }}\n        />\n        <FlipCard\n          className=\"pointer-events-none\"\n          flipped={flipped}\n          onSettled={(back) => {\n            if (\n              back &&\n              enterBack.current &&\n              document.activeElement === trigger.current\n            )\n              bookmark.current?.focus({ preventScroll: true })\n            enterBack.current = false\n          }}\n          front={\n            <div\n              className={\n                face +\n                \" bg-[var(--ui-solid,var(--ui-action,var(--primary)))] text-[color:var(--ui-action-fg,var(--primary-foreground))]\"\n              }\n            >\n              <div className=\"flex items-center justify-between gap-2\">\n                <MapPin aria-hidden size={18} />\n                <ArrowRightLeft aria-hidden size={15} />\n              </div>\n              <strong className=\"text-base font-semibold\">\n                주말에 한강 걷기\n              </strong>\n            </div>\n          }\n          back={\n            <div\n              className={\n                face +\n                \" border border-border bg-popover text-popover-foreground\"\n              }\n            >\n              <ArrowRightLeft\n                aria-hidden\n                size={15}\n                className=\"justify-self-end\"\n              />\n              <div className=\"grid gap-0.5\">\n                <strong className=\"text-sm font-semibold\">망원 한강공원</strong>\n                <span className=\"text-xs text-muted-foreground\">\n                  도보 · 약 40분\n                </span>\n              </div>\n              <Button\n                ref={bookmark}\n                type=\"button\"\n                variant=\"ghost\"\n                size=\"icon-sm\"\n                className=\"pointer-events-auto absolute start-2 top-2 rounded-full\"\n                aria-pressed={saved}\n                aria-label=\"코스 저장\"\n                onClick={() => setSaved((value) => !value)}\n              >\n                <Bookmark\n                  aria-hidden\n                  className={\n                    saved\n                      ? \"fill-current text-[color:var(--ui-secondary-fg,var(--primary))]\"\n                      : undefined\n                  }\n                />\n              </Button>\n            </div>\n          }\n        />\n      </div>\n      <p className=\"mt-3 text-center text-xs text-muted-foreground\">\n        {flipped\n          ? \"북마크로 코스를 저장해요.\"\n          : \"카드를 뒤집어 코스를 확인해요.\"}\n      </p>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/flip-card.tsx"
     }
@@ -23,9 +24,25 @@
         "name": "FlipCard",
         "path": "@/components/ui/lab-motion",
         "props": [
+          "className",
           "flipped",
+          "onSettled",
           "front",
           "back"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "ref",
+          "type",
+          "variant",
+          "size",
+          "className",
+          "aria-pressed",
+          "aria-label",
+          "onClick"
         ]
       }
     ],
@@ -50,8 +67,113 @@
             "optional": false
           },
           {
+            "name": "onSettled",
+            "type": "((back: boolean) => void)",
+            "optional": true
+          },
+          {
             "name": "className",
             "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
             "optional": true
           }
         ]

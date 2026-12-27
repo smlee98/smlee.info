@@ -2,14 +2,18 @@
 
 import { Typography } from "@/components/ui/typography-text"
 
-export default function Example() {
+export default function Example({
+  title = "작은 변화의 시작",
+}: { title?: string } = {}) {
   return (
-    <article className="max-w-64 space-y-1.5">
-      <Typography as="h2">작은 변화의 시작</Typography>
+    <article className="grid max-w-64 min-w-0 gap-2">
+      <Typography as="h2">{title}</Typography>
       <Typography>
         저장할 때 <Typography as="code">Button</Typography>이 달라져요.
       </Typography>
-      <Typography as="small">2026년 12월 23일</Typography>
+      <Typography as="small">
+        <time dateTime="2026-12-23">2026년 12월 23일</time>
+      </Typography>
     </article>
   )
 }
