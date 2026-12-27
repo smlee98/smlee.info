@@ -11,7 +11,7 @@
   "files": [
     {
       "path": "src/features/system/examples/label.tsx",
-      "content": "\"use client\"\n\nimport { Input } from \"@/components/ui/input\"\nimport { Label } from \"@/components/ui/label\"\n\nexport default function Example() {\n  return (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <Label htmlFor=\"label-email\">\n        이메일{\" \"}\n        <span aria-hidden className=\"text-destructive\">\n          *\n        </span>\n      </Label>\n      <Input\n        type=\"email\"\n        id=\"label-email\"\n        required\n        placeholder=\"name@example.com\"\n      />\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId } from \"react\"\n\nimport { Input } from \"@/components/ui/input\"\nimport { Label } from \"@/components/ui/label\"\n\nexport default function Example() {\n  const id = useId()\n  return (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <Label\n        htmlFor={id}\n        className=\"w-fit cursor-text gap-1 leading-5 whitespace-nowrap\"\n      >\n        이메일\n        <span aria-hidden className=\"text-destructive\">\n          *\n        </span>\n      </Label>\n      <Input type=\"email\" id={id} required placeholder=\"name@example.com\" />\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/label.tsx"
     }
@@ -22,7 +22,8 @@
         "name": "Label",
         "path": "@/components/ui/label",
         "props": [
-          "htmlFor"
+          "htmlFor",
+          "className"
         ]
       },
       {
@@ -196,6 +197,11 @@
           {
             "name": "inputMode",
             "type": "\"search\" | \"text\" | \"none\" | \"tel\" | \"url\" | \"email\" | \"numeric\" | \"decimal\"",
+            "optional": true
+          },
+          {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLInputElement>",
             "optional": true
           },
           {

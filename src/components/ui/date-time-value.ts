@@ -28,10 +28,25 @@ export function temporalError(
   if (!value) return ""
   const parse = kind === "date" ? dateInMs : timeInMs
   const current = parse(value)
-  if (!Number.isFinite(current))
-    return kind === "date"
-      ? "실제 날짜를 YYYY-MM-DD 형식으로 입력해 주세요."
-      : "시간을 HH:MM 형식으로 입력해 주세요."
+  if (!Number.isFinite(current)) {
+    if (kind === "time") return "시간을 HH:MM 형식으로 입력해 주세요."
+    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      const [year, month] = value.split("-").map(Number)
+      if (!year) return "연도는 0001년부터 입력할 수 있어요."
+      if (month < 1 || month > 12) return "월은 01부터 12까지 입력해 주세요."
+      const last = new Date(value.slice(0, 7) + "-01T00:00:00Z")
+      last.setUTCMonth(month, 0)
+      return (
+        year +
+        "년 " +
+        month +
+        "월은 1일부터 " +
+        last.getUTCDate() +
+        "일까지예요. 일을 다시 확인해 주세요."
+      )
+    }
+    return "실제 날짜를 YYYY-MM-DD 형식으로 입력해 주세요."
+  }
   const min = parse(String(bounds.min ?? ""))
   const max = parse(String(bounds.max ?? ""))
   const presentMin = Number.isFinite(min)

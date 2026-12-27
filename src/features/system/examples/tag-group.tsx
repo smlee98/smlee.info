@@ -12,8 +12,9 @@ const initial = [
 ]
 export default function Example() {
   const [items, setItems] = useState(initial)
+  const intact = items.length === initial.length
   return (
-    <div className="grid gap-2">
+    <div className="grid w-full max-w-64 gap-2">
       <p className="text-sm font-medium">프로젝트 태그</p>
       <TagGroup
         items={items}
@@ -21,7 +22,15 @@ export default function Example() {
           setItems((prior) => prior.filter((item) => item.value !== value))
         }
       />
-      <Button variant="ghost" size="xs" onClick={() => setItems(initial)}>
+      <Button
+        variant="ghost"
+        size="xs"
+        className="justify-self-center"
+        aria-disabled={intact}
+        onClick={() => {
+          if (!intact) setItems(initial)
+        }}
+      >
         복원
       </Button>
     </div>

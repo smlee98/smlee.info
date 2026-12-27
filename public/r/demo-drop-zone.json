@@ -3,14 +3,17 @@
   "name": "demo-drop-zone",
   "title": "DropZone",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
+  "dependencies": [
+    "lucide-react"
+  ],
   "registryDependencies": [
+    "https://smlee.info/r/button.json",
     "https://smlee.info/r/drop-zone.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/drop-zone.tsx",
-      "content": "\"use client\"\n\nimport { DropZone } from \"@/components/ui/drop-zone\"\n\nexport default function Example() {\n  return (\n    <DropZone\n      accept={[\"image/*\", \".pdf\"]}\n      description=\"이미지 또는 PDF를 선택해 보세요. 실제로 전송되지는 않아요.\"\n      onFiles={() => {}}\n    />\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\nimport { Check, RotateCcw, X } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { DropZone, type RejectedFile } from \"@/components/ui/drop-zone\"\n\ntype Item = { id: number; file: File; reason?: string }\n\nexport default function Example() {\n  const input = useRef<HTMLInputElement>(null)\n  const retry = useRef<number | null>(null)\n  const id = useRef(0)\n  const [items, setItems] = useState<Item[]>([])\n  const [revision, reset] = useState(0)\n\n  useEffect(() => {\n    const picker = input.current\n    const cancel = () => {\n      retry.current = null\n    }\n    picker?.addEventListener(\"cancel\", cancel)\n    return () => picker?.removeEventListener(\"cancel\", cancel)\n  }, [revision])\n\n  function add(files: (RejectedFile | { file: File })[]) {\n    const replacing = retry.current\n    retry.current = null\n    const entries = files.map((file) => ({ ...file, id: ++id.current }))\n    setItems((previous) => [\n      ...previous.filter((item) => item.id !== replacing),\n      ...entries,\n    ])\n    if (replacing !== null) input.current?.focus()\n  }\n  return (\n    <div className=\"grid w-full max-w-64 min-w-0 gap-2\">\n      <DropZone\n        key={revision}\n        inputRef={input}\n        multiple\n        accept={[\"image/*\", \".pdf\"]}\n        description=\"이미지 또는 PDF · 파일당 최대 10MB. 파일은 이 기기에서만 사용해요.\"\n        onFiles={(files) => add(files.map((file) => ({ file })))}\n        onRejected={(files) => {\n          if (files.length) add(files)\n        }}\n      />\n      {items.length > 0 && (\n        <ul\n          aria-label=\"선택한 파일\"\n          className=\"grid max-h-48 min-w-0 gap-1.5 overflow-y-auto overscroll-contain\"\n        >\n          {items.map(({ id, file, reason }) => (\n            <li\n              key={id}\n              className=\"flex min-w-0 items-center gap-1 rounded-xl border border-border/70 bg-card px-2 py-1.5 text-xs\"\n            >\n              {!reason && (\n                <Check\n                  aria-hidden\n                  className=\"size-4 shrink-0 text-emerald-700 dark:text-emerald-400\"\n                />\n              )}\n              <div className=\"min-w-0 flex-1\">\n                <p className=\"truncate font-medium\" title={file.name}>\n                  {file.name}\n                </p>\n                {reason ? (\n                  <p className=\"mt-1 leading-4 break-keep text-destructive\">\n                    {reason}\n                  </p>\n                ) : (\n                  <span className=\"sr-only\">추가됨</span>\n                )}\n              </div>\n              {reason && (\n                <Button\n                  size=\"icon-sm\"\n                  variant=\"ghost\"\n                  type=\"button\"\n                  aria-label={file.name + \" 다시 선택\"}\n                  onClick={() => {\n                    retry.current = id\n                    input.current?.click()\n                  }}\n                >\n                  <RotateCcw />\n                </Button>\n              )}\n              <Button\n                size=\"icon-sm\"\n                variant=\"ghost\"\n                type=\"button\"\n                aria-label={file.name + \" 제거\"}\n                onClick={() => {\n                  setItems((before) => before.filter((item) => item.id !== id))\n                  reset((n) => n + 1)\n                  requestAnimationFrame(() =>\n                    input.current?.focus({ preventScroll: true })\n                  )\n                }}\n              >\n                <X />\n              </Button>\n            </li>\n          ))}\n        </ul>\n      )}\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/drop-zone.tsx"
     }
@@ -21,9 +24,24 @@
         "name": "DropZone",
         "path": "@/components/ui/drop-zone",
         "props": [
+          "key",
+          "inputRef",
+          "multiple",
           "accept",
           "description",
-          "onFiles"
+          "onFiles",
+          "onRejected"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "variant",
+          "type",
+          "aria-label",
+          "onClick"
         ]
       }
     ],
@@ -56,14 +74,123 @@
             "defaultValue": "false"
           },
           {
-            "name": "description",
-            "type": "string",
-            "optional": true,
-            "defaultValue": "\"이 데모에서는 파일을 전송하지 않아요.\""
+            "name": "onRejected",
+            "type": "((files: RejectedFile[]) => void)",
+            "optional": true
+          },
+          {
+            "name": "inputRef",
+            "type": "Ref<HTMLInputElement>",
+            "optional": true
           },
           {
             "name": "accept",
             "type": "readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
             "optional": true
           }
         ]

@@ -92,24 +92,23 @@ export function TrendChip({
   inverted?: boolean
   locale?: string
 }) {
-  const Icon = value > 0 ? TrendingUp : value < 0 ? TrendingDown : Minus
+  const formatter = new Intl.NumberFormat(locale, {
+    style: "percent",
+    signDisplay: "exceptZero",
+    maximumFractionDigits: 2,
+  })
+  const label = formatter.format(value)
+  const unchanged = label === formatter.format(0)
+  const Icon = value > 0 ? TrendingUp : TrendingDown
   return (
     <Badge
       variant={
-        value === 0
-          ? "secondary"
-          : value > 0 !== inverted
-            ? "success"
-            : "danger"
+        unchanged ? "secondary" : value > 0 !== inverted ? "success" : "danger"
       }
       {...props}
     >
-      <Icon aria-hidden />
-      {new Intl.NumberFormat(locale, {
-        style: "percent",
-        signDisplay: "exceptZero",
-        maximumFractionDigits: 2,
-      }).format(value)}
+      {unchanged ? <Minus aria-hidden /> : <Icon aria-hidden />}
+      {label}
     </Badge>
   )
 }

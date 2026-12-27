@@ -5,14 +5,14 @@
   width: 51px;
   height: 28px;
   border-radius: 999px;
-  background-color: var(--ui-switch-off, #e6e9ef);
+  background-color: var(--ui-switch-off, #858d9c);
   transition: background-color 300ms ease;
 }
 .dark [data-lab-switch] {
-  --ui-switch-off: #2f3742;
+  --ui-switch-off: #697483;
 }
 [data-lab-switch][data-state="checked"] {
-  background-color: var(--ui-action, var(--primary));
+  background-color: var(--ui-switch-on, var(--ui-action, var(--primary)));
 }
 [data-lab-switch][data-size="sm"] {
   --switch-thumb: 12px;
@@ -192,6 +192,17 @@
 [data-slot="floating-field-clear"]:hover {
   background: var(--muted);
 }
+@media (pointer: coarse) {
+  [data-slot="floating-field-input"] {
+    padding-inline-end: 44px;
+  }
+  [data-slot="floating-field-clear"] {
+    inset-inline-end: 1px;
+    top: calc(50% - 21px);
+    width: 42px;
+    height: 42px;
+  }
+}
 [data-slot="floating-field-clear"]:focus-visible {
   outline: 2px solid var(--field-accent);
   outline-offset: -2px;
@@ -225,7 +236,10 @@
 }
 [data-lab-accordion] [data-slot="accordion-trigger"] {
   min-height: 48px;
-  padding: 10px 14px;
+  padding: 13px 14px;
+  line-height: 20px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   transition:
     color 300ms ease,
     background-color 300ms ease;
@@ -234,7 +248,7 @@
   min-height: 46px;
 }
 [data-lab-accordion] [data-slot="accordion-trigger"][data-state="open"] {
-  color: var(--ui-focus, var(--ring));
+  color: var(--ui-secondary-fg, var(--foreground));
   font-weight: 600;
 }
 [data-lab-accordion] [data-slot="accordion-arrow"] {
@@ -255,6 +269,8 @@
 }
 [data-lab-accordion] [data-slot="accordion-content"][data-state="closed"] {
   animation: lab-collapse 300ms ease both;
+  interactivity: inert;
+  pointer-events: none;
 }
 [data-lab-accordion] [data-slot="accordion-body"] {
   border-top: 1px solid var(--border);
@@ -265,7 +281,7 @@
 }
 @keyframes lab-expand {
   from {
-    height: 0;
+    height: var(--accordion-from, 0px);
   }
   to {
     height: var(--radix-accordion-content-height);
@@ -273,7 +289,7 @@
 }
 @keyframes lab-collapse {
   from {
-    height: var(--radix-accordion-content-height);
+    height: var(--accordion-from, var(--radix-accordion-content-height));
   }
   to {
     height: 0;

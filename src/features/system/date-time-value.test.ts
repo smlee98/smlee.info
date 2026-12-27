@@ -15,6 +15,12 @@ describe("civil date and time fields", () => {
       expect(temporalError("date", day)).not.toBe("")
     }
   })
+  it("identifies the invalid segment without committing a fallback day", () => {
+    expect(temporalError("date", "2027-02-29")).toContain("28일까지")
+    expect(temporalError("date", "2028-02-30")).toContain("29일까지")
+    expect(temporalError("date", "2028-13-01")).toContain("월은")
+    expect(temporalError("date", "0000-12-01")).toContain("연도")
+  })
   it("enforces date bounds and step independently of timezone", () => {
     const bounds = { min: "2028-02-28", max: "2028-03-02", step: 2 }
     expect(temporalError("date", "2028-02-27", bounds)).not.toBe("")

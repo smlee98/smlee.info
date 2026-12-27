@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/text-area.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Textarea } from \"@/components/ui/textarea\"\n\nexport default function Example({\n  rows = 2,\n  maxLength = 120,\n  disabled = false,\n}: { rows?: 2 | 3 | 4; maxLength?: 120 | 60 | 240; disabled?: boolean } = {}) {\n  const [value, setValue] = useState(\"\")\n  return (\n    <label className=\"grid w-full max-w-64 gap-2 text-sm\">\n      짧은 소개\n      <Textarea\n        value={value.slice(0, maxLength)}\n        disabled={disabled}\n        onChange={(e) => setValue(e.target.value)}\n        placeholder=\"팀원에게 전할 메모를 남겨 보세요.\"\n        rows={rows}\n        maxLength={maxLength}\n        className=\"max-h-36\"\n      />\n      <span\n        aria-hidden\n        className=\"text-right text-xs text-muted-foreground tabular-nums\"\n      >\n        {Math.min(value.length, maxLength)}/{maxLength}\n      </span>\n    </label>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\n\nimport { Textarea } from \"@/components/ui/textarea\"\n\nconst segments = new Intl.Segmenter(\"ko\", { granularity: \"grapheme\" })\nfunction limit(text: string, max: number) {\n  let count = 0\n  for (const { index } of segments.segment(text)) {\n    if (count === max) return { text: text.slice(0, index), count }\n    count++\n  }\n  return { text, count }\n}\n\nexport default function Example({\n  rows = 2,\n  maxLength = 120,\n  disabled = false,\n}: { rows?: 2 | 3 | 4; maxLength?: 120 | 60 | 240; disabled?: boolean } = {}) {\n  const [value, setValue] = useState(\"\")\n  const [composing, setComposing] = useState(false)\n  const id = useId()\n  const content = limit(value, maxLength)\n  function commit(field: HTMLTextAreaElement) {\n    const { value, selectionEnd } = field\n    if (limit(value, maxLength).text === value) {\n      setValue(value)\n      return\n    }\n    // Only trim the insertion. A paste at the caret must not erase later text.\n    const suffix = limit(value.slice(selectionEnd), maxLength)\n    const prefix = limit(\n      value.slice(0, selectionEnd),\n      maxLength - suffix.count\n    ).text\n    const next = prefix + suffix.text\n    field.value = next\n    field.setSelectionRange(prefix.length, prefix.length)\n    setValue(next)\n  }\n  return (\n    <label className=\"grid w-full max-w-64 gap-2 text-sm\">\n      짧은 소개\n      <Textarea\n        value={composing ? value : content.text}\n        disabled={disabled}\n        aria-label=\"짧은 소개\"\n        aria-describedby={id}\n        onCompositionStart={() => setComposing(true)}\n        onCompositionEnd={(event) => {\n          setComposing(false)\n          commit(event.currentTarget)\n        }}\n        onChange={(event) => {\n          if ((event.nativeEvent as InputEvent).isComposing)\n            setValue(event.currentTarget.value)\n          else commit(event.currentTarget)\n        }}\n        placeholder=\"팀원에게 전할 메모를 남겨 보세요.\"\n        rows={rows}\n        className=\"max-h-36 resize-none overflow-y-auto overscroll-contain\"\n        style={{ minHeight: rows * 1.5 + 1.5 + \"rem\" }}\n      />\n      <span\n        id={id}\n        className=\"text-right text-xs text-muted-foreground tabular-nums\"\n      >\n        {content.count}/{maxLength}\n        <span className=\"sr-only\">자</span>\n      </span>\n    </label>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/text-area.tsx"
     }
@@ -23,11 +23,15 @@
         "props": [
           "value",
           "disabled",
+          "aria-label",
+          "aria-describedby",
+          "onCompositionStart",
+          "onCompositionEnd",
           "onChange",
           "placeholder",
           "rows",
-          "maxLength",
-          "className"
+          "className",
+          "style"
         ]
       }
     ],
@@ -89,6 +93,21 @@
           {
             "name": "id",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "onCompositionStart",
+            "type": "React.CompositionEventHandler<HTMLTextAreaElement>",
             "optional": true
           },
           {

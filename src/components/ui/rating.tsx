@@ -30,16 +30,26 @@ export function Rating({
   const [local, setLocal] = useState(defaultValue)
   const current = value ?? local
   const stars = Array.from({ length: max }, (_, i) => i + 1)
+  const hovered = disabled || readOnly ? undefined : preview
   function star(n: number) {
     return (
       <Star
         aria-hidden
+        strokeWidth={1.8}
         className={cn(
-          "size-5 transition-[color,scale] motion-reduce:transition-none",
-          n <= (preview ?? current)
-            ? "fill-current text-amber-500 dark:text-amber-400"
-            : "text-foreground/25",
-          preview === n && "scale-110"
+          "size-5 transition-[color,scale] motion-reduce:transition-none forced-colors:stroke-[ButtonText]",
+          n <= (hovered ?? current)
+            ? "fill-amber-400 text-amber-600 dark:text-amber-400"
+            : "text-foreground/50 dark:text-foreground/40",
+          hovered === n && "scale-110",
+          hovered !== undefined &&
+            n > current &&
+            n <= hovered &&
+            "fill-amber-500/35 dark:fill-amber-400/35",
+          hovered !== undefined &&
+            n <= current &&
+            n > hovered &&
+            "text-amber-600 dark:text-amber-400"
         )}
       />
     )
@@ -89,7 +99,9 @@ export function Rating({
             if (!disabled && e.pointerType === "mouse") setPreview(n)
           }}
           onPointerLeave={() => setPreview(undefined)}
-          className="grid size-8 place-items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+          onKeyDown={() => setPreview(undefined)}
+          onPointerCancel={() => setPreview(undefined)}
+          className="grid size-8 place-items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 pointer-coarse:size-9"
         >
           {star(n)}
         </RadioGroup.Item>

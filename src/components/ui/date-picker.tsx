@@ -7,7 +7,7 @@ import {
   useState,
   type ComponentProps,
 } from "react"
-import { format, parseISO } from "date-fns"
+import { differenceInCalendarDays, format, parseISO } from "date-fns"
 import { CalendarDays, Clock3 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -35,6 +35,7 @@ type FieldProps = ComponentProps<"input"> & {
   label: string
   picker?: boolean
   locale?: string
+  timeZone?: string
 }
 type Bounds = Pick<FieldProps, "min" | "max" | "step"> & {
   stepBase?: string | number
@@ -166,6 +167,7 @@ function TemporalField({
   id,
   picker = true,
   locale,
+  timeZone,
   ref,
   form,
   value,
@@ -272,6 +274,7 @@ function TemporalField({
           }}
           className={[
             "tabular-nums",
+            date && "tracking-[0.015em]",
             picker && !disabled && !readOnly && "pe-11",
             props.className,
           ]
@@ -359,7 +362,7 @@ function TemporalField({
               align="end"
               className={
                 date
-                  ? "w-72 max-w-[calc(100vw-1rem)] rounded-[20px] p-0.5"
+                  ? "max-h-(--radix-popover-content-available-height) w-72 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain rounded-[20px] p-0.5"
                   : "w-56 rounded-[20px] p-3"
               }
               aria-label={date ? "날짜 선택" : "시간 선택"}
@@ -368,6 +371,7 @@ function TemporalField({
               {date ? (
                 <Calendar
                   locale={locale}
+                  timeZone={timeZone}
                   selected={parse(snapshot)}
                   defaultMonth={parse(snapshot) ?? parse(String(min ?? ""))}
                   disabled={(day) =>
@@ -449,6 +453,7 @@ export function DatePicker({
   | "readOnly"
   | "aria-label"
   | "locale"
+  | "timeZone"
   | "className"
 > & {
   value: string
@@ -466,14 +471,25 @@ export function DatePicker({
 }
 
 export function DateRangePicker({
+  defaultMonth,
   value,
   onValueChange,
+  label,
 }: {
+  defaultMonth?: Date
   value: DateRange | undefined
   onValueChange: (range: DateRange | undefined) => void
+  label?: string
 }) {
   const [open, setOpen] = useState(false)
   const [month, setMonth] = useState<Date>()
+  const [point, setPoint] = useState<Date>()
+  const preview = value && !value.to ? point : undefined
+  const last = value?.to ?? preview
+  const length =
+    last && value
+      ? Math.abs(differenceInCalendarDays(last, value.from)) + 1
+      : null
   const text = value
     ? [value.from, value.to]
         .filter((date): date is Date => Boolean(date))
@@ -484,20 +500,26 @@ export function DateRangePicker({
     <Popover
       open={open}
       onOpenChange={(next) => {
-        if (next) setMonth(value?.from)
+        setPoint(undefined)
+        if (next) setMonth(value?.from ?? defaultMonth)
         setOpen(next)
       }}
     >
       <PopoverTrigger asChild>
-        <Button type="button" variant="outline">
+        <Button
+          type="button"
+          variant="outline"
+          aria-label={label && label + ": " + text}
+          className="h-auto min-h-10 max-w-full min-w-0 whitespace-normal"
+        >
           <CalendarDays />
-          {text}
+          <span className="min-w-0">{text}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        align="start"
-        aria-label="기간 선택"
-        className="w-72 gap-0 rounded-[20px] p-0.5"
+        align="center"
+        aria-label={label ?? "기간 선택"}
+        className="max-h-(--radix-popover-content-available-height) w-72 max-w-[calc(100vw-1rem)] gap-0 overflow-y-auto overscroll-contain rounded-[20px] p-0.5"
         onOpenAutoFocus={focusCalendarDay}
       >
         <div className="grid grid-cols-2 items-start gap-2 border-b border-border/70 px-2.5 pt-2.5 pb-3">
@@ -533,12 +555,25 @@ export function DateRangePicker({
             }}
           />
         </div>
+        <div
+          className="px-3 pt-2 text-xs font-medium text-muted-foreground tabular-nums"
+          role="status"
+        >
+          {!value
+            ? "시작일을 선택해 주세요."
+            : length
+              ? (preview ? "선택 중 · " : "선택 기간 · ") + length + "일"
+              : "종료일을 선택해 주세요."}
+        </div>
         <Calendar
           mode="range"
+          previewEnd={preview}
+          onDayPreview={setPoint}
           month={month}
           onMonthChange={setMonth}
           selected={value}
           onSelect={(range) => {
+            setPoint(undefined)
             onValueChange(range)
             if (range.to) setOpen(false)
           }}

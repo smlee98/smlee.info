@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-calendar-day",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/hooks/use-calendar-day.ts",
+      "content": "\"use client\"\n\nimport { useCallback, useMemo, useSyncExternalStore } from \"react\"\n\n// Calendar values are civil dates. Only the \"today\" marker follows a clock.\nexport function useCalendarDay(timeZone?: string) {\n  const read = useMemo(() => {\n    const clock = new Intl.DateTimeFormat(\"en-US\", {\n      timeZone,\n      year: \"numeric\",\n      month: \"2-digit\",\n      day: \"2-digit\",\n      hour: \"2-digit\",\n      hourCycle: \"h23\",\n      minute: \"2-digit\",\n      second: \"2-digit\",\n    })\n    return () => {\n      const { year, month, day, hour, minute, second } = Object.fromEntries(\n        clock.formatToParts(new Date()).map(({ type, value }) => [type, value])\n      )\n      return {\n        day: [year, month, day].join(\"-\"),\n        seconds: Number(hour) * 3600 + Number(minute) * 60 + Number(second),\n      }\n    }\n  }, [timeZone])\n  const subscribe = useCallback(\n    (notify: () => void) => {\n      let timer: number\n      function sync() {\n        window.clearTimeout(timer)\n        // Recheck offset changes during DST and after restoring a sleeping tab.\n        timer = window.setTimeout(\n          sync,\n          Math.min(3600, 86400 - read().seconds) * 1000\n        )\n        notify()\n      }\n      sync()\n      document.addEventListener(\"visibilitychange\", sync)\n      window.addEventListener(\"pageshow\", sync)\n      return () => {\n        window.clearTimeout(timer)\n        document.removeEventListener(\"visibilitychange\", sync)\n        window.removeEventListener(\"pageshow\", sync)\n      }\n    },\n    [read]\n  )\n  return useSyncExternalStore(\n    subscribe,\n    () => read().day,\n    () => undefined\n  )\n}\n",
+      "type": "registry:hook",
+      "target": "@hooks/use-calendar-day.ts"
+    }
+  ],
+  "type": "registry:hook"
+}

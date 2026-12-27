@@ -14,7 +14,9 @@ export default function Example() {
       <output className="min-h-4 text-xs text-muted-foreground">
         {range?.to
           ? `총 ${differenceInCalendarDays(range.to, range.from) + 1}일`
-          : "시작일과 종료일을 고르세요."}
+          : range
+            ? "종료일을 골라 주세요."
+            : "시작일과 종료일을 고르세요."}
       </output>
     </div>
   )

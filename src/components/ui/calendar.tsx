@@ -9,12 +9,14 @@ import {
   isBefore,
   isSameDay,
   isSameMonth,
+  parseISO,
   startOfMonth,
   startOfWeek,
 } from "date-fns"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { useCalendarDay } from "@/hooks/use-calendar-day"
 import { Button } from "@/components/ui/button"
 
 export type DateRange = { from: Date; to?: Date }
@@ -23,6 +25,9 @@ type SharedProps = {
   defaultMonth?: Date
   onMonthChange?: (date: Date) => void
   locale?: string
+  timeZone?: string
+  onDayPreview?: (day?: Date) => void
+  previewEnd?: Date
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6
   dir?: "ltr" | "rtl"
   disabled?: (date: Date) => boolean
@@ -38,6 +43,13 @@ type CalendarProps = SharedProps &
       }
   )
 
+function bandPosition(day: Date, from: Date, to: Date) {
+  const [start, end] = isBefore(to, from) ? [to, from] : [from, to]
+  if (isSameDay(start, day)) return "start"
+  if (isSameDay(end, day)) return "end"
+  return isAfter(day, start) && isBefore(day, end) ? "middle" : undefined
+}
+
 export function Calendar(props: CalendarProps) {
   const {
     locale = "ko-KR",
@@ -49,8 +61,7 @@ export function Calendar(props: CalendarProps) {
   const [initial, setMonth] = useState(
     () =>
       props.defaultMonth ??
-      (props.mode === "range" ? props.selected?.from : props.selected) ??
-      new Date()
+      (props.mode === "range" ? props.selected?.from : props.selected)
   )
   const [focused, setFocused] = useState<Date>()
   const target = useRef<HTMLButtonElement>(null)
@@ -61,11 +72,19 @@ export function Calendar(props: CalendarProps) {
     pendingFocus.current = false
     target.current?.focus()
   }, [focused])
-  const month = startOfMonth(props.month ?? initial)
+  const currentDate = useCalendarDay(props.timeZone)
+  const today = currentDate ? parseISO(currentDate) : undefined
+  const displayed = props.month ?? initial ?? today
+  if (!displayed)
+    return (
+      <div data-slot="calendar" aria-busy className="h-72 w-full max-w-72" />
+    )
+  const month = startOfMonth(displayed)
   const selected =
     props.mode === "range" ? props.selected?.from : props.selected
-  const today = new Date()
+
   function move(date: Date) {
+    props.onDayPreview?.(undefined)
     setFocused(date)
     if (!isSameMonth(date, month)) {
       setMonth(date)
@@ -173,7 +192,13 @@ export function Calendar(props: CalendarProps) {
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody
+          onPointerLeave={() => props.onDayPreview?.(undefined)}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget))
+              props.onDayPreview?.(undefined)
+          }}
+        >
           {Array.from({ length: 6 }, (_, week) => (
             <tr key={week}>
               {days.slice(week * 7, week * 7 + 7).map((day, column) => {
@@ -189,18 +214,13 @@ export function Calendar(props: CalendarProps) {
                   !!range?.to &&
                   isAfter(day, range.from) &&
                   isBefore(day, range.to)
-                const spansDays =
-                  !!range?.to && !isSameDay(range.from, range.to)
-                const rangePosition = !spansDays
-                  ? undefined
-                  : isStart
-                    ? "start"
-                    : isEnd
-                      ? "end"
-                      : middle
-                        ? "middle"
-                        : undefined
-                const isToday = isSameDay(day, today)
+                const previewing = !!range && !range.to && !!props.previewEnd
+                const endpoint = range?.to ?? props.previewEnd
+                const rangePosition =
+                  range && endpoint && !isSameDay(range.from, endpoint)
+                    ? bandPosition(day, range.from, endpoint)
+                    : undefined
+                const isToday = today && isSameDay(day, today)
                 const unavailable = disabled?.(day) ?? false
                 return (
                   <td key={day.toISOString()} className="relative py-0.5">
@@ -208,6 +228,7 @@ export function Calendar(props: CalendarProps) {
                       <span
                         aria-hidden
                         data-range-band={rangePosition}
+                        data-preview={previewing || undefined}
                         className={cn(
                           "pointer-events-none absolute inset-y-0.5 bg-[color-mix(in_srgb,var(--ui-action,var(--primary))_16%,transparent)]",
                           rangePosition === "start"
@@ -215,6 +236,7 @@ export function Calendar(props: CalendarProps) {
                             : rangePosition === "end"
                               ? "start-0 end-1/2"
                               : "inset-x-0",
+                          previewing && "opacity-60",
                           column === 0 && "rounded-s-lg",
                           column === 6 && "rounded-e-lg"
                         )}
@@ -228,6 +250,13 @@ export function Calendar(props: CalendarProps) {
                       data-day={format(day, "yyyy-MM-dd")}
                       tabIndex={isSameDay(day, current) ? 0 : -1}
                       onKeyDown={(e) => keydown(e, day)}
+                      onFocus={() =>
+                        props.onDayPreview?.(unavailable ? undefined : day)
+                      }
+                      onPointerEnter={(e) => {
+                        if (e.pointerType !== "touch")
+                          props.onDayPreview?.(unavailable ? undefined : day)
+                      }}
                       aria-current={isToday ? "date" : undefined}
                       aria-pressed={isSelected || middle}
                       aria-label={dayText.format(day)}
@@ -236,7 +265,7 @@ export function Calendar(props: CalendarProps) {
                         if (!unavailable) select(day)
                       }}
                       className={cn(
-                        "relative mx-auto grid h-8 w-8 max-w-full place-items-center rounded-lg pt-px font-medium tabular-nums transition-colors outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-(--ui-focus,var(--ring)) focus-visible:ring-inset motion-reduce:transition-none",
+                        "relative mx-auto grid h-8 w-8 max-w-full place-items-center rounded-lg pt-px font-medium tabular-nums transition-colors outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-(--ui-focus,var(--ring)) focus-visible:ring-inset motion-reduce:transition-none pointer-coarse:h-9 pointer-coarse:w-9",
                         unavailable
                           ? "cursor-not-allowed opacity-40"
                           : "cursor-pointer",
@@ -247,7 +276,7 @@ export function Calendar(props: CalendarProps) {
                           !isSameMonth(day, month) &&
                           "text-muted-foreground",
                         isToday &&
-                          "after:absolute after:inset-x-0 after:bottom-1 after:mx-auto after:size-0.5 after:rounded-full after:bg-current",
+                          "after:absolute after:inset-x-0 after:bottom-1 after:mx-auto after:size-[3px] after:rounded-full after:bg-current",
                         isToday &&
                           !isSelected &&
                           "font-semibold text-(--ui-secondary-fg,var(--foreground))"

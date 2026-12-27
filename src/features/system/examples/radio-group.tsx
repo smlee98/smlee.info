@@ -16,7 +16,10 @@ export default function Example({
   const [local, setDelivery] = useState(delivery)
   const current = onEdit ? delivery : local
   return (
-    <div className="grid gap-3">
+    <form
+      className="grid w-full max-w-64 gap-2"
+      onSubmit={(event) => event.preventDefault()}
+    >
       <RadioGroup
         disabled={disabled}
         value={current}
@@ -25,20 +28,28 @@ export default function Example({
         }
         aria-label="배송 방법"
         name="delivery"
+        className="gap-1"
       >
-        {["일반 배송", "빠른 배송"].map((label) => (
+        {["일반 배송", "빠른 배송"].map((label, index) => (
           <label
             key={label}
-            className="flex cursor-pointer items-center gap-2 text-sm"
+            className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl px-2.5 text-sm transition-colors has-[:disabled]:cursor-not-allowed has-[[data-state=checked]]:bg-muted has-[[data-state=checked]]:font-medium motion-reduce:transition-none"
           >
-            <RadioGroupItem value={label} />
+            <RadioGroupItem
+              value={label}
+              aria-label={label}
+              aria-description={index ? "배송비 3,000원" : "무료"}
+            />
             {label}
+            <span className="ms-auto text-[13px] text-muted-foreground tabular-nums">
+              {index ? "3,000원" : "무료"}
+            </span>
           </label>
         ))}
       </RadioGroup>
-      <output className="min-w-26 text-xs text-muted-foreground">
+      <output className="min-w-26 border-t border-border/70 px-2.5 pt-2.5 text-[13px] text-muted-foreground">
         {current === "일반 배송" ? "2~3일 안에 도착해요." : "내일 도착해요."}
       </output>
-    </div>
+    </form>
   )
 }

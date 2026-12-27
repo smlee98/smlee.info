@@ -22,7 +22,13 @@ export default function Example() {
         ref={address}
         required
         defaultValue="hello@"
-        onChange={() => setFailed(false)}
+        onChange={(event) => {
+          if (!(event.nativeEvent as InputEvent).isComposing)
+            setFailed(!event.currentTarget.validity.valid)
+        }}
+        onCompositionEnd={(event) =>
+          setFailed(!event.currentTarget.validity.valid)
+        }
         aria-invalid={failed}
         aria-describedby={failed ? id + "-error" : undefined}
       />

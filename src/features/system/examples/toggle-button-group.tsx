@@ -28,7 +28,7 @@ export default function Example() {
         </ToggleGroupItem>
       </ToggleGroup>
       <p
-        className="w-52 rounded-xl border bg-card p-2.5 text-xs text-muted-foreground"
+        className="w-52 max-w-full rounded-xl border bg-card px-3 py-2.5 text-[13px] leading-5 break-keep text-foreground"
         style={{ textAlign: align }}
       >
         팀 문서를 한곳에서 정리해요.

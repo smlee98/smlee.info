@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -26,7 +27,7 @@ export default function Example() {
           className="grid size-12 place-items-center rounded-full bg-[color-mix(in_srgb,var(--ui-action,var(--primary))_10%,transparent)] text-lg font-semibold text-[var(--ui-secondary-fg,var(--foreground))]"
           aria-hidden
         >
-          {profile.name.at(0)}
+          {Array.from(profile.name)[0]}
         </div>
         <output className="max-w-56 text-center text-sm font-medium wrap-anywhere">
           {profile.name} · {profile.visible ? "전체 공개" : "나만 보기"}
@@ -54,6 +55,7 @@ export default function Example() {
               visible: data.has("visible"),
             })
             setOpen(false)
+            toast.success("프로필을 저장했어요.")
           }}
         >
           <label className="grid gap-2 text-sm font-medium">

@@ -8,7 +8,12 @@ export default function Example({
   step = 1,
   disabled = false,
 }: { step?: 1 | 2 | 5 | 10; disabled?: boolean } = {}) {
-  const [values, setValues] = useState([20, 68])
+  const [selection, setValues] = useState([20, 68])
+  const lower = Math.min(100 - step, Math.round(selection[0] / step) * step)
+  const values = [
+    lower,
+    Math.max(lower + step, Math.round(selection[1] / step) * step),
+  ]
   return (
     <div className="grid w-full max-w-56 gap-1.5">
       <div className="flex justify-between text-sm">
@@ -33,6 +38,8 @@ export default function Example({
       </div>
       <Slider
         step={step}
+        minStepsBetweenThumbs={1}
+        formatValueText={(value) => value + "%"}
         disabled={disabled}
         value={values}
         onValueChange={setValues}

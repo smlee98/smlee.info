@@ -16,7 +16,7 @@
   "files": [
     {
       "path": "src/features/system/examples/error-message.tsx",
-      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\nimport { Field, FieldError, FieldLabel } from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\n\nexport default function Example() {\n  const address = useRef<HTMLInputElement>(null)\n  const id = useId()\n  const toastOptions = useToastOptions()\n  const [failed, setFailed] = useState(true)\n  return (\n    <Field className=\"max-w-64 gap-1.5\">\n      <FieldLabel htmlFor={id}>이메일</FieldLabel>\n      <Input\n        id={id}\n        type=\"email\"\n        ref={address}\n        required\n        defaultValue=\"hello@\"\n        onChange={() => setFailed(false)}\n        aria-invalid={failed}\n        aria-describedby={failed ? id + \"-error\" : undefined}\n      />\n      {failed ? (\n        <FieldError id={id + \"-error\"}>\n          이메일 주소를 끝까지 입력해 주세요.\n        </FieldError>\n      ) : (\n        <p className=\"text-xs text-muted-foreground\">\n          이메일 주소는 이름과 도메인을 포함해야 해요.\n        </p>\n      )}\n      <Button\n        size=\"sm\"\n        variant=\"secondary\"\n        className=\"justify-self-start\"\n        onClick={() => {\n          const input = address.current\n          if (!input?.value || !input.checkValidity()) {\n            input?.focus()\n            setFailed(true)\n            return\n          }\n          setFailed(false)\n          toast.success(\"이메일 주소를 확인했어요.\", toastOptions())\n        }}\n      >\n        다시 확인\n      </Button>\n    </Field>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\nimport { Field, FieldError, FieldLabel } from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\n\nexport default function Example() {\n  const address = useRef<HTMLInputElement>(null)\n  const id = useId()\n  const toastOptions = useToastOptions()\n  const [failed, setFailed] = useState(true)\n  return (\n    <Field className=\"max-w-64 gap-1.5\">\n      <FieldLabel htmlFor={id}>이메일</FieldLabel>\n      <Input\n        id={id}\n        type=\"email\"\n        ref={address}\n        required\n        defaultValue=\"hello@\"\n        onChange={(event) => {\n          if (!(event.nativeEvent as InputEvent).isComposing)\n            setFailed(!event.currentTarget.validity.valid)\n        }}\n        onCompositionEnd={(event) =>\n          setFailed(!event.currentTarget.validity.valid)\n        }\n        aria-invalid={failed}\n        aria-describedby={failed ? id + \"-error\" : undefined}\n      />\n      {failed ? (\n        <FieldError id={id + \"-error\"}>\n          이메일 주소를 끝까지 입력해 주세요.\n        </FieldError>\n      ) : (\n        <p className=\"text-xs text-muted-foreground\">\n          이메일 주소는 이름과 도메인을 포함해야 해요.\n        </p>\n      )}\n      <Button\n        size=\"sm\"\n        variant=\"secondary\"\n        className=\"justify-self-start\"\n        onClick={() => {\n          const input = address.current\n          if (!input?.value || !input.checkValidity()) {\n            input?.focus()\n            setFailed(true)\n            return\n          }\n          setFailed(false)\n          toast.success(\"이메일 주소를 확인했어요.\", toastOptions())\n        }}\n      >\n        다시 확인\n      </Button>\n    </Field>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/error-message.tsx"
     }
@@ -47,6 +47,7 @@
           "required",
           "defaultValue",
           "onChange",
+          "onCompositionEnd",
           "aria-invalid",
           "aria-describedby"
         ]
@@ -264,6 +265,11 @@
             "optional": true
           },
           {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
             "name": "onInput",
             "type": "React.InputEventHandler<HTMLInputElement>",
             "optional": true
@@ -375,6 +381,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -382,6 +393,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

@@ -11,7 +11,7 @@
   "files": [
     {
       "path": "src/features/system/examples/field-error.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Field, FieldError, FieldLabel } from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\n\nexport default function Example() {\n  const [invalid, setInvalid] = useState(true)\n  return (\n    <Field className=\"max-w-64 gap-1.5\">\n      <FieldLabel htmlFor=\"username-field\">사용자 이름</FieldLabel>\n      <Input\n        id=\"username-field\"\n        defaultValue=\"sm\"\n        aria-invalid={invalid}\n        aria-describedby={invalid ? \"username-error\" : undefined}\n        onChange={(e) => setInvalid(e.target.value.trim().length < 3)}\n      />\n      {invalid && (\n        <FieldError id=\"username-error\">세 글자 이상 입력해 주세요.</FieldError>\n      )}\n    </Field>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\n\nimport { Field, FieldError, FieldLabel } from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\n\nexport default function Example() {\n  const id = useId()\n  const [invalid, setInvalid] = useState(true)\n  function validate(name: string) {\n    const graphemes = new Intl.Segmenter(\"ko\", { granularity: \"grapheme\" })\n    setInvalid(Array.from(graphemes.segment(name.trim())).length < 3)\n  }\n  return (\n    <Field className=\"max-w-64 gap-1.5\">\n      <FieldLabel htmlFor={id}>사용자 이름</FieldLabel>\n      <Input\n        id={id}\n        defaultValue=\"sm\"\n        aria-invalid={invalid}\n        aria-describedby={invalid ? id + \"-error\" : undefined}\n        onChange={(e) => {\n          if (!(e.nativeEvent as InputEvent).isComposing)\n            validate(e.currentTarget.value)\n        }}\n        onCompositionEnd={(e) => validate(e.currentTarget.value)}\n      />\n      {invalid && (\n        <FieldError id={id + \"-error\"}>세 글자 이상 입력해 주세요.</FieldError>\n      )}\n    </Field>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/field-error.tsx"
     }
@@ -40,7 +40,8 @@
           "defaultValue",
           "aria-invalid",
           "aria-describedby",
-          "onChange"
+          "onChange",
+          "onCompositionEnd"
         ]
       },
       {
@@ -243,6 +244,11 @@
           {
             "name": "inputMode",
             "type": "\"search\" | \"text\" | \"none\" | \"tel\" | \"url\" | \"email\" | \"numeric\" | \"decimal\"",
+            "optional": true
+          },
+          {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLInputElement>",
             "optional": true
           },
           {

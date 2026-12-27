@@ -1,19 +1,25 @@
 "use client"
 
-import { useId, useRef, useState } from "react"
+import { useId, useRef, useState, type Ref } from "react"
 import { UploadCloud } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
+export type RejectedFile = { file: File; reason: string }
+
 export function DropZone({
   onFiles,
+  onRejected,
+  inputRef,
   accept = [],
   maxSize = 10_000_000,
   multiple = false,
   disabled = false,
-  description = "이 데모에서는 파일을 전송하지 않아요.",
+  description,
 }: {
   onFiles: (files: File[]) => void
+  onRejected?: (files: RejectedFile[]) => void
+  inputRef?: Ref<HTMLInputElement>
   accept?: readonly string[]
   maxSize?: number
   multiple?: boolean
@@ -25,6 +31,9 @@ export function DropZone({
   const [active, setActive] = useState(false)
   const [status, setStatus] = useState("")
   const rules = accept.map((rule) => rule.trim().toLowerCase()).filter(Boolean)
+  const hint =
+    description ??
+    (rules.length ? "허용 형식: " + rules.join(", ") : "파일을 선택해 주세요.")
   function choose(list: FileList | null) {
     if (!list?.length || disabled) return
     const files = Array.from(list)
@@ -32,12 +41,12 @@ export function DropZone({
       setStatus("파일은 한 개만 올릴 수 있어요.")
       return
     }
+    const valid: File[] = []
+    const rejected: RejectedFile[] = []
     for (const file of files) {
       if (file.size > maxSize) {
-        setStatus(file.name + ": 파일 크기 제한을 초과했어요.")
-        return
-      }
-      if (
+        rejected.push({ file, reason: "파일 크기 제한을 초과했어요." })
+      } else if (
         rules.length &&
         !rules.some((type) =>
           type.startsWith(".")
@@ -47,12 +56,17 @@ export function DropZone({
               : file.type.toLowerCase() === type
         )
       ) {
-        setStatus(file.name + ": 지원하지 않는 파일 형식이에요.")
-        return
-      }
+        rejected.push({ file, reason: "지원하지 않는 파일 형식이에요." })
+      } else valid.push(file)
     }
-    onFiles(files)
-    setStatus(files.map((f) => f.name).join(", "))
+    if (valid.length) onFiles(valid)
+    onRejected?.(rejected)
+    setStatus(
+      [
+        ...valid.map((f) => f.name),
+        ...rejected.map(({ file, reason }) => file.name + ": " + reason),
+      ].join(", ")
+    )
   }
   return (
     <div
@@ -89,12 +103,13 @@ export function DropZone({
     >
       <input
         id={name}
+        ref={inputRef}
         className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
         type="file"
         accept={rules.join(",")}
         multiple={multiple}
         disabled={disabled}
-        aria-describedby={name + "-status"}
+        aria-describedby={name + "-hint"}
         onChange={(e) => {
           choose(e.target.files)
           e.target.value = ""
@@ -103,11 +118,19 @@ export function DropZone({
       <UploadCloud className="size-5 text-muted-foreground" aria-hidden />
       <label htmlFor={name}>파일을 끌어오거나 선택하세요</label>
       <p
-        role="status"
-        id={name + "-status"}
-        className="max-w-full text-center text-xs break-all text-muted-foreground"
+        id={name + "-hint"}
+        className="max-w-full text-center text-xs/5 text-balance wrap-anywhere break-keep text-muted-foreground"
       >
-        {status || description}
+        {hint}
+      </p>
+      <p
+        role="status"
+        className={cn(
+          "max-w-full text-center text-xs/5 wrap-anywhere",
+          (!status || onRejected) && "sr-only"
+        )}
+      >
+        {status}
       </p>
     </div>
   )

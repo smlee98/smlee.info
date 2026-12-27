@@ -68,6 +68,33 @@ export function InputOTP({
         inputMode={inputMode}
         autoComplete="one-time-code"
         maxLength={maxLength}
+        onPaste={(e) => {
+          props.onPaste?.(e)
+          if (e.defaultPrevented || props.readOnly || inputMode !== "numeric")
+            return
+          const text = e.clipboardData.getData("text")
+          const digits = text.replace(/[^0-9]/g, "")
+          // Normalize a copied code before maxlength truncates spaces and dashes.
+          if (!digits || text === digits) return
+          e.preventDefault()
+          const element = e.currentTarget
+          const start = element.selectionStart ?? element.value.length
+          const end = element.selectionEnd ?? start
+          const next = (
+            element.value.slice(0, start) +
+            digits +
+            element.value.slice(end)
+          ).slice(0, maxLength)
+          if (value === undefined) element.value = next
+          setDraft(next)
+          onChange?.(next)
+          const position = Math.min(next.length, start + digits.length)
+          setCaret(position)
+          requestAnimationFrame(() => {
+            if (document.activeElement === element && element.value === next)
+              element.setSelectionRange(position, position)
+          })
+        }}
         onChange={(e) => {
           const raw = e.currentTarget.value
           const next = (
@@ -118,14 +145,17 @@ export function InputOTP({
         }}
         className="absolute inset-0 z-10 size-full cursor-text opacity-0"
       />
-      <span aria-hidden className="pointer-events-none relative flex gap-1">
+      <span
+        aria-hidden
+        className="pointer-events-none relative flex min-w-0 gap-1"
+      >
         {Array.from({ length: maxLength }, (_, index) => (
           <span
             key={index}
             data-slot="input-otp-slot"
             data-active={index === activeSlot || undefined}
             className={cn(
-              "grid size-8 place-items-center rounded-lg border border-input bg-[var(--ui-field,var(--card))] text-sm font-semibold tabular-nums",
+              "grid size-8 min-w-0 place-items-center rounded-lg border border-input bg-[var(--ui-field,var(--card))] text-sm font-semibold tabular-nums pointer-coarse:h-10",
               index === activeSlot &&
                 "border-[var(--ui-focus,var(--ring))] outline-1 outline-[var(--ui-focus,var(--ring))]"
             )}

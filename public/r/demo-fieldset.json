@@ -12,7 +12,7 @@
   "files": [
     {
       "path": "src/features/system/examples/fieldset.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Checkbox } from \"@/components/ui/checkbox\"\nimport { FieldLegend, FieldSet } from \"@/components/ui/field\"\nimport { Switch } from \"@/components/ui/switch\"\n\nexport default function Example() {\n  const [enabled, setEnabled] = useState(true)\n  return (\n    <div className=\"grid w-full max-w-56 gap-3\">\n      <label className=\"flex items-center justify-between gap-2 text-sm\">\n        알림 받기\n        <Switch size=\"sm\" checked={enabled} onCheckedChange={setEnabled} />\n      </label>\n      <FieldSet\n        disabled={!enabled}\n        className=\"gap-2 rounded-xl border border-border/70 px-3 pb-3 disabled:opacity-50\"\n      >\n        <FieldLegend className=\"px-1\">알림 채널</FieldLegend>\n        {[\"앱 알림\", \"이메일\"].map((channel) => (\n          <label key={channel} className=\"flex items-center gap-2 text-sm\">\n            <Checkbox disabled={!enabled} defaultChecked />\n            {channel}\n          </label>\n        ))}\n      </FieldSet>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Checkbox } from \"@/components/ui/checkbox\"\nimport { FieldLegend, FieldSet } from \"@/components/ui/field\"\nimport { Switch } from \"@/components/ui/switch\"\n\nexport default function Example() {\n  const [enabled, setEnabled] = useState(true)\n  return (\n    <div className=\"grid w-full max-w-56 gap-3\">\n      <label className=\"flex min-h-9 cursor-pointer items-center justify-between gap-2 text-sm font-medium pointer-coarse:min-h-11\">\n        알림 받기\n        <Switch checked={enabled} onCheckedChange={setEnabled} />\n      </label>\n      <FieldSet\n        disabled={!enabled}\n        className=\"gap-0.5 rounded-2xl border border-border/70 px-3 pb-2 disabled:opacity-50\"\n      >\n        <FieldLegend className=\"px-1 text-sm font-semibold\">\n          알림 채널\n        </FieldLegend>\n        {[\"앱 알림\", \"이메일\"].map((channel) => (\n          <label\n            key={channel}\n            className=\"flex min-h-9 cursor-pointer items-center gap-2.5 px-1 text-sm pointer-coarse:min-h-11\"\n          >\n            <Checkbox disabled={!enabled} defaultChecked />\n            {channel}\n          </label>\n        ))}\n      </FieldSet>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/fieldset.tsx"
     }
@@ -23,7 +23,6 @@
         "name": "Switch",
         "path": "@/components/ui/switch",
         "props": [
-          "size",
           "checked",
           "onCheckedChange"
         ]

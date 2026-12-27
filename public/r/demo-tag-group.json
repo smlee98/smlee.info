@@ -11,7 +11,7 @@
   "files": [
     {
       "path": "src/features/system/examples/tag-group.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { TagGroup } from \"@/components/ui/tag-group\"\n\nconst initial = [\n  { value: \"design\", label: \"디자인\" },\n  { value: \"docs\", label: \"문서\" },\n  { value: \"web\", label: \"웹\" },\n]\nexport default function Example() {\n  const [items, setItems] = useState(initial)\n  return (\n    <div className=\"grid gap-2\">\n      <p className=\"text-sm font-medium\">프로젝트 태그</p>\n      <TagGroup\n        items={items}\n        onRemove={(value) =>\n          setItems((prior) => prior.filter((item) => item.value !== value))\n        }\n      />\n      <Button variant=\"ghost\" size=\"xs\" onClick={() => setItems(initial)}>\n        복원\n      </Button>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { TagGroup } from \"@/components/ui/tag-group\"\n\nconst initial = [\n  { value: \"design\", label: \"디자인\" },\n  { value: \"docs\", label: \"문서\" },\n  { value: \"web\", label: \"웹\" },\n]\nexport default function Example() {\n  const [items, setItems] = useState(initial)\n  const intact = items.length === initial.length\n  return (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <p className=\"text-sm font-medium\">프로젝트 태그</p>\n      <TagGroup\n        items={items}\n        onRemove={(value) =>\n          setItems((prior) => prior.filter((item) => item.value !== value))\n        }\n      />\n      <Button\n        variant=\"ghost\"\n        size=\"xs\"\n        className=\"justify-self-center\"\n        aria-disabled={intact}\n        onClick={() => {\n          if (!intact) setItems(initial)\n        }}\n      >\n        복원\n      </Button>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/tag-group.tsx"
     }
@@ -32,6 +32,8 @@
         "props": [
           "variant",
           "size",
+          "className",
+          "aria-disabled",
           "onClick"
         ]
       }
@@ -88,6 +90,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -95,6 +102,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

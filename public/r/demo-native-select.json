@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/native-select.tsx",
-      "content": "import { NativeSelect, NativeSelectOption } from \"@/components/ui/native-select\"\n\nexport default function Example() {\n  return (\n    <label className=\"grid gap-1.5 text-sm\">\n      배포 환경\n      <NativeSelect defaultValue=\"preview\" name=\"env\">\n        <NativeSelectOption value=\"preview\">미리보기</NativeSelectOption>\n        <NativeSelectOption value=\"production\">운영</NativeSelectOption>\n      </NativeSelect>\n    </label>\n  )\n}\n",
+      "content": "import { NativeSelect, NativeSelectOption } from \"@/components/ui/native-select\"\n\nexport default function Example() {\n  return (\n    <form className=\"w-full max-w-60 min-w-0\">\n      <label className=\"grid gap-1.5 text-sm font-medium\">\n        배포 환경\n        <NativeSelect\n          className=\"w-full font-normal\"\n          defaultValue=\"preview\"\n          name=\"env\"\n        >\n          <NativeSelectOption value=\"preview\">미리보기</NativeSelectOption>\n          <NativeSelectOption value=\"staging\">\n            출시 전 검토 · 팀 전용\n          </NativeSelectOption>\n          <NativeSelectOption value=\"production\">운영</NativeSelectOption>\n        </NativeSelect>\n      </label>\n    </form>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/native-select.tsx"
     }
@@ -21,6 +21,7 @@
         "name": "NativeSelect",
         "path": "@/components/ui/native-select",
         "props": [
+          "className",
           "defaultValue",
           "name"
         ]

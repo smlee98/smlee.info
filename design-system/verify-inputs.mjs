@@ -79,20 +79,37 @@ const tests = {
   },
   "color-field": async (d) => {
     const input = d.getByRole("textbox", { name: "HEX 색상" })
+    await input.fill("#123456789")
+    assert.equal(await input.inputValue(), "#123456789")
+    assert.equal(await input.getAttribute("aria-invalid"), "true")
+    await input.fill("#bf408")
+    assert.equal(await input.getAttribute("aria-invalid"), "true")
     await input.fill("#bf408080")
+    assert.equal(await input.getAttribute("aria-invalid"), "false")
     await input.blur()
     assert.equal(await input.inputValue(), "#bf408080")
   },
   "color-swatch-picker": async (d) => {
-    const swatch = d.getByRole("radio", { name: "#299666" })
+    const swatch = d.getByRole("radio", { name: "초록" })
     await swatch.check()
     assert.equal(await swatch.isChecked(), true)
+    assert.equal(await d.locator("[data-slot=swatch-check]").count(), 1)
+    assert.equal(
+      await swatch.locator("..").locator("[data-slot=swatch-check]").count(),
+      1
+    )
     assert.equal(
       await d
         .locator("[data-preview-color]")
         .evaluate((el) => getComputedStyle(el).backgroundColor),
       "rgb(41, 150, 102)"
     )
+    const preview = d.getByRole("button", { name: "미리보기" })
+    await preview.press("Enter")
+    const sample = p.getByRole("dialog", { name: "색 조합 미리보기" })
+    assert.match(await sample.innerText(), /#299666/)
+    await p.keyboard.press("Escape")
+    await preview.and(p.locator(":focus")).waitFor()
   },
   "combo-box": async (d) => {
     const input = d.getByRole("combobox")
@@ -270,7 +287,14 @@ Object.assign(tests, {
   },
   description: async (d) => {
     const i = d.getByRole("textbox", { name: "프로젝트 이름" })
-    assert.equal(await i.getAttribute("aria-describedby"), "desc-note")
+    assert.equal(
+      await i.evaluate(
+        (el) =>
+          document.getElementById(el.getAttribute("aria-describedby"))
+            ?.textContent
+      ),
+      "팀원이 프로젝트를 찾을 때 이 이름을 봐요."
+    )
   },
   "error-message": async (d) => {
     const i = d.getByRole("textbox", { name: "이메일" })
@@ -286,9 +310,24 @@ Object.assign(tests, {
   "field-error": async (d) => {
     const i = d.getByRole("textbox", { name: "사용자 이름" })
     assert.equal(await i.getAttribute("aria-invalid"), "true")
+    const error = await i.getAttribute("aria-describedby")
+    assert.ok(error)
+    assert.equal(
+      await i.evaluate(
+        (el) =>
+          document.getElementById(el.getAttribute("aria-describedby"))
+            ?.textContent
+      ),
+      "세 글자 이상 입력해 주세요."
+    )
+    await i.fill("수현".normalize("NFD"))
+    assert.equal(await i.getAttribute("aria-invalid"), "true")
+    await i.fill("이수현")
+    assert.equal(await i.getAttribute("aria-invalid"), "false")
     await i.fill("abcd")
     assert.equal(await i.getAttribute("aria-invalid"), "false")
-    assert.equal(await d.locator("#username-error").count(), 0)
+    assert.equal(await i.getAttribute("aria-describedby"), null)
+    assert.equal(await d.locator('[id="' + error + '"]').count(), 0)
   },
   fieldset: async (d) => {
     const group = d.getByRole("group", { name: "알림 채널" })
@@ -312,10 +351,16 @@ Object.assign(tests, {
     )
   },
   label: async (d) => {
-    await d.locator('label[for="label-email"]').click()
+    const label = d.locator("label[for]")
+    const input = d.getByRole("textbox")
     assert.equal(
-      await p.evaluate(() => document.activeElement.id),
-      "label-email"
+      await label.getAttribute("for"),
+      await input.getAttribute("id")
+    )
+    await label.click()
+    assert.equal(
+      await input.evaluate((el) => el === document.activeElement),
+      true
     )
     assert.equal(await d.getByRole("textbox").getAttribute("required"), "")
   },
@@ -338,7 +383,12 @@ Object.assign(tests, {
     const i = d.getByRole("textbox", { name: "이메일" })
     await i.fill("정우")
     assert.equal(await i.inputValue(), "정우")
-    assert.equal(await i.getAttribute("aria-describedby"), "txtfield-note")
+    const help = await i.getAttribute("aria-describedby")
+    assert.equal(help, (await i.getAttribute("id")) + "-note")
+    assert.equal(
+      await d.locator('[id="' + help + '"]').textContent(),
+      "초대장을 이 주소로 보내요."
+    )
   },
   "date-picker": async (d) => {
     await d.locator("input[data-slot=input]").fill("2028-02-29")
@@ -383,26 +433,92 @@ Object.assign(tests, {
     await plane.press("ArrowDown")
     assert.equal(await i.inputValue(), "30")
     assert.equal(await d.getByLabel("밝기", { exact: true }).inputValue(), "91")
+    // Repeated drags start from the same point; a text selection must not steal the second one.
+    await plane.scrollIntoViewIfNeeded()
+    const box = await plane.boundingBox()
+    for (const [x, y] of [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [0, 1],
+    ]) {
+      await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+      await p.mouse.down()
+      await p.mouse.move(
+        box.x + x * box.width + (x ? 4 : -4),
+        box.y + y * box.height + (y ? 4 : -4),
+        { steps: 2 }
+      )
+      await p.mouse.up()
+      await plane.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+          )
+      )
+      assert.equal(await i.inputValue(), String(x * 100))
+      assert.equal(
+        await d.getByLabel("밝기", { exact: true }).inputValue(),
+        String(100 - y * 100)
+      )
+    }
   },
   "color-slider": async (d) => {
     const i = d.getByRole("slider", { name: "색상" })
     await i.press("Home")
     await i.press("ArrowRight")
     assert.equal(await i.getAttribute("aria-valuetext"), "1도")
+    const alpha = d.getByRole("slider", { name: "불투명도", exact: true })
+    assert.equal(await alpha.getAttribute("aria-valuetext"), "100%")
+    await alpha.press("ArrowLeft")
+    assert.equal(await alpha.getAttribute("aria-valuetext"), "99%")
+    assert.equal(await i.getAttribute("aria-valuetext"), "1도")
   },
   "color-picker": async (d) => {
-    await d.locator("button").click()
+    const trigger = d.locator("button")
+    const before = await trigger.textContent()
+    await trigger.click()
     const hex = p.getByRole("textbox", { name: "HEX 색상" })
     await hex.fill("#99000080")
     await hex.blur()
     assert.equal(await hex.inputValue(), "#99000080")
     await p.keyboard.press("Escape")
     await hex.waitFor({ state: "hidden" })
+    assert.equal(await trigger.textContent(), before)
+    await trigger.click()
+    assert.equal((await hex.inputValue()).toUpperCase(), before.trim())
+    await hex.fill("#99000080")
+    assert.deepEqual(
+      await p.locator("[data-slot=color-comparison]").allTextContents(),
+      [before.trim(), "#99000080"]
+    )
+    await p
+      .getByRole("dialog", { name: "색상 선택" })
+      .getByRole("button", { name: "적용" })
+      .click()
+    await hex.waitFor({ state: "hidden" })
     assert.match(await d.locator("button").textContent(), /#99000080/)
+    const dialog = p.getByRole("dialog", { name: "색상 선택" })
+    const apply = dialog.getByRole("button", { name: "적용" })
+    const hue = dialog.getByRole("slider", { name: "색상" })
+    await trigger.click()
+    await hex.fill("#000000")
+    await apply.click()
+    await dialog.waitFor({ state: "detached" })
+    await trigger.click()
+    await hue.press("ArrowRight")
+    await apply.click()
+    await dialog.waitFor({ state: "detached" })
+    await trigger.click()
+    assert.equal(await hue.inputValue(), "1")
+    await dialog.getByRole("button", { name: "취소" }).click()
+    await trigger.and(p.locator(":focus")).waitFor()
   },
   "color-swatch": async (d) => {
     assert.equal(await d.getByRole("img", { name: "반투명 파랑" }).count(), 1)
     assert.match(await d.textContent(), /#076CEA99/)
+    assert.equal(await d.getByRole("img", { name: "반투명 흰색" }).count(), 1)
+    assert.match(await d.textContent(), /#FFFFFF99/)
   },
   "list-box": async (d) => {
     const list = d.getByRole("listbox")
@@ -422,9 +538,18 @@ Object.assign(tests, {
     )
   },
   "cell-color-picker": async (d) => {
-    await d.locator("button").click()
-    await p.getByRole("textbox", { name: "HEX 색상" }).waitFor()
+    const colors = d.getByRole("button", { name: /레이블 색상/ })
+    assert.equal(await colors.count(), 2)
+    const first = await colors.first().getAttribute("aria-label")
+    await colors.last().click()
+    const hex = p.getByRole("textbox", { name: "HEX 색상" })
+    await hex.waitFor()
+    await hex.fill("#123456")
+    await hex.press("Tab")
     await p.keyboard.press("Escape")
+    await colors.last().and(p.locator(":focus")).waitFor()
+    assert.match(await colors.last().getAttribute("aria-label"), /#123456/)
+    assert.equal(await colors.first().getAttribute("aria-label"), first)
   },
   "cell-select": async (d) => {
     const trigger = d.getByRole("combobox", { name: "작업 상태" })
@@ -439,7 +564,11 @@ Object.assign(tests, {
     assert.match(await d.locator("output").textContent(), /100%/)
   },
   "cell-switch": async (d) => {
-    const toggle = d.getByRole("switch", { name: "공개 상태" })
+    const toggle = d.getByRole("switch", { name: "프로젝트 소개 공개 상태" })
+    const second = d.getByRole("switch", { name: "디자인 원칙 공개 상태" })
+    await second.press("Space")
+    assert.equal(await second.getAttribute("aria-checked"), "true")
+    assert.equal(await toggle.getAttribute("aria-checked"), "true")
     await toggle.press("Space")
     assert.equal(await toggle.getAttribute("aria-checked"), "false")
   },

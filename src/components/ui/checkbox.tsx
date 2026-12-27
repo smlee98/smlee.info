@@ -18,7 +18,7 @@ function Checkbox({
       data-slot="checkbox"
       data-lab-check=""
       className={cn(
-        "peer inline-grid size-4 shrink-0 cursor-pointer place-items-center rounded-md border border-input bg-[var(--ui-field,var(--card))] text-[var(--ui-action-fg,var(--primary-foreground))] shadow-xs transition-[background-color,border-color,scale,box-shadow] duration-200 ease-out outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus,var(--ring))] active:scale-[.96] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive data-[state=checked]:border-transparent data-[state=checked]:bg-[var(--ui-action,var(--primary))] data-[state=indeterminate]:border-transparent data-[state=indeterminate]:bg-[var(--ui-action,var(--primary))] motion-reduce:transition-none motion-reduce:active:scale-100",
+        "peer inline-grid size-4 shrink-0 cursor-pointer place-items-center rounded-md border border-[var(--ui-control-edge,var(--input))] bg-[var(--ui-field,var(--card))] text-[color:var(--ui-mark-fg,var(--ui-action-fg,var(--primary-foreground)))] shadow-xs transition-[background-color,border-color,scale,box-shadow] duration-200 ease-out outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus,var(--ring))] active:scale-[.96] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive data-[state=checked]:border-transparent data-[state=checked]:bg-[var(--ui-mark,var(--ui-action,var(--primary)))] data-[state=indeterminate]:border-transparent data-[state=indeterminate]:bg-[var(--ui-mark,var(--ui-action,var(--primary)))] motion-reduce:transition-none motion-reduce:active:scale-100",
         className
       )}
     >

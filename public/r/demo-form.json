@@ -3,17 +3,20 @@
   "name": "demo-form",
   "title": "Form",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
+  "dependencies": [
+    "sonner"
+  ],
   "registryDependencies": [
     "https://smlee.info/r/button.json",
     "https://smlee.info/r/checkbox.json",
     "https://smlee.info/r/dialog.json",
-    "https://smlee.info/r/input.json"
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/sonner.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/form.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Checkbox } from \"@/components/ui/checkbox\"\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogFooter,\n  DialogHeader,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport { Input } from \"@/components/ui/input\"\n\nexport default function Example() {\n  const [profile, setProfile] = useState({ name: \"이승민\", visible: true })\n  const [open, setOpen] = useState(false)\n  return (\n    <Dialog open={open} onOpenChange={setOpen}>\n      <div className=\"grid justify-items-center gap-3\">\n        <div\n          className=\"grid size-12 place-items-center rounded-full bg-[color-mix(in_srgb,var(--ui-action,var(--primary))_10%,transparent)] text-lg font-semibold text-[var(--ui-secondary-fg,var(--foreground))]\"\n          aria-hidden\n        >\n          {profile.name.at(0)}\n        </div>\n        <output className=\"max-w-56 text-center text-sm font-medium wrap-anywhere\">\n          {profile.name} · {profile.visible ? \"전체 공개\" : \"나만 보기\"}\n        </output>\n        <DialogTrigger asChild>\n          <Button size=\"sm\" variant=\"outline\">\n            프로필 수정\n          </Button>\n        </DialogTrigger>\n      </div>\n      <DialogContent className=\"sm:max-w-sm\">\n        <DialogHeader>\n          <DialogTitle>프로필 수정</DialogTitle>\n          <DialogDescription>\n            이름과 공개 범위를 바꿀 수 있어요.\n          </DialogDescription>\n        </DialogHeader>\n        <form\n          className=\"grid gap-5\"\n          onSubmit={(event) => {\n            event.preventDefault()\n            const data = new FormData(event.currentTarget)\n            setProfile({\n              name: String(data.get(\"name\")).trim(),\n              visible: data.has(\"visible\"),\n            })\n            setOpen(false)\n          }}\n        >\n          <label className=\"grid gap-2 text-sm font-medium\">\n            이름\n            <Input\n              autoComplete=\"name\"\n              name=\"name\"\n              defaultValue={profile.name}\n              required\n              maxLength={40}\n              pattern=\".*\\S.*\"\n              title=\"공백이 아닌 글자를 입력해 주세요\"\n              onKeyDown={(e) => {\n                if (e.key === \"Enter\" && e.nativeEvent.isComposing)\n                  e.preventDefault()\n              }}\n            />\n          </label>\n          <label className=\"flex items-center gap-2 text-sm\">\n            <Checkbox name=\"visible\" defaultChecked={profile.visible} />\n            모두에게 공개\n          </label>\n          <DialogFooter>\n            <Button type=\"reset\" variant=\"ghost\" className=\"sm:mr-auto\">\n              초기화\n            </Button>\n            <DialogClose asChild>\n              <Button type=\"button\" variant=\"secondary\">\n                취소\n              </Button>\n            </DialogClose>\n            <Button type=\"submit\">저장</Button>\n          </DialogFooter>\n        </form>\n      </DialogContent>\n    </Dialog>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { toast } from \"sonner\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Checkbox } from \"@/components/ui/checkbox\"\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogFooter,\n  DialogHeader,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport { Input } from \"@/components/ui/input\"\n\nexport default function Example() {\n  const [profile, setProfile] = useState({ name: \"이승민\", visible: true })\n  const [open, setOpen] = useState(false)\n  return (\n    <Dialog open={open} onOpenChange={setOpen}>\n      <div className=\"grid justify-items-center gap-3\">\n        <div\n          className=\"grid size-12 place-items-center rounded-full bg-[color-mix(in_srgb,var(--ui-action,var(--primary))_10%,transparent)] text-lg font-semibold text-[var(--ui-secondary-fg,var(--foreground))]\"\n          aria-hidden\n        >\n          {Array.from(profile.name)[0]}\n        </div>\n        <output className=\"max-w-56 text-center text-sm font-medium wrap-anywhere\">\n          {profile.name} · {profile.visible ? \"전체 공개\" : \"나만 보기\"}\n        </output>\n        <DialogTrigger asChild>\n          <Button size=\"sm\" variant=\"outline\">\n            프로필 수정\n          </Button>\n        </DialogTrigger>\n      </div>\n      <DialogContent className=\"sm:max-w-sm\">\n        <DialogHeader>\n          <DialogTitle>프로필 수정</DialogTitle>\n          <DialogDescription>\n            이름과 공개 범위를 바꿀 수 있어요.\n          </DialogDescription>\n        </DialogHeader>\n        <form\n          className=\"grid gap-5\"\n          onSubmit={(event) => {\n            event.preventDefault()\n            const data = new FormData(event.currentTarget)\n            setProfile({\n              name: String(data.get(\"name\")).trim(),\n              visible: data.has(\"visible\"),\n            })\n            setOpen(false)\n            toast.success(\"프로필을 저장했어요.\")\n          }}\n        >\n          <label className=\"grid gap-2 text-sm font-medium\">\n            이름\n            <Input\n              autoComplete=\"name\"\n              name=\"name\"\n              defaultValue={profile.name}\n              required\n              maxLength={40}\n              pattern=\".*\\S.*\"\n              title=\"공백이 아닌 글자를 입력해 주세요\"\n              onKeyDown={(e) => {\n                if (e.key === \"Enter\" && e.nativeEvent.isComposing)\n                  e.preventDefault()\n              }}\n            />\n          </label>\n          <label className=\"flex items-center gap-2 text-sm\">\n            <Checkbox name=\"visible\" defaultChecked={profile.visible} />\n            모두에게 공개\n          </label>\n          <DialogFooter>\n            <Button type=\"reset\" variant=\"ghost\" className=\"sm:mr-auto\">\n              초기화\n            </Button>\n            <DialogClose asChild>\n              <Button type=\"button\" variant=\"secondary\">\n                취소\n              </Button>\n            </DialogClose>\n            <Button type=\"submit\">저장</Button>\n          </DialogFooter>\n        </form>\n      </DialogContent>\n    </Dialog>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/form.tsx"
     }
@@ -204,6 +207,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -211,6 +219,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
@@ -562,6 +585,11 @@
             "optional": true
           },
           {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
             "name": "onInput",
             "type": "React.InputEventHandler<HTMLInputElement>",
             "optional": true
@@ -759,5 +787,6 @@
       }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

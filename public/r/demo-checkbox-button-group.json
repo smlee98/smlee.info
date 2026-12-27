@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/checkbox-button-group.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Checkbox } from \"@/components/ui/checkbox\"\n\nexport default function Example() {\n  const items = [\"월\", \"수\", \"금\"]\n  const [selected, setSelected] = useState<string[]>([\"월\"])\n  return (\n    <fieldset>\n      <legend className=\"mb-2 text-sm font-medium\">알림을 받을 요일</legend>\n      <div className=\"flex flex-wrap gap-1.5\">\n        {items.map((item) => (\n          <label\n            key={item}\n            className=\"flex cursor-pointer items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs has-[[data-state=checked]]:bg-accent\"\n          >\n            <Checkbox\n              name=\"days\"\n              value={item}\n              checked={selected.includes(item)}\n              onCheckedChange={(checked) =>\n                setSelected((prev) =>\n                  checked ? [...prev, item] : prev.filter((day) => day !== item)\n                )\n              }\n            />\n            {item}\n          </label>\n        ))}\n      </div>\n      <output className=\"mt-2 block text-xs text-muted-foreground\">\n        {items.filter((day) => selected.includes(day)).join(\" · \") ||\n          \"선택된 요일이 없어요.\"}\n      </output>\n    </fieldset>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Checkbox } from \"@/components/ui/checkbox\"\n\nexport default function Example() {\n  const items = [\"월\", \"화\", \"수\", \"목\", \"금\", \"토\", \"일\"]\n  const [selected, setSelected] = useState<string[]>([\"월\"])\n  return (\n    <fieldset className=\"w-full max-w-72 min-w-0\">\n      <legend className=\"mb-2 text-sm font-medium\">알림을 받을 요일</legend>\n      <div className=\"grid grid-cols-7 gap-1\">\n        {items.map((item) => (\n          <Checkbox\n            key={item}\n            asChild\n            className=\"relative h-9 w-full min-w-0 rounded-xl text-[13px] font-medium text-foreground shadow-none data-[state=checked]:bg-[var(--ui-solid,var(--primary))] data-[state=checked]:font-semibold data-[state=checked]:text-[var(--ui-action-fg,var(--primary-foreground))] pointer-coarse:min-h-11\"\n            name=\"days\"\n            value={item}\n            checked={selected.includes(item)}\n            onCheckedChange={(checked) =>\n              setSelected((prev) =>\n                checked ? [...prev, item] : prev.filter((day) => day !== item)\n              )\n            }\n          >\n            <button type=\"button\">{item}</button>\n          </Checkbox>\n        ))}\n      </div>\n      <div className=\"mt-2 text-xs text-muted-foreground\">\n        <span>반복 요일 · </span>\n        <output>\n          {items.filter((day) => selected.includes(day)).join(\" · \") ||\n            \"선택된 요일이 없어요.\"}\n        </output>\n      </div>\n    </fieldset>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/checkbox-button-group.tsx"
     }
@@ -21,6 +21,9 @@
         "name": "Checkbox",
         "path": "@/components/ui/checkbox",
         "props": [
+          "key",
+          "asChild",
+          "className",
           "name",
           "value",
           "checked",

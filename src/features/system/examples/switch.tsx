@@ -17,7 +17,7 @@ export default function Example({
 } = {}) {
   return (
     <div className="grid w-full max-w-56 gap-2">
-      <label className="flex min-h-10 cursor-pointer items-center justify-between gap-3 text-sm font-medium">
+      <label className="flex min-h-10 cursor-pointer items-center justify-between gap-3 text-sm font-medium pointer-coarse:min-h-11">
         새 댓글 알림
         <Switch
           size={size}
@@ -27,7 +27,7 @@ export default function Example({
           onCheckedChange={(comments) => onEdit?.({ comments })}
         />
       </label>
-      <label className="flex min-h-10 cursor-pointer items-center justify-between gap-3 text-sm font-medium">
+      <label className="flex min-h-10 cursor-pointer items-center justify-between gap-3 text-sm font-medium pointer-coarse:min-h-11">
         이메일 요약
         <Switch
           size={size}

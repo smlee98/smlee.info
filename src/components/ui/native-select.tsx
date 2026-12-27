@@ -9,11 +9,11 @@ export function NativeSelect({
   ...props
 }: ComponentProps<"select">) {
   return (
-    <span className="relative inline-flex max-w-full">
+    <span className="relative inline-flex max-w-full min-w-0">
       <select
         data-slot="native-select"
         className={cn(
-          "h-9 min-w-0 appearance-none rounded-[var(--ui-radius-control)] border border-input/60 bg-[var(--ui-field,var(--card))] py-1 ps-3 pe-8 text-sm shadow-(--ui-shadow-field) outline-none focus-visible:ring-2 focus-visible:ring-[var(--ui-focus,var(--ring))] disabled:opacity-50",
+          "h-10 max-w-full min-w-0 appearance-none truncate rounded-[var(--ui-radius-control)] border border-input/60 bg-[var(--ui-field,var(--card))] py-1 ps-3 pe-10 text-sm shadow-(--ui-shadow-field) outline-none focus-visible:ring-2 focus-visible:ring-[var(--ui-focus,var(--ring))] disabled:opacity-50 pointer-coarse:h-11",
           className
         )}
         {...props}

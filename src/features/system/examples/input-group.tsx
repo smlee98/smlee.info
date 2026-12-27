@@ -32,7 +32,14 @@ export default function Example() {
           aria-describedby={failed ? id : undefined}
           value={path}
           onChange={(event) => {
-            edit(event.target.value)
+            const value = event.target.value
+            // A pasted link and a path share the same non-editable origin.
+            edit(
+              value.replace(
+                /^(?:(?:https?:\/\/)?(?:www\.)?smlee\.info(?:\/|$)|\/)+/i,
+                ""
+              )
+            )
             request.current = null
             setFailed(false)
           }}
