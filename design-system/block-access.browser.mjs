@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const require = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )
@@ -80,12 +82,21 @@ try {
     if (output)
       await signIn.screenshot({ path: output + "/sign-in-" + width + ".png" })
     await password.press("Enter")
-    await signIn.getByRole("status").getByText("입력 확인 완료").waitFor()
+    await signIn
+      .getByText("실제 계정에 연결하지 않았어요.", { exact: true })
+      .waitFor()
+    assert.equal(
+      await signIn.getByRole("status").count(),
+      0,
+      "The focused success heading announces the result only once"
+    )
+    assert.equal(await password.count(), 0)
     await signIn
       .getByRole("heading", { name: "예제 로그인을 마쳤어요" })
       .and(page.locator(":focus"))
       .waitFor()
     await activate(signIn.getByRole("button", { name: "다시 입력하기" }))
+    await email.and(page.locator(":focus")).waitFor()
     assert.equal(await password.inputValue(), "")
 
     const notifications = await open("notifications")
@@ -108,7 +119,8 @@ try {
     assert.equal(await toggle.getAttribute("aria-checked"), "false")
     await activate(toggle)
     await activate(cancel)
-    await status.getByText("변경사항을 되돌렸어요.").waitFor()
+    await expectToast(notifications, "변경사항을 되돌렸어요.")
+    await status.getByText("변경사항이 없어요.").waitFor()
     assert.equal(await toggle.getAttribute("aria-checked"), "false")
     await activate(push)
     assert.equal(await toggle.getAttribute("aria-checked"), "true")
@@ -123,7 +135,8 @@ try {
       })
     }
     await activate(save)
-    await status.getByText("변경사항을 저장했어요.").waitFor()
+    await expectToast(notifications, "변경사항을 저장했어요.")
+    await status.getByText("변경사항이 없어요.").waitFor()
     assert.equal(await toggle.getAttribute("aria-checked"), "false")
     assert.ok(await save.isDisabled())
     assert.deepEqual(errors, [])

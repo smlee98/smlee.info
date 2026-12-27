@@ -3,6 +3,8 @@
 import { useId, useLayoutEffect, useRef, useState, type FormEvent } from "react"
 import { ArrowLeft, ArrowRight, Check, Layers3 } from "lucide-react"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
+import { focusInStep, useStepFocus } from "@/hooks/use-step-focus"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -31,7 +33,7 @@ export default function Example({ checkAddress, onCreate }: Props = {}) {
   const id = useId()
   const [step, setStep] = useState("name")
   const [value, setValue] = useState(demo)
-  const [busy, setBusy] = useState(false)
+  const { run, pending: busy } = useSingleRequest()
   const [error, setError] = useState<{
     field?: keyof Workspace
     message: string
@@ -39,17 +41,15 @@ export default function Example({ checkAddress, onCreate }: Props = {}) {
   const heading = useRef<HTMLHeadingElement>(null)
   const name = useRef<HTMLInputElement>(null)
   const address = useRef<HTMLInputElement>(null)
-  const request = useRef(false)
-  const lastStep = useRef(step)
+  const purpose = purposes[value.purpose as keyof typeof purposes]
+  useStepFocus(step, heading)
   useLayoutEffect(() => {
-    if (lastStep.current !== step)
-      heading.current?.focus({ preventScroll: true })
-    lastStep.current = step
-  }, [step])
+    if (!busy && error?.field === "address") focusInStep(address.current)
+  }, [busy, error])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (request.current) return
+    if (busy || step === "done") return
     if (step === "name") {
       const cleaned = value.name.trim()
       if (!cleaned) {
@@ -71,36 +71,36 @@ export default function Example({ checkAddress, onCreate }: Props = {}) {
         field: "address",
         message: "영문 소문자, 숫자, 하이픈으로 3~24자를 입력해 주세요.",
       })
-      address.current?.focus()
       return
     }
-    request.current = true
     setError(undefined)
-    setBusy(true)
-    let focusAddress = false
-    try {
-      const available = checkAddress
-        ? await checkAddress(cleaned)
-        : Boolean(onCreate) || !["studio", "design", "team"].includes(cleaned)
-      if (!available) {
-        setError({
-          field: "address",
-          message: "이미 쓰고 있는 주소예요. 다른 주소를 입력해 주세요.",
-        })
-        focusAddress = true
-        return
-      }
-      const workspace = { ...value, address: cleaned }
-      await onCreate?.(workspace)
-      setValue(workspace)
-      setStep("done")
-    } catch {
-      setError({ message: "작업실을 만들지 못했어요. 다시 시도해 주세요." })
-    } finally {
-      request.current = false
-      setBusy(false)
-      if (focusAddress) requestAnimationFrame(() => address.current?.focus())
+    const availability = await run(
+      () =>
+        checkAddress
+          ? checkAddress(cleaned)
+          : Boolean(onCreate) ||
+            !["studio", "design", "team"].includes(cleaned),
+      { restoreFocusOnError: false }
+    )
+    if (!availability) return
+    if (!availability.ok || !availability.value) {
+      setError({
+        field: "address",
+        message: availability.ok
+          ? "이미 쓰고 있는 주소예요. 다른 주소를 입력해 주세요."
+          : "주소를 확인하지 못했어요. 다시 시도해 주세요.",
+      })
+      return
     }
+    const workspace = { ...value, address: cleaned }
+    const result = await run(() => onCreate?.(workspace))
+    if (!result) return
+    if (!result.ok) {
+      setError({ message: "작업실을 만들지 못했어요. 다시 시도해 주세요." })
+      return
+    }
+    setValue(workspace)
+    setStep("done")
   }
 
   return (
@@ -153,17 +153,19 @@ export default function Example({ checkAddress, onCreate }: Props = {}) {
         className="text-xl/7 font-semibold tracking-tight outline-none"
       >
         {step === "name"
-          ? "어떤 작업실인가요?"
+          ? "이름과 사용 목적을 정해요"
           : step === "address"
             ? "작업실 주소를 정해요"
             : "작업실을 만들었어요"}
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
         {step === "name"
-          ? "이름과 주된 사용 목적을 알려 주세요."
+          ? "함께 쓰는 사람이 알아보기 쉬운 이름이 좋아요."
           : step === "address"
             ? "팀원이 이 주소로 작업실을 찾을 수 있어요."
-            : "예제 데이터에만 반영했어요."}
+            : onCreate
+              ? "팀원과 주소를 공유해 보세요."
+              : "예제 데이터에만 반영했어요."}
       </p>
       {step === "done" ? (
         <div className="mt-5 space-y-4">
@@ -171,6 +173,7 @@ export default function Example({ checkAddress, onCreate }: Props = {}) {
             <Check aria-hidden className="size-5 shrink-0" />
             <div className="min-w-0">
               <p className="font-semibold wrap-anywhere">{value.name}</p>
+              <p className="text-sm/6">{purpose}</p>
               <p className="text-xs wrap-anywhere text-muted-foreground">
                 studio.example/{value.address}
               </p>
@@ -231,6 +234,10 @@ export default function Example({ checkAddress, onCreate }: Props = {}) {
             </>
           ) : (
             <div className="grid gap-2">
+              <p className="mb-2 min-w-0 rounded-xl bg-muted/50 px-3 py-2.5 text-sm/5 wrap-anywhere">
+                <span className="font-semibold">{value.name}</span>
+                <span className="text-muted-foreground"> · {purpose}</span>
+              </p>
               <Label htmlFor={id + "-address"}>작업실 주소</Label>
               <div className="flex min-w-0 flex-wrap items-center gap-1.5 rounded-xl border border-border bg-muted/40 p-1.5 @min-[17rem]:flex-nowrap">
                 <span className="ps-2 text-xs text-muted-foreground">

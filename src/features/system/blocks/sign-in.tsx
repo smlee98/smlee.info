@@ -1,8 +1,10 @@
 "use client"
 
-import { useId, useLayoutEffect, useRef, useState, type FormEvent } from "react"
+import { useId, useRef, useState, type FormEvent } from "react"
 import { ArrowRight, Check, Eye, EyeOff, Layers3 } from "lucide-react"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
+import { useStepFocus } from "@/hooks/use-step-focus"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
@@ -19,19 +21,16 @@ export default function Example({ onSignIn }: SignInProps = {}) {
   const email = useRef<HTMLInputElement>(null)
   const password = useRef<HTMLInputElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
-  const request = useRef(false)
+  const { pending, run } = useSingleRequest()
   const [values, setValues] = useState<SignInCredentials>(empty)
   const [error, setError] = useState<{
     field: keyof SignInCredentials | "form"
     text: string
   }>()
   const [showPassword, setShowPassword] = useState(false)
-  const [state, setState] = useState<"idle" | "pending" | "success">("idle")
-  const pending = state === "pending"
+  const [state, setState] = useState<"idle" | "success">("idle")
 
-  useLayoutEffect(() => {
-    if (state === "success") title.current?.focus({ preventScroll: true })
-  }, [state])
+  useStepFocus(state, state === "success" ? title : email)
 
   function edit(field: keyof SignInCredentials, value: string) {
     setValues((previous) => ({ ...previous, [field]: value }))
@@ -40,7 +39,7 @@ export default function Example({ onSignIn }: SignInProps = {}) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (request.current) return
+    if (pending) return
     if (!email.current?.validity.valid) {
       setError({
         field: "email",
@@ -56,30 +55,20 @@ export default function Example({ onSignIn }: SignInProps = {}) {
       password.current?.focus()
       return
     }
-    request.current = true
     setError(undefined)
-    setState("pending")
-    try {
-      if (onSignIn) {
-        await onSignIn({
-          email: values.email.trim(),
-          password: values.password,
-        })
-      } else {
-        // The demo only validates the fields. It does not connect to an account.
-        await new Promise((resolve) => setTimeout(resolve, 320))
-      }
+    const result = await run(() =>
+      onSignIn?.({ email: values.email.trim(), password: values.password })
+    )
+    if (!result) return
+    if (result.ok) {
       setValues(empty)
       setShowPassword(false)
       setState("success")
-    } catch {
+    } else {
       setError({
         field: "form",
         text: "로그인하지 못했어요. 잠시 후 다시 시도해 주세요.",
       })
-      setState("idle")
-    } finally {
-      request.current = false
     }
   }
 
@@ -91,7 +80,11 @@ export default function Example({ onSignIn }: SignInProps = {}) {
     >
       <div className="flex items-center gap-2.5">
         <div className="studio-block-icon grid">
-          <Layers3 aria-hidden className="size-4.5" strokeWidth={2.1} />
+          {state === "success" ? (
+            <Check aria-hidden className="size-4.5" strokeWidth={2.5} />
+          ) : (
+            <Layers3 aria-hidden className="size-4.5" strokeWidth={2.1} />
+          )}
         </div>
         <p className="text-sm font-semibold tracking-tight">Studio</p>
       </div>
@@ -117,24 +110,13 @@ export default function Example({ onSignIn }: SignInProps = {}) {
         </p>
       </div>
       {state === "success" ? (
-        <div className="mt-5 grid min-h-50 content-center justify-items-start gap-4">
-          <p
-            role="status"
-            className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1.5 text-sm font-medium text-emerald-800 dark:text-emerald-300"
-          >
-            <Check aria-hidden className="size-4" />
-            {onSignIn ? "로그인 완료" : "입력 확인 완료"}
-          </p>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setState("idle")
-              requestAnimationFrame(() => email.current?.focus())
-            }}
-          >
-            다시 입력하기
-          </Button>
-        </div>
+        <Button
+          className="mt-5"
+          variant="secondary"
+          onClick={() => setState("idle")}
+        >
+          다시 입력하기
+        </Button>
       ) : (
         <form
           noValidate
@@ -170,7 +152,7 @@ export default function Example({ onSignIn }: SignInProps = {}) {
               <p
                 id={id + "-error"}
                 role="alert"
-                className="text-xs text-destructive"
+                className="text-xs text-[var(--ui-error-text,var(--destructive))]"
               >
                 {error.text}
               </p>
@@ -216,14 +198,17 @@ export default function Example({ onSignIn }: SignInProps = {}) {
               <p
                 id={id + "-error"}
                 role="alert"
-                className="text-xs text-destructive"
+                className="text-xs text-[var(--ui-error-text,var(--destructive))]"
               >
                 {error.text}
               </p>
             )}
           </div>
           {error?.field === "form" && (
-            <p role="alert" className="text-xs text-destructive">
+            <p
+              role="alert"
+              className="text-xs text-[var(--ui-error-text,var(--destructive))]"
+            >
               {error.text}
             </p>
           )}

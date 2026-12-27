@@ -2,7 +2,9 @@
 
 import { useId, useRef, useState, type FormEvent } from "react"
 import { PencilLine } from "lucide-react"
+import { toast } from "sonner"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -24,45 +26,51 @@ export default function Example({
 } = {}) {
   const id = useId()
   const name = useRef<HTMLInputElement>(null)
-  const submitting = useRef(false)
+  const { run, pending } = useSingleRequest()
   const [saved, setSaved] = useState(initialProfile)
   const [draft, setDraft] = useState(initialProfile)
-  const [pending, setPending] = useState(false)
+  const [saveError, setSaveError] = useState("")
   const [error, setError] = useState("")
-  const [notice, setNotice] = useState("")
-  const dirty = draft.name !== saved.name || draft.bio !== saved.bio
+  const changedName = draft.name !== saved.name
+  const changedBio = draft.bio !== saved.bio
+  const dirty = changedName || changedBio
+  const fieldMark = (
+    <span
+      className="ms-1.5 text-xs font-medium text-(--ui-secondary-fg,var(--foreground))"
+      aria-hidden
+    >
+      수정 중
+    </span>
+  )
 
   function edit(key: keyof Profile, value: string) {
     setDraft((previous) => ({ ...previous, [key]: value }))
-    setNotice("")
+    setSaveError("")
     if (key === "name") setError("")
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (submitting.current || !dirty) return
+    if (pending || !dirty) return
     if (!draft.name.trim()) {
       setError("이름을 입력해 주세요.")
       name.current?.focus()
       return
     }
     const next = { name: draft.name.trim(), bio: draft.bio.trim() }
-    submitting.current = true
-    setPending(true)
-    setNotice("")
-    try {
-      await onSave?.(next)
-      setSaved(next)
-      setDraft(next)
-      setNotice("프로필을 저장했어요.")
-    } catch {
-      setNotice(
-        "저장하지 못했어요. 입력한 내용이 남아 있으니 다시 시도해 주세요."
-      )
-    } finally {
-      setPending(false)
-      submitting.current = false
+    setSaveError("")
+    const result = await run(() => onSave?.(next))
+    if (!result) return
+    if (!result.ok) {
+      setSaveError("입력한 내용은 그대로예요. 다시 저장해 주세요.")
+      return
     }
+    setSaved(next)
+    setDraft(next)
+    toast.success("프로필을 저장했어요.")
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body) name.current?.focus()
+    })
   }
 
   return (
@@ -95,10 +103,15 @@ export default function Example({
       <p className="mt-1 text-sm text-muted-foreground">
         팀원에게 보이는 이름과 소개를 바꿔요.
       </p>
-      <form className="mt-5 grid gap-4" onSubmit={save} noValidate>
+      <form
+        aria-busy={pending}
+        className="mt-5 grid gap-4"
+        onSubmit={save}
+        noValidate
+      >
         <div className="grid gap-1.5">
           <label className="text-sm font-medium" htmlFor={id + "-name"}>
-            이름
+            이름{changedName && fieldMark}
           </label>
           <Input
             id={id + "-name"}
@@ -127,7 +140,7 @@ export default function Example({
             className="flex items-end justify-between gap-2 text-sm font-medium"
             htmlFor={id + "-bio"}
           >
-            한 줄 소개
+            <span>한 줄 소개{changedBio && fieldMark}</span>
             <span
               aria-hidden
               className="text-xs font-normal text-muted-foreground tabular-nums"
@@ -138,7 +151,7 @@ export default function Example({
           <Textarea
             id={id + "-bio"}
             aria-describedby={id + "-bio-hint"}
-            className="min-h-20 resize-y"
+            className="max-h-32 min-h-20 resize-y overflow-y-auto"
             maxLength={limit}
             value={draft.bio}
             disabled={pending}
@@ -149,13 +162,31 @@ export default function Example({
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4">
-          <p
-            role="status"
-            className="min-w-0 grow basis-28 text-xs leading-5 text-muted-foreground"
-          >
-            {notice ||
-              (dirty ? "아직 저장하지 않았어요." : "저장된 프로필이에요.")}
-          </p>
+          {saveError ? (
+            <p
+              role="alert"
+              className="min-w-0 grow basis-40 text-xs/5 break-keep text-destructive"
+            >
+              {saveError}
+            </p>
+          ) : (
+            !pending && (
+              <p className="text-xs text-muted-foreground">
+                {!dirty ? (
+                  "변경사항이 없어요."
+                ) : (
+                  <span role="status">
+                    {changedName && changedBio
+                      ? "이름과 소개"
+                      : changedName
+                        ? "이름"
+                        : "소개"}{" "}
+                    · 저장 전
+                  </span>
+                )}
+              </p>
+            )
+          )}
           <div className="ms-auto flex flex-wrap gap-1">
             <Button
               type="button"
@@ -165,7 +196,8 @@ export default function Example({
               onClick={() => {
                 setDraft(saved)
                 setError("")
-                setNotice("변경을 취소했어요.")
+                setSaveError("")
+                name.current?.focus()
               }}
             >
               취소

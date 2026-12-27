@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -22,7 +23,7 @@ const topics = [
   { id: "planning", label: "기획", icon: Layout },
   { id: "research", label: "리서치", icon: Lightbulb },
   { id: "writing", label: "글쓰기", icon: Pencil },
-  { id: "collaboration", label: "협업", icon: Users },
+  { id: "collaboration", label: "팀 협업과 커뮤니케이션", icon: Users },
 ] as const
 type Topic = (typeof topics)[number]["id"]
 
@@ -32,9 +33,8 @@ export default function Example({
   const id = useId()
   const [selected, setSelected] = useState<Topic[]>([])
   const [summary, setSummary] = useState<Topic[] | null>(null)
-  const [pending, setPending] = useState(false)
+  const { run, pending } = useSingleRequest()
   const [error, setError] = useState("")
-  const request = useRef(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const previous = useRef(summary)
 
@@ -45,19 +45,11 @@ export default function Example({
   }, [summary])
 
   async function save(options: Topic[]) {
-    if (request.current) return
-    request.current = true
-    setPending(true)
     setError("")
-    try {
-      await onSave?.(options)
-      setSummary(options)
-    } catch {
-      setError("관심 주제를 저장하지 못했어요. 다시 시도해 주세요.")
-    } finally {
-      request.current = false
-      setPending(false)
-    }
+    const result = await run(() => onSave?.(options))
+    if (!result) return
+    if (result.ok) setSummary(options)
+    else setError("관심 주제를 저장하지 못했어요. 다시 시도해 주세요.")
   }
 
   return (
@@ -87,7 +79,7 @@ export default function Example({
       {summary === null ? (
         <>
           <fieldset
-            className="mt-5 grid gap-1.5 @min-[12rem]:grid-cols-2"
+            className="mt-5 grid gap-1.5 @min-[14rem]:grid-cols-2"
             disabled={pending}
           >
             <legend className="sr-only">관심 주제 선택</legend>
@@ -97,10 +89,12 @@ export default function Example({
                 <label
                   key={key}
                   data-checked={checked}
-                  className="flex min-h-10 min-w-0 cursor-pointer items-center gap-1.5 rounded-xl border border-border/80 px-2 py-2 text-sm leading-5 hover:bg-muted/50 data-[checked=true]:border-primary/40 data-[checked=true]:bg-primary/8 @min-[19rem]:gap-2.5 @min-[19rem]:px-3"
+                  className="flex min-h-10 min-w-0 cursor-pointer items-center gap-1.5 rounded-xl border border-border/80 px-2 py-2 text-sm leading-5 hover:bg-muted/50 data-[checked=true]:border-(--ui-action,var(--primary))/45 data-[checked=true]:bg-(--ui-action,var(--primary))/8 motion-safe:transition-colors @min-[19rem]:gap-2.5 @min-[19rem]:px-3"
                 >
                   <Checkbox
                     checked={checked}
+                    aria-describedby={id + "-count"}
+                    disabled={pending}
                     onCheckedChange={(next) => {
                       setError("")
                       setSelected((current) =>
@@ -114,7 +108,9 @@ export default function Example({
                     aria-hidden
                     className="size-3.5 shrink-0 text-muted-foreground @max-[17rem]:hidden"
                   />
-                  <span>{label}</span>
+                  <span className="min-w-0 wrap-anywhere break-keep">
+                    {label}
+                  </span>
                 </label>
               )
             })}
@@ -128,6 +124,7 @@ export default function Example({
             <p
               className="me-auto text-xs font-medium text-muted-foreground @max-[15rem]:basis-full"
               role="status"
+              id={id + "-count"}
             >
               {selected.length}개 선택
             </p>

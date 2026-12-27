@@ -28,7 +28,8 @@ export type Workspace = {
 }
 const samples: Workspace[] = [
   { value: "studio", label: "Studio", members: 8, role: "관리자" },
-  { value: "lab", label: "디자인 랩", members: 4, role: "편집자" },
+  { value: "lab", label: "디자인팀", members: 4, role: "편집자" },
+  { value: "lab-review", label: "디자인팀 · 리뷰", members: 10, role: "뷰어" },
   { value: "research", label: "제품 리서치", members: 6, role: "뷰어" },
   {
     value: "archive",
@@ -58,7 +59,13 @@ export default function Example({
   const workspace =
     workspaces.find((item) => item.value === selected && !item.disabled) ??
     workspaces.find((item) => !item.disabled)
-  const filtered = filterItems(workspaces, query)
+  const filtered = filterItems(
+    workspaces.map((item) => ({
+      ...item,
+      description: "팀원 " + item.members + "명 · " + item.role,
+    })),
+    query
+  )
   function show(next: boolean) {
     setOpen(next)
     if (!next) {
@@ -95,6 +102,7 @@ export default function Example({
               variant="outline"
               disabled={!workspace}
               aria-label="작업실 선택"
+              aria-describedby={workspace ? title + "-active" : undefined}
               className="w-full justify-between border-border bg-card ps-2 pe-2.5"
             >
               <span className="flex min-w-0 items-center gap-2 text-start">
@@ -135,6 +143,7 @@ export default function Example({
                 if (
                   e.key === "ArrowDown" &&
                   !e.nativeEvent.isComposing &&
+                  e.keyCode !== 229 &&
                   filtered.length
                 ) {
                   e.preventDefault()
@@ -149,6 +158,7 @@ export default function Example({
             />
             <div ref={options}>
               <ListBox
+                highlight={query}
                 active={active ?? filtered.find((row) => !row.disabled)?.value}
                 onActivate={setActive}
                 label="작업실 목록"
@@ -174,8 +184,10 @@ export default function Example({
         {workspace && (
           <div
             role="status"
+            id={title + "-active"}
             className="mt-3 flex flex-wrap items-center justify-between gap-2"
           >
+            <span className="sr-only">{workspace.label}</span>
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Users aria-hidden size={14} />
               팀원 {workspace.members}명

@@ -3,6 +3,8 @@
 import { useId, useRef, useState, type FormEvent } from "react"
 import { ArrowRight, Check, Eye, EyeOff, UsersRound } from "lucide-react"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
+import { useStepFocus } from "@/hooks/use-step-focus"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { FieldError } from "@/components/ui/field"
@@ -20,13 +22,13 @@ export default function Example({ onSignUp }: Props = {}) {
   const [updates, setUpdates] = useState(false)
   const [revealed, reveal] = useState(false)
   const [error, setError] = useState<Issue>()
-  const [pending, setPending] = useState(false)
+  const { pending, run } = useSingleRequest()
   const [complete, setComplete] = useState(false)
-  const busy = useRef(false)
   const emailInput = useRef<HTMLInputElement>(null)
   const passwordInput = useRef<HTMLInputElement>(null)
   const termsInput = useRef<HTMLButtonElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
+  useStepFocus(complete, complete ? heading : emailInput)
 
   function edit(field: Issue["field"]) {
     if (error?.field === field || error?.field === "form") setError(undefined)
@@ -34,7 +36,7 @@ export default function Example({ onSignUp }: Props = {}) {
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    if (busy.current) return
+    if (pending) return
     const issues = [
       {
         field: "email",
@@ -62,27 +64,24 @@ export default function Example({ onSignUp }: Props = {}) {
       return
     }
 
-    busy.current = true
-    setPending(true)
     setError(undefined)
-    try {
-      await onSignUp?.({
+    const result = await run(() =>
+      onSignUp?.({
         email: email.trim(),
         password,
         acceptsUpdates: updates,
       })
+    )
+    if (!result) return
+    if (result.ok) {
       setPassword("")
       reveal(false)
       setComplete(true)
-      requestAnimationFrame(() => heading.current?.focus())
-    } catch {
+    } else {
       setError({
         field: "form",
         message: "가입하지 못했어요. 잠시 후 다시 시도해 주세요.",
       })
-    } finally {
-      setPending(false)
-      busy.current = false
     }
   }
 
@@ -94,7 +93,11 @@ export default function Example({ onSignUp }: Props = {}) {
     >
       <div className="mb-4 flex items-center gap-2.5">
         <span className="studio-block-icon grid">
-          <UsersRound aria-hidden className="size-4.5" />
+          {complete ? (
+            <Check aria-hidden className="size-4.5" strokeWidth={2.5} />
+          ) : (
+            <UsersRound aria-hidden className="size-4.5" />
+          )}
         </span>
         <span className="text-sm font-semibold">Studio</span>
       </div>
@@ -114,26 +117,18 @@ export default function Example({ onSignUp }: Props = {}) {
           : "하나의 계정으로 여러 작업실을 이용해요."}
       </p>
       {complete ? (
-        <div className="mt-5 grid min-h-52 content-center justify-items-start gap-4">
-          <p
-            role="status"
-            className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1.5 text-sm font-medium text-emerald-800 dark:text-emerald-300"
-          >
-            <Check aria-hidden className="size-4" /> 가입 정보 확인 완료
-          </p>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setComplete(false)
-              setEmail("")
-              setTerms(false)
-              setUpdates(false)
-              requestAnimationFrame(() => emailInput.current?.focus())
-            }}
-          >
-            다시 입력하기
-          </Button>
-        </div>
+        <Button
+          className="mt-5"
+          variant="secondary"
+          onClick={() => {
+            setComplete(false)
+            setEmail("")
+            setTerms(false)
+            setUpdates(false)
+          }}
+        >
+          다시 입력하기
+        </Button>
       ) : (
         <form
           className="mt-5 grid gap-3.5"
@@ -223,6 +218,7 @@ export default function Example({ onSignUp }: Props = {}) {
                 ref={termsInput}
                 checked={terms}
                 required
+                aria-required="true"
                 disabled={pending}
                 aria-invalid={error?.field === "terms"}
                 aria-describedby={
@@ -235,11 +231,16 @@ export default function Example({ onSignUp }: Props = {}) {
               />
               <span>
                 이용약관 동의{" "}
-                <span className="ms-0.5 text-xs font-normal text-muted-foreground">
+                <span className="ms-0.5 text-xs font-semibold text-[var(--ui-secondary-fg,var(--foreground))]">
                   (필수)
                 </span>
               </span>
             </label>
+            {error?.field === "terms" && (
+              <FieldError className="ps-7 pb-2" id={id + "-terms-error"}>
+                {error.message}
+              </FieldError>
+            )}
             <label className="flex min-h-10 cursor-pointer items-center gap-2.5 border-t border-border/65 text-[13px] font-medium">
               <Checkbox
                 checked={updates}
@@ -254,9 +255,6 @@ export default function Example({ onSignUp }: Props = {}) {
               </span>
             </label>
           </fieldset>
-          {error?.field === "terms" && (
-            <FieldError id={id + "-terms-error"}>{error.message}</FieldError>
-          )}
           {error?.field === "form" && <FieldError>{error.message}</FieldError>}
           <Button type="submit" disabled={pending}>
             {pending ? "가입하는 중…" : "가입하기"} <ArrowRight aria-hidden />

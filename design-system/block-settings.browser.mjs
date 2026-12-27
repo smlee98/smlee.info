@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )("playwright-core")
@@ -74,8 +76,8 @@ async function check(width, colorScheme) {
       .first()
       .evaluate(
         (el) =>
-          getComputedStyle(el).backgroundColor === "rgb(119, 81, 221)" ||
-          el.style.backgroundColor === "rgb(119, 81, 221)"
+          getComputedStyle(el).backgroundColor === "rgb(112, 69, 217)" ||
+          el.style.backgroundColor === "rgb(112, 69, 217)"
       ),
     true
   )
@@ -100,24 +102,52 @@ async function check(width, colorScheme) {
   await click(button(dialog, "취소"))
   await phone.and(p.locator(":focus")).waitFor()
   await click(phone)
+  await dialog.getByText("서울 · 12분 전").waitFor()
   await click(button(dialog, "로그아웃"))
   await phone.waitFor({ state: "detached" })
   await devices.getByText("3대").waitFor()
-  await devices.getByRole("heading").and(p.locator(":focus")).waitFor()
+  await button(devices, "Windows PC 로그아웃")
+    .and(p.locator(":focus"))
+    .waitFor()
+  await expectToast(devices, "iPhone 16에서 로그아웃했어요.")
   await snap(devices, "devices")
 
   const services = await open("integrations")
+  async function confirmService(action, nextTrigger) {
+    // Radix keeps the content mounted for the exit animation. Checking only
+    // the final row misses a prompt that reverses itself while fading out.
+    const titles = await dialog.getByRole("heading").evaluateHandle((node) => {
+      const seen = new Set([node.textContent])
+      const observer = new MutationObserver(() => seen.add(node.textContent))
+      observer.observe(node, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      })
+      return { seen, observer }
+    })
+    await click(button(dialog, "연결 " + action))
+    await dialog.waitFor({ state: "detached" })
+    const seen = await titles.evaluate(({ seen, observer }) => {
+      observer.disconnect()
+      return [...seen]
+    })
+    await titles.dispose()
+    assert.deepEqual(seen, [`팀 메신저 연결을 ${action}할까요?`])
+    await nextTrigger.and(p.locator(":focus")).waitFor()
+  }
   await click(button(services, "팀 메신저 연결"))
   await dialog.getByText(/선택한 채널/).waitFor()
   await snap(dialog, "permission")
-  await click(button(dialog, "연결 허용"))
   const connected = button(services, "팀 메신저 연결 해제")
+  await confirmService("허용", connected)
   await click(connected)
   await p.keyboard.press("Escape")
   await connected.and(p.locator(":focus")).waitFor()
   await click(connected)
-  await click(button(dialog, "연결 해제"))
+  await confirmService("해제", button(services, "팀 메신저 연결"))
   await button(services, "팀 메신저 연결").waitFor()
+  await expectToast(services, "팀 메신저 연결을 해제했어요.")
 
   const workspace = await open("delete-workspace")
   const trigger = button(workspace, "작업실 삭제하기")

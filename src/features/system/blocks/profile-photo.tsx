@@ -1,8 +1,10 @@
 "use client"
 
-import { useEffect, useId, useRef, useState } from "react"
-import { ImageIcon, Maximize, Minus, Plus } from "lucide-react"
+import { useId, useLayoutEffect, useRef, useState } from "react"
+import { ImageIcon, Maximize } from "lucide-react"
+import { toast } from "sonner"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { DropZone } from "@/components/ui/drop-zone"
@@ -20,14 +22,20 @@ export default function Example({
   const [saved, setSaved] = useState<ProfilePhoto | null>(null)
   const [draft, setDraft] = useState<ProfilePhoto | null>(null)
   const photoRef = useRef<HTMLImageElement>(null)
-  const [ready, setReady] = useState(false)
-  const [notice, setNotice] = useState("")
-  const [isPending, setPending] = useState(false)
-  const busy = useRef(false)
+  const chooser = useRef<HTMLInputElement>(null)
+  const zoomTrack = useRef<HTMLSpanElement>(null)
+  const moveFromPicker = useRef(false)
+  function focusZoom() {
+    zoomTrack.current?.querySelector<HTMLElement>('[role="slider"]')?.focus()
+  }
+  const [loaded, setLoaded] = useState<File | null>(null)
+  const [error, setError] = useState("")
+  const { pending: isPending, run } = useSingleRequest()
   const editing = draft ?? saved
   const file = editing?.file ?? null
 
-  useEffect(() => {
+  const ready = !!file && loaded === file
+  useLayoutEffect(() => {
     const img = photoRef.current
     if (!file || !img) return
     const url = URL.createObjectURL(file)
@@ -35,21 +43,28 @@ export default function Example({
     return () => URL.revokeObjectURL(url)
   }, [file])
 
+  useLayoutEffect(() => {
+    if (!moveFromPicker.current || isPending || (draft && !ready)) return
+    moveFromPicker.current = false
+    if (document.activeElement !== document.body) return
+    if (draft) focusZoom()
+    else chooser.current?.focus()
+  }, [draft, ready, isPending])
   async function save(photo: ProfilePhoto | null) {
-    if (busy.current) return
-    busy.current = true
-    setPending(true)
-    try {
-      await onSave?.(photo)
-      setSaved(photo)
-      setDraft(null)
-      setNotice(photo ? "프로필 사진을 적용했어요." : "기본 프로필로 바꿨어요.")
-    } catch {
-      setNotice("변경하지 못했어요. 다시 시도해 주세요.")
-    } finally {
-      setPending(false)
-      busy.current = false
+    setError("")
+    const result = await run(() => onSave?.(photo))
+    if (!result) return
+    if (!result.ok) {
+      setError("사진을 변경하지 못했어요. 다시 시도해 주세요.")
+      return
     }
+    moveFromPicker.current = true
+    setSaved(photo)
+    setDraft(null)
+    if (!photo) setLoaded(null)
+    toast.success(
+      photo ? "프로필 사진을 적용했어요." : "기본 프로필로 바꿨어요."
+    )
   }
 
   return (
@@ -91,11 +106,13 @@ export default function Example({
                 transform: `scale(${editing.zoom / 100})`,
                 visibility: ready ? "visible" : "hidden",
               }}
-              onLoad={() => setReady(true)}
+              onLoad={() => {
+                setLoaded(file)
+              }}
               onError={() => {
                 setDraft(null)
-                setReady(Boolean(saved))
-                setNotice("열 수 없는 이미지예요. 다른 사진을 골라 주세요.")
+                setLoaded(null)
+                setError("열 수 없는 이미지예요. 다른 사진을 골라 주세요.")
               }}
             />
           )}
@@ -113,48 +130,78 @@ export default function Example({
             <span className="ms-auto shrink-0 tabular-nums">{draft.zoom}%</span>
           </div>
           <div className="flex items-center gap-2">
-            <Minus
-              className="size-3.5 shrink-0 text-muted-foreground"
-              aria-hidden
-            />
+            <span className="text-xs text-muted-foreground tabular-nums">
+              100%
+            </span>
             <Slider
+              ref={zoomTrack}
               min={100}
               max={200}
               value={[draft.zoom]}
               step={5}
               labels={["사진 확대"]}
+              formatValueText={(value) => value + "%"}
               disabled={!ready || isPending}
-              onValueChange={([zoom]) => setDraft({ ...draft, zoom })}
+              onValueChange={([zoom]) => {
+                setDraft({ ...draft, zoom })
+                setError("")
+              }}
             />
-            <Plus
-              className="size-3.5 shrink-0 text-muted-foreground"
-              aria-hidden
-            />
+            <span className="text-xs text-muted-foreground tabular-nums">
+              200%
+            </span>
           </div>
         </div>
       ) : (
         <div className="mt-4 [&_[data-slot]]:min-w-0 [&>div]:max-w-none">
           <DropZone
+            inputRef={chooser}
             accept={formats}
             maxSize={5_000_000}
             disabled={isPending}
             description="JPG·PNG·WEBP · 최대 5MB"
             onFiles={([selected]) => {
-              setReady(false)
+              moveFromPicker.current =
+                chooser.current === document.activeElement ||
+                document.activeElement === document.body
+              setLoaded(null)
               setDraft({ file: selected, zoom: 100 })
-              setNotice("")
+              setError("")
             }}
           />
         </div>
       )}
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <p
-          role="status"
-          className="grow basis-32 text-xs leading-5 text-muted-foreground"
-        >
-          {notice || "사진은 이 화면에서만 사용해요."}
-        </p>
+        {error && (
+          <p
+            role="alert"
+            className="w-full text-xs/5 break-keep text-destructive"
+          >
+            {error}
+          </p>
+        )}
+        {draft ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            disabled={isPending || draft.zoom === 100}
+            onClick={() => {
+              focusZoom()
+              setDraft({ ...draft, zoom: 100 })
+              setError("")
+            }}
+          >
+            원래 크기
+          </Button>
+        ) : (
+          !onSave && (
+            <p className="grow basis-32 text-xs/5 text-muted-foreground">
+              이 화면에서만 사진을 바꿔 봐요.
+            </p>
+          )
+        )}
         {draft ? (
           <div className="ms-auto flex flex-wrap gap-1">
             <Button
@@ -163,8 +210,10 @@ export default function Example({
               variant="ghost"
               disabled={isPending}
               onClick={() => {
+                moveFromPicker.current = true
                 setDraft(null)
-                setNotice("변경을 취소했어요.")
+                setError("")
+                setLoaded(null)
               }}
             >
               취소

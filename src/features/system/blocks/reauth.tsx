@@ -73,8 +73,19 @@ export default function Example({
       setVerified(true)
       changeOpen(false)
     } catch {
-      if (!request.signal.aborted)
+      if (!request.signal.aborted) {
         setError("본인 확인에 실패했어요. 비밀번호를 확인해 주세요.")
+        requestAnimationFrame(() => {
+          const node = input.current
+          if (
+            !request.signal.aborted &&
+            node &&
+            (document.activeElement === document.body ||
+              document.activeElement === node.closest('[role="dialog"]'))
+          )
+            node.select()
+        })
+      }
     } finally {
       if (pendingRequest.current === request) {
         pendingRequest.current = null
@@ -147,7 +158,7 @@ export default function Example({
               </p>
               <p className="text-xs leading-5 break-keep text-muted-foreground">
                 {verified
-                  ? "본인 확인을 마치고 초안으로 돌아왔어요."
+                  ? "확인한 계정으로 작업 메모를 이어서 쓸 수 있어요."
                   : "정보를 보호하기 위해 저장 전에 본인 확인이 필요해요."}
               </p>
             </div>
@@ -183,7 +194,8 @@ export default function Example({
               <div className="grid gap-1.5">
                 <DialogTitle>본인 확인</DialogTitle>
                 <DialogDescription>
-                  비밀번호를 입력하면 작성하던 곳으로 돌아가요.
+                  작업 메모를 저장하려면 본인 확인이 필요해요. 확인 후 초안으로
+                  돌아가요.
                 </DialogDescription>
               </div>
               <div className="flex min-w-0 items-center gap-2.5 rounded-xl bg-muted/60 p-2.5">

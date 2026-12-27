@@ -9,7 +9,9 @@ import {
   MessageCircle,
   Unplug,
 } from "lucide-react"
+import { toast } from "sonner"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -49,7 +51,13 @@ const services = [
   },
 ] as const
 type ServiceId = (typeof services)[number]["id"]
+const demoAccounts = {
+  calendar: "studio@example.com\n일정 동기화 중",
+  chat: "Studio 팀\n멘션 알림 수신 중",
+  drive: "팀 공유함\n가져오기 가능",
+}
 type Props = {
+  connectionDetails?: Partial<Record<ServiceId, string>>
   initialConnected?: ServiceId[]
   onConnectionChange?: (
     service: ServiceId,
@@ -59,32 +67,36 @@ type Props = {
 export default function Example({
   initialConnected = ["calendar"],
   onConnectionChange,
+  connectionDetails = onConnectionChange ? {} : demoAccounts,
 }: Props = {}) {
   const id = useId()
   const [connected, setConnected] = useState(() => new Set(initialConnected))
-  const [active, setActive] = useState<ServiceId>()
-  const [status, setStatus] = useState<"idle" | "busy" | "failed">("idle")
-  const [notice, setNotice] = useState("")
-  const busy = status === "busy"
-  async function toggle(service: (typeof services)[number]) {
-    if (busy) return
-    const next = !connected.has(service.id)
-    setStatus("busy")
-    try {
-      await onConnectionChange?.(service.id, next)
+  const [intent, setIntent] = useState<{ id: ServiceId; connect: boolean }>()
+  const { run, pending: busy } = useSingleRequest()
+  const [failed, setFailed] = useState(false)
+  async function confirm(service: (typeof services)[number]) {
+    if (
+      busy ||
+      intent?.id !== service.id ||
+      connected.has(service.id) === intent.connect
+    )
+      return
+    const next = intent.connect
+    setFailed(false)
+    const result = await run(() => onConnectionChange?.(service.id, next))
+    if (!result) return
+    if (result.ok) {
       setConnected((previous) => {
         const result = new Set(previous)
         if (next) result.add(service.id)
         else result.delete(service.id)
         return result
       })
-      setNotice(
+      toast.success(
         service.name + (next ? " 연결을 마쳤어요." : " 연결을 해제했어요.")
       )
-      setActive(undefined)
-      setStatus("idle")
-    } catch {
-      setStatus("failed")
+    } else {
+      setFailed(true)
     }
   }
   return (
@@ -102,6 +114,12 @@ export default function Example({
       <ul className="mt-4 divide-y divide-border/60">
         {services.map((service) => {
           const linked = connected.has(service.id)
+          const detail = connectionDetails[service.id]
+          // The row updates immediately. Keep the confirmed action intact
+          // until Radix unmounts the closing dialog.
+          const target = intent?.id === service.id ? intent.connect : undefined
+          const open = target !== undefined && target !== linked
+          const disconnect = target === undefined ? linked : !target
           const { Icon, name, tone } = service
           return (
             <li key={service.id} className="flex items-center gap-3 py-4">
@@ -115,16 +133,18 @@ export default function Example({
               </div>
               <div className="min-w-0 flex-1 break-keep">
                 <p className="font-semibold">{name}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  {service.action}
+                <p className="mt-0.5 text-xs/5 wrap-anywhere whitespace-pre-line text-muted-foreground">
+                  {(linked ? detail : undefined) ?? service.action}
                 </p>
               </div>
               <AlertDialog
-                open={active === service.id}
+                open={open}
                 onOpenChange={(open) => {
                   if (!busy) {
-                    setStatus("idle")
-                    setActive(open ? service.id : undefined)
+                    setFailed(false)
+                    setIntent(
+                      open ? { id: service.id, connect: !linked } : undefined
+                    )
                   }
                 }}
               >
@@ -164,10 +184,16 @@ export default function Example({
                       <Icon aria-hidden size={22} />
                     </div>
                     <AlertDialogTitle>
-                      {name} 연결{linked ? "을 해제할까요?" : "을 허용할까요?"}
+                      {name} 연결
+                      {disconnect ? "을 해제할까요?" : "을 허용할까요?"}
                     </AlertDialogTitle>
                     <AlertDialogDescription className="break-keep">
-                      {linked
+                      {disconnect && detail && (
+                        <span className="mb-2 block font-medium wrap-anywhere whitespace-pre-line text-foreground">
+                          {detail}
+                        </span>
+                      )}
+                      {disconnect
                         ? "‘" +
                           service.action +
                           "’ 기능을 더 이상 사용할 수 없어요. 필요하면 다시 연결할 수 있어요."
@@ -179,7 +205,7 @@ export default function Example({
                       예시 화면으로, 실제 서비스에 접근하지 않아요.
                     </p>
                   )}
-                  {status === "failed" && (
+                  {failed && (
                     <p role="alert" className="text-sm text-destructive">
                       연결 상태를 바꾸지 못했어요. 다시 시도해 주세요.
                     </p>
@@ -188,18 +214,19 @@ export default function Example({
                     <AlertDialogCancel disabled={busy}>취소</AlertDialogCancel>
                     <Button
                       type="button"
-                      variant={linked ? "destructive-soft" : "default"}
+                      variant={disconnect ? "destructive-soft" : "default"}
+                      disabled={!open}
                       loading={busy}
-                      onClick={() => toggle(service)}
+                      onClick={() => confirm(service)}
                     >
-                      {linked ? (
+                      {disconnect ? (
                         <Unplug aria-hidden />
                       ) : (
                         <ArrowLeftRight aria-hidden />
                       )}
-                      {status === "failed"
+                      {failed
                         ? "다시 시도"
-                        : linked
+                        : disconnect
                           ? "연결 해제"
                           : "연결 허용"}
                     </Button>
@@ -210,11 +237,8 @@ export default function Example({
           )
         })}
       </ul>
-      <p
-        role="status"
-        className="border-t border-border/60 pt-4 text-xs/5 break-keep text-muted-foreground"
-      >
-        {notice || "연결된 도구를 누르면 권한을 해제할 수 있어요."}
+      <p className="border-t border-border/60 pt-4 text-xs/5 break-keep text-muted-foreground">
+        연결된 도구를 누르면 권한을 해제할 수 있어요.
       </p>
     </section>
   )

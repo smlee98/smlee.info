@@ -3,6 +3,8 @@
 import { useId, useRef, useState, type FormEvent } from "react"
 import { ArrowLeft, ArrowRight, Check, KeyRound } from "lucide-react"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
+import { useStepFocus } from "@/hooks/use-step-focus"
 import { Button } from "@/components/ui/button"
 import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -31,26 +33,37 @@ export default function Example({
     field: "first" | "confirmation" | "form"
     message: string
   }>()
-  const [pending, setPending] = useState(false)
-  const busy = useRef(false)
+  const { pending, run } = useSingleRequest()
   const heading = useRef<HTMLHeadingElement>(null)
   const first = useRef<HTMLInputElement>(null)
   const last = useRef<HTMLInputElement>(null)
+  useStepFocus(step, heading)
   const meetsLength = password.length >= 8
   const matches = confirmation.length > 0 && password === confirmation
   const changing = step === "password"
+  // An illustrative composition indicator, not a password policy.
+  const kinds = [/\p{L}/u, /\p{N}/u, /[^\p{L}\p{N}\s]/u].filter((p) =>
+    p.test(password)
+  ).length
+  const strength = !password
+    ? 0
+    : !meetsLength || kinds < 2
+      ? 1
+      : password.length < 12 || kinds < 3
+        ? 2
+        : 3
+  const strengthLabel = ["입력 전", "낮음", "보통", "높음"][strength]
 
   function go(next: Step) {
     setStep(next)
     setError(undefined)
     setPassword("")
     setConfirmation("")
-    requestAnimationFrame(() => heading.current?.focus())
   }
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    if (busy.current) return
+    if (pending) return
     if (!(changing ? meetsLength : first.current?.validity.valid)) {
       setError({
         field: "first",
@@ -70,27 +83,20 @@ export default function Example({
       return
     }
 
-    busy.current = true
-    setPending(true)
     setError(undefined)
-    try {
-      if (changing) {
-        await onReset?.(password)
-        go("done")
-      } else {
-        await onRequest?.(email.trim())
-        go("sent")
-      }
-    } catch {
+    const result = await run(() =>
+      changing ? onReset?.(password) : onRequest?.(email.trim())
+    )
+    if (!result) return
+    if (result.ok) {
+      go(changing ? "done" : "sent")
+    } else {
       setError({
         field: "form",
         message: changing
           ? "변경하지 못했어요. 잠시 후 다시 시도해 주세요."
           : "요청을 보내지 못했어요. 잠시 후 다시 시도해 주세요.",
       })
-    } finally {
-      setPending(false)
-      busy.current = false
     }
   }
 
@@ -119,7 +125,11 @@ export default function Example({
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="studio-block-icon grid">
-          <KeyRound aria-hidden className="size-4.5" />
+          {step === "done" ? (
+            <Check aria-hidden className="size-4.5" strokeWidth={2.5} />
+          ) : (
+            <KeyRound aria-hidden className="size-4.5" />
+          )}
         </div>
         <p className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
           {step === "request" || step === "sent" ? "1 / 2" : "2 / 2"}
@@ -148,21 +158,19 @@ export default function Example({
           </Button>
         </div>
       ) : step === "done" ? (
-        <div className="mt-5 grid justify-items-start gap-4">
-          <p
-            role="status"
-            className="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-3 py-1.5 text-sm font-medium text-emerald-800 dark:text-emerald-300"
+        onSignIn ? (
+          <Button className="mt-5" onClick={onSignIn}>
+            로그인으로 돌아가기
+          </Button>
+        ) : !onReset ? (
+          <Button
+            className="mt-5"
+            variant="secondary"
+            onClick={() => go("request")}
           >
-            <Check aria-hidden className="size-4" /> 설정 완료
-          </p>
-          {onSignIn ? (
-            <Button onClick={onSignIn}>로그인으로 돌아가기</Button>
-          ) : !onReset ? (
-            <Button variant="secondary" onClick={() => go("request")}>
-              처음부터 다시 해보기
-            </Button>
-          ) : null}
-        </div>
+            처음부터 다시 해보기
+          </Button>
+        ) : null
       ) : (
         <form
           className="mt-5 grid gap-3.5"
@@ -202,9 +210,11 @@ export default function Example({
                 error?.field === "first" ? id + "-first-error" : undefined
               }
               onChange={(e) => {
-                if (changing) setPassword(e.currentTarget.value)
-                else setEmail(e.currentTarget.value)
-                setError(undefined)
+                const next = e.currentTarget.value
+                if (changing) setPassword(next)
+                else setEmail(next)
+                if (error?.field !== "confirmation" || next === confirmation)
+                  setError(undefined)
               }}
             />
             {error?.field === "first" && (
@@ -233,7 +243,12 @@ export default function Example({
                   }
                   onChange={(e) => {
                     setConfirmation(e.currentTarget.value)
-                    setError(undefined)
+                    if (
+                      error?.field === "form" ||
+                      (error?.field === "confirmation" &&
+                        e.currentTarget.value === password)
+                    )
+                      setError(undefined)
                   }}
                 />
                 {error?.field === "confirmation" && (
@@ -243,17 +258,28 @@ export default function Example({
                 )}
               </div>
               <div className="grid gap-2 rounded-[14px] bg-muted/60 p-3">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span>
+                    비밀번호 강도{" "}
+                    <span className="text-muted-foreground">(예시)</span>
+                  </span>
+                  <strong className="font-medium">{strengthLabel}</strong>
+                </div>
                 <Meter
-                  aria-label="충족한 비밀번호 조건"
+                  aria-label="비밀번호 강도 예시"
+                  aria-valuetext={strengthLabel}
                   className="h-1.5"
                   min={0}
-                  max={2}
-                  value={Number(meetsLength) + Number(matches)}
+                  max={3}
+                  value={strength}
                 />
-                <ul className="space-y-1 text-xs text-muted-foreground">
+                <ul
+                  aria-label="저장에 필요한 조건"
+                  className="space-y-1 border-t border-border/60 pt-2 text-xs text-muted-foreground"
+                >
                   {[
-                    [meetsLength, "8자 이상"],
-                    [matches, "두 값이 일치함"],
+                    [meetsLength, "8자 이상 입력"],
+                    [matches, "두 칸에 같은 비밀번호 입력"],
                   ].map(([met, label]) => (
                     <li key={String(label)} className="flex items-center gap-2">
                       <span className="sr-only">

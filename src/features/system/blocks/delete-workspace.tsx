@@ -3,6 +3,7 @@
 import { useId, useLayoutEffect, useRef, useState, type FormEvent } from "react"
 import { Check, Files, Layers3, Trash2, UsersRound } from "lucide-react"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -34,17 +35,28 @@ type Props = {
 }
 
 export default function Example({ workspace = sample, onDelete }: Props = {}) {
+  return (
+    <WorkspaceDeletion
+      key={workspace.id}
+      workspace={workspace}
+      onDelete={onDelete}
+    />
+  )
+}
+
+function WorkspaceDeletion({
+  workspace,
+  onDelete,
+}: Props & { workspace: Workspace }) {
   const id = useId()
   const title = useRef<HTMLHeadingElement>(null)
   const field = useRef<HTMLInputElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const [text, setText] = useState("")
-  const [status, setStatus] = useState<"idle" | "busy" | "failed" | "deleted">(
-    "idle"
-  )
+  const [status, setStatus] = useState<"idle" | "failed" | "deleted">("idle")
   const matched = Boolean(workspace.name.trim()) && text === workspace.name
-  const busy = status === "busy"
+  const { run, pending: busy } = useSingleRequest()
   const deleted = status === "deleted"
   useLayoutEffect(() => {
     if (deleted) title.current?.focus({ preventScroll: true })
@@ -52,13 +64,14 @@ export default function Example({ workspace = sample, onDelete }: Props = {}) {
   async function remove(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (busy || !matched) return
-    setStatus("busy")
-    try {
-      await onDelete?.(workspace.id)
+    setStatus("idle")
+    const result = await run(() => onDelete?.(workspace.id))
+    if (!result) return
+    if (result.ok) {
       setOpen(false)
       setText("")
       setStatus("deleted")
-    } catch {
+    } else {
       setStatus("failed")
     }
   }
@@ -174,18 +187,30 @@ export default function Example({ workspace = sample, onDelete }: Props = {}) {
                   }}
                 >
                   <AlertDialogHeader>
-                    <AlertDialogTitle>작업실을 삭제할까요?</AlertDialogTitle>
+                    <AlertDialogTitle className="wrap-anywhere">
+                      {workspace.name} 작업실을 삭제할까요?
+                    </AlertDialogTitle>
                     <AlertDialogDescription className="break-keep">
                       멤버 {workspace.members}명이 접근 권한을 잃고 문서{" "}
                       {workspace.documents}개가 영구 삭제돼요.
                       {!onDelete && " 이 예시에서는 실제로 삭제하지 않아요."}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
-                  <form onSubmit={remove} className="grid gap-4">
+                  <form
+                    onSubmit={remove}
+                    className="grid gap-4"
+                    onKeyDown={(event) => {
+                      if (
+                        event.key === "Enter" &&
+                        (event.nativeEvent.isComposing || event.keyCode === 229)
+                      )
+                        event.preventDefault()
+                    }}
+                  >
                     <label className="grid gap-2 text-sm">
                       <span className="wrap-anywhere">
-                        작업실 이름을 입력해 주세요:{" "}
-                        <strong>{workspace.name}</strong>
+                        아래 이름을 띄어쓰기까지 똑같이 입력해 주세요.{" "}
+                        <strong id={id + "-name"}>{workspace.name}</strong>
                       </span>
                       <Input
                         value={text}
@@ -195,6 +220,10 @@ export default function Example({ workspace = sample, onDelete }: Props = {}) {
                         spellCheck={false}
                         autoCapitalize="none"
                         aria-label="삭제할 작업실 이름"
+                        aria-describedby={id + "-name"}
+                        aria-invalid={
+                          text.length > 0 && !workspace.name.startsWith(text)
+                        }
                         onChange={(e) => {
                           setText(e.target.value)
                           setStatus("idle")

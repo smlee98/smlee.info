@@ -4,13 +4,14 @@ import { useId, useRef, useState, type FormEvent } from "react"
 import {
   Bell,
   CalendarClock,
-  Check,
   CircleAlert,
   Mail,
   MessageSquare,
   Users,
 } from "lucide-react"
+import { toast } from "sonner"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -58,40 +59,46 @@ export default function Example({
   onSave,
 }: NotificationProps = {}) {
   const id = useId()
-  const busy = useRef(false)
+  const form = useRef<HTMLFormElement>(null)
+  const { pending, run } = useSingleRequest()
   const [saved, setSaved] = useState(initialPreferences)
   const [draft, setDraft] = useState(initialPreferences)
-  const [state, setState] = useState<
-    "idle" | "saving" | "saved" | "discarded" | "error"
-  >("idle")
-  const dirty = channels.some(({ key }) =>
+  const [failed, setFailed] = useState(false)
+  const changed = channels.filter(({ key }) =>
     topics.some(({ key: topic }) => draft[key][topic] !== saved[key][topic])
   )
-  const pending = state === "saving"
-
+  const dirty = changed.length > 0
+  const muted = channels.filter(
+    ({ key }) => !Object.values(draft[key]).some(Boolean)
+  )
+  function returnToSettings() {
+    const tab = form.current?.querySelector<HTMLElement>(
+      '[role="tab"][aria-selected="true"]'
+    )
+    if (
+      document.activeElement === document.body ||
+      document.activeElement?.closest("footer")?.closest("form") ===
+        form.current
+    )
+      tab?.focus({ preventScroll: true })
+  }
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!dirty || busy.current) return
-    busy.current = true
-    setState("saving")
-    try {
-      if (onSave) {
-        await onSave(draft)
-      } else {
-        // Simulate the response delay without sending or storing user data.
-        await new Promise((resolve) => setTimeout(resolve, 420))
-      }
-      setSaved(draft)
-      setState("saved")
-    } catch {
-      setState("error")
-    } finally {
-      busy.current = false
+    if (!dirty || pending) return
+    setFailed(false)
+    const result = await run(() => onSave?.(draft))
+    if (!result) return
+    if (!result.ok) {
+      setFailed(true)
+      return
     }
+    setSaved(draft)
+    returnToSettings()
+    toast.success("변경사항을 저장했어요.")
   }
-
   return (
     <form
+      ref={form}
       aria-labelledby={id + "-title"}
       aria-busy={pending}
       onSubmit={save}
@@ -112,7 +119,13 @@ export default function Example({
           알림 설정
         </h3>
         <p className="text-sm/5 break-keep text-muted-foreground">
-          받고 싶은 소식만 골라 보세요.
+          {muted.length === channels.length
+            ? "앱과 이메일로 어떤 소식도 받지 않아요."
+            : muted.length === 1
+              ? muted[0].key === "push"
+                ? "앱 알림을 받지 않아요."
+                : "이메일로 소식을 받지 않아요."
+              : "받고 싶은 소식만 골라 보세요."}
         </p>
       </div>
       <Tabs defaultValue="push" className="mt-4 gap-1.5">
@@ -121,16 +134,27 @@ export default function Example({
           variant="line"
           className="w-full gap-1.5 border-b border-border/65 @min-[18rem]:gap-3"
         >
-          {channels.map(({ key, label, icon: Icon }) => (
-            <TabsTrigger
-              key={key}
-              value={key}
-              className="h-9! px-2! text-xs @min-[18rem]:px-3! @min-[18rem]:text-sm"
-            >
-              <Icon aria-hidden className="size-3.5" />
-              {label}
-            </TabsTrigger>
-          ))}
+          {channels.map(({ key, label, icon: Icon }) => {
+            const modified = changed.some((c) => c.key === key)
+            return (
+              <TabsTrigger
+                key={key}
+                value={key}
+                aria-description={
+                  modified ? "저장하지 않은 변경사항" : undefined
+                }
+                className="relative h-9! ps-2! pe-4! text-xs @min-[18rem]:ps-3! @min-[18rem]:text-sm"
+              >
+                <Icon aria-hidden className="size-3.5" />
+                {label}
+                <span
+                  data-changed={modified || undefined}
+                  aria-hidden
+                  className="absolute end-1.5 top-2 size-1.5 rounded-full data-[changed]:bg-(--ui-secondary-fg,var(--foreground))"
+                />
+              </TabsTrigger>
+            )
+          })}
         </TabsList>
         {channels.map(({ key }) => (
           <TabsContent
@@ -175,7 +199,7 @@ export default function Example({
                         ...previous,
                         [key]: { ...previous[key], [topic]: value },
                       }))
-                      setState("idle")
+                      setFailed(false)
                     }}
                   />
                 </div>
@@ -189,13 +213,7 @@ export default function Example({
           role="status"
           className="flex min-w-0 items-center gap-1.5 text-xs/4 text-muted-foreground @max-[18rem]:w-full"
         >
-          {state === "saved" && (
-            <Check
-              aria-hidden
-              className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
-            />
-          )}
-          {state === "error" && (
+          {failed && (
             <CircleAlert
               aria-hidden
               className="size-3.5 shrink-0 text-destructive"
@@ -203,15 +221,11 @@ export default function Example({
           )}
           {pending
             ? "저장하고 있어요."
-            : state === "error"
+            : failed
               ? "저장하지 못했어요. 다시 시도해 주세요."
-              : state === "saved"
-                ? "변경사항을 저장했어요."
-                : state === "discarded"
-                  ? "변경사항을 되돌렸어요."
-                  : dirty
-                    ? "저장하지 않은 변경사항이 있어요."
-                    : "변경사항이 없어요."}
+              : dirty
+                ? "저장하지 않은 변경사항이 있어요."
+                : "변경사항이 없어요."}
         </p>
         <div className="ms-auto flex items-center gap-2">
           <Button
@@ -221,13 +235,15 @@ export default function Example({
             disabled={!dirty || pending}
             onClick={() => {
               setDraft(saved)
-              setState("discarded")
+              setFailed(false)
+              returnToSettings()
+              toast.success("변경사항을 되돌렸어요.")
             }}
           >
             취소
           </Button>
           <Button type="submit" size="sm" disabled={!dirty} loading={pending}>
-            {state === "error" ? "다시 저장" : "저장하기"}
+            {failed ? "다시 저장" : "저장하기"}
           </Button>
         </div>
       </footer>

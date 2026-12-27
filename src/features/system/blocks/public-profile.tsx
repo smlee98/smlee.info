@@ -49,7 +49,13 @@ export default function Example({
             다른 사람에게 보여줄 정보를 골라요.
           </p>
         </div>
-        <Badge variant="secondary">미리보기</Badge>
+        <Badge
+          variant="secondary"
+          aria-hidden
+          className="shrink-0 tabular-nums"
+        >
+          {visible.length}/{fields.length} 공개
+        </Badge>
       </div>
       <div className="mt-5 grid min-w-0 gap-5 @min-[34rem]:grid-cols-[1fr_1.08fr] @min-[34rem]:items-start">
         <fieldset className="min-w-0">
@@ -69,6 +75,7 @@ export default function Example({
                 {label}
               </span>
               <Switch
+                aria-controls={id + "-visitor"}
                 checked={shown[key]}
                 onCheckedChange={(checked) => {
                   const next = { ...shown, [key]: checked }
@@ -79,8 +86,16 @@ export default function Example({
             </label>
           ))}
         </fieldset>
-        <div className="min-w-0 rounded-2xl border border-border/70 bg-muted/35 p-4">
-          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+        <div
+          role="region"
+          id={id + "-visitor"}
+          aria-labelledby={id + "-visitor-title"}
+          className="min-w-0 rounded-2xl border border-border/70 bg-muted/35 p-4"
+        >
+          <div
+            id={id + "-visitor-title"}
+            className="flex items-center gap-2 text-xs font-medium text-muted-foreground"
+          >
             <Eye className="size-4 shrink-0" aria-hidden />
             방문자 화면
           </div>

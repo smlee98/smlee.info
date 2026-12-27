@@ -2,7 +2,9 @@
 
 import { useId, useRef, useState } from "react"
 import { Laptop, Monitor, ShieldCheck, Smartphone, Tablet } from "lucide-react"
+import { toast } from "sonner"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -65,25 +67,28 @@ export default function Example({
     others.filter((d) => d.id !== current.id)
   )
   const [target, setTarget] = useState<Session>()
-  const [pending, setPending] = useState(false)
+  const { pending, run } = useSingleRequest()
+  const list = useRef<HTMLUListElement>(null)
+  const nextFocus = useRef<HTMLElement | null>(null)
   const [failed, setFailed] = useState(false)
-  const [notice, setNotice] = useState("")
   const Here = icons[current.kind]
   async function revoke(device: Session) {
     if (pending || device.id === current.id) return
-    setPending(true)
     setFailed(false)
-    try {
-      await onRevoke?.(device.id)
-      setDevices((previous) => previous.filter((d) => d.id !== device.id))
-      setNotice(device.name + "에서 로그아웃했어요.")
-      setTarget(undefined)
-      title.current?.focus({ preventScroll: true })
-    } catch {
+    const result = await run(() => onRevoke?.(device.id))
+    if (!result) return
+    if (!result.ok) {
       setFailed(true)
-    } finally {
-      setPending(false)
+      return
     }
+    const index = devices.indexOf(device)
+    const actions =
+      list.current?.querySelectorAll<HTMLButtonElement>("li > button")
+    nextFocus.current =
+      actions?.[index + 1] ?? actions?.[index - 1] ?? title.current
+    setDevices((previous) => previous.filter((d) => d.id !== device.id))
+    setTarget(undefined)
+    toast.success(device.name + "에서 로그아웃했어요.")
   }
   return (
     <section
@@ -119,7 +124,7 @@ export default function Example({
           <ShieldCheck aria-hidden size={15} />이 기기
         </span>
       </div>
-      <ul className="mt-1 divide-y divide-border/60">
+      <ul ref={list} className="mt-1 divide-y divide-border/60">
         {devices.map((device) => {
           const Icon = icons[device.kind]
           return (
@@ -140,7 +145,6 @@ export default function Example({
                   if (!pending) {
                     setTarget(open ? device : undefined)
                     setFailed(false)
-                    setNotice("")
                   }
                 }}
               >
@@ -155,6 +159,13 @@ export default function Example({
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent
+                  onCloseAutoFocus={(event) => {
+                    const neighbor = nextFocus.current
+                    if (!neighbor) return
+                    event.preventDefault()
+                    nextFocus.current = null
+                    neighbor.focus({ preventScroll: true })
+                  }}
                   onEscapeKeyDown={(e) => {
                     if (pending) e.preventDefault()
                   }}
@@ -164,7 +175,10 @@ export default function Example({
                       {device.name}에서 로그아웃할까요?
                     </AlertDialogTitle>
                     <AlertDialogDescription>
-                      해당 기기에서는 다시 로그인해야 해요. 지금 쓰는 기기에는
+                      <span className="mb-2 block font-medium text-foreground">
+                        {device.activity}
+                      </span>
+                      해당 기기에서만 다시 로그인해야 해요. 지금 쓰는 기기에는
                       영향을 주지 않아요.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
@@ -191,11 +205,10 @@ export default function Example({
           )
         })}
       </ul>
-      <p
-        role="status"
-        className="border-t border-border/60 pt-3 text-xs/5 break-keep text-muted-foreground"
-      >
-        {notice || "쓰지 않는 기기에서 로그아웃할 수 있어요."}
+      <p className="border-t border-border/60 pt-3 text-xs/5 break-keep text-muted-foreground">
+        {devices.length
+          ? "쓰지 않는 기기에서 로그아웃할 수 있어요."
+          : "지금 쓰는 기기에서만 로그인 중이에요."}
       </p>
     </section>
   )

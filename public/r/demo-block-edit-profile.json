@@ -4,19 +4,22 @@
   "title": "Edit Profile",
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [
-    "lucide-react"
+    "lucide-react",
+    "sonner"
   ],
   "registryDependencies": [
     "https://smlee.info/r/avatar.json",
     "https://smlee.info/r/button.json",
     "https://smlee.info/r/input.json",
+    "https://smlee.info/r/sonner.json",
     "https://smlee.info/r/studio-primitives.json",
-    "https://smlee.info/r/textarea.json"
+    "https://smlee.info/r/textarea.json",
+    "https://smlee.info/r/use-single-request.json"
   ],
   "files": [
     {
       "path": "src/features/system/blocks/edit-profile.tsx",
-      "content": "\"use client\"\n\nimport { useId, useRef, useState, type FormEvent } from \"react\"\nimport { PencilLine } from \"lucide-react\"\n\nimport { Avatar, AvatarFallback } from \"@/components/ui/avatar\"\nimport { Button } from \"@/components/ui/button\"\nimport { Input } from \"@/components/ui/input\"\nimport { Textarea } from \"@/components/ui/textarea\"\n\nexport type Profile = { name: string; bio: string }\nconst initial = {\n  name: \"김서아\",\n  bio: \"Studio에서 팀의 작업을 정리하고 있어요.\",\n}\nconst limit = 120\n\nexport default function Example({\n  initialProfile = initial,\n  onSave,\n}: {\n  initialProfile?: Profile\n  onSave?: (profile: Profile) => void | Promise<void>\n} = {}) {\n  const id = useId()\n  const name = useRef<HTMLInputElement>(null)\n  const submitting = useRef(false)\n  const [saved, setSaved] = useState(initialProfile)\n  const [draft, setDraft] = useState(initialProfile)\n  const [pending, setPending] = useState(false)\n  const [error, setError] = useState(\"\")\n  const [notice, setNotice] = useState(\"\")\n  const dirty = draft.name !== saved.name || draft.bio !== saved.bio\n\n  function edit(key: keyof Profile, value: string) {\n    setDraft((previous) => ({ ...previous, [key]: value }))\n    setNotice(\"\")\n    if (key === \"name\") setError(\"\")\n  }\n\n  async function save(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault()\n    if (submitting.current || !dirty) return\n    if (!draft.name.trim()) {\n      setError(\"이름을 입력해 주세요.\")\n      name.current?.focus()\n      return\n    }\n    const next = { name: draft.name.trim(), bio: draft.bio.trim() }\n    submitting.current = true\n    setPending(true)\n    setNotice(\"\")\n    try {\n      await onSave?.(next)\n      setSaved(next)\n      setDraft(next)\n      setNotice(\"프로필을 저장했어요.\")\n    } catch {\n      setNotice(\n        \"저장하지 못했어요. 입력한 내용이 남아 있으니 다시 시도해 주세요.\"\n      )\n    } finally {\n      setPending(false)\n      submitting.current = false\n    }\n  }\n\n  return (\n    <section\n      aria-labelledby={id + \"-title\"}\n      data-block-preview=\"edit-profile\"\n      className=\"studio-block studio-block-padded max-w-[26rem]\"\n    >\n      <div className=\"flex items-center gap-3\">\n        <Avatar className=\"size-12 shrink-0 rounded-[16px]\">\n          <AvatarFallback className=\"rounded-[16px] bg-(--ui-action,var(--primary))/12 font-semibold text-(--ui-secondary-fg,var(--foreground))\">\n            {saved.name.slice(-2)}\n          </AvatarFallback>\n        </Avatar>\n        <div className=\"min-w-0\">\n          <p className=\"truncate text-[15px] font-semibold\">{saved.name}</p>\n          <p className=\"text-xs text-muted-foreground\">Studio · 내 계정</p>\n        </div>\n        <PencilLine\n          className=\"ms-auto size-4 shrink-0 text-muted-foreground\"\n          aria-hidden\n        />\n      </div>\n      <h2\n        id={id + \"-title\"}\n        className=\"mt-5 text-xl/7 font-semibold tracking-tight\"\n      >\n        프로필 편집\n      </h2>\n      <p className=\"mt-1 text-sm text-muted-foreground\">\n        팀원에게 보이는 이름과 소개를 바꿔요.\n      </p>\n      <form className=\"mt-5 grid gap-4\" onSubmit={save} noValidate>\n        <div className=\"grid gap-1.5\">\n          <label className=\"text-sm font-medium\" htmlFor={id + \"-name\"}>\n            이름\n          </label>\n          <Input\n            id={id + \"-name\"}\n            autoComplete=\"name\"\n            ref={name}\n            value={draft.name}\n            maxLength={40}\n            required\n            disabled={pending}\n            aria-invalid={Boolean(error)}\n            aria-describedby={error ? id + \"-error\" : undefined}\n            onChange={(event) => edit(\"name\", event.target.value)}\n          />\n          {error && (\n            <p\n              role=\"alert\"\n              id={id + \"-error\"}\n              className=\"text-xs text-destructive\"\n            >\n              {error}\n            </p>\n          )}\n        </div>\n        <div className=\"grid gap-1.5\">\n          <label\n            className=\"flex items-end justify-between gap-2 text-sm font-medium\"\n            htmlFor={id + \"-bio\"}\n          >\n            한 줄 소개\n            <span\n              aria-hidden\n              className=\"text-xs font-normal text-muted-foreground tabular-nums\"\n            >\n              {draft.bio.length}/{limit}\n            </span>\n          </label>\n          <Textarea\n            id={id + \"-bio\"}\n            aria-describedby={id + \"-bio-hint\"}\n            className=\"min-h-20 resize-y\"\n            maxLength={limit}\n            value={draft.bio}\n            disabled={pending}\n            onChange={(event) => edit(\"bio\", event.target.value)}\n          />\n          <p id={id + \"-bio-hint\"} className=\"sr-only\">\n            최대 {limit}자까지 적을 수 있어요.\n          </p>\n        </div>\n        <div className=\"flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4\">\n          <p\n            role=\"status\"\n            className=\"min-w-0 grow basis-28 text-xs leading-5 text-muted-foreground\"\n          >\n            {notice ||\n              (dirty ? \"아직 저장하지 않았어요.\" : \"저장된 프로필이에요.\")}\n          </p>\n          <div className=\"ms-auto flex flex-wrap gap-1\">\n            <Button\n              type=\"button\"\n              variant=\"ghost\"\n              size=\"sm\"\n              disabled={!dirty || pending}\n              onClick={() => {\n                setDraft(saved)\n                setError(\"\")\n                setNotice(\"변경을 취소했어요.\")\n              }}\n            >\n              취소\n            </Button>\n            <Button type=\"submit\" size=\"sm\" disabled={!dirty || pending}>\n              {pending ? \"저장 중…\" : \"저장하기\"}\n            </Button>\n          </div>\n        </div>\n      </form>\n    </section>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState, type FormEvent } from \"react\"\nimport { PencilLine } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useSingleRequest } from \"@/hooks/use-single-request\"\nimport { Avatar, AvatarFallback } from \"@/components/ui/avatar\"\nimport { Button } from \"@/components/ui/button\"\nimport { Input } from \"@/components/ui/input\"\nimport { Textarea } from \"@/components/ui/textarea\"\n\nexport type Profile = { name: string; bio: string }\nconst initial = {\n  name: \"김서아\",\n  bio: \"Studio에서 팀의 작업을 정리하고 있어요.\",\n}\nconst limit = 120\n\nexport default function Example({\n  initialProfile = initial,\n  onSave,\n}: {\n  initialProfile?: Profile\n  onSave?: (profile: Profile) => void | Promise<void>\n} = {}) {\n  const id = useId()\n  const name = useRef<HTMLInputElement>(null)\n  const { run, pending } = useSingleRequest()\n  const [saved, setSaved] = useState(initialProfile)\n  const [draft, setDraft] = useState(initialProfile)\n  const [saveError, setSaveError] = useState(\"\")\n  const [error, setError] = useState(\"\")\n  const changedName = draft.name !== saved.name\n  const changedBio = draft.bio !== saved.bio\n  const dirty = changedName || changedBio\n  const fieldMark = (\n    <span\n      className=\"ms-1.5 text-xs font-medium text-(--ui-secondary-fg,var(--foreground))\"\n      aria-hidden\n    >\n      수정 중\n    </span>\n  )\n\n  function edit(key: keyof Profile, value: string) {\n    setDraft((previous) => ({ ...previous, [key]: value }))\n    setSaveError(\"\")\n    if (key === \"name\") setError(\"\")\n  }\n\n  async function save(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault()\n    if (pending || !dirty) return\n    if (!draft.name.trim()) {\n      setError(\"이름을 입력해 주세요.\")\n      name.current?.focus()\n      return\n    }\n    const next = { name: draft.name.trim(), bio: draft.bio.trim() }\n    setSaveError(\"\")\n    const result = await run(() => onSave?.(next))\n    if (!result) return\n    if (!result.ok) {\n      setSaveError(\"입력한 내용은 그대로예요. 다시 저장해 주세요.\")\n      return\n    }\n    setSaved(next)\n    setDraft(next)\n    toast.success(\"프로필을 저장했어요.\")\n    requestAnimationFrame(() => {\n      if (document.activeElement === document.body) name.current?.focus()\n    })\n  }\n\n  return (\n    <section\n      aria-labelledby={id + \"-title\"}\n      data-block-preview=\"edit-profile\"\n      className=\"studio-block studio-block-padded max-w-[26rem]\"\n    >\n      <div className=\"flex items-center gap-3\">\n        <Avatar className=\"size-12 shrink-0 rounded-[16px]\">\n          <AvatarFallback className=\"rounded-[16px] bg-(--ui-action,var(--primary))/12 font-semibold text-(--ui-secondary-fg,var(--foreground))\">\n            {saved.name.slice(-2)}\n          </AvatarFallback>\n        </Avatar>\n        <div className=\"min-w-0\">\n          <p className=\"truncate text-[15px] font-semibold\">{saved.name}</p>\n          <p className=\"text-xs text-muted-foreground\">Studio · 내 계정</p>\n        </div>\n        <PencilLine\n          className=\"ms-auto size-4 shrink-0 text-muted-foreground\"\n          aria-hidden\n        />\n      </div>\n      <h2\n        id={id + \"-title\"}\n        className=\"mt-5 text-xl/7 font-semibold tracking-tight\"\n      >\n        프로필 편집\n      </h2>\n      <p className=\"mt-1 text-sm text-muted-foreground\">\n        팀원에게 보이는 이름과 소개를 바꿔요.\n      </p>\n      <form\n        aria-busy={pending}\n        className=\"mt-5 grid gap-4\"\n        onSubmit={save}\n        noValidate\n      >\n        <div className=\"grid gap-1.5\">\n          <label className=\"text-sm font-medium\" htmlFor={id + \"-name\"}>\n            이름{changedName && fieldMark}\n          </label>\n          <Input\n            id={id + \"-name\"}\n            autoComplete=\"name\"\n            ref={name}\n            value={draft.name}\n            maxLength={40}\n            required\n            disabled={pending}\n            aria-invalid={Boolean(error)}\n            aria-describedby={error ? id + \"-error\" : undefined}\n            onChange={(event) => edit(\"name\", event.target.value)}\n          />\n          {error && (\n            <p\n              role=\"alert\"\n              id={id + \"-error\"}\n              className=\"text-xs text-destructive\"\n            >\n              {error}\n            </p>\n          )}\n        </div>\n        <div className=\"grid gap-1.5\">\n          <label\n            className=\"flex items-end justify-between gap-2 text-sm font-medium\"\n            htmlFor={id + \"-bio\"}\n          >\n            <span>한 줄 소개{changedBio && fieldMark}</span>\n            <span\n              aria-hidden\n              className=\"text-xs font-normal text-muted-foreground tabular-nums\"\n            >\n              {draft.bio.length}/{limit}\n            </span>\n          </label>\n          <Textarea\n            id={id + \"-bio\"}\n            aria-describedby={id + \"-bio-hint\"}\n            className=\"max-h-32 min-h-20 resize-y overflow-y-auto\"\n            maxLength={limit}\n            value={draft.bio}\n            disabled={pending}\n            onChange={(event) => edit(\"bio\", event.target.value)}\n          />\n          <p id={id + \"-bio-hint\"} className=\"sr-only\">\n            최대 {limit}자까지 적을 수 있어요.\n          </p>\n        </div>\n        <div className=\"flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4\">\n          {saveError ? (\n            <p\n              role=\"alert\"\n              className=\"min-w-0 grow basis-40 text-xs/5 break-keep text-destructive\"\n            >\n              {saveError}\n            </p>\n          ) : (\n            !pending && (\n              <p className=\"text-xs text-muted-foreground\">\n                {!dirty ? (\n                  \"변경사항이 없어요.\"\n                ) : (\n                  <span role=\"status\">\n                    {changedName && changedBio\n                      ? \"이름과 소개\"\n                      : changedName\n                        ? \"이름\"\n                        : \"소개\"}{\" \"}\n                    · 저장 전\n                  </span>\n                )}\n              </p>\n            )\n          )}\n          <div className=\"ms-auto flex flex-wrap gap-1\">\n            <Button\n              type=\"button\"\n              variant=\"ghost\"\n              size=\"sm\"\n              disabled={!dirty || pending}\n              onClick={() => {\n                setDraft(saved)\n                setError(\"\")\n                setSaveError(\"\")\n                name.current?.focus()\n              }}\n            >\n              취소\n            </Button>\n            <Button type=\"submit\" size=\"sm\" disabled={!dirty || pending}>\n              {pending ? \"저장 중…\" : \"저장하기\"}\n            </Button>\n          </div>\n        </div>\n      </form>\n    </section>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/block-edit-profile.tsx"
     }
@@ -123,6 +126,11 @@
           {
             "name": "delayMs",
             "type": "number",
+            "optional": true
+          },
+          {
+            "name": "role",
+            "type": "AriaRole",
             "optional": true
           },
           {
@@ -278,6 +286,11 @@
             "optional": true
           },
           {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
             "name": "onInput",
             "type": "React.InputEventHandler<HTMLInputElement>",
             "optional": true
@@ -379,6 +392,21 @@
             "optional": true
           },
           {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "onCompositionStart",
+            "type": "React.CompositionEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
             "name": "onBlur",
             "type": "React.FocusEventHandler<HTMLTextAreaElement>",
             "optional": true
@@ -439,6 +467,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -446,6 +479,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
@@ -492,5 +540,6 @@
       }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

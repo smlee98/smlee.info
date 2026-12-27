@@ -5,16 +5,10 @@ import { Check, Laptop, Moon, RotateCcw, Sun } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { ColorSwatchPicker } from "@/components/ui/color-picker"
+import { palette } from "@/components/ui/studio-palette"
 import { Switch } from "@/components/ui/switch"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 
-const palette = {
-  "#146bea": "파랑",
-  "#7751dd": "보라",
-  "#c42e6d": "베리",
-  "#047962": "비취",
-  "#ad5206": "호박색",
-}
 const themes = [
   { value: "light", label: "라이트", Icon: Sun },
   { value: "dark", label: "다크", Icon: Moon },
@@ -27,7 +21,7 @@ export type Appearance = {
 }
 const defaults: Appearance = {
   theme: "system",
-  color: "#146bea",
+  color: "#0084ff",
   reducedMotion: false,
 }
 
@@ -41,6 +35,8 @@ export default function Example({
   const id = useId()
   const [settings, setSettings] = useState(initialValue)
   const { theme, color, reducedMotion } = settings
+  const [checked, setChecked] = useState(true)
+  const count = checked ? 4 : 3
   function change(patch: Partial<Appearance>) {
     const next = { ...settings, ...patch }
     setSettings(next)
@@ -60,7 +56,10 @@ export default function Example({
           type="button"
           variant="ghost"
           size="sm"
-          onClick={() => change(defaults)}
+          onClick={() => {
+            change(defaults)
+            setChecked(true)
+          }}
           className="-me-2 text-muted-foreground"
         >
           <RotateCcw aria-hidden className="size-3.5" />
@@ -77,22 +76,35 @@ export default function Example({
             : "motion-safe:transition-colors motion-safe:duration-200")
         }
       >
-        <div className="flex items-center gap-2.5">
+        <button
+          type="button"
+          aria-pressed={checked}
+          aria-label="자료 정리 완료"
+          aria-describedby={id + "-total"}
+          onClick={() => setChecked((v) => !v)}
+          className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg text-start outline-offset-4 focus-visible:outline-2"
+        >
           <span
-            style={{ backgroundColor: color }}
+            style={
+              checked
+                ? { backgroundColor: color === "#0084ff" ? "#0666cf" : color }
+                : { boxShadow: "inset 0 0 0 2px " + color }
+            }
             className={
               "grid size-8 shrink-0 place-items-center rounded-full text-white " +
               (reducedMotion ? "" : "motion-safe:transition-colors")
             }
           >
-            <Check aria-hidden size={17} strokeWidth={3} />
+            {checked && <Check aria-hidden size={17} strokeWidth={3} />}
           </span>
-          <div className="flex-1">
-            <p className="text-xs opacity-75">미리보기</p>
-            <p className="font-semibold">오늘 할 일</p>
-          </div>
-          <span className="text-sm font-medium tabular-nums">4 / 6</span>
-        </div>
+          <span className="flex-1">
+            <span className="block text-xs opacity-75">오늘 할 일</span>
+            <span className="block font-semibold">자료 정리</span>
+          </span>
+          <span id={id + "-total"} className="text-sm font-medium tabular-nums">
+            {count} / 6<span className="sr-only"> 완료</span>
+          </span>
+        </button>
         <div className="mt-4 flex gap-1" aria-hidden>
           {[0, 1, 2, 3, 4, 5].map((n) => (
             <span
@@ -103,7 +115,7 @@ export default function Example({
                   : "motion-safe:transition-colors motion-safe:duration-200")
               }
               key={n}
-              style={n < 4 ? { backgroundColor: color } : undefined}
+              style={n < count ? { backgroundColor: color } : undefined}
             />
           ))}
         </div>
@@ -145,7 +157,7 @@ export default function Example({
         <label htmlFor={id + "-reduce"} className="cursor-pointer font-medium">
           동작 줄이기
           <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
-            미리보기의 색이 바로 바뀌어요.
+            색과 진행률이 움직임 없이 바뀌어요.
           </span>
         </label>
         <Switch

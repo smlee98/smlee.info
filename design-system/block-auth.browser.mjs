@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const require = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )
@@ -81,6 +83,13 @@ try {
     await activate(terms)
     await activate(button(signup, "가입하기"))
     await focused(signup.getByRole("heading", { name: "가입을 마쳤어요" }))
+    await signup
+      .getByText("예제 정보만 확인했어요. 실제 계정은 만들지 않았어요.", {
+        exact: true,
+      })
+      .waitFor()
+    assert.equal(await signup.getByRole("status").count(), 0)
+    assert.equal(await email.count(), 0)
     await activate(button(signup, "다시 입력하기"))
     await focused(email)
     assert.equal(await email.inputValue(), "")
@@ -114,7 +123,7 @@ try {
     await otp.getByText("코드가 만료됐어요.").waitFor()
     assert.ok(await code.isDisabled())
     await activate(button(otp, "코드 다시 받기"))
-    await otp.getByText("예제 코드를 다시 준비했어요.").waitFor()
+    await expectToast(otp, "예제 코드를 다시 준비했어요.")
     await focused(code)
 
     const reset = await open("reset-password")
@@ -127,15 +136,25 @@ try {
     const first = reset.getByLabel("새 비밀번호", { exact: true })
     const second = reset.getByLabel("새 비밀번호 확인")
     await first.fill("example-pass")
+    const strength = reset.getByRole("meter", { name: "비밀번호 강도 예시" })
+    const before = await strength.evaluate((n) => n.value)
     await second.fill("wrong-pass")
     await activate(button(reset, "비밀번호 바꾸기"))
     await focused(second)
     await reset.getByText("두 비밀번호가 일치하지 않아요.").waitFor()
     await second.fill("example-pass")
+    assert.equal(await strength.evaluate((n) => n.value), before)
     await snap(reset, "reset-password-match")
     await activate(button(reset, "비밀번호 바꾸기"))
     await focused(
       reset.getByRole("heading", { name: "비밀번호 설정을 마쳤어요" })
+    )
+
+    assert.equal(await reset.getByRole("status").count(), 0)
+    assert.equal(await second.count(), 0)
+    await activate(button(reset, "처음부터 다시 해보기"))
+    await focused(
+      reset.getByRole("heading", { name: "비밀번호가 기억나지 않나요?" })
     )
 
     const reauth = await open("reauth")

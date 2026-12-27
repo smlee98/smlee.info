@@ -1,8 +1,9 @@
 "use client"
 
-import { useId, useRef, useState } from "react"
+import { useId, useLayoutEffect, useRef, useState } from "react"
 import { Check, MailPlus, Send } from "lucide-react"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -23,19 +24,21 @@ type Props = {
     invitations: Invitation[]
   ) => readonly string[] | Promise<readonly string[]>
 }
+const duplicateMessage = "이미 추가했거나 초대한 이메일이에요."
 const roleNames = { editor: "편집자", viewer: "뷰어" }
 const sample = ["yujin@example.com", "harin@example.com"]
 
 export default function Example({ onInvite }: Props = {}) {
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
-  const busy = useRef(false)
+  const returnFrom = useRef<Element | null>(null)
+  const { run, pending: saving } = useSingleRequest()
   const [draft, setDraft] = useState("")
   const [list, setList] = useState<string[]>(onInvite ? [] : sample)
   const [role, setRole] = useState<Role>("editor")
   const [sent, setSent] = useState<string[]>([])
   const [failed, setFailed] = useState<string[]>([])
-  const [saving, setSaving] = useState(false)
+  const [deliveryError, setDeliveryError] = useState("")
   const [error, setError] = useState("")
 
   function add() {
@@ -48,60 +51,73 @@ export default function Example({ onInvite }: Props = {}) {
       input.current?.focus()
       return
     }
-    if (
-      values.some(
-        (value) =>
-          value.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
-      )
-    ) {
-      setError("이메일 주소를 확인해 주세요.")
+    const invalid: string[] = []
+    const addresses = new Set(list)
+    for (const email of new Set(values)) {
+      if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+        invalid.push(email)
+      else if (!sent.includes(email)) addresses.add(email)
+    }
+    if (addresses.size > 10) {
+      setError("한 번에 최대 10명까지 추가할 수 있어요.")
       input.current?.focus()
       return
     }
-    const next = [
-      ...new Set([...list, ...values.filter((value) => !sent.includes(value))]),
-    ]
-    if (next.length > 10) {
-      setError("한 번에 최대 10명까지 추가할 수 있어요.")
-      return
-    }
-    setList(next)
-    setDraft("")
+    setList([...addresses])
+    setDraft(invalid.join(", "))
     setError(
-      next.length === list.length ? "이미 추가했거나 초대한 이메일이에요." : ""
+      invalid.length
+        ? "남은 이메일 주소를 확인해 주세요."
+        : addresses.size === list.length
+          ? duplicateMessage
+          : ""
     )
+    setDeliveryError("")
     input.current?.focus()
   }
-
+  useLayoutEffect(() => {
+    const from = returnFrom.current
+    if (!from || saving) return
+    returnFrom.current = null
+    if (
+      document.activeElement === from ||
+      document.activeElement === document.body
+    )
+      input.current?.focus()
+  }, [sent, saving])
   async function invite() {
-    if (busy.current || !list.length) return
+    if (saving || !list.length) return
     if (draft.trim()) {
       setError("입력한 이메일을 먼저 목록에 추가해 주세요.")
       input.current?.focus()
       return
     }
-    busy.current = true
-    setSaving(true)
+    setDeliveryError("")
     setError("")
-    try {
-      const notSent = onInvite
-        ? await onInvite(list.map((email) => ({ email, role })))
+    const trigger = document.activeElement
+    const result = await run(() =>
+      onInvite
+        ? onInvite(list.map((email) => ({ email, role })))
         : list.filter(
             (email) => email === "harin@example.com" && !failed.includes(email)
           )
-      const remains = list.filter((email) => notSent.includes(email))
-      setSent((previous) => [
-        ...previous,
-        ...list.filter((email) => !notSent.includes(email)),
-      ])
-      setList(remains)
-      setFailed(remains)
-    } catch {
-      setError("초대를 보내지 못했어요. 다시 시도해 주세요.")
-    } finally {
-      busy.current = false
-      setSaving(false)
+    )
+    if (!result) return
+    if (!result.ok) {
+      setDeliveryError("초대를 보내지 못했어요. 다시 시도해 주세요.")
+      return
     }
+    const notSent = new Set(
+      result.value.map((email) => email.trim().toLowerCase())
+    )
+    const remains = list.filter((email) => notSent.has(email))
+    setSent((previous) => [
+      ...previous,
+      ...list.filter((email) => !notSent.has(email)),
+    ])
+    setList(remains)
+    setFailed(remains)
+    if (!remains.length) returnFrom.current = trigger
   }
 
   return (
@@ -132,7 +148,7 @@ export default function Example({ onInvite }: Props = {}) {
             autoCapitalize="none"
             spellCheck={false}
             aria-describedby={id + "-hint"}
-            aria-invalid={!!error}
+            aria-invalid={!!error && error !== duplicateMessage}
             value={draft}
             readOnly={saving}
             onChange={(e) => {
@@ -160,8 +176,16 @@ export default function Example({ onInvite }: Props = {}) {
             추가
           </Button>
         </div>
-        <p id={id + "-hint"} className="text-xs text-muted-foreground">
-          여러 주소는 쉼표나 공백으로 구분해 주세요.
+        <p
+          id={id + "-hint"}
+          aria-live="polite"
+          className={
+            error && error !== duplicateMessage
+              ? "text-xs/5 text-destructive"
+              : "text-xs/5 text-muted-foreground"
+          }
+        >
+          {error || "여러 주소는 쉼표나 공백으로 구분해 주세요."}
         </p>
         {list.length > 0 && (
           <div className="mt-0.5 [&_li]:max-w-full [&_li]:wrap-anywhere [&_li_button]:shrink-0">
@@ -170,6 +194,8 @@ export default function Example({ onInvite }: Props = {}) {
                 label="초대할 이메일"
                 items={list.map((email) => ({ value: email, label: email }))}
                 onRemove={(email) => {
+                  setError("")
+                  setDeliveryError("")
                   setList(list.filter((value) => value !== email))
                   setFailed(failed.filter((value) => value !== email))
                   if (list.length === 1)
@@ -204,12 +230,21 @@ export default function Example({ onInvite }: Props = {}) {
             : "문서를 볼 수 있지만 수정할 수 없어요."}
         </p>
       </div>
-      {error && (
+
+      {deliveryError && (
         <p role="alert" className="mt-3 text-xs/5 text-destructive">
-          {error}
+          {deliveryError}
         </p>
       )}
       <div role="status" className="space-y-2 text-xs/5 not-empty:mt-4">
+        {list.length > 0 && (
+          <p className="flex flex-wrap justify-between gap-x-2 border-t border-border/60 pt-3 text-sm font-medium">
+            <span>초대할 사람 {list.length}명</span>
+            <span className="text-(--ui-secondary-fg,var(--foreground))">
+              {roleNames[role]}
+            </span>
+          </p>
+        )}
         {sent.length > 0 && (
           <p className="flex items-center gap-1.5 text-muted-foreground">
             <Check className="size-3.5" aria-hidden />
@@ -231,7 +266,9 @@ export default function Example({ onInvite }: Props = {}) {
         onClick={invite}
       >
         <Send aria-hidden />
-        {failed.length ? "남은 초대 다시 보내기" : "초대 보내기"}
+        {failed.length && failed.length === list.length
+          ? "남은 초대 다시 보내기"
+          : "초대 보내기"}
       </Button>
       {!onInvite && (
         <p className="mt-3 text-xs text-muted-foreground">

@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )("playwright-core")
@@ -72,10 +74,8 @@ try {
       .getByRole("textbox", { name: "한 줄 소개" })
       .fill("기록하면서 만들어요.")
     await profile.getByRole("button", { name: "저장하기" }).click()
-    await profile
-      .getByRole("status")
-      .getByText("프로필을 저장했어요.")
-      .waitFor()
+    await expectToast(profile, "프로필을 저장했어요.")
+    await profile.getByText("이봄", { exact: true }).first().waitFor()
     await capture(profile, "edit-profile")
 
     const photo = await open("profile-photo")
@@ -109,14 +109,14 @@ try {
     assert.equal(await zoom.getAttribute("aria-valuenow"), "105")
     await capture(photo, "profile-photo")
     await photo.getByRole("button", { name: "사진 적용하기" }).click()
-    await photo.getByText("프로필 사진을 적용했어요.").waitFor()
+    await expectToast(photo, "프로필 사진을 적용했어요.")
     assert.equal(
       await preview.evaluate((el) => el.style.transform),
       "scale(1.05)"
     )
     await photo.getByRole("button", { name: "사진 제거" }).click()
     await preview.waitFor({ state: "detached" })
-    await photo.getByText("기본 프로필로 바꿨어요.").waitFor()
+    await expectToast(photo, "기본 프로필로 바꿨어요.")
 
     const publicProfile = await open("public-profile")
     for (const label of ["한 줄 소개", "활동 지역"])
@@ -173,6 +173,7 @@ try {
     await otp.fill("483291")
     await contacts.getByRole("button", { name: "코드 확인" }).click()
     await add.and(page.locator(":focus")).waitFor()
+    await expectToast(contacts, "이메일을 추가했어요.")
     await contacts.getByRole("button", { name: next + " 관리" }).click()
     await page.getByRole("menuitem", { name: "기본 이메일로 지정" }).click()
     const newRow = contacts.getByRole("listitem").filter({ hasText: next })
