@@ -6,7 +6,7 @@ import { RotateCcw } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import type { DateRange } from "@/components/ui/calendar"
-import { LineChart } from "@/components/ui/chart"
+import { chartColors, LineChart } from "@/components/ui/chart"
 import { DateRangePicker } from "@/components/ui/date-picker"
 import { NumberValue } from "@/components/ui/number-value"
 
@@ -45,11 +45,47 @@ const series = [
   {
     key: "current",
     label: "선택 기간",
-    color: "var(--ui-solid,var(--ui-action,#2563eb))",
+    color: chartColors[0],
   },
-  { key: "previous", label: "직전 기간", color: "#0d9f89" },
+  { key: "previous", label: "직전 기간", color: chartColors[1] },
 ] as const
 type Key = (typeof series)[number]["key"]
+
+function lengthInDays(range?: DateRange) {
+  return range?.to
+    ? Math.max(0, differenceInCalendarDays(range.to, range.from) + 1)
+    : 0
+}
+const label = (date: Date) => format(date, "MM.dd")
+
+// Compare the nth day of each period. Outside a shorter period there is
+// no observation, not an observed zero and not a missing day in that period.
+export function comparePeriods(
+  daily: DailyValues,
+  range?: DateRange,
+  comparison?: DateRange
+) {
+  const days = lengthInDays(range)
+  const previousDays = lengthInDays(comparison)
+  if (
+    !range ||
+    !comparison ||
+    !days ||
+    !previousDays ||
+    Math.max(days, previousDays) > 31
+  )
+    return []
+  const day = (date: Date) => daily[format(date, "yyyy-MM-dd")] ?? null
+  return Array.from({ length: Math.max(days, previousDays) }, (_, i) => {
+    const a = i < days ? addDays(range.from, i) : null
+    const b = i < previousDays ? addDays(comparison.from, i) : null
+    return {
+      label: (a ? label(a) : "—") + " / " + (b ? label(b) : "—"),
+      current: a ? day(a) : null,
+      previous: b ? day(b) : null,
+    }
+  })
+}
 
 export default function Example({
   daily = sample,
@@ -60,6 +96,8 @@ export default function Example({
 } = {}) {
   const title = useId()
   const [range, setRange] = useState<DateRange | undefined>(initialRange)
+  const [manual, setManual] = useState(false)
+  const [other, setOther] = useState<DateRange>()
   const [hidden, hide] = useState<Key>()
   const panel = useRef<HTMLDivElement>(null)
   const [width, resize] = useState(292)
@@ -71,26 +109,22 @@ export default function Example({
     observer.observe(panel.current)
     return () => observer.disconnect()
   }, [])
-  const day = (date: Date) => daily[format(date, "yyyy-MM-dd")] ?? null
-  const label = (date: Date) => format(date, "MM.dd")
-  const days = range?.to
-    ? differenceInCalendarDays(range.to, range.from) + 1
-    : 0
+  const days = lengthInDays(range)
   const start = range?.from ?? initialRange.from
-  const data = Array.from(
-    { length: days > 0 && days <= 31 ? days : 0 },
-    (_, i) => {
-      const date = addDays(start, i)
-      return {
-        label: label(date),
-        current: day(date),
-        previous: day(subDays(date, days)),
-      }
-    }
-  )
-  const visible = series.filter((s) => s.key !== hidden)
+  const prior = { from: subDays(start, days), to: subDays(start, 1) }
+  const comparison = manual ? other : prior
+  const previousDays = lengthInDays(comparison)
+  const data = comparePeriods(daily, range, comparison)
+  const periods = [
+    series[0],
+    { ...series[1], label: manual ? "비교 기간" : series[1].label },
+  ]
+  const visible = periods.filter((s) => s.key !== hidden)
   const hasMissing = visible.some(({ key }) =>
-    data.some((row) => row[key] === null)
+    data.some(
+      (row, i) =>
+        i < (key === "current" ? days : previousDays) && row[key] === null
+    )
   )
   return (
     <section
@@ -103,12 +137,28 @@ export default function Example({
           <h3 id={title} className="text-base font-semibold tracking-tight">
             방문자 수 비교
           </h3>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            같은 일수의 직전 기간과 비교해요.
-          </p>
+          <button
+            type="button"
+            className="mt-1 flex min-h-8 items-center gap-2 rounded-lg text-xs font-medium text-(--ui-secondary-fg,var(--foreground)) focus-visible:outline-2 focus-visible:outline-ring"
+            aria-pressed={manual}
+            onClick={() => {
+              if (!manual) setOther(prior)
+              setManual(!manual)
+              hide(undefined)
+            }}
+          >
+            {manual ? "직전 기간과 자동 비교" : "비교 기간 직접 선택"}
+          </button>
         </div>
-        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-1.5 [&>button:first-child]:h-9 [&>button:first-child]:max-w-full [&>button:first-child]:gap-1.5 [&>button:first-child]:px-2.5 [&>button:first-child]:text-xs @max-[17rem]:[&>button:first-child]:gap-1 @max-[17rem]:[&>button:first-child]:px-1.5 @max-[17rem]:[&>button:first-child]:text-xs">
+        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-1.5 [&>button:not(:last-child)]:h-9 [&>button:not(:last-child)]:max-w-full [&>button:not(:last-child)]:gap-1.5 [&>button:not(:last-child)]:px-2.5 [&>button:not(:last-child)]:text-xs @max-[17rem]:[&>button:not(:last-child)]:gap-1 @max-[17rem]:[&>button:not(:last-child)]:px-1.5 @max-[17rem]:[&>button:not(:last-child)]:text-xs">
           <DateRangePicker value={range} onValueChange={setRange} />
+          {manual && (
+            <DateRangePicker
+              label="비교 기간 선택"
+              value={other}
+              onValueChange={setOther}
+            />
+          )}
           <Button
             type="button"
             size="icon-sm"
@@ -116,6 +166,8 @@ export default function Example({
             variant="ghost"
             onClick={() => {
               setRange(initialRange)
+              setManual(false)
+              setOther(undefined)
               hide(undefined)
             }}
           >
@@ -129,10 +181,11 @@ export default function Example({
           aria-label="표시할 기간"
           className="grid gap-2 @min-[22rem]:grid-cols-2 @min-[43rem]:grid-cols-1"
         >
-          {series.map(({ key, label: text, color }) => {
-            const from = key === "current" ? start : subDays(start, days)
+          {periods.map(({ key, label: text, color }) => {
+            const from = key === "current" ? start : comparison?.from
+            const length = key === "current" ? days : previousDays
             const values = data.flatMap((row) => row[key] ?? [])
-            const missing = data.length - values.length
+            const missing = length - values.length
             const sum = values.reduce((a, b) => a + b, 0)
             return (
               <button
@@ -157,8 +210,8 @@ export default function Example({
                   )}
                 </span>
                 <span className="text-xs text-muted-foreground tabular-nums">
-                  {data.length
-                    ? label(from) + " – " + label(addDays(from, days - 1))
+                  {data.length && from
+                    ? label(from) + " – " + label(addDays(from, length - 1))
                     : "기간 미정"}
                 </span>
                 <span className="mt-1 flex flex-wrap items-baseline gap-1 text-xs">
@@ -186,10 +239,21 @@ export default function Example({
         <div ref={panel} className="min-w-0">
           {data.length ? (
             <LineChart
-              key={start.getTime() + ":" + days}
+              key={[
+                start.getTime(),
+                days,
+                comparison?.from.getTime(),
+                previousDays,
+              ].join(":")}
               data={data}
               series={visible}
               title="선택한 날짜별 방문 추이"
+              formatAxisLabel={(dates) => {
+                const [current, previous] = dates.split(" / ")
+                return hidden === "current" || current === "—"
+                  ? previous
+                  : current
+              }}
               unit="명"
               showLegend={false}
               plotWidth={width}
@@ -200,13 +264,15 @@ export default function Example({
             role="status"
             className="mt-2 text-xs/5 break-keep text-muted-foreground"
           >
-            {!days
+            {!days || !previousDays
               ? "시작일과 종료일을 모두 선택하세요."
               : !data.length
                 ? "최대 31일까지 비교할 수 있어요."
-                : hasMissing
-                  ? "기록이 없는 날은 합계에서 빼고 선을 끊어 표시해요."
-                  : "기간 카드를 눌러 한쪽만 볼 수 있어요."}
+                : days !== previousDays
+                  ? "시작일부터 나란히 비교해요. 기간 밖이나 기록이 없는 날은 비워 뒀어요."
+                  : hasMissing
+                    ? "기록이 없는 날은 합계에서 빼고 선을 끊어 표시해요."
+                    : "기간 카드를 눌러 한쪽만 볼 수 있어요."}
           </p>
         </div>
       </div>

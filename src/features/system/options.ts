@@ -101,11 +101,14 @@ export const options: Record<string, Fields> = {
   },
   "area-chart": {
     stacked: ["쌓기", false, true],
-    dataset: ["데이터", "기본", "빈 데이터", "불러오는 중"],
+    dataset: ["데이터", "기본", "빈 데이터", "불러오는 중", "최근 3일"],
   },
   "bar-chart": {
     stacked: ["누적", false, true],
-    dataset: ["데이터", "기본", "빈 데이터", "불러오는 중"],
+    dataset: ["데이터", "기본", "빈 데이터", "불러오는 중", "0과 누락"],
+  },
+  "line-chart": {
+    dataset: ["데이터", "기본", "0과 누락"],
   },
   "toggle-button": {
     variant: ["버튼 스타일", "default", "outline"],
@@ -113,11 +116,13 @@ export const options: Record<string, Fields> = {
     pressed: ["선택", false, true],
     disabled: ["비활성", false, true],
   },
+  kpi: { baseline: ["지난달 방문", "지난달", "0회"] },
   table: {
     selection: ["행 선택", true, false],
     pageSize: ["한 번에 표시", 3, 2, 6],
     density: ["행 간격", "default", "compact", "relaxed"],
     pagination: ["페이지 이동", "auto", "manual"],
+    metric: ["표시 값", "금액", "변경 수"],
   },
   accordion: {
     appearance: ["스타일", "box", "list"],
@@ -155,6 +160,8 @@ const cardFields: Record<string, string[]> = {
   "progress-circle": ["percent", "weight"],
   "progress-bar": ["start"],
   "toggle-button": ["variant", "size"],
+  // Keep comparison datasets in the detail lab, not over the hero plot.
+  "line-chart": [],
   table: [],
   accordion: [],
   "radio-group": [],

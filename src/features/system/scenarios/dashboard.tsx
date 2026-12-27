@@ -32,29 +32,41 @@ const projects = [
 const series = [{ key: "done", label: "완료한 작업", color: "#2076ed" }]
 export default function Example() {
   const [index, select] = useState(0)
+  return <ProjectReport index={index} select={select} />
+}
+
+export function ProjectReport({
+  index,
+  select,
+}: {
+  index: number
+  select?: (index: number) => void
+}) {
   const { name, target, previous, days } = projects[index]
   const done = days[days.length - 1]
   return (
-    <div className="grid w-full max-w-3xl gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-xl font-semibold">프로젝트 현황</h3>
-        <Select
-          value={String(index)}
-          onValueChange={(value) => select(Number(value))}
-        >
-          <SelectTrigger aria-label="프로젝트">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent position="popper" align="end">
-            {projects.map((p, i) => (
-              <SelectItem key={p.name} value={String(i)}>
-                {p.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-[2fr_3fr]">
+    <div className="@container grid w-full max-w-3xl gap-4">
+      {select && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-xl font-semibold">프로젝트 현황</h3>
+          <Select
+            value={String(index)}
+            onValueChange={(value) => select(Number(value))}
+          >
+            <SelectTrigger aria-label="프로젝트">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent position="popper" align="end">
+              {projects.map((p, i) => (
+                <SelectItem key={p.name} value={String(i)}>
+                  {p.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+      <div className="grid gap-3 @min-[34rem]:grid-cols-[2fr_3fr]">
         <Card className="min-w-0 justify-between">
           <CardHeader>
             <CardTitle>{name}</CardTitle>

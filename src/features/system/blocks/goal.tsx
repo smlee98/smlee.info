@@ -2,7 +2,9 @@
 
 import { useId, useRef, useState, type FormEvent } from "react"
 import { Check, Flag, Pencil } from "lucide-react"
+import { toast } from "sonner"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
 import { Button } from "@/components/ui/button"
 import { NumberField } from "@/components/ui/number-field"
 import { NumberValue } from "@/components/ui/number-value"
@@ -30,10 +32,9 @@ export default function Example({
   const [draft, edit] = useState(String(goal))
   const [open, setOpen] = useState(false)
   const [error, setError] = useState("")
-  const [saving, setSaving] = useState(false)
+  const { pending: saving, run } = useSingleRequest()
   const input = useRef<HTMLInputElement>(null)
   const current = weeks.reduce((sum, value) => sum + value, 0)
-  const remaining = goal - current
   const peak = Math.max(1, ...weeks)
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -44,17 +45,17 @@ export default function Example({
       input.current?.focus()
       return
     }
-    setSaving(true)
     setError("")
-    try {
-      await onSave?.(next)
-      setGoal(next)
-      setOpen(false)
-    } catch {
+    const result = await run(() => onSave?.(next))
+    if (!result) return
+    if (!result.ok) {
       setError("목표를 저장하지 못했어요. 다시 시도해 주세요.")
-    } finally {
-      setSaving(false)
+      input.current?.focus()
+      return
     }
+    setGoal(next)
+    setOpen(false)
+    toast.success("가입 목표를 저장했어요.")
   }
   return (
     <section
@@ -64,7 +65,7 @@ export default function Example({
     >
       <header className="flex items-center justify-between gap-2">
         <h3 id={id} className="text-base font-semibold tracking-tight">
-          이번 달 신규 가입
+          월간 신규 가입
         </h3>
         <Popover
           open={open}
@@ -139,50 +140,7 @@ export default function Example({
           </PopoverContent>
         </Popover>
       </header>
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-2">
-        <div className="flex flex-wrap items-baseline gap-1.5">
-          <NumberValue
-            value={current}
-            className="text-4xl font-semibold tracking-[-.05em]"
-          />
-          <span className="text-[13px] text-muted-foreground">
-            / {format.format(goal)}명
-          </span>
-        </div>
-        <NumberValue
-          className="text-base font-semibold text-(--ui-secondary-fg,var(--foreground))"
-          value={current / goal}
-          options={{ style: "percent", maximumFractionDigits: 1 }}
-        />
-      </div>
-      <Meter
-        aria-label="가입 목표 달성률"
-        aria-valuetext={
-          format.format(goal) + "명 중 " + format.format(current) + "명"
-        }
-        min={0}
-        max={goal}
-        value={Math.min(current, goal)}
-        className="mt-3 h-3 w-full"
-      />
-      <p
-        role="status"
-        className="mt-3 flex items-center gap-1.5 text-[13px] font-medium break-keep"
-      >
-        {remaining > 0 ? (
-          <Flag
-            aria-hidden
-            className="size-3.5 shrink-0 text-muted-foreground"
-          />
-        ) : (
-          <Check aria-hidden className="size-4 shrink-0 text-emerald-600" />
-        )}
-        {remaining > 0
-          ? "목표까지 " + format.format(remaining) + "명 남았어요."
-          : remaining === 0
-            ? "목표를 달성했어요."
-            : "목표보다 " + format.format(-remaining) + "명 더 가입했어요."}
-      </p>
+      <GoalProgress current={current} goal={goal} />
       <div className="mt-6 rounded-2xl bg-muted/60 p-4">
         <p className="mb-3 text-[13px] font-semibold">주별 가입자</p>
         {weeks.length ? (
@@ -218,5 +176,67 @@ export default function Example({
         )}
       </div>
     </section>
+  )
+}
+
+export function GoalProgress({
+  current,
+  goal,
+}: {
+  current: number
+  goal: number
+}) {
+  const remaining = goal - current
+  if (!(goal > 0) || !Number.isFinite(goal) || !Number.isFinite(current))
+    return (
+      <p className="text-sm text-muted-foreground">비교할 목표가 없어요.</p>
+    )
+  return (
+    <>
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-2">
+        <div className="flex flex-wrap items-baseline gap-1.5">
+          <NumberValue
+            value={current}
+            className="text-4xl font-semibold tracking-[-.05em]"
+          />
+          <span className="text-[13px] text-muted-foreground">
+            / {format.format(goal)}명
+          </span>
+        </div>
+        <NumberValue
+          className="text-base font-semibold text-(--ui-secondary-fg,var(--foreground))"
+          value={current / goal}
+          options={{ style: "percent", maximumFractionDigits: 1 }}
+        />
+      </div>
+      <Meter
+        aria-label="가입 목표 달성률"
+        aria-valuetext={
+          format.format(goal) + "명 중 " + format.format(current) + "명"
+        }
+        min={0}
+        max={goal}
+        value={Math.max(0, Math.min(current, goal))}
+        className="mt-3 h-3 w-full"
+      />
+      <p
+        role="status"
+        className="mt-3 flex items-center gap-1.5 text-[13px] font-medium break-keep"
+      >
+        {remaining > 0 ? (
+          <Flag
+            aria-hidden
+            className="size-3.5 shrink-0 text-muted-foreground"
+          />
+        ) : (
+          <Check aria-hidden className="size-4 shrink-0 text-emerald-600" />
+        )}
+        {remaining > 0
+          ? "목표까지 " + format.format(remaining) + "명 남았어요."
+          : remaining === 0
+            ? "목표를 달성했어요."
+            : "목표보다 " + format.format(-remaining) + "명 더 가입했어요."}
+      </p>
+    </>
   )
 }

@@ -45,7 +45,9 @@ export default function Example({
         <h3 id={id} className="text-base font-semibold tracking-tight">
           유입 경로
         </h3>
-        <span className="text-xs text-muted-foreground">최근 7일</span>
+        <span className="text-xs text-muted-foreground tabular-nums">
+          12.17–12.23 · {format.format(total)}명
+        </span>
       </header>
       {total > 0 ? (
         <>
@@ -63,7 +65,7 @@ export default function Example({
           <div
             role="group"
             aria-label="유입 경로 선택"
-            className="mt-3 grid grid-cols-1 gap-1.5 @min-[19rem]:grid-cols-2"
+            className="mt-2 grid gap-1"
           >
             {sources.map(({ label, visits }, i) => (
               <Button
@@ -73,7 +75,7 @@ export default function Example({
                 variant="ghost"
                 aria-pressed={i === active}
                 onClick={() => select(i)}
-                className="h-9 min-w-0 justify-start gap-1.5 px-2 text-[13px] aria-pressed:bg-muted aria-pressed:ring-1 aria-pressed:ring-border"
+                className="h-auto min-h-10 min-w-0 justify-start gap-2 px-3 text-[13px] aria-pressed:bg-muted aria-pressed:ring-1 aria-pressed:ring-border pointer-coarse:min-h-11"
               >
                 <span
                   aria-hidden
@@ -82,8 +84,11 @@ export default function Example({
                     backgroundColor: chartColors[i % chartColors.length],
                   }}
                 />
-                <span className="truncate">{label}</span>
-                <span className="ms-auto flex items-center gap-1 tabular-nums">
+                <span className="min-w-0 flex-1 truncate text-start">
+                  {label}
+                </span>
+                <span className="tabular-nums">{format.format(visits)}명</span>
+                <span className="flex min-w-[4.5rem] items-center justify-end gap-1 tabular-nums">
                   {i === active && <Check className="size-3!" aria-hidden />}
                   {percent.format(visits / total)}
                 </span>

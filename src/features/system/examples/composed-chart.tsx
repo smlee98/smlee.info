@@ -14,9 +14,8 @@ const series = [
     key: "received",
     label: "접수",
     kind: "bar" as const,
-    color: "var(--ui-solid,var(--ui-action,#2563eb))",
   },
-  { key: "resolved", label: "해결", kind: "line" as const, color: "#0d9f89" },
+  { key: "resolved", label: "해결", kind: "line" as const },
 ]
 
 export default function Example() {

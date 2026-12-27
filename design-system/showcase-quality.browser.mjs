@@ -126,10 +126,36 @@ try {
     }
     await search.fill("작업 내역")
     const table = demo("table").locator("[data-slot=table-container]")
-    assert.ok(
-      await table.evaluate((el) => el.scrollWidth <= el.clientWidth),
-      "mobile table columns clipped"
-    )
+    for (const width of [360, 320, 375]) {
+      await page.setViewportSize({ width, height: 950 })
+      await table.getByText("120,000원").waitFor()
+      const select = table.getByRole("checkbox", { name: "검색 선택" })
+      await select.scrollIntoViewIfNeeded()
+      const box = await select.boundingBox()
+      const checked = await select.isChecked()
+      // The actual hit target includes the cell padding, beyond the 16px glyph.
+      await page.mouse.click(box.x - 4, box.y + box.height / 2)
+      assert.equal(await select.isChecked(), !checked)
+      await select.press("Space")
+      assert.equal(await select.isChecked(), checked)
+      assert.ok(
+        await table.evaluate((el) => el.scrollWidth <= el.clientWidth),
+        "mobile table columns clipped at " + width
+      )
+      assert.ok(
+        await table.locator("tbody td:last-child").evaluateAll(
+          (cells) =>
+            cells.length === 6 &&
+            cells.every((cell) => {
+              const range = document.createRange()
+              range.selectNodeContents(cell)
+              return range.getClientRects().length === 1
+            })
+        ),
+        "amounts must fit on one line at " + width
+      )
+    }
+    await page.setViewportSize({ width: 360, height: 950 })
     await search.fill("추천 질문")
     const suggestions = demo("prompt-suggestion")
     const question = suggestions.getByRole("button", {
@@ -153,11 +179,16 @@ try {
     const profile = demo("modal").getByRole("button", { name: "프로필 보기" })
     await profile.click()
     const dialog = page.getByRole("dialog")
-    await dialog.getByRole("textbox").fill("이도윤")
+    await dialog
+      .getByRole("textbox", { name: "이름", exact: true })
+      .fill("이도윤")
     await dialog.getByRole("button", { name: "저장", exact: true }).click()
     await profile.getByText("이도윤").waitFor()
+    await expectToast(demo("modal"), "프로필을 저장했어요.")
     await profile.click()
-    await dialog.getByRole("textbox").fill("취소할 이름")
+    await dialog
+      .getByRole("textbox", { name: "이름", exact: true })
+      .fill("취소할 이름")
     await dialog.getByRole("button", { name: "취소" }).click()
     await dialog.waitFor({ state: "hidden" })
     await profile.getByText("이도윤").waitFor()

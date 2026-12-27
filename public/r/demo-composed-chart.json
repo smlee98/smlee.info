@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/composed-chart.tsx",
-      "content": "\"use client\"\n\nimport { ComposedChart } from \"@/components/ui/chart\"\n\nconst data = [\n  { label: \"월\", received: 41, resolved: 18 },\n  { label: \"화\", received: 58, resolved: 26 },\n  { label: \"수\", received: 54, resolved: 30 },\n  { label: \"목\", received: 76, resolved: 48 },\n  { label: \"금\", received: 91, resolved: 52 },\n]\nconst series = [\n  {\n    key: \"received\",\n    label: \"접수\",\n    kind: \"bar\" as const,\n    color: \"var(--ui-solid,var(--ui-action,#2563eb))\",\n  },\n  { key: \"resolved\", label: \"해결\", kind: \"line\" as const, color: \"#0d9f89\" },\n]\n\nexport default function Example() {\n  return (\n    <ComposedChart\n      data={data}\n      series={series}\n      unit=\"건\"\n      title=\"문의 접수와 해결\"\n    />\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { ComposedChart } from \"@/components/ui/chart\"\n\nconst data = [\n  { label: \"월\", received: 41, resolved: 18 },\n  { label: \"화\", received: 58, resolved: 26 },\n  { label: \"수\", received: 54, resolved: 30 },\n  { label: \"목\", received: 76, resolved: 48 },\n  { label: \"금\", received: 91, resolved: 52 },\n]\nconst series = [\n  {\n    key: \"received\",\n    label: \"접수\",\n    kind: \"bar\" as const,\n  },\n  { key: \"resolved\", label: \"해결\", kind: \"line\" as const },\n]\n\nexport default function Example() {\n  return (\n    <ComposedChart\n      data={data}\n      series={series}\n      unit=\"건\"\n      title=\"문의 접수와 해결\"\n    />\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/composed-chart.tsx"
     }
@@ -76,6 +76,21 @@
           {
             "name": "plotWidth",
             "type": "number",
+            "optional": true
+          },
+          {
+            "name": "formatAxisLabel",
+            "type": "((label: string) => string)",
+            "optional": true
+          },
+          {
+            "name": "selectedPoint",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "onPointSelect",
+            "type": "((index: number) => void)",
             "optional": true
           },
           {

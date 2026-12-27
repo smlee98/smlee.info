@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/radar-chart.tsx",
-      "content": "\"use client\"\n\nimport { RadarChart } from \"@/components/ui/chart\"\n\nconst data = [\n  { label: \"사용성\", before: 72, after: 88 },\n  { label: \"속도\", before: 65, after: 90 },\n  { label: \"신뢰\", before: 84, after: 86 },\n  { label: \"가독성\", before: 80, after: 92 },\n  { label: \"탐색\", before: 58, after: 82 },\n]\nconst series = [\n  {\n    key: \"before\",\n    label: \"개편 전\",\n    color: \"var(--ui-solid,var(--ui-action,#2563eb))\",\n  },\n  { key: \"after\", label: \"개편 후\", color: \"#0d9f89\" },\n]\n\nexport default function Example() {\n  return (\n    <RadarChart\n      data={data}\n      series={series}\n      title=\"사용 경험 비교 (100점 만점)\"\n      radarMax={100}\n      unit=\"점\"\n    />\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { RadarChart } from \"@/components/ui/chart\"\n\nconst data = [\n  { label: \"사용성\", before: 72, after: 88 },\n  { label: \"속도\", before: 65, after: 90 },\n  { label: \"서비스 신뢰도\", before: 84, after: 86 },\n  { label: \"정보 가독성\", before: 80, after: 92 },\n  { label: \"화면 탐색 편의성\", before: 58, after: 82 },\n]\nconst series = [\n  {\n    key: \"before\",\n    label: \"개편 전\",\n  },\n  { key: \"after\", label: \"개편 후\" },\n]\n\nexport default function Example() {\n  return (\n    <RadarChart\n      data={data}\n      series={series}\n      title=\"사용 경험 비교 (100점 만점)\"\n      radarMax={100}\n      unit=\"점\"\n    />\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/radar-chart.tsx"
     }
@@ -77,6 +77,21 @@
           {
             "name": "plotWidth",
             "type": "number",
+            "optional": true
+          },
+          {
+            "name": "formatAxisLabel",
+            "type": "((label: string) => string)",
+            "optional": true
+          },
+          {
+            "name": "selectedPoint",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "onPointSelect",
+            "type": "((index: number) => void)",
             "optional": true
           },
           {

@@ -48,7 +48,8 @@ const rate = (value: number, base: number) =>
 
 export default function Example({
   devices = examples,
-}: { devices?: readonly Funnel[] } = {}) {
+  cohort = devices === examples ? "12.01–12.07 · 신규 방문 그룹" : undefined,
+}: { devices?: readonly Funnel[]; cohort?: string } = {}) {
   const id = useId()
   const [device, setDevice] = useState("all")
   const all = {
@@ -78,9 +79,16 @@ export default function Example({
       className="studio-block max-w-[54rem] text-sm"
     >
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 px-4 py-4 @min-[36rem]:px-6">
-        <h3 id={id} className="text-base font-semibold tracking-tight">
-          가입 전환 단계
-        </h3>
+        <div>
+          {cohort && (
+            <p className="text-xs leading-4 font-medium text-muted-foreground tabular-nums">
+              {cohort}
+            </p>
+          )}
+          <h3 id={id} className="text-base font-semibold tracking-tight">
+            가입 전환 단계
+          </h3>
+        </div>
         <Select
           value={stats === all ? "all" : stats.label}
           onValueChange={setDevice}
@@ -129,7 +137,7 @@ export default function Example({
         <div className="min-w-0">
           <Table
             aria-label="전환 및 이탈"
-            className="table-fixed text-[13px] tabular-nums @max-[19rem]:text-xs [&_td]:px-2 [&_td]:text-end @max-[19rem]:[&_td]:px-0.5 [&_th]:px-2 @max-[19rem]:[&_th]:px-0.5 [&_th:not(:first-child)]:text-end!"
+            className="table-fixed text-[13px] tabular-nums @max-[19rem]:text-xs [&_td]:px-2 [&_td]:text-end @max-[19rem]:[&_td]:px-1.5 [&_th]:px-2 @max-[19rem]:[&_th]:px-1.5 [&_th:not(:first-child)]:text-end!"
           >
             <TableHeader>
               <TableRow>
@@ -164,7 +172,7 @@ export default function Example({
           <p className="mt-3 text-xs/5 break-keep text-muted-foreground">
             직전 단계와 비교한 값이에요.{" "}
             {data.some((d) => d.people === 0)
-              ? "비교할 인원이 없으면 —로 표시해요."
+              ? "직전 단계가 0명이면 전환율을 계산할 수 없어 —로 표시해요."
               : "인원과 이탈은 명 단위예요."}
           </p>
         </div>

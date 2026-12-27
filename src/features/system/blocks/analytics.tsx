@@ -11,7 +11,7 @@ import {
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { AreaChart } from "@/components/ui/chart"
+import { AreaChart, chartNumber } from "@/components/ui/chart"
 import { NumberValue, TrendChip } from "@/components/ui/number-value"
 import {
   Select,
@@ -26,8 +26,11 @@ const metrics = {
   trials: { label: "체험 시작", icon: MousePointer2 },
   signups: { label: "가입", icon: UserPlus },
 }
-type Metric = keyof typeof metrics
-type Point = { label: string } & Record<Metric, number>
+export type Metric = keyof typeof metrics
+type Point = { label: string; date?: string; from?: string } & Record<
+  Metric,
+  number | null
+>
 export type AnalyticsPeriod = {
   id: string
   label: string
@@ -36,21 +39,88 @@ export type AnalyticsPeriod = {
   previous: Readonly<Record<Metric, number>>
 }
 
-const demoPeriods: readonly AnalyticsPeriod[] = [
+const days = [
+  { label: "12.17", date: "2026-12-17", visits: 714, trials: 82, signups: 32 },
+  {
+    label: "12.18",
+    date: "2026-12-18",
+    visits: 1148,
+    trials: 118,
+    signups: 41,
+  },
+  { label: "12.19", date: "2026-12-19", visits: 867, trials: 120, signups: 37 },
+  { label: "12.20", date: "2026-12-20", visits: 1256, trials: 96, signups: 52 },
+  {
+    label: "12.21",
+    date: "2026-12-21",
+    visits: 1130,
+    trials: 116,
+    signups: 53,
+  },
+  {
+    label: "12.22",
+    date: "2026-12-22",
+    visits: 1542,
+    trials: 126,
+    signups: 68,
+  },
+  {
+    label: "12.23",
+    date: "2026-12-23",
+    visits: 1476,
+    trials: 135,
+    signups: 61,
+  },
+]
+
+export function analyticsSummary(points: readonly Point[], metric: Metric) {
+  let total: number | null = null
+  let peak: { label: string; value: number } | undefined
+  let missing = 0
+  for (const point of points) {
+    const value = chartNumber(point[metric])
+    if (value === null) {
+      missing++
+      continue
+    }
+    total = (total ?? 0) + value
+    if (!peak || value > peak.value) peak = { label: point.label, value }
+  }
+  return { total, peak, missing }
+}
+
+// Keep the original day when zooming out to a week and back in.
+export function closestPeriodPoint(
+  points: readonly Point[],
+  choice: Point,
+  metric: Metric
+) {
+  let closest: number | undefined
+  let distance = Infinity
+  const target = Date.parse(choice.date ?? "")
+  points.forEach((point, i) => {
+    if (chartNumber(point[metric]) === null) return
+    const end = Date.parse(point.date ?? "")
+    const start = point.from ? Date.parse(point.from) : end
+    const gap =
+      point.label === choice.label
+        ? 0
+        : Math.max(0, start - target, target - end)
+    if (gap < distance) {
+      closest = i
+      distance = gap
+    }
+  })
+  return closest
+}
+
+export const analyticsPeriods: readonly AnalyticsPeriod[] = [
   {
     id: "week",
     label: "최근 7일",
     dates: "12.17–12.23",
     previous: { visits: 6740, trials: 729, signups: 307 },
-    points: [
-      { label: "12.17", visits: 714, trials: 82, signups: 32 },
-      { label: "12.18", visits: 1148, trials: 118, signups: 41 },
-      { label: "12.19", visits: 867, trials: 120, signups: 37 },
-      { label: "12.20", visits: 1256, trials: 96, signups: 52 },
-      { label: "12.21", visits: 1130, trials: 116, signups: 53 },
-      { label: "12.22", visits: 1542, trials: 126, signups: 68 },
-      { label: "12.23", visits: 1476, trials: 135, signups: 61 },
-    ],
+    points: days,
   },
   {
     id: "month",
@@ -58,24 +128,53 @@ const demoPeriods: readonly AnalyticsPeriod[] = [
     dates: "11.26–12.23",
     previous: { visits: 23671, trials: 2180, signups: 1087 },
     points: [
-      { label: "11.26–12.02", visits: 5029, trials: 482, signups: 223 },
-      { label: "12.03–12.09", visits: 6508, trials: 531, signups: 284 },
-      { label: "12.10–12.16", visits: 6740, trials: 729, signups: 307 },
-      { label: "12.17–12.23", visits: 8133, trials: 793, signups: 344 },
+      {
+        label: "11.26–12.02",
+        from: "2026-11-26",
+        date: "2026-12-02",
+        visits: 5029,
+        trials: 482,
+        signups: 223,
+      },
+      {
+        label: "12.03–12.09",
+        from: "2026-12-03",
+        date: "2026-12-09",
+        visits: 6508,
+        trials: 531,
+        signups: 284,
+      },
+      {
+        label: "12.10–12.16",
+        from: "2026-12-10",
+        date: "2026-12-16",
+        visits: 6740,
+        trials: 729,
+        signups: 307,
+      },
+      {
+        label: "12.17–12.23",
+        from: days[0].date,
+        date: days[days.length - 1].date,
+        visits: analyticsSummary(days, "visits").total,
+        trials: analyticsSummary(days, "trials").total,
+        signups: analyticsSummary(days, "signups").total,
+      },
     ],
   },
 ]
 
 const number = new Intl.NumberFormat("ko-KR")
 const metricIds: Metric[] = ["visits", "trials", "signups"]
-const accent = "var(--ui-solid,var(--ui-action,var(--primary)))"
 
 export default function Example({
-  periods = demoPeriods,
-}: { periods?: readonly AnalyticsPeriod[] } = {}) {
+  periods = analyticsPeriods,
+  cohort = periods === analyticsPeriods ? "작업실 전체" : undefined,
+}: { periods?: readonly AnalyticsPeriod[]; cohort?: string } = {}) {
   const heading = useId()
   const [period, setPeriod] = useState("")
   const [metric, setMetric] = useState<Metric>("visits")
+  const [choice, setChoice] = useState<Point>()
   const [plotWidth, setPlotWidth] = useState(292)
   const [compact, setCompact] = useState(false)
   const plot = useRef<HTMLDivElement>(null)
@@ -91,17 +190,18 @@ export default function Example({
     return () => observer.disconnect()
   }, [])
   const active = periods.find(({ id }) => id === period) ?? periods[0]
-  const totals = { visits: 0, trials: 0, signups: 0 }
-  for (const point of active?.points ?? []) {
-    for (const key of metricIds) totals[key] += point[key]
-  }
   const data = active?.points ?? []
-  const peak = data.reduce<Point | undefined>(
-    (best, point) => (!best || point[metric] > best[metric] ? point : best),
-    undefined
-  )
+  const summaries = {
+    visits: analyticsSummary(data, "visits"),
+    trials: analyticsSummary(data, "trials"),
+    signups: analyticsSummary(data, "signups"),
+  }
+  const { total, peak, missing } = summaries[metric]
+  const index = choice && closestPeriodPoint(data, choice, metric)
+  const selected = index === undefined ? undefined : data[index]
   const prior = active?.previous[metric] ?? 0
-  const change = (totals[metric] - prior) / prior
+  const change =
+    prior > 0 && total !== null && !missing ? (total - prior) / prior : null
   const title = metrics[metric].label
 
   return (
@@ -116,9 +216,11 @@ export default function Example({
             <Activity className="size-4" />
           </span>
           <div>
-            <p className="text-xs leading-4 font-medium text-muted-foreground">
-              워크스페이스 · 인사이트
-            </p>
+            {cohort && (
+              <p className="text-xs leading-4 font-medium text-muted-foreground">
+                {cohort}
+              </p>
+            )}
             <h3
               id={heading}
               className="text-base leading-snug font-semibold tracking-tight"
@@ -159,21 +261,29 @@ export default function Example({
               <p className="text-xs font-medium text-muted-foreground">
                 전체 {title}
               </p>
-              <p className="flex flex-wrap items-baseline gap-1.5 wrap-anywhere">
-                <NumberValue
-                  value={totals[metric]}
-                  className="text-3xl leading-none font-semibold tracking-[-.05em] @min-[36rem]:text-4xl"
-                />
-                <span className="text-xs text-muted-foreground">명</span>
-              </p>
+              {total === null ? (
+                <p className="font-medium">집계 없음</p>
+              ) : (
+                <p className="flex flex-wrap items-baseline gap-1.5 wrap-anywhere">
+                  <NumberValue
+                    value={total}
+                    className="text-3xl leading-none font-semibold tracking-[-.05em] @min-[36rem]:text-4xl"
+                  />
+                  <span className="text-xs text-muted-foreground">명</span>
+                </p>
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-              {prior > 0 && data.length > 0 ? (
+              {change !== null ? (
                 <>
                   <TrendChip value={change} /> 이전 기간 대비
                 </>
+              ) : total === null ? (
+                "비교할 자료가 없어요"
+              ) : missing ? (
+                "미집계 구간 제외"
               ) : (
-                (active?.dates ?? "비교할 기간이 없어요")
+                "이전 기간과 비교할 수 없어요"
               )}
             </div>
           </div>
@@ -181,15 +291,15 @@ export default function Example({
             <AreaChart
               key={(active?.id ?? "empty") + ":" + metric}
               title={title + " 추이"}
-              data={
-                compact
-                  ? data.map((point) => ({
-                      ...point,
-                      label: point.label.split("–")[0],
-                    }))
-                  : data
+              data={data}
+              formatAxisLabel={
+                compact ? (label) => label.split("–")[0] : undefined
               }
-              series={[{ key: metric, label: title, color: accent }]}
+              selectedPoint={index}
+              onPointSelect={(i) => {
+                if (chartNumber(data[i][metric]) !== null) setChoice(data[i])
+              }}
+              series={[{ key: metric, label: title }]}
               unit="명"
               plotWidth={plotWidth}
               showLegend={false}
@@ -228,7 +338,9 @@ export default function Example({
                   />
                   <span className="min-w-0 truncate">{label}</span>
                   <span className="ms-auto text-xs tabular-nums">
-                    {number.format(totals[key])}
+                    {summaries[key].total === null
+                      ? "집계 없음"
+                      : number.format(summaries[key].total)}
                   </span>
                   {metric === key && (
                     <ArrowUpRight
@@ -240,6 +352,15 @@ export default function Example({
               )
             })}
           </div>
+          {selected && (
+            <p
+              role="status"
+              className="flex flex-wrap justify-between gap-1 px-1.5 pt-2 text-xs tabular-nums"
+            >
+              <span>선택 · {selected.label}</span>
+              <strong>{number.format(selected[metric]!)}명</strong>
+            </p>
+          )}
           {peak && (
             <dl className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 border-t border-border/65 px-1.5 pt-3">
               <dt className="min-w-0 text-xs text-muted-foreground">
@@ -249,7 +370,7 @@ export default function Example({
                 <span className="tabular-nums">{peak.label}</span>
               </dt>
               <dd className="text-sm font-semibold tabular-nums">
-                {number.format(peak[metric])}명
+                {number.format(peak.value)}명
               </dd>
             </dl>
           )}

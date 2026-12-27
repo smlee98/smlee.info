@@ -9,17 +9,34 @@ const data = [
   { label: "목", traffic: 76, signups: 48 },
   { label: "금", traffic: 91, signups: 52 },
 ]
+const missing = data
+  .filter((day) => day.signups === null)
+  .map((day) => day.label + "요일")
 const series = [
   {
     key: "traffic",
     label: "방문",
-    color: "var(--ui-solid,var(--ui-action,#2563eb))",
   },
-  { key: "signups", label: "신청", color: "#0d9f89" },
+  {
+    key: "signups",
+    label: "신청",
+    legendNote: missing.length ? missing.join("·") + " 미집계" : undefined,
+  },
 ]
 
-export default function Example() {
+export default function Example({
+  dataset = "기본",
+}: { dataset?: "기본" | "0과 누락" } = {}) {
+  const points =
+    dataset === "0과 누락"
+      ? data.map((day) => (day.label === "목" ? { ...day, signups: 0 } : day))
+      : data
   return (
-    <LineChart data={data} series={series} unit="건" title="일자별 참여 추이" />
+    <LineChart
+      data={points}
+      series={series}
+      unit="건"
+      title="일자별 참여 추이"
+    />
   )
 }

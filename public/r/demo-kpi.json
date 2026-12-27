@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/kpi.tsx",
-      "content": "\"use client\"\n\nimport { KPI } from \"@/components/ui/display\"\n\nexport default function Example() {\n  return (\n    <div className=\"w-full max-w-44\">\n      <KPI label=\"이달의 방문\" value={8240} unit=\"회\" trend={12.4} />\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { KPI } from \"@/components/ui/display\"\n\nexport default function Example({\n  baseline = \"지난달\",\n}: { baseline?: \"지난달\" | \"0회\" } = {}) {\n  return (\n    <div className=\"w-full max-w-44\">\n      <KPI\n        label=\"이달의 방문\"\n        value={8240}\n        unit=\"회\"\n        previous={baseline === \"0회\" ? 0 : 7331}\n        comparison=\"지난달 대비\"\n      />\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/kpi.tsx"
     }
@@ -24,7 +24,8 @@
           "label",
           "value",
           "unit",
-          "trend"
+          "previous",
+          "comparison"
         ]
       }
     ],
@@ -51,6 +52,16 @@
           {
             "name": "trend",
             "type": "number",
+            "optional": true
+          },
+          {
+            "name": "previous",
+            "type": "number | null",
+            "optional": true
+          },
+          {
+            "name": "comparison",
+            "type": "string",
             "optional": true
           },
           {

@@ -11,7 +11,7 @@
   "files": [
     {
       "path": "src/features/system/examples/kpi-group.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { KPI, KPIGroup } from \"@/components/ui/display\"\nimport { ToggleGroup, ToggleGroupItem } from \"@/components/ui/toggle-group\"\n\nexport default function Example() {\n  const [period, setPeriod] = useState(\"month\")\n  const month = period === \"month\"\n  return (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <ToggleGroup\n        type=\"single\"\n        size=\"sm\"\n        value={period}\n        aria-label=\"지표 기간\"\n        onValueChange={(value) => {\n          if (value) setPeriod(value)\n        }}\n      >\n        <ToggleGroupItem value=\"month\">이번 달</ToggleGroupItem>\n        <ToggleGroupItem value=\"week\">이번 주</ToggleGroupItem>\n      </ToggleGroup>\n      <KPIGroup>\n        <KPI\n          label=\"방문\"\n          value={month ? 8240 : 2180}\n          unit=\"회\"\n          trend={month ? 12.4 : 4.8}\n        />\n        <KPI\n          label=\"저장\"\n          value={month ? 233 : 65}\n          unit=\"건\"\n          trend={month ? -2.6 : 3.2}\n        />\n      </KPIGroup>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { KPI, KPIGroup } from \"@/components/ui/display\"\nimport { ToggleGroup, ToggleGroupItem } from \"@/components/ui/toggle-group\"\n\nconst periods = {\n  month: [\n    {\n      label: \"방문\",\n      unit: \"회\",\n      series: [1890, 2260, 1910, 2180],\n      previous: 7331,\n    },\n    { label: \"저장\", unit: \"건\", series: [57, 63, 48, 65], previous: 239 },\n  ],\n  week: [\n    {\n      label: \"방문\",\n      unit: \"회\",\n      series: [305, 262, 388, 302, 271, 352, 300],\n      previous: 2080,\n    },\n    {\n      label: \"저장\",\n      unit: \"건\",\n      series: [10, 7, 8, 12, 13, 9, 6],\n      previous: 63,\n    },\n  ],\n}\nexport default function Example() {\n  const [period, setPeriod] = useState<keyof typeof periods>(\"month\")\n  const [active, setActive] = useState(0)\n  const month = period === \"month\",\n    metrics = periods[period],\n    metric = metrics[active]\n  const title =\n    metric.label +\n    \" · \" +\n    (month ? \"주별\" : \"일별\") +\n    \" 추이 (\" +\n    metric.unit +\n    \")\"\n  return (\n    <div className=\"grid w-full max-w-80 gap-3\">\n      <ToggleGroup\n        type=\"single\"\n        size=\"sm\"\n        value={period}\n        aria-label=\"지표 기간\"\n        onValueChange={(next) => {\n          if (next === \"week\" || next === \"month\") setPeriod(next)\n        }}\n      >\n        <ToggleGroupItem value=\"month\">이번 달</ToggleGroupItem>\n        <ToggleGroupItem value=\"week\">이번 주</ToggleGroupItem>\n      </ToggleGroup>\n      <KPIGroup role=\"group\" aria-label=\"추이 지표\">\n        {metrics.map((item, index) => (\n          <div\n            key={item.label}\n            className=\"relative grid rounded-[var(--ui-radius-surface)] has-aria-pressed:ring-2 has-aria-pressed:ring-[var(--ui-action,var(--primary))]\"\n          >\n            <KPI\n              label={item.label}\n              value={item.series.reduce((a, b) => a + b, 0)}\n              previous={item.previous}\n              unit={item.unit}\n              comparison={month ? \"전월\" : \"전주\"}\n            />\n            <button\n              type=\"button\"\n              aria-label={item.label + \" 추이\"}\n              onClick={() => setActive(index)}\n              data-slot=\"kpi-selector\"\n              aria-pressed={index === active}\n              className=\"absolute inset-0 rounded-[inherit] outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring\"\n            />\n          </div>\n        ))}\n      </KPIGroup>\n      <figure className=\"px-1 text-xs text-muted-foreground\">\n        <figcaption aria-live=\"polite\" className=\"mb-2\">\n          {title}\n        </figcaption>\n        <ol className=\"flex gap-2\">\n          {metric.series.map((v, index) => (\n            <li\n              key={index}\n              className=\"flex min-w-0 flex-1 flex-col items-center gap-1 tabular-nums\"\n            >\n              <span className=\"flex h-9 w-full items-end\">\n                <span\n                  aria-hidden\n                  className=\"w-full rounded-t-[4px] bg-[var(--ui-action,var(--primary))]/60\"\n                  style={{\n                    height: (v / Math.max(...metric.series)) * 100 + \"%\",\n                  }}\n                />\n              </span>\n              <span>{month ? index + 1 + \"주\" : \"월화수목금토일\"[index]}</span>\n              <span className=\"sr-only\">\n                {v}\n                {metric.unit}\n              </span>\n            </li>\n          ))}\n        </ol>\n      </figure>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/kpi-group.tsx"
     }
@@ -39,7 +39,10 @@
       {
         "name": "KPIGroup",
         "path": "@/components/ui/display",
-        "props": []
+        "props": [
+          "role",
+          "aria-label"
+        ]
       },
       {
         "name": "KPI",
@@ -47,8 +50,9 @@
         "props": [
           "label",
           "value",
+          "previous",
           "unit",
-          "trend"
+          "comparison"
         ]
       }
     ],
@@ -209,6 +213,11 @@
         "path": "@/components/ui/display",
         "fields": [
           {
+            "name": "role",
+            "type": "AriaRole",
+            "optional": true
+          },
+          {
             "name": "ref",
             "type": "Ref<HTMLDivElement>",
             "optional": true
@@ -252,6 +261,16 @@
           {
             "name": "trend",
             "type": "number",
+            "optional": true
+          },
+          {
+            "name": "previous",
+            "type": "number | null",
+            "optional": true
+          },
+          {
+            "name": "comparison",
+            "type": "string",
             "optional": true
           },
           {

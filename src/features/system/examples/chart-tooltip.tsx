@@ -13,9 +13,8 @@ const series = [
   {
     key: "traffic",
     label: "방문",
-    color: "var(--ui-solid,var(--ui-action,#2563eb))",
   },
-  { key: "signups", label: "신청", color: "#0d9f89" },
+  { key: "signups", label: "신청" },
 ]
 
 export default function Example() {

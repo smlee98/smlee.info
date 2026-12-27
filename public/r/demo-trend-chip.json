@@ -3,14 +3,16 @@
   "name": "demo-trend-chip",
   "title": "TrendChip",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
+  "dependencies": [
+    "radix-ui"
+  ],
   "registryDependencies": [
     "https://smlee.info/r/number-value.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/trend-chip.tsx",
-      "content": "\"use client\"\n\nimport { TrendChip } from \"@/components/ui/number-value\"\n\nexport default function Example() {\n  return (\n    <div className=\"flex flex-wrap justify-center gap-2\">\n      {[0.154, -0.021, 0].map((v) => (\n        <TrendChip key={v} value={v} />\n      ))}\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { RadioGroup } from \"radix-ui\"\n\nimport { TrendChip } from \"@/components/ui/number-value\"\n\nconst metrics = [\n  { label: \"방문자 수\", week: 0.154, month: 0, inverted: false },\n  { label: \"처리 시간\", week: -0.021, month: 0.08, inverted: true },\n  { label: \"완료율\", week: 0, month: 0.054, inverted: false },\n]\nexport default function Example() {\n  const [period, setPeriod] = useState<\"week\" | \"month\">(\"week\")\n  return (\n    <div className=\"grid w-full max-w-56 gap-4\">\n      <RadioGroup.Root\n        aria-label=\"비교 기간\"\n        orientation=\"horizontal\"\n        value={period}\n        onValueChange={(v) => {\n          if (v === \"week\" || v === \"month\") setPeriod(v)\n        }}\n        className=\"grid w-full grid-cols-2 gap-1 rounded-[14px] bg-muted p-1\"\n      >\n        {([\"week\", \"month\"] as const).map((value) => (\n          <RadioGroup.Item\n            key={value}\n            value={value}\n            onFocus={(event) => {\n              // Roving focus may arrive after a very short arrow press has ended.\n              if (event.currentTarget.matches(\":focus-visible\"))\n                setPeriod(value)\n            }}\n            className=\"h-8 rounded-[10px] text-xs font-medium text-muted-foreground transition-colors focus-visible:outline-2 focus-visible:outline-ring data-[state=checked]:bg-card data-[state=checked]:text-foreground data-[state=checked]:shadow-xs motion-reduce:transition-none\"\n          >\n            {value === \"week\" ? \"지난주 대비\" : \"지난달 대비\"}\n          </RadioGroup.Item>\n        ))}\n      </RadioGroup.Root>\n      <dl\n        aria-live=\"polite\"\n        aria-atomic=\"true\"\n        className=\"grid gap-2.5 text-sm\"\n      >\n        {metrics.map(({ label, inverted, ...deltas }) => {\n          const delta = deltas[period]\n          return (\n            <div\n              key={label}\n              className=\"flex items-center justify-between gap-2\"\n            >\n              <dt>{label}</dt>\n              <dd className=\"inline-flex items-center gap-1.5\">\n                <span className=\"text-xs text-muted-foreground\">\n                  {delta === 0\n                    ? \"변동 없음\"\n                    : delta > 0 !== inverted\n                      ? \"개선\"\n                      : \"악화\"}\n                </span>\n                <TrendChip value={delta} inverted={inverted} />\n              </dd>\n            </div>\n          )\n        })}\n      </dl>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/trend-chip.tsx"
     }
@@ -21,8 +23,8 @@
         "name": "TrendChip",
         "path": "@/components/ui/number-value",
         "props": [
-          "key",
-          "value"
+          "value",
+          "inverted"
         ]
       }
     ],

@@ -1,19 +1,22 @@
 "use client"
 
 import { useState } from "react"
-import { format, startOfDay } from "date-fns"
+import { format, parseISO, startOfDay } from "date-fns"
 
+import { useCalendarDay } from "@/hooks/use-calendar-day"
 import { Button } from "@/components/ui/button"
 import type { DateRange } from "@/components/ui/calendar"
 import { DataTable } from "@/components/ui/data-table"
 import { DateRangePicker } from "@/components/ui/date-picker"
 
 export default function Example({
+  metric = "금액",
   selection = true,
   pageSize = 3,
   density = "default",
   pagination = "auto",
 }: {
+  metric?: "금액" | "변경 수"
   selection?: boolean
   pageSize?: 3 | 2 | 6
   density?: "default" | "compact" | "relaxed"
@@ -27,11 +30,13 @@ export default function Example({
     setPage(1)
     setPaging({ pagination, pageSize })
   }
-  const [today] = useState(() => startOfDay(new Date()))
+  const day = useCalendarDay()
+  const today = parseISO(day ?? "2026-12-23")
   const rows = ["검색", "메뉴", "홈", "프로필", "설정", "통계"]
     .map((name, i) => ({
       name,
       changes: [12, 3, 8, 19, 5, 2][i],
+      amount: [45000, 9000, 32500, 120000, 18600, 7500][i],
       date: new Date(
         today.getFullYear(),
         today.getMonth(),
@@ -80,32 +85,47 @@ export default function Example({
         </Button>
       </div>
       <DataTable
-        rows={rows.slice(manual ? limit - pageSize : 0, limit)}
+        rows={day ? rows : []}
+        loading={!day}
+        page={{
+          offset: manual ? limit - pageSize : 0,
+          limit: manual ? pageSize : limit,
+        }}
         label="변경 내역"
         rowKey={(r) => r.name}
         columns={[
           {
             id: "name",
             label: "작업",
-            width: 72,
+            width: 58,
             render: (r) => r.name,
             compare: (a, b) => a.name.localeCompare(b.name, "ko"),
           },
           {
             id: "date",
             label: "수정일",
-            width: 80,
-            render: (r) => format(r.date, "MM.dd"),
+            width: 70,
+            render: (r) => (
+              <time
+                dateTime={format(r.date, "yyyy-MM-dd")}
+                className="tabular-nums"
+              >
+                {format(r.date, "MM.dd")}
+              </time>
+            ),
             compare: (a, b) => a.date.getTime() - b.date.getTime(),
           },
           {
-            id: "changes",
-            label: "변경 수",
-            width: 84,
-            render: (row) => (
-              <span className="tabular-nums">{row.changes}건</span>
-            ),
-            compare: (a, b) => a.changes - b.changes,
+            id: "metric",
+            label: metric,
+            width: 76,
+            align: "end",
+            render: (row) =>
+              metric === "금액"
+                ? row.amount.toLocaleString("ko-KR") + "원"
+                : row.changes + "건",
+            compare: (a, b) =>
+              metric === "금액" ? a.amount - b.amount : a.changes - b.changes,
           },
         ]}
         selected={selection ? selected : undefined}

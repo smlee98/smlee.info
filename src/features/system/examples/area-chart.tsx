@@ -13,20 +13,28 @@ const series = [
   {
     key: "search",
     label: "검색",
-    color: "var(--ui-solid,var(--ui-action,#2563eb))",
   },
-  { key: "referral", label: "추천", color: "#0d9f89" },
+  { key: "referral", label: "추천" },
 ]
 
 export default function Example({
   stacked = false,
   dataset = "기본",
-}: { stacked?: boolean; dataset?: "기본" | "빈 데이터" | "불러오는 중" } = {}) {
+}: {
+  stacked?: boolean
+  dataset?: "기본" | "빈 데이터" | "불러오는 중" | "최근 3일"
+} = {}) {
   return (
     <AreaChart
       stacked={stacked}
       loading={dataset === "불러오는 중"}
-      data={dataset === "빈 데이터" ? [] : data}
+      data={
+        dataset === "빈 데이터"
+          ? []
+          : dataset === "최근 3일"
+            ? data.slice(-3)
+            : data
+      }
       series={series}
       unit="건"
       title="평일 유입 추이"

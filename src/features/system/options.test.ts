@@ -47,6 +47,22 @@ it.each(Object.entries(options))(
   }
 )
 
+it("keeps previously shared table links stable when a metric is added", () => {
+  expect(decodeSettings("table", "1.table.1")).toEqual({ selection: false })
+  expect(decodeSettings("table", "1.table.0.2")).toEqual({ pageSize: 6 })
+  expect(
+    encodeSettings("table", {
+      selection: false,
+      pageSize: 6,
+      density: "compact",
+      pagination: "manual",
+    })
+  ).toBe("1.table.1.2.1.1")
+  expect(encodeSettings("table", { metric: "변경 수" })).toBe(
+    "1.table.0.0.0.0.1"
+  )
+})
+
 it("uses compact versioned links and rejects malformed or mismatched settings atomically", () => {
   expect(encodeSettings("switch", { size: "lg", digest: true })).toBe(
     "1.switch.2.0.1"

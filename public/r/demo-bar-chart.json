@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/bar-chart.tsx",
-      "content": "\"use client\"\n\nimport { BarChart } from \"@/components/ui/chart\"\n\nconst data = [\n  { label: \"월\", added: 41, removed: -18 },\n  { label: \"화\", added: 58, removed: -12 },\n  { label: \"수\", added: 54, removed: -30 },\n  { label: \"목\", added: 76, removed: -48 },\n  { label: \"금\", added: 91, removed: -52 },\n]\nconst series = [\n  {\n    key: \"added\",\n    label: \"추가\",\n    color: \"var(--ui-solid,var(--ui-action,#2563eb))\",\n  },\n  { key: \"removed\", label: \"삭제\", color: \"#0d9f89\" },\n]\n\nexport default function Example({\n  stacked = false,\n  dataset = \"기본\",\n}: { stacked?: boolean; dataset?: \"기본\" | \"빈 데이터\" | \"불러오는 중\" } = {}) {\n  return (\n    <BarChart\n      stacked={stacked}\n      loading={dataset === \"불러오는 중\"}\n      data={dataset === \"빈 데이터\" ? [] : data}\n      series={series}\n      unit=\"건\"\n      title=\"작업 증감\"\n    />\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { BarChart } from \"@/components/ui/chart\"\n\nconst data = [\n  { label: \"월\", added: 41, removed: -18 },\n  { label: \"화\", added: 58, removed: -12 },\n  { label: \"수\", added: 54, removed: -30 },\n  { label: \"목\", added: 76, removed: -48 },\n  { label: \"금\", added: 91, removed: -52 },\n]\nconst series = [\n  {\n    key: \"added\",\n    label: \"추가\",\n  },\n  { key: \"removed\", label: \"삭제\" },\n]\n\nexport default function Example({\n  stacked = false,\n  dataset = \"기본\",\n}: {\n  stacked?: boolean\n  dataset?: \"기본\" | \"빈 데이터\" | \"불러오는 중\" | \"0과 누락\"\n} = {}) {\n  const byTask = [\n    { label: \"프로젝트 문서 편집\", added: 41, removed: -18 },\n    { label: \"팀원 초대와 권한\", added: 58, removed: -12 },\n    { label: \"작업 일정 등록\", added: 54, removed: 0 },\n    { label: \"게시물 수정 요청\", added: 76, removed: null },\n  ]\n  return (\n    <BarChart\n      stacked={stacked}\n      loading={dataset === \"불러오는 중\"}\n      data={\n        dataset === \"빈 데이터\" ? [] : dataset === \"0과 누락\" ? byTask : data\n      }\n      series={series}\n      unit=\"건\"\n      title=\"작업 증감\"\n    />\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/bar-chart.tsx"
     }
@@ -78,6 +78,21 @@
           {
             "name": "plotWidth",
             "type": "number",
+            "optional": true
+          },
+          {
+            "name": "formatAxisLabel",
+            "type": "((label: string) => string)",
+            "optional": true
+          },
+          {
+            "name": "selectedPoint",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "onPointSelect",
+            "type": "((index: number) => void)",
             "optional": true
           },
           {
