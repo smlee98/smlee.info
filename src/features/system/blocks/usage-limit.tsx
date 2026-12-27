@@ -30,7 +30,7 @@ export default function Example() {
   const total = rows.reduce((sum, row) => sum + row.size, 0)
   const percent = Math.round((total / limit) * 100)
   const remaining = limit - total
-  const warning = notify && percent >= threshold
+  const warning = notify && total >= (threshold * limit) / 100
   return (
     <section
       data-block-preview="usage-limit"
@@ -84,18 +84,50 @@ export default function Example() {
               / {limit} GB
             </span>
           </p>
-          <Progress
-            className="mt-3"
-            value={total}
-            max={limit}
-            aria-label="저장 공간 사용량"
-            aria-valuetext={total + "GB 사용 중, 한도 " + limit + "GB"}
-            indicatorClassName={remaining < 0 ? "bg-rose-500" : undefined}
-          />
+          <div className="relative mt-3 pb-5">
+            <Progress
+              value={total}
+              max={limit}
+              aria-label="저장 공간 사용량"
+              aria-valuetext={
+                total +
+                "GB 사용 중, 한도 " +
+                limit +
+                "GB" +
+                (notify ? ", 알림 기준 " + threshold + "%" : "")
+              }
+              indicatorClassName={
+                remaining < 0
+                  ? "bg-rose-500"
+                  : warning
+                    ? "bg-amber-500"
+                    : undefined
+              }
+            />
+            {notify && (
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 top-0 text-muted-foreground"
+              >
+                <span
+                  style={{ left: threshold + "%" }}
+                  className="absolute -top-1 h-3.5 w-0.5 -translate-x-1/2 rounded-full bg-foreground ring-1 ring-card"
+                />
+                <span
+                  className="absolute top-3.5 -translate-x-1/2 text-[11px] leading-none whitespace-nowrap tabular-nums"
+                  style={{
+                    left: "clamp(2rem," + threshold + "%,calc(100% - 2rem))",
+                  }}
+                >
+                  알림 {threshold}%
+                </span>
+              </span>
+            )}
+          </div>
           <p
             role="status"
             className={
-              "mt-2 text-xs leading-5 break-keep " +
+              "mt-1.5 text-xs leading-5 break-keep " +
               (remaining < 0
                 ? "font-medium text-rose-800 dark:text-rose-300"
                 : "text-muted-foreground")

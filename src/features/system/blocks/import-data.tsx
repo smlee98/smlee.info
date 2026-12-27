@@ -3,6 +3,8 @@
 import { useId, useRef, useState } from "react"
 import { ArrowRight, Check, FileSpreadsheet, MoveRight } from "lucide-react"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
+import { useStepFocus } from "@/hooks/use-step-focus"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { DropZone } from "@/components/ui/drop-zone"
@@ -81,27 +83,31 @@ export default function Example({
   onImport,
 }: { onImport?: (rows: ImportRow[]) => void | Promise<void> } = {}) {
   const id = useId()
-  const busy = useRef(false)
+  const { pending, run } = useSingleRequest()
   const headline = useRef<HTMLHeadingElement>(null)
   const [parsed, setParsed] = useState<Parsed>()
   const [mapping, setMapping] = useState<Mapping>({ name: -1, assignee: -1 })
   const [fixes, setFixes] = useState<Record<string, string>>({})
-  const [pending, setPending] = useState(false)
   const [done, setDone] = useState(0)
   const [error, setError] = useState("")
   const [page, setPage] = useState(0)
   const issue = useRef<HTMLInputElement>(null)
-  const mappingReady =
-    mapping.name >= 0 &&
-    mapping.assignee >= 0 &&
-    mapping.name !== mapping.assignee
+  useStepFocus(done ? "done" : parsed ? "mapping" : "file", headline)
+  const duplicate = mapping.name >= 0 && mapping.name === mapping.assignee
+  const missing = targets.filter(({ key }) => mapping[key] < 0)
+  const mappingReady = !missing.length && !duplicate
   const rows = (parsed?.rows ?? []).map((cells, index) => ({
-    name: fixes[index + "-name"] ?? cells[mapping.name] ?? "",
-    assignee: fixes[index + "-assignee"] ?? cells[mapping.assignee] ?? "",
+    name: fixes[index + "-name-" + mapping.name] ?? cells[mapping.name] ?? "",
+    assignee:
+      fixes[index + "-assignee-" + mapping.assignee] ??
+      cells[mapping.assignee] ??
+      "",
   }))
-  const invalid = rows.filter(
-    (row) => !row.name.trim() || !isEmail(row.assignee.trim())
-  ).length
+  const invalidRows = rows.flatMap((row, index) =>
+    !row.name.trim() || !isEmail(row.assignee.trim()) ? [index] : []
+  )
+  const invalid = invalidRows.length
+  const firstInvalid = invalidRows[0]
   const singlePage = 5
   const maxPage = Math.max(0, Math.ceil(rows.length / singlePage) - 1)
   const visible = rows.slice(page * singlePage, (page + 1) * singlePage)
@@ -142,53 +148,40 @@ export default function Example({
       setFixes({})
       setError("")
       setPage(0)
-      requestAnimationFrame(() => headline.current?.focus())
     } catch (error) {
       setError(error instanceof Error ? error.message : "파일을 읽지 못했어요.")
     }
   }
   async function read(files: File[]) {
-    if (busy.current || !files[0]) return
-    busy.current = true
-    setPending(true)
+    const file = files[0]
+    if (pending || !file) return
     setError("")
-    try {
-      load(await files[0].text(), files[0].name)
-    } catch {
-      setError("파일을 읽지 못했어요. 다시 선택해 주세요.")
-    } finally {
-      busy.current = false
-      setPending(false)
-    }
+    const result = await run(() => file.text())
+    if (!result) return
+    if (result.ok) load(result.value, file.name)
+    else setError("파일을 읽지 못했어요. 다시 선택해 주세요.")
   }
+
   async function commit() {
-    if (busy.current || !mappingReady) return
+    if (pending || !mappingReady || !rows.length) return
     if (invalid) {
-      const first = rows.findIndex(
-        (row) => !row.name.trim() || !isEmail(row.assignee.trim())
-      )
-      setPage(Math.floor(first / singlePage))
+      setPage(Math.floor(firstInvalid / singlePage))
       requestAnimationFrame(() => issue.current?.focus())
       return
     }
-    busy.current = true
-    setPending(true)
     setError("")
-    try {
-      await onImport?.(
+    const result = await run(() =>
+      onImport?.(
         rows.map(({ name, assignee }) => ({
           name: name.trim(),
           assignee: assignee.trim(),
         }))
       )
+    )
+    if (!result) return
+    if (result.ok) {
       setDone(rows.length)
-      requestAnimationFrame(() => headline.current?.focus())
-    } catch {
-      setError("가져오지 못했어요. 다시 시도해 주세요.")
-    } finally {
-      busy.current = false
-      setPending(false)
-    }
+    } else setError("가져오지 못했어요. 다시 시도해 주세요.")
   }
   return (
     <section
@@ -222,7 +215,6 @@ export default function Example({
             onClick={() => {
               setParsed(undefined)
               setError("")
-              headline.current?.focus()
             }}
           >
             파일 바꾸기
@@ -251,7 +243,6 @@ export default function Example({
               onClick={() => {
                 setDone(0)
                 setParsed(undefined)
-                headline.current?.focus()
               }}
             >
               다시 체험하기
@@ -305,24 +296,25 @@ export default function Example({
                     />
                   </span>
                   <Select
+                    disabled={pending}
                     value={String(mapping[key])}
                     onValueChange={(value) => {
                       setMapping((previous) => ({
                         ...previous,
                         [key]: Number(value),
                       }))
-                      setFixes((previous) =>
-                        Object.fromEntries(
-                          Object.entries(previous).filter(
-                            ([item]) => !item.endsWith("-" + key)
-                          )
-                        )
-                      )
+                      setError("")
                       setPage(0)
                     }}
                   >
                     <SelectTrigger
                       aria-label={label + "에 연결할 열"}
+                      aria-invalid={duplicate || mapping[key] < 0}
+                      aria-describedby={
+                        duplicate || mapping[key] < 0
+                          ? id + "-mapping-issue"
+                          : undefined
+                      }
                       className="max-w-32"
                     >
                       <SelectValue />
@@ -336,6 +328,11 @@ export default function Example({
                       ))}
                     </SelectContent>
                   </Select>
+                  {mapping[key] >= 0 && (
+                    <span className="col-span-2 min-w-0 truncate text-xs text-muted-foreground">
+                      첫 행 · {parsed.rows[0][mapping[key]] || "빈 값"}
+                    </span>
+                  )}
                 </div>
               ))}
             </div>
@@ -370,11 +367,7 @@ export default function Example({
                                 : !isEmail(row.assignee.trim())
                             const firstIssue =
                               invalidValue &&
-                              rows.findIndex(
-                                (candidate) =>
-                                  !candidate.name.trim() ||
-                                  !isEmail(candidate.assignee.trim())
-                              ) === index &&
+                              firstInvalid === index &&
                               (key === "name" || !!row.name.trim())
                             return (
                               <TableCell
@@ -406,7 +399,8 @@ export default function Example({
                                   onChange={(event) => {
                                     setFixes((previous) => ({
                                       ...previous,
-                                      [index + "-" + key]: event.target.value,
+                                      [index + "-" + key + "-" + mapping[key]]:
+                                        event.target.value,
                                     }))
                                     setError("")
                                   }}
@@ -446,8 +440,15 @@ export default function Example({
                 )}
               </div>
             ) : (
-              <p role="status" className="text-sm text-muted-foreground">
-                두 항목에 서로 다른 열을 연결해 주세요.
+              <p
+                id={id + "-mapping-issue"}
+                role="status"
+                className="text-sm break-keep text-[var(--ui-error-text,var(--destructive))]"
+              >
+                {duplicate
+                  ? "두 항목에 서로 다른 열을 연결해 주세요."
+                  : missing.map((t) => t.label).join(" · ") +
+                    "에 연결할 열을 선택해 주세요."}
               </p>
             )}
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
@@ -465,7 +466,11 @@ export default function Example({
                 loading={pending}
                 onClick={commit}
               >
-                {invalid ? "확인할 값으로 이동" : rows.length + "개 가져오기"}
+                {!mappingReady
+                  ? "열 연결 필요"
+                  : invalid
+                    ? "확인할 값으로 이동"
+                    : rows.length + "개 가져오기"}
               </Button>
             </div>
           </>

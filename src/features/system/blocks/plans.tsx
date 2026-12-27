@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react"
 import { ArrowRight, Layers3 } from "lucide-react"
+import { toast } from "sonner"
 
 import {
   AlertDialog,
@@ -47,17 +48,42 @@ export default function Example() {
     cycle: "month",
   })
   const [draft, setDraft] = useState(current)
-  const [status, setStatus] = useState("")
   const confirmed = useRef(false)
   const selectedRadio = useRef<HTMLButtonElement>(null)
   const picked = plans.find((plan) => plan.id === draft.plan) ?? plans[0]
   const changed = current.plan !== draft.plan || current.cycle !== draft.cycle
 
-  function update(selection: Selection) {
-    setDraft(selection)
-    setStatus("")
-  }
+  const active = plans.find((plan) => plan.id === current.plan) ?? plans[0]
+  const annual = current.cycle === "year" || draft.cycle === "year"
+  const comparable = (selection: Selection, price: number) =>
+    annual && selection.cycle === "month" ? price * 12 : price
+  const before = comparable(current, active[current.cycle])
+  const after = comparable(draft, picked[draft.cycle])
+  const difference = after - before
+  const comparison =
+    difference === 0
+      ? "같은 금액"
+      : won(Math.abs(difference)) + (difference > 0 ? " 증가" : " 절약")
 
+  const period = (plan: string, cycle: Cycle) =>
+    plan + (cycle === "year" ? " 연간" : annual ? " 월간 × 12" : " 월간")
+  const breakdown = (
+    <dl className="grid gap-1.5 rounded-xl bg-muted/55 p-3 text-[13px]/5 tabular-nums">
+      {[
+        ["현재 · " + period(active.name, current.cycle), won(before)],
+        ["변경 · " + period(picked.name, draft.cycle), won(after)],
+        [(annual ? "1년" : "한 달") + " 차액", comparison],
+      ].map(([label, value]) => (
+        <div
+          key={label}
+          className="flex flex-wrap justify-between gap-x-2 last:mt-0.5 last:border-t last:pt-1.5 last:font-semibold"
+        >
+          <dt className="text-muted-foreground">{label}</dt>
+          <dd className="ms-auto">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
   return (
     <section
       data-block-preview="plans"
@@ -75,7 +101,13 @@ export default function Example() {
           </h3>
         </div>
       </header>
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+      <p className="mt-4 text-xs text-muted-foreground">
+        현재 계약 · {active.name}{" "}
+        <span className="font-medium text-foreground tabular-nums">
+          {cycleLabel[current.cycle]} {won(active[current.cycle])}
+        </span>
+      </p>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <h4 className="font-semibold">결제 주기</h4>
         <ToggleGroup
           type="single"
@@ -83,7 +115,7 @@ export default function Example() {
           value={draft.cycle}
           onValueChange={(cycle) => {
             if (cycle === "month" || cycle === "year")
-              update({ ...draft, cycle })
+              setDraft({ ...draft, cycle })
           }}
           size="sm"
           spacing={0}
@@ -97,7 +129,7 @@ export default function Example() {
         value={draft.plan}
         aria-label="요금제 선택"
         onValueChange={(plan) => {
-          if (plan === "basic" || plan === "team") update({ ...draft, plan })
+          if (plan === "basic" || plan === "team") setDraft({ ...draft, plan })
         }}
         className="mt-3 gap-2"
       >
@@ -117,7 +149,11 @@ export default function Example() {
                 {plan.name}
                 {plan.id === current.plan && (
                   <Badge variant="secondary" className="text-[10px]">
-                    이용 중
+                    {current.cycle === draft.cycle
+                      ? "이용 중"
+                      : current.cycle === "month"
+                        ? "월간 이용 중"
+                        : "연간 이용 중"}
                   </Badge>
                 )}
               </span>
@@ -131,6 +167,11 @@ export default function Example() {
           </label>
         ))}
       </RadioGroup>
+      {changed && (
+        <div className="mt-3" role="status">
+          {breakdown}
+        </div>
+      )}
       <div className="mt-4 flex flex-wrap items-end justify-between gap-2 border-t border-border/65 pt-3">
         <div className="min-w-0" aria-live="polite">
           <p className="text-xs text-muted-foreground">
@@ -162,22 +203,18 @@ export default function Example() {
                   : picked.name + " 요금제로 바꿀까요?"}
               </AlertDialogTitle>
               <AlertDialogDescription>
-                {cycleLabel[draft.cycle]} {won(picked[draft.cycle])}이에요.
-                예시라 실제로 결제하지 않아요.
+                다음 결제일부터 {cycleLabel[draft.cycle]}{" "}
+                {won(picked[draft.cycle])}이에요. 실제로 결제하지 않아요.
               </AlertDialogDescription>
             </AlertDialogHeader>
+            {breakdown}
             <AlertDialogFooter className="grid grid-cols-2 gap-2">
               <AlertDialogCancel>취소</AlertDialogCancel>
               <AlertDialogAction
                 onClick={() => {
                   confirmed.current = true
                   setCurrent(draft)
-                  setStatus(
-                    picked.name +
-                      " " +
-                      cycleLabel[draft.cycle] +
-                      " 결제로 바꿨어요."
-                  )
+                  toast.success("예시 요금제를 변경했어요.")
                 }}
               >
                 변경하기
@@ -186,8 +223,8 @@ export default function Example() {
           </AlertDialogContent>
         </AlertDialog>
       </div>
-      <p role="status" className="mt-2 text-xs/5 text-muted-foreground">
-        {status || "예시 요금제예요. 실제로 결제하지 않아요."}
+      <p className="mt-2 text-xs/5 text-muted-foreground">
+        다음 결제일부터 적용하는 예시예요. 실제로 결제하지 않아요.
       </p>
     </section>
   )

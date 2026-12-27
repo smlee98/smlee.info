@@ -151,9 +151,13 @@ async function suite(width, colorScheme) {
     await application.getByLabel("이메일").inputValue(),
     "seoa@example.com"
   )
-  await activate(btn(application, "다음"))
+  await activate(btn(application, "다시 확인하기"))
+  await application
+    .getByText("팀의 디자인 시스템을 개선하고 싶어요.", { exact: true })
+    .waitFor()
+  await activate(btn(application, "참여 목적 수정"))
   assert.match(await purpose.inputValue(), /디자인 시스템/)
-  await activate(btn(application, "다음"))
+  await activate(btn(application, "다시 확인하기"))
   await activate(btn(application, "신청하기"))
   await focus(
     application.getByRole("heading", { name: "신청서 확인을 마쳤어요" })

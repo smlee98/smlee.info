@@ -192,13 +192,25 @@ export default function Example({
             <h2 id={id} className="text-base font-semibold tracking-tight">
               작업 내역
             </h2>
-            <p className="text-xs text-muted-foreground">
-              기간별 작업과 진행 상태를 확인해요.
+            <p
+              role="status"
+              className="flex flex-wrap gap-x-1 text-xs text-muted-foreground tabular-nums"
+            >
+              <span>{range ? "선택 기간" : "전체 기간"} ·</span>
+              <span>총 {filtered.length}건</span>
             </p>
           </div>
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <DateRangePicker value={range} onValueChange={updateRange} />
+          <DateRangePicker
+            defaultMonth={records.reduce<Date | undefined>(
+              (latest, row) =>
+                !latest || row.date > latest ? row.date : latest,
+              undefined
+            )}
+            value={range}
+            onValueChange={updateRange}
+          />
           {range?.from && (
             <Button
               type="button"
@@ -340,8 +352,13 @@ export default function Example({
         </TableBody>
       </Table>
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 @min-[34rem]:px-6">
-        <span role="status" className="text-xs text-muted-foreground">
-          총 {filtered.length}건
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {filtered.length > 0 &&
+            current * pageSize +
+              1 +
+              "–" +
+              (current * pageSize + visible.length) +
+              "번째 작업"}
         </span>
         <Pagination className="mx-0 w-auto items-center gap-1">
           <Button
@@ -357,7 +374,10 @@ export default function Example({
           >
             <ChevronLeft aria-hidden />
           </Button>
-          <span className="min-w-10 text-center text-xs tabular-nums">
+          <span
+            aria-live="polite"
+            className="min-w-10 text-center text-xs tabular-nums"
+          >
             {current + 1} / {pages}
           </span>
           <Button

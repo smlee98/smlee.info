@@ -3,6 +3,8 @@
 import { useId, useRef, useState, type FormEvent } from "react"
 import { ArrowRight, Check, ClipboardList, Pencil } from "lucide-react"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
+import { useStepFocus } from "@/hooks/use-step-focus"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
@@ -23,14 +25,16 @@ export default function Example({
     field: keyof Application | "form"
     message: string
   }>()
-  const [busy, setBusy] = useState(false)
-  const pending = useRef(false)
+  const { pending: busy, run } = useSingleRequest()
+  const [reviewing, setReviewing] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const form = useRef<HTMLFormElement>(null)
+  useStepFocus(step, heading)
+
   function go(index: number) {
     setStep(index)
+    if (index >= 2) setReviewing(false)
     setError(undefined)
-    requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }))
   }
   function edit(field: keyof Application, value: string) {
     setDetails((previous) => ({ ...previous, [field]: value }))
@@ -38,7 +42,7 @@ export default function Example({
   }
   async function next(e: FormEvent) {
     e.preventDefault()
-    if (pending.current) return
+    if (busy || step === 3) return
     const email =
       form.current?.querySelector<HTMLInputElement>('[name="email"]')
     const field =
@@ -66,26 +70,22 @@ export default function Example({
         ?.focus()
       return
     }
-    if (step < 2) return go(step + 1)
-    pending.current = true
-    setBusy(true)
+    if (step < 2) return go(reviewing ? 2 : step + 1)
     setError(undefined)
-    try {
-      await onApply?.({
+    const result = await run(() =>
+      onApply?.({
         name: details.name.trim(),
         email: details.email.trim(),
         goal: details.goal.trim(),
       })
-      go(3)
-    } catch {
+    )
+    if (!result) return
+    if (result.ok) go(3)
+    else
       setError({
         field: "form",
         message: "신청을 마치지 못했어요. 다시 시도해 주세요.",
       })
-    } finally {
-      pending.current = false
-      setBusy(false)
-    }
   }
   return (
     <section
@@ -96,13 +96,23 @@ export default function Example({
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
         <span className="inline-flex items-center gap-2">
           <span className="studio-block-icon grid">
-            <ClipboardList aria-hidden size={18} />
+            {step === 3 ? (
+              <Check aria-hidden size={18} />
+            ) : (
+              <ClipboardList aria-hidden size={18} />
+            )}
           </span>
           Studio 워크숍
         </span>
-        <span className="tabular-nums">
-          {step === 3 ? "신청 완료" : step + 1 + " / 3 단계"}
-        </span>
+        {step < 3 && (
+          <span className="tabular-nums">
+            {reviewing
+              ? "신청서 수정 중"
+              : step === 2
+                ? "마지막 단계"
+                : step + 1 + " / 3 · " + (2 - step) + "단계 남음"}
+          </span>
+        )}
       </header>
       {step < 3 && (
         <>
@@ -114,7 +124,7 @@ export default function Example({
               steps={stages.map((label, i) => ({
                 id: String(i),
                 label,
-                disabled: i > step || busy,
+                disabled: i > step || busy || reviewing,
                 status: i < step ? "complete" : undefined,
               }))}
             />
@@ -137,22 +147,22 @@ export default function Example({
             "워크숍 신청하기",
             "어떤 점이 궁금한가요?",
             "입력한 내용 확인",
-            "신청서 확인을 마쳤어요",
+            onApply ? "워크숍 신청을 마쳤어요" : "신청서 확인을 마쳤어요",
           ][step]
         }
       </h2>
-      <p className="mt-1 text-sm break-keep text-muted-foreground">
-        {
-          [
-            "안내를 받을 이름과 이메일을 입력해 주세요.",
-            "해 보고 싶은 일이나 질문을 알려 주세요.",
-            "보내기 전에 잘못 입력한 정보가 없는지 살펴보세요.",
-            onApply
-              ? "신청이 완료됐어요."
-              : "예시 신청서예요. 입력한 정보를 보내지 않았어요.",
-          ][step]
-        }
-      </p>
+      {(step < 3 || !onApply) && (
+        <p className="mt-1 text-sm break-keep text-muted-foreground">
+          {
+            [
+              "안내를 받을 이름과 이메일을 입력해 주세요.",
+              "해 보고 싶은 일이나 질문을 알려 주세요.",
+              "보내기 전에 잘못 입력한 정보가 없는지 살펴보세요.",
+              "예시 신청서예요. 입력한 정보를 보내지 않았어요.",
+            ][step]
+          }
+        </p>
+      )}
       {step === 3 ? (
         <Button
           type="button"
@@ -163,7 +173,7 @@ export default function Example({
             go(0)
           }}
         >
-          <Check aria-hidden />
+          <Pencil aria-hidden />
           다른 신청서 작성
         </Button>
       ) : (
@@ -183,6 +193,9 @@ export default function Example({
                   autoComplete="name"
                   maxLength={60}
                   aria-invalid={error?.field === "name"}
+                  aria-describedby={
+                    error?.field === "name" ? id + "-error" : undefined
+                  }
                   value={details.name}
                   onChange={(e) => edit("name", e.target.value)}
                 />
@@ -195,6 +208,9 @@ export default function Example({
                   autoComplete="email"
                   required
                   aria-invalid={error?.field === "email"}
+                  aria-describedby={
+                    error?.field === "email" ? id + "-error" : undefined
+                  }
                   value={details.email}
                   onChange={(e) => edit("email", e.target.value)}
                 />
@@ -212,8 +228,11 @@ export default function Example({
               <Textarea
                 name="goal"
                 placeholder="예: 팀에 맞는 디자인 시스템을 만들어 보고 싶어요."
-                className="min-h-24 resize-y"
+                className="max-h-44 min-h-24 resize-y"
                 aria-invalid={error?.field === "goal"}
+                aria-describedby={
+                  error?.field === "goal" ? id + "-error" : undefined
+                }
                 maxLength={240}
                 value={details.goal}
                 onChange={(e) => edit("goal", e.target.value)}
@@ -232,17 +251,22 @@ export default function Example({
                   key={label}
                   className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 py-3"
                 >
-                  <dt className="font-semibold">{label}</dt>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    disabled={busy}
-                    aria-label={label + " 수정"}
-                    onClick={() => go(index)}
-                  >
-                    <Pencil aria-hidden />
-                  </Button>
+                  <dt className="col-span-full flex items-center justify-between gap-2 font-semibold">
+                    {label}
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      disabled={busy}
+                      aria-label={label + " 수정"}
+                      onClick={() => {
+                        setReviewing(true)
+                        go(index)
+                      }}
+                    >
+                      <Pencil aria-hidden />
+                    </Button>
+                  </dt>
                   <dd className="col-span-full wrap-anywhere whitespace-pre-wrap text-muted-foreground">
                     {value}
                   </dd>
@@ -260,7 +284,7 @@ export default function Example({
             </p>
           )}
           <div className="flex flex-wrap justify-end gap-2 border-t border-border/65 pt-3">
-            {step > 0 && (
+            {step > 0 && !reviewing && (
               <Button
                 type="button"
                 variant="ghost"
@@ -275,7 +299,7 @@ export default function Example({
               loading={busy}
               className={step === 0 ? "w-full" : undefined}
             >
-              {step === 2 ? "신청하기" : "다음"}
+              {step === 2 ? "신청하기" : reviewing ? "다시 확인하기" : "다음"}
               <ArrowRight aria-hidden />
             </Button>
           </div>

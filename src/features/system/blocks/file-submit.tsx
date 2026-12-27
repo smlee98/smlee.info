@@ -57,6 +57,7 @@ export default function Example({
   const [notice, setNotice] = useState("")
   const seq = useRef(0)
   const header = useRef<HTMLHeadingElement>(null)
+  const list = useRef<HTMLUListElement>(null)
   const [pickerVersion, refreshPicker] = useState(0)
   const operations = useRef(new Map<number, AbortController>())
   useEffect(() => {
@@ -67,6 +68,12 @@ export default function Example({
     }
   }, [])
   function patch(id: number, change: Partial<Entry>) {
+    if (change.status === "failed" || change.status === "done") {
+      const row = list.current?.querySelector<HTMLElement>(
+        '[data-transfer="' + id + '"]'
+      )
+      if (row?.contains(document.activeElement)) row.focus()
+    }
     setEntries((list) =>
       list.map((e) => (e.id === id ? { ...e, ...change } : e))
     )
@@ -93,10 +100,15 @@ export default function Example({
           ? "최대 8개까지 선택할 수 있어요."
           : ""
     )
-    setEntries([...entries, ...next])
+    setEntries((previous) => [...previous, ...next])
   }
   async function send(entry: Entry) {
-    if (operations.current.has(entry.id)) return
+    if (
+      operations.current.has(entry.id) ||
+      entry.status === "done" ||
+      entry.status === "sending"
+    )
+      return
     const controller = new AbortController()
     operations.current.set(entry.id, controller)
     patch(entry.id, {
@@ -105,9 +117,13 @@ export default function Example({
       attempt: entry.attempt + 1,
     })
     const report = (percent: number) => {
-      if (!controller.signal.aborted && Number.isFinite(percent))
+      if (
+        operations.current.get(entry.id) === controller &&
+        !controller.signal.aborted &&
+        Number.isFinite(percent)
+      )
         patch(entry.id, {
-          progress: Math.round(Math.min(100, Math.max(0, percent))),
+          progress: Math.round(Math.min(99, Math.max(0, percent))),
         })
     }
     try {
@@ -190,6 +206,7 @@ export default function Example({
       {entries.length > 0 && (
         <ul
           aria-label="제출 파일"
+          ref={list}
           className="mt-4 divide-y divide-border/65 rounded-xl border border-border/65 px-3"
         >
           {entries.map((entry) => {
@@ -204,7 +221,10 @@ export default function Example({
             return (
               <li
                 key={id}
-                className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5 py-3"
+                tabIndex={-1}
+                data-transfer={id}
+                aria-label={file.name}
+                className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5 rounded-lg py-3 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
               >
                 <div className="min-w-0">
                   <p title={file.name} className="truncate text-sm font-medium">
@@ -222,13 +242,24 @@ export default function Example({
                     {status === "done" && <Check aria-hidden size={13} />}
                     {text}
                   </p>
+                  {status === "failed" && (
+                    <p className="mt-1 text-xs/5 break-keep text-muted-foreground">
+                      {onSubmitFile
+                        ? "전송을 마치지 못했어요."
+                        : "예시 연결이 " + progress + "%에서 끊겼어요."}{" "}
+                      이 파일만 다시 제출해 주세요.
+                    </p>
+                  )}
                 </div>
                 {(status === "failed" || status === "cancelled") && (
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
-                    onClick={() => void send(entry)}
+                    onClick={(event) => {
+                      event.currentTarget.closest("li")?.focus()
+                      void send(entry)
+                    }}
                     aria-label={file.name + " 다시 제출"}
                   >
                     <RotateCcw aria-hidden className="size-3.5" />
@@ -243,13 +274,20 @@ export default function Example({
                     aria-label={
                       file.name + (status === "sending" ? " 취소" : " 제거")
                     }
-                    onClick={() => {
+                    onClick={(event) => {
+                      const row = event.currentTarget.closest("li")
                       if (status === "sending") {
+                        row?.focus()
                         operations.current.get(id)?.abort()
                         operations.current.delete(id)
                         patch(id, { status: "cancelled" })
-                      } else
+                      } else {
+                        const target =
+                          row?.nextElementSibling ?? row?.previousElementSibling
+                        if (target instanceof HTMLElement) target.focus()
+                        else header.current?.focus()
                         setEntries((list) => list.filter((x) => x.id !== id))
+                      }
                     }}
                   >
                     <X aria-hidden />
@@ -280,7 +318,12 @@ export default function Example({
           size="sm"
           className="@max-[18rem]:w-full"
           disabled={!ready.length}
-          onClick={() => ready.forEach((e) => void send(e))}
+          onClick={() => {
+            const first = entries.indexOf(ready[0])
+            const target = list.current?.children[first]
+            if (target instanceof HTMLElement) target.focus()
+            ready.forEach((e) => void send(e))
+          }}
         >
           제출하기
         </Button>

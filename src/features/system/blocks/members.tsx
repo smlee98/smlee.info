@@ -10,6 +10,7 @@ import {
   UserMinus,
   UsersRound,
 } from "lucide-react"
+import { toast } from "sonner"
 
 import {
   AlertDialog,
@@ -110,11 +111,8 @@ export default function Example({
   const [query, setQuery] = useState("")
   const [role, setRole] = useState("all")
   const [selection, setSelection] = useState<string[]>([])
-  const [action, setAction] = useState<{
-    previous: readonly Member[]
-    message: string
-  }>()
-  const [restored, setRestored] = useState(false)
+  const [priorMembers, setPriorMembers] = useState<readonly Member[]>()
+  const [bulkRole, setBulkRole] = useState<"editor" | "viewer">("viewer")
   const term = query.trim().toLocaleLowerCase("ko-KR")
   const visible = members.filter(
     (member) =>
@@ -130,19 +128,21 @@ export default function Example({
     eligible.length > 0 && eligible.every((id) => selection.includes(id))
   const selected = selection.filter((id) => eligible.includes(id))
 
+  const affected = visible.filter((m) => selected.includes(m.id))
+  const roleChanges = affected.filter((m) => m.role !== bulkRole)
   function apply(next: readonly Member[], message: string) {
-    setAction({ previous: members, message })
-    setRestored(false)
+    setPriorMembers(members)
+    toast.success(message)
     setMembers(next)
     onMembersChange?.(next)
   }
 
   function undo() {
-    if (!action) return
-    setMembers(action.previous)
-    onMembersChange?.(action.previous)
-    setAction(undefined)
-    setRestored(true)
+    if (!priorMembers) return
+    setMembers(priorMembers)
+    onMembersChange?.(priorMembers)
+    setPriorMembers(undefined)
+    toast.success("변경을 되돌렸어요.")
     searchRef.current?.focus({ preventScroll: true })
   }
 
@@ -400,60 +400,150 @@ export default function Example({
             <span className="font-semibold text-(--ui-secondary-fg,var(--foreground))">
               {selected.length}명 선택
             </span>
-          ) : action || restored ? (
-            <>
-              <Check
-                aria-hidden
-                className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
-              />{" "}
-              {action?.message ?? "변경을 되돌렸어요."}
-            </>
           ) : (
             <>{visible.length}명 표시</>
           )}
         </span>
         {selected.length > 0 ? (
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button size="sm" variant="destructive-soft">
-                <UserMinus className="size-3.5!" aria-hidden /> 내보내기
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent
-              onCloseAutoFocus={(event) => {
-                if (!restore.current) return
-                restore.current = false
-                event.preventDefault()
-                searchRef.current?.focus({ preventScroll: true })
+          <div className="ms-auto flex flex-wrap items-center gap-1.5">
+            <AlertDialog
+              onOpenChange={(open) => {
+                if (open)
+                  setBulkRole(
+                    affected.every((m) => m.role === "viewer")
+                      ? "editor"
+                      : "viewer"
+                  )
               }}
             >
-              <AlertDialogHeader>
-                <AlertDialogTitle>
-                  선택한 {selected.length}명을 내보낼까요?
-                </AlertDialogTitle>
-                <AlertDialogDescription>
-                  내보낸 멤버는 이 워크스페이스를 이용할 수 없어요.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>취소</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={() => {
-                    restore.current = true
-                    apply(
-                      members.filter(({ id }) => !selected.includes(id)),
-                      selected.length + "명을 내보냈어요."
-                    )
-                    setSelection([])
-                  }}
+              <AlertDialogTrigger asChild>
+                <Button type="button" size="sm" variant="secondary">
+                  역할 변경
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent
+                onCloseAutoFocus={(event) => {
+                  if (!restore.current) return
+                  restore.current = false
+                  event.preventDefault()
+                  searchRef.current?.focus({ preventScroll: true })
+                }}
+              >
+                <AlertDialogHeader>
+                  <AlertDialogTitle>
+                    선택한 {affected.length}명의 역할
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    바꿀 역할을 고른 다음 멤버별 변경 내용을 확인하세요.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <div
+                  className="grid grid-cols-2 gap-2"
+                  role="group"
+                  aria-label="바꿀 역할"
                 >
-                  내보내기
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+                  {(["editor", "viewer"] as const).map((option) => (
+                    <Button
+                      type="button"
+                      key={option}
+                      aria-pressed={bulkRole === option}
+                      variant={bulkRole === option ? "secondary" : "ghost"}
+                      onClick={() => setBulkRole(option)}
+                    >
+                      {bulkRole === option && (
+                        <Check
+                          aria-hidden
+                          className="absolute start-2 size-4"
+                        />
+                      )}
+                      {roleNames[option]}
+                    </Button>
+                  ))}
+                </div>
+                <ul className="max-h-[30dvh] divide-y divide-border/60 overflow-auto overscroll-contain text-sm">
+                  {affected.map((member) => (
+                    <li
+                      key={member.id}
+                      className="flex flex-wrap items-center justify-between gap-2 py-2"
+                    >
+                      <span className="font-medium wrap-anywhere">
+                        {member.name}
+                      </span>
+                      <span className="text-muted-foreground">
+                        {roleNames[member.role]} →{" "}
+                        <strong className="font-medium text-foreground">
+                          {member.role === bulkRole
+                            ? "변경 없음"
+                            : roleNames[bulkRole]}
+                        </strong>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>취소</AlertDialogCancel>
+                  <AlertDialogAction
+                    disabled={!roleChanges.length}
+                    onClick={() => {
+                      restore.current = true
+                      apply(
+                        members.map((m) =>
+                          roleChanges.includes(m) ? { ...m, role: bulkRole } : m
+                        ),
+                        roleChanges.length + "명의 역할을 바꿨어요."
+                      )
+                      setSelection([])
+                    }}
+                  >
+                    {roleChanges.length
+                      ? roleChanges.length + "명 역할 바꾸기"
+                      : "변경 없음"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button size="sm" variant="destructive-soft">
+                  <UserMinus className="size-3.5!" aria-hidden /> 내보내기
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent
+                onCloseAutoFocus={(event) => {
+                  if (!restore.current) return
+                  restore.current = false
+                  event.preventDefault()
+                  searchRef.current?.focus({ preventScroll: true })
+                }}
+              >
+                <AlertDialogHeader>
+                  <AlertDialogTitle>
+                    선택한 {selected.length}명을 내보낼까요?
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    내보낸 멤버는 이 워크스페이스를 이용할 수 없어요.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>취소</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() => {
+                      restore.current = true
+                      apply(
+                        members.filter(({ id }) => !selected.includes(id)),
+                        selected.length + "명을 내보냈어요."
+                      )
+                      setSelection([])
+                    }}
+                  >
+                    내보내기
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
         ) : (
-          action && (
+          priorMembers && (
             <Button size="sm" variant="ghost" onClick={undo}>
               <RotateCcw className="size-3.5!" aria-hidden /> 되돌리기
             </Button>

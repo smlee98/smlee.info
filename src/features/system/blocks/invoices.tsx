@@ -33,7 +33,17 @@ import {
   TableRow,
 } from "@/components/ui/table"
 
-const invoices = [
+type Invoice = {
+  id: string
+  date: string
+  item: string
+  paid: boolean
+} & (
+  | { amount: number; charges?: never }
+  | { amount?: never; charges: readonly { label: string; amount: number }[] }
+)
+
+const invoices: Invoice[] = [
   {
     id: "ST-2612-04",
     date: "2026-12-24",
@@ -45,14 +55,22 @@ const invoices = [
     id: "ST-2611-07",
     date: "2026-11-24",
     item: "팀 요금제 · 11월",
-    amount: 18000,
+    charges: [
+      { label: "월 이용료", amount: 16000 },
+      { label: "추가 저장 공간", amount: 3000 },
+      { label: "이월 크레딧", amount: -1000 },
+    ],
     paid: true,
   },
   {
     id: "ST-2610-09",
     date: "2026-10-24",
     item: "팀 요금제 · 10월",
-    amount: 18000,
+    charges: [
+      { label: "월 이용료", amount: 16000 },
+      { label: "추가 저장 공간", amount: 3000 },
+      { label: "장기 이용 할인", amount: -1000 },
+    ],
     paid: true,
   },
   {
@@ -67,7 +85,11 @@ const invoices = [
 const number = new Intl.NumberFormat("ko-KR")
 const won = (amount: number) => number.format(amount) + "원"
 
-type Invoice = (typeof invoices)[number]
+function total(row: Invoice) {
+  return row.charges
+    ? row.charges.reduce((sum, line) => sum + line.amount, 0)
+    : row.amount
+}
 type Props = { records?: readonly Invoice[] }
 
 function Status({ paid }: { paid: boolean }) {
@@ -99,7 +121,7 @@ export default function Example({ records = invoices }: Props = {}) {
       (month === "all" || row.date.startsWith(month)) &&
       (status === "all" || row.paid === (status === "paid"))
   )
-  const paid = rows.reduce((sum, row) => sum + (row.paid ? row.amount : 0), 0)
+  const paid = rows.reduce((sum, row) => sum + (row.paid ? total(row) : 0), 0)
   function receiptButton(row: Invoice) {
     return row.paid ? (
       <Button
@@ -202,7 +224,7 @@ export default function Example({ records = invoices }: Props = {}) {
                     </TableCell>
                     <TableCell className="font-medium">{row.item}</TableCell>
                     <TableCell className="font-medium tabular-nums">
-                      {won(row.amount)}
+                      {won(total(row))}
                     </TableCell>
                     <TableCell>
                       <Status paid={row.paid} />
@@ -239,7 +261,7 @@ export default function Example({ records = invoices }: Props = {}) {
                       </span>
                     </span>
                     <span className="flex shrink-0 items-center gap-1.5 text-[13px] font-semibold tabular-nums">
-                      {won(row.amount)}
+                      {won(total(row))}
                       <ChevronDown
                         className="size-3.5 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none"
                         aria-hidden
@@ -285,14 +307,20 @@ export default function Example({ records = invoices }: Props = {}) {
                 ["청구 번호", receipt.id],
                 ["청구일", receipt.date],
                 ["항목", receipt.item],
-                ["결제 금액", won(receipt.amount)],
+                ...(receipt.charges ?? []).map(({ label, amount }) => [
+                  label,
+                  won(amount),
+                ]),
+                ["결제 금액", won(total(receipt))],
               ].map(([label, value]) => (
                 <div
                   key={label}
-                  className="flex flex-wrap justify-between gap-x-2 gap-y-1"
+                  className="flex flex-wrap justify-between gap-x-2 gap-y-1 last:border-t last:pt-2 last:font-semibold"
                 >
                   <dt className="text-muted-foreground">{label}</dt>
-                  <dd className="font-medium tabular-nums">{value}</dd>
+                  <dd className="min-w-0 text-end [overflow-wrap:anywhere] tabular-nums">
+                    {value}
+                  </dd>
                 </div>
               ))}
             </dl>

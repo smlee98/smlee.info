@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )("playwright-core")
@@ -83,7 +85,8 @@ async function run(width, colorScheme) {
   assert.equal(await plans.getByText("이용 중").count(), 1)
   await click(verify)
   await click(button(confirm, "변경하기"))
-  await plans.getByText("팀 매년 결제로 바꿨어요.").waitFor()
+  await expectToast(plans, "예시 요금제를 변경했어요.")
+  await plans.getByText(/현재 계약 · 팀/).waitFor()
   await team.and(p.locator(":focus")).waitFor()
   assert.equal(await verify.isDisabled(), true)
   await click(cycle("월간"))
@@ -115,9 +118,16 @@ async function run(width, colorScheme) {
   await remove.and(p.locator(":focus")).waitFor()
   assert.equal(await backup.count(), 1)
   await click(designate)
+  await confirm.getByText(/•••• 7316/).waitFor()
+  await click(button(confirm, "취소"))
+  await designate.and(p.locator(":focus")).waitFor()
+  assert.match(await main.getAttribute("aria-label"), /기본 카드/)
+  assert.equal(await cards.getByText("기본 카드", { exact: true }).count(), 1)
+  await click(designate)
+  await click(button(confirm, "변경하기"))
   await backup.and(p.locator(":focus")).waitFor()
   assert.ok(await remove.isDisabled())
-  await cards.getByText("보조 카드를 기본 카드로 바꿨어요.").waitFor()
+  await expectToast(cards, "보조 카드를 기본 카드로 바꿨어요.")
   await click(main)
   await click(remove)
   await confirm
@@ -127,7 +137,7 @@ async function run(width, colorScheme) {
   await main.waitFor({ state: "detached" })
   await backup.and(p.locator(":focus")).waitFor()
   assert.ok(await remove.isDisabled())
-  await cards.getByText("업무용 카드를 삭제했어요.").waitFor()
+  await expectToast(cards, "업무용 카드를 삭제했어요.")
   await fit(cards)
   assert.deepEqual(errors, [])
   console.log(

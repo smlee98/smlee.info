@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react"
 import { CreditCard, Trash2 } from "lucide-react"
+import { toast } from "sonner"
 
 import {
   AlertDialog,
@@ -39,12 +40,14 @@ export default function Example() {
   const [cards, setCards] = useState(sample)
   const [primary, setPrimary] = useState(sample[0].id)
   const [value, setValue] = useState(primary)
-  const [status, setStatus] = useState("")
   const picked = cards.find((card) => card.id === value)
   const isPrimary = value === primary
-  const deleted = useRef(false)
+  const confirmed = useRef(false)
   const buttons = useRef(new Map<string, HTMLButtonElement>())
-  const focusSelected = () => {
+  const restoreAfterChange = (event: Event) => {
+    if (!confirmed.current) return
+    event.preventDefault()
+    confirmed.current = false
     ;(buttons.current.get(primary) ?? heading.current)?.focus({
       preventScroll: true,
     })
@@ -79,10 +82,7 @@ export default function Example() {
       <RadioGroup
         aria-label="결제 카드 선택"
         value={value}
-        onValueChange={(next) => {
-          setValue(next)
-          setStatus("")
-        }}
+        onValueChange={setValue}
         className="gap-2"
       >
         {cards.map((card) => (
@@ -97,7 +97,12 @@ export default function Example() {
                 else buttons.current.delete(card.id)
               }}
               value={card.id}
-              aria-label={card.name + " 끝 번호 " + card.last}
+              aria-label={
+                card.name +
+                " 끝 번호 " +
+                card.last +
+                (card.id === primary ? " · 기본 카드" : "")
+              }
             />
             <span
               aria-hidden
@@ -115,7 +120,7 @@ export default function Example() {
               </span>
             </span>
             {card.id === primary && (
-              <span className="w-full ps-[26px] @min-[17rem]:w-auto @min-[17rem]:ps-0">
+              <span className="shrink-0">
                 <Badge variant="secondary" className="text-[10px]">
                   기본 카드
                 </Badge>
@@ -137,20 +142,14 @@ export default function Example() {
               삭제
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent
-            onCloseAutoFocus={(event) => {
-              if (!deleted.current) return
-              event.preventDefault()
-              deleted.current = false
-              focusSelected()
-            }}
-          >
+          <AlertDialogContent onCloseAutoFocus={restoreAfterChange}>
             <AlertDialogHeader className="gap-2">
               <AlertDialogTitle>
                 {picked?.name ?? "이 카드"}를 삭제할까요?
               </AlertDialogTitle>
               <AlertDialogDescription>
-                기본 결제 수단은 그대로 유지해요.
+                끝 번호가 {picked?.last}인 카드예요. 기본 결제 수단은 그대로
+                유지해요.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter className="grid grid-cols-2 gap-2">
@@ -159,10 +158,10 @@ export default function Example() {
                 className="bg-red-700 text-white hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-700"
                 onClick={() => {
                   if (!picked || isPrimary || cards.length < 2) return
-                  deleted.current = true
+                  confirmed.current = true
                   setCards(cards.filter((card) => card.id !== picked.id))
                   setValue(primary)
-                  setStatus(picked.name + "를 삭제했어요.")
+                  toast.success(picked.name + "를 삭제했어요.")
                 }}
               >
                 카드 삭제
@@ -170,26 +169,48 @@ export default function Example() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          disabled={isPrimary || !picked}
-          onClick={() => {
-            if (!picked || isPrimary) return
-            setPrimary(value)
-            setStatus(picked.name + "를 기본 카드로 바꿨어요.")
-            buttons.current.get(value)?.focus({ preventScroll: true })
-          }}
-        >
-          기본으로 설정
-        </Button>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              disabled={isPrimary || !picked}
+            >
+              기본으로 설정
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent onCloseAutoFocus={restoreAfterChange}>
+            <AlertDialogHeader className="gap-2">
+              <AlertDialogTitle>기본 카드를 바꿀까요?</AlertDialogTitle>
+              <AlertDialogDescription>
+                다음 구독료는{" "}
+                <span className="whitespace-nowrap">
+                  {picked?.name} (•••• {picked?.last})로
+                </span>{" "}
+                결제해요. 실제로 청구하지 않아요.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="grid grid-cols-2 gap-2">
+              <AlertDialogCancel>취소</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  if (!picked || isPrimary) return
+                  confirmed.current = true
+                  setPrimary(value)
+                  toast.success(picked.name + "를 기본 카드로 바꿨어요.")
+                }}
+              >
+                변경하기
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
-      <p role="status" className="mt-2 text-xs/5 text-muted-foreground">
-        {status ||
-          (isPrimary
-            ? "기본 카드는 삭제할 수 없어요."
-            : "실제 카드는 변경하지 않아요.")}
+      <p className="mt-2 text-xs/5 text-muted-foreground">
+        {isPrimary
+          ? "기본 카드는 삭제할 수 없어요."
+          : "실제 카드는 변경하지 않아요."}
       </p>
     </section>
   )

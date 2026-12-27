@@ -3,6 +3,8 @@
 import { useId, useRef, useState, type FormEvent } from "react"
 import { CalendarDays, Check, Clock3, UsersRound } from "lucide-react"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
+import { useStepFocus } from "@/hooks/use-step-focus"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
@@ -23,32 +25,25 @@ export default function Example({
   const [date, setDate] = useState(() => new Date(start))
   const [time, setTime] = useState("")
   const [saved, setSaved] = useState(false)
-  const [pending, setPending] = useState(false)
+  const { pending, run } = useSingleRequest()
   const [error, setError] = useState("")
-  const busy = useRef(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const available = (i: number) => (i + date.getDate()) % 3 !== 1
   const selected = display.format(date)
-  function revealHeading() {
-    heading.current?.focus({ preventScroll: true })
-    heading.current?.scrollIntoView({ block: "nearest" })
-  }
+  useStepFocus(saved, heading)
+
   async function confirm(e: FormEvent) {
     e.preventDefault()
-    if (!time || busy.current) return
-    busy.current = true
-    setPending(true)
+    const index = times.indexOf(time)
+    if (index < 0 || !available(index) || pending) return
     setError("")
-    try {
-      await onBook?.({ date: new Date(date), time })
-      setSaved(true)
-      requestAnimationFrame(revealHeading)
-    } catch {
+    const result = await run(() => onBook?.({ date: new Date(date), time }))
+    if (!result) return
+    if (!result.ok) {
       setError("예약하지 못했어요. 다시 시도해 주세요.")
-    } finally {
-      busy.current = false
-      setPending(false)
+      return
     }
+    setSaved(true)
   }
   return (
     <section
@@ -58,7 +53,11 @@ export default function Example({
     >
       <header className="mb-4 flex min-w-0 flex-wrap items-center gap-3">
         <span className="studio-block-icon grid">
-          <CalendarDays aria-hidden size={18} />
+          {saved ? (
+            <Check aria-hidden size={18} />
+          ) : (
+            <CalendarDays aria-hidden size={18} />
+          )}
         </span>
         <div className="min-w-0 flex-1 basis-32">
           <h2
@@ -67,7 +66,11 @@ export default function Example({
             id={id + "-title"}
             className="scroll-mt-[var(--gallery-scroll-offset,4rem)] scroll-mb-20 text-base/5 font-semibold tracking-tight break-keep outline-none"
           >
-            {saved ? "예약 시간을 선택했어요" : "팀 킥오프 예약"}
+            {saved
+              ? onBook
+                ? "예약을 완료했어요"
+                : "예약 시간을 선택했어요"
+              : "팀 킥오프 예약"}
           </h2>
           <p className="mt-1 text-[13px]/5 break-keep text-muted-foreground">
             {saved ? selected + " · " + time : "함께 모일 시간을 골라요."}
@@ -79,26 +82,22 @@ export default function Example({
         </span>
       </header>
       {saved ? (
-        <div className="grid gap-3 rounded-2xl border border-border/70 p-4">
-          <span className="flex items-center gap-2 text-sm">
-            <Check
-              aria-hidden
-              className="size-4 text-emerald-600 dark:text-emerald-400"
-            />
-            {onBook
-              ? "예약을 완료했어요."
-              : "예시 예약이에요. 실제로 등록되지는 않아요."}
-          </span>
+        <div className="grid gap-3">
+          {!onBook && (
+            <p className="text-sm text-muted-foreground">
+              예시 예약이에요. 실제로 등록되지는 않아요.
+            </p>
+          )}
           <Button
             type="button"
             variant="outline"
             className="justify-self-start"
             onClick={() => {
+              if (onBook) setTime("")
               setSaved(false)
-              requestAnimationFrame(revealHeading)
             }}
           >
-            다시 선택
+            {onBook ? "다른 시간 예약" : "다시 선택"}
           </Button>
         </div>
       ) : (
@@ -112,11 +111,13 @@ export default function Example({
           >
             <Calendar
               selected={date}
-              defaultMonth={start}
+              defaultMonth={date}
+              timeZone="Asia/Seoul"
               disabled={(d) =>
                 d < start || d > end || d.getDay() === 0 || d.getDay() === 6
               }
               onSelect={(d) => {
+                if (d.getTime() === date.getTime()) return
                 setDate(d)
                 setTime("")
                 setError("")
@@ -142,7 +143,7 @@ export default function Example({
               {times.map((slot, i) => (
                 <label
                   key={slot}
-                  className="flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-border/70 bg-card px-1.5 py-2 text-xs font-medium tabular-nums has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-55 has-[[data-state=checked]]:border-primary/65 has-[[data-state=checked]]:bg-primary/10"
+                  className="flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-border/70 bg-card px-1.5 py-2 text-xs font-medium tabular-nums has-[:disabled]:cursor-not-allowed has-[:disabled]:bg-muted/60 has-[:disabled]:text-muted-foreground has-[[data-state=checked]]:border-primary/65 has-[[data-state=checked]]:bg-primary/10"
                 >
                   <RadioGroupItem
                     value={slot}
@@ -152,7 +153,7 @@ export default function Example({
                   <span>
                     {slot}
                     {!available(i) && (
-                      <span className="block text-[10px] text-muted-foreground">
+                      <span className="block text-[11px] text-muted-foreground">
                         마감
                       </span>
                     )}
@@ -162,7 +163,7 @@ export default function Example({
             </RadioGroup>
             <p className="my-1 flex items-center gap-1.5 text-xs text-muted-foreground">
               <Clock3 aria-hidden size={14} />
-              30분 · 한국 시간
+              {time ? time + " 시작 · " : ""}30분 · 한국 시간
             </p>
             {error && (
               <p role="alert" className="text-xs text-destructive">

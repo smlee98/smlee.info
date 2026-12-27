@@ -2,6 +2,7 @@
 
 import { useId, useLayoutEffect, useRef, useState, type FormEvent } from "react"
 import { Ellipsis, KeyRound, Mail, Plus } from "lucide-react"
+import { toast } from "sonner"
 
 import {
   AlertDialog,
@@ -38,7 +39,6 @@ export default function Example({
   const [step, setStep] = useState<"closed" | "email" | "code">("closed")
   const [email, setEmail] = useState("")
   const [code, setCode] = useState("")
-  const [notice, setNotice] = useState("")
   const [error, setError] = useState("")
   const [removing, setRemoving] = useState("")
   const add = useRef<HTMLButtonElement>(null)
@@ -48,21 +48,21 @@ export default function Example({
   const returnFocus = useRef<HTMLButtonElement | null>(null)
 
   useLayoutEffect(() => {
-    if (step === "email") address.current?.focus({ preventScroll: true })
-    if (step === "code") otp.current?.focus({ preventScroll: true })
+    if (step === "email") address.current?.focus()
+    if (step === "code") otp.current?.focus()
   }, [step])
 
   function update(next: Contact[], message: string) {
     setContacts(next)
-    setNotice(message)
     onChange?.(next)
+    toast.success(message)
   }
 
   function closeForm() {
     setStep("closed")
     setError("")
     setCode("")
-    requestAnimationFrame(() => add.current?.focus({ preventScroll: true }))
+    requestAnimationFrame(() => add.current?.focus())
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -115,13 +115,15 @@ export default function Example({
           aria-expanded={step !== "closed"}
           onClick={() => {
             if (step !== "closed") return closeForm()
-            setNotice("")
             setEmail("")
             setStep("email")
           }}
         >
-          <Plus aria-hidden />
-          이메일 추가
+          <Plus
+            aria-hidden
+            className={step === "closed" ? undefined : "rotate-45"}
+          />
+          {step === "closed" ? "이메일 추가" : "추가 취소"}
         </Button>
       </div>
       <div
@@ -175,9 +177,7 @@ export default function Example({
                           })),
                           "기본 이메일을 바꿨어요."
                         )
-                        requestAnimationFrame(() =>
-                          add.current?.focus({ preventScroll: true })
-                        )
+                        requestAnimationFrame(() => add.current?.focus())
                       }}
                     >
                       기본 이메일로 지정
@@ -229,6 +229,13 @@ export default function Example({
               </div>
             ) : (
               <div className="grid min-w-0 grid-cols-1 gap-1.5">
+                <div
+                  className="mb-2 flex flex-wrap items-center gap-2 text-sm font-medium"
+                  id={id + "-pending"}
+                >
+                  <Badge variant="outline">인증 대기</Badge>
+                  <span className="min-w-0 wrap-anywhere">{email}</span>
+                </div>
                 <label
                   className="flex items-center gap-2 text-sm font-semibold"
                   htmlFor={id + "-code"}
@@ -251,7 +258,11 @@ export default function Example({
                   value={code}
                   aria-invalid={Boolean(error)}
                   aria-describedby={
-                    id + "-hint" + (error ? " " + id + "-error" : "")
+                    id +
+                    "-pending " +
+                    id +
+                    "-hint" +
+                    (error ? " " + id + "-error" : "")
                   }
                   onChange={(value) => {
                     setCode(value)
@@ -285,9 +296,8 @@ export default function Example({
           </form>
         )}
       </div>
-      <p role="status" className="mt-2 text-xs leading-5 text-muted-foreground">
-        {notice ||
-          "기본 이메일은 먼저 다른 주소를 기본으로 지정한 뒤 삭제할 수 있어요."}
+      <p className="mt-2 text-xs/5 break-keep text-muted-foreground">
+        기본 이메일을 지우려면 먼저 다른 주소를 기본으로 지정해 주세요.
       </p>
       <AlertDialog
         open={Boolean(removing)}
@@ -299,8 +309,8 @@ export default function Example({
           onCloseAutoFocus={(event) => {
             event.preventDefault()
             const previous = returnFocus.current
-            if (previous?.isConnected) previous.focus({ preventScroll: true })
-            else add.current?.focus({ preventScroll: true })
+            if (previous?.isConnected) previous.focus()
+            else add.current?.focus()
           }}
         >
           <AlertDialogHeader>

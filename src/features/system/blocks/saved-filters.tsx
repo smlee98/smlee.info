@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type FormEvent } from "react"
 import { Bookmark, Check, ListFilter, Trash2, X } from "lucide-react"
+import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -22,14 +23,28 @@ const filters = {
   recent: "최근 7일",
   unassigned: "담당자 없음",
 } as const
-type Condition = keyof typeof filters
+export type Condition = keyof typeof filters
 type Preset = { name: string; conditions: Condition[] }
 const conditions = Object.keys(filters) as Condition[]
 const initial: Preset[] = [
-  { name: "이번 주 내 작업", conditions: ["mine", "recent"] },
+  { name: "최근 7일 내 작업", conditions: ["mine", "recent"] },
   { name: "담당자 정하기", conditions: ["unassigned", "open"] },
 ]
 
+const sample: { title: string; matches: Condition[] }[] = [
+  { title: "주간 보고서", matches: ["mine", "recent", "open"] },
+  { title: "회의록 정리", matches: ["mine", "recent"] },
+  { title: "안내 문구 검토", matches: ["open", "unassigned", "recent"] },
+  { title: "작업실 이전", matches: ["unassigned", "open"] },
+]
+export function matchingTasks<T extends { matches: readonly Condition[] }>(
+  tasks: readonly T[],
+  conditions: readonly Condition[]
+) {
+  return tasks.filter((task) =>
+    conditions.every((key) => task.matches.includes(key))
+  )
+}
 export default function Example({
   onApply,
 }: { onApply?: (selection: readonly Condition[]) => void } = {}) {
@@ -40,15 +55,22 @@ export default function Example({
   const [name, setName] = useState("")
   const [open, setOpen] = useState(false)
   const [error, setError] = useState("")
-  const [notice, setNotice] = useState("")
-  const [removed, setRemoved] = useState<Preset>()
+  const [presetName, setPresetName] = useState<string | undefined>(
+    initial[0].name
+  )
+  const results = matchingTasks(sample, applied)
+  const [removed, setRemoved] = useState<{ preset: Preset; index: number }>()
   const nameRef = useRef<HTMLInputElement>(null)
+  const conditionButtons = useRef<
+    Partial<Record<Condition, HTMLButtonElement | null>>
+  >({})
   const editTrigger = useRef<HTMLButtonElement>(null)
   const undo = useRef<HTMLButtonElement>(null)
-  function apply(selection: Condition[], message: string) {
+  function apply(selection: Condition[], message: string, preset?: string) {
     setApplied(selection)
-    setNotice(message)
+    setPresetName(preset)
     onApply?.(selection)
+    toast.success(message)
   }
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -72,7 +94,7 @@ export default function Example({
       { name: cleaned, conditions: draft },
     ])
     setRemoved(undefined)
-    apply(draft, cleaned + " 필터를 저장했어요.")
+    apply(draft, cleaned + " 필터를 저장했어요.", cleaned)
     setOpen(false)
   }
 
@@ -112,7 +134,11 @@ export default function Example({
             <SheetHeader className="pe-14">
               <SheetTitle>필터 조건</SheetTitle>
               <SheetDescription>
-                조건을 조합하고 자주 쓰는 필터로 저장해요.
+                {onApply
+                  ? "적용하기 전에는 현재 조건이 바뀌지 않아요."
+                  : "이 조건에 맞는 작업은 " +
+                    matchingTasks(sample, draft).length +
+                    "건이에요."}
               </SheetDescription>
             </SheetHeader>
             <form className="grid min-w-0 gap-4 px-4 pb-4" onSubmit={save}>
@@ -162,7 +188,14 @@ export default function Example({
                   {error}
                 </p>
               )}
-              <div className="flex flex-wrap justify-end gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setOpen(false)}
+                >
+                  취소
+                </Button>
                 <Button
                   type="button"
                   variant="tertiary"
@@ -173,7 +206,9 @@ export default function Example({
                 >
                   적용만 하기
                 </Button>
-                <Button type="submit">저장하고 적용</Button>
+                <Button type="submit" className="col-span-2">
+                  저장하고 적용
+                </Button>
               </div>
             </form>
           </SheetContent>
@@ -185,7 +220,7 @@ export default function Example({
         </p>
         <div className="flex flex-wrap gap-1.5">
           {applied.length ? (
-            applied.map((key) => (
+            applied.map((key, index) => (
               <Badge
                 key={key}
                 variant="secondary"
@@ -196,13 +231,23 @@ export default function Example({
                   type="button"
                   variant="ghost"
                   size="icon-xs"
+                  ref={(node) => {
+                    conditionButtons.current[key] = node
+                  }}
                   aria-label={filters[key] + " 조건 해제"}
-                  onClick={() =>
+                  onClick={(event) => {
+                    if (document.activeElement === event.currentTarget) {
+                      const neighbor = applied[index + 1] ?? applied[index - 1]
+                      const next =
+                        conditionButtons.current[neighbor] ??
+                        editTrigger.current
+                      next?.focus({ preventScroll: true })
+                    }
                     apply(
                       applied.filter((value) => value !== key),
                       filters[key] + " 조건을 해제했어요."
                     )
-                  }
+                  }}
                 >
                   <X aria-hidden />
                 </Button>
@@ -213,12 +258,40 @@ export default function Example({
           )}
         </div>
       </div>
+      {!onApply && (
+        <table className="mt-3 w-full text-start text-[13px]">
+          <caption className="pb-1 text-start text-xs font-medium text-muted-foreground">
+            조건에 맞는 작업 {results.length}건
+          </caption>
+          <tbody>
+            {results.map((task) => (
+              <tr key={task.title}>
+                <th scope="row" className="py-1 text-start font-medium">
+                  {task.title}
+                </th>
+                <td className="py-1 text-end text-xs text-muted-foreground">
+                  {task.matches.includes("unassigned")
+                    ? "담당자 없음"
+                    : task.matches.includes("open")
+                      ? "진행 중"
+                      : "완료"}
+                </td>
+              </tr>
+            ))}
+            {!results.length && (
+              <tr>
+                <td className="py-2 text-muted-foreground">
+                  조건을 하나씩 해제해 보세요.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      )}
       {presets.length ? (
         <ul aria-label="저장 목록" className="mt-2 divide-y divide-border/70">
-          {presets.map((preset) => {
-            const active =
-              applied.length === preset.conditions.length &&
-              preset.conditions.every((value) => applied.includes(value))
+          {presets.map((preset, index) => {
+            const active = presetName === preset.name
             return (
               <li key={preset.name} className="flex items-center gap-1 py-1.5">
                 <Button
@@ -230,7 +303,8 @@ export default function Example({
                   onClick={() =>
                     apply(
                       preset.conditions,
-                      preset.name + " 필터를 적용했어요."
+                      preset.name + " 필터를 적용했어요.",
+                      preset.name
                     )
                   }
                 >
@@ -259,8 +333,8 @@ export default function Example({
                     setPresets((previous) =>
                       previous.filter((value) => value.name !== preset.name)
                     )
-                    setRemoved(preset)
-                    setNotice(preset.name + " 필터를 삭제했어요.")
+                    setRemoved({ preset, index })
+                    toast.success(preset.name + " 필터를 삭제했어요.")
                     requestAnimationFrame(() =>
                       undo.current?.focus({ preventScroll: true })
                     )
@@ -277,20 +351,22 @@ export default function Example({
           저장한 필터가 없어요.
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-2 border-t border-border/70 pt-3 text-xs text-muted-foreground">
-        <span role="status" className="flex-1 wrap-anywhere">
-          {notice || "저장한 조건을 다시 불러올 수 있어요."}
-        </span>
-        {removed && (
+      {removed && (
+        <div className="flex flex-wrap items-center gap-2 border-t border-border/70 pt-3 text-xs text-muted-foreground">
+          <span className="flex-1 wrap-anywhere">
+            삭제한 필터 · {removed.preset.name}
+          </span>
           <Button
             type="button"
             size="xs"
             variant="tertiary"
             ref={undo}
             onClick={() => {
-              setPresets((previous) => [...previous, removed])
+              setPresets((previous) =>
+                previous.toSpliced(removed.index, 0, removed.preset)
+              )
               setRemoved(undefined)
-              setNotice("삭제를 되돌렸어요.")
+              toast.success("삭제를 되돌렸어요.")
               requestAnimationFrame(() =>
                 editTrigger.current?.focus({ preventScroll: true })
               )
@@ -298,8 +374,8 @@ export default function Example({
           >
             되돌리기
           </Button>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   )
 }

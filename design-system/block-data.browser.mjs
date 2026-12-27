@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )("playwright-core")
@@ -137,7 +139,7 @@ try {
     await prompt
       .getByRole("button", { name: "내보내기", exact: true })
       .press("Space")
-    await members.getByText("2명을 내보냈어요.").waitFor()
+    await expectToast(members, "2명을 내보냈어요.")
     await members.getByRole("button", { name: "되돌리기" }).press("Space")
     assert.equal(await table.getByRole("row").count(), 3)
     await within(page, members)

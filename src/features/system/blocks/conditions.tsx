@@ -2,7 +2,9 @@
 
 import { useId, useRef, useState, type FormEvent } from "react"
 import { Filter, Plus, RotateCcw, X } from "lucide-react"
+import { toast } from "sonner"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { NumberField } from "@/components/ui/number-field"
@@ -25,16 +27,37 @@ type Operator = keyof typeof operators
 type Rule = { id: number; field: Field; operator: Operator; value: string }
 type Condition = { field: Field; operator: Operator; value: number }
 const first: Rule = { id: 0, field: "visits", operator: "gte", value: "100" }
+const sampleRecords: readonly Record<Field, number>[] = [
+  { visits: 71, members: 4, leads: 1 },
+  { visits: 96, members: 12, leads: 5 },
+  { visits: 130, members: 9, leads: 3 },
+  { visits: 164, members: 15, leads: 5 },
+  { visits: 225, members: 24, leads: 8 },
+  { visits: 302, members: 29, leads: 16 },
+]
+function matches(
+  record: Record<Field, number>,
+  conditions: readonly Condition[]
+) {
+  return conditions.every(({ field, operator, value }) => {
+    if (operator === "gte") return record[field] >= value
+    if (operator === "lte") return record[field] <= value
+    return record[field] === value
+  })
+}
 export default function Example({
   onApply,
-}: { onApply?: (conditions: Condition[]) => void | Promise<void> } = {}) {
+  records = onApply ? undefined : sampleRecords,
+}: {
+  onApply?: (conditions: Condition[]) => void | Promise<void>
+  records?: readonly Record<Field, number>[]
+} = {}) {
   const id = useId()
   const [rows, setRows] = useState<Rule[]>([first])
   const [applied, setApplied] = useState<Condition[]>()
   const [errors, setErrors] = useState<number[]>([])
   const [problem, setProblem] = useState("")
-  const [pending, setPending] = useState(false)
-  const request = useRef(false)
+  const { pending, run } = useSingleRequest()
   const seq = useRef(1)
   const addButton = useRef<HTMLButtonElement>(null)
   const form = useRef<HTMLFormElement>(null)
@@ -47,35 +70,37 @@ export default function Example({
     setErrors((list) => list.filter((n) => n !== key))
     setProblem("")
   }
+  const invalid = rows.filter(
+    ({ value }) => !/^\d+$/.test(value) || Number(value) > 100000
+  )
+  const values = rows.map(({ field, operator, value }) => ({
+    field,
+    operator,
+    value: Number(value),
+  }))
+  const previewCount = invalid.length
+    ? undefined
+    : records?.filter((row) => matches(row, values)).length
+  const appliedCount =
+    applied && records?.filter((row) => matches(row, applied)).length
   async function apply(event: FormEvent) {
     event.preventDefault()
-    if (request.current) return
-    const invalid = rows.filter(
-      ({ value }) => !/^\d+$/.test(value) || Number(value) > 100000
-    )
+    if (pending) return
     if (invalid.length) {
       setErrors(invalid.map((row) => row.id))
       getInput(invalid[0].id)?.focus()
       return
     }
-    const values = rows.map((row) => ({
-      field: row.field,
-      operator: row.operator,
-      value: Number(row.value),
-    }))
-    request.current = true
-    setPending(true)
     setErrors([])
     setProblem("")
-    try {
-      await onApply?.(values)
-      setApplied(values)
-    } catch {
+    const result = await run(() => onApply?.(values))
+    if (!result) return
+    if (!result.ok) {
       setProblem("조건을 적용하지 못했어요. 다시 시도해 주세요.")
-    } finally {
-      request.current = false
-      setPending(false)
+      return
     }
+    setApplied(values)
+    toast.success(values.length ? "조건을 적용했어요." : "필터를 해제했어요.")
   }
   return (
     <section
@@ -189,11 +214,11 @@ export default function Example({
                 className="self-end @max-[20rem]:absolute @max-[20rem]:end-0.5 @max-[20rem]:top-0 @max-[20rem]:size-7"
                 onClick={() => {
                   setRows(rows.filter((r) => r.id !== row.id))
+                  setProblem("")
                   setErrors(errors.filter((n) => n !== row.id))
                   requestAnimationFrame(() => {
                     const target = rows[i + 1] ?? rows[i - 1]
-                    if (target)
-                      getInput(target.id)?.focus({ preventScroll: true })
+                    if (target) getInput(target.id)?.focus()
                     else addButton.current?.focus({ preventScroll: true })
                   })
                 }}
@@ -222,9 +247,7 @@ export default function Example({
             onClick={() => {
               const next = seq.current++
               setRows([...rows, { ...first, id: next, value: "" }])
-              requestAnimationFrame(() =>
-                getInput(next)?.focus({ preventScroll: true })
-              )
+              requestAnimationFrame(() => getInput(next)?.focus())
             }}
           >
             <Plus aria-hidden />
@@ -241,15 +264,27 @@ export default function Example({
             disabled={pending}
             onClick={() => {
               setRows([first])
-              setApplied(undefined)
               setErrors([])
               setProblem("")
             }}
           >
             <RotateCcw aria-hidden />
-            초기화
+            입력 초기화
           </Button>
         </div>
+        {records && (
+          <p
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/55 px-3 py-2.5 text-sm tabular-nums"
+          >
+            <span className="text-muted-foreground">미리보기</span>
+            <span className="font-semibold">
+              {previewCount == null
+                ? "값을 입력해 주세요"
+                : previewCount + "건 / 전체 " + records.length + "건"}
+            </span>
+          </p>
+        )}
         {problem && (
           <p className="text-sm text-destructive" role="alert">
             {problem}
@@ -260,8 +295,15 @@ export default function Example({
             role="status"
             className="flex min-w-0 flex-1 basis-40 flex-wrap items-center gap-1.5 text-xs text-muted-foreground"
           >
+            {appliedCount !== undefined && (
+              <span className="font-medium tabular-nums">
+                적용 중 {appliedCount}건
+              </span>
+            )}
             {!applied
-              ? "적용한 조건이 없어요."
+              ? records
+                ? "현재 적용 · 전체 " + records.length + "건"
+                : "적용한 조건이 없어요."
               : !applied.length
                 ? "전체 기록을 표시해요."
                 : applied.map(({ field, operator, value }, i) => (
