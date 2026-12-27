@@ -133,11 +133,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   [data-slot="tabs-indicator"]:not([hidden]) {
-    transition: none;
+    transition: none !important;
   }
   [data-slot="dialog-overlay"][data-state],
   [data-slot="dialog-content"][data-state],
   [data-slot="accordion-content"][data-state] {
-    animation: none;
+    animation: none !important;
   }
 }

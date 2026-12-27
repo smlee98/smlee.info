@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog"
 import {
   Drawer,
+  DrawerClose,
   DrawerContent,
   DrawerDescription,
   DrawerHeader,
@@ -35,9 +36,15 @@ export default function Example() {
         </DrawerTrigger>
         <DrawerContent
           snapPoints={[40, 82]}
-          className="mx-auto w-full max-w-xl"
+          className="mx-auto w-full max-w-xl gap-1.5"
+          scrollLabel="근처 장소 목록"
+          footer={
+            <DrawerClose asChild>
+              <Button type="button">확인</Button>
+            </DrawerClose>
+          }
         >
-          <DrawerHeader>
+          <DrawerHeader className="shrink-0 px-1 py-0">
             <DrawerTitle>근처 장소</DrawerTitle>
             <DrawerDescription>
               손잡이를 끌거나 방향키로 높이를 바꿔 보세요.
@@ -63,7 +70,7 @@ export default function Example() {
               </DialogFooter>
             </DialogContent>
           </Dialog>
-          <ul className="space-y-2">
+          <ul className="shrink-0 divide-y divide-border/60 px-1 pb-1">
             {[
               "연남동 산책길",
               "망원 한강공원",
@@ -71,9 +78,15 @@ export default function Example() {
               "서울숲",
               "용산가족공원",
               "노들섬",
-            ].map((i) => (
-              <li className="rounded-xl bg-muted p-3" key={i}>
-                {i}
+            ].map((item, index) => (
+              <li className="flex items-center gap-3 py-4" key={item}>
+                <span
+                  aria-hidden
+                  className="text-xs font-medium text-muted-foreground tabular-nums"
+                >
+                  0{index + 1}
+                </span>
+                <span className="font-medium">{item}</span>
               </li>
             ))}
           </ul>

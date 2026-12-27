@@ -11,7 +11,7 @@
   "files": [
     {
       "path": "src/features/system/examples/hover-card.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  HoverCard,\n  HoverCardContent,\n  HoverCardTrigger,\n} from \"@/components/ui/hover-card\"\n\nexport default function Example() {\n  const [open, setOpen] = useState(false)\n  return (\n    <div className=\"grid w-full max-w-64 justify-items-center gap-3 text-center\">\n      <p className=\"text-sm font-medium\">디자인 시스템 사용 가이드</p>\n      <div className=\"flex items-center gap-2 text-xs text-muted-foreground\">\n        <span>작성자</span>\n        <HoverCard\n          open={open}\n          onOpenChange={setOpen}\n          openDelay={240}\n          closeDelay={100}\n        >\n          <HoverCardTrigger asChild>\n            <Button\n              type=\"button\"\n              variant=\"outline\"\n              aria-label=\"이승민 프로필\"\n              aria-expanded={open}\n              onClick={() => setOpen(true)}\n            >\n              이승민\n            </Button>\n          </HoverCardTrigger>\n          <HoverCardContent className=\"flex w-60 items-center gap-2 rounded-3xl p-3\">\n            <span\n              aria-hidden\n              className=\"grid size-9 place-items-center rounded-full bg-muted\"\n            >\n              승\n            </span>\n            <div>\n              <p className=\"text-sm font-semibold\">이승민</p>\n              <p className=\"text-xs text-muted-foreground\">\n                프론트엔드 엔지니어\n              </p>\n            </div>\n          </HoverCardContent>\n        </HoverCard>\n      </div>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  HoverCard,\n  HoverCardContent,\n  HoverCardTrigger,\n} from \"@/components/ui/hover-card\"\n\nexport default function Example() {\n  const [open, setOpen] = useState(false)\n  const [reading, setReading] = useState(false)\n  const trigger = useRef<HTMLButtonElement>(null)\n  const link = useRef<HTMLAnchorElement>(null)\n  const id = useId()\n  const returning = useRef(false)\n  const closeOnTap = useRef(false)\n  function close() {\n    setOpen(false)\n    returning.current = true\n    trigger.current?.focus({ preventScroll: true })\n    returning.current = false\n  }\n  return (\n    <div className=\"grid w-full max-w-64 justify-items-center gap-3 text-center\">\n      <p className=\"text-sm font-medium\">디자인 시스템 사용 가이드</p>\n      <div className=\"flex items-center gap-2 text-xs text-muted-foreground\">\n        <span>작성자</span>\n        <HoverCard\n          open={open}\n          onOpenChange={setOpen}\n          openDelay={240}\n          closeDelay={250}\n        >\n          <HoverCardTrigger asChild>\n            <Button\n              type=\"button\"\n              variant=\"outline\"\n              aria-label=\"이승민 프로필\"\n              ref={trigger}\n              aria-expanded={open}\n              aria-controls={open ? id + \"-preview\" : undefined}\n              onPointerDown={(event) => {\n                closeOnTap.current = event.pointerType === \"touch\" && open\n              }}\n              onPointerCancel={() => {\n                closeOnTap.current = false\n              }}\n              onFocus={(event) => {\n                // Leave the delay to hover. A queued focus timer would reopen\n                // the card after a quick Escape or a second tap.\n                event.preventDefault()\n                if (!returning.current) setOpen(true)\n              }}\n              onBlur={(event) => {\n                if (event.relatedTarget === link.current && link.current)\n                  event.preventDefault()\n              }}\n              onKeyDown={(event) => {\n                if (\n                  event.key === \"Tab\" &&\n                  !event.shiftKey &&\n                  open &&\n                  link.current\n                ) {\n                  event.preventDefault()\n                  link.current.focus()\n                }\n              }}\n              onClick={() => {\n                setOpen(!closeOnTap.current)\n                closeOnTap.current = false\n              }}\n            >\n              이승민\n            </Button>\n          </HoverCardTrigger>\n          <HoverCardContent\n            id={id + \"-preview\"}\n            className=\"flex w-60 items-start gap-3 p-4\"\n            collisionPadding={12}\n            sideOffset={8}\n            onEscapeKeyDown={(e) => {\n              e.preventDefault()\n              close()\n            }}\n            onPointerLeave={(event) => {\n              if (link.current === document.activeElement)\n                event.preventDefault()\n            }}\n          >\n            <span\n              aria-hidden\n              className=\"grid size-9 place-items-center rounded-full bg-muted\"\n            >\n              승\n            </span>\n            <div>\n              <p className=\"text-sm font-semibold\">이승민</p>\n              <p className=\"text-xs text-muted-foreground\">\n                프론트엔드 엔지니어\n              </p>\n              <a\n                ref={link}\n                href={\"#\" + id}\n                className=\"mt-2 inline-flex min-h-8 items-center rounded-md text-xs font-medium text-(--ui-secondary-fg,var(--foreground)) underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring\"\n                onClick={(event) => {\n                  event.preventDefault()\n                  setReading(true)\n                  close()\n                }}\n                onBlur={(event) => {\n                  if (event.relatedTarget !== trigger.current) setOpen(false)\n                }}\n                onKeyDown={(event) => {\n                  if (event.key === \"Tab\" && event.shiftKey) {\n                    event.preventDefault()\n                    trigger.current?.focus()\n                  }\n                }}\n              >\n                가이드 요약 읽기\n              </a>\n            </div>\n          </HoverCardContent>\n        </HoverCard>\n      </div>\n      {reading && (\n        <p\n          id={id}\n          role=\"status\"\n          className=\"rounded-xl bg-muted/60 p-3 text-start text-xs/5 break-keep text-muted-foreground\"\n        >\n          컴포넌트를 직접 써 본 뒤 사용법과 설치 코드를 살펴보세요.\n        </p>\n      )}\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/hover-card.tsx"
     }
@@ -42,7 +42,14 @@
           "type",
           "variant",
           "aria-label",
+          "ref",
           "aria-expanded",
+          "aria-controls",
+          "onPointerDown",
+          "onPointerCancel",
+          "onFocus",
+          "onBlur",
+          "onKeyDown",
           "onClick"
         ]
       },
@@ -50,7 +57,12 @@
         "name": "HoverCardContent",
         "path": "@/components/ui/hover-card",
         "props": [
-          "className"
+          "id",
+          "className",
+          "collisionPadding",
+          "sideOffset",
+          "onEscapeKeyDown",
+          "onPointerLeave"
         ]
       }
     ],
@@ -156,6 +168,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -163,6 +180,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
@@ -246,6 +278,16 @@
           {
             "name": "onInteractOutside",
             "type": "((event: PointerDownOutsideEvent | FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onPointerLeave",
+            "type": "React.PointerEventHandler<HTMLDivElement>",
             "optional": true
           },
           {

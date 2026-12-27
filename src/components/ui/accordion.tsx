@@ -22,6 +22,7 @@ function AccordionItem({
   )
 }
 function AccordionTrigger({
+  onClick,
   className,
   children,
   ...props
@@ -30,8 +31,31 @@ function AccordionTrigger({
     <Primitive.Header>
       <Primitive.Trigger
         data-slot="accordion-trigger"
+        onClick={(event) => {
+          onClick?.(event)
+          if (event.defaultPrevented) return
+          const group = event.currentTarget.closest(
+            "[data-lab-accordion]"
+          )?.parentElement
+          // Radix measures the full height on toggle. Reverse a running transition
+          // from its visible edge, not that full measurement.
+          group
+            ?.querySelectorAll<HTMLElement>('[data-slot="accordion-content"]')
+            .forEach((panel) => {
+              if (
+                panel
+                  .getAnimations()
+                  .some((animation) => animation.playState === "running")
+              ) {
+                panel.style.setProperty(
+                  "--accordion-from",
+                  panel.getBoundingClientRect().height + "px"
+                )
+              }
+            })
+        }}
         className={cn(
-          "group flex w-full items-center justify-between gap-2 rounded-xl px-2 py-4 text-start text-sm font-medium outline-offset-2 transition-[background-color,box-shadow] duration-150 ease-out hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 motion-reduce:transition-none",
+          "group flex w-full items-start justify-between gap-2 rounded-xl px-2 py-4 text-start text-sm font-medium outline-offset-2 transition-[background-color,box-shadow] duration-150 ease-out hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50 motion-reduce:transition-none",
           className
         )}
         {...props}
@@ -40,13 +64,14 @@ function AccordionTrigger({
         <ChevronDown
           aria-hidden
           data-slot="accordion-arrow"
-          className="shrink-0 text-muted-foreground"
+          className="mt-px shrink-0 text-muted-foreground"
         />
       </Primitive.Trigger>
     </Primitive.Header>
   )
 }
 function AccordionContent({
+  onAnimationEnd,
   className,
   children,
   ...props
@@ -54,6 +79,11 @@ function AccordionContent({
   return (
     <Primitive.Content
       data-slot="accordion-content"
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget)
+          event.currentTarget.style.removeProperty("--accordion-from")
+        onAnimationEnd?.(event)
+      }}
       className={cn("overflow-hidden text-sm text-muted-foreground", className)}
       {...props}
     >

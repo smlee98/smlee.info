@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/resizable.tsx",
-      "content": "\"use client\"\n\nimport {\n  ResizableHandle,\n  ResizablePanel,\n  ResizablePanelGroup,\n} from \"@/components/ui/resizable\"\n\nexport default function Example() {\n  return (\n    <ResizablePanelGroup\n      orientation=\"horizontal\"\n      className=\"min-h-28 max-w-64 overflow-hidden rounded-2xl border bg-background\"\n    >\n      <ResizablePanel id=\"left\" defaultSize=\"52%\" minSize=\"25%\">\n        <div className=\"grid size-full place-items-center text-xs\">\n          미리보기\n        </div>\n      </ResizablePanel>\n      <ResizableHandle withHandle aria-label=\"패널 너비 조절\" />\n      <ResizablePanel id=\"right\" minSize=\"25%\">\n        <div className=\"grid size-full place-items-center bg-muted text-xs\">\n          설정\n        </div>\n      </ResizablePanel>\n    </ResizablePanelGroup>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId } from \"react\"\n\nimport {\n  ResizableHandle,\n  ResizablePanel,\n  ResizablePanelGroup,\n} from \"@/components/ui/resizable\"\n\nexport default function Example() {\n  const id = useId()\n  return (\n    <ResizablePanelGroup\n      orientation=\"horizontal\"\n      resizeTargetMinimumSize={{ coarse: 40, fine: 24 }}\n      className=\"min-h-28 max-w-64 overflow-hidden rounded-2xl border bg-background\"\n    >\n      <ResizablePanel id={id + \"-left\"} defaultSize=\"52%\" minSize=\"25%\">\n        <div className=\"grid size-full place-items-center text-xs\">\n          미리보기\n        </div>\n      </ResizablePanel>\n      <ResizableHandle\n        withHandle\n        aria-label=\"패널 너비 조절\"\n        title=\"두 번 눌러 처음 너비로 돌리기\"\n      />\n      <ResizablePanel id={id + \"-right\"} defaultSize=\"48%\" minSize=\"25%\">\n        <div className=\"grid size-full place-items-center bg-muted text-xs\">\n          설정\n        </div>\n      </ResizablePanel>\n    </ResizablePanelGroup>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/resizable.tsx"
     }
@@ -22,6 +22,7 @@
         "path": "@/components/ui/resizable",
         "props": [
           "orientation",
+          "resizeTargetMinimumSize",
           "className"
         ]
       },
@@ -39,7 +40,8 @@
         "path": "@/components/ui/resizable",
         "props": [
           "withHandle",
-          "aria-label"
+          "aria-label",
+          "title"
         ]
       }
     ],
@@ -208,6 +210,11 @@
           {
             "name": "style",
             "type": "CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
             "optional": true
           },
           {

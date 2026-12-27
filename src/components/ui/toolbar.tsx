@@ -45,7 +45,7 @@ export function ToolbarToggleItem({
       data-slot="toolbar-toggle-item"
       className={cn(
         toggleVariants({ size: "sm" }),
-        "bg-transparent",
+        "bg-transparent focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-card pointer-coarse:h-9 pointer-coarse:min-w-9",
         className
       )}
       {...props}

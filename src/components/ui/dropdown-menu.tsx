@@ -41,6 +41,7 @@ function DropdownMenuContent({
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
         data-slot="dropdown-menu-content"
+        collisionPadding={12}
         data-ui-floating=""
         sideOffset={sideOffset}
         align={align}

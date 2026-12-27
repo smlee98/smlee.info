@@ -4,17 +4,21 @@
   "title": "Modal",
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [
-    "lucide-react"
+    "lucide-react",
+    "sonner"
   ],
   "registryDependencies": [
     "https://smlee.info/r/button.json",
     "https://smlee.info/r/dialog.json",
-    "https://smlee.info/r/input.json"
+    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/sonner.json",
+    "https://smlee.info/r/textarea.json",
+    "https://smlee.info/r/use-toast-options.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/modal.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Pencil } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogFooter,\n  DialogHeader,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport { Input } from \"@/components/ui/input\"\n\nexport default function Example({\n  backdrop = \"opaque\",\n  width = 360,\n  placement = \"center\",\n}: {\n  backdrop?: \"opaque\" | \"blur\" | \"transparent\"\n  width?: 360 | 420 | 512\n  placement?: \"center\" | \"top\" | \"bottom\"\n} = {}) {\n  const [name, setName] = useState(\"이승민\")\n  const [open, setOpen] = useState(false)\n  const [draft, edit] = useState(name)\n  return (\n    <Dialog\n      open={open}\n      onOpenChange={(next) => {\n        if (next) edit(name)\n        setOpen(next)\n      }}\n    >\n      <DialogTrigger asChild>\n        <Button\n          variant=\"ghost\"\n          aria-label=\"프로필 보기\"\n          className=\"h-auto gap-3 rounded-2xl px-3 py-2\"\n        >\n          <span\n            aria-hidden\n            className=\"grid size-10 place-items-center rounded-full bg-sky-100 text-base font-semibold text-sky-900\"\n          >\n            {name.slice(0, 1)}\n          </span>\n          <span className=\"grid min-w-0 gap-0.5 text-start\">\n            <strong className=\"max-w-32 truncate\">{name}</strong>\n            <span className=\"text-xs text-muted-foreground\">프로필 편집</span>\n          </span>\n          <Pencil className=\"ms-2 text-muted-foreground\" />\n        </Button>\n      </DialogTrigger>\n      <DialogContent\n        overlayVariant={backdrop}\n        className={\n          placement === \"center\"\n            ? undefined\n            : placement === \"top\"\n              ? \"top-4 translate-y-0\"\n              : \"top-auto bottom-4 translate-y-0\"\n        }\n        style={{ maxWidth: \"min(calc(100% - 2rem), \" + width + \"px)\" }}\n      >\n        <DialogHeader>\n          <DialogTitle>내 프로필</DialogTitle>\n          <DialogDescription>팀원에게 보이는 이름을 바꿔요.</DialogDescription>\n        </DialogHeader>\n        <form\n          className=\"grid gap-5\"\n          onSubmit={(event) => {\n            event.preventDefault()\n            if (draft.trim()) {\n              setName(draft.trim())\n              setOpen(false)\n            }\n          }}\n        >\n          <label className=\"grid gap-2 text-sm font-medium\">\n            이름\n            <Input\n              required\n              maxLength={24}\n              value={draft}\n              onChange={(event) => edit(event.target.value)}\n            />\n          </label>\n          <DialogFooter>\n            <DialogClose asChild>\n              <Button type=\"button\" variant=\"secondary\">\n                취소\n              </Button>\n            </DialogClose>\n            <Button type=\"submit\" disabled={!draft.trim()}>\n              저장\n            </Button>\n          </DialogFooter>\n        </form>\n      </DialogContent>\n    </Dialog>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { Pencil } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogFooter,\n  DialogHeader,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport { Input } from \"@/components/ui/input\"\nimport { Textarea } from \"@/components/ui/textarea\"\n\nfunction trackViewport(panel: HTMLDivElement | null) {\n  const viewport = window.visualViewport\n  if (!panel || !viewport) return\n  function update() {\n    panel?.style.setProperty(\"--view-top\", (viewport?.offsetTop ?? 0) + \"px\")\n    panel?.style.setProperty(\n      \"--view-height\",\n      (viewport?.height ?? window.innerHeight) + \"px\"\n    )\n  }\n  update()\n  viewport.addEventListener(\"resize\", update)\n  viewport.addEventListener(\"scroll\", update)\n  return () => {\n    viewport.removeEventListener(\"resize\", update)\n    viewport.removeEventListener(\"scroll\", update)\n  }\n}\n\nexport default function Example({\n  backdrop = \"opaque\",\n  width = 360,\n  placement = \"center\",\n}: {\n  backdrop?: \"opaque\" | \"blur\" | \"transparent\"\n  width?: 360 | 420 | 512\n  placement?: \"center\" | \"top\" | \"bottom\"\n} = {}) {\n  const [name, setName] = useState(\"이승민\")\n  const [open, setOpen] = useState(false)\n  const [draft, edit] = useState(name)\n  const [intro, saveIntro] = useState(\"\")\n  const [description, setDescription] = useState(\"\")\n  const saved = useRef(false)\n  const options = useToastOptions()\n  return (\n    <Dialog\n      open={open}\n      onOpenChange={(next) => {\n        if (next) {\n          saved.current = false\n          edit(name)\n          setDescription(intro)\n        }\n        setOpen(next)\n      }}\n    >\n      <DialogTrigger asChild>\n        <Button\n          variant=\"ghost\"\n          aria-label=\"프로필 보기\"\n          className=\"h-auto gap-3 rounded-2xl px-3 py-2\"\n        >\n          <span\n            aria-hidden\n            className=\"grid size-10 place-items-center rounded-full bg-sky-100 text-base font-semibold text-sky-900\"\n          >\n            {Array.from(name)[0]}\n          </span>\n          <span className=\"grid min-w-0 gap-0.5 text-start\">\n            <strong className=\"max-w-32 truncate\">{name}</strong>\n            <span className=\"max-w-40 truncate text-xs text-muted-foreground\">\n              {intro || \"프로필 편집\"}\n            </span>\n          </span>\n          <Pencil className=\"ms-2 text-muted-foreground\" />\n        </Button>\n      </DialogTrigger>\n      <DialogContent\n        overlayVariant={backdrop}\n        ref={trackViewport}\n        className=\"flex max-h-[calc(var(--view-height,100dvh)-2rem)] flex-col gap-4 p-5\"\n        style={{\n          maxWidth: \"min(calc(100% - 2rem), \" + width + \"px)\",\n          top:\n            placement === \"center\"\n              ? \"calc(var(--view-top,0px) + var(--view-height,100dvh) / 2)\"\n              : placement === \"top\"\n                ? \"calc(var(--view-top,0px) + 1rem)\"\n                : \"calc(var(--view-top,0px) + var(--view-height,100dvh) - 1rem)\",\n          translate:\n            placement === \"center\"\n              ? undefined\n              : placement === \"top\"\n                ? \"-50% 0\"\n                : \"-50% -100%\",\n        }}\n      >\n        <DialogHeader>\n          <DialogTitle>내 프로필</DialogTitle>\n          <DialogDescription>\n            팀원에게 보이는 이름과 소개를 바꿔요.\n          </DialogDescription>\n        </DialogHeader>\n        <form\n          className=\"flex min-h-0 flex-col gap-3\"\n          onSubmit={(event) => {\n            event.preventDefault()\n            if (draft.trim() && !saved.current) {\n              saved.current = true\n              saveIntro(description.trim())\n              toast.success(\"프로필을 저장했어요.\", options(\"profile\"))\n              setName(draft.trim())\n              setOpen(false)\n            }\n          }}\n        >\n          <div className=\"-mx-1 grid min-h-16 gap-4 overflow-y-auto overscroll-contain p-1\">\n            <label className=\"grid gap-2 text-sm font-medium\">\n              이름\n              <Input\n                required\n                aria-invalid={!draft.trim() || undefined}\n                maxLength={24}\n                value={draft}\n                onChange={(event) => edit(event.target.value)}\n              />\n            </label>\n            {!draft.trim() && (\n              <p\n                role=\"alert\"\n                className=\"text-xs text-(--ui-error-text,var(--destructive))\"\n              >\n                표시할 이름을 입력해 주세요.\n              </p>\n            )}\n            <label className=\"grid gap-2 text-sm font-medium\">\n              한 줄 소개\n              <Textarea\n                rows={2}\n                maxLength={100}\n                value={description}\n                onChange={(e) => setDescription(e.target.value)}\n                placeholder=\"어떤 일을 하는지 알려 주세요.\"\n                className=\"max-h-40 min-h-20 resize-none\"\n              />\n            </label>\n          </div>\n          <DialogFooter className=\"shrink-0 flex-row justify-end pt-1\">\n            <DialogClose asChild>\n              <Button type=\"button\" variant=\"secondary\">\n                취소\n              </Button>\n            </DialogClose>\n            <Button type=\"submit\" disabled={!draft.trim()}>\n              저장\n            </Button>\n          </DialogFooter>\n        </form>\n      </DialogContent>\n    </Dialog>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/modal.tsx"
     }
@@ -52,6 +56,7 @@
         "path": "@/components/ui/dialog",
         "props": [
           "overlayVariant",
+          "ref",
           "className",
           "style"
         ]
@@ -76,15 +81,30 @@
         "path": "@/components/ui/input",
         "props": [
           "required",
+          "aria-invalid",
           "maxLength",
           "value",
           "onChange"
         ]
       },
       {
+        "name": "Textarea",
+        "path": "@/components/ui/textarea",
+        "props": [
+          "rows",
+          "maxLength",
+          "value",
+          "onChange",
+          "placeholder",
+          "className"
+        ]
+      },
+      {
         "name": "DialogFooter",
         "path": "@/components/ui/dialog",
-        "props": []
+        "props": [
+          "className"
+        ]
       },
       {
         "name": "DialogClose",
@@ -196,6 +216,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -203,6 +228,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
@@ -554,6 +594,11 @@
             "optional": true
           },
           {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
             "name": "onInput",
             "type": "React.InputEventHandler<HTMLInputElement>",
             "optional": true
@@ -591,6 +636,112 @@
           {
             "name": "onClick",
             "type": "React.MouseEventHandler<HTMLInputElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Textarea",
+        "path": "@/components/ui/textarea",
+        "fields": [
+          {
+            "name": "maxLength",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "rows",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "React.ChangeEventHandler<HTMLTextAreaElement, HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "onCompositionStart",
+            "type": "React.CompositionEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLTextAreaElement>",
             "optional": true
           }
         ]
@@ -670,5 +821,6 @@
       }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

@@ -39,6 +39,7 @@ function PaginationLink({
 }) {
   return (
     <a
+      data-slot="pagination-link"
       aria-current={isActive ? "page" : undefined}
       className={cn(
         buttonVariants({ size, variant: isActive ? "default" : "ghost" }),

@@ -12,7 +12,7 @@
   "files": [
     {
       "path": "src/features/system/examples/sidebar.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Blocks, NotebookText } from \"lucide-react\"\n\nimport {\n  Sidebar,\n  SidebarContent,\n  SidebarMenu,\n  SidebarMenuButton,\n  SidebarMenuItem,\n  SidebarProvider,\n  SidebarTrigger,\n} from \"@/components/ui/sidebar\"\n\nexport default function Example() {\n  const [section, select] = useState(\"컴포넌트\")\n  return (\n    <SidebarProvider\n      defaultOpen={false}\n      keyboardShortcut={false}\n      persistOpenState={false}\n      className=\"relative min-h-40 max-w-full overflow-hidden rounded-2xl bg-card shadow-xs\"\n      style={{ \"--sidebar-width\": \"9rem\" } as React.CSSProperties}\n    >\n      <Sidebar\n        collapsible=\"icon\"\n        variant=\"floating\"\n        className=\"absolute h-full\"\n      >\n        <SidebarContent>\n          <SidebarMenu className=\"p-2\">\n            <SidebarMenuItem>\n              <SidebarMenuButton\n                type=\"button\"\n                isActive={section === \"컴포넌트\"}\n                aria-pressed={section === \"컴포넌트\"}\n                onClick={() => select(\"컴포넌트\")}\n              >\n                <Blocks />\n                <span>컴포넌트</span>\n              </SidebarMenuButton>\n            </SidebarMenuItem>\n            <SidebarMenuItem>\n              <SidebarMenuButton\n                type=\"button\"\n                isActive={section === \"블로그\"}\n                aria-pressed={section === \"블로그\"}\n                onClick={() => select(\"블로그\")}\n              >\n                <NotebookText />\n                <span>블로그</span>\n              </SidebarMenuButton>\n            </SidebarMenuItem>\n          </SidebarMenu>\n        </SidebarContent>\n      </Sidebar>\n      <div className=\"min-w-0 flex-1 p-2\">\n        <div className=\"flex items-center gap-1 text-xs font-medium\">\n          <SidebarTrigger aria-label=\"사이드바 토글\" />\n          <span>\n            작업실{\" \"}\n            <span className=\"font-normal text-muted-foreground md:hidden\">\n              · 메뉴\n            </span>\n          </span>\n        </div>\n        <div className=\"grid gap-1 p-2 pt-3 text-sm\">\n          <strong>{section === \"블로그\" ? \"블로그 초안\" : \"내 문서\"}</strong>\n          <span className=\"text-xs text-muted-foreground\">\n            {section === \"블로그\"\n              ? \"발행을 기다리는 글 2개\"\n              : \"최근에 편집한 파일 3개\"}\n          </span>\n        </div>\n      </div>\n    </SidebarProvider>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Blocks, NotebookText } from \"lucide-react\"\n\nimport {\n  Sidebar,\n  SidebarContent,\n  SidebarMenu,\n  SidebarMenuButton,\n  SidebarMenuItem,\n  SidebarMenuSub,\n  SidebarMenuSubButton,\n  SidebarMenuSubItem,\n  SidebarProvider,\n  SidebarTrigger,\n} from \"@/components/ui/sidebar\"\n\nexport default function Example() {\n  const [section, select] = useState(\"컴포넌트\")\n  const [folder, setFolder] = useState(\"내 문서\")\n  const documents =\n    section === \"블로그\"\n      ? [\"날짜 입력 다듬기\", \"처음 만드는 차트\"]\n      : folder === \"보관함\"\n        ? [\"버튼 초안\", \"이전 색상표\", \"버전 1 안내\", \"아이콘 원본\"]\n        : [\"버튼 사용법\", \"입력창 규칙\", \"색상 가이드\"]\n  return (\n    <SidebarProvider\n      defaultOpen={false}\n      keyboardShortcut={false}\n      persistOpenState={false}\n      className=\"relative min-h-36 max-w-full overflow-hidden rounded-2xl bg-card shadow-xs md:min-h-52\"\n      style={{ \"--sidebar-width\": \"9rem\" } as React.CSSProperties}\n    >\n      <Sidebar\n        collapsible=\"icon\"\n        variant=\"floating\"\n        className=\"absolute h-full\"\n      >\n        <SidebarContent>\n          <SidebarMenu className=\"p-2\">\n            <SidebarMenuItem>\n              <SidebarMenuButton\n                type=\"button\"\n                aria-label=\"컴포넌트\"\n                tooltip={\"컴포넌트 · \" + folder}\n                isActive={section === \"컴포넌트\"}\n                aria-pressed={section === \"컴포넌트\"}\n                onClick={() => select(\"컴포넌트\")}\n              >\n                <Blocks />\n                <span>컴포넌트</span>\n              </SidebarMenuButton>\n              {section === \"컴포넌트\" && (\n                <SidebarMenuSub className=\"my-1\">\n                  {[\"내 문서\", \"보관함\"].map((item) => (\n                    <SidebarMenuSubItem key={item}>\n                      <SidebarMenuSubButton asChild isActive={folder === item}>\n                        <button\n                          type=\"button\"\n                          aria-current={folder === item ? \"page\" : undefined}\n                          onClick={() => setFolder(item)}\n                          className=\"w-full pointer-coarse:h-10\"\n                        >\n                          {item}\n                        </button>\n                      </SidebarMenuSubButton>\n                    </SidebarMenuSubItem>\n                  ))}\n                </SidebarMenuSub>\n              )}\n            </SidebarMenuItem>\n            <SidebarMenuItem>\n              <SidebarMenuButton\n                type=\"button\"\n                aria-label=\"블로그\"\n                tooltip=\"블로그\"\n                isActive={section === \"블로그\"}\n                aria-pressed={section === \"블로그\"}\n                onClick={() => select(\"블로그\")}\n              >\n                <NotebookText />\n                <span>블로그</span>\n              </SidebarMenuButton>\n            </SidebarMenuItem>\n          </SidebarMenu>\n        </SidebarContent>\n      </Sidebar>\n      <div className=\"min-w-0 flex-1 p-2\">\n        <div className=\"flex items-center gap-1 text-xs font-medium\">\n          <SidebarTrigger aria-label=\"사이드바 토글\" />\n          <span>\n            {section}{\" \"}\n            <span className=\"font-normal text-muted-foreground md:hidden\">\n              · 메뉴\n            </span>\n          </span>\n        </div>\n        <div className=\"grid gap-1 px-2 pt-2 text-sm\">\n          <strong>{section === \"블로그\" ? \"블로그 초안\" : folder}</strong>\n          <span className=\"text-xs text-muted-foreground\">\n            {section === \"블로그\"\n              ? \"발행을 기다리는 글 \"\n              : folder === \"보관함\"\n                ? \"보관한 문서 \"\n                : \"최근에 편집한 파일 \"}\n            {documents.length}개\n          </span>\n          <ul className=\"mt-1 divide-y divide-border/60 text-xs\">\n            {documents.map((title) => (\n              <li key={title} className=\"py-1.5 break-keep\">\n                {title}\n              </li>\n            ))}\n          </ul>\n        </div>\n      </div>\n    </SidebarProvider>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/sidebar.tsx"
     }
@@ -61,9 +61,33 @@
         "path": "@/components/ui/sidebar",
         "props": [
           "type",
+          "aria-label",
+          "tooltip",
           "isActive",
           "aria-pressed",
           "onClick"
+        ]
+      },
+      {
+        "name": "SidebarMenuSub",
+        "path": "@/components/ui/sidebar",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "name": "SidebarMenuSubItem",
+        "path": "@/components/ui/sidebar",
+        "props": [
+          "key"
+        ]
+      },
+      {
+        "name": "SidebarMenuSubButton",
+        "path": "@/components/ui/sidebar",
+        "props": [
+          "asChild",
+          "isActive"
         ]
       },
       {
@@ -317,6 +341,107 @@
           {
             "name": "onClick",
             "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SidebarMenuSub",
+        "path": "@/components/ui/sidebar",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLUListElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLUListElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SidebarMenuSubItem",
+        "path": "@/components/ui/sidebar",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLLIElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLLIElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SidebarMenuSubButton",
+        "path": "@/components/ui/sidebar",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\"",
+            "optional": true,
+            "defaultValue": "\"md\""
+          },
+          {
+            "name": "isActive",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLAnchorElement>",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLAnchorElement>",
             "optional": true
           }
         ]

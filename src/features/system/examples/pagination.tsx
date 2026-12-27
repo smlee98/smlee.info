@@ -5,12 +5,58 @@ import { useId, useState } from "react"
 import {
   Pagination,
   PaginationContent,
+  PaginationEllipsis,
   PaginationItem,
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination"
 
+const guides = [
+  "시작하기",
+  "첫 화면",
+  "색상 선택",
+  "팀 초대",
+  "프로필 편집",
+  "폴더 만들기",
+  "공유하기",
+  "접근 권한",
+  "내보내기",
+  "작업 내역",
+  "알림 설정",
+  "도움말",
+  "검색어 사용",
+  "분류하기",
+  "정렬 순서",
+  "단축키",
+  "저장과 복구",
+  "보관함",
+  "문서 작성",
+  "사진 추가",
+  "링크 공유",
+  "버전 비교",
+  "변경 제안",
+  "검토 요청",
+  "자동 저장",
+  "오프라인 편집",
+  "작업 기록",
+  "댓글 달기",
+  "멘션하기",
+  "팀과 공유",
+  "일정 등록",
+  "기간 선택",
+  "주간 요약",
+  "자료 보관",
+  "연결 해제",
+  "문의하기",
+]
+const size = 3
+const last = Math.ceil(guides.length / size)
+function pageNumbers(current: number) {
+  if (current <= 3) return [1, 2, 3, null, last]
+  if (current >= last - 2) return [1, null, last - 2, last - 1, last]
+  return [1, null, current, null, last]
+}
 export default function Example() {
   const id = useId()
   const [page, setPage] = useState(1)
@@ -18,38 +64,23 @@ export default function Example() {
     href: "#" + id,
     onClick: (e: React.MouseEvent) => {
       e.preventDefault()
-      setPage(Math.max(1, Math.min(4, value)))
+      setPage(Math.max(1, Math.min(last, value)))
     },
   })
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex w-full max-w-72 flex-col items-center gap-3 tabular-nums">
       <ul id={id} className="grid w-full gap-2.5 px-2 text-sm">
-        {[
-          "시작하기",
-          "첫 화면",
-          "색상 선택",
-          "팀 초대",
-          "프로필 편집",
-          "폴더 만들기",
-          "공유하기",
-          "접근 권한",
-          "내보내기",
-          "작업 내역",
-          "알림 설정",
-          "도움말",
-        ]
-          .slice((page - 1) * 3, page * 3)
-          .map((item, i) => (
-            <li key={item} className="flex items-center gap-3">
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {String((page - 1) * 3 + i + 1).padStart(2, "0")}
-              </span>
-              {item}
-            </li>
-          ))}
+        {guides.slice((page - 1) * size, page * size).map((item, i) => (
+          <li key={item} className="flex items-center gap-3">
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {String((page - 1) * size + i + 1).padStart(2, "0")}
+            </span>
+            {item}
+          </li>
+        ))}
       </ul>
       <Pagination>
-        <PaginationContent>
+        <PaginationContent className="grid w-full grid-cols-7 gap-0.5 [&_a]:h-10 [&_a]:w-full [&_a]:p-0 [&_a]:text-[13px]">
           <PaginationItem>
             <PaginationPrevious
               {...link(page - 1)}
@@ -57,24 +88,28 @@ export default function Example() {
               tabIndex={page === 1 ? -1 : 0}
             />
           </PaginationItem>
-          {[1, 2, 3, 4].map((i) => (
-            <PaginationItem key={i}>
-              <PaginationLink {...link(i)} isActive={page === i}>
-                {i}
-              </PaginationLink>
+          {pageNumbers(page).map((i, index) => (
+            <PaginationItem key={i ?? "gap-" + index}>
+              {i === null ? (
+                <PaginationEllipsis className="grid h-10 w-full place-items-center text-muted-foreground" />
+              ) : (
+                <PaginationLink {...link(i)} isActive={page === i}>
+                  {i}
+                </PaginationLink>
+              )}
             </PaginationItem>
           ))}
           <PaginationItem>
             <PaginationNext
               {...link(page + 1)}
-              aria-disabled={page === 4}
-              tabIndex={page === 4 ? -1 : 0}
+              aria-disabled={page === last}
+              tabIndex={page === last ? -1 : 0}
             />
           </PaginationItem>
         </PaginationContent>
       </Pagination>
       <span className="text-xs text-muted-foreground" role="status">
-        {page} / 4 페이지
+        {page} / {last} 페이지
       </span>
     </div>
   )

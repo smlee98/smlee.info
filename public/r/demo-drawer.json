@@ -11,7 +11,7 @@
   "files": [
     {
       "path": "src/features/system/examples/drawer.tsx",
-      "content": "\"use client\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Drawer,\n  DrawerContent,\n  DrawerDescription,\n  DrawerHeader,\n  DrawerTitle,\n  DrawerTrigger,\n} from \"@/components/ui/drawer\"\n\nexport default function Example() {\n  return (\n    <div className=\"grid w-full max-w-64 justify-items-center gap-3 text-center\">\n      <div className=\"grid gap-1\">\n        <p className=\"text-sm font-semibold\">드립백 9개 외 2개</p>\n        <p className=\"text-xs text-muted-foreground\">배송 준비 중</p>\n      </div>\n      <Drawer>\n        <DrawerTrigger asChild>\n          <Button variant=\"outline\">주문 내역 보기</Button>\n        </DrawerTrigger>\n        <DrawerContent side=\"right\">\n          <DrawerHeader>\n            <DrawerTitle>주문 내역</DrawerTitle>\n            <DrawerDescription>배송 준비 중인 주문이에요.</DrawerDescription>\n          </DrawerHeader>\n          <ul className=\"space-y-2\">\n            {[\"드립백 9개\", \"스테인리스 텀블러\", \"디카페인 원두\"].map((i) => (\n              <li className=\"rounded-xl bg-muted p-3\" key={i}>\n                {i}\n              </li>\n            ))}\n          </ul>\n        </DrawerContent>\n      </Drawer>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Drawer,\n  DrawerContent,\n  DrawerDescription,\n  DrawerHeader,\n  DrawerTitle,\n  DrawerTrigger,\n} from \"@/components/ui/drawer\"\n\nconst products = [\n  { title: \"드립백 9개\", option: \"미디엄 로스트 · 9개입\", price: 13500 },\n  { title: \"스테인리스 텀블러\", option: \"실버 · 350ml\", price: 24000 },\n  { title: \"디카페인 원두\", option: \"홀빈 · 200g\", price: 16000 },\n]\nconst cost = products.reduce((sum, item) => sum + item.price, 0)\nconst won = (amount: number) => amount.toLocaleString(\"ko-KR\") + \"원\"\nexport default function Example() {\n  return (\n    <div className=\"grid w-full max-w-64 justify-items-center gap-3 text-center\">\n      <div className=\"grid gap-1\">\n        <p className=\"text-sm font-semibold\">드립백 9개 외 2개</p>\n        <p className=\"text-xs text-muted-foreground\">배송 준비 중</p>\n      </div>\n      <Drawer>\n        <DrawerTrigger asChild>\n          <Button variant=\"outline\">주문 내역 보기</Button>\n        </DrawerTrigger>\n        <DrawerContent side=\"right\" scrollLabel=\"주문 상세 내용\">\n          <DrawerHeader className=\"sticky top-0 z-10 shrink-0 border-b border-border/70 bg-popover ps-0 pe-9\">\n            <DrawerTitle>주문 내역</DrawerTitle>\n            <DrawerDescription>배송 준비 중인 주문이에요.</DrawerDescription>\n          </DrawerHeader>\n          <ul className=\"shrink-0 divide-y divide-border/60 px-1\">\n            {products.map(({ title, option, price }) => (\n              <li className=\"grid gap-1 py-4\" key={title}>\n                <span className=\"font-medium\">{title}</span>\n                <span className=\"text-xs text-muted-foreground\">{option}</span>\n                <strong className=\"mt-1 tabular-nums\">{won(price)}</strong>\n              </li>\n            ))}\n          </ul>\n          <dl className=\"grid shrink-0 grid-cols-[1fr_auto] gap-3 rounded-2xl bg-muted/50 p-4 text-[13px] [&_dd]:text-end [&_dd]:tabular-nums\">\n            <dt>상품 금액</dt>\n            <dd>{won(cost)}</dd>\n            <dt>배송비</dt>\n            <dd>무료</dd>\n            <dt className=\"font-semibold\">결제 금액</dt>\n            <dd className=\"font-semibold\">{won(cost)}</dd>\n          </dl>\n          <section className=\"grid shrink-0 gap-2 px-1 pb-4 text-sm\">\n            <h3 className=\"font-semibold\">배송과 반품</h3>\n            <p className=\"text-[13px]/6 break-keep text-muted-foreground\">\n              상품 세 가지를 한 번에 보내요. 발송 후 이틀 안에 받아볼 수 있어요.\n            </p>\n            <p className=\"text-[13px]/6 break-keep text-muted-foreground\">\n              포장을 열기 전이라면 상품을 받은 날부터 7일 안에 반품을 신청할 수\n              있어요.\n            </p>\n          </section>\n        </DrawerContent>\n      </Drawer>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/drawer.tsx"
     }
@@ -41,13 +41,16 @@
         "name": "DrawerContent",
         "path": "@/components/ui/drawer",
         "props": [
-          "side"
+          "side",
+          "scrollLabel"
         ]
       },
       {
         "name": "DrawerHeader",
         "path": "@/components/ui/drawer",
-        "props": []
+        "props": [
+          "className"
+        ]
       },
       {
         "name": "DrawerTitle",
@@ -162,6 +165,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -169,6 +177,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
@@ -283,6 +306,16 @@
           {
             "name": "showCloseButton",
             "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "footer",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "scrollLabel",
+            "type": "string",
             "optional": true
           },
           {

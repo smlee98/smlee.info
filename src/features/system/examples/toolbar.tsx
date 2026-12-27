@@ -24,7 +24,7 @@ export default function Example() {
   return (
     <div className="grid justify-items-center gap-5">
       <p
-        className="w-full"
+        className="w-full underline-offset-4"
         style={{
           textAlign: align === "left" ? "left" : "center",
           fontWeight: value.includes("b") ? 700 : 400,
@@ -36,6 +36,8 @@ export default function Example() {
       </p>
       <Toolbar aria-label="글자 모양">
         <ToolbarToggleGroup
+          aria-label="서식"
+          className="flex gap-0.5"
           type="multiple"
           value={value}
           onValueChange={setValue}
@@ -52,6 +54,8 @@ export default function Example() {
         </ToolbarToggleGroup>
         <ToolbarSeparator />
         <ToolbarToggleGroup
+          aria-label="문단 정렬"
+          className="flex gap-0.5"
           type="single"
           value={align}
           onValueChange={(value) => value && setAlign(value)}

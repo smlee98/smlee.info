@@ -172,13 +172,20 @@ export function BottomTab({
   function track(event: PointerEvent<HTMLDivElement>) {
     const pending = gesture.current
     if (!pending || pending.id !== event.pointerId) return
+    // A short horizontal start can still become a page scroll. Do not
+    // commit to a different destination if the drag leaves the row vertically.
+    const dx = Math.abs(event.clientX - pending.x)
+    const dy = Math.abs(event.clientY - pending.y)
+    if (
+      dy >= 6 &&
+      dy > dx &&
+      (!pending.dragging || dy > event.currentTarget.clientHeight / 2)
+    ) {
+      suppressClick.current = true
+      stop(event)
+      return
+    }
     if (!pending.dragging) {
-      const dx = Math.abs(event.clientX - pending.x)
-      const dy = Math.abs(event.clientY - pending.y)
-      if (dy >= 6 && dy > dx) {
-        gesture.current = null
-        return
-      }
       if (dx < 6 || !targets.current.length) return
       pending.dragging = true
       suppressClick.current = true

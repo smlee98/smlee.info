@@ -149,10 +149,6 @@
   --lab-offset: -8px;
 }
 .ui-toaster[data-x-position="center"]
-  [data-sonner-toast][data-y-position="top"],
-.ui-toaster[data-x-position="center"][data-y-position="bottom"]:not(
-    .ui-toast-demo
-  )
   [data-sonner-toast]:not(
     :has([data-description], [data-button], [data-close-button])
   ) {
@@ -170,18 +166,7 @@
 }
 .ui-toaster[data-y-position="bottom"][data-x-position="center"] {
   --toast-gutter: var(--offset-bottom);
-  bottom: calc(
-    max(var(--toast-gutter), var(--ui-toast-clearance, 0px)) +
-      var(--demo-lift, 0px)
-  );
-}
-/* A positioning demo has its own recipient. Keep its undo control reachable. */
-:root:has(
-    .ui-toaster:not(.ui-toast-demo)[data-y-position="bottom"]
-      [data-sonner-toast][data-visible="true"]:not([data-removed="true"])
-  )
-  .ui-toast-demo[data-y-position="bottom"] {
-  --demo-lift: 5rem;
+  bottom: max(var(--toast-gutter), var(--ui-toast-clearance, 0px));
 }
 @media (max-width: 600px) {
   .ui-toaster[data-y-position="bottom"][data-x-position="center"] {
@@ -234,7 +219,10 @@
   .lab-button > [data-slot="button-label"],
   [data-lab-row],
   [data-slot="dropdown-menu-item"],
+  [data-slot="dropdown-menu-radio-item"],
+  [data-slot="dropdown-menu-checkbox-item"],
+  [data-slot="context-menu-item"],
   [data-slot="select-item"] {
-    transition: none;
+    transition: none !important;
   }
 }

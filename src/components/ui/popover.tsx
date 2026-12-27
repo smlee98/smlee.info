@@ -21,6 +21,7 @@ function PopoverContent({
   className,
   align = "center",
   sideOffset = 8,
+  collisionPadding = 12,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content>) {
   return (
@@ -30,8 +31,9 @@ function PopoverContent({
         data-ui-floating=""
         align={align}
         sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
         className={cn(
-          "z-50 flex w-64 max-w-(--radix-popover-content-available-width) origin-(--radix-popover-content-transform-origin) flex-col gap-3 rounded-3xl bg-popover p-4 text-sm text-popover-foreground shadow-(--ui-shadow-overlay) ring-1 ring-foreground/6 outline-hidden dark:ring-foreground/12",
+          "z-50 flex max-h-(--radix-popover-content-available-height) w-64 max-w-(--radix-popover-content-available-width) origin-(--radix-popover-content-transform-origin) flex-col gap-3 overflow-y-auto overscroll-contain rounded-3xl bg-popover p-4 text-sm text-popover-foreground shadow-(--ui-shadow-overlay) ring-1 ring-foreground/6 outline-hidden dark:ring-foreground/12",
           className
         )}
         {...props}

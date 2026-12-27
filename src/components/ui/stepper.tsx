@@ -36,6 +36,7 @@ export function Stepper({
               type="button"
               disabled={!onValueChange || disabled}
               onClick={() => onValueChange?.(id)}
+              data-slot="stepper-step"
               aria-current={id === value ? "step" : undefined}
               className="group flex w-full flex-col items-center gap-1.5 rounded-xl p-1.5 text-xs font-medium text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring enabled:hover:bg-muted aria-current:text-foreground"
             >
@@ -43,14 +44,17 @@ export function Stepper({
                 className={cn(
                   "grid size-8 place-items-center rounded-full bg-muted",
                   state === "active" &&
-                    "bg-[var(--ui-action,var(--primary))] text-[var(--ui-action-fg,var(--primary-foreground))]",
+                    "bg-[var(--ui-solid,var(--primary))] text-[var(--ui-action-fg,var(--primary-foreground))]",
                   state === "complete" &&
                     "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
                   state === "error" && "bg-destructive/15 text-destructive"
                 )}
               >
                 {state === "complete" ? (
-                  <Check className="size-4" aria-label="완료" />
+                  <>
+                    <Check className="size-4" aria-hidden />
+                    <span className="sr-only">{index + 1}단계 완료</span>
+                  </>
                 ) : (
                   index + 1
                 )}

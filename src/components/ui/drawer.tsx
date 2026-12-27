@@ -7,6 +7,7 @@ import {
   useState,
   type ComponentProps,
   type PointerEvent,
+  type ReactNode,
 } from "react"
 
 import { cn } from "@/lib/utils"
@@ -55,6 +56,8 @@ function DrawerContent({
   children,
   className,
   side = "bottom",
+  footer,
+  scrollLabel,
   snapPoints = [46, 82],
   snapIndex,
   defaultSnapIndex = 0,
@@ -64,6 +67,8 @@ function DrawerContent({
   onAnimationStart,
   ...props
 }: ComponentProps<typeof SheetContent> & {
+  footer?: ReactNode
+  scrollLabel?: string
   snapPoints?: number[]
   snapIndex?: number
   defaultSnapIndex?: number
@@ -143,7 +148,7 @@ function DrawerContent({
           : style
       }
       className={cn(
-        "min-h-0 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]",
+        "min-h-0 overflow-hidden px-4 pb-[max(1rem,env(safe-area-inset-bottom))]",
         side === "bottom" && "max-h-[95dvh]",
         delta === null
           ? "transition-[height,translate] duration-(--ui-settle) ease-(--ui-ease) motion-reduce:transition-none"
@@ -154,7 +159,7 @@ function DrawerContent({
       {side === "bottom" && (
         <button
           type="button"
-          className="mx-auto grid h-8 w-16 shrink-0 touch-none place-items-center rounded-full select-none focus-visible:outline-2 focus-visible:outline-ring"
+          className="mx-auto grid h-9 w-20 shrink-0 touch-none place-items-center rounded-full select-none focus-visible:outline-2 focus-visible:outline-ring"
           aria-label="높이 조절"
           onPointerDown={(event) => {
             if (event.button !== 0 || !event.isPrimary || drag.current) return
@@ -186,9 +191,20 @@ function DrawerContent({
           <span className="h-1 w-10 rounded-full bg-muted-foreground/30" />
         </button>
       )}
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain">
+      <div
+        data-slot="drawer-body"
+        role={scrollLabel ? "region" : undefined}
+        tabIndex={scrollLabel ? 0 : undefined}
+        aria-label={scrollLabel}
+        className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      >
         {children}
       </div>
+      {footer && (
+        <DrawerFooter className="mt-0 shrink-0 border-t border-border/70 px-0 pt-3 pb-0">
+          {footer}
+        </DrawerFooter>
+      )}
     </SheetContent>
   )
 }

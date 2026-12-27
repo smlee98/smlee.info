@@ -7,12 +7,13 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "https://smlee.info/r/button.json"
+    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/checkbox.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/app-layout.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { CalendarDays, LayoutGrid, PanelLeft, Settings } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\n\nconst sections = [\n  { label: \"요약\", Icon: LayoutGrid, message: \"새 작업 3개가 있어요.\" },\n  { label: \"일정\", Icon: CalendarDays, message: \"오늘 일정은 없어요.\" },\n  { label: \"설정\", Icon: Settings, message: \"작업 공간을 관리할 수 있어요.\" },\n]\nexport default function Example() {\n  const [expanded, toggle] = useState(true)\n  const [active, setActive] = useState(0)\n  return (\n    <section\n      aria-label=\"작업 공간\"\n      className=\"grid w-full max-w-xl grid-cols-[auto_1fr] overflow-hidden rounded-2xl bg-popover text-popover-foreground ring-1 ring-border\"\n    >\n      <nav\n        aria-label=\"작업 공간 메뉴\"\n        className=\"flex flex-col gap-1 border-e bg-muted/50 p-2\"\n      >\n        <Button\n          variant=\"ghost\"\n          size=\"icon-sm\"\n          aria-label=\"메뉴 접기 또는 펼치기\"\n          aria-expanded={expanded}\n          onClick={() => toggle(!expanded)}\n        >\n          <PanelLeft />\n        </Button>\n        {sections.map(({ label, Icon }, index) => (\n          <Button\n            key={label}\n            size={expanded ? \"sm\" : \"icon-sm\"}\n            className={expanded ? \"justify-start\" : undefined}\n            variant={active === index ? \"secondary\" : \"ghost\"}\n            aria-label={label}\n            aria-current={active === index ? \"page\" : undefined}\n            onClick={() => setActive(index)}\n          >\n            <Icon />\n            {expanded && label}\n          </Button>\n        ))}\n      </nav>\n      <div className=\"min-w-0 p-4 sm:p-6\" aria-live=\"polite\">\n        <strong className=\"text-sm\">{sections[active].label}</strong>\n        <p className=\"mt-2 text-sm text-muted-foreground\">\n          {sections[active].message}\n        </p>\n      </div>\n    </section>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { CalendarDays, LayoutGrid, PanelLeft, Settings } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Checkbox } from \"@/components/ui/checkbox\"\n\nconst titles = [\"회의 자료 정리\", \"새 글 검토\", \"주간 일정 공유\"]\nconst sections = [\n  { label: \"요약\", Icon: LayoutGrid, message: \"\" },\n  { label: \"일정\", Icon: CalendarDays, message: \"오늘 일정은 없어요.\" },\n  { label: \"설정\", Icon: Settings, message: \"작업 공간을 관리할 수 있어요.\" },\n]\nexport default function Example() {\n  const [expanded, toggle] = useState(true)\n  const [active, setActive] = useState(0)\n  const [tasks, setTasks] = useState(titles)\n  const current = sections[active]\n  return (\n    <section\n      aria-label=\"작업 공간\"\n      className=\"grid h-52 w-full max-w-md grid-cols-[auto_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-2xl bg-popover text-popover-foreground ring-1 ring-border\"\n    >\n      <nav\n        aria-label=\"작업 공간 메뉴\"\n        className=\"flex min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain border-e bg-muted/50 p-2\"\n      >\n        <Button\n          variant=\"ghost\"\n          size=\"icon-sm\"\n          className=\"shrink-0 pointer-coarse:size-10\"\n          aria-label=\"메뉴 접기 또는 펼치기\"\n          aria-expanded={expanded}\n          onClick={() => toggle(!expanded)}\n        >\n          <PanelLeft />\n        </Button>\n        {sections.map(({ label, Icon }, index) => (\n          <Button\n            key={label}\n            size={expanded ? \"sm\" : \"icon-sm\"}\n            className={\n              expanded\n                ? \"shrink-0 justify-start pointer-coarse:h-10\"\n                : \"shrink-0 pointer-coarse:size-10\"\n            }\n            variant={active === index ? \"secondary\" : \"ghost\"}\n            aria-label={label}\n            aria-current={active === index ? \"page\" : undefined}\n            onClick={() => setActive(index)}\n          >\n            <Icon />\n            {expanded && label}\n          </Button>\n        ))}\n      </nav>\n      <div className=\"flex min-h-0 min-w-0 flex-col\">\n        <header className=\"px-3 pt-3 pb-2\">\n          <h3 className=\"text-sm font-semibold\">{current.label}</h3>\n          <p\n            role=\"status\"\n            className=\"mt-1 text-xs/5 break-keep text-muted-foreground\"\n          >\n            {active === 0\n              ? tasks.length\n                ? \"새 작업 \" + tasks.length + \"개가 있어요.\"\n                : \"남은 작업이 없어요.\"\n              : current.message}\n          </p>\n        </header>\n        {active === 0 && (\n          <ul\n            aria-label=\"새 작업\"\n            className=\"min-h-0 divide-y divide-border/60 overflow-y-auto overscroll-contain px-3 pb-2\"\n          >\n            {titles.map((label) => (\n              <li key={label}>\n                <label className=\"flex min-h-11 items-center gap-2 py-1.5 text-xs leading-5 break-keep\">\n                  <Checkbox\n                    aria-label={label}\n                    checked={!tasks.includes(label)}\n                    onCheckedChange={(value) =>\n                      setTasks((items) =>\n                        value\n                          ? items.filter((item) => item !== label)\n                          : [...items, label]\n                      )\n                    }\n                  />\n                  <span\n                    className={\n                      tasks.includes(label)\n                        ? undefined\n                        : \"text-muted-foreground line-through\"\n                    }\n                  >\n                    {label}\n                  </span>\n                </label>\n              </li>\n            ))}\n          </ul>\n        )}\n      </div>\n    </section>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/app-layout.tsx"
     }
@@ -25,12 +26,21 @@
         "props": [
           "variant",
           "size",
+          "className",
           "aria-label",
           "aria-expanded",
           "onClick",
           "key",
-          "className",
           "aria-current"
+        ]
+      },
+      {
+        "name": "Checkbox",
+        "path": "@/components/ui/checkbox",
+        "props": [
+          "aria-label",
+          "checked",
+          "onCheckedChange"
         ]
       }
     ],
@@ -64,6 +74,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -71,6 +86,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
@@ -111,6 +141,87 @@
           {
             "name": "onClick",
             "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Checkbox",
+        "path": "@/components/ui/checkbox",
+        "fields": [
+          {
+            "name": "checked",
+            "type": "CheckboxPrimitive.CheckedState",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "CheckboxPrimitive.CheckedState",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onCheckedChange",
+            "type": "((checked: CheckboxPrimitive.CheckedState) => void)",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "ChangeEventHandler<HTMLButtonElement, Element>",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
             "optional": true
           }
         ]

@@ -42,7 +42,16 @@ export function CommandMenuTrigger({
         return !open
       })
     },
-    { enabled: enabledHotkeys }
+    {
+      enabled: enabledHotkeys,
+      // A focused control can own this shortcut. Document listeners still run
+      // after React handles the key on the same event target.
+      ignoreEventWhen: (event) =>
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.keyCode === 229 ||
+        event.repeat,
+    }
   )
 
   return (

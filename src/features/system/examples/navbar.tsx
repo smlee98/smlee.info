@@ -25,7 +25,7 @@ const sections = Object.keys(descriptions) as Section[]
 export default function Example() {
   const [section, select] = useState<Section>("컴포넌트")
   return (
-    <div className="w-full max-w-md rounded-2xl border border-border/70 bg-popover shadow-(--ui-shadow-card)">
+    <div className="@container/nav w-full max-w-md rounded-2xl border border-border/70 bg-popover shadow-(--ui-shadow-card)">
       <nav
         aria-label="사이트 메뉴"
         className="flex min-h-12 flex-wrap items-center gap-x-1 border-b border-border/70 px-2"
@@ -47,7 +47,7 @@ export default function Example() {
               key={label}
               onClick={() => select(label)}
               aria-current={section === label ? "page" : undefined}
-              className="hidden min-h-8 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:bg-muted aria-[current=page]:text-foreground motion-reduce:transition-none sm:inline-flex sm:items-center"
+              className="hidden min-h-8 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:bg-muted aria-[current=page]:text-foreground motion-reduce:transition-none @min-[22rem]/nav:inline-flex @min-[22rem]/nav:items-center"
             >
               {label}
             </button>
@@ -55,7 +55,7 @@ export default function Example() {
         <Sheet>
           <SheetTrigger asChild>
             <Button
-              className="sm:hidden"
+              className="@min-[22rem]/nav:hidden"
               size="icon-sm"
               variant="ghost"
               aria-label="메뉴 열기"

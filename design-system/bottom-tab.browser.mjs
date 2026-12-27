@@ -152,6 +152,19 @@ try {
       )
       await assertAligned(nav)
     }
+    await page.emulateMedia({ forcedColors: "active" })
+    const mark = (name) =>
+      button(name).evaluate((node) => {
+        const style = getComputedStyle(node)
+        return [style.outlineStyle, style.outlineWidth, style.outlineOffset]
+      })
+    await button("홈").click()
+    await selected(nav, "홈")
+    assert.deepEqual(await mark("홈"), ["solid", "2px", "-2px"])
+    await button("검색").press("Enter")
+    await selected(nav, "검색")
+    assert.deepEqual(await mark("검색"), ["double", "4px", "-4px"])
+    assert.notEqual((await mark("홈"))[0], "solid")
     assert.deepEqual(errors, [])
     await page.close()
   }

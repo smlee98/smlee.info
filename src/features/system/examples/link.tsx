@@ -1,14 +1,13 @@
 "use client"
 
 import { useId, useState } from "react"
-import { ArrowRight } from "lucide-react"
 
 export default function Example() {
   const id = useId()
   const [visible, show] = useState(false)
   return (
     <div className="grid gap-2">
-      <p className="max-w-60 text-center text-sm leading-6 text-muted-foreground">
+      <p className="max-w-60 text-center text-sm leading-6 text-balance break-keep text-muted-foreground">
         처음이라면{" "}
         <a
           href={"#" + id}
@@ -16,10 +15,9 @@ export default function Example() {
             event.preventDefault()
             show(true)
           }}
-          className="inline-flex items-center gap-0.5 rounded-sm font-medium text-[var(--ui-secondary-fg,var(--primary))] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-3"
+          className="inline rounded-sm box-decoration-clone font-medium text-[var(--ui-secondary-fg,var(--primary))] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-3"
         >
-          버튼 사용법
-          <ArrowRight className="size-3.5" aria-hidden />
+          버튼 사용법과 상황에 맞는 이름 짓기
         </a>
         부터 살펴보세요.
       </p>

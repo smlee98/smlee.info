@@ -43,7 +43,7 @@ function CommandDialog({
     <Dialog {...props}>
       <DialogContent
         data-slot="command-dialog-content"
-        className="rounded-2xl bg-surface p-0 outline-none max-sm:top-16 max-sm:translate-y-0 sm:max-w-lg"
+        className="rounded-2xl bg-[var(--surface,var(--popover))] p-0 outline-none max-sm:top-16 max-sm:translate-y-0 sm:max-w-lg"
         showCloseButton={false}
       >
         <DialogHeader className="sr-only">

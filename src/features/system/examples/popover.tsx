@@ -42,7 +42,7 @@ export default function Example({
         {["최근 수정순", "이름순", "등록순"].map((item) => (
           <Button
             key={item}
-            className="justify-between px-3"
+            className="justify-between px-3 aria-pressed:bg-muted pointer-coarse:min-h-11"
             variant="ghost"
             aria-pressed={sort === item}
             onClick={() => {

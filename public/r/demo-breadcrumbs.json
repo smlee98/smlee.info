@@ -14,7 +14,7 @@
   "files": [
     {
       "path": "src/features/system/examples/breadcrumbs.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Ellipsis } from \"lucide-react\"\n\nimport {\n  Breadcrumb,\n  BreadcrumbItem,\n  BreadcrumbLink,\n  BreadcrumbList,\n  BreadcrumbPage,\n  BreadcrumbSeparator,\n} from \"@/components/ui/breadcrumb\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  DropdownMenu,\n  DropdownMenuContent,\n  DropdownMenuItem,\n  DropdownMenuTrigger,\n} from \"@/components/ui/dropdown-menu\"\n\nexport default function Example() {\n  const [folder, select] = useState(\"탐색\")\n  return (\n    <Breadcrumb>\n      <BreadcrumbList>\n        <BreadcrumbItem>\n          <BreadcrumbLink asChild>\n            <button type=\"button\" onClick={() => select(\"처음\")}>\n              홈\n            </button>\n          </BreadcrumbLink>\n        </BreadcrumbItem>\n        <BreadcrumbSeparator />\n        <BreadcrumbItem>\n          <DropdownMenu>\n            <DropdownMenuTrigger asChild>\n              <Button variant=\"tertiary\" size=\"icon-sm\" aria-label=\"폴더 이동\">\n                <Ellipsis />\n              </Button>\n            </DropdownMenuTrigger>\n            <DropdownMenuContent align=\"start\">\n              {[\"프로젝트\", \"컴포넌트\", \"탐색\"].map((item) => (\n                <DropdownMenuItem key={item} onSelect={() => select(item)}>\n                  {item}\n                </DropdownMenuItem>\n              ))}\n            </DropdownMenuContent>\n          </DropdownMenu>\n        </BreadcrumbItem>\n        <BreadcrumbSeparator />\n        <BreadcrumbItem>\n          <BreadcrumbPage>{folder}</BreadcrumbPage>\n        </BreadcrumbItem>\n      </BreadcrumbList>\n    </Breadcrumb>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Ellipsis } from \"lucide-react\"\n\nimport {\n  Breadcrumb,\n  BreadcrumbItem,\n  BreadcrumbLink,\n  BreadcrumbList,\n  BreadcrumbPage,\n  BreadcrumbSeparator,\n} from \"@/components/ui/breadcrumb\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  DropdownMenu,\n  DropdownMenuContent,\n  DropdownMenuItem,\n  DropdownMenuTrigger,\n} from \"@/components/ui/dropdown-menu\"\n\nconst path = [\"처음\", \"프로젝트\", \"컴포넌트\", \"탐색\"]\nexport default function Example() {\n  const [folder, select] = useState(\"탐색\")\n  const parent = path[path.indexOf(folder) - 1]\n  return (\n    <Breadcrumb>\n      <BreadcrumbList className=\"gap-1 text-[13px] sm:gap-1.5\">\n        <BreadcrumbItem>\n          <BreadcrumbLink asChild>\n            <button type=\"button\" onClick={() => select(\"처음\")}>\n              홈\n            </button>\n          </BreadcrumbLink>\n        </BreadcrumbItem>\n        <BreadcrumbSeparator />\n        <BreadcrumbItem>\n          <DropdownMenu>\n            <DropdownMenuTrigger asChild>\n              <Button variant=\"tertiary\" size=\"icon-sm\" aria-label=\"폴더 이동\">\n                <Ellipsis />\n              </Button>\n            </DropdownMenuTrigger>\n            <DropdownMenuContent align=\"start\">\n              {path\n                .slice(1)\n                .filter((item) => item !== folder)\n                .map((item) => (\n                  <DropdownMenuItem key={item} onSelect={() => select(item)}>\n                    {item}\n                  </DropdownMenuItem>\n                ))}\n            </DropdownMenuContent>\n          </DropdownMenu>\n        </BreadcrumbItem>\n        <BreadcrumbSeparator />\n        {parent && parent !== \"처음\" && (\n          <>\n            <BreadcrumbItem>\n              <BreadcrumbLink asChild>\n                <button\n                  type=\"button\"\n                  className=\"rounded-md py-2 focus-visible:outline-2 focus-visible:outline-ring\"\n                  onClick={() => select(parent)}\n                >\n                  {parent}\n                </button>\n              </BreadcrumbLink>\n            </BreadcrumbItem>\n            <BreadcrumbSeparator />\n          </>\n        )}\n        <BreadcrumbItem>\n          <BreadcrumbPage>{folder}</BreadcrumbPage>\n        </BreadcrumbItem>\n      </BreadcrumbList>\n    </Breadcrumb>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/breadcrumbs.tsx"
     }
@@ -29,7 +29,9 @@
       {
         "name": "BreadcrumbList",
         "path": "@/components/ui/breadcrumb",
-        "props": []
+        "props": [
+          "className"
+        ]
       },
       {
         "name": "BreadcrumbItem",
@@ -342,6 +344,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -349,6 +356,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

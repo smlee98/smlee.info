@@ -1,5 +1,6 @@
 "use client"
 
+import { useRef } from "react"
 import { Ellipsis, FileText } from "lucide-react"
 import { toast } from "sonner"
 
@@ -28,17 +29,25 @@ function showMenu(node: HTMLElement) {
 }
 export default function Example() {
   const toastOptions = useToastOptions()
+  const invoker = useRef<HTMLElement | null>(null)
   return (
     <ContextMenu>
       <ContextMenuTrigger
         tabIndex={0}
+        aria-haspopup="menu"
+        onContextMenuCapture={(e) => {
+          invoker.current =
+            (e.target as Element).closest("button") ?? e.currentTarget
+        }}
         onKeyDown={(event) => {
           if (
             event.key === "ContextMenu" ||
             (event.shiftKey && event.key === "F10")
           ) {
             event.preventDefault()
-            showMenu(event.currentTarget)
+            showMenu(
+              (event.target as Element).closest("button") ?? event.currentTarget
+            )
           }
         }}
         className="flex w-full max-w-60 items-center gap-2 rounded-2xl bg-muted/65 p-2 ps-3 text-sm outline-ring focus-visible:outline-2"
@@ -55,7 +64,15 @@ export default function Example() {
           <Ellipsis />
         </Button>
       </ContextMenuTrigger>
-      <ContextMenuContent>
+      <ContextMenuContent
+        onCloseAutoFocus={(event) => {
+          if (invoker.current?.isConnected) {
+            event.preventDefault()
+            invoker.current.focus({ preventScroll: true })
+          }
+          invoker.current = null
+        }}
+      >
         <ContextMenuItem
           onSelect={() =>
             toast.success("새 폴더를 만들었어요.", toastOptions("folder"))

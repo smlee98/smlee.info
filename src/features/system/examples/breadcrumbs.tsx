@@ -19,11 +19,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
+const path = ["처음", "프로젝트", "컴포넌트", "탐색"]
 export default function Example() {
   const [folder, select] = useState("탐색")
+  const parent = path[path.indexOf(folder) - 1]
   return (
     <Breadcrumb>
-      <BreadcrumbList>
+      <BreadcrumbList className="gap-1 text-[13px] sm:gap-1.5">
         <BreadcrumbItem>
           <BreadcrumbLink asChild>
             <button type="button" onClick={() => select("처음")}>
@@ -40,15 +42,34 @@ export default function Example() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              {["프로젝트", "컴포넌트", "탐색"].map((item) => (
-                <DropdownMenuItem key={item} onSelect={() => select(item)}>
-                  {item}
-                </DropdownMenuItem>
-              ))}
+              {path
+                .slice(1)
+                .filter((item) => item !== folder)
+                .map((item) => (
+                  <DropdownMenuItem key={item} onSelect={() => select(item)}>
+                    {item}
+                  </DropdownMenuItem>
+                ))}
             </DropdownMenuContent>
           </DropdownMenu>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
+        {parent && parent !== "처음" && (
+          <>
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <button
+                  type="button"
+                  className="rounded-md py-2 focus-visible:outline-2 focus-visible:outline-ring"
+                  onClick={() => select(parent)}
+                >
+                  {parent}
+                </button>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+          </>
+        )}
         <BreadcrumbItem>
           <BreadcrumbPage>{folder}</BreadcrumbPage>
         </BreadcrumbItem>

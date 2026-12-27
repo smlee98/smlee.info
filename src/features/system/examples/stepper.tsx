@@ -4,6 +4,7 @@ import { useState } from "react"
 import { ArrowRight, RotateCcw } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { Stepper } from "@/components/ui/stepper"
 
 const steps = [
@@ -14,6 +15,10 @@ const steps = [
 
 export default function Example() {
   const [step, setStep] = useState("0")
+  const [name, setName] = useState("작업실")
+  const [address, setAddress] = useState("studio")
+  const validAddress = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(address)
+  const valid = name.trim() !== "" && validAddress
   const index = Number(step)
   const done = index === steps.length - 1
   return (
@@ -32,22 +37,56 @@ export default function Example() {
           id: String(i),
           label,
           status: i < index ? "complete" : undefined,
-          disabled: i > index + 1,
+          disabled: i > index + 1 || (i > 0 && !valid),
         }))}
       />
+      {index === 0 ? (
+        <div className="grid gap-2 text-xs font-medium">
+          <label className="grid gap-1">
+            팀 이름
+            <Input
+              value={name}
+              maxLength={32}
+              aria-invalid={!name.trim() || undefined}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </label>
+          <label className="grid gap-1">
+            팀 주소
+            <Input
+              value={address}
+              maxLength={32}
+              spellCheck={false}
+              autoCapitalize="off"
+              aria-invalid={!validAddress || undefined}
+              onChange={(event) => setAddress(event.target.value)}
+            />
+          </label>
+        </div>
+      ) : (
+        <div className="grid gap-1 rounded-xl bg-muted/55 p-3 wrap-anywhere">
+          <strong className="text-sm font-semibold">{name.trim()}</strong>
+          <span className="text-xs text-muted-foreground">/{address}</span>
+        </div>
+      )}
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-2">
         <p
           className="min-w-20 flex-1 text-xs leading-5 text-muted-foreground"
           role="status"
         >
-          {steps[index].hint}
+          {!name.trim()
+            ? "팀 이름을 입력해 주세요."
+            : !validAddress
+              ? "팀 주소는 영문 소문자와 숫자로 적고, 단어 사이는 -로 이어 주세요."
+              : steps[index].hint}
         </p>
         <Button
           variant="secondary"
           size="xs"
+          disabled={!valid}
           onClick={() => setStep(done ? "0" : String(index + 1))}
         >
-          {done ? "처음부터" : "다음"}
+          {done ? "다시 편집" : "다음"}
           {done ? <RotateCcw aria-hidden /> : <ArrowRight aria-hidden />}
         </Button>
       </div>

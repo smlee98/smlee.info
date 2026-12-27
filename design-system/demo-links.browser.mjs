@@ -19,6 +19,9 @@ try {
     page.setDefaultTimeout(10000)
     const errors = []
     page.on("pageerror", (e) => errors.push(e.message))
+    page.on("console", (event) => {
+      if (event.type() === "error") errors.push(event.text())
+    })
     const activate = (control) =>
       touch ? control.tap() : control.press("Enter")
     const cases = {
@@ -34,8 +37,30 @@ try {
         )
       },
       "hover-card": async (d) => {
-        await activate(d.getByRole("button", { name: "이승민 프로필" }))
-        await page.getByText("프론트엔드 엔지니어", { exact: true }).waitFor()
+        const trigger = d.getByRole("button", { name: "이승민 프로필" })
+        const card = page.locator('[data-slot="hover-card-content"]')
+        await activate(trigger)
+        await card.getByText("프론트엔드 엔지니어", { exact: true }).waitFor()
+        await page.keyboard.press("Escape")
+        await card.waitFor({ state: "hidden" })
+        // Check beyond the hover delay: a stale focus timeout used to reopen it.
+        await page.waitForTimeout(320)
+        assert.equal(await card.isVisible(), false)
+        assert.equal(await trigger.getAttribute("aria-expanded"), "false")
+        assert.ok(await trigger.evaluate((el) => el === document.activeElement))
+        await activate(trigger)
+        if (touch) {
+          await card.waitFor()
+          await activate(trigger)
+          await card.waitFor({ state: "hidden" })
+          await activate(trigger)
+        }
+        await activate(card.getByRole("link", { name: "가이드 요약 읽기" }))
+        await d
+          .getByRole("status")
+          .filter({ hasText: /설치 코드/ })
+          .waitFor()
+        await card.waitFor({ state: "hidden" })
       },
       sidebar: async (d) => {
         if (touch)
@@ -55,7 +80,9 @@ try {
         await d.getByRole("status").getByText("블로그 미리보기").waitFor()
       },
       link: async (d) => {
-        await activate(d.getByRole("link", { name: "버튼 사용법" }))
+        await activate(
+          d.getByRole("link", { name: "버튼 사용법과 상황에 맞는 이름 짓기" })
+        )
         await d.getByText(/한 버튼에는 한 가지 행동/).waitFor()
       },
       markdown: async (d) => {
@@ -63,13 +90,16 @@ try {
         await d.getByText(/문서 요약:/).waitFor()
       },
       "chat-source": async (d) => {
-        await activate(d.getByRole("button", { name: "React API" }))
+        const sources = d.getByRole("list", { name: "인용한 자료" })
+        await activate(
+          sources.getByRole("button", { name: "React API", exact: true })
+        )
         await activate(page.getByRole("link", { name: "출처 열기" }))
         await d.getByText(/컴포넌트의 메모리는 상태/).waitFor()
       },
       pagination: async (d) => {
         await activate(d.getByRole("link", { name: "다음 페이지" }))
-        await d.getByText("2 / 4 페이지").waitFor()
+        await d.getByText("2 / 12 페이지").waitFor()
       },
       "floating-toc": async (d) => {
         await activate(d.getByRole("link", { name: "사용 방법" }))

@@ -16,7 +16,7 @@
   "files": [
     {
       "path": "src/features/system/examples/context-menu.tsx",
-      "content": "\"use client\"\n\nimport { Ellipsis, FileText } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  ContextMenu,\n  ContextMenuContent,\n  ContextMenuItem,\n  ContextMenuSub,\n  ContextMenuSubContent,\n  ContextMenuSubTrigger,\n  ContextMenuTrigger,\n} from \"@/components/ui/context-menu\"\n\nfunction showMenu(node: HTMLElement) {\n  const rect = node.getBoundingClientRect()\n  node.dispatchEvent(\n    new MouseEvent(\"contextmenu\", {\n      bubbles: true,\n      cancelable: true,\n      clientX: rect.right - 24,\n      clientY: rect.bottom - 8,\n    })\n  )\n}\nexport default function Example() {\n  const toastOptions = useToastOptions()\n  return (\n    <ContextMenu>\n      <ContextMenuTrigger\n        tabIndex={0}\n        onKeyDown={(event) => {\n          if (\n            event.key === \"ContextMenu\" ||\n            (event.shiftKey && event.key === \"F10\")\n          ) {\n            event.preventDefault()\n            showMenu(event.currentTarget)\n          }\n        }}\n        className=\"flex w-full max-w-60 items-center gap-2 rounded-2xl bg-muted/65 p-2 ps-3 text-sm outline-ring focus-visible:outline-2\"\n      >\n        <FileText className=\"size-4 text-muted-foreground\" />\n        회의 기록\n        <Button\n          size=\"icon-sm\"\n          className=\"ms-auto\"\n          variant=\"ghost\"\n          aria-label=\"더보기\"\n          onClick={(e) => showMenu(e.currentTarget)}\n        >\n          <Ellipsis />\n        </Button>\n      </ContextMenuTrigger>\n      <ContextMenuContent>\n        <ContextMenuItem\n          onSelect={() =>\n            toast.success(\"새 폴더를 만들었어요.\", toastOptions(\"folder\"))\n          }\n        >\n          새 폴더\n        </ContextMenuItem>\n        <ContextMenuSub>\n          <ContextMenuSubTrigger>이동</ContextMenuSubTrigger>\n          <ContextMenuSubContent>\n            <ContextMenuItem\n              onSelect={() =>\n                toast.success(\"보관함으로 옮겼어요.\", toastOptions(\"archive\"))\n              }\n            >\n              보관함으로 이동\n            </ContextMenuItem>\n          </ContextMenuSubContent>\n        </ContextMenuSub>\n      </ContextMenuContent>\n    </ContextMenu>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useRef } from \"react\"\nimport { Ellipsis, FileText } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  ContextMenu,\n  ContextMenuContent,\n  ContextMenuItem,\n  ContextMenuSub,\n  ContextMenuSubContent,\n  ContextMenuSubTrigger,\n  ContextMenuTrigger,\n} from \"@/components/ui/context-menu\"\n\nfunction showMenu(node: HTMLElement) {\n  const rect = node.getBoundingClientRect()\n  node.dispatchEvent(\n    new MouseEvent(\"contextmenu\", {\n      bubbles: true,\n      cancelable: true,\n      clientX: rect.right - 24,\n      clientY: rect.bottom - 8,\n    })\n  )\n}\nexport default function Example() {\n  const toastOptions = useToastOptions()\n  const invoker = useRef<HTMLElement | null>(null)\n  return (\n    <ContextMenu>\n      <ContextMenuTrigger\n        tabIndex={0}\n        aria-haspopup=\"menu\"\n        onContextMenuCapture={(e) => {\n          invoker.current =\n            (e.target as Element).closest(\"button\") ?? e.currentTarget\n        }}\n        onKeyDown={(event) => {\n          if (\n            event.key === \"ContextMenu\" ||\n            (event.shiftKey && event.key === \"F10\")\n          ) {\n            event.preventDefault()\n            showMenu(\n              (event.target as Element).closest(\"button\") ?? event.currentTarget\n            )\n          }\n        }}\n        className=\"flex w-full max-w-60 items-center gap-2 rounded-2xl bg-muted/65 p-2 ps-3 text-sm outline-ring focus-visible:outline-2\"\n      >\n        <FileText className=\"size-4 text-muted-foreground\" />\n        회의 기록\n        <Button\n          size=\"icon-sm\"\n          className=\"ms-auto\"\n          variant=\"ghost\"\n          aria-label=\"더보기\"\n          onClick={(e) => showMenu(e.currentTarget)}\n        >\n          <Ellipsis />\n        </Button>\n      </ContextMenuTrigger>\n      <ContextMenuContent\n        onCloseAutoFocus={(event) => {\n          if (invoker.current?.isConnected) {\n            event.preventDefault()\n            invoker.current.focus({ preventScroll: true })\n          }\n          invoker.current = null\n        }}\n      >\n        <ContextMenuItem\n          onSelect={() =>\n            toast.success(\"새 폴더를 만들었어요.\", toastOptions(\"folder\"))\n          }\n        >\n          새 폴더\n        </ContextMenuItem>\n        <ContextMenuSub>\n          <ContextMenuSubTrigger>이동</ContextMenuSubTrigger>\n          <ContextMenuSubContent>\n            <ContextMenuItem\n              onSelect={() =>\n                toast.success(\"보관함으로 옮겼어요.\", toastOptions(\"archive\"))\n              }\n            >\n              보관함으로 이동\n            </ContextMenuItem>\n          </ContextMenuSubContent>\n        </ContextMenuSub>\n      </ContextMenuContent>\n    </ContextMenu>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/context-menu.tsx"
     }
@@ -33,6 +33,8 @@
         "path": "@/components/ui/context-menu",
         "props": [
           "tabIndex",
+          "aria-haspopup",
+          "onContextMenuCapture",
           "onKeyDown",
           "className"
         ]
@@ -51,7 +53,9 @@
       {
         "name": "ContextMenuContent",
         "path": "@/components/ui/context-menu",
-        "props": []
+        "props": [
+          "onCloseAutoFocus"
+        ]
       },
       {
         "name": "ContextMenuItem",
@@ -123,6 +127,11 @@
             "optional": true
           },
           {
+            "name": "onContextMenuCapture",
+            "type": "React.MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          },
+          {
             "name": "asChild",
             "type": "boolean",
             "optional": true
@@ -183,6 +192,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -190,6 +204,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

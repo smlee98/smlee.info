@@ -126,14 +126,14 @@
     },
     "@media (prefers-reduced-motion: reduce)": {
       "[data-slot=\"tabs-indicator\"]:not([hidden])": {
-        "transition": "none"
+        "transition": "none !important"
       },
       "[data-slot=\"dialog-overlay\"][data-state],\n  [data-slot=\"dialog-content\"][data-state],\n  [data-slot=\"accordion-content\"][data-state]": {
-        "animation": "none"
+        "animation": "none !important"
       },
       ".ui-toaster [data-sonner-toast]": {
-        "transition": "none",
-        "animation": "none"
+        "transition": "none !important",
+        "animation": "none !important"
       }
     },
     "[data-ui-floating]": {

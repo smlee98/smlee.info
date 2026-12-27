@@ -16,7 +16,7 @@
   "files": [
     {
       "path": "src/features/system/examples/dropdown.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Archive, Copy, Ellipsis } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  DropdownMenu,\n  DropdownMenuCheckboxItem,\n  DropdownMenuContent,\n  DropdownMenuItem,\n  DropdownMenuRadioGroup,\n  DropdownMenuRadioItem,\n  DropdownMenuSeparator,\n  DropdownMenuSub,\n  DropdownMenuSubContent,\n  DropdownMenuSubTrigger,\n  DropdownMenuTrigger,\n} from \"@/components/ui/dropdown-menu\"\n\nexport default function Example() {\n  const toastOptions = useToastOptions()\n  const [pin, setPin] = useState(false)\n  const [order, setOrder] = useState(\"latest\")\n  return (\n    <div className=\"grid w-full max-w-64 justify-items-start gap-3 rounded-2xl border border-border/70 bg-card p-4\">\n      <p className=\"text-sm font-medium\">프로젝트 회의록</p>\n      <DropdownMenu>\n        <DropdownMenuTrigger asChild>\n          <Button variant=\"outline\" size=\"sm\">\n            항목 정리\n            <Ellipsis />\n          </Button>\n        </DropdownMenuTrigger>\n        <DropdownMenuContent>\n          <DropdownMenuItem\n            onSelect={() =>\n              toast.success(\"즐겨찾기에 추가했어요.\", toastOptions(\"favorite\"))\n            }\n          >\n            즐겨찾기에 추가\n          </DropdownMenuItem>\n          <DropdownMenuItem\n            onSelect={() =>\n              toast.success(\"사본을 만들었어요.\", toastOptions(\"copy\"))\n            }\n          >\n            <Copy />\n            복제\n          </DropdownMenuItem>\n          <DropdownMenuItem\n            onSelect={() =>\n              toast.success(\"보관함으로 옮겼어요.\", toastOptions(\"archive\"))\n            }\n          >\n            <Archive />\n            보관\n          </DropdownMenuItem>\n          <DropdownMenuCheckboxItem checked={pin} onCheckedChange={setPin}>\n            상단에 고정\n          </DropdownMenuCheckboxItem>\n          <DropdownMenuSeparator />\n          <DropdownMenuSub>\n            <DropdownMenuSubTrigger>정렬</DropdownMenuSubTrigger>\n            <DropdownMenuSubContent>\n              <DropdownMenuRadioGroup value={order} onValueChange={setOrder}>\n                <DropdownMenuRadioItem value=\"latest\">\n                  최신순\n                </DropdownMenuRadioItem>\n                <DropdownMenuRadioItem value=\"oldest\">\n                  오래된순\n                </DropdownMenuRadioItem>\n              </DropdownMenuRadioGroup>\n            </DropdownMenuSubContent>\n          </DropdownMenuSub>\n        </DropdownMenuContent>\n      </DropdownMenu>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Archive, Copy, Ellipsis, Star, Trash2, Undo2 } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  DropdownMenu,\n  DropdownMenuCheckboxItem,\n  DropdownMenuContent,\n  DropdownMenuItem,\n  DropdownMenuRadioGroup,\n  DropdownMenuRadioItem,\n  DropdownMenuSeparator,\n  DropdownMenuSub,\n  DropdownMenuSubContent,\n  DropdownMenuSubTrigger,\n  DropdownMenuTrigger,\n} from \"@/components/ui/dropdown-menu\"\n\nexport default function Example() {\n  const toastOptions = useToastOptions()\n  const [pin, setPin] = useState(false)\n  const [order, setOrder] = useState(\"latest\")\n  const [favorite, setFavorite] = useState(false)\n  const [copies, setCopies] = useState(0)\n  const [folder, setFolder] = useState<\"보관함\" | \"휴지통\" | null>(null)\n  const restore = () => {\n    setFolder(null)\n    toast.success(\"원래 위치로 돌려놨어요.\", toastOptions(\"restore\"))\n  }\n  return (\n    <div className=\"grid w-full max-w-64 justify-items-start gap-3 rounded-2xl border border-border/70 bg-card p-4\">\n      <div className=\"grid min-w-0 gap-1.5\">\n        <p className=\"flex items-center gap-1.5 text-sm font-medium\">\n          {favorite && (\n            <Star\n              aria-label=\"즐겨찾기\"\n              className=\"size-3.5 fill-current text-amber-500\"\n            />\n          )}\n          프로젝트 회의록\n        </p>\n        {(folder || pin || copies > 0) && (\n          <p className=\"text-xs text-muted-foreground tabular-nums\">\n            {[folder, pin && \"상단 고정\", copies > 0 && \"사본 \" + copies + \"개\"]\n              .filter(Boolean)\n              .join(\" · \")}\n          </p>\n        )}\n      </div>\n      <DropdownMenu>\n        <DropdownMenuTrigger asChild>\n          <Button variant=\"outline\" size=\"sm\">\n            항목 정리\n            <Ellipsis />\n          </Button>\n        </DropdownMenuTrigger>\n        <DropdownMenuContent className=\"min-w-48\">\n          {folder ? (\n            <DropdownMenuItem onSelect={restore}>\n              <Undo2 />\n              원래 위치로 복원\n            </DropdownMenuItem>\n          ) : (\n            <>\n              <DropdownMenuItem\n                onSelect={() => {\n                  setFavorite(!favorite)\n                  toast.success(\n                    favorite\n                      ? \"즐겨찾기에서 뺐어요.\"\n                      : \"즐겨찾기에 추가했어요.\",\n                    toastOptions(\"favorite\")\n                  )\n                }}\n              >\n                <Star />\n                {favorite ? \"즐겨찾기에서 빼기\" : \"즐겨찾기에 추가\"}\n              </DropdownMenuItem>\n              <DropdownMenuItem\n                onSelect={() => {\n                  setCopies((count) => count + 1)\n                  toast.success(\"사본을 만들었어요.\", toastOptions(\"copy\"))\n                }}\n              >\n                <Copy />\n                복제\n              </DropdownMenuItem>\n              <DropdownMenuSeparator />\n              <DropdownMenuCheckboxItem checked={pin} onCheckedChange={setPin}>\n                상단에 고정\n              </DropdownMenuCheckboxItem>\n              <DropdownMenuSub>\n                <DropdownMenuSubTrigger>정렬</DropdownMenuSubTrigger>\n                <DropdownMenuSubContent>\n                  <DropdownMenuRadioGroup\n                    value={order}\n                    onValueChange={setOrder}\n                  >\n                    <DropdownMenuRadioItem value=\"latest\">\n                      최신순\n                    </DropdownMenuRadioItem>\n                    <DropdownMenuRadioItem value=\"oldest\">\n                      오래된순\n                    </DropdownMenuRadioItem>\n                  </DropdownMenuRadioGroup>\n                </DropdownMenuSubContent>\n              </DropdownMenuSub>\n              <DropdownMenuSeparator />\n              <DropdownMenuItem\n                onSelect={() => {\n                  setFolder(\"보관함\")\n                  toast.success(\"보관함으로 옮겼어요.\", toastOptions(\"archive\"))\n                }}\n              >\n                <Archive />\n                보관\n              </DropdownMenuItem>\n              <DropdownMenuItem\n                variant=\"destructive\"\n                onSelect={() => {\n                  setFolder(\"휴지통\")\n                  toast.success(\"휴지통으로 옮겼어요.\", toastOptions(\"trash\"))\n                }}\n              >\n                <Trash2 />\n                휴지통으로 이동\n              </DropdownMenuItem>\n            </>\n          )}\n        </DropdownMenuContent>\n      </DropdownMenu>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/dropdown.tsx"
     }
@@ -46,14 +46,22 @@
       {
         "name": "DropdownMenuContent",
         "path": "@/components/ui/dropdown-menu",
-        "props": []
+        "props": [
+          "className"
+        ]
       },
       {
         "name": "DropdownMenuItem",
         "path": "@/components/ui/dropdown-menu",
         "props": [
-          "onSelect"
+          "onSelect",
+          "variant"
         ]
+      },
+      {
+        "name": "DropdownMenuSeparator",
+        "path": "@/components/ui/dropdown-menu",
+        "props": []
       },
       {
         "name": "DropdownMenuCheckboxItem",
@@ -62,11 +70,6 @@
           "checked",
           "onCheckedChange"
         ]
-      },
-      {
-        "name": "DropdownMenuSeparator",
-        "path": "@/components/ui/dropdown-menu",
-        "props": []
       },
       {
         "name": "DropdownMenuSub",
@@ -206,6 +209,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -213,6 +221,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
@@ -438,6 +461,37 @@
         ]
       },
       {
+        "name": "DropdownMenuSeparator",
+        "path": "@/components/ui/dropdown-menu",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
         "name": "DropdownMenuCheckboxItem",
         "path": "@/components/ui/dropdown-menu",
         "fields": [
@@ -489,37 +543,6 @@
           {
             "name": "disabled",
             "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "DropdownMenuSeparator",
-        "path": "@/components/ui/dropdown-menu",
-        "fields": [
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
             "optional": true
           },
           {
