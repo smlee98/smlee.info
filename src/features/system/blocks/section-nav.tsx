@@ -33,6 +33,9 @@ export default function Example({
   const title = useId()
   const summary = useRef<HTMLParagraphElement>(null)
   const [section, setSection] = useState<Section>("overview")
+  const viewport = useRef<HTMLDivElement>(null)
+  const current = useRef<Section>("overview")
+  const destination = useRef<HTMLElement | null>(null)
   const [unread, setUnread] = useState(messages.map((row) => row.id))
   const destinations = sections.map(({ value, label, Icon }) => ({
     value,
@@ -42,7 +45,15 @@ export default function Example({
         : label,
     icon: (
       <span className="relative">
-        <Icon size={18} />
+        <Icon
+          size={18}
+          strokeWidth={value === section ? 2.4 : 1.8}
+          className={
+            value === section
+              ? "text-(--ui-secondary-fg,var(--foreground))"
+              : "text-muted-foreground"
+          }
+        />
         {value === "inbox" && unread.length > 0 && (
           <span className="absolute -end-2.5 -top-2 grid size-3.5 place-items-center rounded-full bg-(--ui-solid,var(--primary)) text-[9px] text-(--ui-action-fg,var(--primary-foreground))">
             {unread.length}
@@ -51,11 +62,65 @@ export default function Example({
       </span>
     ),
   }))
+  function select(next: Section) {
+    if (current.current === next) return
+    current.current = next
+    setSection(next)
+    onChange?.(next)
+  }
   function navigate(next: string) {
-    const choice = sections.find((row) => row.value === next)
-    if (!choice || choice.value === section) return
-    setSection(choice.value)
-    onChange?.(choice.value)
+    const root = viewport.current
+    const index = sections.findIndex((row) => row.value === next)
+    const panel = root?.children[index]
+    if (!root || !(panel instanceof HTMLElement)) return
+    const reduced =
+      root.closest('[data-ui-motion="reduce"]') ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    // Passing another panel while moving to a target is not a new selection.
+    destination.current =
+      reduced || Math.abs(panel.offsetTop - root.scrollTop) < 1 ? null : panel
+    select(sections[index].value)
+    root.scrollTo({
+      top: panel.offsetTop,
+      behavior: reduced ? "instant" : "smooth",
+    })
+  }
+  function interrupt() {
+    const root = viewport.current
+    if (!root || !destination.current) return
+    destination.current = null
+    root.scrollTo({ top: root.scrollTop, behavior: "instant" })
+    readPosition()
+  }
+  function readPosition() {
+    const root = viewport.current
+    if (!root) return
+    if (
+      destination.current &&
+      Math.abs(root.scrollTop - destination.current.offsetTop) > 1
+    )
+      return
+    destination.current = null
+    const middle = root.scrollTop + root.clientHeight / 2
+    const index = Array.from(root.children).findIndex(
+      (panel) =>
+        panel instanceof HTMLElement &&
+        panel.offsetTop + panel.offsetHeight > middle
+    )
+    const next = sections[index]?.value
+    if (!next || current.current === next) return
+    if (root.contains(document.activeElement))
+      root.focus({ preventScroll: true })
+    select(next)
+  }
+  function panelProps(value: Section) {
+    return {
+      value,
+      forceMount: true as const,
+      inert: value !== section,
+      tabIndex: -1,
+      className: "min-h-full snap-start p-[clamp(0.875rem,4cqw,1.5rem)]",
+    }
   }
   return (
     <section
@@ -73,6 +138,9 @@ export default function Example({
               <Layers3 size={16} aria-hidden />
             </span>
             Studio
+            <span className="font-medium text-muted-foreground @min-[30rem]:hidden">
+              · {sections.find((item) => item.value === section)?.label}
+            </span>
           </h3>
           <TabsList
             variant="line"
@@ -96,8 +164,18 @@ export default function Example({
             ))}
           </TabsList>
         </header>
-        <div className="min-h-52 p-[clamp(0.875rem,4cqw,1.5rem)]">
-          <TabsContent value="overview" aria-label="개요">
+        <div
+          ref={viewport}
+          role="region"
+          aria-label="작업실 섹션 내용"
+          tabIndex={0}
+          className="relative h-60 snap-y snap-mandatory overflow-y-auto overscroll-y-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+          onScroll={readPosition}
+          onWheelCapture={interrupt}
+          onPointerDownCapture={interrupt}
+          onKeyDownCapture={interrupt}
+        >
+          <TabsContent {...panelProps("overview")} aria-label="개요">
             <p className="text-xs font-medium text-muted-foreground">
               작업실 요약
             </p>
@@ -119,7 +197,7 @@ export default function Example({
                 : "읽지 않은 알림이 없어요."}
             </p>
           </TabsContent>
-          <TabsContent value="docs" aria-label="문서">
+          <TabsContent {...panelProps("docs")} aria-label="문서">
             <h4 className="text-xl/7 font-semibold tracking-tight break-keep">
               최근 문서
             </h4>
@@ -136,7 +214,7 @@ export default function Example({
               ))}
             </ul>
           </TabsContent>
-          <TabsContent value="inbox" aria-label="알림">
+          <TabsContent {...panelProps("inbox")} aria-label="알림">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="text-xl/7 font-semibold tracking-tight break-keep">
                 작업실 알림
@@ -172,7 +250,9 @@ export default function Example({
                     aria-hidden
                     className={
                       "size-1.5 shrink-0 rounded-full " +
-                      (unread.includes(id) ? "bg-primary" : "bg-transparent")
+                      (unread.includes(id)
+                        ? "bg-(--ui-action,var(--primary))"
+                        : "bg-transparent")
                     }
                   />
                   <div className="min-w-0">

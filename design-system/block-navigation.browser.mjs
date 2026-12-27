@@ -120,7 +120,8 @@ async function flow(width, colorScheme) {
   await search.fill("")
   await shot(popup, "switcher-popup")
   await search.fill("디자인")
-  if (compact) await activate(popup.getByRole("option", { name: "디자인 랩" }))
+  if (compact)
+    await activate(popup.getByRole("option", { name: "디자인팀", exact: true }))
   else {
     await search.press("ArrowDown")
     const list = popup.getByRole("listbox")
@@ -128,10 +129,7 @@ async function flow(width, colorScheme) {
     await list.press("Enter")
   }
   await popup.waitFor({ state: "hidden" })
-  await switchButton
-    .and(page.locator(":focus"))
-    .getByText("디자인 랩")
-    .waitFor()
+  await switchButton.and(page.locator(":focus")).getByText("디자인팀").waitFor()
   await switcher.getByRole("status").getByText("팀원 4명").waitFor()
   await shot(switcher, "switcher")
   await fit(switcher)

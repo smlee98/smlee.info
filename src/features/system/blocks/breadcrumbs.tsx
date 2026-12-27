@@ -79,7 +79,7 @@ export default function Example({
                     <button
                       type="button"
                       onClick={() => move(0)}
-                      className="rounded-md px-1 py-1 text-start focus-visible:outline-2 focus-visible:outline-ring"
+                      className="min-h-8 rounded-md px-1 py-1 text-start focus-visible:outline-2 focus-visible:outline-ring pointer-coarse:min-h-10"
                     >
                       {trail[0]}
                     </button>
@@ -95,9 +95,10 @@ export default function Example({
                     <DropdownMenuTrigger asChild>
                       <Button
                         type="button"
-                        size="icon-xs"
+                        size="icon-sm"
                         variant="tertiary"
                         aria-label="중간 경로 펼치기"
+                        aria-description={mid.length + "개 경로"}
                       >
                         <Ellipsis aria-hidden />
                       </Button>
@@ -160,7 +161,7 @@ export default function Example({
         <h3
           ref={heading}
           tabIndex={-1}
-          className="mt-4 text-xl/7 font-semibold tracking-tight break-keep outline-none"
+          className="mt-4 w-fit max-w-full rounded-lg text-xl/7 font-semibold tracking-tight break-keep outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           {trail[depth]}
         </h3>

@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )("playwright-core")
@@ -70,8 +72,12 @@ try {
     await click(unread)
     await click(inbox.getByRole("button", { name: /서아님이 나를 언급/ }))
     await inbox.getByText(/빈 화면의 안내/).waitFor()
-    await click(button(inbox, "읽음 표시"))
-    await unread.and(p.locator(":focus")).waitFor()
+    await inbox.getByRole("status").getByText("읽지 않은 알림 1개").waitFor()
+    await click(inbox.getByRole("button", { name: /서아님이 나를 언급/ }))
+    await inbox
+      .getByRole("button", { name: /문서 검토를 요청/ })
+      .and(p.locator(":focus"))
+      .waitFor()
     assert.equal(await inbox.getByRole("listitem").count(), 1)
     await click(button(inbox, "모두 읽기"))
     await inbox.getByText("읽지 않은 알림이 없어요.").waitFor()
@@ -116,7 +122,14 @@ try {
     const conversations = await open("conversations")
     const search = conversations.getByRole("searchbox", { name: "대화 검색" })
     await search.fill("없는 대화")
-    await conversations.getByText("대화가 없어요.").waitFor()
+    await conversations
+      .getByText("검색 결과가 없어요.", { exact: true })
+      .waitFor()
+    assert.equal(
+      await conversations.locator("[data-chat-id]:visible").count(),
+      0
+    )
+    assert.equal(await search.inputValue(), "없는 대화")
     await search.fill("출시")
     await click(
       conversations.getByRole("button", { name: /출시 준비 체크리스트/ })
@@ -124,7 +137,9 @@ try {
     const manage = button(conversations, "출시 준비 관리")
     await click(manage)
     await click(p.getByRole("menuitem", { name: "대화 고정" }))
-    await conversations.getByText("고정 · 출시 준비").waitFor()
+    await conversations
+      .getByRole("heading", { name: "고정 · 출시 준비" })
+      .waitFor()
     await click(manage)
     await click(p.getByRole("menuitem", { name: "대화 보관" }))
     await search.and(p.locator(":focus")).waitFor()
@@ -143,16 +158,19 @@ try {
     await member.fill("박하린")
     await click(p.getByRole("option", { name: /박하린/ }))
     await click(button(sharing, "추가"))
-    await sharing.getByText("박하린님을 추가했어요.").waitFor()
+    await expectToast(sharing, "박하린님을 추가했어요.")
     const role = sharing.getByRole("combobox", { name: "박하린 권한" })
     await click(role)
     await click(p.getByRole("option", { name: "편집", exact: true }))
     assert.equal(await role.innerText(), "편집")
+    await role.and(p.locator(":focus")).waitFor()
     assert.equal(await button(sharing, "김서아 권한 제거").count(), 0)
     await click(button(sharing, "박하린 권한 제거"))
     await member.and(p.locator(":focus")).waitFor()
-    await click(button(sharing, "링크 복사"))
-    await button(sharing, "복사했어요").waitFor()
+    const copyLink = button(sharing, "링크 복사")
+    await click(copyLink)
+    await expectToast(sharing, "예시 공유 링크를 복사했어요.")
+    await copyLink.and(p.locator(":focus")).waitFor()
     assert.equal(
       await p.evaluate(() => navigator.clipboard.readText()),
       "https://example.com/studio/release-notes"

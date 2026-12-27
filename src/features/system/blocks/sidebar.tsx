@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useState } from "react"
+import { useEffect, useId, useRef, useState } from "react"
 import {
   BookOpen,
   ChevronDown,
@@ -90,6 +90,18 @@ export default function Example({
   const [page, setPage] = useState<Page>("overview")
   const [open, setOpen] = useState(true)
   const [drawer, setDrawer] = useState(false)
+  const mobileTrigger = useRef<HTMLButtonElement>(null)
+  const desktopTrigger = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const button = mobileTrigger.current
+    if (!drawer || !button) return
+    // Track the panel, not the window: a preview column can resize on its own.
+    const observer = new ResizeObserver(() => {
+      if (!button.getClientRects().length) setDrawer(false)
+    })
+    observer.observe(button)
+    return () => observer.disconnect()
+  }, [drawer])
   const [hidden, setHidden] = useState<string[]>([])
   const current =
     destinations.find((item) => item.value === page) ?? destinations[0]
@@ -97,6 +109,13 @@ export default function Example({
   function navigate(next: Page) {
     setPage(next)
     setDrawer(false)
+    const selectedGroup = groups.find((group) =>
+      group.items.some((item) => item.value === next)
+    )
+    if (selectedGroup)
+      setHidden((previous) =>
+        previous.filter((item) => item !== selectedGroup.label)
+      )
     onNavigate?.(next)
   }
 
@@ -205,6 +224,7 @@ export default function Example({
               variant="ghost"
               size="icon-sm"
               className="hidden @min-[32rem]:inline-flex"
+              ref={desktopTrigger}
               aria-label={open ? "사이드바 접기" : "사이드바 펼치기"}
               aria-expanded={open}
               onClick={() => setOpen(!open)}
@@ -220,6 +240,7 @@ export default function Example({
                 <Button
                   type="button"
                   variant="ghost"
+                  ref={mobileTrigger}
                   aria-label="사이드바 열기"
                   size="icon-sm"
                   className="@min-[32rem]:hidden"
@@ -227,7 +248,14 @@ export default function Example({
                   <Menu aria-hidden />
                 </Button>
               </DrawerTrigger>
-              <DrawerContent>
+              <DrawerContent
+                onCloseAutoFocus={(event) => {
+                  if (desktopTrigger.current?.getClientRects().length) {
+                    event.preventDefault()
+                    desktopTrigger.current.focus({ preventScroll: true })
+                  }
+                }}
+              >
                 <DrawerHeader>
                   <DrawerTitle>Studio 탐색</DrawerTitle>
                   <DrawerDescription>볼 메뉴를 선택하세요.</DrawerDescription>

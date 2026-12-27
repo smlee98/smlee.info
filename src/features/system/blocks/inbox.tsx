@@ -9,6 +9,7 @@ import {
   MessageCircle,
   UsersRound,
 } from "lucide-react"
+import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -51,16 +52,32 @@ export default function Example({
   const [filter, setFilter] = useState("all")
   const [open, setOpen] = useState("")
   const [undo, setUndo] = useState<string[] | null>(null)
-  const [info, setInfo] = useState("")
   const allTab = useRef<HTMLButtonElement>(null)
   const tabRef = useRef<HTMLButtonElement>(null)
   const isRead = (entry: string) => seen.includes(entry)
   const count = items.length - seen.length
-  function update(next: string[], message: string) {
+  function update(next: string[]) {
     setUndo(seen)
     setSeen(next)
     onReadChange?.(next)
-    setInfo(message)
+  }
+  function toggle(key: string, next: boolean) {
+    setOpen(next ? key : "")
+    if (next) {
+      if (!isRead(key)) update([...seen, key])
+      return
+    }
+    if (filter !== "unread" || !isRead(key)) return
+    const index = items.findIndex((item) => item.id === key)
+    const rest = items.filter((row) => !isRead(row.id))
+    const neighbour =
+      items.slice(index + 1).find((item) => !isRead(item.id)) ?? rest.at(-1)
+    requestAnimationFrame(() => {
+      const target = neighbour
+        ? document.getElementById(id + "-" + neighbour.id)
+        : tabRef.current
+      target?.focus()
+    })
   }
   return (
     <section
@@ -87,10 +104,8 @@ export default function Example({
           aria-disabled={!count}
           onClick={() => {
             if (!count) return
-            update(
-              items.map((x) => x.id),
-              "모든 알림을 읽었어요."
-            )
+            update(items.map((x) => x.id))
+            toast.success("모든 알림을 읽었어요.")
             setOpen("")
           }}
           className="px-2 text-[12px] @max-[17rem]:[&_svg]:hidden"
@@ -126,7 +141,7 @@ export default function Example({
             key={value}
             className="mt-0 min-h-[12rem] px-3 pt-1 @min-[21rem]:px-4"
           >
-            {value === "unread" && !count ? (
+            {value === "unread" && !count && !open ? (
               <p className="grid min-h-[11rem] place-content-center text-center text-sm text-muted-foreground">
                 읽지 않은 알림이 없어요.
               </p>
@@ -136,12 +151,15 @@ export default function Example({
                 aria-label={value === "all" ? "전체 알림" : "읽지 않은 알림"}
               >
                 {items
-                  .filter((row) => value === "all" || !isRead(row.id))
+                  .filter(
+                    (row) =>
+                      value === "all" || !isRead(row.id) || open === row.id
+                  )
                   .map(({ id: key, title, detail, time, Icon }) => (
                     <li key={key}>
                       <Collapsible
                         open={open === key}
-                        onOpenChange={(next) => setOpen(next ? key : "")}
+                        onOpenChange={(next) => toggle(key, next)}
                       >
                         <CollapsibleTrigger
                           id={id + "-" + key}
@@ -176,25 +194,10 @@ export default function Example({
                           <p className="text-xs/5 break-keep text-muted-foreground">
                             {detail}
                           </p>
-                          {!isRead(key) && (
-                            <Button
-                              type="button"
-                              variant="tertiary"
-                              size="xs"
-                              className="mt-2"
-                              onClick={() => {
-                                update([...seen, key], "읽음으로 표시했어요.")
-                                setOpen("")
-                                if (filter === "unread")
-                                  tabRef.current?.focus({ preventScroll: true })
-                                else
-                                  document
-                                    .getElementById(id + "-" + key)
-                                    ?.focus({ preventScroll: true })
-                              }}
-                            >
-                              읽음 표시
-                            </Button>
+                          {value === "unread" && isRead(key) && (
+                            <span className="mt-2 inline-block text-xs text-muted-foreground">
+                              읽음 · 접으면 목록에서 사라져요.
+                            </span>
                           )}
                         </CollapsibleContent>
                       </Collapsible>
@@ -207,7 +210,7 @@ export default function Example({
       </Tabs>
       <footer className="flex min-h-12 flex-wrap items-center justify-between gap-1.5 border-t border-border/65 bg-muted/20 px-4 py-2">
         <span role="status" className="text-xs text-muted-foreground">
-          {info || `읽지 않은 알림 ${count}개`}
+          {"읽지 않은 알림 " + count + "개"}
         </span>
         {undo && (
           <Button
@@ -218,7 +221,7 @@ export default function Example({
               setSeen(undo)
               onReadChange?.(undo)
               setUndo(null)
-              setInfo("읽음 상태를 되돌렸어요.")
+              toast.success("읽음 상태를 되돌렸어요.")
               if (filter === "unread")
                 tabRef.current?.focus({ preventScroll: true })
               else allTab.current?.focus({ preventScroll: true })

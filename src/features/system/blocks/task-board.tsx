@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState } from "react"
 import { Columns3, Ellipsis, Undo2 } from "lucide-react"
+import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -11,7 +12,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Kanban, type KanbanTask } from "@/components/ui/interactive-display"
+import {
+  Kanban,
+  moveKanbanTask,
+  type KanbanTask,
+} from "@/components/ui/interactive-display"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 
 const lanes = [
@@ -19,6 +24,7 @@ const lanes = [
   { id: "doing", label: "진행 중" },
   { id: "done", label: "완료" },
 ]
+export { lanes as boardLanes }
 const sample: KanbanTask[] = [
   {
     id: "feedback",
@@ -58,35 +64,79 @@ export default function Example({
 } = {}) {
   const id = useId()
   const [tasks, setTasks] = useState(initialTasks)
-  const [prev, remember] = useState<{ tasks: KanbanTask[]; lane: string }>()
+  const [prev, remember] = useState<{ tasks: KanbanTask[]; item: KanbanTask }>()
   const [lane, select] = useState("todo")
-  const [message, tell] = useState("")
+  const menuMove = useRef<string | null>(null)
+  const root = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
-  const refs = useRef(new Map<string, HTMLButtonElement>())
-  function move(item: KanbanTask, beforeId?: string, narrow = false) {
-    const previous = tasks.find((task) => task.id === item.id)
-    if (
-      !previous ||
-      beforeId === item.id ||
-      (item.lane === previous.lane && !beforeId && narrow)
-    )
-      return
-    const next = tasks.filter((existing) => existing.id !== item.id)
-    const at = next.findIndex((existing) => existing.id === beforeId)
-    next.splice(at < 0 ? next.length : at, 0, item)
-    remember({ tasks, lane })
+  function focusTask(id: string) {
+    requestAnimationFrame(() => {
+      const candidates = root.current?.querySelectorAll<HTMLElement>(
+        "[data-task-id],[data-compact-task]"
+      )
+      const target = Array.from(candidates ?? []).find(
+        (el) =>
+          (el.dataset.taskId ?? el.dataset.compactTask) === id &&
+          el.getClientRects().length > 0
+      )
+      ;(target ?? heading.current)?.focus()
+    })
+  }
+  function move(item: KanbanTask, beforeId?: string) {
+    const next = moveKanbanTask(tasks, item, beforeId)
+    const original = tasks.find((t) => t.id === item.id)
+    if (next === tasks || !original) return
+    remember({ tasks, item: original })
     setTasks(next)
-    onChange?.(next)
     select(item.lane)
-    tell(
-      item.label +
-        " · " +
-        lanes.find((slot) => slot.id === item.lane)?.label +
-        " 위치로 옮겼어요."
+    onChange?.(next)
+  }
+  function menu(task: KanbanTask) {
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={task.label + " 이동"}
+            data-compact-task={task.id}
+          >
+            <Ellipsis aria-hidden />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="end"
+          onCloseAutoFocus={(e) => {
+            if (menuMove.current === task.id) {
+              e.preventDefault()
+              menuMove.current = null
+              focusTask(task.id)
+            }
+          }}
+        >
+          {lanes
+            .filter((next) => next.id !== task.lane)
+            .map((next) => (
+              <DropdownMenuItem
+                key={next.id}
+                onSelect={() => {
+                  menuMove.current = task.id
+                  move({ ...task, lane: next.id })
+                }}
+              >
+                {next.label + (next.id === "done" ? "로 이동" : "으로 이동")}
+              </DropdownMenuItem>
+            ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
     )
   }
+  const moved = tasks.find((t) => t.id === prev?.item.id)
+  const label = (id: string) => lanes.find((slot) => slot.id === id)?.label
   return (
     <section
+      ref={root}
       className="studio-block studio-block-padded grid max-w-[54rem] gap-5 text-sm"
       aria-labelledby={id}
       data-block-preview="task-board"
@@ -110,7 +160,13 @@ export default function Example({
         </div>
       </header>
       <div className="hidden @min-[32rem]:block">
-        <Kanban tasks={tasks} lanes={lanes} onChange={move} onMove={move} />
+        <Kanban
+          renderMenu={menu}
+          tasks={tasks}
+          lanes={lanes}
+          onChange={move}
+          onMove={move}
+        />
       </div>
       <div className="grid min-w-0 gap-2 @min-[32rem]:hidden">
         <ToggleGroup
@@ -153,50 +209,7 @@ export default function Example({
                       </Badge>
                     )}
                   </div>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label={task.label + " 이동"}
-                        ref={(el) => {
-                          if (el) refs.current.set(task.id, el)
-                          else refs.current.delete(task.id)
-                        }}
-                      >
-                        <Ellipsis aria-hidden />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent
-                      align="end"
-                      onCloseAutoFocus={(e) => {
-                        e.preventDefault()
-                        requestAnimationFrame(() => {
-                          const trigger = refs.current.get(task.id)
-                          if (trigger?.isConnected) trigger.focus()
-                          else heading.current?.focus({ preventScroll: true })
-                        })
-                      }}
-                    >
-                      {lanes
-                        .filter((option) => option.id !== lane)
-                        .map((option) => (
-                          <DropdownMenuItem
-                            key={option.id}
-                            onSelect={() =>
-                              move(
-                                { ...task, lane: option.id },
-                                undefined,
-                                true
-                              )
-                            }
-                          >
-                            {option.label + "으로 이동"}
-                          </DropdownMenuItem>
-                        ))}
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  {menu(task)}
                 </li>
               ))
           ) : (
@@ -207,11 +220,18 @@ export default function Example({
         </ul>
       </div>
       <footer className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-border/65 pt-3">
-        <p
-          role="status"
-          className="min-w-0 flex-1 text-xs break-keep text-muted-foreground"
-        >
-          {message || "끌거나 이동 버튼을 눌러 옮겨요."}
+        <p className="min-w-0 flex-1 text-xs break-keep text-muted-foreground">
+          {prev && moved ? (
+            <>
+              <span className="font-medium text-foreground">{moved.label}</span>{" "}
+              ·{" "}
+              {prev.item.lane === moved.lane
+                ? label(moved.lane) + " 안에서 순서 변경"
+                : label(prev.item.lane) + " → " + label(moved.lane)}
+            </>
+          ) : (
+            "카드 메뉴에서 단계를 바꿀 수 있어요."
+          )}
         </p>
         <Button
           size="sm"
@@ -221,10 +241,10 @@ export default function Example({
             if (!prev) return
             setTasks(prev.tasks)
             onChange?.(prev.tasks)
-            select(prev.lane)
+            select(prev.item.lane)
             remember(undefined)
-            tell("이전 위치로 되돌렸어요.")
-            heading.current?.focus({ preventScroll: true })
+            focusTask(prev.item.id)
+            toast.success("이전 위치로 되돌렸어요.")
           }}
         >
           <Undo2 aria-hidden />

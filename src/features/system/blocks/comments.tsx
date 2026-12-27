@@ -2,7 +2,9 @@
 
 import { useId, useRef, useState, type FormEvent } from "react"
 import { CornerDownRight, MessageSquareText, Send } from "lucide-react"
+import { toast } from "sonner"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { EmojiReactionButton } from "@/components/ui/emoji-reaction-button"
@@ -31,6 +33,24 @@ const start: ThreadComment[] = [
     parent: 1,
   },
 ]
+export function CommentBody({
+  row,
+}: {
+  row: Pick<ThreadComment, "name" | "body" | "time">
+}) {
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-x-2 text-xs">
+        <strong className="font-semibold">{row.name}</strong>
+        <span className="text-xs/4 text-muted-foreground">{row.time}</span>
+      </div>
+      <p className="mt-0.5 text-xs/5 wrap-anywhere break-keep whitespace-pre-wrap">
+        {row.body}
+      </p>
+    </>
+  )
+}
+
 export default function Example({
   onPost,
   onEdit,
@@ -44,10 +64,8 @@ export default function Example({
   const [draft, setDraft] = useState("")
   const [editing, edit] = useState<number>()
   const [parent, reply] = useState<number>()
-  const [note, announce] = useState("")
   const [error, setError] = useState("")
-  const [pending, setPending] = useState(false)
-  const busy = useRef(false)
+  const { pending, run } = useSingleRequest()
   const input = useRef<HTMLTextAreaElement>(null)
   const thread = useRef<HTMLOListElement>(null)
   const origin = useRef<HTMLButtonElement | null>(null)
@@ -72,34 +90,28 @@ export default function Example({
           if (offset > 0) panel.scrollTop += offset + 8
         }
       }
-      if (resultId === undefined && trigger?.isConnected)
-        trigger.focus({ preventScroll: true })
-      else input.current?.focus({ preventScroll: true })
+      if (resultId === undefined && trigger?.isConnected) trigger.focus()
+      else if (
+        document.activeElement === document.body ||
+        input.current?.form?.contains(document.activeElement)
+      )
+        input.current?.focus()
     })
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const body = draft.trim()
-    if (busy.current) return
+    if (pending) return
     if (!body) {
       setError("댓글 내용을 입력해 주세요.")
       input.current?.focus()
       return
     }
-    busy.current = true
-    setPending(true)
     setError("")
-    announce("")
-    try {
-      const existing = rows.find((r) => r.id === editing)
-      if (existing) {
-        const next = { ...existing, body, time: "수정됨" }
-        await onEdit?.(next)
-        setRows((r) => r.map((item) => (item.id === next.id ? next : item)))
-        announce("댓글을 수정했어요.")
-        clear(true, existing.id)
-      } else {
-        const next = {
+    const existing = rows.find((r) => r.id === editing)
+    const next: ThreadComment = existing
+      ? { ...existing, body, time: "수정됨" }
+      : {
           id: seq.current++,
           name: "나",
           time: "방금",
@@ -107,17 +119,25 @@ export default function Example({
           mine: true,
           parent,
         }
-        await onPost?.(next)
-        setRows((r) => [...r, next])
-        announce(parent ? "답글을 남겼어요." : "댓글을 남겼어요.")
-        clear(parent !== undefined, next.id)
-      }
-    } catch {
+    const result = await run(() => (existing ? onEdit?.(next) : onPost?.(next)))
+    if (!result) return
+    if (!result.ok) {
       setError("댓글을 저장하지 못했어요. 다시 시도해 주세요.")
-    } finally {
-      busy.current = false
-      setPending(false)
+      return
     }
+    setRows((current) =>
+      existing
+        ? current.map((item) => (item.id === next.id ? next : item))
+        : [...current, next]
+    )
+    toast.success(
+      existing
+        ? "댓글을 수정했어요."
+        : parent
+          ? "답글을 남겼어요."
+          : "댓글을 남겼어요."
+    )
+    clear(!!existing || parent !== undefined, next.id)
   }
   const sorted = rows
     .filter((item) => item.parent === undefined)
@@ -173,15 +193,7 @@ export default function Example({
                 </AvatarFallback>
               </Avatar>
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-x-2 text-xs">
-                  <strong className="font-semibold">{row.name}</strong>
-                  <span className="text-xs/4 text-muted-foreground">
-                    {row.time}
-                  </span>
-                </div>
-                <p className="mt-0.5 text-xs/5 wrap-anywhere break-keep whitespace-pre-wrap">
-                  {row.body}
-                </p>
+                <CommentBody row={row} />
                 <div className="mt-1 flex flex-wrap items-center gap-1">
                   <EmojiReactionButton
                     aria-label={row.name + " 댓글에 좋아요"}
@@ -194,7 +206,9 @@ export default function Example({
                       size="xs"
                       variant="ghost"
                       aria-label={row.name + " 댓글에 답글"}
-                      disabled={pending}
+                      disabled={
+                        pending || parent !== undefined || editing !== undefined
+                      }
                       onClick={(e) => {
                         origin.current = e.currentTarget
                         if (editing === undefined && parent === undefined)
@@ -216,7 +230,9 @@ export default function Example({
                       aria-label={row.body + " 수정"}
                       size="xs"
                       variant="ghost"
-                      disabled={pending}
+                      disabled={
+                        pending || parent !== undefined || editing !== undefined
+                      }
                       onClick={(e) => {
                         origin.current = e.currentTarget
                         if (editing === undefined && parent === undefined)
@@ -243,10 +259,18 @@ export default function Example({
       >
         {(editing !== undefined || replyTo) && (
           <div className="flex items-center justify-between gap-2 rounded-lg bg-muted/65 ps-2.5 text-xs">
-            <span>
+            <span
+              id={id + "-context"}
+              className="grid min-w-0 gap-0.5 py-1.5 font-medium"
+            >
               {editing !== undefined
                 ? "댓글 수정 중"
                 : replyTo?.name + "님에게 답글"}
+              {replyTo && (
+                <span className="truncate font-normal text-muted-foreground">
+                  {replyTo.body}
+                </span>
+              )}
             </span>
             <Button
               type="button"
@@ -267,7 +291,14 @@ export default function Example({
           maxLength={500}
           readOnly={pending}
           aria-invalid={!!error}
-          aria-describedby={error ? id + "-error" : undefined}
+          aria-describedby={
+            [
+              editing !== undefined || replyTo ? id + "-context" : null,
+              error ? id + "-error" : null,
+            ]
+              .filter(Boolean)
+              .join(" ") || undefined
+          }
           onChange={(e) => {
             setDraft(e.currentTarget.value)
             setError("")
@@ -284,8 +315,8 @@ export default function Example({
           </p>
         )}
         <div className="flex min-h-8 flex-wrap items-center justify-between gap-2">
-          <p role="status" className="text-xs text-muted-foreground">
-            {note || "예시로만 저장돼요."}
+          <p aria-hidden className="text-xs text-muted-foreground tabular-nums">
+            {draft.length}/500
           </p>
           <Button type="submit" size="sm" loading={pending}>
             <Send aria-hidden size={13} />

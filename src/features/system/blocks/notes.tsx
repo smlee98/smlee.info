@@ -1,10 +1,11 @@
 "use client"
 
-import { useId, useRef, useState, type FormEvent } from "react"
+import { useId, useLayoutEffect, useRef, useState, type FormEvent } from "react"
 import { Ellipsis, NotebookPen, Save } from "lucide-react"
+import { toast } from "sonner"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
 import { Button } from "@/components/ui/button"
-import { CheckResult } from "@/components/ui/lab-feedback"
 import { RichTextEditor } from "@/components/ui/rich-text-editor"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
@@ -23,37 +24,52 @@ export default function Example({
   const [draft, edit] = useState(initialNote)
   const [mode, setMode] = useState("rich")
   const [allTools, setAllTools] = useState(false)
-  const [pending, setPending] = useState(false)
-  const [status, setStatus] = useState<"idle" | "saved" | "error" | "reset">(
-    "idle"
-  )
-  const lock = useRef(false)
+  const { run, pending } = useSingleRequest()
+  const [failed, setFailed] = useState(false)
   const attempt = useRef(0)
   const changed = draft !== saved
+  const form = useRef<HTMLFormElement>(null)
+  const returnToEditor = useRef(false)
+  useLayoutEffect(() => {
+    if (changed || !returnToEditor.current) return
+    returnToEditor.current = false
+    const active = document.activeElement
+    if (
+      active !== document.body &&
+      !(active?.matches("button:disabled") && form.current?.contains(active))
+    )
+      return
+    form.current
+      ?.querySelector<HTMLElement>(
+        'textarea,pre[tabindex],[role="textbox"]:not([hidden] *)'
+      )
+      ?.focus()
+  }, [changed])
   function update(text: string) {
     edit(text)
-    setStatus("idle")
+    setFailed(false)
   }
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (lock.current || !changed || !draft.trim()) return
-    setPending(true)
-    lock.current = true
-    try {
-      if (onSave) await onSave(draft)
-      else if (attempt.current++ === 0) throw new Error("Demo save")
-      setStatus("saved")
-      setSaved(draft)
-    } catch {
-      setStatus("error")
-    } finally {
-      setPending(false)
-      lock.current = false
+    if (pending || !changed || !draft.trim()) return
+    setFailed(false)
+    const result = await run(() => {
+      if (onSave) return onSave(draft)
+      if (attempt.current++ === 0) throw new Error("Demo save")
+    })
+    if (!result) return
+    if (!result.ok) {
+      setFailed(true)
+      return
     }
+    returnToEditor.current = true
+    setSaved(draft)
+    toast.success("메모를 저장했어요.")
   }
   return (
     <form
       className="studio-block studio-block-padded grid max-w-[42rem] gap-5 text-sm"
+      ref={form}
       data-block-preview="notes"
       aria-labelledby={id}
       onSubmit={save}
@@ -70,8 +86,17 @@ export default function Example({
             </h3>
           </div>
         </div>
-        <span className="rounded-full bg-muted px-2.5 py-1 text-xs/4 text-muted-foreground">
-          {changed ? "편집 중" : "최신본"}
+        <span
+          role="status"
+          className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs/4 text-muted-foreground"
+        >
+          {pending
+            ? "저장 중"
+            : failed
+              ? "저장 실패"
+              : changed
+                ? "저장 전"
+                : "최신본"}
         </span>
       </header>
       <div className="grid min-w-0 gap-2">
@@ -142,42 +167,36 @@ export default function Example({
         )}
         <p id={id + "-help"} className="text-xs text-muted-foreground">
           {mode === "text"
-            ? "마크다운으로 서식을 입력할 수 있어요."
-            : "서식을 고르거나 텍스트로 바로 바꿀 수 있어요."}
+            ? "줄바꿈과 목록 기호를 그대로 저장해요."
+            : "텍스트로 바꿔도 줄바꿈과 목록이 남아요."}
         </p>
       </div>
       {!onSave && (
         <p className="-mt-2 rounded-xl bg-muted/60 px-3 py-2 text-xs/5 break-keep text-muted-foreground">
-          데모에서는 첫 저장만 실패해요. 메모가 그대로 남는지 확인해 보세요.
+          시연에서는 첫 저장이 실패해요. 다시 저장해 보세요.
         </p>
       )}
       <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border/65 pt-3">
-        <div
-          role={status === "error" ? "alert" : "status"}
-          className={
-            "flex min-w-0 flex-1 basis-44 items-center gap-1.5 text-xs/5 " +
-            (status === "error" ? "text-destructive" : "text-muted-foreground")
-          }
-        >
-          {status === "saved" && (
-            <span aria-hidden>
-              <CheckResult className="size-6" />
-            </span>
-          )}
-          {pending
-            ? "메모를 저장하고 있어요."
-            : status === "error"
-              ? "저장하지 못했어요. 작성한 메모는 그대로예요."
-              : status === "saved"
-                ? "메모를 저장했어요."
-                : status === "reset"
-                  ? "저장된 메모로 되돌렸어요."
-                  : !changed
-                    ? "저장된 메모를 보고 있어요."
-                    : !draft.trim()
-                      ? "저장하려면 메모를 입력해 주세요."
-                      : "저장하지 않은 변경 사항이 있어요."}
-        </div>
+        {failed && (
+          <p role="alert" className="w-full text-xs/5 text-destructive">
+            저장하지 못했어요. 작성한 메모는 그대로예요.
+          </p>
+        )}
+        {!draft.trim() && (
+          <p className="text-xs/5 text-muted-foreground">
+            저장하려면 메모를 입력해 주세요.
+          </p>
+        )}
+        {changed && (
+          <details className="min-w-0 grow text-xs/5 text-muted-foreground open:basis-full">
+            <summary className="w-fit cursor-pointer py-1">
+              마지막 저장본 보기
+            </summary>
+            <p className="mt-1.5 rounded-xl bg-muted/50 p-3 wrap-anywhere whitespace-pre-wrap">
+              {saved}
+            </p>
+          </details>
+        )}
         <div className="ms-auto flex gap-1">
           <Button
             type="button"
@@ -185,8 +204,10 @@ export default function Example({
             size="sm"
             disabled={!changed || pending}
             onClick={() => {
+              returnToEditor.current = true
               edit(saved)
-              setStatus("reset")
+              setFailed(false)
+              toast.success("저장된 메모로 되돌렸어요.")
             }}
           >
             되돌리기
@@ -198,7 +219,7 @@ export default function Example({
             disabled={!changed || !draft.trim()}
           >
             <Save aria-hidden />
-            {status === "error" ? "다시 저장" : "저장하기"}
+            {failed ? "다시 저장" : "저장하기"}
           </Button>
         </div>
       </footer>

@@ -9,6 +9,7 @@ import {
   Plus,
   Trash2,
 } from "lucide-react"
+import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -32,7 +33,7 @@ export default function Example() {
   const [records, setRecords] = useState<
     { key: number; title: string; source: string }[]
   >([])
-  const [notice, setNotice] = useState("")
+  const input = useRef<HTMLInputElement>(null)
   const [open, setOpen] = useState(false)
   const [name, setName] = useState("")
   const [invalid, setInvalid] = useState(false)
@@ -47,8 +48,10 @@ export default function Example() {
       source,
     }))
     setRecords((previous) => [...previous, ...entries])
-    setNotice(
-      titles.length === 1 ? "자료를 추가했어요." : "예제 자료 2개를 추가했어요."
+    toast.success(
+      titles.length === 1
+        ? "자료를 추가했어요."
+        : "예제 자료 " + titles.length + "개를 추가했어요."
     )
   }
   function create(e: FormEvent<HTMLFormElement>) {
@@ -56,6 +59,7 @@ export default function Example() {
     const title = name.trim()
     if (!title) {
       setInvalid(true)
+      input.current?.focus()
       return
     }
     add([title], "직접 추가")
@@ -65,7 +69,7 @@ export default function Example() {
   function remove(key: number) {
     heading.current?.focus({ preventScroll: true })
     setRecords((previous) => previous.filter((record) => record.key !== key))
-    setNotice("자료를 삭제했어요.")
+    toast.success("자료를 삭제했어요.")
   }
   return (
     <section
@@ -105,7 +109,7 @@ export default function Example() {
           <div className="rounded-2xl border border-dashed border-border bg-muted/30 py-3 [&_h3]:text-base">
             <EmptyState
               title="아직 자료가 없어요"
-              description="직접 만들거나 예제부터 살펴보세요."
+              description="이름을 직접 입력하거나 파일에서 가져오세요. 첫 자료가 여기에 표시돼요."
               icon={<FolderPlus />}
               action={
                 <div className="mt-2 flex flex-wrap justify-center gap-1.5">
@@ -191,6 +195,7 @@ export default function Example() {
               자료 이름
             </label>
             <Input
+              ref={input}
               id={id + "-name"}
               value={name}
               maxLength={titleLimit}
@@ -245,9 +250,6 @@ export default function Example() {
           />
         </div>
       </details>
-      <p role="status" className="text-xs text-muted-foreground empty:sr-only">
-        {notice}
-      </p>
     </section>
   )
 }

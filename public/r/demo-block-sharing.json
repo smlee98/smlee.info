@@ -4,7 +4,8 @@
   "title": "Share Access",
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [
-    "lucide-react"
+    "lucide-react",
+    "sonner"
   ],
   "registryDependencies": [
     "https://smlee.info/r/autocomplete.json",
@@ -12,12 +13,14 @@
     "https://smlee.info/r/badge.json",
     "https://smlee.info/r/button.json",
     "https://smlee.info/r/select.json",
-    "https://smlee.info/r/studio-primitives.json"
+    "https://smlee.info/r/sonner.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/use-single-request.json"
   ],
   "files": [
     {
       "path": "src/features/system/blocks/sharing.tsx",
-      "content": "\"use client\"\n\nimport { useId, useRef, useState, type FormEvent } from \"react\"\nimport { Check, Link2, Lock, UserRoundPlus, UsersRound, X } from \"lucide-react\"\n\nimport { Combobox } from \"@/components/ui/autocomplete\"\nimport { Avatar, AvatarFallback, AvatarGroup } from \"@/components/ui/avatar\"\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\n\nconst people = [\n  { value: \"seoa\", label: \"김서아\", email: \"seoa@example.com\" },\n  { value: \"yujin\", label: \"이유진\", email: \"yujin@example.com\" },\n  { value: \"harin\", label: \"박하린\", email: \"harin@example.com\" },\n  { value: \"dowon\", label: \"정도원\", email: \"dowon@example.com\" },\n]\ntype Role = \"viewer\" | \"editor\"\nexport type Grant = { person: string; role: Role }\nconst initial: Grant[] = [{ person: \"yujin\", role: \"viewer\" }]\nconst roleName = { viewer: \"읽기\", editor: \"편집\" }\nexport default function Example({\n  shareLink,\n  onChange,\n}: {\n  shareLink?: string\n  onChange?: (grants: readonly Grant[]) => void | Promise<void>\n} = {}) {\n  const id = useId()\n  const [grants, setGrants] = useState(initial)\n  const [chosen, setChosen] = useState<string[]>([])\n  const [role, setRole] = useState<Role>(\"viewer\")\n  const [notice, setNotice] = useState(\"\")\n  const [error, setError] = useState(\"\")\n  const [copy, setCopy] = useState<\"idle\" | \"success\" | \"error\">(\"idle\")\n  const [pending, setPending] = useState(false)\n  const busy = useRef(false)\n  const search = useRef<HTMLDivElement>(null)\n  const link = shareLink ?? \"https://example.com/studio/release-notes\"\n  const candidates = people.filter(\n    (p) => p.value !== \"seoa\" && !grants.some((g) => g.person === p.value)\n  )\n  const person = (key: string) => people.find((p) => p.value === key)\n  async function save(next: Grant[], message: string) {\n    if (busy.current) return false\n    busy.current = true\n    setPending(true)\n    setError(\"\")\n    setNotice(\"\")\n    try {\n      await onChange?.(next)\n      setGrants(next)\n      setNotice(message)\n      return true\n    } catch {\n      setError(\"공유 대상을 바꾸지 못했어요. 다시 시도해 주세요.\")\n      return false\n    } finally {\n      busy.current = false\n      setPending(false)\n    }\n  }\n  function focusSearch() {\n    requestAnimationFrame(() =>\n      search.current?.querySelector(\"input\")?.focus({ preventScroll: true })\n    )\n  }\n  async function add(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault()\n    const next = candidates.find((p) => p.value === chosen[0])\n    if (!next) {\n      setError(\"공유할 사람을 선택해 주세요.\")\n      focusSearch()\n      return\n    }\n    if (\n      await save(\n        [...grants, { person: next.value, role }],\n        next.label + \"님을 추가했어요.\"\n      )\n    ) {\n      setChosen([])\n      focusSearch()\n    }\n  }\n  return (\n    <section\n      aria-labelledby={id}\n      data-block-preview=\"sharing\"\n      className=\"studio-block max-w-[26rem] p-4 @min-[21rem]:p-5\"\n    >\n      <header className=\"flex items-start justify-between gap-1.5 border-b border-border/65 pb-3\">\n        <div>\n          <p className=\"text-xs/4 text-muted-foreground\">문서 · 배포 노트</p>\n          <h3 id={id} className=\"text-base/5 font-semibold tracking-tight\">\n            공유 대상 설정\n          </h3>\n        </div>\n        <AvatarGroup\n          max={3}\n          className=\"-space-x-1 ps-2 [&_[data-slot=avatar-group-count]]:size-7\"\n          aria-hidden\n        >\n          {[\"seoa\", ...grants.map((g) => g.person)].map((key) => (\n            <Avatar size=\"sm\" key={key}>\n              <AvatarFallback>{person(key)?.label.slice(-2)}</AvatarFallback>\n            </Avatar>\n          ))}\n        </AvatarGroup>\n      </header>\n      <form onSubmit={add} className=\"grid gap-2 py-3\">\n        <div ref={search} className=\"min-w-0 [&>div]:max-w-none\">\n          <Combobox\n            label=\"작업실 멤버\"\n            items={candidates.map(({ value, label, email }) => ({\n              value,\n              label: label + \" · \" + email,\n            }))}\n            value={chosen}\n            onValueChange={(next) => {\n              setChosen(next)\n              setError(\"\")\n            }}\n            multiple={false}\n            disabled={pending || !candidates.length}\n          />\n        </div>\n        <div className=\"flex items-center justify-end gap-2\">\n          <Select\n            value={role}\n            onValueChange={(value) => setRole(value as Role)}\n            disabled={pending || !candidates.length}\n          >\n            <SelectTrigger aria-label=\"새 멤버 권한\" size=\"sm\">\n              <SelectValue />\n            </SelectTrigger>\n            <SelectContent>\n              <SelectItem value=\"viewer\">읽기</SelectItem>\n              <SelectItem value=\"editor\">편집</SelectItem>\n            </SelectContent>\n          </Select>\n          <Button\n            type=\"submit\"\n            size=\"sm\"\n            loading={pending}\n            disabled={!chosen.length}\n          >\n            <UserRoundPlus aria-hidden />\n            추가\n          </Button>\n        </div>\n      </form>\n      <div className=\"border-t border-border/65 py-2\">\n        <p className=\"flex items-center gap-1.5 pb-1 text-xs text-muted-foreground\">\n          <UsersRound aria-hidden size={13} />\n          접근할 수 있는 사람\n        </p>\n        <ul className=\"divide-y divide-border/55\">\n          <li className=\"flex items-center gap-2 py-2.5\">\n            <Avatar size=\"sm\" aria-hidden>\n              <AvatarFallback className=\"bg-blue-500/10 text-blue-700 dark:text-blue-300\">\n                서아\n              </AvatarFallback>\n            </Avatar>\n            <span className=\"min-w-0 flex-1 text-sm font-medium\">김서아</span>\n            <Badge variant=\"secondary\">소유자</Badge>\n          </li>\n          {grants.map((g) => (\n            <li\n              key={g.person}\n              className=\"flex flex-wrap items-center gap-x-2 gap-y-1.5 py-2.5\"\n            >\n              <Avatar size=\"sm\" aria-hidden>\n                <AvatarFallback>\n                  {person(g.person)?.label.slice(-2)}\n                </AvatarFallback>\n              </Avatar>\n              <span className=\"min-w-0 flex-1 basis-16 text-sm font-medium\">\n                {person(g.person)?.label}\n              </span>\n              <div className=\"ms-auto flex w-full items-center justify-end gap-1.5 @min-[17rem]:w-auto\">\n                <Select\n                  value={g.role}\n                  onValueChange={(value) =>\n                    void save(\n                      grants.map((row) =>\n                        row.person === g.person\n                          ? { ...row, role: value as Role }\n                          : row\n                      ),\n                      person(g.person)?.label +\n                        \"님의 권한을 \" +\n                        roleName[value as Role] +\n                        \"로 바꿨어요.\"\n                    )\n                  }\n                  disabled={pending}\n                >\n                  <SelectTrigger\n                    aria-label={person(g.person)?.label + \" 권한\"}\n                    size=\"sm\"\n                  >\n                    <SelectValue />\n                  </SelectTrigger>\n                  <SelectContent>\n                    <SelectItem value=\"viewer\">읽기</SelectItem>\n                    <SelectItem value=\"editor\">편집</SelectItem>\n                  </SelectContent>\n                </Select>\n                <Button\n                  type=\"button\"\n                  size=\"icon-xs\"\n                  variant=\"ghost\"\n                  disabled={pending}\n                  aria-label={person(g.person)?.label + \" 권한 제거\"}\n                  onClick={async () => {\n                    if (\n                      await save(\n                        grants.filter((row) => row.person !== g.person),\n                        person(g.person)?.label + \"님의 권한을 제거했어요.\"\n                      )\n                    )\n                      focusSearch()\n                  }}\n                >\n                  <X aria-hidden />\n                </Button>\n              </div>\n            </li>\n          ))}\n        </ul>\n      </div>\n      {(notice || error) && (\n        <p\n          role={error ? \"alert\" : \"status\"}\n          className={\n            \"my-1 text-xs/4 \" +\n            (error ? \"text-destructive\" : \"text-muted-foreground\")\n          }\n        >\n          {error || notice}\n        </p>\n      )}\n      <footer className=\"mt-1 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/55 p-2.5\">\n        <span className=\"flex items-center gap-1.5 text-xs text-muted-foreground\">\n          <Lock aria-hidden size={13} />\n          초대한 사람만 열 수 있어요.\n        </span>\n        <Button\n          type=\"button\"\n          variant=\"tertiary\"\n          size=\"xs\"\n          onClick={async () => {\n            try {\n              await navigator.clipboard.writeText(link)\n              setCopy(\"success\")\n            } catch {\n              setCopy(\"error\")\n            }\n          }}\n        >\n          {copy === \"success\" ? (\n            <>\n              <Check aria-hidden />\n              복사했어요\n            </>\n          ) : (\n            <>\n              <Link2 aria-hidden />\n              링크 복사\n            </>\n          )}\n        </Button>\n        {copy === \"error\" && (\n          <p\n            role=\"alert\"\n            className=\"w-full text-xs wrap-anywhere text-destructive\"\n          >\n            자동으로 복사하지 못했어요. 주소를 직접 복사해 주세요. {link}\n          </p>\n        )}\n        {copy === \"success\" && (\n          <span role=\"status\" className=\"sr-only\">\n            {shareLink ? \"공유 링크\" : \"예시 공유 링크\"}를 복사했어요.\n          </span>\n        )}\n      </footer>\n    </section>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId, useLayoutEffect, useRef, useState, type FormEvent } from \"react\"\nimport { Link2, Lock, UserRoundPlus, UsersRound, X } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useSingleRequest } from \"@/hooks/use-single-request\"\nimport { Combobox } from \"@/components/ui/autocomplete\"\nimport { Avatar, AvatarFallback, AvatarGroup } from \"@/components/ui/avatar\"\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\n\nconst people = [\n  { value: \"seoa\", label: \"김서아\", email: \"seoa@example.com\" },\n  { value: \"yujin\", label: \"이유진\", email: \"yujin@example.com\" },\n  { value: \"harin\", label: \"박하린\", email: \"harin@example.com\" },\n  { value: \"dowon\", label: \"정도원\", email: \"dowon@example.com\" },\n]\ntype Role = \"viewer\" | \"editor\"\nexport type Grant = { person: string; role: Role }\nconst initial: Grant[] = [{ person: \"yujin\", role: \"viewer\" }]\nconst roleName = { viewer: \"읽기\", editor: \"편집\" }\nexport default function Example({\n  shareLink,\n  onChange,\n}: {\n  shareLink?: string\n  onChange?: (grants: readonly Grant[]) => void | Promise<void>\n} = {}) {\n  const id = useId()\n  const [grants, setGrants] = useState(initial)\n  const [chosen, setChosen] = useState<string[]>([])\n  const [lookup, setLookup] = useState(\"\")\n  const [role, setRole] = useState<Role>(\"viewer\")\n  const [error, setError] = useState(\"\")\n  const [copyError, setCopyError] = useState(false)\n  const { run, pending } = useSingleRequest()\n  const { run: copy, pending: copying } = useSingleRequest()\n  const search = useRef<HTMLDivElement>(null)\n  const permissions = useRef(new Map<string, HTMLButtonElement>())\n  const returnToSearch = useRef(false)\n  function focusSearch(last?: string) {\n    const input = search.current?.querySelector<HTMLInputElement>(\n      'input[role=\"combobox\"]:not(:disabled)'\n    )\n    ;(input ?? permissions.current.get(last ?? \"\"))?.focus()\n  }\n  useLayoutEffect(() => {\n    if (!returnToSearch.current) return\n    returnToSearch.current = false\n    const active = document.activeElement\n    if (\n      active === document.body ||\n      (active?.matches(\":disabled\") &&\n        search.current?.closest(\"section\")?.contains(active))\n    )\n      focusSearch(grants.at(-1)?.person)\n  }, [grants])\n  const link = shareLink ?? \"https://example.com/studio/release-notes\"\n  const candidates = people.filter(\n    (p) => p.value !== \"seoa\" && !grants.some((g) => g.person === p.value)\n  )\n  const person = (key: string) => people.find((p) => p.value === key)\n  const existing = people.find(\n    (p) => (p.label === lookup || p.email === lookup) && !candidates.includes(p)\n  )\n  const existingRole = grants.find((g) => g.person === existing?.value)?.role\n  const access = existingRole ? roleName[existingRole] : \"소유자\"\n  async function save(\n    next: Grant[],\n    message: string,\n    returnFocusTo?: HTMLButtonElement\n  ) {\n    setError(\"\")\n    const result = await run(() => onChange?.(next), { returnFocusTo })\n    if (!result) return\n    if (!result.ok) {\n      setError(\"공유 대상을 바꾸지 못했어요. 다시 시도해 주세요.\")\n      return\n    }\n    returnToSearch.current = next.length !== grants.length\n    if (next.length > grants.length) setChosen([])\n    setGrants(next)\n    toast.success(message)\n  }\n  function add(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault()\n    if (existing) {\n      permissions.current.get(existing.value)?.focus()\n      return\n    }\n    const next = candidates.find((p) => p.value === chosen[0])\n    if (!next) {\n      setError(\"공유할 사람을 선택해 주세요.\")\n      focusSearch()\n      return\n    }\n    void save(\n      [...grants, { person: next.value, role }],\n      next.label + \"님을 추가했어요.\"\n    )\n  }\n  return (\n    <section\n      aria-labelledby={id}\n      data-block-preview=\"sharing\"\n      className=\"studio-block max-w-[26rem] p-4 @min-[21rem]:p-5\"\n    >\n      <header className=\"flex items-start justify-between gap-1.5 border-b border-border/65 pb-3\">\n        <div>\n          <p className=\"text-xs/4 text-muted-foreground\">문서 · 배포 노트</p>\n          <h3 id={id} className=\"text-base/5 font-semibold tracking-tight\">\n            공유 대상 설정\n          </h3>\n        </div>\n        <AvatarGroup\n          max={3}\n          className=\"-space-x-1 ps-2 [&_[data-slot=avatar-group-count]]:size-7\"\n          aria-hidden\n        >\n          {[\"seoa\", ...grants.map((g) => g.person)].map((key) => (\n            <Avatar size=\"sm\" key={key}>\n              <AvatarFallback>{person(key)?.label.at(-2)}</AvatarFallback>\n            </Avatar>\n          ))}\n        </AvatarGroup>\n      </header>\n      <form onSubmit={add} className=\"grid gap-2 py-3\">\n        <div ref={search} className=\"min-w-0 [&>div]:max-w-none\">\n          <Combobox\n            label=\"작업실 멤버\"\n            items={candidates.map(({ value, label, email }) => ({\n              value,\n              label: label + \" · \" + email,\n            }))}\n            value={chosen}\n            emptyMessage={existing ? \"\" : undefined}\n            onQueryChange={(value) => {\n              setLookup(value.trim().normalize().toLowerCase())\n              setChosen([])\n              setError(\"\")\n            }}\n            onValueChange={(next) => {\n              setLookup(\"\")\n              setChosen(next)\n              setError(\"\")\n            }}\n            multiple={false}\n            disabled={pending || !candidates.length}\n          />\n        </div>\n        <div className=\"flex items-center justify-end gap-2\">\n          {existing ? (\n            <>\n              <span\n                role=\"status\"\n                className=\"me-auto text-xs text-muted-foreground\"\n              >\n                이미 공유 중 · {access}\n              </span>\n              {existingRole && (\n                <Button\n                  variant=\"tertiary\"\n                  type=\"button\"\n                  size=\"sm\"\n                  onClick={() =>\n                    permissions.current.get(existing.value)?.focus()\n                  }\n                >\n                  권한 보기\n                </Button>\n              )}\n            </>\n          ) : (\n            <>\n              <Select\n                value={role}\n                onValueChange={(value) => setRole(value as Role)}\n                disabled={pending || !candidates.length}\n              >\n                <SelectTrigger aria-label=\"새 멤버 권한\" size=\"sm\">\n                  <SelectValue />\n                </SelectTrigger>\n                <SelectContent>\n                  <SelectItem value=\"viewer\">읽기</SelectItem>\n                  <SelectItem value=\"editor\">편집</SelectItem>\n                </SelectContent>\n              </Select>\n              <Button\n                type=\"submit\"\n                size=\"sm\"\n                loading={pending}\n                disabled={!chosen.length}\n              >\n                <UserRoundPlus aria-hidden />\n                추가\n              </Button>\n            </>\n          )}\n        </div>\n      </form>\n      <div className=\"border-t border-border/65 py-2\">\n        <p className=\"flex items-center gap-1.5 pb-1 text-xs text-muted-foreground\">\n          <UsersRound aria-hidden size={13} />\n          접근할 수 있는 사람 {grants.length + 1}명\n        </p>\n        <ul aria-label=\"공유 멤버\" className=\"divide-y divide-border/55\">\n          <li className=\"flex items-center gap-2 py-2.5\">\n            <Avatar size=\"sm\" aria-hidden>\n              <AvatarFallback className=\"bg-blue-500/10 text-blue-700 dark:text-blue-300\">\n                서아\n              </AvatarFallback>\n            </Avatar>\n            <span className=\"min-w-0 flex-1 text-sm font-medium\">김서아</span>\n            <Badge variant=\"secondary\">소유자</Badge>\n          </li>\n          {grants.map((g) => (\n            <li\n              key={g.person}\n              className=\"flex flex-wrap items-center gap-x-1.5 gap-y-1 py-2.5\"\n            >\n              <Avatar size=\"sm\" aria-hidden className=\"@max-[14rem]:hidden\">\n                <AvatarFallback>\n                  {person(g.person)?.label.slice(-2)}\n                </AvatarFallback>\n              </Avatar>\n              <span className=\"min-w-0 flex-1 basis-10 text-sm font-medium break-keep\">\n                {person(g.person)?.label}\n              </span>\n              <div className=\"ms-auto flex items-center justify-end gap-1\">\n                <Select\n                  value={g.role}\n                  onValueChange={(value) =>\n                    void save(\n                      grants.map((row) =>\n                        row.person === g.person\n                          ? { ...row, role: value as Role }\n                          : row\n                      ),\n                      person(g.person)?.label +\n                        \"님의 권한을 \" +\n                        roleName[value as Role] +\n                        (value === \"editor\" ? \"으로\" : \"로\") +\n                        \" 바꿨어요.\",\n                      permissions.current.get(g.person)\n                    )\n                  }\n                  disabled={pending}\n                >\n                  <SelectTrigger\n                    ref={(node) => {\n                      if (node) permissions.current.set(g.person, node)\n                      else permissions.current.delete(g.person)\n                    }}\n                    aria-label={person(g.person)?.label + \" 권한\"}\n                    size=\"sm\"\n                  >\n                    <SelectValue />\n                  </SelectTrigger>\n                  <SelectContent>\n                    <SelectItem value=\"viewer\">읽기</SelectItem>\n                    <SelectItem value=\"editor\">편집</SelectItem>\n                  </SelectContent>\n                </Select>\n                <Button\n                  type=\"button\"\n                  size=\"icon-xs\"\n                  variant=\"ghost\"\n                  disabled={pending}\n                  aria-label={person(g.person)?.label + \" 권한 제거\"}\n                  onClick={() =>\n                    void save(\n                      grants.filter((row) => row.person !== g.person),\n                      person(g.person)?.label + \"님의 권한을 제거했어요.\"\n                    )\n                  }\n                >\n                  <X aria-hidden />\n                </Button>\n              </div>\n            </li>\n          ))}\n        </ul>\n      </div>\n      {error && (\n        <p role=\"alert\" className=\"my-1 text-xs/4 text-destructive\">\n          {error}\n        </p>\n      )}\n      <footer className=\"mt-1 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/55 p-2.5\">\n        <span className=\"flex items-center gap-1.5 text-xs text-muted-foreground\">\n          <Lock aria-hidden size={13} />\n          초대한 사람만 열 수 있어요.\n        </span>\n        <Button\n          type=\"button\"\n          variant=\"tertiary\"\n          size=\"xs\"\n          loading={copying}\n          onClick={async (event) => {\n            setCopyError(false)\n            const result = await copy(\n              () => navigator.clipboard.writeText(link),\n              { returnFocusTo: event.currentTarget }\n            )\n            if (!result) return\n            if (!result.ok) setCopyError(true)\n            else\n              toast.success(\n                (shareLink ? \"공유 링크\" : \"예시 공유 링크\") + \"를 복사했어요.\"\n              )\n          }}\n        >\n          <Link2 aria-hidden />\n          링크 복사\n        </Button>\n        {copyError && (\n          <p\n            role=\"alert\"\n            className=\"w-full text-xs wrap-anywhere text-destructive\"\n          >\n            자동으로 복사하지 못했어요. 주소를 직접 복사해 주세요. {link}\n          </p>\n        )}\n      </footer>\n    </section>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/block-sharing.tsx"
     }
@@ -39,7 +42,8 @@
         "props": [
           "size",
           "key",
-          "aria-hidden"
+          "aria-hidden",
+          "className"
         ]
       },
       {
@@ -56,9 +60,24 @@
           "label",
           "items",
           "value",
+          "emptyMessage",
+          "onQueryChange",
           "onValueChange",
           "multiple",
           "disabled"
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "variant",
+          "type",
+          "size",
+          "onClick",
+          "loading",
+          "disabled",
+          "aria-label"
         ]
       },
       {
@@ -75,7 +94,8 @@
         "path": "@/components/ui/select",
         "props": [
           "aria-label",
-          "size"
+          "size",
+          "ref"
         ]
       },
       {
@@ -93,19 +113,6 @@
         "path": "@/components/ui/select",
         "props": [
           "value"
-        ]
-      },
-      {
-        "name": "Button",
-        "path": "@/components/ui/button",
-        "props": [
-          "type",
-          "size",
-          "loading",
-          "disabled",
-          "variant",
-          "aria-label",
-          "onClick"
         ]
       },
       {
@@ -127,8 +134,13 @@
             "optional": true
           },
           {
+            "name": "as",
+            "type": "\"div\" | \"span\"",
+            "optional": true
+          },
+          {
             "name": "ref",
-            "type": "Ref<HTMLDivElement>",
+            "type": "Ref<HTMLDivElement> | Ref<HTMLSpanElement>",
             "optional": true
           },
           {
@@ -143,7 +155,7 @@
           },
           {
             "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
+            "type": "MouseEventHandler<HTMLDivElement> | MouseEventHandler<HTMLSpanElement>",
             "optional": true
           }
         ]
@@ -192,6 +204,11 @@
           {
             "name": "delayMs",
             "type": "number",
+            "optional": true
+          },
+          {
+            "name": "role",
+            "type": "AriaRole",
             "optional": true
           },
           {
@@ -266,8 +283,138 @@
             "optional": true
           },
           {
+            "name": "emptyMessage",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onQueryChange",
+            "type": "((query: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "onQueryCompositionStart",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "filterMode",
+            "type": "\"local\" | \"remote\"",
+            "optional": true
+          },
+          {
+            "name": "aria-invalid",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "aria-describedby",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "disabled",
             "type": "boolean",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
             "optional": true
           }
         ]
@@ -592,86 +739,6 @@
         ]
       },
       {
-        "name": "Button",
-        "path": "@/components/ui/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
         "name": "Badge",
         "path": "@/components/ui/badge",
         "fields": [
@@ -709,5 +776,6 @@
       }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

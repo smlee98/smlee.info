@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )("playwright-core")
@@ -89,6 +91,20 @@ try {
       .getByRole("listitem")
       .filter({ hasText: "콘텐츠 점검" })
       .waitFor()
+    await expectToast(schedule, "일정을 추가했어요.")
+    await click(button(schedule, "디자인 리뷰 수정"))
+    await dialog.getByRole("textbox", { name: "시작 시간" }).fill("08:30")
+    await click(button(dialog, "일정 저장"))
+    await dialog.waitFor({ state: "hidden" })
+    await expectToast(schedule, "일정을 수정했어요.")
+    const appointments = schedule.getByRole("listitem")
+    assert.equal(await appointments.count(), 3)
+    const rescheduled = await appointments.first().innerText()
+    assert.match(
+      rescheduled,
+      /08:30[\s\S]*디자인 리뷰[\s\S]*09:30까지 · 작업실/
+    )
+    assert.doesNotMatch(rescheduled, /15:00까지/)
     await fit(schedule)
     await shot(schedule, "schedule")
     const tasks = await open("tasks")
@@ -110,7 +126,10 @@ try {
       await click(button(board, "피드백 정리 이동"))
       await click(page.getByRole("menuitem", { name: "진행 중으로 이동" }))
     } else await button(board, "피드백 정리 다음 열").press("Enter")
-    await board.getByText(/피드백 정리 · 진행 중 위치로/).waitFor()
+    await board
+      .locator("footer p")
+      .filter({ hasText: "피드백 정리 · 할 일 → 진행 중" })
+      .waitFor()
     if (touch) await button(board, "피드백 정리 이동").waitFor()
     else
       await board
@@ -121,7 +140,7 @@ try {
         .waitFor()
     await shot(board, "board")
     await click(button(board, "되돌리기"))
-    await board.getByText("이전 위치로 되돌렸어요.").waitFor()
+    await expectToast(board, "이전 위치로 되돌렸어요.")
     if (touch) await button(board, "피드백 정리 이동").waitFor()
     else
       await board
@@ -183,7 +202,8 @@ try {
     assert.match(await body.inputValue(), /초안/)
     await shot(notes, "notes-error")
     await click(button(notes, "다시 저장"))
-    await notes.getByText("메모를 저장했어요.").waitFor()
+    await expectToast(notes, "메모를 저장했어요.")
+    await notes.getByText("최신본", { exact: true }).waitFor()
     await click(notes.getByRole("radio", { name: "서식 편집" }))
     await notes
       .getByRole("textbox", { name: "메모 본문" })

@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type FormEvent } from "react"
 import { ListChecks, Plus, Undo2 } from "lucide-react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -15,6 +16,15 @@ const sample: Task[] = [
   { id: "review", title: "컴포넌트 피드백 반영", done: false },
   { id: "release", title: "배포 노트 초안", done: false },
 ]
+export function taskProgress<T extends Pick<Task, "done">>(
+  tasks: readonly T[],
+  hideDone = false
+) {
+  const visible = tasks.filter((task) => !hideDone || !task.done)
+  const done = tasks.filter((task) => task.done).length
+  return { done, visible, remaining: tasks.length - done }
+}
+
 export default function Example({
   initialTasks = sample,
   onChange,
@@ -24,27 +34,23 @@ export default function Example({
   const [hidden, setHidden] = useState(false)
   const [draft, edit] = useState("")
   const [previous, remember] = useState<Task[]>()
-  const [notice, tell] = useState("")
+  const list = useRef<HTMLUListElement>(null)
   const seq = useRef(0)
   const input = useRef<HTMLInputElement>(null)
-  const done = tasks.filter((task) => task.done).length
-  const visible = tasks.filter((task) => !hidden || !task.done)
-  function apply(next: Task[], message: string) {
+  const { done, visible, remaining } = taskProgress(tasks, hidden)
+  function apply(next: Task[]) {
     remember(tasks)
     setTasks(next)
-    tell(message)
     onChange?.(next)
   }
   function add(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (!draft.trim()) return
-    apply(
-      [
-        ...tasks,
-        { id: id + "-" + seq.current++, title: draft.trim(), done: false },
-      ],
-      "할 일을 추가했어요."
-    )
+    apply([
+      ...tasks,
+      { id: id + "-" + seq.current++, title: draft.trim(), done: false },
+    ])
+    toast.success("할 일을 추가했어요.")
     edit("")
     input.current?.focus()
   }
@@ -83,8 +89,12 @@ export default function Example({
         />
       </div>
       {visible.length ? (
-        <ul className="-mt-2 divide-y divide-border/65" aria-label="할 일 목록">
-          {visible.map((t) => (
+        <ul
+          ref={list}
+          className="-mt-2 divide-y divide-border/65"
+          aria-label="할 일 목록"
+        >
+          {visible.map((t, index) => (
             <li key={t.id}>
               <label className="flex min-h-11 cursor-pointer items-center gap-2.5 py-2">
                 <Checkbox
@@ -95,10 +105,18 @@ export default function Example({
                         other.id === t.id
                           ? { ...other, done: value === true }
                           : other
-                      ),
-                      value ? "완료했어요." : "다시 할 일에 넣었어요."
+                      )
                     )
-                    if (hidden && value) input.current?.focus()
+                    if (hidden && value)
+                      requestAnimationFrame(() => {
+                        const boxes =
+                          list.current?.querySelectorAll<HTMLElement>(
+                            '[role="checkbox"]'
+                          )
+                        const target =
+                          boxes?.[index] ?? boxes?.[index - 1] ?? input.current
+                        target?.focus()
+                      })
                   }}
                 />
                 <span
@@ -144,7 +162,8 @@ export default function Example({
           role="status"
           className="min-w-0 flex-1 text-xs text-muted-foreground"
         >
-          {notice || "할 일을 체크해 보세요."}
+          {remaining}개 남음 ·{" "}
+          {tasks.length ? Math.round((100 * done) / tasks.length) : 0}% 완료
         </p>
         <Button
           size="sm"
@@ -156,7 +175,7 @@ export default function Example({
             setTasks(previous)
             onChange?.(previous)
             remember(undefined)
-            tell("마지막 변경을 되돌렸어요.")
+            toast.success("마지막 변경을 되돌렸어요.")
             input.current?.focus()
           }}
         >

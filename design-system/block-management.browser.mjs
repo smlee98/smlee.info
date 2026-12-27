@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )("playwright-core")
@@ -195,9 +197,7 @@ try {
     await click(timeline)
     await click(button(compare, "이전 버전 복원"))
     await click(button(compare, "복원 확정"))
-    await history
-      .getByText("검토 일정 변경 이전 버전으로 복원했어요.")
-      .waitFor()
+    await expectToast(history, "‘검토 일정 변경’ 변경 전으로 되돌렸어요.")
     await history.getByText("복원한 내용", { exact: true }).waitFor()
     await history
       .getByText("금요일 오전에 검토할게요.", { exact: true })

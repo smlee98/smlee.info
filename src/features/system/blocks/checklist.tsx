@@ -1,8 +1,9 @@
 "use client"
 
-import { useId, useRef, useState } from "react"
+import { useId, useState } from "react"
 import { ChevronDown, CircleCheck, ListChecks, RotateCcw } from "lucide-react"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -51,33 +52,23 @@ export default function Example({
     return steps.map((step) => step.id).filter((key) => defaults.has(key))
   })
   const [previous, setPrevious] = useState<readonly Step[] | null>(null)
-  const [notice, setNotice] = useState("")
+  const { run, pending } = useSingleRequest()
   const [error, setError] = useState("")
-  const request = useRef(false)
+  const nextStep = steps.find((step) => !completed.includes(step.id))?.id
+  const remaining = steps.length - completed.length
   const checked = completed.length === steps.length
 
   async function commit(next: readonly Step[], undo = false) {
-    if (request.current) return
-    request.current = true
+    if (pending) return
     setError("")
-    const current = completed
-    setCompleted(next)
-    try {
-      await onChange?.(next)
-      setPrevious(undo ? null : current)
-      setNotice(
-        undo
-          ? "마지막 변경을 되돌렸어요."
-          : next.length === steps.length
-            ? "모든 항목을 완료했어요."
-            : next.length + "개 항목을 완료했어요."
-      )
-    } catch {
-      setCompleted(current)
+    const result = await run(() => onChange?.(next))
+    if (!result) return
+    if (!result.ok) {
       setError("변경을 반영하지 못했어요. 다시 시도해 주세요.")
-    } finally {
-      request.current = false
+      return
     }
+    setPrevious(undo ? null : completed)
+    setCompleted(next)
   }
 
   return (
@@ -134,12 +125,18 @@ export default function Example({
           <ul className="mt-2 divide-y divide-border/70">
             {steps.map(({ id: key, label, description }) => {
               const done = completed.includes(key)
+              const active = key === nextStep
               return (
                 <li key={key}>
-                  <label className="flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl px-1 py-2 hover:bg-muted/35">
+                  <label
+                    className="my-0.5 flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2 hover:bg-muted/35 data-[next=true]:bg-(--ui-action,var(--primary))/7 motion-safe:transition-colors"
+                    data-next={active}
+                  >
                     <Checkbox
                       checked={done}
-                      aria-describedby={id + key}
+                      aria-label={label}
+                      aria-disabled={pending}
+                      aria-describedby={active ? id + key : undefined}
                       onCheckedChange={(next) =>
                         commit(
                           next === true
@@ -149,21 +146,31 @@ export default function Example({
                       }
                     />
                     <span className="min-w-0 grow">
-                      <span className="block text-sm font-medium">{label}</span>
                       <span
-                        id={id + key}
-                        className="block text-xs/4 text-muted-foreground"
+                        className={
+                          done
+                            ? "block text-sm text-muted-foreground"
+                            : "block text-sm font-medium"
+                        }
                       >
-                        {description}
+                        {label}
                       </span>
+                      {active && (
+                        <span
+                          id={id + key}
+                          className="block text-xs/4 text-muted-foreground"
+                        >
+                          {description}
+                        </span>
+                      )}
                     </span>
-                    {done && (
+                    {(done || active) && (
                       <Badge
                         variant="secondary"
                         className="shrink-0 @max-[15rem]:hidden"
                         aria-hidden
                       >
-                        완료
+                        {done ? "완료" : "다음"}
                       </Badge>
                     )}
                   </label>
@@ -173,25 +180,21 @@ export default function Example({
           </ul>
         </CollapsibleContent>
       </Collapsible>
-      <p role="status" className="sr-only">
-        {notice}
-      </p>
+
       {error && (
         <p role="alert" className="mt-2 text-xs/5 text-destructive">
           {error}
         </p>
       )}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">
-          {checked
-            ? "첫 설정을 모두 마쳤어요."
-            : "준비된 항목부터 체크해 보세요."}
+        <p role="status" className="text-xs font-medium text-muted-foreground">
+          {checked ? "모든 항목을 완료했어요." : remaining + "개 남았어요."}
         </p>
         <Button
           type="button"
           size="sm"
           variant="ghost"
-          aria-disabled={previous === null}
+          aria-disabled={!previous || pending}
           onClick={() => {
             if (previous) void commit(previous, true)
           }}

@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useState } from "react"
+import { useId, useRef, useState } from "react"
 import {
   ArrowUpRight,
   Command as CommandIcon,
@@ -19,6 +19,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandShortcut,
 } from "@/components/ui/command"
 import {
   Dialog,
@@ -32,6 +33,7 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd"
 const commands = [
   {
     value: "overview",
+    shortcut: "1",
     label: "대시보드 열기",
     group: "이동",
     hint: "팀 활동을 확인하는 화면이에요.",
@@ -39,6 +41,7 @@ const commands = [
   },
   {
     value: "project",
+    shortcut: "2",
     label: "프로젝트 열기",
     group: "이동",
     hint: "진행 중인 프로젝트를 확인하는 화면이에요.",
@@ -46,6 +49,7 @@ const commands = [
   },
   {
     value: "draft",
+    shortcut: "3",
     label: "새 초안 만들기",
     group: "작업",
     hint: "새 초안을 작성하는 화면이에요.",
@@ -53,6 +57,7 @@ const commands = [
   },
   {
     value: "team",
+    shortcut: "4",
     label: "팀 설정 열기",
     group: "작업",
     hint: "팀원과 권한을 관리하는 화면이에요.",
@@ -67,6 +72,18 @@ export default function Example({
   const label = useId()
   const [open, setOpen] = useState(false)
   const [selected, setSelected] = useState<CommandValue>()
+  const ran = useRef(false)
+  function show(next: boolean) {
+    if (next) ran.current = false
+    setOpen(next)
+  }
+  function run(value: CommandValue) {
+    if (ran.current) return
+    ran.current = true
+    setSelected(value)
+    setOpen(false)
+    onRun?.(value)
+  }
   const current = commands.find((row) => row.value === selected)
   return (
     <section
@@ -76,6 +93,9 @@ export default function Example({
       onKeyDown={(e) => {
         if (
           e.defaultPrevented ||
+          e.repeat ||
+          e.shiftKey ||
+          e.keyCode === 229 ||
           open ||
           !e.altKey ||
           e.ctrlKey ||
@@ -90,7 +110,7 @@ export default function Example({
         )
           return
         e.preventDefault()
-        setOpen(true)
+        show(true)
       }}
     >
       <div className="studio-block-icon grid">
@@ -105,7 +125,7 @@ export default function Example({
       <p className="mt-1 text-[13px]/5 break-keep text-muted-foreground">
         페이지를 찾거나 바로 작업을 시작하세요.
       </p>
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={show}>
         <DialogTrigger asChild>
           <Button
             type="button"
@@ -134,10 +154,27 @@ export default function Example({
             className="rounded-xl border border-border/65"
             onKeyDownCapture={(e) => {
               if (
-                e.key === "Enter" &&
-                (e.nativeEvent.isComposing || e.keyCode === 229)
-              )
+                e.nativeEvent.isComposing ||
+                e.keyCode === 229 ||
+                (e.repeat && e.key === "Enter")
+              ) {
                 e.stopPropagation()
+                return
+              }
+              if (
+                !e.altKey ||
+                e.metaKey ||
+                e.ctrlKey ||
+                e.shiftKey ||
+                !/^[1-4]$/.test(e.key)
+              )
+                return
+              const option = e.currentTarget.querySelector<HTMLElement>(
+                '[data-shortcut="' + e.key + '"]'
+              )
+              if (!option?.getClientRects().length) return
+              e.preventDefault()
+              if (!e.repeat) option.click()
             }}
           >
             <CommandInput placeholder="명령 또는 페이지 이름" />
@@ -147,18 +184,23 @@ export default function Example({
                 <CommandGroup key={group} heading={group}>
                   {commands
                     .filter((row) => row.group === group)
-                    .map(({ value, label, Icon }) => (
+                    .map(({ value, label, Icon, shortcut }) => (
                       <CommandItem
                         key={value}
                         value={label}
-                        onSelect={() => {
-                          setSelected(value)
-                          setOpen(false)
-                          onRun?.(value)
-                        }}
+                        data-shortcut={shortcut}
+                        aria-keyshortcuts={"Alt+" + shortcut}
+                        onSelect={() => run(value)}
                       >
                         <Icon aria-hidden />
-                        {label}
+                        <span className="min-w-0 break-keep">{label}</span>
+                        <CommandShortcut
+                          aria-hidden
+                          className="ms-auto inline-flex shrink-0 gap-1 tracking-normal"
+                        >
+                          <Kbd>Alt</Kbd>
+                          <Kbd>{shortcut}</Kbd>
+                        </CommandShortcut>
                       </CommandItem>
                     ))}
                 </CommandGroup>
@@ -184,7 +226,7 @@ export default function Example({
           </div>
         ) : (
           <p className="text-[13px]/5 break-keep text-muted-foreground">
-            실행한 명령이 여기에 나타나요.
+            ‘열기’로 검색해 이동할 곳을 골라 보세요.
           </p>
         )}
       </div>

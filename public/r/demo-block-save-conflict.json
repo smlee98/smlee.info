@@ -4,7 +4,8 @@
   "title": "Save Conflict",
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [
-    "lucide-react"
+    "lucide-react",
+    "sonner"
   ],
   "registryDependencies": [
     "https://smlee.info/r/alert.json",
@@ -12,13 +13,15 @@
     "https://smlee.info/r/button.json",
     "https://smlee.info/r/dialog.json",
     "https://smlee.info/r/radio-group.json",
+    "https://smlee.info/r/sonner.json",
     "https://smlee.info/r/studio-primitives.json",
-    "https://smlee.info/r/textarea.json"
+    "https://smlee.info/r/textarea.json",
+    "https://smlee.info/r/use-single-request.json"
   ],
   "files": [
     {
       "path": "src/features/system/blocks/save-conflict.tsx",
-      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { CircleAlert, FilePenLine, GitMerge, ShieldCheck } from \"lucide-react\"\n\nimport { Alert, AlertDescription, AlertTitle } from \"@/components/ui/alert\"\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport { RadioGroup, RadioGroupItem } from \"@/components/ui/radio-group\"\nimport { Textarea } from \"@/components/ui/textarea\"\n\nconst initialDraft =\n  \"금요일 오후 2시에 배포를 시작해요. 30분 동안 오류를 확인해요.\"\nconst initialLatest =\n  \"금요일 오후 3시에 배포를 시작해요. 일정은 팀 채널에 공유했어요.\"\n\nexport default function Example({\n  latest = initialLatest,\n  onResolve,\n}: {\n  latest?: string\n  onResolve?: (choice: \"draft\" | \"latest\", text: string) => void | Promise<void>\n} = {}) {\n  const id = useId()\n  const [draft, setDraft] = useState(initialDraft)\n  const [open, setOpen] = useState(false)\n  const [choice, setChoice] = useState<\"draft\" | \"latest\">()\n  const [resolved, setResolved] = useState<\"draft\" | \"latest\">()\n  const [pending, setPending] = useState(false)\n  const [error, setError] = useState(false)\n  const attempt = useRef(0)\n  const locked = useRef(false)\n  const editor = useRef<HTMLTextAreaElement>(null)\n  const trigger = useRef<HTMLButtonElement>(null)\n  const versions = [\n    {\n      key: \"draft\",\n      title: \"내 초안\",\n      detail: \"이 화면에서 편집 중\",\n      text: draft,\n    },\n    {\n      key: \"latest\",\n      title: \"최신본\",\n      detail: \"팀원이 먼저 저장\",\n      text: latest,\n    },\n  ] as const\n\n  function changeOpen(next: boolean) {\n    if (locked.current) return\n    if (next) {\n      setChoice(undefined)\n      setError(false)\n    }\n    setOpen(next)\n  }\n  async function resolve() {\n    if (!choice || locked.current || (choice === \"draft\" && !draft.trim()))\n      return\n    const text = choice === \"draft\" ? draft : latest\n    locked.current = true\n    setPending(true)\n    setError(false)\n    try {\n      if (onResolve) await onResolve(choice, text)\n      else if (attempt.current++ === 0) throw new Error(\"Demo save\")\n      setResolved(choice)\n      setDraft(text)\n      setOpen(false)\n    } catch {\n      setError(true)\n    } finally {\n      locked.current = false\n      setPending(false)\n    }\n  }\n  return (\n    <section\n      data-block-preview=\"save-conflict\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded grid max-w-[42rem] gap-4 text-sm\"\n    >\n      <header className=\"flex min-w-0 flex-wrap items-center gap-3\">\n        <span className=\"grid size-9 shrink-0 place-items-center rounded-xl bg-amber-500/12 text-amber-800 dark:text-amber-300\">\n          <FilePenLine className=\"size-[19px]\" aria-hidden />\n        </span>\n        <div className=\"min-w-0 flex-1\">\n          <p className=\"text-xs text-muted-foreground\">Studio · 작업실 문서</p>\n          <h3 id={id} className=\"text-base/5 font-semibold tracking-tight\">\n            배포 안내\n          </h3>\n        </div>\n        <Badge variant=\"secondary\">{resolved ? \"저장됨\" : \"미저장\"}</Badge>\n      </header>\n      <div className=\"grid gap-2\">\n        <label htmlFor={id + \"-draft\"} className=\"text-[13px] font-medium\">\n          {resolved ? \"저장한 내용\" : \"내 초안\"}\n        </label>\n        <Textarea\n          ref={editor}\n          id={id + \"-draft\"}\n          value={draft}\n          readOnly={!!resolved}\n          maxLength={1000}\n          onChange={(e) => setDraft(e.target.value)}\n          className=\"min-h-20 resize-y rounded-xl\"\n        />\n      </div>\n      {resolved ? (\n        <>\n          <Alert variant=\"success\" role=\"status\">\n            <ShieldCheck aria-hidden />\n            <AlertTitle>\n              {resolved === \"draft\"\n                ? \"내 초안을 저장했어요\"\n                : \"최신본을 가져왔어요\"}\n            </AlertTitle>\n          </Alert>\n          {!onResolve && (\n            <div className=\"flex justify-end\">\n              <Button\n                size=\"sm\"\n                type=\"button\"\n                variant=\"tertiary\"\n                onClick={() => {\n                  setResolved(undefined)\n                  setDraft(initialDraft)\n                  attempt.current = 0\n                  editor.current?.focus({ preventScroll: true })\n                }}\n              >\n                다시 체험하기\n              </Button>\n            </div>\n          )}\n        </>\n      ) : (\n        <>\n          <Alert\n            variant=\"warning\"\n            role=\"note\"\n            className=\"shadow-none ring-1 ring-amber-500/15 ring-inset dark:bg-amber-500/8\"\n          >\n            <CircleAlert aria-hidden />\n            <AlertTitle>편집하는 동안 최신본이 생겼어요</AlertTitle>\n            <AlertDescription className=\"text-[13px]/5 break-keep\">\n              내 초안은 그대로예요. 두 버전을 보고 남길 내용을 정해 주세요.\n            </AlertDescription>\n          </Alert>\n          <Dialog open={open} onOpenChange={changeOpen}>\n            <div className=\"flex justify-end\">\n              <DialogTrigger asChild>\n                <Button ref={trigger} size=\"sm\" type=\"button\">\n                  <GitMerge aria-hidden />두 버전 비교\n                </Button>\n              </DialogTrigger>\n            </div>\n            <DialogContent\n              className=\"grid-cols-[minmax(0,1fr)] p-4 sm:max-w-[39rem] sm:p-6\"\n              showCloseButton={!pending}\n              onEscapeKeyDown={(e) => {\n                if (locked.current) e.preventDefault()\n              }}\n              onInteractOutside={(e) => {\n                if (locked.current) e.preventDefault()\n              }}\n              onCloseAutoFocus={(e) => {\n                e.preventDefault()\n                ;(trigger.current ?? editor.current)?.focus({\n                  preventScroll: true,\n                })\n              }}\n            >\n              <div className=\"space-y-2 pe-6\">\n                <DialogTitle>어떤 내용을 남길까요?</DialogTitle>\n                <DialogDescription>\n                  선택하기 전에는 아무 내용도 바뀌지 않아요.\n                </DialogDescription>\n              </div>\n              <RadioGroup\n                aria-label=\"남길 버전\"\n                value={choice ?? \"\"}\n                onValueChange={(value) => {\n                  setChoice(value === \"draft\" ? \"draft\" : \"latest\")\n                  setError(false)\n                }}\n                disabled={pending}\n                className=\"grid-cols-[minmax(0,1fr)] items-stretch sm:grid-cols-2\"\n              >\n                {versions.map((version) => (\n                  <label\n                    key={version.key}\n                    className=\"flex min-w-0 cursor-pointer flex-col gap-2.5 rounded-2xl border border-border/65 bg-muted/45 p-3 transition-colors has-aria-checked:border-[var(--ui-action,var(--primary))]/65 has-aria-checked:bg-primary/5 motion-reduce:transition-none\"\n                  >\n                    <span className=\"flex min-w-0 items-start gap-2.5\">\n                      <RadioGroupItem\n                        value={version.key}\n                        aria-label={version.title}\n                        disabled={version.key === \"draft\" && !draft.trim()}\n                        className=\"mt-1\"\n                      />\n                      <span className=\"grid min-w-0\">\n                        <span className=\"font-semibold\">{version.title}</span>\n                        <span className=\"text-xs text-muted-foreground\">\n                          {version.detail}\n                        </span>\n                      </span>\n                    </span>\n                    <span className=\"max-h-36 overflow-auto border-t border-border/70 pt-2.5 text-[13px]/6 wrap-anywhere whitespace-pre-wrap\">\n                      {version.text.trim() || \"내용이 없어요.\"}\n                    </span>\n                  </label>\n                ))}\n              </RadioGroup>\n              {error && (\n                <Alert\n                  role=\"alert\"\n                  variant=\"warning\"\n                  className=\"shadow-none ring-1 ring-amber-500/15 ring-inset dark:bg-amber-500/8\"\n                >\n                  <CircleAlert aria-hidden />\n                  <AlertTitle>저장하지 못했어요</AlertTitle>\n                  <AlertDescription>\n                    선택한 버전과 내 초안은 유지했어요. 다시 저장해 주세요.\n                  </AlertDescription>\n                </Alert>\n              )}\n              <div className=\"flex flex-wrap justify-end gap-2\">\n                <DialogClose asChild>\n                  <Button\n                    size=\"sm\"\n                    type=\"button\"\n                    disabled={pending}\n                    variant=\"tertiary\"\n                  >\n                    취소\n                  </Button>\n                </DialogClose>\n                <Button\n                  type=\"button\"\n                  size=\"sm\"\n                  loading={pending}\n                  disabled={!choice}\n                  onClick={() => void resolve()}\n                >\n                  {error ? \"다시 저장\" : \"선택한 버전 저장\"}\n                </Button>\n              </div>\n            </DialogContent>\n          </Dialog>\n        </>\n      )}\n    </section>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId, useLayoutEffect, useRef, useState } from \"react\"\nimport { CircleAlert, FilePenLine, GitMerge } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useSingleRequest } from \"@/hooks/use-single-request\"\nimport { Alert, AlertDescription, AlertTitle } from \"@/components/ui/alert\"\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport { RadioGroup, RadioGroupItem } from \"@/components/ui/radio-group\"\nimport { Textarea } from \"@/components/ui/textarea\"\n\n// Match words in reading order, preserving the exact whitespace of each version.\nfunction VersionText({ text, other }: { text: string; other: string }) {\n  if (!text.trim()) return \"내용이 없어요.\"\n  const words = other.split(/\\s+/)\n  let start = 0\n  return text.split(/(\\s+)/).map((word, index) => {\n    if (!word.trim()) return word\n    const at = words.indexOf(word, start)\n    if (at < 0)\n      return (\n        <mark key={index} className=\"rounded-sm bg-amber-400/20 text-inherit\">\n          {word}\n        </mark>\n      )\n    start = at + 1\n    return word\n  })\n}\n\nconst initialDraft =\n  \"금요일 오후 2시에 배포를 시작해요. 30분 동안 오류를 확인해요.\"\nconst initialLatest =\n  \"금요일 오후 3시에 배포를 시작해요. 일정은 팀 채널에 공유했어요.\"\n\nexport default function Example({\n  latest = initialLatest,\n  onResolve,\n}: {\n  latest?: string\n  onResolve?: (choice: \"draft\" | \"latest\", text: string) => void | Promise<void>\n} = {}) {\n  const id = useId()\n  const [draft, setDraft] = useState(initialDraft)\n  const [open, setOpen] = useState(false)\n  const [selection, setSelection] = useState<{\n    key: \"draft\" | \"latest\"\n    version: string\n  }>()\n  const choice = selection?.version === latest ? selection.key : undefined\n  const currentVersion = useRef(latest)\n  useLayoutEffect(() => {\n    currentVersion.current = latest\n  }, [latest])\n  const [resolved, setResolved] = useState<\"draft\" | \"latest\">()\n  const { pending, run } = useSingleRequest()\n  const [error, setError] = useState(false)\n  const attempt = useRef(0)\n  const editor = useRef<HTMLTextAreaElement>(null)\n  const trigger = useRef<HTMLButtonElement>(null)\n  const versions = [\n    {\n      key: \"draft\",\n      title: \"내 초안\",\n      detail: \"이 화면에서 편집 중\",\n      text: draft,\n    },\n    {\n      key: \"latest\",\n      title: \"최신본\",\n      detail: \"팀원이 먼저 저장\",\n      text: latest,\n    },\n  ] as const\n\n  function changeOpen(next: boolean) {\n    if (pending) return\n    if (next) {\n      setSelection(undefined)\n      setError(false)\n    }\n    setOpen(next)\n  }\n  async function resolve() {\n    if (!choice || (choice === \"draft\" && !draft.trim())) return\n    const text = choice === \"draft\" ? draft : latest\n    setError(false)\n    const result = await run(() => {\n      if (onResolve) return onResolve(choice, text)\n      if (attempt.current++ === 0) throw new Error(\"Demo save\")\n    })\n    if (!result || currentVersion.current !== latest) return\n    if (!result.ok) {\n      setError(true)\n      return\n    }\n    toast.success(\n      choice === \"draft\" ? \"내 초안을 저장했어요.\" : \"최신본을 가져왔어요.\"\n    )\n    setResolved(choice)\n    setDraft(text)\n    setOpen(false)\n  }\n  return (\n    <section\n      data-block-preview=\"save-conflict\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded grid max-w-[42rem] gap-4 text-sm\"\n    >\n      <header className=\"flex min-w-0 flex-wrap items-center gap-3\">\n        <span className=\"grid size-9 shrink-0 place-items-center rounded-xl bg-amber-500/12 text-amber-800 dark:text-amber-300\">\n          <FilePenLine className=\"size-[19px]\" aria-hidden />\n        </span>\n        <div className=\"min-w-0 flex-1\">\n          <p className=\"text-xs text-muted-foreground\">Studio · 작업실 문서</p>\n          <h3 id={id} className=\"text-base/5 font-semibold tracking-tight\">\n            배포 안내\n          </h3>\n        </div>\n        <Badge variant=\"secondary\">{resolved ? \"저장됨\" : \"미저장\"}</Badge>\n      </header>\n      <div className=\"grid gap-2\">\n        <label htmlFor={id + \"-draft\"} className=\"text-[13px] font-medium\">\n          {resolved\n            ? \"저장한 내용 · \" + (resolved === \"draft\" ? \"내 초안\" : \"최신본\")\n            : \"내 초안\"}\n        </label>\n        <Textarea\n          ref={editor}\n          id={id + \"-draft\"}\n          value={draft}\n          readOnly={!!resolved}\n          maxLength={1000}\n          onChange={(e) => setDraft(e.target.value)}\n          className=\"min-h-20 resize-y rounded-xl\"\n        />\n      </div>\n      {resolved ? (\n        !onResolve && (\n          <div className=\"flex justify-end\">\n            <Button\n              size=\"sm\"\n              type=\"button\"\n              variant=\"tertiary\"\n              onClick={() => {\n                setResolved(undefined)\n                setDraft(initialDraft)\n                attempt.current = 0\n                editor.current?.focus({ preventScroll: true })\n              }}\n            >\n              다시 체험하기\n            </Button>\n          </div>\n        )\n      ) : (\n        <>\n          <Alert\n            variant=\"warning\"\n            role=\"note\"\n            className=\"shadow-none ring-1 ring-amber-500/15 ring-inset dark:bg-amber-500/8\"\n          >\n            <CircleAlert aria-hidden />\n            <AlertTitle>편집하는 동안 최신본이 생겼어요</AlertTitle>\n            <AlertDescription className=\"text-[13px]/5 break-keep\">\n              내 초안은 그대로예요. 두 버전을 보고 남길 내용을 정해 주세요.\n            </AlertDescription>\n          </Alert>\n          <Dialog open={open} onOpenChange={changeOpen}>\n            <div className=\"flex justify-end\">\n              <DialogTrigger asChild>\n                <Button ref={trigger} size=\"sm\" type=\"button\">\n                  <GitMerge aria-hidden />두 버전 비교\n                </Button>\n              </DialogTrigger>\n            </div>\n            <DialogContent\n              className=\"grid-cols-[minmax(0,1fr)] p-4 sm:max-w-[39rem] sm:p-6\"\n              showCloseButton={!pending}\n              onEscapeKeyDown={(e) => {\n                if (pending) e.preventDefault()\n              }}\n              onInteractOutside={(e) => {\n                if (pending) e.preventDefault()\n              }}\n              onCloseAutoFocus={(e) => {\n                e.preventDefault()\n                ;(trigger.current ?? editor.current)?.focus({\n                  preventScroll: true,\n                })\n              }}\n            >\n              <div className=\"space-y-2 pe-6\">\n                <DialogTitle>어떤 내용을 남길까요?</DialogTitle>\n                <DialogDescription>\n                  서로 다른 부분을 표시했어요. 저장 전에는 내용이 바뀌지 않아요.\n                </DialogDescription>\n              </div>\n              <RadioGroup\n                aria-label=\"남길 버전\"\n                value={choice ?? \"\"}\n                onValueChange={(value) => {\n                  setSelection({\n                    key: value === \"draft\" ? \"draft\" : \"latest\",\n                    version: latest,\n                  })\n                  setError(false)\n                }}\n                disabled={pending}\n                className=\"grid-cols-[minmax(0,1fr)] items-stretch sm:grid-cols-2\"\n              >\n                {versions.map((version) => (\n                  <label\n                    key={version.key}\n                    className=\"flex min-w-0 cursor-pointer flex-col gap-2.5 rounded-2xl border border-border/65 bg-muted/45 p-3 transition-colors has-aria-checked:border-[var(--ui-action,var(--primary))]/65 has-aria-checked:bg-primary/5 motion-reduce:transition-none\"\n                  >\n                    <span className=\"flex min-w-0 items-start gap-2.5\">\n                      <RadioGroupItem\n                        value={version.key}\n                        aria-label={version.title}\n                        aria-describedby={id + \"-\" + version.key + \"-version\"}\n                        disabled={version.key === \"draft\" && !draft.trim()}\n                        className=\"mt-1\"\n                      />\n                      <span className=\"grid min-w-0\">\n                        <span className=\"font-semibold\">{version.title}</span>\n                        <span className=\"text-xs text-muted-foreground\">\n                          {version.detail}\n                        </span>\n                      </span>\n                    </span>\n                    <span\n                      id={id + \"-\" + version.key + \"-version\"}\n                      className=\"max-h-36 overflow-auto border-t border-border/70 pt-2.5 text-[13px]/6 wrap-anywhere whitespace-pre-wrap\"\n                    >\n                      <VersionText\n                        text={version.text}\n                        other={version.key === \"draft\" ? latest : draft}\n                      />\n                    </span>\n                  </label>\n                ))}\n              </RadioGroup>\n              <p\n                role=\"status\"\n                className=\"text-[13px]/5 break-keep text-muted-foreground\"\n              >\n                {selection && selection.version !== latest\n                  ? \"비교 중에 최신본이 바뀌었어요. 다시 선택해 주세요.\"\n                  : choice === \"draft\"\n                    ? \"내 초안으로 팀의 최신본을 덮어써요.\"\n                    : choice === \"latest\"\n                      ? \"팀의 최신본으로 내 초안을 교체해요.\"\n                      : \"저장할 버전을 선택해 주세요.\"}\n              </p>\n              {error && choice && (\n                <Alert\n                  role=\"alert\"\n                  variant=\"warning\"\n                  className=\"shadow-none ring-1 ring-amber-500/15 ring-inset dark:bg-amber-500/8\"\n                >\n                  <CircleAlert aria-hidden />\n                  <AlertTitle>저장하지 못했어요</AlertTitle>\n                  <AlertDescription>\n                    선택한 버전과 내 초안은 유지했어요. 다시 저장해 주세요.\n                  </AlertDescription>\n                </Alert>\n              )}\n              <div className=\"flex flex-wrap justify-end gap-2\">\n                <DialogClose asChild>\n                  <Button\n                    size=\"sm\"\n                    type=\"button\"\n                    disabled={pending}\n                    variant=\"tertiary\"\n                  >\n                    취소\n                  </Button>\n                </DialogClose>\n                <Button\n                  type=\"button\"\n                  size=\"sm\"\n                  loading={pending}\n                  disabled={!choice}\n                  onClick={() => void resolve()}\n                >\n                  {error && choice ? \"다시 저장\" : \"선택한 버전 저장\"}\n                </Button>\n              </div>\n            </DialogContent>\n          </Dialog>\n        </>\n      )}\n    </section>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/block-save-conflict.tsx"
     }
@@ -46,6 +49,19 @@
         ]
       },
       {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "type",
+          "variant",
+          "onClick",
+          "ref",
+          "disabled",
+          "loading"
+        ]
+      },
+      {
         "name": "Alert",
         "path": "@/components/ui/alert",
         "props": [
@@ -58,19 +74,6 @@
         "name": "AlertTitle",
         "path": "@/components/ui/alert",
         "props": []
-      },
-      {
-        "name": "Button",
-        "path": "@/components/ui/button",
-        "props": [
-          "size",
-          "type",
-          "variant",
-          "onClick",
-          "ref",
-          "disabled",
-          "loading"
-        ]
       },
       {
         "name": "AlertDescription",
@@ -132,6 +135,7 @@
         "props": [
           "value",
           "aria-label",
+          "aria-describedby",
           "disabled",
           "className"
         ]
@@ -241,6 +245,21 @@
             "optional": true
           },
           {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "onCompositionStart",
+            "type": "React.CompositionEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
             "name": "onBlur",
             "type": "React.FocusEventHandler<HTMLTextAreaElement>",
             "optional": true
@@ -268,6 +287,106 @@
           {
             "name": "onClick",
             "type": "React.MouseEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
             "optional": true
           }
         ]
@@ -335,86 +454,6 @@
           {
             "name": "onClick",
             "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Button",
-        "path": "@/components/ui/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
             "optional": true
           }
         ]
@@ -857,5 +896,6 @@
       }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

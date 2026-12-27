@@ -1,8 +1,9 @@
 "use client"
 
-import { useId, useRef, useState } from "react"
+import { useId, useState } from "react"
 import { Activity, ChevronDown, RefreshCw } from "lucide-react"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -35,7 +36,8 @@ const incident = [
 const active = {
   time: "14:12",
   title: "파일 동기화가 늦어지고 있어요",
-  detail: "올린 파일은 순서대로 저장돼요. 다시 올리지 않아도 돼요.",
+  detail:
+    "처리 용량을 늘려 순서대로 저장하고 있어요. 파일은 다시 올리지 않아도 돼요.",
   services: [
     { name: "로그인", delayed: false },
     { name: "문서 편집", delayed: false },
@@ -68,25 +70,20 @@ export default function Example({
 } = {}) {
   const id = useId()
   const [snapshot, setSnapshot] = useState(initial)
-  const [state, setState] = useState<"idle" | "checking" | "current" | "error">(
-    "idle"
-  )
-  const checking = state === "checking"
-  const lock = useRef(false)
+  const [state, setState] = useState<"idle" | "current" | "error">("idle")
+  const { pending: checking, run } = useSingleRequest()
   async function refresh() {
-    if (lock.current) return
-    lock.current = true
-    setState("checking")
-    try {
-      const next = await onRefresh()
-      setSnapshot(next)
-      setState("current")
-    } catch {
+    setState("idle")
+    const result = await run(onRefresh)
+    if (!result) return
+    if (!result.ok) {
       setState("error")
-    } finally {
-      lock.current = false
+      return
     }
+    setSnapshot(result.value)
+    setState("current")
   }
+
   return (
     <section
       data-block-preview="service-status"
@@ -183,7 +180,10 @@ export default function Example({
             </Button>
           </CollapsibleTrigger>
           <CollapsibleContent className="px-2 pt-2 pb-1 break-keep">
-            <Timeline events={snapshot.events.slice().reverse()} />
+            <Timeline
+              events={snapshot.events.slice().reverse()}
+              collapsibleDetails
+            />
           </CollapsibleContent>
         </Collapsible>
       )}

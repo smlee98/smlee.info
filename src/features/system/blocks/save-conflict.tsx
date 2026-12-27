@@ -1,8 +1,10 @@
 "use client"
 
-import { useId, useRef, useState } from "react"
-import { CircleAlert, FilePenLine, GitMerge, ShieldCheck } from "lucide-react"
+import { useId, useLayoutEffect, useRef, useState } from "react"
+import { CircleAlert, FilePenLine, GitMerge } from "lucide-react"
+import { toast } from "sonner"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -16,6 +18,25 @@ import {
 } from "@/components/ui/dialog"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Textarea } from "@/components/ui/textarea"
+
+// Match words in reading order, preserving the exact whitespace of each version.
+function VersionText({ text, other }: { text: string; other: string }) {
+  if (!text.trim()) return "내용이 없어요."
+  const words = other.split(/\s+/)
+  let start = 0
+  return text.split(/(\s+)/).map((word, index) => {
+    if (!word.trim()) return word
+    const at = words.indexOf(word, start)
+    if (at < 0)
+      return (
+        <mark key={index} className="rounded-sm bg-amber-400/20 text-inherit">
+          {word}
+        </mark>
+      )
+    start = at + 1
+    return word
+  })
+}
 
 const initialDraft =
   "금요일 오후 2시에 배포를 시작해요. 30분 동안 오류를 확인해요."
@@ -32,12 +53,19 @@ export default function Example({
   const id = useId()
   const [draft, setDraft] = useState(initialDraft)
   const [open, setOpen] = useState(false)
-  const [choice, setChoice] = useState<"draft" | "latest">()
+  const [selection, setSelection] = useState<{
+    key: "draft" | "latest"
+    version: string
+  }>()
+  const choice = selection?.version === latest ? selection.key : undefined
+  const currentVersion = useRef(latest)
+  useLayoutEffect(() => {
+    currentVersion.current = latest
+  }, [latest])
   const [resolved, setResolved] = useState<"draft" | "latest">()
-  const [pending, setPending] = useState(false)
+  const { pending, run } = useSingleRequest()
   const [error, setError] = useState(false)
   const attempt = useRef(0)
-  const locked = useRef(false)
   const editor = useRef<HTMLTextAreaElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const versions = [
@@ -56,32 +84,32 @@ export default function Example({
   ] as const
 
   function changeOpen(next: boolean) {
-    if (locked.current) return
+    if (pending) return
     if (next) {
-      setChoice(undefined)
+      setSelection(undefined)
       setError(false)
     }
     setOpen(next)
   }
   async function resolve() {
-    if (!choice || locked.current || (choice === "draft" && !draft.trim()))
-      return
+    if (!choice || (choice === "draft" && !draft.trim())) return
     const text = choice === "draft" ? draft : latest
-    locked.current = true
-    setPending(true)
     setError(false)
-    try {
-      if (onResolve) await onResolve(choice, text)
-      else if (attempt.current++ === 0) throw new Error("Demo save")
-      setResolved(choice)
-      setDraft(text)
-      setOpen(false)
-    } catch {
+    const result = await run(() => {
+      if (onResolve) return onResolve(choice, text)
+      if (attempt.current++ === 0) throw new Error("Demo save")
+    })
+    if (!result || currentVersion.current !== latest) return
+    if (!result.ok) {
       setError(true)
-    } finally {
-      locked.current = false
-      setPending(false)
+      return
     }
+    toast.success(
+      choice === "draft" ? "내 초안을 저장했어요." : "최신본을 가져왔어요."
+    )
+    setResolved(choice)
+    setDraft(text)
+    setOpen(false)
   }
   return (
     <section
@@ -103,7 +131,9 @@ export default function Example({
       </header>
       <div className="grid gap-2">
         <label htmlFor={id + "-draft"} className="text-[13px] font-medium">
-          {resolved ? "저장한 내용" : "내 초안"}
+          {resolved
+            ? "저장한 내용 · " + (resolved === "draft" ? "내 초안" : "최신본")
+            : "내 초안"}
         </label>
         <Textarea
           ref={editor}
@@ -116,33 +146,23 @@ export default function Example({
         />
       </div>
       {resolved ? (
-        <>
-          <Alert variant="success" role="status">
-            <ShieldCheck aria-hidden />
-            <AlertTitle>
-              {resolved === "draft"
-                ? "내 초안을 저장했어요"
-                : "최신본을 가져왔어요"}
-            </AlertTitle>
-          </Alert>
-          {!onResolve && (
-            <div className="flex justify-end">
-              <Button
-                size="sm"
-                type="button"
-                variant="tertiary"
-                onClick={() => {
-                  setResolved(undefined)
-                  setDraft(initialDraft)
-                  attempt.current = 0
-                  editor.current?.focus({ preventScroll: true })
-                }}
-              >
-                다시 체험하기
-              </Button>
-            </div>
-          )}
-        </>
+        !onResolve && (
+          <div className="flex justify-end">
+            <Button
+              size="sm"
+              type="button"
+              variant="tertiary"
+              onClick={() => {
+                setResolved(undefined)
+                setDraft(initialDraft)
+                attempt.current = 0
+                editor.current?.focus({ preventScroll: true })
+              }}
+            >
+              다시 체험하기
+            </Button>
+          </div>
+        )
       ) : (
         <>
           <Alert
@@ -168,10 +188,10 @@ export default function Example({
               className="grid-cols-[minmax(0,1fr)] p-4 sm:max-w-[39rem] sm:p-6"
               showCloseButton={!pending}
               onEscapeKeyDown={(e) => {
-                if (locked.current) e.preventDefault()
+                if (pending) e.preventDefault()
               }}
               onInteractOutside={(e) => {
-                if (locked.current) e.preventDefault()
+                if (pending) e.preventDefault()
               }}
               onCloseAutoFocus={(e) => {
                 e.preventDefault()
@@ -183,14 +203,17 @@ export default function Example({
               <div className="space-y-2 pe-6">
                 <DialogTitle>어떤 내용을 남길까요?</DialogTitle>
                 <DialogDescription>
-                  선택하기 전에는 아무 내용도 바뀌지 않아요.
+                  서로 다른 부분을 표시했어요. 저장 전에는 내용이 바뀌지 않아요.
                 </DialogDescription>
               </div>
               <RadioGroup
                 aria-label="남길 버전"
                 value={choice ?? ""}
                 onValueChange={(value) => {
-                  setChoice(value === "draft" ? "draft" : "latest")
+                  setSelection({
+                    key: value === "draft" ? "draft" : "latest",
+                    version: latest,
+                  })
                   setError(false)
                 }}
                 disabled={pending}
@@ -205,6 +228,7 @@ export default function Example({
                       <RadioGroupItem
                         value={version.key}
                         aria-label={version.title}
+                        aria-describedby={id + "-" + version.key + "-version"}
                         disabled={version.key === "draft" && !draft.trim()}
                         className="mt-1"
                       />
@@ -215,13 +239,31 @@ export default function Example({
                         </span>
                       </span>
                     </span>
-                    <span className="max-h-36 overflow-auto border-t border-border/70 pt-2.5 text-[13px]/6 wrap-anywhere whitespace-pre-wrap">
-                      {version.text.trim() || "내용이 없어요."}
+                    <span
+                      id={id + "-" + version.key + "-version"}
+                      className="max-h-36 overflow-auto border-t border-border/70 pt-2.5 text-[13px]/6 wrap-anywhere whitespace-pre-wrap"
+                    >
+                      <VersionText
+                        text={version.text}
+                        other={version.key === "draft" ? latest : draft}
+                      />
                     </span>
                   </label>
                 ))}
               </RadioGroup>
-              {error && (
+              <p
+                role="status"
+                className="text-[13px]/5 break-keep text-muted-foreground"
+              >
+                {selection && selection.version !== latest
+                  ? "비교 중에 최신본이 바뀌었어요. 다시 선택해 주세요."
+                  : choice === "draft"
+                    ? "내 초안으로 팀의 최신본을 덮어써요."
+                    : choice === "latest"
+                      ? "팀의 최신본으로 내 초안을 교체해요."
+                      : "저장할 버전을 선택해 주세요."}
+              </p>
+              {error && choice && (
                 <Alert
                   role="alert"
                   variant="warning"
@@ -252,7 +294,7 @@ export default function Example({
                   disabled={!choice}
                   onClick={() => void resolve()}
                 >
-                  {error ? "다시 저장" : "선택한 버전 저장"}
+                  {error && choice ? "다시 저장" : "선택한 버전 저장"}
                 </Button>
               </div>
             </DialogContent>

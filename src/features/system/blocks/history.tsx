@@ -8,7 +8,9 @@ import {
   History as HistoryIcon,
   RotateCcw,
 } from "lucide-react"
+import { toast } from "sonner"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -63,6 +65,28 @@ const sample: Revision[] = [
   },
 ]
 
+export function RevisionLabel({
+  row,
+}: {
+  row: Pick<Revision, "who" | "date" | "title">
+}) {
+  return (
+    <>
+      <Avatar className="size-8 shrink-0 @max-[15rem]:hidden">
+        <AvatarFallback className="bg-primary/10 text-xs text-(--ui-secondary-fg,var(--foreground))">
+          {row.who.slice(-2)}
+        </AvatarFallback>
+      </Avatar>
+      <span className="min-w-0 flex-1 text-start">
+        <span className="block font-semibold">{row.title}</span>
+        <span className="block text-[13px]/5 font-normal text-muted-foreground">
+          {row.who} · {row.date}
+        </span>
+      </span>
+    </>
+  )
+}
+
 export default function Example({
   revisions = sample,
   onRestore,
@@ -72,40 +96,42 @@ export default function Example({
 } = {}) {
   const id = useId()
   const trigger = useRef<HTMLButtonElement>(null)
-  const busy = useRef(false)
+  const { pending, run } = useSingleRequest()
   const [author, setAuthor] = useState("")
   const [view, setView] = useState<Revision>()
   const [confirm, setConfirm] = useState(false)
-  const [pending, setPending] = useState(false)
+  const [selectedId, select] = useState<string>()
+  const panelTitle = useRef<HTMLHeadingElement>(null)
   const [error, setError] = useState("")
-  const [notice, setNotice] = useState("")
   const [restored, setRestored] = useState<string>()
   const authors = Array.from(new Set(revisions.map((row) => row.who)))
   const activeRevision = revisions.find((row) => row.id === restored)
   const shown = revisions.filter((row) => !author || row.who === author)
+  const index = shown.findIndex((r) => r.id === view?.id)
+  function inspect(row: Revision) {
+    select(row.id)
+    setView(row)
+    setConfirm(false)
+    setError("")
+    if (view) requestAnimationFrame(() => panelTitle.current?.focus())
+  }
   function close() {
-    if (busy.current) return
+    if (pending) return
     setView(undefined)
     setConfirm(false)
     setError("")
   }
   async function restore() {
-    if (!view || busy.current) return
-    busy.current = true
-    setPending(true)
+    if (!view || pending) return
     setError("")
-    try {
-      await onRestore?.(view)
+    const result = await run(() => onRestore?.(view))
+    if (!result) return
+    if (result.ok) {
       setRestored(view.id)
-      setNotice(view.title + " 이전 버전으로 복원했어요.")
+      toast.success("‘" + view.title + "’ 변경 전으로 되돌렸어요.")
       setView(undefined)
       setConfirm(false)
-    } catch {
-      setError("복원하지 못했어요. 다시 시도해 주세요.")
-    } finally {
-      busy.current = false
-      setPending(false)
-    }
+    } else setError("복원하지 못했어요. 다시 시도해 주세요.")
   }
   return (
     <section
@@ -145,25 +171,15 @@ export default function Example({
             <Button
               type="button"
               variant="ghost"
-              className="-mx-1 min-h-16 w-[calc(100%+0.5rem)] justify-start rounded-xl px-2 py-2 whitespace-normal [&>span]:w-full"
+              id={id + "-" + row.id}
+              aria-pressed={selectedId === row.id}
+              className="-mx-1 min-h-16 w-[calc(100%+0.5rem)] justify-start rounded-xl px-2 py-2 whitespace-normal aria-pressed:bg-muted [&>span]:w-full"
               onClick={(event) => {
                 trigger.current = event.currentTarget
-                setView(row)
-                setConfirm(false)
-                setError("")
+                inspect(row)
               }}
             >
-              <Avatar className="size-8 shrink-0 @max-[15rem]:hidden">
-                <AvatarFallback className="bg-primary/10 text-xs text-(--ui-secondary-fg,var(--foreground))">
-                  {row.who.slice(-2)}
-                </AvatarFallback>
-              </Avatar>
-              <span className="min-w-0 flex-1 text-start">
-                <span className="block font-semibold">{row.title}</span>
-                <span className="block text-[13px]/5 font-normal text-muted-foreground">
-                  {row.who} · {row.date}
-                </span>
-              </span>
+              <RevisionLabel row={row} />
               {restored === row.id ? (
                 <Badge variant="secondary">복원됨</Badge>
               ) : (
@@ -187,12 +203,9 @@ export default function Example({
           </p>
         </div>
       )}
-      <p
-        role="status"
-        className="mt-3 flex items-start gap-1.5 text-xs/5 text-muted-foreground"
-      >
+      <p className="mt-3 flex items-start gap-1.5 text-xs/5 text-muted-foreground">
         <Clock3 aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-        {notice || "변경 내역을 눌러 이전 버전과 비교해요."}
+        변경 내역을 눌러 이전 버전과 비교해요.
       </p>
       <Sheet
         open={!!view}
@@ -204,22 +217,54 @@ export default function Example({
           className="w-[min(100%,28rem)] sm:max-w-md"
           showCloseButton={!pending}
           onEscapeKeyDown={(event) => {
-            if (busy.current) event.preventDefault()
+            if (pending) event.preventDefault()
           }}
           onCloseAutoFocus={(event) => {
             event.preventDefault()
-            trigger.current?.focus()
+            const target =
+              document.getElementById(id + "-" + selectedId) ?? trigger.current
+            target?.focus()
           }}
         >
           {view && (
             <>
               <SheetHeader className="pe-14">
-                <SheetTitle>{view.title}</SheetTitle>
+                <SheetTitle ref={panelTitle} tabIndex={-1}>
+                  {view.title}
+                </SheetTitle>
                 <SheetDescription>
                   {view.who} · {view.date}
                 </SheetDescription>
               </SheetHeader>
               <div className="mx-4 grid gap-5 pb-6">
+                {shown.length > 1 && !confirm && (
+                  <nav
+                    aria-label="버전 이동"
+                    className="flex items-center justify-between gap-2"
+                  >
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={index < 1}
+                      onClick={() => inspect(shown[index - 1])}
+                    >
+                      <ArrowLeft aria-hidden />
+                      이전 항목
+                    </Button>
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      {index + 1} / {shown.length}
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={index < 0 || index === shown.length - 1}
+                      onClick={() => inspect(shown[index + 1])}
+                    >
+                      다음 항목
+                      <ArrowRight aria-hidden />
+                    </Button>
+                  </nav>
+                )}
                 <div className="ms-1 rounded-2xl bg-muted/45 py-4 ps-5 pe-3 wrap-anywhere">
                   <Timeline
                     events={[

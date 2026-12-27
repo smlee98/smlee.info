@@ -9,7 +9,9 @@ import {
   FolderOpen,
   Pencil,
 } from "lucide-react"
+import { toast } from "sonner"
 
+import { useSingleRequest } from "@/hooks/use-single-request"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -95,24 +97,36 @@ export default function Example({
   const [target, setTarget] = useState<FileNode>()
   const [name, setName] = useState("")
   const [error, setError] = useState("")
-  const [notice, tell] = useState("")
-  const [pending, setPending] = useState(false)
-  const lock = useRef(false)
+  const { pending, run } = useSingleRequest()
+  const [expanded, setExpanded] = useState(new Set<string>())
   const closeTarget = useRef<string>(undefined)
   const menuRefs = useRef(new Map<string, HTMLButtonElement>())
   const heading = useRef<HTMLHeadingElement>(null)
   const path = locate(nodes, folder)
   const children = path.at(-1)?.children ?? nodes
+  const selectedFile = children.find((item) => item.id === value)
+  function startRename(item: FileNode) {
+    closeTarget.current = item.id
+    setTarget(item)
+    setName(item.name)
+    setError("")
+  }
   function navigate(next: string) {
     const location = locate(nodes, next)
     const row = location.at(-1)
     setFolder(row?.children ? row.id : (location.at(-2)?.id ?? ""))
     select(row?.children ? "" : (row?.id ?? ""))
-    tell(row && !row.children ? row.name + " 파일을 선택했어요." : "")
+    setExpanded(
+      (previous) =>
+        new Set([
+          ...previous,
+          ...location.filter((node) => node.children).map((node) => node.id),
+        ])
+    )
   }
   async function rename(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    if (!target || lock.current) return
+    if (!target || pending) return
     const next = name.trim()
     const parent = locate(nodes, target.id).at(-2)
     const siblings = parent?.children ?? nodes
@@ -137,19 +151,16 @@ export default function Example({
       setTarget(undefined)
       return
     }
-    lock.current = true
-    setPending(true)
-    try {
-      await onRename?.({ id: target.id, name: next })
-      setNodes(renameNode(nodes, target.id, next))
-      tell(next + "(으)로 바꿨어요.")
-      setTarget(undefined)
-    } catch {
+    setError("")
+    const result = await run(() => onRename?.({ id: target.id, name: next }))
+    if (!result) return
+    if (!result.ok) {
       setError("이름을 바꾸지 못했어요. 다시 시도해 주세요.")
-    } finally {
-      lock.current = false
-      setPending(false)
+      return
     }
+    setNodes(renameNode(nodes, target.id, next))
+    setTarget(undefined)
+    toast.success("이름을 바꿨어요.")
   }
   return (
     <section
@@ -177,6 +188,8 @@ export default function Example({
         <div className="hidden @min-[37rem]:block">
           <FileTree
             nodes={nodes}
+            expanded={expanded}
+            onExpandedChange={setExpanded}
             value={value || folder}
             onValueChange={navigate}
           />
@@ -207,9 +220,24 @@ export default function Example({
                   <BreadcrumbSeparator />
                   <BreadcrumbItem className="min-w-0">
                     {i === path.length - 1 ? (
-                      <BreadcrumbPage className="truncate font-medium">
-                        {node.name}
-                      </BreadcrumbPage>
+                      <>
+                        <BreadcrumbPage className="truncate font-medium">
+                          {node.name}
+                        </BreadcrumbPage>
+                        <Button
+                          size="icon-sm"
+                          type="button"
+                          variant="ghost"
+                          aria-label={node.name + " 폴더 이름 바꾸기"}
+                          ref={(el) => {
+                            if (el) menuRefs.current.set(node.id, el)
+                            else menuRefs.current.delete(node.id)
+                          }}
+                          onClick={() => startRename(node)}
+                        >
+                          <Pencil aria-hidden className="size-3.5" />
+                        </Button>
+                      </>
                     ) : (
                       <BreadcrumbLink asChild>
                         <button
@@ -287,14 +315,7 @@ export default function Example({
                             e.preventDefault()
                         }}
                       >
-                        <DropdownMenuItem
-                          onSelect={() => {
-                            closeTarget.current = item.id
-                            setTarget(item)
-                            setName(item.name)
-                            setError("")
-                          }}
-                        >
+                        <DropdownMenuItem onSelect={() => startRename(item)}>
                           <Pencil aria-hidden />
                           이름 바꾸기
                         </DropdownMenuItem>
@@ -312,7 +333,9 @@ export default function Example({
         </div>
       </div>
       <p role="status" className="text-xs break-keep text-muted-foreground">
-        {notice || "폴더를 열거나 항목 메뉴에서 이름을 바꿔요."}
+        {selectedFile
+          ? "선택한 파일 · " + selectedFile.name
+          : "자료 " + children.length + "개"}
       </p>
       <Dialog
         open={!!target}
@@ -330,7 +353,7 @@ export default function Example({
             closeTarget.current = undefined
             requestAnimationFrame(() => {
               const trigger = key ? menuRefs.current.get(key) : undefined
-              ;(trigger ?? heading.current)?.focus({ preventScroll: true })
+              ;(trigger ?? heading.current)?.focus()
             })
           }}
         >
@@ -351,10 +374,15 @@ export default function Example({
                 maxLength={64}
                 readOnly={pending}
                 aria-invalid={!!error}
+                aria-describedby={error ? id + "-issue" : undefined}
               />
             </label>
             {error && (
-              <p role="alert" className="text-sm text-destructive">
+              <p
+                id={id + "-issue"}
+                role="alert"
+                className="text-sm text-destructive"
+              >
                 {error}
               </p>
             )}

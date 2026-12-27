@@ -2,6 +2,8 @@ import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
 import { createRequire } from "node:module"
 
+import { expectToast } from "./expect-toast.mjs"
+
 const { chromium } = createRequire(
   new URL("../apps/brand-film/package.json", import.meta.url)
 )("playwright-core")
@@ -134,7 +136,8 @@ async function run(width, colorScheme) {
   await dialog.getByRole("alert").getByText("저장하지 못했어요").waitFor()
   assert.equal(await local.getAttribute("aria-checked"), "true")
   await click(button(dialog, "다시 저장"))
-  await conflict.getByText("내 초안을 저장했어요").waitFor()
+  await expectToast(conflict, "내 초안을 저장했어요.")
+  await conflict.getByText("저장한 내용 · 내 초안").waitFor()
   assert.equal(await draft.inputValue(), edited)
   await draft.and(p.locator(":focus")).waitFor()
   await click(button(conflict, "다시 체험하기"))
@@ -144,7 +147,8 @@ async function run(width, colorScheme) {
   await click(save)
   await dialog.getByRole("alert").waitFor()
   await click(button(dialog, "다시 저장"))
-  await conflict.getByText("최신본을 가져왔어요").waitFor()
+  await expectToast(conflict, "최신본을 가져왔어요.")
+  await conflict.getByText("저장한 내용 · 최신본").waitFor()
   assert.match(await draft.inputValue(), /오후 3시/)
   await fit(conflict)
   assert.deepEqual(errors, [])
