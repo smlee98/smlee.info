@@ -60,7 +60,7 @@ try {
           .waitFor({ timeout: 20000 })
       }
       const doc = page.locator(".showcase-doc").last()
-      const code = doc.locator("pre")
+      const code = doc.locator("pre[data-example]")
       await code.filter({ hasText: "import" }).waitFor({ timeout: 20000 })
       if (legacy) {
         await stage
@@ -106,6 +106,11 @@ try {
           /demo-switch\.json/
         )
         await doc.getByText("사용한 Props와 접근성", { exact: true }).click()
+        await doc.getByText("최소 사용 예시", { exact: true }).waitFor()
+        assert.match(
+          await doc.locator("details pre code").first().textContent(),
+          /<Switch/
+        )
         assert.ok(await doc.locator("dd code").first().isVisible())
         await doc.getByRole("button", { name: "목록으로" }).click()
         const caption = page.locator('[data-demo="switch"] [data-show-code]')

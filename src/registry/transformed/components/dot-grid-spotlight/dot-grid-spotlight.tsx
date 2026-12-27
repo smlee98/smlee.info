@@ -85,7 +85,9 @@ export function DotGridSpotlight({
     if (!canvas) return
 
     const ctx = canvas.getContext("2d")
-    if (!ctx || !Number.isFinite(spacing) || spacing <= 0) return
+    if (!ctx || !Number.isFinite(spacing) || spacing < 1) return
+    const inset = Math.max(0, baseRadius, activeRadius)
+    const style = getComputedStyle(canvas)
 
     let pointer: { x: number; y: number } | undefined
     let width = 0
@@ -93,6 +95,9 @@ export function DotGridSpotlight({
     let renderFrameId: number | null = null
 
     const draw = () => {
+      // The theme can change a CSS variable without changing the color prop.
+      const baseColor = style.borderTopColor
+      const highlight = style.color
       ctx.clearRect(0, 0, width, height)
 
       const center =
@@ -100,35 +105,51 @@ export function DotGridSpotlight({
         (restX !== undefined && restY !== undefined
           ? { x: restX * width, y: restY * height }
           : undefined)
-      const offsetX = (width % spacing) / 2
-      const offsetY = (height % spacing) / 2
-
-      for (let x = offsetX; x <= width; x += spacing) {
-        for (let y = offsetY; y <= height; y += spacing) {
-          const distance = center
-            ? Math.hypot(x - center.x, y - center.y)
+      const dx =
+        (width -
+          Math.max(0, Math.floor((width - 2 * inset) / spacing)) * spacing) /
+        2
+      const dy =
+        (height -
+          Math.max(0, Math.floor((height - 2 * inset) / spacing)) * spacing) /
+        2
+      const range = Number.isFinite(interactionRadius)
+        ? Math.max(0, interactionRadius)
+        : 0
+      const paint = (
+        x: number,
+        y: number,
+        radius: number,
+        color: string,
+        alpha: number
+      ) => {
+        if (radius <= 0 || !Number.isFinite(radius)) return
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha))
+        ctx.fillStyle = color
+        ctx.beginPath()
+        ctx.arc(x, y, radius, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      for (let x = dx; x <= width - dx + 0.01; x += spacing) {
+        for (let y = dy; y <= height - dy + 0.01; y += spacing) {
+          const distance2 = center
+            ? (x - center.x) ** 2 + (y - center.y) ** 2
             : Infinity
-
-          let currentRadius = baseRadius
-          let currentColor = dotColor
-          let currentAlpha = 1.0
-
-          if (distance < interactionRadius) {
-            const factor = 1 - distance / interactionRadius
-            currentRadius = baseRadius + (activeRadius - baseRadius) * factor
-            currentColor = activeDotColor
-            currentAlpha =
-              activeMinAlpha + (activeMaxAlpha - activeMinAlpha) * factor
+          if (distance2 >= range * range) {
+            paint(x, y, baseRadius, baseColor, 1)
+            continue
           }
-
-          ctx.globalAlpha = currentAlpha
-          ctx.beginPath()
-          ctx.arc(x, y, currentRadius, 0, Math.PI * 2)
-          ctx.fillStyle = currentColor
-          ctx.fill()
+          // A smooth falloff brings both the radius and the two inks back to rest.
+          const t = 1 - Math.sqrt(distance2) / range
+          const light = t * t * (3 - 2 * t)
+          const radius = baseRadius + (activeRadius - baseRadius) * light
+          const alpha =
+            activeMinAlpha + (activeMaxAlpha - activeMinAlpha) * light
+          paint(x, y, baseRadius, baseColor, 1 - light)
+          paint(x, y, radius, highlight, alpha * Math.min(1, light * 4))
         }
       }
-      ctx.globalAlpha = 1.0
+      ctx.globalAlpha = 1
     }
 
     const resizeCanvas = () => {
@@ -149,9 +170,7 @@ export function DotGridSpotlight({
 
       draw()
 
-      requestAnimationFrame(() => {
-        canvas.dataset.ready = "true"
-      })
+      canvas.dataset.ready = "true"
     }
 
     const redraw = () => {
@@ -164,7 +183,11 @@ export function DotGridSpotlight({
 
     const move = (event: PointerEvent) => {
       const rect = canvas.getBoundingClientRect()
-      pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top }
+      if (!rect.width || !rect.height) return
+      pointer = {
+        x: ((event.clientX - rect.left) * width) / rect.width,
+        y: ((event.clientY - rect.top) * height) / rect.height,
+      }
       redraw()
     }
 
@@ -176,6 +199,8 @@ export function DotGridSpotlight({
     canvas.addEventListener("pointermove", move)
     canvas.addEventListener("pointerdown", move)
     canvas.addEventListener("pointerleave", leave)
+    canvas.addEventListener("pointercancel", leave)
+    window.addEventListener("blur", leave)
 
     const resizeObserver = new ResizeObserver(() => resizeCanvas())
     if (canvas.parentElement) resizeObserver.observe(canvas.parentElement)
@@ -186,6 +211,8 @@ export function DotGridSpotlight({
       canvas.removeEventListener("pointermove", move)
       canvas.removeEventListener("pointerdown", move)
       canvas.removeEventListener("pointerleave", leave)
+      canvas.removeEventListener("pointercancel", leave)
+      window.removeEventListener("blur", leave)
       resizeObserver.disconnect()
       if (renderFrameId !== null) cancelAnimationFrame(renderFrameId)
     }
@@ -206,8 +233,10 @@ export function DotGridSpotlight({
     <canvas
       ref={canvasRef}
       data-ready="false"
+      aria-hidden="true"
+      style={{ borderColor: dotColor, color: activeDotColor }}
       className={cn(
-        "pointer-events-auto absolute inset-0 block opacity-0 transition-opacity! duration-500 data-[ready=true]:opacity-100",
+        "pointer-events-auto absolute inset-0 block opacity-0 data-[ready=true]:opacity-100 motion-safe:transition-opacity motion-safe:duration-300",
         className
       )}
     />

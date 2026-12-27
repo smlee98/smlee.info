@@ -1,4 +1,4 @@
-import { getRegistryItemUrl } from "@/utils/registry"
+import { getRegistryItemUrls } from "@/utils/registry"
 import type { Registry } from "shadcn/schema"
 
 export const components: Registry["items"] = [
@@ -108,7 +108,7 @@ export const components: Registry["items"] = [
       "web-haptics",
       "lucide-react",
     ],
-    registryDependencies: ["button", getRegistryItemUrl("icon-swap")],
+    registryDependencies: getRegistryItemUrls("button", "icon-swap"),
     files: [
       {
         path: "components/copy-button/copy-button.tsx",
@@ -163,11 +163,11 @@ export const components: Registry["items"] = [
     description:
       "Visualize year-long GitHub contribution activity with daily counts, tooltips, and a profile link.",
     dependencies: ["date-fns"],
-    registryDependencies: [
+    registryDependencies: getRegistryItemUrls(
       "tooltip",
       "spinner",
-      getRegistryItemUrl("contribution-graph"),
-    ],
+      "contribution-graph"
+    ),
     files: [
       {
         path: "components/github-contributions/github-contributions.tsx",

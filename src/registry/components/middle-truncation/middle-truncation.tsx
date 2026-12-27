@@ -37,45 +37,6 @@ function getComputedFont(el: HTMLElement) {
 }
 
 /**
- * Creates a debounced version of a function that syncs execution with the browser's paint cycle.
- *
- * Combines debouncing (waits for inactivity) with requestAnimationFrame (syncs with browser rendering)
- * to ensure smooth UI updates without jank.
- *
- * @template Args - The argument types of the function.
- * @template Return - The return type of the function (ignored in debounced version).
- * @param fn - The function to debounce.
- * @param delay - Milliseconds to wait before executing after the last call.
- * @returns A debounced version that executes on the next animation frame after the delay.
- *
- * @example
- * const debouncedScroll = debounceWithRAF(handleScroll, 150)
- * window.addEventListener('scroll', debouncedScroll)
- */
-function debounceWithRAF<Args extends unknown[], Return = void>(
-  fn: (...args: Args) => Return,
-  delay: number
-): (...args: Args) => void {
-  let timeoutId: ReturnType<typeof setTimeout> | undefined
-  let rafId: number | undefined
-
-  return (...args: Args): void => {
-    if (timeoutId !== undefined) {
-      clearTimeout(timeoutId)
-    }
-    if (rafId !== undefined) {
-      cancelAnimationFrame(rafId)
-    }
-
-    timeoutId = setTimeout(() => {
-      rafId = requestAnimationFrame(() => {
-        fn(...args)
-      })
-    }, delay)
-  }
-}
-
-/**
  * Truncates text in the middle, preserving the start and end portions.
  *
  * Uses binary search to find the optimal truncation point based on pixel width,
@@ -113,66 +74,38 @@ function computeTruncated(
   font: string,
   ellipsis: string
 ): string {
-  const fullW = measureText(text, font)
-  if (fullW <= containerW) return text
-
-  // Strategy 1: Fixed end (always preserve exactly X chars at the end)
-  if (end !== undefined) {
-    const endStr = text.slice(-end)
-    const endW = measureText(ellipsis + endStr, font)
-    const available = containerW - endW
-
-    let lo = 0
-    let hi = text.length - end
+  if (measureText(text, font) <= containerW) return text
+  // Cut at grapheme boundaries so a narrow column never splits a name or emoji.
+  const units =
+    typeof Intl.Segmenter === "function"
+      ? Array.from(new Intl.Segmenter().segment(text), (item) => item.segment)
+      : Array.from(text)
+  const clampCount = (n: number) =>
+    Number.isFinite(n) ? Math.max(0, Math.min(units.length, Math.floor(n))) : 0
+  const fixed = end !== undefined
+  const tail = clampCount(end ?? minEnd ?? 0)
+  const prefix = (n: number) => units.slice(0, n).join("")
+  const suffix = (n: number) => units.slice(units.length - n).join("")
+  const fit = (limit: number, build: (n: number) => string) => {
+    let lo = 0,
+      hi = limit
     while (lo < hi) {
       const mid = Math.ceil((lo + hi) / 2)
-      if (measureText(text.slice(0, mid), font) <= available) lo = mid
+      if (measureText(build(mid), font) <= containerW) lo = mid
       else hi = mid - 1
     }
-
-    return text.slice(0, lo) + ellipsis + endStr
+    return build(lo)
   }
 
-  // Strategy 2: Split evenly (with optional minEnd constraint)
-  const ellipsisW = measureText(ellipsis, font)
-  const availableForText = containerW - ellipsisW
-
-  let lo = 0
-  let hi = text.length
-  while (lo < hi) {
-    const mid = Math.ceil((lo + hi) / 2)
-
-    let startLen: number
-    let endLen: number
-
-    if (minEnd !== undefined) {
-      endLen = Math.max(Math.ceil(mid / 2), minEnd)
-      startLen = Math.max(0, mid - endLen)
-    } else {
-      startLen = Math.floor(mid / 2)
-      endLen = Math.ceil(mid / 2)
-    }
-
-    const startStr = text.slice(0, startLen)
-    const endStr = text.slice(-endLen)
-    const combinedW = measureText(startStr + endStr, font)
-
-    if (combinedW <= availableForText) lo = mid
-    else hi = mid - 1
+  // If the requested tail cannot fit, preserve the rightmost identifier first.
+  if (measureText(ellipsis + suffix(tail), font) > containerW) {
+    const marker = measureText(ellipsis, font) <= containerW ? ellipsis : ""
+    return fit(tail, (n) => marker + suffix(n))
   }
-
-  let startLen: number
-  let endLen: number
-
-  if (minEnd !== undefined) {
-    endLen = Math.max(Math.ceil(lo / 2), minEnd)
-    startLen = Math.max(0, lo - endLen)
-  } else {
-    startLen = Math.floor(lo / 2)
-    endLen = Math.ceil(lo / 2)
-  }
-
-  return text.slice(0, startLen) + ellipsis + text.slice(-endLen)
+  return fit(units.length, (count) => {
+    const keep = fixed ? tail : Math.max(tail, Math.ceil(count / 2))
+    return prefix(Math.max(0, count - keep)) + ellipsis + suffix(keep)
+  })
 }
 
 type BaseProps = React.ComponentPropsWithoutRef<"span"> & {
@@ -223,29 +156,40 @@ export function MiddleTruncation({
       )
     }
 
-    const debouncedRecalculate = debounceWithRAF(recalculate, 150)
-
-    const ro = new ResizeObserver(([entry]) => {
-      debouncedRecalculate(entry.contentRect.width)
-    })
-
-    recalculate(el.offsetWidth)
+    let frame: number | undefined
+    const schedule = () => {
+      if (frame !== undefined) cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => recalculate(el.clientWidth))
+    }
+    const ro = new ResizeObserver(schedule)
+    recalculate(el.clientWidth)
     ro.observe(el)
-
-    return () => ro.disconnect()
+    document.fonts?.addEventListener("loadingdone", schedule)
+    return () => {
+      ro.disconnect()
+      if (frame !== undefined) cancelAnimationFrame(frame)
+      document.fonts?.removeEventListener("loadingdone", schedule)
+    }
   }, [children, end, minEnd, ellipsis])
 
   return (
     <span
       ref={containerRef}
       className={cn(
-        "block overflow-hidden text-ellipsis whitespace-nowrap",
+        "block min-w-0 overflow-hidden whitespace-nowrap",
         className
       )}
       title={children}
       {...props}
     >
-      {displayed}
+      {displayed === children ? (
+        children
+      ) : (
+        <>
+          <span aria-hidden>{displayed}</span>
+          <span className="sr-only">{children}</span>
+        </>
+      )}
     </span>
   )
 }

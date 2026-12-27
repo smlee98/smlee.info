@@ -117,11 +117,15 @@ const tests = {
     assert.ok((await file.boundingBox()).width < width)
   },
   "chevrons-up-down-icon": async (demo) => {
-    const icon = demo.getByRole("button", { name: "화살표 방향 바꾸기" })
+    const icon = demo.getByRole("button", { name: "파일 정보" })
     await icon.press("Enter")
-    assert.equal(await icon.getAttribute("aria-pressed"), "true")
+    assert.equal(await icon.getAttribute("aria-expanded"), "true")
+    await page.getByRole("dialog", { name: "파일 정보" }).waitFor()
     await icon.press("Enter")
-    assert.equal(await icon.getAttribute("aria-pressed"), "false")
+    assert.equal(await icon.getAttribute("aria-expanded"), "false")
+    await page
+      .getByRole("dialog", { name: "파일 정보" })
+      .waitFor({ state: "hidden" })
   },
   haptic: async (demo) => {
     await demo.getByRole("radio", { name: "두 번", exact: true }).click()
@@ -137,7 +141,21 @@ const tests = {
     const previous = await squares.evaluateAll((nodes) =>
       nodes.map((node) => getComputedStyle(node).fill)
     )
-    await demo.getByRole("radio", { name: "겨울", exact: true }).click()
+    const winter = demo.getByRole("radio", { name: "겨울", exact: true })
+    await winter.click()
+    assert.ok(await winter.isChecked())
+    // Compare the settled fill, not the first frame of the palette transition.
+    await squares.evaluateAll(async (nodes) => {
+      const transitions = nodes.flatMap((node) => node.getAnimations())
+      await Promise.all(transitions.map((transition) => transition.finished))
+    })
+    assert.equal(
+      await demo
+        .locator('svg rect[data-level="3"]')
+        .first()
+        .evaluate((node) => getComputedStyle(node).fill),
+      "rgb(48, 133, 219)"
+    )
     assert.notDeepEqual(
       await squares.evaluateAll((nodes) =>
         nodes.map((node) => getComputedStyle(node).fill)

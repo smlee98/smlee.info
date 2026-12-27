@@ -69,6 +69,7 @@ export function CopyButton({
 
   return (
     <Button
+      type="button"
       className={cn("will-change-transform", className)}
       size={size}
       onClick={(e) => {

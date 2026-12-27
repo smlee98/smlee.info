@@ -23,6 +23,8 @@ export default function ChevronsUpDownIconDemo() {
 
   return (
     <Button
+      aria-label="화살표 방향 바꾸기"
+      aria-pressed={open}
       data-open={open}
       variant="outline"
       size="icon"

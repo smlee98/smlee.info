@@ -1,11 +1,10 @@
 "use client"
 
-import { motion, useReducedMotion } from "motion/react"
-
 export type ThinkingIndicatorProps = {
   color?: string
   label: string
   play: boolean
+  response?: string
   /** Playback multiplier between 0.5 and 2. Defaults to 1. */
   speed?: number
 }
@@ -14,49 +13,49 @@ export function ThinkingIndicator({
   color,
   label,
   play,
+  response,
   speed = 1,
 }: ThinkingIndicatorProps) {
-  const reduced = useReducedMotion()
-  const running = play && !reduced
+  const running = play && !response
   const rate = Number.isFinite(speed) ? Math.min(2, Math.max(0.5, speed)) : 1
 
   return (
     <span
       role="status"
+      aria-atomic="true"
       data-slot="thinking-indicator"
       data-playing={running ? "" : undefined}
-      className="inline-flex min-w-0 items-center gap-2 text-sm font-medium text-muted-foreground"
+      className="inline-flex w-[14.5em] max-w-full min-w-0 items-start gap-2 text-sm/5 font-medium text-muted-foreground"
     >
       <span
         aria-hidden="true"
         style={{ color }}
-        className="inline-flex shrink-0 items-center gap-1"
+        className="relative grid size-5 shrink-0 place-items-center"
       >
-        {[0, 1, 2].map((index) => (
-          <motion.span
-            key={index}
-            className="size-1.5 rounded-full bg-current"
-            initial={false}
-            animate={
+        <span className="size-2 rounded-full bg-current" />
+        {!response && (
+          <span
+            style={{ animationDuration: 1.45 / rate + "s" }}
+            className={
               running
-                ? { opacity: [0.45, 1, 0.45, 0.45], y: [0, -2, 0, 0] }
-                : { opacity: 0.85, y: 0 }
+                ? "absolute inset-0 motion-safe:animate-spin"
+                : "absolute inset-0"
             }
-            transition={
-              running
-                ? {
-                    duration: 1.65 / rate,
-                    delay: (index * 0.16) / rate,
-                    repeat: Infinity,
-                    times: [0, 0.2, 0.46, 1],
-                    ease: "easeInOut",
-                  }
-                : { duration: 0 }
-            }
-          />
-        ))}
+          >
+            <span className="absolute top-0 left-1/2 size-1 -translate-x-1/2 rounded-full bg-current" />
+            <span className="absolute bottom-px left-1/2 size-1 -translate-x-1/2 rounded-full bg-current opacity-40" />
+          </span>
+        )}
       </span>
-      <span className="min-w-0 truncate">{label}</span>
+      <span
+        className={
+          response
+            ? "min-w-0 wrap-anywhere break-keep text-foreground"
+            : "min-w-0 truncate"
+        }
+      >
+        {response || label}
+      </span>
     </span>
   )
 }

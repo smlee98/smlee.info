@@ -64,7 +64,7 @@ export function NumberRoll({
   let place = 0
 
   return (
-    <span className="inline-flex whitespace-nowrap tabular-nums">
+    <span className="inline-flex min-w-[2ch] justify-end whitespace-nowrap tabular-nums">
       <span className="sr-only">{label}</span>
       <span
         key={precision + ":" + (seconds > 0)}
@@ -81,6 +81,7 @@ export function NumberRoll({
             return (
               <span
                 key={digit}
+                data-place={digit}
                 className="relative inline-grid overflow-hidden"
               >
                 <span className="invisible">0</span>

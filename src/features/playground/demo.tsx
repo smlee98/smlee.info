@@ -9,18 +9,15 @@ import { cn } from "@/lib/utils"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
-import { BookmarkButton } from "@/registry/transformed/components/bookmark-button"
-import { DotGridSpotlight } from "@/registry/transformed/components/dot-grid-spotlight"
-import {
-  IconSwap,
-  IconSwapItem,
-} from "@/registry/transformed/components/icon-swap"
-import { NumberRoll } from "@/registry/transformed/components/number-roll"
-import { ProgressRing } from "@/registry/transformed/components/progress-ring"
-import { TextFlip } from "@/registry/transformed/components/text-flip"
-import { ThinkingIndicator } from "@/registry/transformed/components/thinking-indicator"
+import { BookmarkButton } from "@/registry/components/bookmark-button"
+import { DotGridSpotlight } from "@/registry/components/dot-grid-spotlight"
+import { IconSwap, IconSwapItem } from "@/registry/components/icon-swap"
+import { NumberRoll } from "@/registry/components/number-roll"
+import { ProgressRing } from "@/registry/components/progress-ring"
+import { TextFlip } from "@/registry/components/text-flip"
+import { ThinkingIndicator } from "@/registry/components/thinking-indicator"
 
-import { settings, wordsFor, type Values } from "./catalog"
+import { settings, thinkingPrompt, wordsFor, type Values } from "./catalog"
 
 const SecondaryDemo = dynamic(() =>
   import("./secondary").then((m) => m.SecondaryDemo)
@@ -35,10 +32,17 @@ function usePreviewMotion() {
 
 function DeferredDemo({ slug, values }: { slug: string; values: Values }) {
   const ref = useRef<HTMLDivElement>(null)
+  const reduceMotion = usePreviewMotion()
   const ready = useInView(ref, { once: true, margin: "240px 0px" })
   return (
     <div ref={ref} className="flex w-full min-w-0 items-center justify-center">
-      {ready && <SecondaryDemo slug={slug} values={values} />}
+      {ready && (
+        <SecondaryDemo
+          slug={slug}
+          values={values}
+          reduceMotion={reduceMotion}
+        />
+      )}
     </div>
   )
 }
@@ -56,29 +60,50 @@ function Swap({ values, update }: InteractiveProps) {
   const index = icons.findIndex((item) => item.id === values.icon)
   const { Icon, label } = icons[index]
   const reduced = usePreviewMotion()
+  const systemDark = useMediaQuery("(prefers-color-scheme: dark)")
+  const dark = index === 1 || (index === 2 && systemDark)
+  const resting = { opacity: 0, scale: 0.68, rotate: index === 0 ? 55 : -55 }
   return (
     <button
       type="button"
-      aria-label={label + " 아이콘, 다음 아이콘으로 전환"}
-      onClick={() => update("icon", icons[(index + 1) % icons.length].id)}
-      className="relative grid size-16 place-items-center rounded-2xl border bg-background shadow-xs transition-transform active:scale-95"
+      data-theme-preview={dark ? "dark" : "light"}
+      aria-label={
+        label + " 아이콘, " + (dark ? "밝은" : "어두운") + " 테마로 전환"
+      }
+      onClick={() => update("icon", dark ? "sun" : "moon")}
+      className={cn(
+        "group relative grid size-16 place-items-center rounded-[18px] border border-border/60 shadow-xs",
+        !reduced && "transition-colors duration-200",
+        dark ? "bg-slate-900" : "bg-white"
+      )}
     >
-      <IconSwap>
+      <IconSwap key={reduced ? "still" : "moving"}>
         <IconSwapItem
           as={motion.span}
           key={index}
-          {...(reduced ? { transition: { duration: 0 } } : {})}
-          className="absolute"
+          initial={resting}
+          exit={resting}
+          animate={{ opacity: 1, scale: 1, rotate: 0 }}
+          transition={
+            reduced
+              ? { duration: 0 }
+              : { type: "spring", duration: 0.34, bounce: 0.08 }
+          }
+          className="absolute grid size-8 place-items-center"
         >
           <Icon
             strokeWidth={1.8}
             className={cn(
               "size-8",
+              !reduced &&
+                "transition-[scale] duration-190 group-active:scale-94 group-active:duration-95",
               index === 0
-                ? "fill-amber-300 text-amber-500"
+                ? "fill-amber-300 text-amber-600"
                 : index === 1
-                  ? "fill-indigo-400 text-indigo-500"
-                  : "text-blue-500"
+                  ? "size-7 fill-indigo-200 text-indigo-300"
+                  : dark
+                    ? "size-7 text-sky-300"
+                    : "size-7 text-blue-600"
             )}
           />
         </IconSwapItem>
@@ -88,22 +113,21 @@ function Swap({ values, update }: InteractiveProps) {
 }
 
 function Spotlight({ values }: { values: Values }) {
-  const [point, setPoint] = useState({ x: 0.55, y: 0.46 })
+  const [point, setPoint] = useState<{ x: number; y: number } | undefined>({
+    x: 0.55,
+    y: 0.46,
+  })
   return (
     <button
       type="button"
       className="absolute inset-0 focus-visible:-outline-offset-4 [&_canvas]:max-w-full"
       aria-label="점 위에서 움직이거나 눌러 보세요"
+      onPointerLeave={() => setPoint(undefined)}
+      onPointerCancel={() => setPoint(undefined)}
+      onBlur={() => setPoint(undefined)}
       onClick={(event) => {
-        const rect = event.currentTarget.getBoundingClientRect()
-        setPoint(
-          event.detail
-            ? {
-                x: (event.clientX - rect.left) / rect.width,
-                y: (event.clientY - rect.top) / rect.height,
-              }
-            : { x: point.x > 0.5 ? 0.3 : 0.7, y: 0.5 }
-        )
+        if (event.detail === 0)
+          setPoint({ x: (point?.x ?? 1) > 0.5 ? 0.3 : 0.7, y: 0.5 })
       }}
     >
       <DotGridSpotlight
@@ -125,7 +149,19 @@ function Animated({ slug, values }: { slug: string; values: Values }) {
   const visible = useInView(ref)
   const focused = usePageInView()
   const reduce = usePreviewMotion()
-  const [running, setRunning] = useState(false)
+  const [phase, setPhase] = useState<"idle" | "running" | "answered">("idle")
+  const running = phase === "running"
+  const answered = phase === "answered"
+  const thinking = slug === "thinking-indicator"
+  const action = thinking
+    ? running
+      ? "답변 보기"
+      : answered
+        ? "다시 준비"
+        : "재생"
+    : running
+      ? "일시 정지"
+      : "재생"
   const play = running && visible && focused && !reduce
   const words = wordsFor(values.words ?? "")
   return (
@@ -138,7 +174,7 @@ function Animated({ slug, values }: { slug: string; values: Values }) {
           key={values.words}
           play={play && words.length > 1}
           interval={+values.interval}
-          className="max-w-full truncate text-2xl font-semibold tracking-tight sm:text-[1.75rem]"
+          className="max-w-full text-center text-2xl leading-[1.35] font-semibold tracking-tight wrap-anywhere break-keep sm:text-[1.75rem]"
         >
           {words.map((word, index) => (
             <span key={index}>{word}</span>
@@ -147,24 +183,27 @@ function Animated({ slug, values }: { slug: string; values: Values }) {
       ) : (
         <ThinkingIndicator
           color={values.color}
-          label={values.label}
+          label={phase === "idle" ? thinkingPrompt(values.label) : values.label}
+          response={answered ? "다음 회의는 오후 2시예요." : undefined}
           play={play}
           speed={+values.speed}
         />
       )}
-      {!reduce && !(slug === "text-flip" && words.length < 2) && (
+      {(thinking || (!reduce && words.length > 1)) && (
         <Button
           data-slot="playback"
+          aria-label={action}
           data-preview-playing={play ? "" : undefined}
           size="sm"
           variant="secondary"
           className="min-w-24 rounded-full"
           type="button"
-          aria-label={running ? "일시 정지" : "재생"}
-          onClick={() => setRunning(!running)}
+          onClick={() =>
+            setPhase(running ? (thinking ? "answered" : "idle") : "running")
+          }
         >
-          {running ? <Pause /> : <Play />}
-          {running ? "일시 정지" : "재생"}
+          {running ? thinking ? null : <Pause /> : <Play />}
+          {action}
         </Button>
       )}
     </div>
@@ -173,6 +212,7 @@ function Animated({ slug, values }: { slug: string; values: Values }) {
 function Bookmark({ values, update }: InteractiveProps) {
   return (
     <BookmarkButton
+      reduceMotion={usePreviewMotion()}
       color={values.color}
       pressed={values.pressed === "true"}
       onPressedChange={(pressed) => update("pressed", String(pressed))}
@@ -185,7 +225,7 @@ function Counter({ values, update }: InteractiveProps) {
   const count = Number(values.count)
   const step = Number(values.step)
   const button =
-    "grid size-9 place-items-center rounded-full border bg-background text-muted-foreground shadow-xs hover:text-foreground active:bg-muted"
+    "group grid size-10 shrink-0 place-items-center rounded-full border border-border/75 bg-background text-muted-foreground transition-colors hover:text-foreground active:bg-muted"
   return (
     <div className="flex items-center gap-2">
       <button
@@ -194,11 +234,12 @@ function Counter({ values, update }: InteractiveProps) {
         aria-label="숫자 줄이기"
         onClick={() => update("count", String(Math.max(-999999, count - step)))}
       >
-        <Minus className="size-4" />
+        <Minus className="size-4 transition-transform duration-190 group-active:scale-90 group-active:duration-95 motion-reduce:transition-none" />
       </button>
       <div
         aria-live="polite"
-        className="min-w-24 text-center text-2xl font-semibold tracking-tight"
+        aria-atomic="true"
+        className="grid w-28 justify-items-center text-2xl font-semibold tracking-tight [&>span]:min-w-[4.5ch]"
       >
         <NumberRoll value={count} duration={reduced ? 0 : +values.duration} />
       </div>
@@ -208,7 +249,7 @@ function Counter({ values, update }: InteractiveProps) {
         aria-label="숫자 늘리기"
         onClick={() => update("count", String(Math.min(999999, count + step)))}
       >
-        <Plus className="size-4" />
+        <Plus className="size-4 transition-transform duration-190 group-active:scale-90 group-active:duration-95 motion-reduce:transition-none" />
       </button>
     </div>
   )
@@ -218,7 +259,12 @@ function Progress({ values, update }: InteractiveProps) {
   const value = Number(values.percent)
   return (
     <div className="flex flex-col items-center gap-2">
-      <ProgressRing color={values.color} value={value} size={+values.size} />
+      <ProgressRing
+        color={values.color}
+        value={value}
+        size={+values.size}
+        reduceMotion={usePreviewMotion()}
+      />
       <Slider
         className="w-32"
         labels={["진행률 조절"]}

@@ -50,6 +50,13 @@ const color = choices("color", "강조 색상", "#3182f6", [
   ["#f15c67", "코랄"],
 ])
 
+const waitingMessage = "답변을 준비하고 있어요"
+
+// Show a custom label as it is edited, even before playback.
+export function thinkingPrompt(label: string) {
+  return label === waitingMessage ? "다음 회의는 언제예요?" : label
+}
+
 export const catalog: Record<string, Definition> = {
   "text-flip": {
     category: "텍스트",
@@ -109,7 +116,7 @@ export const catalog: Record<string, Definition> = {
       {
         key: "label",
         label: "안내 문구",
-        initial: "답변을 준비하고 있어요",
+        initial: waitingMessage,
         maxLength: 40,
       },
       numbers("speed", "속도", "1", ["0.5", "1", "1.5", "2"], "배"),

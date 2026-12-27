@@ -354,6 +354,7 @@ export type ContributionGraphCalendarProps = Omit<
   "children"
 > & {
   hideMonthLabels?: boolean
+  showWeekdays?: boolean
   className?: string
   children: (props: {
     activity: Activity
@@ -365,12 +366,27 @@ export type ContributionGraphCalendarProps = Omit<
 export const ContributionGraphCalendar = ({
   title = "Contribution Graph",
   hideMonthLabels = false,
+  showWeekdays = false,
   className,
   children,
   ...props
 }: ContributionGraphCalendarProps) => {
-  const { weeks, width, height, blockSize, blockMargin, labels } =
-    useContributionGraph()
+  const {
+    weeks,
+    width,
+    height,
+    blockSize,
+    blockMargin,
+    labels,
+    weekStart,
+    fontSize,
+    labelHeight,
+  } = useContributionGraph()
+  const weekdays = labels.weekdays ?? DEFAULT_LABELS.weekdays ?? []
+  const gutter = showWeekdays
+    ? Math.ceil(fontSize * Math.max(1, ...weekdays.map((day) => day.length))) +
+      7
+    : 0
 
   const monthLabels = useMemo(
     () => getMonthLabels(weeks, labels.months),
@@ -388,10 +404,27 @@ export const ContributionGraphCalendar = ({
       <svg
         className="block overflow-visible"
         height={height}
-        viewBox={`0 0 ${width} ${height}`}
-        width={width}
+        viewBox={`${-gutter} 0 ${width + gutter} ${height}`}
+        width={width + gutter}
       >
         <title>{title}</title>
+        {showWeekdays && (
+          <g data-slot="weekday-labels" className="fill-current">
+            {[1, 3, 5].map((row) => (
+              <text
+                key={row}
+                textAnchor="end"
+                dominantBaseline="central"
+                x={-6}
+                y={
+                  labelHeight + row * (blockSize + blockMargin) + blockSize / 2
+                }
+              >
+                {weekdays[(weekStart + row) % 7]}
+              </text>
+            ))}
+          </g>
+        )}
         {!hideMonthLabels && (
           <g
             data-slot="month-labels"

@@ -7,14 +7,16 @@ export type BookmarkButtonProps = {
   pressed: boolean
   onPressedChange: (pressed: boolean) => void
   color?: string
+  reduceMotion?: boolean
 }
 
 export function BookmarkButton({
   pressed,
   onPressedChange,
   color,
+  reduceMotion = false,
 }: BookmarkButtonProps) {
-  const reducedMotion = useReducedMotion()
+  const reducedMotion = useReducedMotion() || reduceMotion
 
   return (
     <button
@@ -39,13 +41,15 @@ export function BookmarkButton({
         transition={
           reducedMotion
             ? { duration: 0 }
-            : { type: "spring", duration: 0.34, bounce: 0.38 }
+            : pressed
+              ? { type: "spring", duration: 0.34, bounce: 0.38 }
+              : { duration: 0.15, ease: "easeOut" }
         }
       >
         <path d="M7 4h10a2 2 0 0 1 2 2v14l-7-4-7 4V6a2 2 0 0 1 2-2Z" />
       </motion.svg>
       <AnimatePresence initial={false}>
-        {pressed && (
+        {pressed && !reducedMotion && (
           <svg
             key="rays"
             aria-hidden="true"
@@ -60,12 +64,12 @@ export function BookmarkButton({
               strokeLinecap="round"
               initial={{ opacity: 0, scale: 0.78 }}
               animate={{
-                opacity: reducedMotion ? 0 : [0, 1, 0],
-                scale: reducedMotion ? 1 : [0.72, 0.9, 1],
+                opacity: [0, 1, 0],
+                scale: [0.72, 0.9, 1],
               }}
               exit={{ opacity: 0 }}
               transition={{
-                duration: reducedMotion ? 0 : 0.35,
+                duration: 0.35,
                 ease: "easeOut",
               }}
             />

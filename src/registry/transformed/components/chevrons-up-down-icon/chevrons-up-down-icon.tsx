@@ -1,6 +1,6 @@
 "use client"
 
-import { useImperativeHandle } from "react"
+import { useEffect, useImperativeHandle, useRef } from "react"
 import { motion, useAnimation } from "motion/react"
 
 export type ChevronsUpDownIconHandle = {
@@ -19,13 +19,36 @@ export function ChevronsUpDownIcon({
   ...props
 }: ChevronsUpDownIconProps) {
   const controls = useAnimation()
-
-  useImperativeHandle(ref, () => {
-    return {
-      startAnimation: () => controls.start("animate"),
-      stopAnimation: () => controls.start("normal"),
+  const target = useRef<"animate" | "normal">("normal")
+  const seconds = Number.isFinite(duration) ? Math.max(0, duration) : 0.3
+  useEffect(() => {
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const settle = () => {
+      if (motionQuery.matches || seconds === 0) {
+        controls.stop()
+        controls.set(target.current)
+      }
     }
-  })
+    settle()
+    motionQuery.addEventListener("change", settle)
+    return () => motionQuery.removeEventListener("change", settle)
+  }, [seconds, controls])
+  useImperativeHandle(ref, () => {
+    const move = (next: "animate" | "normal") => {
+      target.current = next
+      if (
+        seconds === 0 ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        controls.stop()
+        controls.set(next)
+      } else void controls.start(next)
+    }
+    return {
+      startAnimation: () => move("animate"),
+      stopAnimation: () => move("normal"),
+    }
+  }, [controls, seconds])
 
   return (
     <svg
@@ -54,7 +77,8 @@ export function ChevronsUpDownIcon({
         initial="normal"
         animate={controls}
         transition={{
-          duration,
+          duration: seconds,
+          ease: [0.24, 0.75, 0.28, 1],
         }}
       />
       <motion.path
@@ -70,7 +94,8 @@ export function ChevronsUpDownIcon({
         initial="normal"
         animate={controls}
         transition={{
-          duration,
+          duration: seconds,
+          ease: [0.24, 0.75, 0.28, 1],
         }}
       />
     </svg>

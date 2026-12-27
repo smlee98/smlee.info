@@ -106,10 +106,16 @@ try {
     await choose("배지 크기", "크게")
     await choose("표시 위치", "아래")
     await verify('variant = "success"', 'size = "lg"', 'placement = "bottom"')
-    assert.equal(
-      await stage.getByLabel("새 소식 8개").evaluate((el) => el.offsetHeight),
-      20
-    )
+    const news = stage.getByRole("button", { name: "새 소식 8개" })
+    const badge = news.locator('[data-slot="badge"]')
+    assert.equal(await news.evaluate((el) => el.offsetHeight), 44)
+    assert.equal(await badge.evaluate((el) => el.offsetHeight), 20)
+    assert.equal(await badge.innerText(), "8")
+    assert.ok((await badge.boundingBox()).y > (await news.boundingBox()).y + 20)
+    await news.press("Enter")
+    await page.getByText("읽지 않은 소식이 8개 있어요.").waitFor()
+    await page.keyboard.press("Escape")
+    await news.and(page.locator(":focus")).waitFor()
     await open("progress-bar")
     await stage.getByRole("button").click()
     await verify("start = 80")
