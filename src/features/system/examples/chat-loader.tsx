@@ -15,7 +15,7 @@ export default function Example() {
   }, [state])
   return (
     <div className="grid w-full max-w-68 gap-3">
-      <div className="grid min-h-14 items-center" role="status">
+      <div className="grid min-h-14 items-start" role="status">
         <ChatMessage speaker="assistant">
           {state === "waiting" ? (
             <span className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -30,7 +30,7 @@ export default function Example() {
         </ChatMessage>
       </div>
       <Button
-        size="xs"
+        size="sm"
         variant="secondary"
         className="justify-self-start"
         onClick={() => setState(state === "waiting" ? "idle" : "waiting")}

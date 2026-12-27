@@ -2,12 +2,11 @@
 
 import { useEffect, useRef, useState } from "react"
 import { Play, RotateCcw, Square } from "lucide-react"
-import { useReducedMotion } from "motion/react"
 
 import { Button } from "@/components/ui/button"
 import { StreamingText } from "@/components/ui/lab-text"
 
-const chunks = [
+const sample = [
   "이번 주에 ",
   "작업 7건을 ",
   "마쳤어요. ",
@@ -15,19 +14,19 @@ const chunks = [
   "다음 주에 ",
   "이어서 해요.",
 ]
-const fullText = chunks.join("")
+
 type Phase = "idle" | "running" | "stopped" | "complete"
 const initial: { count: number; phase: Phase } = { count: 0, phase: "idle" }
 
 export default function Example({
   pace = "차분하게",
-}: { pace?: "차분하게" | "빠르게" } = {}) {
+  chunks = sample,
+}: { pace?: "차분하게" | "빠르게"; chunks?: string[] } = {}) {
+  const fullText = chunks.join("").normalize("NFC")
   const start = useRef<HTMLButtonElement>(null)
   const [stream, setStream] = useState(initial)
-  const reduced = useReducedMotion()
   const { count, phase } = stream
-  const running = phase === "running" && !reduced
-  const visualCount = reduced && phase === "running" ? chunks.length : count
+  const running = phase === "running"
   const status =
     phase === "idle"
       ? "준비됨"
@@ -38,18 +37,48 @@ export default function Example({
           : "완료"
   useEffect(() => {
     if (!running) return
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)")
+    const scope = start.current?.closest("[data-ui-motion]")
+    const finishIfReduced = () => {
+      if (media.matches || scope?.getAttribute("data-ui-motion") === "reduce") {
+        setStream((current) =>
+          current.phase === "running"
+            ? { count: chunks.length, phase: "complete" }
+            : current
+        )
+      }
+    }
+    const observer = scope ? new MutationObserver(finishIfReduced) : undefined
+    if (scope)
+      observer?.observe(scope, {
+        attributes: true,
+        attributeFilter: ["data-ui-motion"],
+      })
+    media.addEventListener("change", finishIfReduced)
+    finishIfReduced()
+    return () => {
+      media.removeEventListener("change", finishIfReduced)
+      observer?.disconnect()
+    }
+  }, [running, chunks.length])
+  useEffect(() => {
+    if (!running) return
     const timer = window.setTimeout(
       () => {
-        const next = count + 1
-        setStream({
-          count: next,
-          phase: next === chunks.length ? "complete" : "running",
-        })
+        const next = Math.min(count + 1, chunks.length)
+        setStream((current) =>
+          current.phase === "running"
+            ? {
+                count: next,
+                phase: next === chunks.length ? "complete" : "running",
+              }
+            : current
+        )
       },
       pace === "빠르게" ? 170 : 320
     )
     return () => window.clearTimeout(timer)
-  }, [count, pace, running])
+  }, [count, pace, running, chunks.length])
 
   return (
     <div className="grid w-full max-w-xs gap-3">
@@ -63,8 +92,10 @@ export default function Example({
             {fullText}
           </p>
           <p className="absolute inset-0">
-            {visualCount > 0 ? (
-              <StreamingText text={chunks.slice(0, visualCount).join("")} />
+            {count > 0 ? (
+              <StreamingText
+                text={chunks.slice(0, count).join("").normalize("NFC")}
+              />
             ) : (
               <span className="text-muted-foreground">
                 새 응답을 받아 보세요.
@@ -77,13 +108,14 @@ export default function Example({
         <Button
           type="button"
           ref={start}
+          disabled={!chunks.length}
           variant="secondary"
           size="sm"
           onClick={(event) => {
             if (running) {
               setStream({ count, phase: "stopped" })
             } else if (
-              reduced ||
+              window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
               event.currentTarget.closest('[data-ui-motion="reduce"]')
             ) {
               setStream({ count: chunks.length, phase: "complete" })

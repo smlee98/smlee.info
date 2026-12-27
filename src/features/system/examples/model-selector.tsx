@@ -1,7 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 
+import { ChatAttachment, ChatMessage } from "@/components/ui/chat-content"
 import { ModelSelector, PromptInput } from "@/components/ui/chat-input"
 
 const models = [
@@ -29,13 +30,26 @@ export default function Example() {
   const [model, setModel] = useState("fast")
   const [text, setText] = useState("")
   const [sent, setSent] = useState("")
+  const [file, setFile] = useState<File>()
+  const picker = useRef<HTMLInputElement>(null)
   return (
     <div className="grid w-full max-w-lg gap-1.5">
+      <input
+        ref={picker}
+        type="file"
+        hidden
+        onChange={(event) => {
+          setFile(event.target.files?.[0])
+          event.target.value = ""
+        }}
+      />
       <PromptInput
+        onAttach={() => picker.current?.click()}
         value={text}
         onValueChange={setText}
         onSend={(value) => {
           setSent(value)
+          setFile(undefined)
           setText("")
         }}
         leadingTools={
@@ -45,15 +59,16 @@ export default function Example() {
             onValueChange={setModel}
           />
         }
-      />
-      {sent && (
-        <p
-          role="status"
-          className="px-1 text-xs wrap-anywhere text-muted-foreground"
-        >
-          로컬 입력: {sent}
-        </p>
-      )}
+      >
+        {file && (
+          <ChatAttachment
+            name={file.name}
+            description="로컬 첨부"
+            onRemove={() => setFile(undefined)}
+          />
+        )}
+      </PromptInput>
+      {sent && <ChatMessage speaker="user">{sent}</ChatMessage>}
     </div>
   )
 }

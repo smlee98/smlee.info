@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { toast } from "sonner"
 
 import { useToastOptions } from "@/hooks/use-toast-options"
@@ -12,6 +12,11 @@ import { CodeBlock } from "@/components/ui/chat-format"
 export default function Example() {
   const toastOptions = useToastOptions()
   const [status, setStatus] = useState<WorkStatus>("complete")
+  useEffect(() => {
+    if (status !== "running") return
+    const timer = window.setTimeout(() => setStatus("complete"), 1750)
+    return () => window.clearTimeout(timer)
+  }, [status])
   return (
     <div className="grid w-full max-w-xs gap-2">
       <ChatMessage speaker="assistant">
@@ -23,6 +28,7 @@ export default function Example() {
               : "공개 일정을 확인하고 있어요."}
         </p>
         <ChatTool name="일정 조회" status={status}>
+          <p className="mb-2 text-xs">검색 범위 · 공개 일정의 다음 배포</p>
           {status === "complete" ? (
             <CodeBlock
               onCopySuccess={() =>

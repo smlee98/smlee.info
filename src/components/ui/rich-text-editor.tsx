@@ -185,6 +185,14 @@ function markdown(blocks: RichTextDocument) {
     .join("\n")
 }
 
+const emptyMarks = {
+  bold: false,
+  italic: false,
+  insertUnorderedList: false,
+  insertOrderedList: false,
+  h2: false,
+  blockquote: false,
+}
 export function RichTextEditor({
   value,
   onValueChange,
@@ -207,17 +215,12 @@ export function RichTextEditor({
   const saved = useRef<Range>(null)
   const composing = useRef(false)
   const [source, setSource] = useState(false)
-  const [marks, setMarks] = useState({
-    bold: false,
-    italic: false,
-    insertUnorderedList: false,
-    insertOrderedList: false,
-    h2: false,
-    blockquote: false,
-  })
+  const [marks, setMarks] = useState(emptyMarks)
   useEffect(() => {
     const area = editor.current
     if (!area || last.current === value || composing.current) return
+    saved.current = null
+    setMarks(emptyMarks)
     area.replaceChildren(
       ...editorNodes(area.ownerDocument, parseRichText(value))
     )
@@ -253,7 +256,7 @@ export function RichTextEditor({
     }
   }
   function command(name: string, text?: string) {
-    if (!editor.current || readOnly) return
+    if (!editor.current || readOnly || composing.current) return
     const selection = window.getSelection(),
       range = saved.current
     editor.current.focus()
@@ -289,7 +292,7 @@ export function RichTextEditor({
       <div
         role="group"
         aria-label="서식"
-        className="flex min-w-0 flex-wrap items-center gap-0.5 border-b pb-1.5"
+        className="flex min-w-0 flex-wrap items-center gap-0.5 border-b pb-1.5 pointer-coarse:grid pointer-coarse:grid-cols-5 @min-[24rem]/editor:pointer-coarse:flex"
       >
         {controls.map(([label, name, Icon]) => {
           const pressed =
@@ -303,6 +306,7 @@ export function RichTextEditor({
               aria-label={label}
               aria-pressed={pressed}
               title={label}
+              className="pointer-coarse:h-10 pointer-coarse:w-full @min-[24rem]/editor:pointer-coarse:w-9"
               disabled={source || readOnly}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => command(name)}
@@ -316,7 +320,7 @@ export function RichTextEditor({
           size="xs"
           variant={source ? "secondary" : "ghost"}
           aria-pressed={source}
-          className="ms-auto"
+          className="ms-auto pointer-coarse:col-span-2 pointer-coarse:h-10 pointer-coarse:w-full @min-[24rem]/editor:pointer-coarse:w-auto"
           aria-label="Markdown"
           onClick={() => setSource(!source)}
         >
@@ -341,6 +345,7 @@ export function RichTextEditor({
           aria-readonly={readOnly || undefined}
           className="relative max-h-48 min-h-24 overflow-auto rounded-lg px-2.5 py-1.5 text-sm/6 break-words outline-none focus-visible:ring-2 focus-visible:ring-[var(--ui-focus,var(--ring))] [&_blockquote]:border-s-2 [&_blockquote]:ps-3 [&_blockquote]:text-muted-foreground [&_h2]:text-base [&_h2]:font-semibold [&_li]:ps-0.5 [&_ol]:list-decimal [&_ol]:ps-5 [&_ul]:list-disc [&_ul]:ps-5"
           onInput={publish}
+          onSelect={remember}
           onMouseUp={remember}
           onKeyUp={remember}
           onBlur={remember}

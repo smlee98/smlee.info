@@ -5,18 +5,28 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
+    "https://smlee.info/r/button.json",
     "https://smlee.info/r/chat-input.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/chat-list-view.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ChatListView } from \"@/components/ui/chat-input\"\n\nconst list = [\n  {\n    id: \"one\",\n    title: \"제품 출시 준비\",\n    excerpt: \"출시 체크리스트를 정리했어요.\",\n    time: \"2시간 전\",\n  },\n  {\n    id: \"two\",\n    title: \"고객 피드백 검토\",\n    excerpt: \"이번 달에 많이 나온 의견\",\n    time: \"어제\",\n  },\n  {\n    id: \"three\",\n    title: \"문장 다듬기\",\n    excerpt: \"온보딩 첫 화면 카피\",\n    time: \"월요일\",\n  },\n]\nexport default function Example() {\n  const [items, setItems] = useState(list)\n  const [active, setActive] = useState(\"one\")\n  return (\n    <ChatListView\n      className=\"max-w-sm\"\n      items={items}\n      active={active}\n      onSelect={setActive}\n      onRemove={(id) => {\n        setItems(items.filter((i) => i.id !== id))\n        if (active === id) setActive(\"\")\n      }}\n    />\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { ChatListView, type ChatEntry } from \"@/components/ui/chat-input\"\n\nconst list = [\n  {\n    id: \"one\",\n    title: \"제품 출시 준비\",\n    excerpt: \"출시 체크리스트를 정리했어요.\",\n    time: \"2시간 전\",\n  },\n  {\n    id: \"two\",\n    title: \"고객 피드백 검토\",\n    excerpt: \"이번 달에 많이 나온 의견\",\n    time: \"어제\",\n    unread: true,\n  },\n  {\n    id: \"three\",\n    title: \"문장 다듬기\",\n    excerpt: \"온보딩 첫 화면 카피\",\n    time: \"월요일\",\n  },\n]\nexport default function Example() {\n  const [items, setItems] = useState<ChatEntry[]>(list)\n  const serial = useRef(0)\n  const [active, setActive] = useState(\"one\")\n  return (\n    <div className=\"grid w-full max-w-sm gap-2\">\n      <div className=\"flex items-center justify-between gap-2\">\n        <h3 className=\"text-sm font-semibold\">최근 대화</h3>\n        <Button\n          size=\"sm\"\n          variant=\"ghost\"\n          onClick={() => {\n            const n = ++serial.current\n            setItems((current) => [\n              {\n                id: \"note-\" + n,\n                title: \"새 회의록 \" + n,\n                excerpt: \"공유받은 대화\",\n                time: \"방금\",\n                unread: true,\n              },\n              ...current,\n            ])\n          }}\n        >\n          공유 대화 받기\n        </Button>\n      </div>\n      <ChatListView\n        className=\"max-w-sm\"\n        items={items}\n        active={active}\n        onSelect={(id) => {\n          setActive(id)\n          setItems(\n            items.map((i) => (i.id === id ? { ...i, unread: false } : i))\n          )\n        }}\n        onRemove={(id) => {\n          setItems(items.filter((i) => i.id !== id))\n          if (active === id) setActive(items.find((i) => i.id !== id)?.id ?? \"\")\n        }}\n      />\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/chat-list-view.tsx"
     }
   ],
   "meta": {
     "usage": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "props": [
+          "size",
+          "variant",
+          "onClick"
+        ]
+      },
       {
         "name": "ChatListView",
         "path": "@/components/ui/chat-input",
@@ -31,6 +41,106 @@
     ],
     "api": [
       {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
         "name": "ChatListView",
         "path": "@/components/ui/chat-input",
         "fields": [
@@ -43,6 +153,12 @@
             "name": "onSelect",
             "type": "(id: string) => void",
             "optional": false
+          },
+          {
+            "name": "showResultCount",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
           },
           {
             "name": "active",

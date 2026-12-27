@@ -1,7 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 
+import { ChatMessage } from "@/components/ui/chat-content"
 import { PromptInput, PromptSuggestion } from "@/components/ui/chat-input"
 
 const options = [
@@ -11,6 +12,7 @@ const options = [
   "오류 메시지를 쉬운 말로 설명해 줘",
 ]
 export default function Example() {
+  const control = useRef<HTMLTextAreaElement>(null)
   const [text, setText] = useState("")
   const [sent, setSent] = useState("")
   return (
@@ -18,27 +20,30 @@ export default function Example() {
       <p className="px-1 text-base font-semibold tracking-tight">
         무엇부터 시작할까요?
       </p>
-      <div className="flex flex-wrap gap-1.5">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-2">
         {options.map((item) => (
-          <PromptSuggestion key={item} onClick={() => setText(item)}>
+          <PromptSuggestion
+            key={item}
+            className="w-full rounded-xl px-3 py-2.5 text-pretty break-keep"
+            onClick={() => {
+              setText(item)
+              control.current?.focus({ preventScroll: true })
+            }}
+          >
             {item}
           </PromptSuggestion>
         ))}
       </div>
       <PromptInput
+        inputRef={control}
         value={text}
         onValueChange={setText}
         onSend={(v) => {
-          setSent("작성한 메시지: " + v)
+          setSent(v)
           setText("")
         }}
       />
-      <p
-        role="status"
-        className="text-xs wrap-anywhere text-muted-foreground empty:hidden"
-      >
-        {sent}
-      </p>
+      {sent && <ChatMessage speaker="user">{sent}</ChatMessage>}
     </div>
   )
 }

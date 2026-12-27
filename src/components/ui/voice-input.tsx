@@ -4,7 +4,8 @@ import { useEffect, useId, useRef, useState, type ComponentProps } from "react"
 import { Mic, Square, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { formatTime, Waveform } from "@/components/ui/audio-player"
+import { useSingleRequest } from "@/hooks/use-single-request"
+import { formatTime } from "@/components/ui/audio-player"
 import type {
   SpeechAdapter,
   SpeechSession,
@@ -19,54 +20,108 @@ import {
 } from "@/components/ui/select"
 
 type MicOption = { id: string; label: string }
+function MicPermission({ request }: { request: () => Promise<void> | void }) {
+  const { pending, run } = useSingleRequest()
+  const [error, setError] = useState(false)
+  const id = useId()
+  return (
+    <>
+      <Button
+        type="button"
+        size="xs"
+        variant="ghost"
+        aria-describedby={error ? id : undefined}
+        loading={pending}
+        onClick={async () => {
+          setError(false)
+          const result = await run(request)
+          if (result && !result.ok) setError(true)
+        }}
+      >
+        마이크 찾기
+      </Button>
+      {error && (
+        <p
+          role="status"
+          id={id}
+          className="text-xs text-[var(--ui-error-text,var(--destructive))]"
+        >
+          마이크에 접근하지 못했어요. 권한을 확인해 주세요.
+        </p>
+      )}
+    </>
+  )
+}
+
 function MicSelector({
   devices,
   value,
   onValueChange,
   onRequest,
+  onDisconnect,
+  level,
   className,
 }: {
   devices: MicOption[]
   value: string
   onValueChange: (id: string) => void
   onRequest?: () => Promise<void> | void
+  onDisconnect?: (id: string) => void
+  level?: number
   className?: string
 }) {
-  const pending = useRef(false)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(false)
-  const id = useId()
-  const request = async () => {
-    if (!onRequest || pending.current) return
-    pending.current = true
-    setBusy(true)
-    setError(false)
-    try {
-      await onRequest()
-    } catch {
-      setError(true)
-    } finally {
-      pending.current = false
-      setBusy(false)
-    }
-  }
+  const available = devices.some((device) => device.id === value)
+  const strength =
+    level != null && Number.isFinite(level)
+      ? Math.sqrt(Math.max(0, Math.min(1, level)))
+      : 0
+  const previous = useRef(available ? value : undefined)
+  useEffect(() => {
+    const old = previous.current
+    previous.current = available ? value : undefined
+    if (old && !devices.some((device) => device.id === old)) onDisconnect?.(old)
+  }, [devices, value, onDisconnect, available])
   return (
     <div
       className={cn("grid min-w-0 gap-1.5", className)}
       data-slot="mic-selector"
     >
       <Select
-        value={devices.some((d) => d.id === value) ? value : ""}
+        value={available ? value : ""}
         onValueChange={onValueChange}
-        disabled={busy || !devices.length}
+        disabled={!devices.length}
       >
         <SelectTrigger
           aria-label="마이크 선택"
-          aria-describedby={error ? id : undefined}
           className="max-w-full gap-2 rounded-full bg-card"
         >
           <Mic className="size-4 shrink-0" />
-          <SelectValue placeholder="선택할 마이크가 없어요" />
+          <SelectValue
+            placeholder={
+              devices.length
+                ? "마이크를 선택해 주세요"
+                : onRequest
+                  ? "마이크 권한 필요"
+                  : "연결된 마이크가 없어요"
+            }
+          />
+          {level !== undefined && available && (
+            <span
+              className="flex h-4 shrink-0 items-center gap-0.5 text-[color:var(--ui-secondary-fg,var(--foreground))]"
+              aria-hidden
+              data-slot="mic-level"
+            >
+              {[0.35, 0.7, 1, 0.55, 0.25].map((scale) => (
+                <span
+                  key={scale}
+                  className="w-0.5 rounded-full bg-current motion-safe:transition-[height]"
+                  style={{
+                    height: 2 + scale * 12 * strength,
+                  }}
+                />
+              ))}
+            </span>
+          )}
         </SelectTrigger>
         <SelectContent>
           {devices.map((d) => (
@@ -77,20 +132,10 @@ function MicSelector({
         </SelectContent>
       </Select>
       {onRequest && (
-        <Button
-          type="button"
-          size="xs"
-          variant="ghost"
-          loading={busy}
-          onClick={() => void request()}
-        >
-          마이크 찾기
-        </Button>
-      )}
-      {error && (
-        <p role="status" id={id} className="text-xs text-destructive">
-          마이크에 접근하지 못했어요.
-        </p>
+        <MicPermission
+          key={JSON.stringify([value, ...devices.map((d) => d.id)])}
+          request={onRequest}
+        />
       )}
     </div>
   )
@@ -99,14 +144,19 @@ function MicSelector({
 function SpeechInput({
   adapter,
   onTranscript,
+  onActivityChange,
   disabled,
   className,
 }: {
   adapter: SpeechAdapter
   onTranscript: (text: string) => void
+  onActivityChange?: (active: boolean) => void
   disabled?: boolean
   className?: string
 }) {
+  const trigger = useRef<HTMLButtonElement>(null)
+  const action = useRef<HTMLButtonElement>(null)
+  const restore = useRef(false)
   const active = useRef<{
     controller: AbortController
     session?: SpeechSession
@@ -116,6 +166,17 @@ function SpeechInput({
     "idle" | "connecting" | "recording" | "ready" | "finishing"
   >("idle")
   const [error, setError] = useState("")
+  useEffect(() => {
+    onActivityChange?.(status !== "idle")
+    if (!restore.current) return
+    if (status === "recording" || status === "idle") {
+      restore.current = false
+      if (document.activeElement === document.body)
+        (status === "idle" ? trigger : action).current?.focus({
+          preventScroll: true,
+        })
+    }
+  }, [status, onActivityChange])
   useEffect(
     () => () => {
       const entry = active.current
@@ -126,6 +187,7 @@ function SpeechInput({
     []
   )
   const cancel = () => {
+    restore.current = true
     const entry = active.current
     active.current = null
     entry?.controller.abort()
@@ -134,6 +196,7 @@ function SpeechInput({
   }
   const start = async () => {
     if (active.current || disabled) return
+    restore.current = true
     const entry = {
       controller: new AbortController(),
       session: undefined as SpeechSession | undefined,
@@ -177,6 +240,7 @@ function SpeechInput({
     )
       return
     entry.finishing = true
+    restore.current = true
     setStatus("finishing")
     try {
       const transcript = await entry.session.finish()
@@ -204,6 +268,7 @@ function SpeechInput({
           variant="tertiary"
           size="icon-sm"
           disabled={disabled}
+          ref={trigger}
           aria-label="녹음 시작"
           onClick={() => void start()}
         >
@@ -224,6 +289,7 @@ function SpeechInput({
             type="button"
             size="icon-sm"
             disabled={status !== "recording" && status !== "ready"}
+            ref={action}
             aria-label="녹음 완료"
             onClick={() => void finish()}
           >
@@ -253,17 +319,19 @@ function VoiceVisualizer({
   level = 0,
   seconds = 0,
   status = "idle",
+  statusLabel,
   className,
   ...props
 }: ComponentProps<"div"> & {
   level?: number
-  seconds?: number
+  seconds?: number | null
   status?: "idle" | "connecting" | "recording"
+  statusLabel?: string
 }) {
   const normalized = Number.isFinite(level)
     ? Math.min(1, Math.max(level, 0))
     : 0
-  const amplitude = status === "recording" ? normalized : 0
+  const amplitude = status === "recording" ? Math.pow(normalized, 1.3) : 0
   const values = [
     0.3, 0.47, 0.44, 0.7, 0.62, 0.9, 0.73, 1, 0.66, 0.8, 0.51, 0.39,
   ].map((f) => f * amplitude)
@@ -276,17 +344,35 @@ function VoiceVisualizer({
       )}
       {...props}
     >
-      <Waveform samples={values} className="h-6 w-18 bg-transparent px-1" />
+      <span
+        data-slot="level-bars"
+        aria-hidden
+        className="grid h-6 w-18 auto-cols-fr grid-flow-col items-center justify-items-center gap-0.5 px-1"
+      >
+        {values.map((sample, i) => (
+          <span
+            key={i}
+            className={cn(
+              "h-5 w-0.5 rounded-full bg-current motion-safe:transition-transform motion-safe:ease-out",
+              status === "recording" ? "duration-100" : "duration-200"
+            )}
+            style={{ transform: "scaleY(" + (0.1 + 0.9 * sample) + ")" }}
+          />
+        ))}
+      </span>
       <span className="text-xs font-medium" role="status">
-        {status === "connecting"
-          ? "연결 중…"
-          : status === "recording"
-            ? "녹음 중"
-            : "대기"}
+        {statusLabel ??
+          (status === "connecting"
+            ? "연결 중…"
+            : status === "recording"
+              ? "녹음 중"
+              : "대기")}
       </span>
-      <span className="text-xs text-muted-foreground tabular-nums">
-        {formatTime(seconds)}
-      </span>
+      {seconds !== null && (
+        <span className="text-xs text-muted-foreground tabular-nums">
+          {formatTime(seconds)}
+        </span>
+      )}
     </div>
   )
 }

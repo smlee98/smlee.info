@@ -84,10 +84,10 @@ try {
     }, {})
   )
   assert.deepEqual(counts, {
-    interactive: 131 + 4 - 2,
+    interactive: 134,
     hint: 6,
-    manual: 10 + 5,
-    static: 13,
+    manual: 16,
+    static: 11,
   })
   for (const slug of [
     "check-result",

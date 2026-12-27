@@ -17,7 +17,8 @@ export default function Example() {
     <div className="grid w-full max-w-xs justify-items-center gap-3 text-center">
       <MicSelector
         className="justify-items-center"
-        key={mode}
+        level={device === "internal" ? 0.3 : device === "headset" ? 0.55 : 0.85}
+        onDisconnect={() => setDevice("")}
         devices={mode === "devices" ? devices : []}
         value={device}
         onValueChange={setDevice}

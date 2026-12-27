@@ -14,6 +14,7 @@ export default function Example() {
   const [phase, setPhase] = useState<"idle" | "pending" | "stopped">("idle")
   const input = useRef<HTMLInputElement>(null)
   const timer = useRef<number>(undefined)
+  const submitted = useRef<{ text: string; file: File | null }>(null)
   useEffect(() => () => window.clearTimeout(timer.current), [])
   return (
     <div className="grid w-full max-w-lg min-w-0 gap-2">
@@ -31,18 +32,29 @@ export default function Example() {
       </p>
       <PromptInput
         value={text}
-        onValueChange={setText}
+        onValueChange={(value) => {
+          if (phase === "stopped") setPhase("idle")
+          setText(value)
+        }}
         onAttach={() => input.current?.click()}
         streaming={phase === "pending"}
         onStop={() => {
           window.clearTimeout(timer.current)
+          const last = submitted.current
+          if (last && !text && !file) {
+            setText(last.text)
+            setFile(last.file)
+          }
+          submitted.current = null
           setPhase("stopped")
         }}
         onSend={() => {
+          submitted.current = { text, file }
           setPhase("pending")
           setText("")
           setFile(null)
           timer.current = window.setTimeout(() => {
+            submitted.current = null
             setPhase("idle")
             toast.success("예시 메시지를 받았어요.", toastOptions())
           }, 800)

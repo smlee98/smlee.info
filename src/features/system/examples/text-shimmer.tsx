@@ -15,10 +15,10 @@ export default function Example() {
   return (
     <div
       ref={region}
-      className="grid min-w-0 justify-items-start gap-3 text-sm"
+      className="grid w-[12em] max-w-full min-w-0 justify-items-start gap-3 text-sm"
     >
-      <div role="status" className="leading-6 font-medium">
-        <TextShimmer active={active && inView && pageInView}>
+      <div role="status" className="w-full leading-6 font-medium">
+        <TextShimmer className="w-full" active={active && inView && pageInView}>
           {active
             ? "응답을 준비하고 있어요…"
             : phase === "done"
@@ -27,7 +27,8 @@ export default function Example() {
         </TextShimmer>
       </div>
       <Button
-        size="xs"
+        size="sm"
+        data-preview-playing={active ? "" : undefined}
         variant="secondary"
         onClick={() => setPhase(active ? "done" : "active")}
       >

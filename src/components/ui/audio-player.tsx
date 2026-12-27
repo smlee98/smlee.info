@@ -45,7 +45,11 @@ function Waveform({
   const position = clamp(value, 0, range)
   const played = range ? position / range : 0
   const n = Math.min(samples.length, 160)
+  const cursor = played * n * 3
+  // Do not round the playhead to a seek step during continuous playback.
+  const increment = Number.isFinite(step) && step > 0 ? step : 0.01
   const clip = useId()
+  const [preview, setPreview] = useState<number>()
   const path = useMemo(
     () =>
       Array.from({ length: n }, (_, i) => {
@@ -69,7 +73,7 @@ function Waveform({
   return (
     <div
       className={cn(
-        "relative flex h-9 min-w-0 items-center rounded-full border border-transparent bg-muted/70 px-2.5 focus-within:ring-2 focus-within:ring-ring",
+        "relative flex h-10 min-w-0 items-center rounded-full border border-transparent bg-muted/70 px-2.5 focus-within:ring-2 focus-within:ring-ring",
         className
       )}
       data-slot="waveform"
@@ -85,25 +89,50 @@ function Waveform({
         >
           <defs>
             <clipPath id={clip}>
-              <rect x="0" y="0" width={played * n * 3} height="24" />
+              <rect x="0" y="0" width={cursor} height="24" />
             </clipPath>
           </defs>
           <path
             d={path}
-            className="stroke-foreground/30"
+            className="stroke-foreground/50 dark:stroke-foreground/45 forced-colors:stroke-[GrayText]"
             strokeWidth="1.55"
             strokeLinecap="round"
           />
           <path
             d={path}
             clipPath={"url(#" + clip + ")"}
-            className="stroke-[var(--ui-action,var(--primary))]"
+            className="stroke-[var(--ui-mark,var(--ui-solid,var(--primary)))] forced-colors:stroke-[Highlight]"
             strokeWidth="1.55"
             strokeLinecap="round"
           />
+          {range > 0 && (
+            <line
+              data-slot="waveform-playhead"
+              x1={cursor}
+              x2={cursor}
+              y1="-2"
+              y2="26"
+              vectorEffect="non-scaling-stroke"
+              strokeWidth="2"
+              strokeLinecap="round"
+              className="stroke-[var(--ui-mark,var(--ui-solid,var(--primary)))] forced-colors:stroke-[ButtonText]"
+            />
+          )}
         </svg>
       ) : (
         <span aria-hidden="true" className="h-px w-full bg-border" />
+      )}
+      {onSeek && preview !== undefined && range > 0 && (
+        <span
+          data-slot="seek-preview"
+          aria-hidden
+          className="pointer-events-none absolute -top-6 z-10 -translate-x-1/2 rounded-md bg-foreground px-1.5 py-0.5 text-[11px] text-background tabular-nums"
+          style={{
+            left: "clamp(1.25rem," + 100 * preview + "%,100% - 1.25rem)",
+          }}
+        >
+          {formatValue(range * preview)}
+        </span>
       )}
       {onSeek && (
         <input
@@ -113,10 +142,40 @@ function Waveform({
           value={position}
           min={0}
           max={range || 1}
-          step={step}
+          step="any"
           disabled={!range}
-          onChange={(e) => onSeek(e.currentTarget.valueAsNumber)}
-          className="absolute inset-x-1 inset-y-0 h-full w-[calc(100%-0.5rem)] cursor-pointer opacity-0 disabled:cursor-default"
+          onPointerMove={(e) => {
+            const box = e.currentTarget.getBoundingClientRect()
+            setPreview(clamp((e.clientX - box.left) / box.width, 0, 1))
+          }}
+          onPointerLeave={() => setPreview(undefined)}
+          onPointerCancel={() => setPreview(undefined)}
+          onPointerUp={(e) => {
+            if (e.pointerType === "touch") setPreview(undefined)
+          }}
+          onKeyDown={(event) => {
+            setPreview(undefined)
+            if (event.altKey || event.ctrlKey || event.metaKey) return
+            const direction =
+              event.key === "ArrowRight" || event.key === "ArrowUp"
+                ? 1
+                : event.key === "ArrowLeft" || event.key === "ArrowDown"
+                  ? -1
+                  : 0
+            if (!direction) return
+            event.preventDefault()
+            onSeek(clamp(position + direction * increment, 0, range))
+          }}
+          onBlur={() => setPreview(undefined)}
+          onChange={(e) => {
+            const value = e.currentTarget.valueAsNumber
+            onSeek(
+              value >= range
+                ? range
+                : clamp(Math.round(value / increment) * increment, 0, range)
+            )
+          }}
+          className="absolute inset-x-2.5 inset-y-0 h-full w-[calc(100%-1.25rem)] cursor-pointer appearance-none opacity-0 disabled:cursor-default [&::-moz-range-thumb]:size-0 [&::-moz-range-thumb]:border-0 [&::-webkit-slider-thumb]:size-0 [&::-webkit-slider-thumb]:appearance-none"
         />
       )}
     </div>
@@ -246,11 +305,8 @@ function AudioPlayerTrack({
             </p>
           )}
         </div>
-        <span className="text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-          {formatTime(current)} / {formatTime(duration)}
-        </span>
       </div>
-      <div className="mt-2 flex min-w-0 flex-wrap items-center gap-1.5">
+      <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-2">
         <Button
           type="button"
           size="icon-sm"
@@ -259,6 +315,9 @@ function AudioPlayerTrack({
         >
           {playing ? <Pause /> : <Play />}
         </Button>
+        <span className="me-auto text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+          {formatTime(current)} / {formatTime(duration)}
+        </span>
         <Waveform
           samples={samples}
           max={duration}
@@ -269,7 +328,7 @@ function AudioPlayerTrack({
               setCurrent(t)
             }
           }}
-          className="min-w-20 flex-1"
+          className="order-last w-full min-w-20"
         />
         <Button
           type="button"
@@ -290,7 +349,7 @@ function AudioPlayerTrack({
         <Button
           type="button"
           variant="ghost"
-          size="icon-xs"
+          size="icon-sm"
           aria-label={muted ? "소리 켜기" : "음소거"}
           onClick={() => {
             if (audio.current) audio.current.muted = !audio.current.muted

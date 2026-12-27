@@ -11,7 +11,7 @@
   "files": [
     {
       "path": "src/features/system/examples/speech-input.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { PromptInput } from \"@/components/ui/chat-input\"\nimport { SpeechInput, type SpeechAdapter } from \"@/components/ui/voice-input\"\n\nconst adapter: SpeechAdapter = {\n  start: () => ({\n    finish: () => \"오늘 논의한 내용을 정리해 줘.\",\n    cancel: () => {},\n  }),\n}\nexport default function Example() {\n  const [text, setText] = useState(\"\")\n  const [sent, setSent] = useState(\"\")\n  return (\n    <div className=\"grid w-full max-w-lg gap-2\">\n      <PromptInput\n        value={text}\n        onValueChange={setText}\n        onSend={(v) => {\n          setSent(v)\n          setText(\"\")\n        }}\n        tools={\n          <SpeechInput\n            adapter={adapter}\n            onTranscript={(v) =>\n              setText((x) => [x, v].filter(Boolean).join(\" \"))\n            }\n          />\n        }\n      />\n      <p role=\"status\" className=\"text-xs wrap-anywhere text-muted-foreground\">\n        {sent\n          ? \"로컬 입력: \" + sent\n          : \"샘플 문장으로 동작해요. 실제 녹음은 하지 않아요.\"}\n      </p>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\n\nimport { PromptInput } from \"@/components/ui/chat-input\"\nimport { SpeechInput, type SpeechAdapter } from \"@/components/ui/voice-input\"\n\nconst adapter: SpeechAdapter = {\n  start() {\n    let cancel: (() => void) | undefined\n    return {\n      finish: () =>\n        new Promise<string>((resolve) => {\n          const timer = window.setTimeout(\n            () => resolve(\"오늘 논의한 내용을 정리해 줘.\"),\n            340\n          )\n          cancel = () => {\n            window.clearTimeout(timer)\n            resolve(\"\")\n          }\n        }),\n      cancel: () => cancel?.(),\n    }\n  },\n}\nexport default function Example() {\n  const [text, setText] = useState(\"\")\n  const draft = useRef<HTMLTextAreaElement>(null)\n  const [recording, setRecording] = useState(false)\n  const [sent, setSent] = useState(\"\")\n  return (\n    <div className=\"grid w-full max-w-lg gap-2\">\n      <PromptInput\n        inputRef={draft}\n        sendDisabled={recording}\n        value={text}\n        onValueChange={setText}\n        onSend={(v) => {\n          setSent(v)\n          setText(\"\")\n        }}\n        tools={\n          <SpeechInput\n            adapter={adapter}\n            onActivityChange={setRecording}\n            onTranscript={(v) => {\n              setText((x) => [x, v].filter(Boolean).join(\" \"))\n              draft.current?.focus({ preventScroll: true })\n            }}\n          />\n        }\n      />\n      <p role=\"status\" className=\"text-xs wrap-anywhere text-muted-foreground\">\n        {sent\n          ? \"로컬 입력: \" + sent\n          : \"샘플 문장으로 동작해요. 실제 녹음은 하지 않아요.\"}\n      </p>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/speech-input.tsx"
     }
@@ -22,6 +22,8 @@
         "name": "PromptInput",
         "path": "@/components/ui/chat-input",
         "props": [
+          "inputRef",
+          "sendDisabled",
           "value",
           "onValueChange",
           "onSend",
@@ -33,6 +35,7 @@
         "path": "@/components/ui/voice-input",
         "props": [
           "adapter",
+          "onActivityChange",
           "onTranscript"
         ]
       }
@@ -71,6 +74,16 @@
           {
             "name": "onAttach",
             "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "inputRef",
+            "type": "Ref<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "sendDisabled",
+            "type": "boolean",
             "optional": true
           },
           {
@@ -118,6 +131,11 @@
             "name": "onTranscript",
             "type": "(text: string) => void",
             "optional": false
+          },
+          {
+            "name": "onActivityChange",
+            "type": "((active: boolean) => void)",
+            "optional": true
           },
           {
             "name": "disabled",

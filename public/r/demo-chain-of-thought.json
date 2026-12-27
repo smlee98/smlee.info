@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/chain-of-thought.tsx",
-      "content": "\"use client\"\n\nimport { WorkDisclosure } from \"@/components/ui/agent-progress\"\n\nconst activity = [\n  \"요청을 받았어요.\",\n  \"공개 문서를 찾았어요.\",\n  \"검색 결과에 출처를 표시했어요.\",\n]\n\nexport default function Example() {\n  return (\n    <div className=\"w-full max-w-sm\">\n      <p className=\"px-2 pb-1 text-sm font-medium\">관련 자료 3개를 찾았어요.</p>\n      <WorkDisclosure label=\"공개 작업 단계\" status=\"complete\">\n        <ol className=\"list-decimal space-y-1.5 ps-4 text-[13px] marker:text-muted-foreground\">\n          {activity.map((step) => (\n            <li key={step} className=\"ps-1\">\n              {step}\n            </li>\n          ))}\n        </ol>\n      </WorkDisclosure>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\n\nimport { WorkDisclosure } from \"@/components/ui/agent-progress\"\n\nconst activity = [\n  {\n    title: \"요청을 받았어요.\",\n    detail: \"요청 범위는 공개된 릴리스 노트와 변경 기록이에요.\",\n  },\n  {\n    title: \"공개 문서를 찾았어요.\",\n    detail: \"12월 배포 기록 2개와 업데이트 공지 1개를 확인했어요.\",\n  },\n  {\n    title: \"검색 결과에 출처를 표시했어요.\",\n    detail: \"각 변경 사항 아래에 관련 문서의 제목을 덧붙였어요.\",\n  },\n]\nexport default function Example() {\n  const [opened, setOpened] = useState(false)\n  const [ready, setReady] = useState(false)\n  useEffect(() => {\n    if (!opened || ready) return\n    const t = setTimeout(() => setReady(true), 980)\n    return () => clearTimeout(t)\n  }, [opened, ready])\n  return (\n    <div className=\"w-full max-w-sm\">\n      <p className=\"px-2 pb-1 text-sm font-medium\">\n        {ready\n          ? \"관련 자료 3개를 찾았어요.\"\n          : opened\n            ? \"자료에 출처를 연결하고 있어요.\"\n            : \"이번 배포에 쓴 자료를 확인해요.\"}\n      </p>\n      <WorkDisclosure\n        label=\"공개 작업 단계\"\n        status={ready ? \"complete\" : opened ? \"running\" : \"pending\"}\n        onOpenChange={(v) => {\n          if (v) setOpened(true)\n        }}\n      >\n        <ol className=\"grid gap-1 p-1\">\n          {activity.slice(0, ready ? 3 : 2).map((item) => (\n            <li key={item.title}>\n              <details>\n                <summary className=\"cursor-pointer rounded py-1.5 pe-1 text-[13px] text-foreground outline-offset-1 focus-visible:outline-2 focus-visible:outline-ring\">\n                  {item.title}\n                </summary>\n                <p className=\"ps-3.5 pb-2 text-xs leading-5\">{item.detail}</p>\n              </details>\n            </li>\n          ))}\n        </ol>\n      </WorkDisclosure>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/chain-of-thought.tsx"
     }
@@ -22,7 +22,8 @@
         "path": "@/components/ui/agent-progress",
         "props": [
           "label",
-          "status"
+          "status",
+          "onOpenChange"
         ]
       }
     ],
@@ -37,9 +38,10 @@
             "optional": false
           },
           {
-            "name": "status",
-            "type": "WorkStatus",
-            "optional": false
+            "name": "showStatus",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
           },
           {
             "name": "defaultOpen",
@@ -59,6 +61,11 @@
           {
             "name": "asChild",
             "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "status",
+            "type": "WorkStatus",
             "optional": true
           },
           {

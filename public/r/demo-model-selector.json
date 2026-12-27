@@ -5,12 +5,13 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
+    "https://smlee.info/r/chat-content.json",
     "https://smlee.info/r/chat-input.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/model-selector.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ModelSelector, PromptInput } from \"@/components/ui/chat-input\"\n\nconst models = [\n  {\n    id: \"fast\",\n    name: \"Compass Fast\",\n    description: \"일상적인 질문을 빠르게\",\n    group: \"Compass\",\n  },\n  {\n    id: \"max\",\n    name: \"Compass Max\",\n    description: \"복잡한 분석에 적합\",\n    group: \"Compass\",\n  },\n  {\n    id: \"local\",\n    name: \"Offline\",\n    description: \"지금은 사용할 수 없어요.\",\n    group: \"기기\",\n    disabled: true,\n  },\n]\nexport default function Example() {\n  const [model, setModel] = useState(\"fast\")\n  const [text, setText] = useState(\"\")\n  const [sent, setSent] = useState(\"\")\n  return (\n    <div className=\"grid w-full max-w-lg gap-1.5\">\n      <PromptInput\n        value={text}\n        onValueChange={setText}\n        onSend={(value) => {\n          setSent(value)\n          setText(\"\")\n        }}\n        leadingTools={\n          <ModelSelector\n            models={models}\n            value={model}\n            onValueChange={setModel}\n          />\n        }\n      />\n      {sent && (\n        <p\n          role=\"status\"\n          className=\"px-1 text-xs wrap-anywhere text-muted-foreground\"\n        >\n          로컬 입력: {sent}\n        </p>\n      )}\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\n\nimport { ChatAttachment, ChatMessage } from \"@/components/ui/chat-content\"\nimport { ModelSelector, PromptInput } from \"@/components/ui/chat-input\"\n\nconst models = [\n  {\n    id: \"fast\",\n    name: \"Compass Fast\",\n    description: \"일상적인 질문을 빠르게\",\n    group: \"Compass\",\n  },\n  {\n    id: \"max\",\n    name: \"Compass Max\",\n    description: \"복잡한 분석에 적합\",\n    group: \"Compass\",\n  },\n  {\n    id: \"local\",\n    name: \"Offline\",\n    description: \"지금은 사용할 수 없어요.\",\n    group: \"기기\",\n    disabled: true,\n  },\n]\nexport default function Example() {\n  const [model, setModel] = useState(\"fast\")\n  const [text, setText] = useState(\"\")\n  const [sent, setSent] = useState(\"\")\n  const [file, setFile] = useState<File>()\n  const picker = useRef<HTMLInputElement>(null)\n  return (\n    <div className=\"grid w-full max-w-lg gap-1.5\">\n      <input\n        ref={picker}\n        type=\"file\"\n        hidden\n        onChange={(event) => {\n          setFile(event.target.files?.[0])\n          event.target.value = \"\"\n        }}\n      />\n      <PromptInput\n        onAttach={() => picker.current?.click()}\n        value={text}\n        onValueChange={setText}\n        onSend={(value) => {\n          setSent(value)\n          setFile(undefined)\n          setText(\"\")\n        }}\n        leadingTools={\n          <ModelSelector\n            models={models}\n            value={model}\n            onValueChange={setModel}\n          />\n        }\n      >\n        {file && (\n          <ChatAttachment\n            name={file.name}\n            description=\"로컬 첨부\"\n            onRemove={() => setFile(undefined)}\n          />\n        )}\n      </PromptInput>\n      {sent && <ChatMessage speaker=\"user\">{sent}</ChatMessage>}\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/model-selector.tsx"
     }
@@ -21,6 +22,7 @@
         "name": "PromptInput",
         "path": "@/components/ui/chat-input",
         "props": [
+          "onAttach",
           "value",
           "onValueChange",
           "onSend",
@@ -34,6 +36,22 @@
           "models",
           "value",
           "onValueChange"
+        ]
+      },
+      {
+        "name": "ChatAttachment",
+        "path": "@/components/ui/chat-content",
+        "props": [
+          "name",
+          "description",
+          "onRemove"
+        ]
+      },
+      {
+        "name": "ChatMessage",
+        "path": "@/components/ui/chat-content",
+        "props": [
+          "speaker"
         ]
       }
     ],
@@ -71,6 +89,16 @@
           {
             "name": "onAttach",
             "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "inputRef",
+            "type": "Ref<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "sendDisabled",
+            "type": "boolean",
             "optional": true
           },
           {
@@ -123,6 +151,108 @@
             "name": "onValueChange",
             "type": "(value: string) => void",
             "optional": false
+          }
+        ]
+      },
+      {
+        "name": "ChatAttachment",
+        "path": "@/components/ui/chat-content",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "progress",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onRemove",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "onRetry",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ChatMessage",
+        "path": "@/components/ui/chat-content",
+        "fields": [
+          {
+            "name": "speaker",
+            "type": "\"assistant\" | \"user\"",
+            "optional": false
+          },
+          {
+            "name": "roleName",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "streaming",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "failed",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLElement>",
+            "optional": true
           }
         ]
       }

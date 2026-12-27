@@ -68,11 +68,13 @@ function WorkDisclosure({
   status,
   children,
   defaultOpen,
+  showStatus = false,
   className,
   ...props
 }: ComponentProps<typeof Collapsible> & {
   label: ReactNode
-  status: WorkStatus
+  showStatus?: boolean
+  status?: WorkStatus
 }) {
   return (
     <Collapsible
@@ -82,10 +84,21 @@ function WorkDisclosure({
       {...props}
     >
       <CollapsibleTrigger className="flex min-h-9 w-fit max-w-full items-center gap-2 rounded-[var(--ui-radius-control,0.75rem)] px-2 py-1.5 text-start text-sm text-muted-foreground transition-colors duration-[var(--ui-enter,170ms)] hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ui-focus,var(--ring))] data-[state=open]:text-foreground motion-reduce:transition-none [[data-ui-motion=reduce]_&]:transition-none">
-        <WorkStatusIcon status={status} />
+        {status && <WorkStatusIcon status={status} />}
         <span className="min-w-0 font-medium wrap-anywhere">
           {label}
-          <span className="sr-only"> · {labels[status]}</span>
+          {status && (
+            <span
+              className={
+                showStatus
+                  ? "text-xs font-normal text-muted-foreground"
+                  : "sr-only"
+              }
+            >
+              {" "}
+              · {labels[status]}
+            </span>
+          )}
         </span>
         <ChevronDown aria-hidden="true" className={disclosureChevron} />
       </CollapsibleTrigger>
@@ -101,15 +114,19 @@ function WorkDisclosure({
 type WorkStep = { id: string; label: string; status: WorkStatus }
 function AgentProgress({
   steps,
+  foldCompleted = false,
   onCancel,
   label,
   status,
   className,
   ...props
-}: Omit<ComponentProps<typeof WorkDisclosure>, "children"> & {
+}: Omit<ComponentProps<typeof WorkDisclosure>, "children" | "status"> & {
+  status: WorkStatus
   steps: WorkStep[]
+  foldCompleted?: boolean
   onCancel?: () => void
 }) {
+  const [showCompleted, toggleCompleted] = useState(false)
   const complete = steps.filter((step) => step.status === "complete").length
 
   return (
@@ -142,67 +159,88 @@ function AgentProgress({
       <CollapsibleContent className={disclosureMotion}>
         <div className="py-2">
           <ol className="grid">
-            {steps.map((step, index) => (
-              <li
-                key={step.id}
-                data-step-status={step.status}
-                aria-current={step.status === "running" ? "step" : undefined}
-                className={cn(
-                  "relative grid min-h-9 min-w-0 grid-cols-[1.125rem_minmax(0,1fr)_auto] items-center gap-x-2.5 py-1 text-[13px] leading-5",
-                  step.status === "pending"
-                    ? "text-muted-foreground"
-                    : "font-medium text-foreground"
-                )}
-              >
-                {index < steps.length - 1 && (
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute start-2 top-[calc(50%+11px)] bottom-[calc(-50%+11px)] border-s border-border"
-                  />
-                )}
-                <span
-                  aria-hidden
+            {steps.map((step, index) =>
+              foldCompleted &&
+              step.status === "complete" &&
+              !showCompleted ? null : (
+                <li
+                  key={step.id}
+                  data-step-status={step.status}
+                  aria-current={step.status === "running" ? "step" : undefined}
                   className={cn(
-                    "grid size-[18px] place-items-center text-xs leading-none tabular-nums",
-                    step.status === "complete" &&
-                      "text-[var(--ui-secondary-fg,var(--foreground))]",
-                    step.status === "running" &&
-                      "rounded-full bg-[var(--ui-action,var(--primary))] text-[var(--ui-action-fg,var(--primary-foreground))]",
-                    step.status === "error" && "text-destructive"
+                    "relative grid min-h-9 min-w-0 grid-cols-[1.125rem_minmax(0,1fr)_auto] items-center gap-x-2.5 py-1 text-[13px] leading-5",
+                    step.status === "pending"
+                      ? "text-muted-foreground"
+                      : "font-medium text-foreground"
                   )}
                 >
-                  {step.status === "complete" ? (
-                    <Check className="size-3.5" />
-                  ) : step.status === "error" ? (
-                    <CircleAlert className="size-3.5" />
-                  ) : step.status === "running" ? (
-                    <span className="size-1 rounded-full bg-current" />
-                  ) : (
-                    String(index + 1).padStart(2, "0")
+                  {index < steps.length - 1 && (
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute start-2 top-[calc(50%+11px)] bottom-[calc(-50%+11px)] border-s border-border"
+                    />
                   )}
-                </span>
-                <span className="wrap-anywhere">
-                  <span>{step.label}</span>
-                  <span className="sr-only"> · {labels[step.status]}</span>
-                </span>
-                {step.status !== "pending" && (
                   <span
                     aria-hidden
                     className={cn(
-                      "text-xs font-normal",
-                      step.status === "running"
-                        ? "text-[var(--ui-secondary-fg,var(--foreground))]"
-                        : step.status === "error"
-                          ? "text-destructive"
-                          : "text-muted-foreground"
+                      "grid size-[18px] place-items-center text-xs leading-none tabular-nums",
+                      step.status === "complete" &&
+                        "text-[var(--ui-secondary-fg,var(--foreground))]",
+                      step.status === "running" &&
+                        "rounded-full bg-[var(--ui-solid,var(--primary))] text-[var(--ui-action-fg,var(--primary-foreground))]",
+                      step.status === "error" && "text-destructive"
                     )}
                   >
-                    {labels[step.status]}
+                    {step.status === "complete" ? (
+                      <Check className="size-3.5" />
+                    ) : step.status === "error" ? (
+                      <CircleAlert className="size-3.5" />
+                    ) : step.status === "running" ? (
+                      <span className="size-1 rounded-full bg-current" />
+                    ) : (
+                      String(index + 1).padStart(2, "0")
+                    )}
                   </span>
-                )}
-              </li>
-            ))}
+                  <span className="wrap-anywhere">
+                    <span>{step.label}</span>
+                    <span className="sr-only"> · {labels[step.status]}</span>
+                  </span>
+                  {step.status !== "pending" && (
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "text-xs font-normal",
+                        step.status === "running"
+                          ? "text-[var(--ui-secondary-fg,var(--foreground))]"
+                          : step.status === "error"
+                            ? "text-destructive"
+                            : "text-muted-foreground"
+                      )}
+                    >
+                      {labels[step.status]}
+                    </span>
+                  )}
+                </li>
+              )
+            )}
           </ol>
+          {foldCompleted && complete > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="mt-1 text-xs text-muted-foreground"
+              aria-expanded={showCompleted}
+              onClick={() => toggleCompleted((v) => !v)}
+            >
+              <Check className="size-3.5" aria-hidden />
+              완료한 단계 {complete}개
+              <ChevronDown
+                aria-hidden
+                className={showCompleted ? "rotate-180" : undefined}
+              />
+            </Button>
+          )}
           {onCancel && status === "running" && (
             <Button
               className="ms-6 mt-1"
@@ -238,6 +276,8 @@ function ApprovalCard({
   title,
   options,
   onDecision,
+  pendingMessage = "처리 중…",
+  approvedMessage = "승인됨",
   disabled,
   className,
   ...props
@@ -245,6 +285,8 @@ function ApprovalCard({
   title: string
   options: { id: string; label: string; description?: string }[]
   onDecision: (value: string | null) => Promise<void> | void
+  pendingMessage?: string
+  approvedMessage?: string
   disabled?: boolean
 }) {
   const id = useId()
@@ -361,13 +403,13 @@ function ApprovalCard({
         )}
       >
         {state === "approved"
-          ? "승인됨"
+          ? approvedMessage
           : state === "rejected"
             ? "건너뛰었어요"
             : state === "error"
               ? "처리하지 못했어요. 다시 시도해 주세요."
               : state === "pending"
-                ? "처리 중…"
+                ? pendingMessage
                 : ""}
       </span>
     </form>

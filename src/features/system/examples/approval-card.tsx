@@ -25,11 +25,15 @@ export default function Example() {
   useEffect(() => () => window.clearTimeout(delivery.current), [])
 
   async function decide(choice: string | null) {
+    if (choice === null) {
+      setStatus("done")
+      return
+    }
     setStatus("pending")
     await new Promise<void>((resolve) => {
       delivery.current = window.setTimeout(resolve, 680)
     })
-    if (choice && fail) {
+    if (fail) {
       setFail(false)
       setStatus("error")
       throw new Error("Failed simulated delivery")
@@ -69,6 +73,8 @@ export default function Example() {
         key={attempt}
         title="기획팀 4명에게 회의 내용을 보낼까요?"
         options={options}
+        pendingMessage="승인 후 모의 발송을 처리 중이에요."
+        approvedMessage="승인됨 · 기획팀 4명에게 모의 발송을 마쳤어요."
         onDecision={decide}
       />
     </div>

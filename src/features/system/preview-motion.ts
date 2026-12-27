@@ -21,6 +21,7 @@ const manual = new Set([
   "text-shimmer",
   "audio-player",
   "voice-visualizer",
+  "waveform",
 ])
 
 export function previewMode(slug: string, playback: string) {

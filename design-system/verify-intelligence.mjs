@@ -17,7 +17,10 @@ const base = process.env.DESIGN_SYSTEM_URL || "http://127.0.0.1:3174"
 const out = ".omx/hero/intelligence-local"
 await fs.mkdir(out, { recursive: true })
 const catalog = JSON.parse(
-  await fs.readFile("src/features/system/catalog.json", "utf8")
+  await fs.readFile(
+    new URL("../src/features/system/catalog.json", import.meta.url),
+    "utf8"
+  )
 ).filter((item) => ["AI", "음성"].includes(item.group))
 const errors = []
 let page
@@ -152,7 +155,7 @@ try {
   await page.getByRole("searchbox", { name: "대화 검색" }).fill("고객")
   await page.getByRole("button", { name: /고객 피드백 검토 이번 달/ }).click()
   await button("고객 피드백 검토 제거").click()
-  await d.getByText("대화가 없어요.", { exact: true }).waitFor()
+  await d.getByText("검색 결과가 없어요.", { exact: true }).waitFor()
   await visit("chat-loader")
   await button("응답 시연").click()
   await button("응답 중지").click()
@@ -169,15 +172,21 @@ try {
     1
   )
   d = await visit("chat-message-actions")
-  await button("응답 복사").click()
+  const firstReply = d.getByRole("article").first()
+  const replyAction = (name) =>
+    firstReply.getByRole("button", { name, exact: true })
+  await replyAction("응답 복사").click()
   await expectToast(d, "응답을 복사했어요.", "복사했어요.")
   assert.match(
     await page.evaluate(() => navigator.clipboard.readText()),
     /요점을 한 줄/
   )
-  await button("도움이 됨").click()
-  assert.equal(await button("도움이 됨").getAttribute("aria-pressed"), "true")
-  await button("다시 생성").click()
+  await replyAction("도움이 됨").click()
+  assert.equal(
+    await replyAction("도움이 됨").getAttribute("aria-pressed"),
+    "true"
+  )
+  await replyAction("다시 생성").click()
   await d.getByText(/바로 실행할 수/).waitFor()
   d = await visit("chat-source")
   await button("React API").click()
@@ -329,13 +338,19 @@ try {
   )
   await button("권한 제한").click()
   await button("마이크 찾기").click()
-  await status("마이크에 접근하지 못했어요.")
+  await status("마이크에 접근하지 못했어요. 권한을 확인해 주세요.")
   await visit("speech-input")
   await button("녹음 시작").click()
   await button("녹음 취소").click()
   assert.equal(await prompt.inputValue(), "")
   await button("녹음 시작").click()
   await button("녹음 완료").click()
+  await status("변환 중…")
+  await page.waitForFunction(() =>
+    document
+      .querySelector("[data-slot=prompt-input] textarea")
+      ?.value.includes("오늘 논의한")
+  )
   assert.match(await prompt.inputValue(), /오늘 논의한/)
   await visit("voice-visualizer")
   await button("샘플 신호 재생").click()

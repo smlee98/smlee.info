@@ -6,7 +6,7 @@ import { ChatConversation, ChatMessage } from "@/components/ui/chat-content"
 import { PromptInput } from "@/components/ui/chat-input"
 
 const reply =
-  "좋아요. 먼저 핵심 결론을 한 줄로 쓰고, 바로 실행할 항목을 그 아래에 정리해요."
+  "좋아요. 먼저 결론을 한 줄로 쓰고, 다음 할 일을 담당자와 기한으로 나눠 보세요. 예를 들어 ‘금요일까지 첫 화면을 고쳐요’처럼요."
 export default function Example() {
   const [input, setInput] = useState("")
   const [draft, setDraft] = useState("")
@@ -49,6 +49,7 @@ export default function Example() {
   return (
     <div className="grid w-full max-w-xl min-w-0 gap-3">
       <ChatConversation
+        viewportClassName="max-h-60"
         turnId={
           messages.at(-1)?.speaker === "user" ? messages.at(-1)?.id : undefined
         }

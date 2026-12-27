@@ -1,8 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 
-import { ChatListView } from "@/components/ui/chat-input"
+import { Button } from "@/components/ui/button"
+import { ChatListView, type ChatEntry } from "@/components/ui/chat-input"
 
 const list = [
   {
@@ -16,6 +17,7 @@ const list = [
     title: "고객 피드백 검토",
     excerpt: "이번 달에 많이 나온 의견",
     time: "어제",
+    unread: true,
   },
   {
     id: "three",
@@ -25,18 +27,48 @@ const list = [
   },
 ]
 export default function Example() {
-  const [items, setItems] = useState(list)
+  const [items, setItems] = useState<ChatEntry[]>(list)
+  const serial = useRef(0)
   const [active, setActive] = useState("one")
   return (
-    <ChatListView
-      className="max-w-sm"
-      items={items}
-      active={active}
-      onSelect={setActive}
-      onRemove={(id) => {
-        setItems(items.filter((i) => i.id !== id))
-        if (active === id) setActive("")
-      }}
-    />
+    <div className="grid w-full max-w-sm gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold">최근 대화</h3>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            const n = ++serial.current
+            setItems((current) => [
+              {
+                id: "note-" + n,
+                title: "새 회의록 " + n,
+                excerpt: "공유받은 대화",
+                time: "방금",
+                unread: true,
+              },
+              ...current,
+            ])
+          }}
+        >
+          공유 대화 받기
+        </Button>
+      </div>
+      <ChatListView
+        className="max-w-sm"
+        items={items}
+        active={active}
+        onSelect={(id) => {
+          setActive(id)
+          setItems(
+            items.map((i) => (i.id === id ? { ...i, unread: false } : i))
+          )
+        }}
+        onRemove={(id) => {
+          setItems(items.filter((i) => i.id !== id))
+          if (active === id) setActive(items.find((i) => i.id !== id)?.id ?? "")
+        }}
+      />
+    </div>
   )
 }

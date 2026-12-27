@@ -18,7 +18,7 @@ export default function Example() {
         : status === "error"
           ? "저장하지 못했어요. 다시 시도해 주세요."
           : status === "complete"
-            ? "검토 요청을 마쳤어요. 실제로 전송하지 않아요."
+            ? "릴리스 노트가 검토 대기 중이에요."
             : draft
               ? "초안을 만들었어요. 검토를 요청해 보세요."
               : "변경 사항을 바탕으로 초안을 정리해요."
@@ -41,6 +41,7 @@ export default function Example() {
         다음 배포 · 모의 작업
       </p>
       <AgentProgress
+        foldCompleted
         label="릴리스 노트 준비"
         status={status}
         onCancel={() => {

@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/chat-source.tsx",
-      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\n\nimport { ChatSource } from \"@/components/ui/chat-content\"\n\nconst sources = [\n  {\n    name: \"React API\",\n    description: \"React 공식 문서\",\n    note: \"컴포넌트의 메모리는 상태로 관리해요.\",\n  },\n  {\n    name: \"Radix Primitives\",\n    description: \"접근 가능한 UI 프리미티브\",\n    note: \"기본 프리미티브가 키보드와 초점 이동을 관리해요.\",\n  },\n]\n\nexport default function Example() {\n  const id = useId()\n  const [selected, select] = useState<number>()\n  return (\n    <div\n      className=\"grid w-full max-w-64 min-w-0 gap-3\"\n      onClick={(event) => {\n        if (!(event.target instanceof Element)) return\n        const href = event.target.closest(\"a\")?.getAttribute(\"href\")\n        const index = sources.findIndex((_, i) => href === \"#\" + id + \"-\" + i)\n        if (index < 0) return\n        event.preventDefault()\n        select(index)\n      }}\n    >\n      <p className=\"text-sm leading-6 break-keep\">\n        선택한 항목은 React 상태에 저장하고, 키보드 초점 이동은 Radix에 맡겨요.\n      </p>\n      <div className=\"flex flex-wrap items-center gap-1.5\">\n        {sources.map(({ name, description }, i) => (\n          <ChatSource key={name} href={\"#\" + id + \"-\" + i} name={name}>\n            {description}\n          </ChatSource>\n        ))}\n      </div>\n      {sources.map(({ name, note }, i) => (\n        <p\n          key={name}\n          id={id + \"-\" + i}\n          hidden={selected !== i}\n          role=\"status\"\n          className=\"max-w-60 border-s-2 border-border ps-2.5 text-[13px] leading-5 text-muted-foreground\"\n        >\n          {note}\n        </p>\n      ))}\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\n\nimport { ChatSource } from \"@/components/ui/chat-content\"\n\nconst sources = [\n  {\n    name: \"React API\",\n    domain: \"react.dev\",\n    description: \"React 공식 문서\",\n    note: \"컴포넌트의 메모리는 상태로 관리해요.\",\n  },\n  {\n    name: \"Radix Primitives\",\n    domain: \"radix-ui.com\",\n    description: \"접근 가능한 UI 프리미티브\",\n    note: \"기본 프리미티브가 키보드와 초점 이동을 관리해요.\",\n  },\n]\n\nexport default function Example() {\n  const id = useId()\n  const [selected, select] = useState<number>()\n  const [active, activate] = useState<number>()\n  function source(index: number, inline = false) {\n    const { name, domain, description } = sources[index]\n    return (\n      <ChatSource\n        name={name}\n        href={\"#\" + id + \"-\" + index}\n        domain={domain}\n        citation={inline ? index + 1 : undefined}\n        onOpenChange={(open) =>\n          activate((current) =>\n            open ? index : current === index ? undefined : current\n          )\n        }\n      >\n        {description}\n      </ChatSource>\n    )\n  }\n  return (\n    <div\n      className=\"grid w-full max-w-72 min-w-0 gap-3\"\n      onClick={(event) => {\n        if (!(event.target instanceof Element)) return\n        const href = event.target.closest(\"a\")?.getAttribute(\"href\")\n        const index = sources.findIndex((_, i) => href === \"#\" + id + \"-\" + i)\n        if (index < 0) return\n        event.preventDefault()\n        select(index)\n      }}\n    >\n      <p className=\"text-sm leading-6 break-keep\">\n        선택한 항목은 React 상태에 저장해요.{source(0, true)} 키보드 초점 이동은\n        Radix에 맡겨요.{source(1, true)}\n      </p>\n      <ol className=\"grid gap-1\" aria-label=\"인용한 자료\">\n        {sources.map(({ name, domain }, i) => (\n          <li\n            key={name}\n            data-active={active === i}\n            className=\"flex items-start gap-1 rounded-xl px-2 py-1.5 text-xs data-[active=true]:bg-[var(--ui-action,var(--primary))]/10\"\n          >\n            <span className=\"grid size-7 place-items-center text-muted-foreground tabular-nums\">\n              {i + 1}\n            </span>\n            <div className=\"grid justify-items-start gap-0.5\">\n              {source(i)}\n              <span className=\"px-2 text-muted-foreground\">{domain}</span>\n            </div>\n          </li>\n        ))}\n      </ol>\n      {sources.map(({ name, note }, i) => (\n        <p\n          key={name}\n          id={id + \"-\" + i}\n          hidden={selected !== i}\n          role=\"status\"\n          className=\"max-w-60 border-s-2 border-border ps-2.5 text-[13px] leading-5 text-muted-foreground\"\n        >\n          {note}\n        </p>\n      ))}\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/chat-source.tsx"
     }
@@ -21,9 +21,11 @@
         "name": "ChatSource",
         "path": "@/components/ui/chat-content",
         "props": [
-          "key",
+          "name",
           "href",
-          "name"
+          "domain",
+          "citation",
+          "onOpenChange"
         ]
       }
     ],
@@ -41,6 +43,21 @@
             "name": "href",
             "type": "string",
             "optional": false
+          },
+          {
+            "name": "citation",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "domain",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
           },
           {
             "name": "children",

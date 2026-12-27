@@ -3,16 +3,18 @@
   "name": "demo-loader",
   "title": "Loader",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
+  "dependencies": [
+    "motion"
+  ],
   "registryDependencies": [
     "https://smlee.info/r/button.json",
     "https://smlee.info/r/chat-format.json",
-    "https://smlee.info/r/toggle-group.json"
+    "https://smlee.info/r/select.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/loader.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Loader } from \"@/components/ui/chat-format\"\nimport { ToggleGroup, ToggleGroupItem } from \"@/components/ui/toggle-group\"\n\nconst variants = [\n  [\"ring\", \"링\"],\n  [\"dots\", \"점\"],\n  [\"pulse\", \"펄스\"],\n  [\"skeleton\", \"스켈레톤\"],\n] as const\ntype Variant = (typeof variants)[number][0]\n\nexport default function Example() {\n  const [variant, setVariant] = useState<Variant>(\"dots\")\n  const [active, setActive] = useState(false)\n  return (\n    <div className=\"grid w-full max-w-68 justify-items-center gap-2.5\">\n      <div className=\"grid h-16 w-full place-items-center border-b border-border/65\">\n        <Loader\n          active={active}\n          variant={variant}\n          label={active ? \"작업 중\" : \"정지된 로더 예시\"}\n        />\n      </div>\n      <ToggleGroup\n        type=\"single\"\n        size=\"sm\"\n        aria-label=\"로더 모양\"\n        value={variant}\n        onValueChange={(value) => {\n          const next = variants.find(([id]) => id === value)\n          if (next) setVariant(next[0])\n        }}\n      >\n        {variants.map(([id, label]) => (\n          <ToggleGroupItem value={id} key={id}>\n            {label}\n          </ToggleGroupItem>\n        ))}\n      </ToggleGroup>\n      <Button size=\"xs\" variant=\"secondary\" onClick={() => setActive(!active)}>\n        {active ? \"정지\" : \"시연 시작\"}\n      </Button>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { useInView, usePageInView } from \"motion/react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Loader } from \"@/components/ui/chat-format\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\n\nconst variants = [\n  [\"ring\", \"링\"],\n  [\"dots\", \"점\"],\n  [\"radial\", \"방사형\"],\n  [\"search\", \"검색\"],\n  [\"pulse\", \"펄스\"],\n  [\"skeleton\", \"스켈레톤\"],\n] as const\ntype Variant = (typeof variants)[number][0]\n\nexport default function Example() {\n  const [variant, setVariant] = useState<Variant>(\"dots\")\n  const [active, setActive] = useState(false)\n  const region = useRef<HTMLDivElement>(null)\n  const visible = useInView(region)\n  const foreground = usePageInView()\n  return (\n    <div\n      ref={region}\n      className=\"grid w-full max-w-68 justify-items-center gap-2.5\"\n    >\n      <div className=\"grid h-16 w-full place-items-center border-b border-border/65\">\n        <Loader\n          active={active && visible && foreground}\n          variant={variant}\n          label={\n            active\n              ? variant === \"search\"\n                ? \"자료를 찾고 있어요\"\n                : \"작업 중\"\n              : variant === \"search\"\n                ? \"자료 검색\"\n                : \"정지된 로더 예시\"\n          }\n        />\n      </div>\n      <div className=\"flex max-w-full items-center gap-2\">\n        <Select\n          value={variant}\n          onValueChange={(value) => {\n            const next = variants.find(([id]) => id === value)\n            if (next) setVariant(next[0])\n          }}\n        >\n          <SelectTrigger size=\"sm\" className=\"w-28\" aria-label=\"로더 모양\">\n            <SelectValue />\n          </SelectTrigger>\n          <SelectContent>\n            {variants.map(([id, label]) => (\n              <SelectItem value={id} key={id}>\n                {label}\n              </SelectItem>\n            ))}\n          </SelectContent>\n        </Select>\n        <Button\n          size=\"sm\"\n          className=\"min-w-20\"\n          data-preview-playing={active ? \"\" : undefined}\n          variant=\"secondary\"\n          onClick={() => setActive(!active)}\n        >\n          {active ? \"정지\" : \"시연 시작\"}\n        </Button>\n      </div>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/loader.tsx"
     }
@@ -29,19 +31,35 @@
         ]
       },
       {
-        "name": "ToggleGroup",
-        "path": "@/components/ui/toggle-group",
+        "name": "Select",
+        "path": "@/components/ui/select",
         "props": [
-          "type",
-          "size",
-          "aria-label",
           "value",
           "onValueChange"
         ]
       },
       {
-        "name": "ToggleGroupItem",
-        "path": "@/components/ui/toggle-group",
+        "name": "SelectTrigger",
+        "path": "@/components/ui/select",
+        "props": [
+          "size",
+          "className",
+          "aria-label"
+        ]
+      },
+      {
+        "name": "SelectValue",
+        "path": "@/components/ui/select",
+        "props": []
+      },
+      {
+        "name": "SelectContent",
+        "path": "@/components/ui/select",
+        "props": []
+      },
+      {
+        "name": "SelectItem",
+        "path": "@/components/ui/select",
         "props": [
           "value",
           "key"
@@ -52,6 +70,8 @@
         "path": "@/components/ui/button",
         "props": [
           "size",
+          "className",
+          "data-preview-playing",
           "variant",
           "onClick"
         ]
@@ -64,7 +84,7 @@
         "fields": [
           {
             "name": "variant",
-            "type": "\"ring\" | \"dots\" | \"pulse\" | \"skeleton\"",
+            "type": "\"search\" | \"ring\" | \"dots\" | \"pulse\" | \"skeleton\" | \"radial\"",
             "optional": true,
             "defaultValue": "\"ring\""
           },
@@ -100,49 +120,22 @@
         ]
       },
       {
-        "name": "ToggleGroup",
-        "path": "@/components/ui/toggle-group",
+        "name": "Select",
+        "path": "@/components/ui/select",
         "fields": [
           {
-            "name": "type",
-            "type": "\"single\" | \"multiple\"",
-            "optional": false
-          },
-          {
-            "name": "orientation",
-            "type": "\"horizontal\" | \"vertical\"",
-            "optional": true,
-            "defaultValue": "\"horizontal\""
-          },
-          {
-            "name": "spacing",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "0"
-          },
-          {
-            "name": "value",
-            "type": "string | string[]",
-            "optional": true
-          },
-          {
-            "name": "defaultValue",
-            "type": "string | string[]",
-            "optional": true
-          },
-          {
-            "name": "onValueChange",
-            "type": "((value: string) => void) | ((value: string[]) => void)",
-            "optional": true
-          },
-          {
-            "name": "rovingFocus",
+            "name": "open",
             "type": "boolean",
             "optional": true
           },
           {
-            "name": "loop",
+            "name": "defaultOpen",
             "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
             "optional": true
           },
           {
@@ -151,28 +144,38 @@
             "optional": true
           },
           {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "variant",
-            "type": "\"default\" | \"outline\" | null",
-            "optional": true
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"sm\" | \"lg\" | null",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
+            "name": "name",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "autoComplete",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "form",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void)",
             "optional": true
           },
           {
@@ -181,37 +184,26 @@
             "optional": true
           },
           {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
+            "name": "disabled",
+            "type": "boolean",
             "optional": true
           }
         ]
       },
       {
-        "name": "ToggleGroupItem",
-        "path": "@/components/ui/toggle-group",
+        "name": "SelectTrigger",
+        "path": "@/components/ui/select",
         "fields": [
           {
-            "name": "value",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "variant",
-            "type": "\"default\" | \"outline\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
             "name": "size",
-            "type": "\"default\" | \"sm\" | \"lg\" | null",
+            "type": "\"default\" | \"sm\"",
             "optional": true,
             "defaultValue": "\"default\""
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
           },
           {
             "name": "asChild",
@@ -251,6 +243,202 @@
         ]
       },
       {
+        "name": "SelectValue",
+        "path": "@/components/ui/select",
+        "fields": [
+          {
+            "name": "placeholder",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SelectContent",
+        "path": "@/components/ui/select",
+        "fields": [
+          {
+            "name": "position",
+            "type": "\"item-aligned\" | \"popper\"",
+            "optional": true,
+            "defaultValue": "\"item-aligned\""
+          },
+          {
+            "name": "sideOffset",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "5"
+          },
+          {
+            "name": "align",
+            "type": "\"center\" | \"start\" | \"end\"",
+            "optional": true,
+            "defaultValue": "\"center\""
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "onCloseAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "((event: PointerDownOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "side",
+            "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+            "optional": true
+          },
+          {
+            "name": "alignOffset",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "arrowPadding",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "avoidCollisions",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "collisionBoundary",
+            "type": "Boundary | Boundary[]",
+            "optional": true
+          },
+          {
+            "name": "collisionPadding",
+            "type": "number | Partial<Record<\"top\" | \"right\" | \"bottom\" | \"left\", number>>",
+            "optional": true
+          },
+          {
+            "name": "sticky",
+            "type": "\"partial\" | \"always\"",
+            "optional": true
+          },
+          {
+            "name": "hideWhenDetached",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "updatePositionStrategy",
+            "type": "\"always\" | \"optimized\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SelectItem",
+        "path": "@/components/ui/select",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "textValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
         "name": "Button",
         "path": "@/components/ui/button",
         "fields": [
@@ -279,6 +467,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -286,6 +479,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
