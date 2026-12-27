@@ -50,7 +50,7 @@ const options = [
   },
 ]
 
-function wait(ms: number, signal: AbortSignal) {
+export function waitForStep(ms: number, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
     signal.throwIfAborted()
     const abort = () => {
@@ -73,7 +73,7 @@ export default function Example({ onShare, onUndo }: ExecutionProps = {}) {
   const [phase, setPhase] = useState<Phase>("idle")
   const [stepsOpen, setStepsOpen] = useState(true)
   const [receipt, setReceipt] = useState<Receipt>()
-  const [changed, setChanged] = useState(false)
+  const [shareFailed, setShareFailed] = useState(false)
   const [undoing, setUndoing] = useState(false)
   const [undoError, setUndoError] = useState(false)
   const demo = !onShare
@@ -95,14 +95,14 @@ export default function Example({ onShare, onUndo }: ExecutionProps = {}) {
     const { signal } = controller
     attempts.current = 0
     setReceipt(undefined)
-    setChanged(false)
+    setShareFailed(false)
     setUndoError(false)
     setStepsOpen(true)
     setPhase("reading")
     try {
-      await wait(550, signal)
+      await waitForStep(550, signal)
       setPhase("drafting")
-      await wait(650, signal)
+      await waitForStep(650, signal)
       setPhase("review")
       setStepsOpen(false)
     } catch {
@@ -113,13 +113,15 @@ export default function Example({ onShare, onUndo }: ExecutionProps = {}) {
   }
 
   async function decide(scope: string | null) {
+    if (operation.current || phase !== "review") return
     if (scope === null) {
       setPhase("rejected")
       return
     }
-    if ((scope !== "summary" && scope !== "full") || operation.current) return
+    if (scope !== "summary" && scope !== "full") return
     const controller = new AbortController()
     operation.current = controller
+    setShareFailed(false)
     const draft: Receipt = {
       scope,
       title: draftTitle,
@@ -129,15 +131,18 @@ export default function Example({ onShare, onUndo }: ExecutionProps = {}) {
       if (onShare) {
         await onShare(draft, controller.signal)
       } else {
-        await wait(400, controller.signal)
+        await waitForStep(400, controller.signal)
         if (attempts.current++ === 0) {
-          setChanged(true)
           throw new Error("Simulated local write failure")
         }
       }
       controller.signal.throwIfAborted()
       setReceipt(draft)
       setPhase("saved")
+    } catch (error) {
+      if (operation.current === controller && !controller.signal.aborted)
+        setShareFailed(true)
+      throw error
     } finally {
       if (operation.current === controller) operation.current = null
     }
@@ -170,15 +175,23 @@ export default function Example({ onShare, onUndo }: ExecutionProps = {}) {
     }
   }, [phase])
 
+  const stopped =
+    phase === "stopped" || phase === "rejected" || phase === "undone"
   const status: WorkStatus = working
     ? "running"
     : phase === "saved"
       ? "complete"
-      : phase === "stopped"
+      : stopped
         ? "stopped"
-        : "pending"
+        : phase === "review" && shareFailed
+          ? "error"
+          : "pending"
   const reviewStatus: WorkStatus =
-    phase === "saved" ? "complete" : phase === "review" ? "running" : "pending"
+    phase === "review" && !shareFailed
+      ? "running"
+      : status === "running"
+        ? "pending"
+        : status
 
   return (
     <section
@@ -270,7 +283,7 @@ export default function Example({ onShare, onUndo }: ExecutionProps = {}) {
             : working
               ? "변경 내역을 배포 노트로 정리하고 있어요."
               : phase === "review"
-                ? changed
+                ? shareFailed
                   ? "아직 공유하지 않았어요. 같은 선택으로 다시 시도할 수 있어요."
                   : "승인하면 팀 작업실에서 이 노트를 볼 수 있어요."
                 : phase === "stopped"

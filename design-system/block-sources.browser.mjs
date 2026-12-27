@@ -95,7 +95,10 @@ try {
 
     const tool = await open("tool-history")
     const detail = tool.getByRole("region", { name: "호출 상세" })
-    const retry = detail.getByRole("button", { name: "다시 확인", exact: true })
+    const retry = detail.getByRole("button", {
+      name: "일정 다시 불러오기",
+      exact: true,
+    })
     assert.match(await detail.locator("pre").innerText(), /unavailable/)
     await inspect(tool, "failed")
     await activate(detail.getByRole("tab", { name: "입력", exact: true }))
@@ -130,7 +133,9 @@ try {
     await inspect(tool, "retried")
     await activate(tool.getByRole("button", { name: /변경 내역 찾기/ }))
     assert.equal(JSON.parse(await detail.locator("pre").innerText()).matched, 3)
-    await activate(tool.getByRole("button", { name: /도구 사용 범위/ }))
+    await activate(
+      tool.getByRole("button", { name: "도구 사용 범위", exact: true })
+    )
     await tool.getByText(/문서를 수정하거나 공유하지 않아요/).waitFor()
     assert.deepEqual(errors, [])
     assert.deepEqual(writes, [])

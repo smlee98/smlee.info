@@ -51,6 +51,39 @@ function localLookup(_: Operation, signal: AbortSignal) {
   })
 }
 
+export function OperationSummary({
+  index,
+  title,
+  state,
+}: {
+  index: number
+  title: string
+  state: Result["state"]
+}) {
+  return (
+    <>
+      <span className="text-xs text-muted-foreground tabular-nums">
+        {String(index + 1).padStart(2, "0")}
+      </span>
+      <span className="min-w-0 flex-1 text-start">{title}</span>
+      <Badge
+        variant={state === "error" ? "outline" : "secondary"}
+        className={
+          state === "error"
+            ? "border-red-500/30 text-red-700 dark:text-red-300"
+            : ""
+        }
+      >
+        {state === "complete"
+          ? "완료"
+          : state === "running"
+            ? "확인 중"
+            : "실패"}
+      </Badge>
+    </>
+  )
+}
+
 export default function Example({
   lookup = localLookup,
 }: { lookup?: Lookup } = {}) {
@@ -58,6 +91,8 @@ export default function Example({
   const toastOptions = useToastOptions()
   const [operation, choose] = useState<Operation>("schedule")
   const [part, switchPart] = useState("response")
+  const [failedOnly, filterFailed] = useState(false)
+  const [expanded, expand] = useState(false)
   const [results, setResults] = useState(initial)
   const request = useRef<AbortController>(null)
   const retryButton = useRef<HTMLButtonElement>(null)
@@ -73,10 +108,20 @@ export default function Example({
     null,
     2
   )
+  const diagnostic = lookup === localLookup && expanded && !complete && !busy
   const output = JSON.stringify(
     complete
       ? { status: "ok", matched: result.count }
-      : { status: "unavailable", retryable: true },
+      : {
+          status: "unavailable",
+          retryable: true,
+          ...(diagnostic && {
+            operation: selected.tool,
+            reason:
+              "다음 배포 일정이 있는 팀 캘린더에서 제시간에 응답을 받지 못했어요. 다른 작업은 다시 실행하지 않아도 돼요.",
+            retry: { filter: selected.filter, scope: "selected_operation" },
+          }),
+        },
     null,
     2
   )
@@ -84,7 +129,9 @@ export default function Example({
     ? "배포 일정을 다시 확인하고 있어요."
     : complete
       ? `관련 기록 ${result.count}건을 찾았어요.`
-      : "일정을 불러오지 못했어요. 다시 시도해 보세요."
+      : diagnostic
+        ? "팀 캘린더의 응답이 늦어요. 일정만 다시 확인해 주세요."
+        : "일정을 불러오지 못했어요. 다시 시도해 보세요."
   async function retry() {
     if (request.current || result.state !== "error") return
     const controller = new AbortController()
@@ -99,6 +146,8 @@ export default function Example({
         throw new Error("Invalid lookup result")
       if (!controller.signal.aborted) {
         const restoreFocus = document.activeElement === retryButton.current
+        filterFailed(false)
+        expand(false)
         setResults((previous) => ({
           ...previous,
           [operation]: { state: "complete", count: payload.count },
@@ -144,49 +193,55 @@ export default function Example({
       </header>
       <div className="grid min-w-0 @min-[38rem]:grid-cols-[.85fr_1.35fr]">
         <div className="min-w-0 px-4 py-5 @min-[33rem]:px-5">
-          <p className="mb-2 text-xs font-medium text-muted-foreground">
-            도구 호출 순서
-          </p>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
+            <p className="text-xs font-medium text-muted-foreground">
+              도구 호출 순서
+            </p>
+            <Button
+              type="button"
+              size="xs"
+              aria-pressed={failedOnly}
+              variant={failedOnly ? "secondary" : "ghost"}
+              disabled={results.schedule.state !== "error"}
+              onClick={() => {
+                if (!failedOnly) {
+                  choose("schedule")
+                  switchPart("response")
+                }
+                filterFailed(!failedOnly)
+              }}
+            >
+              실패만
+            </Button>
+          </div>
           <ol className="space-y-2">
-            {operations.map(({ id: key, title }, index) => (
-              <li key={key}>
-                <Button
-                  type="button"
-                  aria-controls={id + "-detail"}
-                  aria-pressed={operation === key}
-                  variant="ghost"
-                  className="min-h-10 w-full min-w-0 justify-start gap-2 rounded-xl border border-transparent px-2.5 text-[13px] aria-pressed:border-border aria-pressed:bg-muted/60 [&_[data-slot=button-label]]:w-full"
-                  onClick={() => {
-                    choose(key)
-                    switchPart("response")
-                  }}
-                >
-                  <span className="text-xs text-muted-foreground tabular-nums">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="min-w-0 flex-1 text-start">{title}</span>
-                  <Badge
-                    variant={
-                      results[key].state === "error" ? "outline" : "secondary"
-                    }
-                    className={
-                      results[key].state === "error"
-                        ? "border-red-500/30 text-red-700 dark:text-red-300"
-                        : ""
-                    }
+            {operations.map(({ id: key, title }, index) =>
+              failedOnly && results[key].state === "complete" ? null : (
+                <li key={key}>
+                  <Button
+                    type="button"
+                    aria-controls={id + "-detail"}
+                    aria-pressed={operation === key}
+                    variant="ghost"
+                    className="min-h-10 w-full min-w-0 justify-start gap-2 rounded-xl border border-transparent px-2.5 text-[13px] aria-pressed:border-border aria-pressed:bg-muted/60 [&_[data-slot=button-label]]:w-full"
+                    onClick={() => {
+                      expand(false)
+                      choose(key)
+                      switchPart("response")
+                    }}
                   >
-                    {results[key].state === "complete"
-                      ? "완료"
-                      : results[key].state === "running"
-                        ? "확인 중"
-                        : "실패"}
-                  </Badge>
-                </Button>
-              </li>
-            ))}
+                    <OperationSummary
+                      index={index}
+                      title={title}
+                      state={results[key].state}
+                    />
+                  </Button>
+                </li>
+              )
+            )}
           </ol>
           <div className="mt-3">
-            <ChatTool name="도구 사용 범위" status="complete">
+            <ChatTool name="도구 사용 범위">
               변경 내역과 배포 일정만 읽어요. 문서를 수정하거나 공유하지 않아요.
             </ChatTool>
           </div>
@@ -246,6 +301,21 @@ export default function Example({
               )}
             </TabsContent>
           </Tabs>
+          {lookup === localLookup &&
+            !busy &&
+            !complete &&
+            part === "response" && (
+              <Button
+                type="button"
+                className="mt-1"
+                size="xs"
+                variant="ghost"
+                aria-expanded={expanded}
+                onClick={() => expand(!expanded)}
+              >
+                {expanded ? "오류 상세 접기" : "오류 상세 보기"}
+              </Button>
+            )}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <p
               role="status"
@@ -271,7 +341,7 @@ export default function Example({
                 onClick={retry}
               >
                 <RotateCcw className="size-3.5" aria-hidden />
-                다시 확인
+                일정 다시 불러오기
               </Button>
             )}
           </div>

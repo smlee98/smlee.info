@@ -104,13 +104,44 @@ type ComposerProps = {
   adapter?: AssistantAdapter
 }
 
+export function BriefSuggestions({
+  options,
+  disabled,
+  fillPrompt,
+}: {
+  options: readonly { label: string; prompt: string }[]
+  disabled: boolean
+  fillPrompt: (prompt: string) => void
+}) {
+  return (
+    <>
+      <div className="flex flex-wrap gap-1.5">
+        {options.map((item) => (
+          <PromptSuggestion
+            key={item.label}
+            disabled={disabled}
+            className="min-h-8 gap-1.5 rounded-full px-2.5 py-1 text-xs"
+            onClick={() => fillPrompt(item.prompt)}
+          >
+            {item.label}
+            <ArrowUpRight
+              aria-hidden
+              className="size-3 text-muted-foreground"
+            />
+          </PromptSuggestion>
+        ))}
+      </div>
+    </>
+  )
+}
+
 export default function Example({
   adapter = localAssistant,
 }: ComposerProps = {}) {
   const title = useId()
   const root = useRef<HTMLElement>(null)
   const upload = useRef<HTMLInputElement>(null)
-  const [prompt, editPrompt] = useState("")
+  const [prompt, editPrompt] = useState<string | null>("")
   const [model, setModel] = useState("fast")
   const [files, setFiles] = useState<AssistantAttachment[]>([])
   const [fileNotice, setFileNotice] = useState("")
@@ -210,22 +241,11 @@ export default function Example({
             </div>
           </>
         )}
-        <div className="flex flex-wrap gap-1.5">
-          {briefs.map((item) => (
-            <PromptSuggestion
-              key={item.label}
-              disabled={streaming}
-              className="min-h-8 gap-1.5 rounded-full px-2.5 py-1 text-xs"
-              onClick={() => fillPrompt(item.prompt)}
-            >
-              {item.label}
-              <ArrowUpRight
-                aria-hidden
-                className="size-3 text-muted-foreground"
-              />
-            </PromptSuggestion>
-          ))}
-        </div>
+        <BriefSuggestions
+          options={briefs}
+          disabled={streaming}
+          fillPrompt={fillPrompt}
+        />
       </div>
 
       <div className="grid min-w-0 gap-1.5">
@@ -259,7 +279,7 @@ export default function Example({
         />
         <PromptInput
           label="초안을 요청해 보세요"
-          value={prompt}
+          value={prompt ?? (reply.phase === "error" ? sent : "")}
           onValueChange={editPrompt}
           streaming={streaming}
           onStop={() => {
@@ -268,7 +288,8 @@ export default function Example({
           }}
           onSend={async (text) => {
             setSent(text)
-            editPrompt("")
+            // A new edit takes precedence over a failed request's preserved draft.
+            editPrompt(null)
             await run({ prompt: text, model, attachments: files })
           }}
           onAttach={streaming ? undefined : () => upload.current?.click()}

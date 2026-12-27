@@ -32,17 +32,48 @@ const sources = [
   },
 ] as const
 
+export function SourcePassage({
+  note,
+}: {
+  note: { before: string; passage: string; after: string }
+}) {
+  return (
+    <>
+      <div className="mt-3 space-y-2 rounded-xl border border-border/75 bg-card p-3 text-[13px]/5 break-keep">
+        <p className="text-muted-foreground">{note.before}</p>
+        <p className="rounded-lg border-s-2 border-(--ui-action,var(--primary))/45 bg-(--ui-action,var(--primary))/8 px-2.5 py-2.5 font-medium text-foreground">
+          <mark className="bg-transparent text-inherit">{note.passage}</mark>
+        </p>
+        <p className="text-muted-foreground">{note.after}</p>
+      </div>
+    </>
+  )
+}
+
 export default function Example() {
   const id = useId()
   const [selected, select] = useState(0)
   const reader = useRef<HTMLElement>(null)
+  const [open, setOpen] = useState(true)
+  const citation = useRef<HTMLButtonElement | null>(null)
   const note = sources[selected]
-  function pick(index: number) {
+  function pick(index: number, target: HTMLButtonElement) {
+    citation.current = target
     select(index)
-    // On small viewports the reader follows the answer; don't move keyboard focus.
-    requestAnimationFrame(() =>
+    setOpen(true)
+    requestAnimationFrame(() => {
+      reader.current?.focus({ preventScroll: true })
       reader.current?.scrollIntoView({ block: "nearest" })
-    )
+    })
+  }
+  function close() {
+    setOpen(false)
+    const anchor =
+      citation.current ?? document.getElementById(id + "-ref-" + selected)
+    requestAnimationFrame(() => {
+      anchor?.focus({ preventScroll: true })
+      anchor?.scrollIntoView({ block: "nearest" })
+    })
   }
   return (
     <section
@@ -67,7 +98,10 @@ export default function Example() {
         </div>
         <Badge variant="secondary">시연</Badge>
       </header>
-      <div className="grid min-w-0 @min-[38rem]:grid-cols-[1.15fr_1fr]">
+      <div
+        className="grid min-w-0 @min-[38rem]:data-[open=true]:grid-cols-[1.15fr_1fr]"
+        data-open={open}
+      >
         <div className="min-w-0 px-4 py-5 @min-[33rem]:px-5">
           <p className="mb-3 w-fit rounded-xl bg-muted px-3 py-2 text-[13px]/5 break-keep">
             이번 배포 전에 뭘 확인해야 하나요?
@@ -88,10 +122,12 @@ export default function Example() {
                   size="xs"
                   variant="ghost"
                   aria-label={`출처 ${index + 1}: ${sources[index].title}`}
-                  aria-pressed={selected === index}
+                  id={id + "-ref-" + index}
+                  aria-pressed={open && selected === index}
+                  aria-expanded={open && selected === index}
                   aria-controls={id + "-source"}
-                  className="inline-flex h-6 min-w-6 rounded-full bg-muted px-1.5 align-baseline text-xs aria-pressed:bg-(--ui-action,var(--primary))/10 aria-pressed:text-(--ui-secondary-fg,var(--foreground)) aria-pressed:ring-1 aria-pressed:ring-(--ui-action,var(--primary))/45"
-                  onClick={() => pick(index)}
+                  className="inline-flex h-7 min-w-7 scroll-my-36 rounded-full bg-muted px-1.5 align-baseline text-xs aria-pressed:bg-(--ui-action,var(--primary))/10 aria-pressed:text-(--ui-secondary-fg,var(--foreground)) aria-pressed:ring-1 aria-pressed:ring-(--ui-action,var(--primary))/45"
+                  onClick={(event) => pick(index, event.currentTarget)}
                 >
                   {index + 1}
                 </Button>
@@ -105,9 +141,22 @@ export default function Example() {
         </div>
         <section
           ref={reader}
+          hidden={!open}
+          tabIndex={-1}
+          onKeyDown={(event) => {
+            if (
+              event.key === "Escape" &&
+              !event.defaultPrevented &&
+              event.currentTarget.contains(event.target as Node)
+            ) {
+              event.stopPropagation()
+              close()
+            }
+          }}
           id={id + "-source"}
           aria-label="선택한 출처"
-          className="min-w-0 scroll-mt-16 scroll-mb-20 rounded-b-[22px] border-t border-border/65 bg-muted/30 px-4 py-5 @min-[33rem]:px-5 @min-[38rem]:rounded-bl-none @min-[38rem]:border-s @min-[38rem]:border-t-0"
+          aria-describedby={id + "-passage"}
+          className="min-w-0 scroll-mt-36 scroll-mb-24 rounded-b-[22px] border-t border-border/65 bg-muted/30 px-4 py-5 outline-offset-[-3px] focus-visible:outline-2 focus-visible:outline-ring @min-[33rem]:px-5 @min-[38rem]:rounded-bl-none @min-[38rem]:border-s @min-[38rem]:border-t-0"
         >
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -118,21 +167,13 @@ export default function Example() {
               {selected + 1} / {sources.length}
             </span>
           </div>
-          <div aria-live="polite" className="mt-3">
+          <div className="mt-3" id={id + "-passage"}>
             <p className="text-sm font-semibold">{note.title}</p>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {note.location}
             </p>
             {note.passage ? (
-              <div className="mt-3 space-y-2 rounded-xl border border-border/75 bg-card p-3 text-[13px]/5 break-keep">
-                <p className="text-muted-foreground">{note.before}</p>
-                <p className="rounded-lg border-s-2 border-(--ui-action,var(--primary))/45 bg-(--ui-action,var(--primary))/8 px-2.5 py-2.5 font-medium text-foreground">
-                  <mark className="bg-transparent text-inherit">
-                    {note.passage}
-                  </mark>
-                </p>
-                <p className="text-muted-foreground">{note.after}</p>
-              </div>
+              <SourcePassage note={note} />
             ) : (
               <div className="mt-3 flex gap-2 rounded-xl border border-dashed border-border bg-card p-3 text-[13px]/5 break-keep text-muted-foreground">
                 <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -143,12 +184,15 @@ export default function Example() {
               </div>
             )}
           </div>
-          <div className="mt-3">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <ChatSource name="출처 정보" href="">
               {note.passage
                 ? `${note.title} · ${note.location}. Studio 작업실의 예시 문서예요.`
                 : "확인된 원문이 없어요."}
             </ChatSource>
+            <Button type="button" size="sm" variant="ghost" onClick={close}>
+              답변으로 돌아가기
+            </Button>
           </div>
         </section>
       </div>

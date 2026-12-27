@@ -10,38 +10,111 @@ const suggestion = {
   before: "주소를 다시 한번 확인해 주시기 바랍니다.",
   after: "받을 주소가 맞는지 확인해 주세요.",
 }
+export type SentenceChange = typeof suggestion
+const suggestions = [
+  suggestion,
+  {
+    before: "내일 오전부터 순서대로 배송을 시작해요.",
+    after: "내일 오전부터 주문한 순서대로 보내드려요.",
+  },
+]
+type Decision = {
+  index: number
+  applied: boolean
+  change: SentenceChange
+  prefix: string
+}
+
+// Never replace an ambiguous match or overwrite the rest of an edited document.
+export function reviseSentence(
+  text: string,
+  { before, after }: SentenceChange
+) {
+  if (
+    !before ||
+    !text.includes(before) ||
+    text.indexOf(before) !== text.lastIndexOf(before)
+  )
+    return null
+  return text.replace(before, () => after)
+}
+
+export function restoreSentence(
+  text: string,
+  prefix: string,
+  change: SentenceChange
+) {
+  // A later edit can remove the accepted sentence and add identical words elsewhere.
+  if (!text.startsWith(prefix + change.after)) return null
+  return reviseSentence(text, { before: change.after, after: change.before })
+}
+
+export function SentenceDiff({ change }: { change: SentenceChange }) {
+  return (
+    <div className="overflow-hidden rounded-xl border border-border/70 text-sm/6 wrap-anywhere break-keep">
+      <div className="flex items-start gap-2 bg-muted/45 px-3 py-2.5 text-muted-foreground">
+        <Minus className="mt-1 size-4 shrink-0" aria-hidden />
+        <span className="sr-only">원문</span>
+        <del className="decoration-muted-foreground/45">{change.before}</del>
+      </div>
+      <div className="flex items-start gap-2 bg-emerald-500/8 px-3 py-2.5 text-emerald-800 dark:text-emerald-300">
+        <Plus className="mt-1 size-4 shrink-0" aria-hidden />
+        <span className="sr-only">제안</span>
+        <ins className="no-underline">{change.after}</ins>
+      </div>
+    </div>
+  )
+}
 
 export default function Example({
   initialText = "내일 오전부터 순서대로 배송을 시작해요. 주소를 다시 한번 확인해 주시기 바랍니다.",
-  change = suggestion,
+  change,
+  changes = change ? [change] : suggestions,
   onChange,
 }: {
   initialText?: string
-  change?: typeof suggestion
+  change?: SentenceChange
+  changes?: readonly SentenceChange[]
   onChange?: (text: string) => void
 } = {}) {
   const id = useId()
   const field = useRef<HTMLTextAreaElement>(null)
   const [text, setText] = useState(initialText)
-  const [decision, setDecision] = useState<{
-    applied: boolean
-    original: string
-  } | null>(null)
-  const available = Boolean(change.before && text.includes(change.before))
+  const [history, setHistory] = useState<Decision[]>([])
+  const decision = history.at(-1)
+  const nextIndex = changes.findIndex(
+    (candidate, index) =>
+      !history.some((record) => record.index === index) &&
+      reviseSentence(text, candidate) !== null
+  )
+  const current = changes[nextIndex]
+  const restored = decision?.applied
+    ? restoreSentence(text, decision.prefix, decision.change)
+    : text
   function update(next: string) {
     setText(next)
-    setDecision(null)
     onChange?.(next)
   }
   function decide(applied: boolean) {
-    if (applied) update(text.replace(change.before, () => change.after))
-    setDecision({ applied, original: text })
+    if (!current) return
+    const next = reviseSentence(text, current)
+    if (next === null) return
+    if (applied) update(next)
+    setHistory([
+      ...history,
+      {
+        index: nextIndex,
+        applied,
+        change: current,
+        prefix: text.slice(0, text.indexOf(current.before)),
+      },
+    ])
     field.current?.focus({ preventScroll: true })
   }
   function undo() {
-    if (!decision) return
-    if (decision.applied) update(decision.original)
-    else setDecision(null)
+    if (!decision || restored === null) return
+    if (decision.applied) update(restored)
+    setHistory(history.slice(0, -1))
     field.current?.focus({ preventScroll: true })
   }
   return (
@@ -57,6 +130,11 @@ export default function Example({
         <h3 id={id} className="text-base/5 font-semibold tracking-tight">
           <label htmlFor={id + "-draft"}>배송 안내 초안</label>
         </h3>
+        {changes.length > 1 && (
+          <span className="ms-auto text-xs text-muted-foreground tabular-nums">
+            검토 {history.length} / {changes.length}
+          </span>
+        )}
       </header>
       <Textarea
         id={id + "-draft"}
@@ -71,34 +149,25 @@ export default function Example({
             <span>
               {decision.applied ? "제안을 반영했어요." : "원문을 유지했어요."}
             </span>
-            <Button size="sm" type="button" variant="tertiary" onClick={undo}>
-              <Undo2 aria-hidden />
-              되돌리기
-            </Button>
+            {restored === null ? (
+              <span>직접 고친 문장은 덮어쓰지 않아요.</span>
+            ) : (
+              <Button size="sm" type="button" variant="tertiary" onClick={undo}>
+                <Undo2 aria-hidden />
+                되돌리기
+              </Button>
+            )}
           </div>
         ) : (
-          !available && <p className="mt-3">제안과 일치하는 원문이 없어요.</p>
+          !current && <p className="mt-3">제안과 일치하는 원문이 없어요.</p>
         )}
       </div>
-      {available && !decision && (
+      {current && (
         <div className="mt-5">
           <h4 className="mb-2.5 font-semibold tracking-tight break-keep">
             더 쉽게 읽히는 표현으로 바꿔볼까요?
           </h4>
-          <div className="overflow-hidden rounded-xl border border-border/70 text-[13px]/5 wrap-anywhere break-keep">
-            <div className="flex items-start gap-2 bg-muted/45 px-3 py-2.5 text-muted-foreground">
-              <Minus className="mt-0.5 size-4 shrink-0" aria-hidden />
-              <span className="sr-only">원문</span>
-              <del className="decoration-muted-foreground/45">
-                {change.before}
-              </del>
-            </div>
-            <div className="flex items-start gap-2 bg-emerald-500/8 px-3 py-2.5 text-emerald-800 dark:text-emerald-300">
-              <Plus className="mt-0.5 size-4 shrink-0" aria-hidden />
-              <span className="sr-only">제안</span>
-              <ins className="no-underline">{change.after}</ins>
-            </div>
-          </div>
+          <SentenceDiff change={current} />
           <div className="mt-4 flex flex-wrap justify-end gap-2">
             <Button
               type="button"

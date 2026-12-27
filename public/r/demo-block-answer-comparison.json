@@ -19,7 +19,7 @@
   "files": [
     {
       "path": "src/features/system/blocks/answer-comparison.tsx",
-      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\nimport { Check, Columns2 } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\nimport { ChatMessage, ChatMessageActions } from \"@/components/ui/chat-content\"\nimport { RadioGroup, RadioGroupItem } from \"@/components/ui/radio-group\"\nimport { Tabs, TabsContent, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\n\nconst answers = [\n  {\n    id: \"A\",\n    title: \"짧고 명확하게\",\n    text: \"금요일 새벽 2시부터 3시까지는 점검으로 송금할 수 없어요. 급한 송금은 미리 해주세요.\",\n  },\n  {\n    id: \"B\",\n    title: \"이유를 먼저\",\n    text: \"더 안전한 송금을 위해 금요일 새벽에 시스템을 점검해요. 새벽 2시부터 한 시간 동안 송금이 잠시 멈춰요.\",\n  },\n]\n\nexport default function Example({\n  onSelect,\n}: {\n  onSelect?: (id: string, text: string) => void\n} = {}) {\n  const id = useId()\n  const toastOptions = useToastOptions()\n  const [choice, setChoice] = useState(\"\")\n  function choose(value: string) {\n    const answer = answers.find((a) => a.id === value)\n    if (!answer || value === choice) return\n    setChoice(value)\n    onSelect?.(value, answer.text)\n  }\n  function response(answer: (typeof answers)[number], compact: boolean) {\n    const selected = choice === answer.id\n    return (\n      <div\n        data-selected={selected}\n        className=\"flex h-full min-w-0 flex-col gap-3 rounded-2xl border border-border/80 p-4 transition-colors duration-200 data-[selected=true]:border-[var(--ui-action,var(--primary))]/50 data-[selected=true]:bg-[color-mix(in_oklab,var(--ui-action,var(--primary))_5%,var(--card))] motion-reduce:transition-none\"\n      >\n        <div className=\"flex items-center justify-between gap-2\">\n          <h4 className=\"text-sm font-semibold tracking-tight\">\n            {answer.title}\n          </h4>\n          <ChatMessageActions\n            text={answer.text}\n            onCopySuccess={() =>\n              toast.success(\"응답을 복사했어요.\", toastOptions(answer.id))\n            }\n          />\n        </div>\n        <ChatMessage\n          speaker=\"assistant\"\n          roleName={\"답변 \" + answer.id}\n          className=\"flex-1\"\n        >\n          {answer.text}\n        </ChatMessage>\n        {compact ? (\n          <Button\n            type=\"button\"\n            size=\"sm\"\n            variant={selected ? \"secondary\" : \"tertiary\"}\n            aria-pressed={selected}\n            onClick={() => choose(answer.id)}\n          >\n            {selected && <Check aria-hidden />}\n            {answer.id} {selected ? \"선택됨\" : \"선택\"}\n          </Button>\n        ) : (\n          <label\n            htmlFor={id + answer.id}\n            className=\"flex cursor-pointer items-center gap-2 border-t border-border/60 pt-3 text-[13px] font-medium\"\n          >\n            <RadioGroupItem\n              id={id + answer.id}\n              value={answer.id}\n              aria-label={answer.id + \" 선택\"}\n            />\n            {answer.id} {selected ? \"선택됨\" : \"선택\"}\n          </label>\n        )}\n      </div>\n    )\n  }\n  return (\n    <section\n      data-block-preview=\"answer-comparison\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded max-w-[50rem] text-sm\"\n    >\n      <header className=\"mb-4 flex items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <Columns2 className=\"size-4\" aria-hidden />\n        </span>\n        <h3 id={id} className=\"text-base/5 font-semibold tracking-tight\">\n          어떤 답변이 더 나은가요?\n        </h3>\n      </header>\n      <p className=\"mb-5 text-sm/6 break-keep text-muted-foreground\">\n        금요일 새벽 2시부터 3시까지 송금이 중단돼. 고객에게 보낼 점검 안내를\n        써줘.\n      </p>\n      <RadioGroup\n        aria-label=\"더 나은 답변\"\n        value={choice}\n        onValueChange={choose}\n        className=\"hidden grid-cols-2 gap-3 @min-[36rem]:grid\"\n      >\n        {answers.map((answer) => (\n          <div key={answer.id}>{response(answer, false)}</div>\n        ))}\n      </RadioGroup>\n      <Tabs defaultValue=\"A\" className=\"@min-[36rem]:hidden\">\n        <TabsList className=\"w-full\" aria-label=\"답변 미리보기\">\n          {answers.map((answer) => (\n            <TabsTrigger key={answer.id} value={answer.id} className=\"flex-1\">\n              답변 {answer.id}\n              {choice === answer.id && (\n                <Check aria-label=\"선택됨\" className=\"size-3.5\" />\n              )}\n            </TabsTrigger>\n          ))}\n        </TabsList>\n        {answers.map((answer) => (\n          <TabsContent key={answer.id} value={answer.id}>\n            {response(answer, true)}\n          </TabsContent>\n        ))}\n      </Tabs>\n    </section>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\nimport { Check, Columns2 } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\nimport { ChatMessage, ChatMessageActions } from \"@/components/ui/chat-content\"\nimport { RadioGroup, RadioGroupItem } from \"@/components/ui/radio-group\"\nimport { Tabs, TabsContent, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\n\nconst answers = [\n  {\n    id: \"A\",\n    title: \"짧고 명확하게\",\n    text: \"금요일 새벽 2시부터 3시까지는 점검으로 송금할 수 없어요. 급한 송금은 미리 해주세요.\",\n  },\n  {\n    id: \"B\",\n    title: \"이유를 먼저\",\n    text: \"더 안전한 송금을 위해 금요일 새벽에 시스템을 점검해요. 새벽 2시부터 한 시간 동안 송금이 잠시 멈춰요.\",\n  },\n]\n\nexport default function Example({\n  onSelect,\n}: {\n  onSelect?: (id: string, text: string) => void\n} = {}) {\n  const id = useId()\n  const toastOptions = useToastOptions()\n  const [choice, setChoice] = useState(\"\")\n  const [shown, show] = useState(\"A\")\n  const [ratings, rate] = useState<Record<string, \"up\" | \"down\" | null>>({})\n  function choose(value: string) {\n    const answer = answers.find((a) => a.id === value)\n    if (!answer || value === choice) return\n    setChoice(value)\n    show(value)\n    onSelect?.(value, answer.text)\n  }\n  function response(answer: (typeof answers)[number], compact: boolean) {\n    const selected = choice === answer.id\n    return (\n      <div\n        role=\"group\"\n        aria-label={\"답변 \" + answer.id + \" 평가\"}\n        data-selected={selected}\n        className=\"flex h-full min-w-0 flex-col gap-3 rounded-2xl border border-border/80 p-4 transition-colors duration-200 data-[selected=true]:border-[var(--ui-action,var(--primary))]/50 data-[selected=true]:bg-[color-mix(in_oklab,var(--ui-action,var(--primary))_5%,var(--card))] motion-reduce:transition-none\"\n      >\n        <h4 className=\"text-sm font-semibold tracking-tight\">{answer.title}</h4>\n        <ChatMessage\n          speaker=\"assistant\"\n          roleName={\"답변 \" + answer.id}\n          className=\"flex-1\"\n        >\n          {answer.text}\n        </ChatMessage>\n        <ChatMessageActions\n          text={answer.text}\n          feedback={ratings[answer.id] ?? null}\n          onFeedback={(value) =>\n            rate((previous) => ({ ...previous, [answer.id]: value }))\n          }\n          onCopySuccess={() =>\n            toast.success(\"응답을 복사했어요.\", toastOptions(answer.id))\n          }\n        />\n        {compact ? (\n          <Button\n            type=\"button\"\n            size=\"sm\"\n            variant={selected ? \"secondary\" : \"tertiary\"}\n            aria-pressed={selected}\n            onClick={() => choose(answer.id)}\n          >\n            {selected && <Check aria-hidden />}\n            {answer.id} {selected ? \"선택됨\" : \"선택\"}\n          </Button>\n        ) : (\n          <label\n            htmlFor={id + answer.id}\n            className=\"flex cursor-pointer items-center gap-2 border-t border-border/60 pt-3 text-[13px] font-medium\"\n          >\n            <RadioGroupItem\n              id={id + answer.id}\n              value={answer.id}\n              aria-label={answer.id + \" 선택\"}\n            />\n            {answer.id} {selected ? \"선택됨\" : \"선택\"}\n          </label>\n        )}\n      </div>\n    )\n  }\n  return (\n    <section\n      data-block-preview=\"answer-comparison\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded max-w-[50rem] text-sm\"\n    >\n      <header className=\"mb-4 flex items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <Columns2 className=\"size-4\" aria-hidden />\n        </span>\n        <h3 id={id} className=\"text-base/5 font-semibold tracking-tight\">\n          어떤 답변이 더 나은가요?\n        </h3>\n      </header>\n      <p className=\"mb-2 text-sm/6 break-keep\">\n        금요일 새벽 2시부터 3시까지 송금이 중단돼. 고객에게 보낼 점검 안내를\n        써줘.\n      </p>\n      <p className=\"mb-4 text-[13px]/5 break-keep text-muted-foreground\">\n        점검 시간과 송금 제한을 더 정확하게 전한 답변을 골라 보세요.\n      </p>\n      <RadioGroup\n        aria-label=\"더 나은 답변\"\n        value={choice}\n        onValueChange={choose}\n        className=\"hidden grid-cols-2 gap-3 @min-[36rem]:grid\"\n      >\n        {answers.map((answer) => (\n          <div key={answer.id}>{response(answer, false)}</div>\n        ))}\n      </RadioGroup>\n      <Tabs value={shown} onValueChange={show} className=\"@min-[36rem]:hidden\">\n        <TabsList className=\"w-full\" aria-label=\"답변 미리보기\">\n          {answers.map((answer) => (\n            <TabsTrigger key={answer.id} value={answer.id} className=\"flex-1\">\n              답변 {answer.id}\n              {choice === answer.id && (\n                <Check aria-label=\"선택됨\" className=\"size-3.5\" />\n              )}\n            </TabsTrigger>\n          ))}\n        </TabsList>\n        {answers.map((answer) => (\n          <TabsContent key={answer.id} value={answer.id}>\n            {response(answer, true)}\n          </TabsContent>\n        ))}\n      </Tabs>\n    </section>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/block-answer-comparison.tsx"
     }
@@ -27,20 +27,22 @@
   "meta": {
     "usage": [
       {
-        "name": "ChatMessageActions",
-        "path": "@/components/ui/chat-content",
-        "props": [
-          "text",
-          "onCopySuccess"
-        ]
-      },
-      {
         "name": "ChatMessage",
         "path": "@/components/ui/chat-content",
         "props": [
           "speaker",
           "roleName",
           "className"
+        ]
+      },
+      {
+        "name": "ChatMessageActions",
+        "path": "@/components/ui/chat-content",
+        "props": [
+          "text",
+          "feedback",
+          "onFeedback",
+          "onCopySuccess"
         ]
       },
       {
@@ -77,7 +79,8 @@
         "name": "Tabs",
         "path": "@/components/ui/tabs",
         "props": [
-          "defaultValue",
+          "value",
+          "onValueChange",
           "className"
         ]
       },
@@ -108,37 +111,6 @@
       }
     ],
     "api": [
-      {
-        "name": "ChatMessageActions",
-        "path": "@/components/ui/chat-content",
-        "fields": [
-          {
-            "name": "text",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "onCopySuccess",
-            "type": "(() => void)",
-            "optional": true
-          },
-          {
-            "name": "onRetry",
-            "type": "(() => void)",
-            "optional": true
-          },
-          {
-            "name": "feedback",
-            "type": "\"up\" | \"down\" | null",
-            "optional": true
-          },
-          {
-            "name": "onFeedback",
-            "type": "((value: \"up\" | \"down\" | null) => void)",
-            "optional": true
-          }
-        ]
-      },
       {
         "name": "ChatMessage",
         "path": "@/components/ui/chat-content",
@@ -186,6 +158,37 @@
         ]
       },
       {
+        "name": "ChatMessageActions",
+        "path": "@/components/ui/chat-content",
+        "fields": [
+          {
+            "name": "text",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onCopySuccess",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "onRetry",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "feedback",
+            "type": "\"up\" | \"down\" | null",
+            "optional": true
+          },
+          {
+            "name": "onFeedback",
+            "type": "((value: \"up\" | \"down\" | null) => void)",
+            "optional": true
+          }
+        ]
+      },
+      {
         "name": "Button",
         "path": "@/components/ui/button",
         "fields": [
@@ -214,6 +217,11 @@
             "defaultValue": "false"
           },
           {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
             "name": "style",
             "type": "React.CSSProperties",
             "optional": true
@@ -221,6 +229,21 @@
           {
             "name": "title",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

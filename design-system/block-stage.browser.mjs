@@ -105,6 +105,33 @@ try {
   await control(popup, "예제 초기화").click()
   assert.equal(await field(popup).inputValue(), "")
   assert.equal(await field(page).inputValue(), "private@example.com")
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"])
+  for (const path of ["/components/blocks/", "/block-preview/"]) {
+    await page.goto(base + path + "answer-comparison")
+    const standalone = path === "/block-preview/"
+    if (standalone)
+      await stage(page).and(page.locator('[data-detached="true"]')).waitFor()
+    else await control(page, "크게 보기").click()
+    await stage(page).getByRole("button", { name: "응답 복사" }).first().click()
+    const notice = page
+      .locator("[data-sonner-toast]")
+      .filter({ hasText: "응답을 복사했어요." })
+    await notice.waitFor()
+    assert.equal(
+      await page.locator("#site-notifications section[aria-live]").count(),
+      1
+    )
+    assert.equal(
+      await notice.evaluate((node) =>
+        Boolean(node.closest('[inert],[aria-hidden="true"]'))
+      ),
+      false
+    )
+    if (!standalone) {
+      await page.keyboard.press("Escape")
+      await control(page, "크게 보기").and(page.locator(":focus")).waitFor()
+    }
+  }
   assert.deepEqual(errors, [])
   console.log(
     "PASS block width, drag, keyboard, reset, isolated preview, reduced motion"

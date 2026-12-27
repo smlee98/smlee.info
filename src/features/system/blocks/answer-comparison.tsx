@@ -31,30 +31,25 @@ export default function Example({
   const id = useId()
   const toastOptions = useToastOptions()
   const [choice, setChoice] = useState("")
+  const [shown, show] = useState("A")
+  const [ratings, rate] = useState<Record<string, "up" | "down" | null>>({})
   function choose(value: string) {
     const answer = answers.find((a) => a.id === value)
     if (!answer || value === choice) return
     setChoice(value)
+    show(value)
     onSelect?.(value, answer.text)
   }
   function response(answer: (typeof answers)[number], compact: boolean) {
     const selected = choice === answer.id
     return (
       <div
+        role="group"
+        aria-label={"답변 " + answer.id + " 평가"}
         data-selected={selected}
         className="flex h-full min-w-0 flex-col gap-3 rounded-2xl border border-border/80 p-4 transition-colors duration-200 data-[selected=true]:border-[var(--ui-action,var(--primary))]/50 data-[selected=true]:bg-[color-mix(in_oklab,var(--ui-action,var(--primary))_5%,var(--card))] motion-reduce:transition-none"
       >
-        <div className="flex items-center justify-between gap-2">
-          <h4 className="text-sm font-semibold tracking-tight">
-            {answer.title}
-          </h4>
-          <ChatMessageActions
-            text={answer.text}
-            onCopySuccess={() =>
-              toast.success("응답을 복사했어요.", toastOptions(answer.id))
-            }
-          />
-        </div>
+        <h4 className="text-sm font-semibold tracking-tight">{answer.title}</h4>
         <ChatMessage
           speaker="assistant"
           roleName={"답변 " + answer.id}
@@ -62,6 +57,16 @@ export default function Example({
         >
           {answer.text}
         </ChatMessage>
+        <ChatMessageActions
+          text={answer.text}
+          feedback={ratings[answer.id] ?? null}
+          onFeedback={(value) =>
+            rate((previous) => ({ ...previous, [answer.id]: value }))
+          }
+          onCopySuccess={() =>
+            toast.success("응답을 복사했어요.", toastOptions(answer.id))
+          }
+        />
         {compact ? (
           <Button
             type="button"
@@ -103,9 +108,12 @@ export default function Example({
           어떤 답변이 더 나은가요?
         </h3>
       </header>
-      <p className="mb-5 text-sm/6 break-keep text-muted-foreground">
+      <p className="mb-2 text-sm/6 break-keep">
         금요일 새벽 2시부터 3시까지 송금이 중단돼. 고객에게 보낼 점검 안내를
         써줘.
+      </p>
+      <p className="mb-4 text-[13px]/5 break-keep text-muted-foreground">
+        점검 시간과 송금 제한을 더 정확하게 전한 답변을 골라 보세요.
       </p>
       <RadioGroup
         aria-label="더 나은 답변"
@@ -117,7 +125,7 @@ export default function Example({
           <div key={answer.id}>{response(answer, false)}</div>
         ))}
       </RadioGroup>
-      <Tabs defaultValue="A" className="@min-[36rem]:hidden">
+      <Tabs value={shown} onValueChange={show} className="@min-[36rem]:hidden">
         <TabsList className="w-full" aria-label="답변 미리보기">
           {answers.map((answer) => (
             <TabsTrigger key={answer.id} value={answer.id} className="flex-1">
