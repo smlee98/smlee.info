@@ -71,7 +71,7 @@ try {
       await visit(path)
       await page.locator(".showcase-frame button").first().waitFor()
       const inventory = page.locator("[data-demo], [data-showcase-item]")
-      assert.equal(await inventory.count(), path ? 62 : 167)
+      assert.equal(await inventory.count(), path ? 62 : 148)
       const deferred = await inventory
         .filter({ has: page.locator("[data-preview-loading]") })
         .count()

@@ -9,6 +9,7 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog"
 import { Progress, ProgressCircle } from "@/components/ui/progress"
 import { catalog as playground } from "@/features/playground/catalog"
 import catalog from "@/features/system/data/catalog.json"
+import { ownerOf } from "@/features/system/data/example-groups"
 import {
   groupComponents,
   groupKey,
@@ -16,11 +17,7 @@ import {
   resolveGroup,
   showcaseSections,
 } from "@/features/system/data/groups"
-import {
-  numberExamples,
-  promoted,
-  samples,
-} from "@/features/system/data/samples"
+import { promoted, samples } from "@/features/system/data/samples"
 import {
   blockGroups,
   exhibitItems,
@@ -119,7 +116,7 @@ describe("studio component contracts", () => {
     const all = sections.flatMap((section) =>
       section.items.map((item) => item.slug)
     )
-    expect(all).toHaveLength(148 + 12 + 9 - 2)
+    expect(all).toHaveLength(148 + 12 + 9 - 2 - 15 - 4)
     expect(new Set(all).size).toEqual(all.length)
     const buttons = groupComponents(entries, "버튼", "")[0].items.map(
       (item) => item.slug
@@ -136,7 +133,7 @@ describe("studio component contracts", () => {
     )
     expect(
       groupComponents(entries, "폼", "체크박스".normalize("NFD"))[0].items
-    ).toHaveLength(3)
+    ).toHaveLength(1)
   })
   it("uses unique stable group keys and still reads Korean bookmarks", () => {
     const labels = [...new Set([...groups, ...blockGroups])]
@@ -170,7 +167,7 @@ describe("studio component contracts", () => {
     expect(all.map((i) => i.slug).sort()).toEqual(
       [...catalog, ...entries]
         .map((i) => i.slug)
-        .filter((slug) => !numberExamples.some((n) => n.slug === slug))
+        .filter((slug) => !ownerOf(slug))
         .sort()
     )
     for (const item of all) {

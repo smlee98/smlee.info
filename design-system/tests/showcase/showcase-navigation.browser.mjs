@@ -197,6 +197,17 @@ try {
     assert.equal(await query.inputValue(), "체크박스")
     assert.equal(new URL(p.url()).searchParams.get("q"), "체크박스")
     await p.locator("[data-demo=checkbox] .showcase-caption").waitFor()
+    // A variant's direct URL belongs to the representative's filtered list.
+    await p.goto(base + "/view/radio-button-group?q=RadioButtonGroup", {
+      waitUntil: "domcontentloaded",
+    })
+    await p
+      .getByRole("heading", { name: "RadioButtonGroup", exact: true })
+      .waitFor()
+    await press(p.getByRole("button", { name: "목록으로", exact: true }))
+    await p.locator("[data-demo=radio-group] .showcase-caption:focus").waitFor()
+    assert.equal(await query.inputValue(), "RadioButtonGroup")
+    assert.equal(await p.locator("[data-demo]").count(), 1)
     console.log(
       "PASS reading location, filter recovery, tab and detail restoration",
       width

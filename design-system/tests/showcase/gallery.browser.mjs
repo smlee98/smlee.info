@@ -12,20 +12,16 @@ const catalog = JSON.parse(
     "utf8"
   )
 )
-const hiddenDetails = new Set(["number-field", "number-stepper"])
-const catalogSlugs = catalog
-  .map((item) => item.slug)
-  .filter((slug) => !hiddenDetails.has(slug))
+const catalogSlugs = new Set(catalog.map((item) => item.slug))
 const documentSlugs = fs
   .readdirSync(
     new URL("../../../src/features/doc/content/components/", import.meta.url)
   )
   .filter((file) => file.endsWith(".mdx"))
   .map((file) => file.slice(0, -4))
-assert.equal(catalogSlugs.length, 155)
+assert.equal(catalogSlugs.size, 157)
 assert.equal(documentSlugs.length, 12)
-const expected = [...catalogSlugs, ...documentSlugs].sort()
-const total = expected.length
+const total = 148
 fs.mkdirSync(dir, { recursive: true })
 const browser = await launchBrowser()
 try {
@@ -80,7 +76,21 @@ try {
       nodes.map((n) => n.dataset.demo)
     )
     assert.equal(new Set(slugs).size, total)
-    assert.deepEqual([...slugs].sort(), expected)
+    const collection = await page
+      .locator('script[type="application/ld+json"]')
+      .evaluateAll(
+        (scripts) =>
+          scripts
+            .map((script) => JSON.parse(script.textContent))
+            .find((data) => data["@type"] === "CollectionPage").mainEntity
+      )
+    assert.equal(collection.numberOfItems, total)
+    const published = collection.itemListElement.map(({ url }) =>
+      new URL(url).pathname.split("/").pop()
+    )
+    assert.deepEqual([...slugs].sort(), published.sort())
+    assert.equal(slugs.filter((slug) => catalogSlugs.has(slug)).length, 136)
+    assert.ok(documentSlugs.every((slug) => slugs.includes(slug)))
     assert.deepEqual(
       await cards.evaluateAll((nodes) => nodes.map((n) => n.dataset.uiDemo)),
       slugs

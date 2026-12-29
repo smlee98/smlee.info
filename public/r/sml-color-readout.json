@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sml-color-readout",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/color-picker.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/sml/color-readout.tsx",
+      "content": "import { colorHex, ColorSwatch, type Color } from \"@/components/ui/color-picker\"\n\nexport function ColorReadout({ value }: { value: Color }) {\n  const hex = colorHex(value)\n  return (\n    <div className=\"mt-2 flex items-center gap-2 text-xs text-muted-foreground\">\n      <ColorSwatch value={hex} label=\"선택한 색상\" />\n      <output aria-live=\"off\" className=\"font-mono tabular-nums\">\n        {hex.toUpperCase()}\n      </output>\n    </div>\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@components/sml/color-readout.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

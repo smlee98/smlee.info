@@ -21,7 +21,7 @@ export function detailMetadata(tab: Tab, slug: string): Metadata {
       : catalog.find((component) => component.slug === slug)
   if (!item) notFound()
   const path = detailPath(tab, item.slug)
-  const title = item.title + " · " + item.name
+  const title = tab === "blocks" ? item.title + " · " + item.name : item.name
   const description =
     "description" in item
       ? item.description
@@ -31,5 +31,6 @@ export function detailMetadata(tab: Tab, slug: string): Metadata {
     description,
     alternates: { canonical: path },
     openGraph: { title, description, url: path, type: "website" },
+    twitter: { card: "summary_large_image", title, description },
   }
 }

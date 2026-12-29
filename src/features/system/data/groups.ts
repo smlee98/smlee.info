@@ -1,3 +1,4 @@
+import { documentName } from "@/lib/component-name"
 import {
   catalog as playground,
   type Entry,
@@ -5,7 +6,8 @@ import {
 import { normalize, searchItems } from "@/features/system/search/search"
 
 import catalog from "./catalog.json"
-import { numberExamples, samples } from "./samples"
+import { examplesOf, ownerOf } from "./example-groups"
+import { samples } from "./samples"
 
 export const groups = [
   "버튼",
@@ -178,7 +180,7 @@ export function extra({ title, slug }: Entry) {
   return {
     kind: "playground" as const,
     slug,
-    name: title.replaceAll(" ", ""),
+    name: documentName(title),
     group,
     keywords: playground[slug]?.keywords ?? "",
     title: caption,
@@ -202,19 +204,8 @@ for (const { id, slug, label, alias } of samples) {
   searchAliases.set(slug, terms)
 }
 
-for (const { slug, owner } of numberExamples) {
-  const item = catalog.find((row) => row.slug === slug)
-  if (!item) continue
-  searchAliases.set(owner, [
-    ...(searchAliases.get(owner) ?? []),
-    normalize(item.name),
-    normalize(item.title),
-    normalize(item.keywords),
-  ])
-}
-
 const visibleCatalog = catalog
-  .filter((item) => !numberExamples.some((entry) => entry.slug === item.slug))
+  .filter((item) => !ownerOf(item.slug))
   .map((item) => ({ ...item, kind: "system" as const }))
 
 export function groupComponents(
@@ -231,11 +222,16 @@ export function groupComponents(
           Number(normalize(a.slug) === query)
         : 0) || a.name.localeCompare(b.name, "en")
   )
-  const found = searchItems(items, query, (item) => [
-    item.keywords,
-    item.group,
-    ...(searchAliases.get(item.slug) ?? []),
-  ])
+  const found = searchItems(
+    items,
+    query,
+    (item) => [
+      item.keywords,
+      item.group,
+      ...(searchAliases.get(item.slug) ?? []),
+    ],
+    examplesOf
+  )
   return groups
     .filter((g) => !filter || g === filter)
     .map((group) => ({

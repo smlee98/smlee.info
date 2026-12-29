@@ -5,6 +5,7 @@ import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { examplesOf } from "@/features/system/data/example-groups"
 import { blockGroups, type Block } from "@/features/system/data/showcase"
 import type { useGalleryNavigation } from "@/features/system/navigation/use-gallery-navigation"
 import { BlockView } from "@/features/system/preview/block-preview"
@@ -63,6 +64,7 @@ export function PatternGrid({
       >
         {rows.map((item, index) => {
           const block = "group" in item ? item : undefined
+          const examples = examplesOf(item.slug)
           return (
             <li
               key={item.slug}
@@ -119,6 +121,19 @@ export function PatternGrid({
                     className="text-[13px]/5 font-normal tracking-normal text-muted-foreground"
                   >
                     <SearchLabel text={item.description} query={query} />
+                    {examples.length > 0 && (
+                      <span
+                        className="mt-1 block font-medium text-foreground"
+                        lang="en"
+                      >
+                        <SearchLabel
+                          text={examples
+                            .map((example) => example.name)
+                            .join(" · ")}
+                          query={query}
+                        />
+                      </span>
+                    )}
                   </span>
                 </span>
                 {!block && (

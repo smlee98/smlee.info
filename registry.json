@@ -22277,11 +22277,28 @@
       "author": "smlee98 <https://smlee.info>"
     },
     {
+      "name": "sml-color-readout",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://smlee.info/r/color-picker.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/sml/color-readout.tsx",
+          "type": "registry:ui",
+          "target": "@components/sml/color-readout.tsx"
+        }
+      ],
+      "type": "registry:ui",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
       "name": "demo-color-area",
       "title": "ColorArea",
       "dependencies": [],
       "registryDependencies": [
-        "https://smlee.info/r/color-picker.json"
+        "https://smlee.info/r/color-picker.json",
+        "https://smlee.info/r/sml-color-readout.json"
       ],
       "files": [
         {
@@ -22301,11 +22318,10 @@
             ]
           },
           {
-            "name": "ColorSwatch",
-            "path": "@/components/ui/color-picker",
+            "name": "ColorReadout",
+            "path": "@/components/sml/color-readout",
             "props": [
-              "value",
-              "label"
+              "value"
             ]
           }
         ],
@@ -22327,23 +22343,13 @@
             ]
           },
           {
-            "name": "ColorSwatch",
-            "path": "@/components/ui/color-picker",
+            "name": "ColorReadout",
+            "path": "@/components/sml/color-readout",
             "fields": [
               {
                 "name": "value",
-                "type": "string",
+                "type": "Color",
                 "optional": false
-              },
-              {
-                "name": "label",
-                "type": "string",
-                "optional": true
-              },
-              {
-                "name": "className",
-                "type": "string",
-                "optional": true
               }
             ]
           }
@@ -22463,7 +22469,8 @@
       "title": "ColorSlider",
       "dependencies": [],
       "registryDependencies": [
-        "https://smlee.info/r/color-picker.json"
+        "https://smlee.info/r/color-picker.json",
+        "https://smlee.info/r/sml-color-readout.json"
       ],
       "files": [
         {
@@ -22484,11 +22491,10 @@
             ]
           },
           {
-            "name": "ColorSwatch",
-            "path": "@/components/ui/color-picker",
+            "name": "ColorReadout",
+            "path": "@/components/sml/color-readout",
             "props": [
-              "value",
-              "label"
+              "value"
             ]
           }
         ],
@@ -22516,23 +22522,13 @@
             ]
           },
           {
-            "name": "ColorSwatch",
-            "path": "@/components/ui/color-picker",
+            "name": "ColorReadout",
+            "path": "@/components/sml/color-readout",
             "fields": [
               {
                 "name": "value",
-                "type": "string",
+                "type": "Color",
                 "optional": false
-              },
-              {
-                "name": "label",
-                "type": "string",
-                "optional": true
-              },
-              {
-                "name": "className",
-                "type": "string",
-                "optional": true
               }
             ]
           }
@@ -44123,6 +44119,20 @@
       "author": "smlee98 <https://smlee.info>"
     },
     {
+      "name": "sml-sample-grid",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/components/sml/sample-grid.tsx",
+          "type": "registry:ui",
+          "target": "@components/sml/sample-grid.tsx"
+        }
+      ],
+      "type": "registry:ui",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
       "name": "demo-scenario-motion",
       "title": "Scenario: motion",
       "dependencies": [
@@ -44133,7 +44143,8 @@
         "https://smlee.info/r/display.json",
         "https://smlee.info/r/lab-motion.json",
         "https://smlee.info/r/lab-text.json",
-        "https://smlee.info/r/sml-bottom-tab.json"
+        "https://smlee.info/r/sml-bottom-tab.json",
+        "https://smlee.info/r/sml-sample-grid.json"
       ],
       "files": [
         {
@@ -44253,6 +44264,17 @@
             "props": [
               "key",
               "active"
+            ]
+          },
+          {
+            "name": "SampleGrid",
+            "path": "@/components/sml/sample-grid",
+            "props": [
+              "cards",
+              "sample",
+              "renderLink",
+              "className",
+              "data-slot"
             ]
           }
         ],
@@ -44618,6 +44640,37 @@
                 "defaultValue": "\"var(--ui-action, #0084ff)\""
               }
             ]
+          },
+          {
+            "name": "SampleGrid",
+            "path": "@/components/sml/sample-grid",
+            "fields": [
+              {
+                "name": "cards",
+                "type": "Record<string, ReactNode>",
+                "optional": false
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "optional": false
+              },
+              {
+                "name": "sample",
+                "type": "string",
+                "optional": true
+              },
+              {
+                "name": "renderLink",
+                "type": "((id: string) => ReactNode)",
+                "optional": true
+              },
+              {
+                "name": "data-slot",
+                "type": "string",
+                "optional": true
+              }
+            ]
           }
         ]
       },
@@ -44635,6 +44688,7 @@
         "https://smlee.info/r/lab-feedback.json",
         "https://smlee.info/r/number-value.json",
         "https://smlee.info/r/progress.json",
+        "https://smlee.info/r/sml-sample-grid.json",
         "https://smlee.info/r/spinner.json"
       ],
       "files": [
@@ -44748,6 +44802,16 @@
             "name": "SearchLoader",
             "path": "@/components/ui/lab-feedback",
             "props": []
+          },
+          {
+            "name": "SampleGrid",
+            "path": "@/components/sml/sample-grid",
+            "props": [
+              "cards",
+              "sample",
+              "renderLink",
+              "className"
+            ]
           }
         ],
         "api": [
@@ -45137,6 +45201,37 @@
             "name": "SearchLoader",
             "path": "@/components/ui/lab-feedback",
             "fields": []
+          },
+          {
+            "name": "SampleGrid",
+            "path": "@/components/sml/sample-grid",
+            "fields": [
+              {
+                "name": "cards",
+                "type": "Record<string, ReactNode>",
+                "optional": false
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "optional": false
+              },
+              {
+                "name": "sample",
+                "type": "string",
+                "optional": true
+              },
+              {
+                "name": "renderLink",
+                "type": "((id: string) => ReactNode)",
+                "optional": true
+              },
+              {
+                "name": "data-slot",
+                "type": "string",
+                "optional": true
+              }
+            ]
           }
         ]
       },

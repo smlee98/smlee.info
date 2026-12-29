@@ -6,6 +6,7 @@ import Link from "next/link"
 import { getRegistryItemUrl } from "@/utils/registry"
 import { ArrowUpRight, ChevronDown } from "lucide-react"
 
+import { examplesOf } from "@/features/system/data/example-groups"
 import {
   numberExamples,
   promoted,
@@ -25,9 +26,9 @@ const flows: Record<string, [string, string]> = {
 }
 
 const documents: Record<string, string> = {
-  "bookmark-button": "즐겨찾기",
-  "thinking-indicator": "답변 준비",
-  "number-roll": "숫자 전환",
+  "bookmark-button": "BookmarkButton",
+  "thinking-indicator": "ThinkingIndicator",
+  "number-roll": "NumberRoll",
 }
 
 function componentHref(slug: string) {
@@ -126,7 +127,13 @@ function CollectionLink({ scenario, id }: Sample) {
   )
 }
 
-export function RelatedSamples({ slug }: { slug: string }) {
+export function RelatedSamples({
+  slug,
+  href,
+}: {
+  slug: string
+  href: (slug: string) => Route
+}) {
   const list = samples.filter((item) => item.slug === slug)
   const [selected, select] = useState("")
   const panel = useId()
@@ -195,9 +202,9 @@ export function RelatedSamples({ slug }: { slug: string }) {
           <Link
             prefetch={false}
             className="showcase-sample-link"
-            href={componentHref(other)}
+            href={parent ? href(other) : componentHref(other)}
           >
-            {other === "number-roll" ? "숫자 전환" : "금액 변화"}
+            {other === "number-roll" ? "NumberRoll" : "NumberValue"}
             <ArrowUpRight size={14} aria-hidden />
           </Link>
         )}
@@ -215,9 +222,9 @@ export function RelatedSamples({ slug }: { slug: string }) {
             <Link
               prefetch={false}
               className="showcase-sample-link"
-              href={componentHref(numeric.slug)}
+              href={href(numeric.slug)}
             >
-              {numeric.label} 사용하기
+              {examplesOf(slug)[0].name}
               <ArrowUpRight size={14} aria-hidden />
             </Link>
           </div>

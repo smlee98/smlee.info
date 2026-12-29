@@ -17,6 +17,7 @@ import {
 import { NumberValue } from "@/components/ui/number-value"
 import { Progress, ProgressCircle } from "@/components/ui/progress"
 import { Spinner } from "@/components/ui/spinner"
+import { SampleGrid, type SampleOptions } from "@/components/sml/sample-grid"
 
 function LabCard({ name, children }: { name: string; children: ReactNode }) {
   return (
@@ -235,10 +236,7 @@ function Numbers({
   )
 }
 
-export default function Example({
-  sample,
-  renderLink,
-}: { sample?: string; renderLink?: (id: string) => ReactNode } = {}) {
+export default function Example({ sample, renderLink }: SampleOptions = {}) {
   const cards: Record<string, ReactNode> = {
     DotLoader: (
       <Loader name="DotLoader">
@@ -282,15 +280,12 @@ export default function Example({
     NumberRoll: <Numbers mode="NumberRoll" />,
     NumberSlot: <Numbers mode="NumberSlot" />,
   }
-  if (sample) return cards[sample] ?? null
   return (
-    <div className="grid w-full max-w-4xl min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {Object.entries(cards).map(([id, card]) => (
-        <div key={id} className="grid min-w-0 grid-rows-[1fr_auto] gap-1">
-          {card}
-          {renderLink?.(id)}
-        </div>
-      ))}
-    </div>
+    <SampleGrid
+      cards={cards}
+      sample={sample}
+      renderLink={renderLink}
+      className="grid w-full max-w-4xl min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+    />
   )
 }

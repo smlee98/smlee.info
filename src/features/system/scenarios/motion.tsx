@@ -36,6 +36,7 @@ import {
   TextTyping,
 } from "@/components/ui/lab-text"
 import { BottomTab } from "@/components/sml/bottom-tab"
+import { SampleGrid, type SampleOptions } from "@/components/sml/sample-grid"
 
 const nav = [
   { value: "home", label: "홈", icon: <House size={22} /> },
@@ -241,10 +242,7 @@ function SlideDemo({ banner = false }: { banner?: boolean }) {
     </Sample>
   )
 }
-export default function Example({
-  sample,
-  renderLink,
-}: { sample?: string; renderLink?: (id: string) => ReactNode } = {}) {
+export default function Example({ sample, renderLink }: SampleOptions = {}) {
   const [tab, setTab] = useState("home")
   const [flipped, setFlipped] = useState(false)
   const [glow, setGlow] = useState(0)
@@ -379,18 +377,13 @@ export default function Example({
       </Sample>
     ),
   }
-  if (sample) return cards[sample] ?? null
   return (
-    <div
+    <SampleGrid
+      cards={cards}
+      sample={sample}
+      renderLink={renderLink}
       className="grid w-full min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3"
       data-slot="lab-motion-gallery"
-    >
-      {Object.entries(cards).map(([id, card]) => (
-        <div key={id} className="grid min-w-0 grid-rows-[1fr_auto] gap-1">
-          {card}
-          {renderLink?.(id)}
-        </div>
-      ))}
-    </div>
+    />
   )
 }

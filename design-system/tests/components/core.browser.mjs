@@ -386,6 +386,14 @@ try {
   await p.waitForSelector("[data-ui-demo=button] button")
   for (const [slug, run] of Object.entries(cases)) {
     if (process.argv.length > 2 && !process.argv.includes(slug)) continue
+    const detail = slug === "pressable-feedback"
+    if (detail) {
+      await p.goto(base + "/view/" + slug, {
+        waitUntil: "load",
+        timeout: 60000,
+      })
+      await p.locator("[data-gallery-ready=true]").waitFor()
+    }
     const d = p.locator('[data-ui-demo="' + slug + '"]')
     try {
       await d.evaluate((el) =>
@@ -403,6 +411,12 @@ try {
     } catch (e) {
       errors.push(slug + ": " + e.message.slice(0, 350))
       await p.keyboard.press("Escape")
+    } finally {
+      if (detail) {
+        await p.getByRole("button", { name: "목록으로", exact: true }).click()
+        await p.waitForURL(base)
+        await p.locator("[data-demo=button]").waitFor()
+      }
     }
   }
   const mobile = await b.newPage({
@@ -447,7 +461,7 @@ try {
   await search.fill("체크박스")
   await p.locator("[data-ui-demo=checkbox]").waitFor()
   // Open the result as soon as it renders, before a throttled URL update.
-  await p.getByRole("link", { name: /할 일 체크\s*Checkbox/ }).click()
+  await p.getByRole("link", { name: "Checkbox", exact: true }).click()
   await p.waitForFunction(() =>
     document.querySelector(".code-panel pre")?.textContent.includes("import")
   )

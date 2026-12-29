@@ -68,13 +68,22 @@ type Candidate = { title: string; slug: string; name?: string }
 export function searchItems<T extends Candidate>(
   items: readonly T[],
   query: string,
-  more: (item: T) => readonly (string | undefined)[]
+  more: (item: T) => readonly (string | undefined)[],
+  examples?: (slug: string) => readonly (Candidate & { keywords: string })[]
 ): readonly T[] {
   if (!query) return items
   const terms = aliases.get(query) ?? [query]
   const consonants = /^[ㄱ-ㅎ]{2,}$/.test(query)
+  const identifiers = (item: Candidate) => [item.title, item.name, item.slug]
   const matches = items.filter((item) =>
-    [item.title, item.name, item.slug, ...more(item)].some((field) => {
+    [
+      ...identifiers(item),
+      ...more(item),
+      ...(examples?.(item.slug) ?? []).flatMap((example) => [
+        ...identifiers(example),
+        example.keywords,
+      ]),
+    ].some((field) => {
       if (!field) return false
       const value = normalize(field)
       return (
@@ -85,9 +94,10 @@ export function searchItems<T extends Candidate>(
   )
   if (matches.length || consonants || query.length < 3) return matches
   return items.filter((item) =>
-    [item.title, item.name, item.slug].some(
-      (field) => field && near(query, normalize(field))
-    )
+    [
+      ...identifiers(item),
+      ...(examples?.(item.slug) ?? []).flatMap(identifiers),
+    ].some((field) => field && near(query, normalize(field)))
   )
 }
 

@@ -28,7 +28,7 @@ try {
     await page.evaluate(() => document.fonts.ready)
     const cards = page.locator(".showcase-collection [data-demo]")
     const count = await cards.count()
-    assert.equal(count, 167)
+    assert.equal(count, 148)
     const pending = page.locator(".showcase-collection [data-preview-loading]")
     const deferred = await cards
       .filter({ has: page.locator("[data-preview-loading]") })

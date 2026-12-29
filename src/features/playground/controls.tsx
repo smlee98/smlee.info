@@ -1,6 +1,11 @@
 "use client"
 
-import { useEffect, useState, useSyncExternalStore } from "react"
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react"
 import { getRegistryItemUrl, toasterSetup } from "@/utils/registry"
 import { RotateCcw } from "lucide-react"
 
@@ -8,7 +13,6 @@ import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { DemoSelect } from "@/components/demo-select"
-import { RelatedSamples } from "@/features/system/detail/related-samples"
 import {
   ExamplePanel,
   InstallPanel,
@@ -210,7 +214,9 @@ export function CardPreview({
 export function DetailPlayground({
   state,
   accent,
+  children,
 }: {
+  children: ReactNode
   state: ReturnType<typeof useSettings>
   accent: string
 }) {
@@ -238,7 +244,7 @@ export function DetailPlayground({
           </div>
         </div>
       </section>
-      <RelatedSamples slug={slug} />
+      {children}
       <div className="showcase-doc-resources">
         <h3 className="showcase-doc-reference">프로젝트에서 사용하기</h3>
         <InstallPanel

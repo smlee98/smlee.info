@@ -52,9 +52,8 @@ try {
       timeout: 60000,
     })
     assert.equal(res.status(), 200)
-    if (!legacy.has(slug))
-      await page.locator('[data-gallery-ready="true"]').waitFor()
-    else
+    await page.locator('[data-gallery-ready="true"]').waitFor()
+    if (legacy.has(slug))
       await page
         .getByRole("button", { name: "예제 초기화", exact: true })
         .first()
@@ -160,8 +159,10 @@ try {
     ["number-roll", "number-stepper", "10"],
     ["number-value", "number-field", "10000"],
   ]) {
+    const filter =
+      owner === "number-roll" ? "?q=NumberStepper" : "?q=NumberField"
     await page.goto(
-      base + (owner === "number-roll" ? "/number-roll" : route(owner)),
+      base + (owner === "number-roll" ? "/number-roll" : route(owner)) + filter,
       { waitUntil: "domcontentloaded" }
     )
     const example = page.locator(".showcase-samples")
@@ -174,7 +175,11 @@ try {
     await example.locator(".showcase-sample-preview a").click()
     await page.locator('[data-ui-demo="' + slug + '"] input').waitFor()
     await page.getByRole("button", { name: "목록으로" }).click()
-    await page.waitForURL(base)
+    await page.waitForURL(base + filter)
+    assert.equal(
+      await page.locator("[data-gallery-search]").inputValue(),
+      filter.slice(3)
+    )
     // Focus can be lost when the navigation briefly hides the gallery.
     await page.waitForLoadState("networkidle")
     await page.waitForFunction(
@@ -184,7 +189,11 @@ try {
         ),
       owner
     )
-    assert.equal(await page.locator("[data-demo]").count(), 167)
+    assert.equal(await page.locator("[data-demo]").count(), 1)
+    await page.locator("[data-gallery-search]").clear()
+    await page.waitForFunction(
+      () => document.querySelectorAll("[data-demo]").length === 148
+    )
     assert.equal(await page.locator('[data-demo="' + slug + '"]').count(), 0)
   }
   console.log("PASS bundled numeric controls, legacy addresses and owner focus")

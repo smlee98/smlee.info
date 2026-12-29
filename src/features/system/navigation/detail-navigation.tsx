@@ -61,7 +61,7 @@ export function ShareDetail({
   )
 }
 
-type Destination = { slug: string; title: string }
+type Destination = { slug: string; title: string; name?: string }
 
 export function DetailNeighbors({
   items,
@@ -144,7 +144,7 @@ export function DetailNeighbors({
               {next ? "다음" : "이전"}
             </span>
             <span className="text-sm font-semibold wrap-anywhere break-keep">
-              {item.title}
+              {item.slug.startsWith("block-") ? item.title : item.name}
             </span>
           </Link>
         )

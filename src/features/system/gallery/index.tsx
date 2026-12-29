@@ -11,6 +11,7 @@ import {
 import { useParams, useSelectedLayoutSegment } from "next/navigation"
 import { Search, X } from "lucide-react"
 
+import { SITE_INFO } from "@/config/site"
 import { palette } from "@/config/studio"
 import { cn } from "@/lib/utils"
 import { useIsClient } from "@/hooks/use-is-client"
@@ -20,6 +21,12 @@ import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/sml/switch"
 import type { Entry } from "@/features/playground/catalog"
 import { ReducePreviewMotion } from "@/features/playground/demo"
+import {
+  examplesOf,
+  matchingBlocks,
+  ownerOf,
+  owningBlock,
+} from "@/features/system/data/example-groups"
 import {
   extra,
   groupComponents,
@@ -46,6 +53,7 @@ import { observeHints } from "@/features/system/preview/preview-motion"
 import { searchItems } from "@/features/system/search/search"
 import { useSearchShortcuts } from "@/features/system/search/use-search-shortcuts"
 
+import { BlockSuggestions } from "./block-suggestions"
 import { CategoryTabs } from "./category-tabs"
 import { ComponentGrid } from "./component-grid"
 import { ExhibitTabs } from "./exhibit-tabs"
@@ -66,7 +74,7 @@ export function SystemGallery({
   const segment = useSelectedLayoutSegment()
   const { slug } = useParams<{ slug?: string }>()
   const exhibit = exhibits.find((entry) => entry.id === segment) ?? exhibits[0]
-  const tab = exhibit.id
+  const routeTab = exhibit.id
   const [
     {
       q,
@@ -104,15 +112,32 @@ export function SystemGallery({
 
   // Legacy ?component= links keep working alongside the public detail paths.
   const documentEntry =
-    tab === "components" && slug
+    routeTab === "components" && slug
       ? entries.find((entry) => entry.slug === slug)
       : undefined
   const current = documentEntry
     ? extra(documentEntry)
     : resolveDetail(
-        tab,
-        slug ? (tab === "blocks" ? "block-" + slug : slug) : component
+        routeTab,
+        slug ? (routeTab === "blocks" ? "block-" + slug : slug) : component
       )
+  const parentBlock = current && owningBlock(current.slug)
+  const tab = parentBlock ? "blocks" : routeTab
+  const owner = current && ownerOf(current.slug)
+  // The static list metadata cannot see the legacy component query parameter.
+  const queryTitle =
+    !slug && component && current?.title && routeTab === "components"
+      ? current.name
+      : undefined
+  useEffect(() => {
+    if (!queryTitle) return
+    const previous = document.title
+    const title = queryTitle + " – " + SITE_INFO.name
+    document.title = title
+    return () => {
+      if (document.title === title) document.title = previous
+    }
+  }, [queryTitle])
   const template =
     tab === "templates"
       ? patterns.templates.find((t) => t.slug === current?.slug)
@@ -140,9 +165,21 @@ export function SystemGallery({
     : tab === "blocks"
       ? blockGroups
       : []
-  const group = resolveGroup(categories, requestedGroup)
   const inventory = useMemo(() => groupComponents(entries, "", ""), [entries])
+  const requested = resolveGroup(categories, requestedGroup)
+  // Old links can specify the former category of a moved example.
+  const ownerGroup =
+    parentBlock?.group ??
+    (owner &&
+      inventory.find((section) =>
+        section.items.some((item) => item.slug === owner)
+      )?.group)
+  const group = requested && ownerGroup ? ownerGroup : requested
   const query = normalize(q)
+  const suggestions = useMemo(
+    () => (isComponentList && !current ? matchingBlocks(query) : []),
+    [isComponentList, current, query]
+  )
   const found = useMemo(
     () =>
       !isComponentList
@@ -164,10 +201,14 @@ export function SystemGallery({
         : searchItems<
             | (typeof patterns.blocks)[number]
             | (typeof patterns.templates)[number]
-          >(patternItems, query, (item) =>
-            "group" in item
-              ? [item.description, item.group, item.keywords]
-              : [item.description]
+          >(
+            patternItems,
+            query,
+            (item) =>
+              "group" in item
+                ? [item.description, item.group, item.keywords]
+                : [item.description],
+            examplesOf
           ),
     [patternItems, query]
   )
@@ -352,17 +393,18 @@ export function SystemGallery({
               key={current.slug}
               item={current}
               back={
-                !slug && component
+                !slug && component && !owner
                   ? () => void set({ component: null })
                   : navigation.back
               }
+              href={navigation.href}
               related={
                 isComponentList ? relatedBlocks[current.slug] : undefined
               }
               neighbors={
                 <DetailNeighbors
                   items={order}
-                  slug={current.slug}
+                  slug={owner ?? current.slug}
                   href={navigation.href}
                 />
               }
@@ -406,6 +448,13 @@ export function SystemGallery({
                   이 화면을 찾지 못했어요. 목록에서 다시 선택해 주세요.
                 </p>
               )}
+              {suggestions.length > 0 && (
+                <BlockSuggestions
+                  hits={suggestions}
+                  query={query}
+                  navigation={navigation}
+                />
+              )}
               {isComponentList ? (
                 <ComponentGrid
                   query={query}
@@ -434,7 +483,7 @@ export function SystemGallery({
                   filtered={Boolean(group)}
                 />
               )}
-              {!count && (
+              {!count && !suggestions.length && (
                 <div className="grid justify-items-center gap-4 py-16 text-sm">
                   <p className="text-base font-semibold">
                     조건에 맞는 {exhibit.title}

@@ -1,7 +1,7 @@
 // Run against the existing local dev server; optional arguments select slugs.
 // DETAIL_WIDTH overrides the default 320px; DETAIL_CAPTURE=1 captures every stage.
 import assert from "node:assert/strict"
-import { mkdir, writeFile } from "node:fs/promises"
+import { mkdir, readFile, writeFile } from "node:fs/promises"
 
 import { launchBrowser } from "../shared/browser.mjs"
 
@@ -46,7 +46,7 @@ try {
         .find((data) => data["@type"] === "CollectionPage")
         .mainEntity.itemListElement.map((entry) => entry.url)
     )
-  assert.equal(items.length, 167)
+  assert.equal(items.length, 148)
   assert.equal(new Set(items).size, items.length)
   const inventory = items.map((href) => {
     const { pathname, search } = new URL(href)
@@ -57,6 +57,24 @@ try {
     }
   })
   assert.equal(inventory.filter(({ legacy }) => legacy).length, 12)
+  // The public collection excludes variants. Keep testing the original
+  // detail routes and install commands, including explicitly requested slugs.
+  const catalog = JSON.parse(
+    await readFile(
+      new URL(
+        "../../../src/features/system/data/catalog.json",
+        import.meta.url
+      ),
+      "utf8"
+    )
+  )
+  const published = new Set(inventory.map(({ slug }) => slug))
+  for (const { slug } of catalog) {
+    if (!published.has(slug)) {
+      inventory.push({ slug, url: "/components/view/" + slug, legacy: false })
+    }
+  }
+  assert.equal(inventory.length, 169)
   assert.ok(
     wanted.every((slug) => inventory.some((entry) => entry.slug === slug))
   )

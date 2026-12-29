@@ -3,6 +3,7 @@ import { ArrowRightIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { getComponentCollection } from "@/features/system/data/collection"
+import { ComponentCaption } from "@/features/system/gallery/component-caption"
 import { FeaturedPreview } from "@/features/system/preview/featured-preview"
 import { PreviewCollection } from "@/features/system/preview/preview-frame"
 
@@ -52,8 +53,7 @@ export function Components() {
                       className="showcase-caption"
                       prefetch={false}
                     >
-                      <span>{item.title}</span>
-                      <span lang="en">{item.name}</span>
+                      <ComponentCaption name={item.name} />
                     </Link>
                   </h3>
                 </li>

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react"
+import type { Route } from "next"
 import { ArrowLeft, RotateCcw } from "lucide-react"
 
 import { encodeDraft } from "@/features/playground/catalog"
@@ -13,6 +14,8 @@ import { ShareDetail } from "@/features/system/navigation/detail-navigation"
 import { BlockStage } from "@/features/system/preview/block-preview"
 import { Example } from "@/features/system/preview/example"
 
+import { ExampleLinks } from "./example-links"
+
 export function Detail({
   accent,
   reduce,
@@ -20,6 +23,7 @@ export function Detail({
   appearance,
   related,
   neighbors,
+  href,
   item,
   back,
   values,
@@ -32,9 +36,11 @@ export function Detail({
   appearance: ReactNode
   related?: string[]
   neighbors: ReactNode
+  href: (slug: string) => Route
 }) {
   const [revision, reset] = useState(0)
   const legacy = item.kind === "playground"
+  const samples = <RelatedSamples slug={item.slug} href={href} />
   const state = useSettings(legacy ? item.slug : "", shared)
   const query = new URLSearchParams()
   const settings = legacy
@@ -57,11 +63,12 @@ export function Detail({
         <h1
           data-slot={legacy ? "doc-title" : undefined}
           id="component-heading"
+          lang={item.block || !item.title ? undefined : "en"}
           tabIndex={-1}
           className="showcase-doc-title min-w-0 wrap-anywhere break-keep outline-none"
         >
-          {item.title ?? item.name}
-          {item.title && <span lang="en">{item.name}</span>}
+          {item.block ? item.title : item.name}
+          {item.block && <span lang="en">{item.name}</span>}
         </h1>
         <div className="flex shrink-0 items-center gap-1 sm:gap-3">
           {(item.block || item.title) && (
@@ -90,8 +97,11 @@ export function Detail({
           </span>
         </div>
       </header>
+      <ExampleLinks slug={item.slug} href={href} />
       {legacy ? (
-        <DetailPlayground state={state} accent={accent} />
+        <DetailPlayground state={state} accent={accent}>
+          {samples}
+        </DetailPlayground>
       ) : (
         <>
           {item.block ? (
@@ -137,7 +147,7 @@ export function Detail({
               )}
             </section>
           )}
-          <RelatedSamples slug={item.slug} />
+          {samples}
           <Resources item={item} values={values} />
         </>
       )}

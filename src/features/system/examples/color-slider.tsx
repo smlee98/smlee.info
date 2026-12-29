@@ -2,12 +2,8 @@
 
 import { useState } from "react"
 
-import {
-  blue,
-  colorHex,
-  ColorSlider,
-  ColorSwatch,
-} from "@/components/ui/color-picker"
+import { blue, ColorSlider } from "@/components/ui/color-picker"
+import { ColorReadout } from "@/components/sml/color-readout"
 
 export default function Example() {
   const [value, select] = useState(blue)
@@ -17,12 +13,7 @@ export default function Example() {
         <ColorSlider value={value} onValueChange={select} />
         <ColorSlider channel="a" value={value} onValueChange={select} />
       </div>
-      <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-        <ColorSwatch value={colorHex(value)} label="선택한 색상" />
-        <output aria-live="off" className="font-mono tabular-nums">
-          {colorHex(value).toUpperCase()}
-        </output>
-      </div>
+      <ColorReadout value={value} />
     </div>
   )
 }

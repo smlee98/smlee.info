@@ -97,12 +97,31 @@ for (const [slug, { group }] of promoted) {
 const queryDetails = new Map([...originals, ...promoted])
 // These variants still have direct detail routes, but numeric interactions
 // are found under NumberRoll and NumberValue in the browsable index.
-const hiddenDetails = new Map([
-  ["number-field", "예산 입력"],
-  ["number-stepper", "수량 변경"],
+const hiddenDetails = new Set(["number-field", "number-stepper"])
+const variants = new Map([
+  ["checkbox-group", "checkbox"],
+  ["checkbox-button-group", "checkbox"],
+  ["radio-button-group", "radio-group"],
+  ["disclosure-group", "accordion"],
+  ["text-field", "input"],
+  ["error-message", "field-error"],
+  ["inline-select", "select"],
+  ["cell-select", "select"],
+  ["range-calendar", "calendar"],
+  ["cell-color-picker", "color-picker"],
+  ["cell-slider", "slider"],
+  ["cell-switch", "switch"],
+  ["pressable-feedback", "button"],
+  ["chart-tooltip", "line-chart"],
+  ["chat-loader", "loader"],
 ])
-for (const slug of hiddenDetails.keys()) assert.ok(expected.delete(slug), slug)
-assert.equal(expected.size, 167)
+const blockExamples = ["sidebar", "app-layout", "navbar", "form"]
+for (const slug of [...hiddenDetails, ...variants.keys(), ...blockExamples]) {
+  assert.ok(queryDetails.has(slug), slug)
+  assert.ok(expected.delete(slug), slug)
+}
+for (const owner of variants.values()) assert.ok(expected.has(owner), owner)
+assert.equal(expected.size, 148)
 assert.equal(queryDetails.size, 157)
 const groups = Map.groupBy(expected.keys(), (slug) => expected.get(slug))
 assert.equal(groups.size, 18)
@@ -163,6 +182,8 @@ const summary = {
   extras: Object.keys(extras).length,
   promoted: promoted.size,
   hidden: hiddenDetails.size,
+  variants: variants.size,
+  blockExamples: blockExamples.length,
   all: expected.size,
   filters: {},
   search: {},
@@ -180,26 +201,40 @@ try {
     "check-result",
     "line-chart",
   ])
+  const legacyNames = {
+    "text-flip": "TextFlip",
+    "icon-swap": "IconSwap",
+    "dot-grid-spotlight": "DotGridSpotlight",
+    "number-roll": "NumberRoll",
+    "thinking-indicator": "ThinkingIndicator",
+    "bookmark-button": "BookmarkButton",
+    "copy-button": "CopyButton",
+    "progress-ring": "ProgressRing",
+    "middle-truncation": "MiddleTruncation",
+    "chevrons-up-down-icon": "ChevronsUpDownIcon",
+    haptic: "HapticFeedback",
+    "github-contributions": "GitHubContributions",
+  }
   const entries = await page
     .locator("[data-demo]")
     .evaluateAll((nodes) =>
       nodes.map((node) => [
         node.dataset.demo,
-        node.querySelector(".showcase-caption > span")?.textContent,
-        node.querySelector("[data-show-code] [lang=en]")?.textContent ??
-          node.querySelector("a[href^='/components/']")?.getAttribute("href"),
+        node.querySelector(".showcase-caption")?.textContent.trim(),
+        node.querySelector(".showcase-caption")?.getAttribute("href"),
+        node.querySelectorAll("a.showcase-caption").length,
+        node.querySelectorAll(
+          ".showcase-caption svg.lucide-arrow-up-right[aria-hidden=true]"
+        ).length,
       ])
     )
-  const titles = new Map(hiddenDetails)
-  for (const [slug, title, caption] of entries) {
-    assert.ok(title?.trim(), slug)
-    titles.set(slug, title)
-    assert.equal(
-      caption,
-      queryDetails.get(slug)?.sourceId ?? "/components/" + slug
-    )
+  for (const [slug, title, href, links, arrows] of entries) {
+    const source = queryDetails.get(slug)
+    assert.equal(title, source?.sourceId ?? legacyNames[slug], slug)
+    assert.equal(links, 1, slug)
+    assert.equal(arrows, 1, slug)
+    assert.equal(href, (source ? "/components/view/" : "/components/") + slug)
     if (Object.hasOwn(extras, slug)) summary.details.legacy++
-    if (promoted.has(slug)) assert.equal(title, promoted.get(slug).title)
   }
   const filter = page.getByRole("tablist", { name: "컴포넌트 분류" })
   for (const [group, slugs] of groups) {
@@ -249,9 +284,20 @@ try {
   for (const [query, slug] of [
     ["NumberStepper", "number-roll"],
     ["NumberField", "number-value"],
+    ["Radio Group", "radio-group"],
+    ["라디오", "radio-group"],
+    ["배송 방법", "radio-group"],
+    ["ㅂㅅㅂㅂ", "radio-group"],
+    ...variants,
   ]) {
     await search.fill(query)
     await assertCards(page, [slug], query)
+    if (slug === "radio-group") {
+      const caption = page.locator(
+        '[data-demo="radio-group"] .showcase-caption'
+      )
+      assert.equal((await caption.textContent()).trim(), "RadioGroup")
+    }
     summary.search[query] = (await actual(page)).length
   }
   await search.fill("NumberRoll")
@@ -285,10 +331,7 @@ try {
       const heading = p.locator("#component-heading")
       await heading.waitFor()
       const text = await heading.innerText()
-      assert.ok(
-        text.includes(sourceId) && text.includes(titles.get(slug)),
-        slug + ": " + text
-      )
+      assert.equal(text.trim(), sourceId, slug)
       const frame = p.locator(
         '[data-ui-demo="' + slug + '"][data-detail="true"]'
       )

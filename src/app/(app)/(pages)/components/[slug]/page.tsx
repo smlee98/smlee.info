@@ -6,6 +6,7 @@ import type { SoftwareSourceCode, WithContext } from "schema-dts"
 
 import { JSON_LD_ID } from "@/config/json-ld"
 import { LICENSE, SOURCE_CODE_GITHUB_URL } from "@/config/site"
+import { documentName } from "@/lib/component-name"
 import { jsonLdBreadcrumbList, JsonLdScript } from "@/lib/json-ld"
 import { absoluteUrl } from "@/lib/utils"
 import {
@@ -41,7 +42,8 @@ export async function generateMetadata({
     return notFound()
   }
 
-  const { title, description, image, createdAt, updatedAt } = doc.metadata
+  const { description, image, createdAt, updatedAt } = doc.metadata
+  const title = documentName(doc.metadata.title)
 
   const postUrl = `/components/${doc.slug}`
   const ogImage =
@@ -57,6 +59,8 @@ export async function generateMetadata({
     openGraph: {
       url: postUrl,
       type: "article",
+      title,
+      description,
       publishedTime: new Date(createdAt).toISOString(),
       modifiedTime: new Date(updatedAt).toISOString(),
       images: {
@@ -68,6 +72,8 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
+      title,
+      description,
       images: [ogImage],
     },
   }
@@ -76,16 +82,17 @@ export async function generateMetadata({
 function getSoftwareSourceCodeJsonLd(
   doc: Doc
 ): WithContext<SoftwareSourceCode> {
+  const title = documentName(doc.metadata.title)
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareSourceCode",
     "@id": absoluteUrl(`/components/${doc.slug}`),
-    name: doc.metadata.title,
+    name: title,
     description: doc.metadata.description,
     image:
       doc.metadata.image ||
       absoluteUrl(
-        `/og/simple?title=${encodeURIComponent(doc.metadata.title)}&description=${encodeURIComponent(doc.metadata.description)}`
+        `/og/simple?title=${encodeURIComponent(title)}&description=${encodeURIComponent(doc.metadata.description)}`
       ),
     url: absoluteUrl(`/components/${doc.slug}`),
     datePublished: new Date(doc.metadata.createdAt).toISOString(),
@@ -120,6 +127,7 @@ export default async function Page({
     notFound()
   }
 
+  const title = documentName(doc.metadata.title)
   const toc = getTableOfContents(doc.content)
 
   return (
@@ -140,7 +148,7 @@ export default async function Page({
             href: "/components",
           },
           {
-            name: doc.metadata.title,
+            name: title,
             href: `/components/${slug}`,
           },
         ])}
@@ -148,17 +156,14 @@ export default async function Page({
 
       <header className="mb-5 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-xl font-semibold tracking-tight">
-          {doc.metadata.title} 사용 가이드
+          {title} 사용 가이드
         </h2>
         <div className="flex gap-2">
           <LLMCopyButtonWithViewOptions
             markdownUrl={`/components/${doc.slug}.mdx`}
             isComponent
           />
-          <DocShareMenu
-            title={doc.metadata.title}
-            url={`/components/${doc.slug}`}
-          />
+          <DocShareMenu title={title} url={`/components/${doc.slug}`} />
         </div>
       </header>
       <Prose className="min-w-0 [--page-padding:0px]">

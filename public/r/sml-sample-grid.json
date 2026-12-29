@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sml-sample-grid",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "src/components/sml/sample-grid.tsx",
+      "content": "import type { ReactNode } from \"react\"\n\nexport type SampleOptions = {\n  sample?: string\n  renderLink?: (id: string) => ReactNode\n}\n\nexport function SampleGrid({\n  cards,\n  sample,\n  renderLink,\n  className,\n  \"data-slot\": slot,\n}: SampleOptions & {\n  cards: Record<string, ReactNode>\n  className: string\n  \"data-slot\"?: string\n}) {\n  if (sample) return cards[sample] ?? null\n  return (\n    <div className={className} data-slot={slot}>\n      {Object.entries(cards).map(([id, card]) => (\n        <div key={id} className=\"grid min-w-0 grid-rows-[1fr_auto] gap-1\">\n          {card}\n          {renderLink?.(id)}\n        </div>\n      ))}\n    </div>\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@components/sml/sample-grid.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

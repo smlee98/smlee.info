@@ -8,8 +8,8 @@ import { ListPreview } from "@/features/system/preview/example"
 import { PreviewCollection } from "@/features/system/preview/preview-frame"
 import type { observeHints } from "@/features/system/preview/preview-motion"
 import { previewMode } from "@/features/system/preview/preview-motion"
-import { SearchLabel } from "@/features/system/search/search-label"
 
+import { ComponentCaption } from "./component-caption"
 import type { Edits } from "./model"
 
 export function ComponentGrid({
@@ -78,12 +78,7 @@ export function ComponentGrid({
                   className="showcase-caption"
                   onNavigate={(event) => navigation.open(event, item.slug)}
                 >
-                  <span>
-                    <SearchLabel text={item.title} query={query} />
-                  </span>
-                  <span lang="en">
-                    <SearchLabel text={item.name} query={query} />
-                  </span>
+                  <ComponentCaption name={item.name} query={query} />
                 </Link>
               </li>
             ))}

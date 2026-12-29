@@ -20,6 +20,7 @@ import {
 } from "lucide-react"
 import { useTheme } from "next-themes"
 
+import { documentName } from "@/lib/component-name"
 import { trackEvent } from "@/lib/events"
 import { useClickSound } from "@/hooks/soundcn/use-click-sound"
 import {
@@ -250,14 +251,14 @@ export default function CommandMenu({
           return (
             <CommandItem
               key={component.slug}
-              keywords={["component", "컴포넌트"]}
+              keywords={["component", "컴포넌트", component.title]}
               data-kind="component"
               onSelect={() => {
                 handleOpenLink(`/components/${component.slug}`)
               }}
             >
               <ComponentIcon slug={component.slug} />
-              <p className="line-clamp-1">{component.title}</p>
+              <p className="line-clamp-1">{documentName(component.title)}</p>
             </CommandItem>
           )
         })}

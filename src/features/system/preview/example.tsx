@@ -15,7 +15,7 @@ import { scenarios } from "@/features/system/scenarios"
 function renderLink(id: string) {
   return sampleLink(
     id,
-    (slug) => catalog.find((item) => item.slug === slug)?.title
+    (slug) => catalog.find((item) => item.slug === slug)?.name
   )
 }
 

@@ -11,7 +11,7 @@ import type { Route } from "next"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { createLoader, parseAsString, useQueryStates } from "nuqs"
 
-import { numberExamples } from "@/features/system/data/samples"
+import { ownerOf } from "@/features/system/data/example-groups"
 import { exhibits, type Exhibit } from "@/features/system/data/showcase"
 
 import { detailPath } from "./detail-path"
@@ -75,7 +75,7 @@ type Position = {
 
 function cardFor(root: HTMLElement, slug: string) {
   return root.querySelector<HTMLElement>(
-    `[data-demo="${slug}"], [data-showcase-item="${slug}"]`
+    `[data-demo="${slug}"], [data-showcase-item="${slug}"], [data-block-suggestion="${slug}"]`
   )
 }
 
@@ -98,7 +98,10 @@ function capture(
     width: root.clientWidth,
     scroll: window.scrollY,
     rail: root.querySelector(".category-rail")?.scrollLeft ?? 0,
-    anchor: anchor?.dataset.demo ?? anchor?.dataset.showcaseItem,
+    anchor:
+      anchor?.dataset.demo ??
+      anchor?.dataset.showcaseItem ??
+      anchor?.dataset.blockSuggestion,
     offset: anchor?.getBoundingClientRect().top,
     opened,
   }
@@ -251,7 +254,14 @@ export function useGalleryNavigation(
         (filters ? "&" : "?") +
         "component=" +
         slug) as Route
-    return (detailPath(tab, slug) + filters) as Route
+    const destination = slug.startsWith("block-") ? "blocks" : "components"
+    const search =
+      destination === "blocks" && tab === "components"
+        ? q
+          ? "?" + new URLSearchParams({ q })
+          : ""
+        : filters
+    return (detailPath(destination, slug) + search) as Route
   }
 
   function open(
@@ -328,22 +338,22 @@ export function useGalleryNavigation(
       }
       returnTarget.current = null
       const saved = positions.current.get(tab)
+      const owner = from.detail && (ownerOf(from.detail) ?? from.detail)
       const returning =
-        from.tab === tab &&
-        from.detail &&
-        (tab === "templates" && saved?.filters === filters && saved.opened
-          ? saved.opened
-          : from.detail)
+        from.tab === tab
+          ? tab === "templates" && saved?.filters === filters && saved.opened
+            ? saved.opened
+            : owner
+          : saved?.opened === owner
+            ? owner
+            : undefined
       const explicit = selectedTab.current === tab
       selectedTab.current = undefined
       const matching =
         saved?.filters === filters && (!returning || saved.opened === returning)
       cleanup = matching ? restore(root, saved) : undefined
       if (returning) {
-        const owner =
-          numberExamples.find((row) => row.slug === returning)?.owner ??
-          returning
-        const caption = cardFor(root, owner)?.querySelector<HTMLElement>(
+        const caption = cardFor(root, returning)?.querySelector<HTMLElement>(
           ".showcase-caption"
         )
         if (caption) {

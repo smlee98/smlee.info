@@ -5,7 +5,7 @@ import { launchBrowser } from "../shared/browser.mjs"
 
 const site = process.env.SITE_URL ?? "http://127.0.0.1:3174"
 const dir = ".omx/showcase"
-const total = 148 - 2 + 12 + 9
+const total = 148
 fs.mkdirSync(dir, { recursive: true })
 const browser = await launchBrowser()
 const featured = [
@@ -17,6 +17,14 @@ const featured = [
   "color-picker",
 ]
 const docs = new Set(["bookmark-button", "number-roll", "progress-ring"])
+const names = {
+  "bookmark-button": "BookmarkButton",
+  switch: "Switch",
+  "number-roll": "NumberRoll",
+  tabs: "Tabs",
+  "progress-ring": "ProgressRing",
+  "color-picker": "ColorPicker",
+}
 try {
   for (const width of [1440, 360]) {
     for (const theme of ["light", "dark"]) {
@@ -79,9 +87,14 @@ try {
         const href = docs.has(slug)
           ? "/components/" + slug
           : "/components/view/" + slug
+        const caption = item.locator("a.showcase-caption")
+        assert.equal(await caption.getAttribute("href"), href)
+        assert.equal((await caption.textContent()).trim(), names[slug])
         assert.equal(
-          await item.locator(".showcase-caption").getAttribute("href"),
-          href
+          await caption
+            .locator("svg.lucide-arrow-up-right[aria-hidden=true]")
+            .count(),
+          1
         )
         assert.ok(
           await item.evaluate((n) => n.scrollWidth <= n.clientWidth + 1),
@@ -175,11 +188,11 @@ try {
       if (!mobile && theme === "light") {
         for (const slug of featured) {
           await card(slug).locator(".showcase-caption").click()
-          await page
-            .locator(
-              docs.has(slug) ? "[data-slot=doc-title]" : "#component-heading"
-            )
-            .waitFor()
+          const heading = page.locator(
+            docs.has(slug) ? "[data-slot=doc-title]" : "#component-heading"
+          )
+          await heading.waitFor()
+          assert.equal((await heading.innerText()).trim(), names[slug])
           await page.goBack()
           await home.locator("h2").waitFor({ state: "attached" })
         }

@@ -234,22 +234,14 @@
   border-radius: 8px;
   transition: color var(--ui-enter) var(--ui-ease);
 }
-.showcase-caption [lang] {
-  font-size: 13px;
-  font-weight: 450;
-  letter-spacing: -0.012em;
-  color: var(--muted-foreground);
-  overflow-wrap: anywhere;
-  transition: color var(--ui-enter) var(--ui-ease);
+.showcase-grid .showcase-caption {
+  align-items: flex-start;
 }
 .showcase-caption:active {
   opacity: 0.72;
 }
 .showcase-caption:is(:hover, :focus-visible) {
   color: var(--ui-secondary-fg);
-}
-.showcase-caption:is(:hover, :focus-visible) [lang] {
-  color: inherit;
 }
 .showcase-caption:focus {
   outline: 2px solid var(--ui-focus);

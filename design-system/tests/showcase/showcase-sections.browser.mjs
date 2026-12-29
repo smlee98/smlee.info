@@ -6,7 +6,7 @@ const base = (process.env.SITE_URL ?? "http://127.0.0.1:3174") + "/components"
 const browser = await launchBrowser()
 
 const sections = [
-  ["컴포넌트", "", 167],
+  ["컴포넌트", "", 148],
   ["블록", "/blocks", 62],
 ]
 const blocks = [
@@ -175,7 +175,7 @@ try {
   assert.equal((await desktop.goto(base)).status(), 200)
   await desktop.locator(ready).waitFor()
   assert.equal(await tabs.getByRole("tab").count(), sections.length)
-  await checkPinnedTabs(desktop, 167)
+  await checkPinnedTabs(desktop, sections[0][2])
   for (const [name, , total] of sections) {
     const trigger = tab(name)
     assert.ok(await trigger.isEnabled())
@@ -186,8 +186,24 @@ try {
     await desktop.getByRole("combobox", { name: "화면 예제" }).count(),
     0
   )
-  assert.equal(await desktop.locator("[data-demo]").count(), 167)
+  assert.equal(await desktop.locator("[data-demo]").count(), sections[0][2])
   assert.equal(await tab("컴포넌트").getAttribute("aria-selected"), "true")
+
+  await search("컴포넌트").fill("AppLayout")
+  const suggestion = desktop.getByRole("navigation", { name: "블록에서 찾기" })
+  const sidebar = suggestion.locator('a[href^="/components/blocks/sidebar"]')
+  await sidebar.waitFor()
+  assert.match(await sidebar.innerText(), /AppLayout.*접이식 사이드바/s)
+  assert.equal(await desktop.locator("[data-demo]").count(), 0)
+  assert.equal(
+    await desktop
+      .locator('.category-rail [aria-selected="true"]')
+      .getAttribute("aria-description"),
+    "0개"
+  )
+  await search("컴포넌트").clear()
+  await desktop.waitForURL(base)
+  await suggestion.waitFor({ state: "detached" })
 
   await tab("컴포넌트").press("ArrowRight")
   await tab("블록").and(desktop.locator(":focus")).waitFor()
@@ -217,6 +233,15 @@ try {
     blocks.toSorted()
   )
   await checkPinnedTabs(desktop, 62)
+  await search("블록").fill("AppLayout")
+  await desktop.waitForURL((url) => url.searchParams.get("q") === "AppLayout")
+  const sidebarCaption = item("block-sidebar").locator(".showcase-caption")
+  assert.match(await sidebarCaption.innerText(), /접이식 사이드바/)
+  assert.match(await sidebarCaption.innerText(), /Sidebar.*AppLayout/s)
+  assert.equal(await items.count(), 1)
+  await search("블록").clear()
+  await desktop.waitForURL(base + "/blocks")
+  await items.nth(blocks.length - 1).waitFor()
   await desktop.evaluate(() =>
     window.scrollTo({ top: 6200, behavior: "instant" })
   )
