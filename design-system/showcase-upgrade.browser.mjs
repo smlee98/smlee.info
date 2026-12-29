@@ -29,9 +29,12 @@ try {
     const field = role("searchbox", "컴포넌트 검색")
     const read = () => page.evaluate(() => navigator.clipboard.readText())
     const code = page.locator("pre[data-example] code")
-    const ready = () => page.locator('[data-gallery-ready="true"]').waitFor()
+    const gallery = page.locator('[data-gallery-ready="true"]')
+    const ready = () => gallery.waitFor()
     await page.goto(base, { waitUntil: "domcontentloaded" })
     await ready()
+    assert.equal(await gallery.locator('a[href="/foundations"]').count(), 0)
+    assert.equal(await button("보관함").count(), 0)
     await page.keyboard.press("/")
     await field.and(page.locator(":focus")).waitFor()
     await field.fill("ㅈㅈㅂㅌ")
@@ -49,8 +52,7 @@ try {
     )
     await page.locator('[data-slot="doc-title"]').waitFor()
     await role("region", "상세 문서").waitFor()
-    await button("즐겨찾기").click()
-    assert.equal(await button("즐겨찾기").getAttribute("aria-pressed"), "true")
+    assert.equal(await button("즐겨찾기").count(), 0)
     await page
       .locator(".showcase-doc-stage")
       .getByRole("button", { name: "북마크" })
@@ -108,16 +110,15 @@ try {
     await page.locator(".showcase-reset .lucide-check").waitFor()
     assert.equal(await read(), base + "/copy-button")
     await button("목록으로").click()
-    await button("보관함").click()
-    const library = role("dialog", "보관함")
-    await library.waitFor()
-    await library.getByRole("link", { name: /CopyButton/ }).waitFor()
-    await button("기록 지우기").click()
-    assert.equal(await library.getByRole("link").count(), 1)
-    await library.getByRole("link", { name: /BookmarkButton/ }).click()
-    await page.locator("#component-heading").waitFor()
-    assert.equal(await button("즐겨찾기").getAttribute("aria-pressed"), "true")
-    await button("즐겨찾기").click()
+    await field.waitFor()
+    assert.deepEqual(
+      await page.evaluate(() => [
+        localStorage.getItem("showcase:saved"),
+        localStorage.getItem("showcase:history"),
+      ]),
+      [null, null]
+    )
+    await link.click()
     await page.locator("#component-heading").focus()
     const next = await page
       .locator('nav[aria-label="목록 순서로 이동"] a[rel=next]')
@@ -132,7 +133,7 @@ try {
     console.log(
       "PASS",
       width,
-      "search, MDX, settings, back, bookmarks, recent, manager, code files, clipboard, keys"
+      "search, MDX, settings, back, no library storage, manager, code files, clipboard, keys"
     )
     await page.close()
   }

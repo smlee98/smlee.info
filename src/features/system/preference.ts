@@ -14,7 +14,7 @@ function subscribe(listener: () => void) {
   }
 }
 const fallback = new Map<string, string>()
-export function readPreference(key: string) {
+function readPreference(key: string) {
   try {
     return fallback.get(key) ?? localStorage.getItem(key) ?? ""
   } catch {

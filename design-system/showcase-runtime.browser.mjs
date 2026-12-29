@@ -68,7 +68,7 @@ try {
     ["tablist", "전시 유형"],
     ["tablist", "컴포넌트 분류"],
     ["searchbox", "컴포넌트 검색"],
-    ["button", "보관함"],
+    ["link", "디자인 기준"],
   ]) {
     assert.ok(
       list.some(([r, n]) => r === role && n === name),
@@ -87,7 +87,6 @@ try {
       const detail = await tree()
       for (const name of [
         "예제 초기화",
-        "즐겨찾기",
         "링크 복사",
         "자동 줄바꿈",
         "코드 복사",

@@ -200,12 +200,27 @@ try {
       await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
     )
     await review("themes")
-    assert.equal(
+    const mobile = width < 640
+    if (mobile)
       await page
-        .getByRole("link", { name: "컴포넌트로 돌아가기" })
-        .getAttribute("href"),
-      "/components"
+        .locator('[data-slot="site-bottom-nav"]')
+        .getByRole("button", { name: "메뉴", exact: true })
+        .tap()
+    const nav = page.locator(
+      mobile ? '[data-slot="popover-content"]' : "header nav"
     )
+    await nav.getByRole("link", { name: "디자인 기준" }).waitFor()
+    const items = ["컴포넌트", "디자인 기준", "블로그"]
+    assert.deepEqual(
+      await nav.getByRole("link").allTextContents(),
+      mobile ? ["홈", ...items] : items
+    )
+    assert.equal(
+      await nav.locator('[aria-current="page"]').innerText(),
+      "디자인 기준"
+    )
+    await nav.getByRole("link", { name: "컴포넌트" }).click()
+    await page.waitForURL(base + "/components")
     await page.close()
   }
   assert.deepEqual(errors, [])

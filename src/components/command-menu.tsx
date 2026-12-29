@@ -15,6 +15,7 @@ import {
   MoonStarIcon,
   RssIcon,
   SunMediumIcon,
+  SwatchBookIcon,
   TextInitialIcon,
 } from "lucide-react"
 import { useTheme } from "next-themes"
@@ -75,6 +76,13 @@ const MENU_LINKS: CommandLinkItem[] = [
     href: "/components/blocks",
     kind: "page",
     icon: <LayersIcon />,
+  },
+  {
+    title: "디자인 기준",
+    keywords: ["foundations", "스타일"],
+    href: "/foundations",
+    kind: "page",
+    icon: <SwatchBookIcon />,
   },
   {
     title: "블로그",

@@ -28,6 +28,10 @@ export const MAIN_NAV: NavItem<Route>[] = [
     href: "/components",
   },
   {
+    title: "디자인 기준",
+    href: "/foundations",
+  },
+  {
     title: "블로그",
     href: "/blog",
   },

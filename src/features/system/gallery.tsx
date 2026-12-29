@@ -48,7 +48,6 @@ import {
   resolveGroup,
   showcaseSections,
 } from "./groups"
-import { Library, SaveDetail } from "./library"
 import {
   decodeSettings,
   encodeSettings,
@@ -286,13 +285,10 @@ function Detail({
   return (
     <article className="showcase-doc">
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <div className="flex items-center gap-1">
-          <button type="button" className="showcase-doc-back" onClick={back}>
-            <ArrowLeft size={16} aria-hidden="true" />
-            목록으로
-          </button>
-          {(item.block || item.title) && <SaveDetail slug={item.slug} />}
-        </div>
+        <button type="button" className="showcase-doc-back" onClick={back}>
+          <ArrowLeft size={16} aria-hidden="true" />
+          목록으로
+        </button>
         {appearance}
       </div>
       <header className="showcase-doc-heading flex items-center justify-between gap-2">
@@ -869,7 +865,6 @@ export function SystemGallery({
           </kbd>
         )}
       </label>
-      <Library components={inventory} blocks={patterns.blocks} />
       {appearance}
     </div>
   )
