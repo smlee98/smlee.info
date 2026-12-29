@@ -1,7 +1,6 @@
 import {
   caption,
   clamp,
-  dot,
   ease,
   glow,
   gradient,
@@ -17,7 +16,7 @@ import {
   type Ctx,
 } from "../draw"
 import { scenes } from "../timeline.json"
-import { check, orbPlate, plate, tool, traced, type Artwork } from "./art"
+import { orbPlate, plate, tool, traced, type Artwork } from "./art"
 import { connector, smooth } from "./flow"
 
 const [, , , , , agent] = scenes
@@ -228,47 +227,22 @@ export function agentScene(c: Ctx, t: number, art: Artwork) {
   }
   plate(
     c,
-    art.target,
+    art.studio.target,
     sx,
     sy,
-    (art.studio ? 1.2 : 1) *
-      r *
-      rise(t, 34.52, 34.99) *
-      (1 + 0.04 * Math.sin(Math.PI * pulse)),
-    art.studio ? 0 : 0.23
+    1.2 * r * rise(t, 34.52, 34.99) * (1 + 0.04 * Math.sin(Math.PI * pulse)),
+    0
   )
   const radius = 118 * finish * (1 + 0.05 * hit)
   if (charge < 1) {
-    if (art.studio) plate(c, art.studio.pending, ex, ey, radius * 1.2)
-    else {
-      plate(c, art.porcelain, ex, ey, radius, 0.2)
-      c.save()
-      c.globalAlpha *= 1 - charge
-      for (const i of [-1, 0, 1]) {
-        dot(
-          c,
-          ex + i * radius * 0.304,
-          ey + radius * 0.014,
-          radius * 0.082,
-          "#ffffffbd"
-        )
-        dot(
-          c,
-          ex + i * radius * 0.304,
-          ey - radius * 0.009,
-          radius * 0.082,
-          "#739cd6"
-        )
-      }
-      c.restore()
-    }
+    plate(c, art.studio.pending, ex, ey, radius * 1.2)
   }
   c.save()
   c.globalAlpha *= charge
   const mark = ease(t, 38.24, 38.59)
-  if (!art.studio || mark < 1) orbPlate(c, art, ex, ey, radius, 0.18)
-  if (art.studio) traced(c, art.studio.done, ex, ey, radius, mark)
-  else check(c, ex, ey, radius * 0.465, mark)
+  if (mark < 1) orbPlate(c, art, ex, ey, radius)
+  traced(c, art.studio.done, ex, ey, radius, mark)
+
   c.restore()
   c.restore()
   c.restore()

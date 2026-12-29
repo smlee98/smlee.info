@@ -4,7 +4,7 @@
 
 ## 화면 검수
 
-기존 V4에서 카피와 장면 순서, 타이포그래피, 50초 타임라인과 엔딩 S는 유지했어요. V4 원본 영상은 그대로 두고, 홈페이지 데이터의 네 경로만 V5로 바꿨어요.
+기존 V4에서 카피와 장면 순서, 타이포그래피, 50초 타임라인과 엔딩 S는 유지했어요. 홈페이지는 V5 영상과 포스터를 사용해요. 이전 버전과 비교한 결과는 위 검수 이미지에 남겨 두었어요.
 
 - **V4 확대본**: 타일 표면의 명암과 흰 기호 사이에 물리적인 접점이 없었어요. 문서의 꺾인 부분, 파형과 돋보기의 두께도 빛에 반응하지 않았어요.
 - **시안**: 구체·체크·문서·분석 아이콘·과녁을 각각 1024×1024로 렌더링했어요. A는 넓은 확산광에서 인레이와 바탕의 대비가 약했고, B는 사각 반사가 구체의 곡률보다 먼저 보였어요. C에서 반사광을 옆과 뒤로 옮기고 과녁에 화살을 더했어요.
@@ -14,8 +14,8 @@
 ## 기술과 파일
 
 - `scripts/v5/studio.py`: Blender 4.5 LTS / Cycles. 레진, 세라믹, 종이, 금속, 렌즈를 별도 재질로 만들고 실제 메시의 베벨과 면광원으로 음영을 냈어요. 1024px 주요 원화와 512px 보조 원화, 448px 롤링 보간용 자세까지 투명 PNG 67장을 생성해요. 앱 아이콘은 7개 각도, 토글은 11개 위치를 각각 렌더링해요.
-- `src/v4/index.tsx`, `art.ts`, `opening.ts`, `controls.ts`, `knowledge.ts`, `agent.ts`: 기존 장면에서 V5를 선택하면 해당 플레이트를 합성해요. 타이포그래피, 연결선, 얇은 UI 트랙, 진행 링 등은 2D로 남겼어요. 브라우저에서 3D 엔진을 실행하지 않아요.
-- `scripts/v4/{render,encode,verify,compare,playback}.mjs`: V4와 V5 공용. 환경변수를 지정하지 않으면 이전 V4가 기본값이에요. `scripts/v5/boards.mjs`는 작업용 비교 시트를 만들어요.
+- `src/v5/index.tsx`, `art.ts`, `opening.ts`, `controls.ts`, `knowledge.ts`, `agent.ts`: V5 플레이트를 합성해요. 타이포그래피, 연결선, 얇은 UI 트랙, 진행 링 등은 2D로 남겼어요. 브라우저에서 3D 엔진을 실행하지 않아요.
+- `scripts/v5/`에서 렌더링, 인코딩, 검증, 재생 도구와 원화 비교 시트를 관리해요.
 - 로컬 작업물: `renders/v5/Studio.blend` (편집 가능한 장면 14개), `renders/v5/transparent-plates.zip` (PNG 67장), `renders/v5/qa.json`, `renders/v5/film-playback.json`. 앱 내부의 `public`과 `renders`는 Git 추적 대상이 아니에요.
 - 사이트 제공 파일: 저장소 루트의 `public/brand-film/v5/{film.webm,film.mp4,mobile.mp4,poster.jpg}`만 사용해요. 참조 이미지, Blender 파일, 원화와 비교 시트는 배포 경로에 넣지 않아요.
 
@@ -25,7 +25,6 @@
 
 ```powershell
 npm ci
-$env:FILM_VERSION = 'v5'
 $bl = 'blender'
 & $bl -b --factory-startup --python-exit-code 1 -P scripts/v5/studio.py -- AB 1024 24 sphere check page report target
 & $bl -b --factory-startup --python-exit-code 1 -P scripts/v5/studio.py -- final
@@ -33,18 +32,11 @@ $bl = 'blender'
 Compress-Archive -Path public/v5/*.png -DestinationPath renders/v5/transparent-plates.zip -CompressionLevel NoCompression -Force
 node scripts/v5/boards.mjs
 npm run check-types
-node scripts/v4/render.mjs proof
-node scripts/v4/render.mjs Master
-node scripts/v4/encode.mjs
-node scripts/v4/verify.mjs
-if (!(Test-Path renders/v4/film.webm)) {
-  $env:FILM_VERSION = 'v4'
-  node scripts/v4/render.mjs Master
-  node scripts/v4/encode.mjs
-  $env:FILM_VERSION = 'v5'
-}
-node scripts/v4/compare.mjs
-node scripts/v4/playback.mjs
+npm run film:proof
+npm run film:master
+npm run film:encode:web
+npm run film:qa
+npm run film:playback
 ```
 
 검수 후 앱의 `renders/v5`에서 사이트용 네 파일만 루트의 `public/brand-film/v5`로 복사해요. 원본 S의 두 플레이트가 없으면 기존 Three 장면으로 자동 생성해요.

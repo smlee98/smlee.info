@@ -4,7 +4,6 @@ import {
   Composition,
   continueRender,
   delayRender,
-  getInputProps,
   registerRoot,
   staticFile,
   useCurrentFrame,
@@ -57,44 +56,24 @@ const studioNames = [
 async function loadAssets(): Promise<Artwork> {
   const face = new FontFace(
     "Film",
-    "url(" + staticFile("v4/pretendard.woff2") + ")",
+    "url(" + staticFile("pretendard.woff2") + ")",
     { weight: "100 900" }
   )
-  if (getInputProps().edition === "v5") {
-    const [font, upper, lower, ...images] = await Promise.all([
-      face.load(),
-      loadPlate("v4/upper"),
-      loadPlate("v4/lower"),
-      ...studioNames.map((name) => loadPlate("v5/" + name)),
-    ])
-    document.fonts.add(font)
-    const studio = Object.fromEntries(
-      studioNames.map((name, i) => [name, images[i]])
-    )
-    return {
-      upper,
-      lower,
-      studio,
-      sphere: studio.sphere,
-      porcelain: studio.pending,
-      tile: studio.blank,
-      ivory: studio.ivory,
-      target: studio.target,
-    }
-  }
-  const [font, upper, lower, sphere, porcelain, tile, ivory, target] =
-    await Promise.all([
-      face.load(),
-      loadPlate("v4/upper"),
-      loadPlate("v4/lower"),
-      loadPlate("v4/sphere"),
-      loadPlate("v4/porcelain"),
-      loadPlate("v4/tile"),
-      loadPlate("v4/ivory"),
-      loadPlate("v4/target"),
-    ])
+  const [font, upper, lower, ...images] = await Promise.all([
+    face.load(),
+    loadPlate("upper"),
+    loadPlate("lower"),
+    ...studioNames.map((name) => loadPlate("v5/" + name)),
+  ])
   document.fonts.add(font)
-  return { upper, lower, sphere, porcelain, tile, ivory, target }
+  const studio = Object.fromEntries(
+    studioNames.map((name, i) => [name, images[i]])
+  )
+  return {
+    upper,
+    lower,
+    studio,
+  }
 }
 let ready: ReturnType<typeof loadAssets> | undefined
 export function Film() {

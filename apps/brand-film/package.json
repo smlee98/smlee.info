@@ -27,14 +27,13 @@
   "scripts": {
     "check-types": "tsc --noEmit",
     "film:mark": "node scripts/mark.mjs",
-    "film:assets": "node scripts/assets.mjs",
-    "film:studio": "npm run film:assets && remotion studio src/index.tsx",
-    "film:proof": "npm run film:assets && node scripts/render.mjs proof",
-    "film:preview": "npm run film:assets && node scripts/render.mjs Draft",
-    "film:master": "npm run film:assets && node scripts/render.mjs Master",
-    "film:contact-sheet": "node scripts/sheets.mjs",
-    "film:encode:web": "node scripts/encode.mjs",
-    "film:qa": "npm run check-types && node scripts/qa.mjs",
+    "film:studio": "npm run film:proof && remotion studio src/v5/index.tsx",
+    "film:proof": "node scripts/v5/render.mjs proof",
+    "film:preview": "node scripts/v5/render.mjs Draft",
+    "film:master": "node scripts/v5/render.mjs Master",
+    "film:encode:web": "node scripts/v5/encode.mjs",
+    "film:qa": "npm run check-types && node scripts/v5/verify.mjs",
+    "film:playback": "node scripts/v5/playback.mjs",
     "film:browser": "node scripts/browser.mjs"
   }
 }

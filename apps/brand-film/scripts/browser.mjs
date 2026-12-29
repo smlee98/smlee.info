@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { chromium, devices } from "playwright-core"
@@ -15,6 +15,7 @@ const edition = "v5"
 const renders = fileURLToPath(
   new URL(`../renders/${edition}/`, import.meta.url)
 )
+mkdirSync(renders, { recursive: true })
 const browser = await chromium.launch({ executablePath })
 
 async function open(options) {

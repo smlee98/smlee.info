@@ -3,11 +3,7 @@ import { fileURLToPath } from "node:url"
 import ffmpeg from "@ffmpeg-installer/ffmpeg"
 import sharp from "sharp"
 
-const edition = process.env.FILM_VERSION ?? "v4"
-if (edition !== "v4" && edition !== "v5") {
-  throw new Error("FILM_VERSION must be v4 or v5")
-}
-const out = fileURLToPath(new URL(`../../renders/${edition}/`, import.meta.url))
+const out = fileURLToPath(new URL(`../../renders/v5/`, import.meta.url))
 const rec709 = [
   "-pix_fmt",
   "yuv420p",
@@ -94,8 +90,6 @@ const still = execFileSync(
 await sharp(still)
   .jpeg({ quality: 91, mozjpeg: true })
   .toFile(
-    fileURLToPath(
-      new URL(`../../renders/${edition}/poster.jpg`, import.meta.url)
-    )
+    fileURLToPath(new URL(`../../renders/v5/poster.jpg`, import.meta.url))
   )
 console.log("poster.jpg")

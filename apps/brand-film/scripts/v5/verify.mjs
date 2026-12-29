@@ -7,11 +7,7 @@ import ffmpeg from "@ffmpeg-installer/ffmpeg"
 import ffprobe from "@ffprobe-installer/ffprobe"
 import sharp from "sharp"
 
-const edition = process.env.FILM_VERSION ?? "v4"
-if (edition !== "v4" && edition !== "v5") {
-  throw new Error("FILM_VERSION must be v4 or v5")
-}
-const out = fileURLToPath(new URL(`../../renders/${edition}/`, import.meta.url))
+const out = fileURLToPath(new URL(`../../renders/v5/`, import.meta.url))
 const expected = {
   "Master.mp4": [1920, 1080, "h264"],
   "film.mp4": [1920, 1080, "h264"],
@@ -36,11 +32,7 @@ function fastStart(bytes) {
 }
 
 function inspect(file) {
-  assert.equal(
-    file,
-    basename(file),
-    `Pass a filename inside renders/${edition}`
-  )
+  assert.equal(file, basename(file), `Pass a filename inside renders/v5`)
   const [width, height, codec] =
     expected[file] ??
     expected[file.endsWith(".webm") ? "film.webm" : "film.mp4"]
@@ -83,10 +75,7 @@ function inspect(file) {
     times.every((time, frame) => Math.abs(time - frame / 30) < 0.0011),
     file + ": discontinuous timestamps"
   )
-  const path = new URL(
-    file,
-    new URL(`../../renders/${edition}/`, import.meta.url)
-  )
+  const path = new URL(file, new URL(`../../renders/v5/`, import.meta.url))
   const hasFastStart = file.endsWith(".mp4")
     ? fastStart(readFileSync(path))
     : null
@@ -146,13 +135,11 @@ const files = selected.length ? selected : Object.keys(expected)
 const assets = files.map(inspect)
 if (!selected.length) {
   const { width, height, format } = await sharp(
-    fileURLToPath(
-      new URL(`../../renders/${edition}/poster.jpg`, import.meta.url)
-    )
+    fileURLToPath(new URL(`../../renders/v5/poster.jpg`, import.meta.url))
   ).metadata()
   assert.deepEqual([width, height, format], [1920, 1080, "jpeg"])
   writeFileSync(
-    new URL(`../../renders/${edition}/qa.json`, import.meta.url),
+    new URL(`../../renders/v5/qa.json`, import.meta.url),
     JSON.stringify({ assets, poster: { width, height, format } }, null, 2) +
       "\n"
   )

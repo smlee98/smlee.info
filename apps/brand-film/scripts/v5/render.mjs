@@ -1,7 +1,11 @@
-import { execFileSync } from "node:child_process"
-import { globSync, mkdirSync, readFileSync, unlinkSync } from "node:fs"
+import {
+  copyFileSync,
+  existsSync,
+  globSync,
+  mkdirSync,
+  writeFileSync,
+} from "node:fs"
 import { resolve } from "node:path"
-import ffmpeg from "@ffmpeg-installer/ffmpeg"
 import { bundle } from "@remotion/bundler"
 import {
   getCompositions,
@@ -11,10 +15,22 @@ import {
 } from "@remotion/renderer"
 import sharp from "sharp"
 
-const { scenes } = JSON.parse(readFileSync("src/timeline.json", "utf8"))
-const task = process.argv[2] ?? "proof"
-const out = "renders/v3/"
+const [task = "proof", ...seconds] = process.argv.slice(2)
+if (!["proof", "detail", "still", "Draft", "Master"].includes(task)) {
+  throw new Error("Use proof, detail, still, Draft or Master")
+}
+const stillTimes = seconds.map(Number)
+if (
+  task === "still" &&
+  (!stillTimes.length ||
+    seconds.some((s) => !s.trim()) ||
+    stillTimes.some((s) => !Number.isFinite(s) || s < 0))
+) {
+  throw new Error("Pass one or more times in seconds, e.g. still 6.3 9 37.5")
+}
+const out = `renders/v5/`
 mkdirSync(out, { recursive: true })
+mkdirSync("public", { recursive: true })
 const browserExecutable =
   process.env.CHROME_PATH ??
   globSync(
@@ -27,7 +43,36 @@ const puppeteerInstance = await openBrowser("chrome", {
   chromiumOptions,
 })
 try {
-  const serveUrl = await bundle({ entryPoint: resolve("src/index.tsx") })
+  copyFileSync(
+    "node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2",
+    "public/pretendard.woff2"
+  )
+  // Regenerate missing logo plates from the original Three composition.
+  const marks = [
+    ["LogoUpper", "upper"],
+    ["LogoLower", "lower"],
+  ]
+  if (!marks.every(([, name]) => existsSync("public/" + name + ".png"))) {
+    const serveUrl = await bundle({ entryPoint: resolve("src/mark.tsx") })
+    const options = {
+      serveUrl,
+      puppeteerInstance,
+      browserExecutable,
+      chromiumOptions,
+    }
+    const marksComps = await getCompositions(serveUrl, options)
+    for (const [id, name] of marks) {
+      const composition = marksComps.find((c) => c.id === id)
+      await renderStill({
+        ...options,
+        composition,
+        frame: 0,
+        output: "public/" + name + ".png",
+        imageFormat: "png",
+      })
+    }
+  }
+  const serveUrl = await bundle({ entryPoint: resolve("src/v5/index.tsx") })
   const base = {
     serveUrl,
     puppeteerInstance,
@@ -38,6 +83,7 @@ try {
   const composition = comps.find(
     (c) => c.id === (task === "Draft" ? "Draft" : "Master")
   )
+  if (!composition) throw new Error("Missing film composition")
   const options = { ...base, composition }
   const frame = (sec) => Math.round(sec * composition.fps)
   async function grid(name, times, cols, w) {
@@ -50,8 +96,9 @@ try {
             ...options,
             frame: frame(t),
             imageFormat: "png",
-            scale: 0.5,
+            scale: 1,
           })
+          writeFileSync(out + frame(t) + ".png", buffer)
           tiles.push({
             input: await sharp(buffer).resize(w).png().toBuffer(),
             left: ((i + j) % cols) * w,
@@ -75,35 +122,37 @@ try {
   }
   if (task === "proof") {
     await grid(
-      "detail",
+      "proof",
       [
-        5.33, 13.5, 16.62, 17.97, 22.1, 24, 27.88, 28, 28.24, 30.72, 34.65,
-        35.19, 40.27, 40.63, 40.81, 40.95, 41.32, 45.82, 46.21, 46.53,
+        1.5, 2.5, 6.3, 7.4, 9, 11.8, 13.8, 15.5, 18.6, 20.6, 21.6, 23.9, 25,
+        31.8, 32.8, 33.8, 35.8, 37.5, 38.6, 40.6, 42, 45, 48,
       ],
       4,
-      368
+      400
     )
+  } else if (task === "detail") {
     await grid(
-      "style",
+      "detail",
       [
-        0.9, 2.15, 3.65, 7.3, 9.3, 12.6, 15, 18.5, 20.5, 22.3, 24.7, 29.7, 32.3,
-        35.7, 39, 41.65, 44.4, 48,
+        11.17, 11.43, 12.12, 13.8, 16.1, 21.53, 21.83, 22, 22.13, 22.23, 22.33,
+        22.4, 22.5, 22.87, 23.9, 26.53, 32.37, 32.8, 37.5, 38.4, 40.3, 40.5,
+        40.63, 40.73, 40.77, 40.8, 40.83, 40.97,
       ],
-      3,
-      480
+      4,
+      384
     )
+  } else if (task === "still") {
+    if (stillTimes.some((t) => frame(t) >= composition.durationInFrames)) {
+      throw new Error("A still time exceeds the last frame")
+    }
     await grid(
-      "seams",
-      scenes
-        .slice(1)
-        .flatMap((s) =>
-          Array.from({ length: 7 }, (_, i) => s.startSec + (i - 4) / 4)
-        ),
-      7,
-      256
+      "still",
+      [...new Set(stillTimes.map(frame))].map((f) => f / composition.fps),
+      4,
+      384
     )
-  } else if (task === "Draft" || task === "Master") {
-    const tmp = out + task + "-video.mp4"
+  } else {
+    const tmp = out + task + ".mp4"
     let last = -1
     await renderMedia({
       ...options,
@@ -114,7 +163,7 @@ try {
       imageFormat: "jpeg",
       jpegQuality: task === "Draft" ? 94 : 99,
       crf: task === "Draft" ? 18 : 14,
-      concurrency: Number(process.env.FILM_WORKERS ?? 3),
+      concurrency: Number(process.env.FILM_WORKERS ?? 5),
       outputLocation: tmp,
       onProgress: ({ renderedFrames }) => {
         const n = Math.floor(
@@ -126,25 +175,7 @@ try {
         }
       },
     })
-    execFileSync(
-      ffmpeg.path,
-      [
-        "-v",
-        "error",
-        "-y",
-        "-i",
-        tmp,
-        "-an",
-        "-c:v",
-        "copy",
-        "-movflags",
-        "+faststart",
-        out + task + ".mp4",
-      ],
-      { stdio: "inherit" }
-    )
-    unlinkSync(tmp)
-  } else throw Error("Use proof, Draft or Master")
+  }
 } finally {
   await puppeteerInstance.close({ silent: true })
 }

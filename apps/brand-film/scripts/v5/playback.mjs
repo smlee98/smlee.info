@@ -6,22 +6,14 @@ import { basename, extname } from "node:path"
 import { chromium } from "playwright-core"
 import sharp from "sharp"
 
-const edition = process.env.FILM_VERSION ?? "v4"
-if (edition !== "v4" && edition !== "v5") {
-  throw new Error("FILM_VERSION must be v4 or v5")
-}
-const out = new URL(`../../renders/${edition}/`, import.meta.url)
+const out = new URL(`../../renders/v5/`, import.meta.url)
 const desktop = process.argv[2] ?? "film.webm"
 const mobile =
   process.argv[3] ?? (desktop === "film.webm" ? "mobile.mp4" : desktop)
 const stem = basename(desktop, extname(desktop))
 const media = new Map(
   [desktop, mobile].map((name) => {
-    assert.equal(
-      name,
-      basename(name),
-      `Pass a filename inside renders/${edition}`
-    )
+    assert.equal(name, basename(name), `Pass a filename inside renders/v5`)
     assert.ok(/\.(mp4|webm)$/.test(name), "Expected MP4 or WebM")
     return ["/" + name, readFileSync(new URL(name, out))]
   })

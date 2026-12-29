@@ -15,7 +15,6 @@ import {
 } from "../draw"
 import { scenes } from "../timeline.json"
 import { orbPlate, plate, type Artwork } from "./art"
-import { excerpt, page, response } from "./evidence"
 import { connector, smooth } from "./flow"
 
 const [, , , rag, question] = scenes
@@ -134,53 +133,30 @@ export function knowledge(c: Ctx, t: number, art: Artwork) {
         ? (0.64 + 0.36 * lit) * (1 - reduce)
         : (0.46 - 0.2 * lit) * (1 - gather))
     if (chosen) glow(c, X, Y, 246, "#3486ff40")
-    if (art.studio) {
-      const base = i === 1 ? "page" : i % 2 ? "page2" : "page0"
-      const chosenSource = i === 1 ? pick : 0
-      c.translate(X, Y)
-      c.rotate((0.11 * Math.sin(i * 4) + (1 - a) * 0.35) * (1 - gather))
-      const r = a * size * 151
-      if (chosenSource < 1) plate(c, art.studio[base], 0, 0, r)
-      if (chosenSource > 0) {
-        c.globalAlpha *= chosenSource
-        plate(c, art.studio.picked, 0, 0, r)
-        if (highlight > 0) {
-          c.globalAlpha *= highlight * 0.5
-          glow(c, r * 0.41, r * 0.23, 32, "#4dbeffcc")
-        }
+
+    const pageName = i === 1 ? "page" : i % 2 ? "page2" : "page0"
+    const chosenSource = i === 1 ? pick : 0
+    c.translate(X, Y)
+    c.rotate((0.11 * Math.sin(i * 4) + (1 - a) * 0.35) * (1 - gather))
+    const r = a * size * 151
+    if (chosenSource < 1) plate(c, art.studio[pageName], 0, 0, r)
+    if (chosenSource > 0) {
+      c.globalAlpha *= chosenSource
+      plate(c, art.studio.picked, 0, 0, r)
+      if (highlight > 0) {
+        c.globalAlpha *= highlight * 0.5
+        glow(c, r * 0.41, r * 0.23, 32, "#4dbeffcc")
       }
-    } else
-      page(
-        c,
-        X,
-        Y,
-        a * size,
-        (0.11 * Math.sin(i * 4) + (1 - a) * 0.35) * (1 - gather),
-        i,
-        chosen ? lit : 0,
-        i === 1 ? pick : 0,
-        highlight
-      )
+    }
+
     c.restore()
   }
-  if (art.studio) {
-    studioAnswer(c, art.studio, answerX, sourceX, sourceY, t, close)
-  } else {
-    response(c, answerX, mix(582, 540, close), t, close)
-    excerpt(c, t, sourceX, sourceY + 40)
-  }
+
+  studioAnswer(c, art.studio, answerX, sourceX, sourceY, t, close)
+
   if (link > 0) {
     // The last section is printed on the sheet, up to the source pin.
-    if (link > 0.99)
-      line(
-        c,
-        art.studio ? 648 : 657,
-        citationY,
-        art.studio ? 686 : 679,
-        citationY,
-        "#398aff",
-        5
-      )
+    if (link > 0.99) line(c, 648, citationY, 686, citationY, "#398aff", 5)
     for (const [x, label] of [
       [560, "HWP · PDF 원문"],
       [1360, "답변"],

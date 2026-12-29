@@ -24,11 +24,11 @@ try {
   }
   const comps = await getCompositions(serveUrl, options)
   mkdirSync("public", { recursive: true })
-  mkdirSync("renders/v3", { recursive: true })
+  mkdirSync("renders/v5", { recursive: true })
   for (const [id, output] of [
     ["LogoUpper", "public/upper.png"],
     ["LogoLower", "public/lower.png"],
-    ["LogoWhole", "renders/v3/mark-whole.png"],
+    ["LogoWhole", "renders/v5/mark-whole.png"],
   ]) {
     const composition = comps.find((comp) => comp.id === id)
     if (!composition) throw new Error("Missing composition: " + id)

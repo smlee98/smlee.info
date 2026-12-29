@@ -10,7 +10,7 @@ import {
   stroke,
   type Ctx,
 } from "../draw"
-import { check, glyph, plate, type Artwork } from "./art"
+import { glyph, plate, type Artwork } from "./art"
 
 // The Cycles frame is 4.8 units wide around a 4-unit control.
 const studioPadding = 1.2
@@ -49,42 +49,23 @@ function control(c: Ctx, kind: string, value: number, art: Artwork) {
   const studio = art.studio
   const fill = gradient(c, -62, -46, 59, 49, "#68bdff", "#2482fc", "#205bea")
   if (kind === "toggle") {
-    if (studio) {
-      plate(
-        c,
-        studio[`switch${Math.round(10 * clamp(value))}`],
-        0,
-        0,
-        86 * studioPadding
-      )
-      return
-    }
-    block(c, 0, 0, 172, 98, 49, "#a0bcdc")
-    c.save()
-    c.globalAlpha *= value
-    block(c, 0, 0, 172, 98, 49, fill)
-    c.restore()
-    raised(c, () => dot(c, 74 * value - 37, 0, 40, "white"))
+    plate(
+      c,
+      studio[`switch${Math.round(10 * clamp(value))}`],
+      0,
+      0,
+      86 * studioPadding
+    )
   } else if (kind === "slider") {
     block(c, 0, 0, 286, 20, 10, "#bcd6f4")
     const w = 266 * value
     block(c, -133 + w / 2, 0, w + 20, 20, 10, blue)
-    if (studio) plate(c, studio.handle, w - 133, 0, 29 * studioPadding)
-    else raised(c, () => dot(c, w - 133, 0, 29, "white"))
+    plate(c, studio.handle, w - 133, 0, 29 * studioPadding)
   } else if (kind === "check") {
-    if (studio) {
-      if (value < 1) plate(c, studio.ivory, 0, 0, 45 * studioPadding)
-      c.save()
-      c.globalAlpha *= value
-      plate(c, studio.check, 0, 0, 45 * studioPadding)
-      c.restore()
-      return
-    }
-    if (value < 1) plate(c, art.ivory, 0, 0, 45, 0.14)
+    if (value < 1) plate(c, studio.ivory, 0, 0, 45 * studioPadding)
     c.save()
     c.globalAlpha *= value
-    plate(c, art.tile, 0, 0, 45, 0.14)
-    check(c, 0, 0, 21, value)
+    plate(c, studio.check, 0, 0, 45 * studioPadding)
     c.restore()
   } else if (kind === "radio") {
     raised(c, () => dot(c, 0, 0, 46, "#fff"))
@@ -200,28 +181,28 @@ export function controls(
   c.translate(960, mix(586, 540, focus))
   c.save()
   c.globalAlpha = build * (1 - focus)
-  if (studio) plate(c, studio.socket, 0, 0, 191 * studioPadding)
-  else raised(c, () => block(c, 0, 0, 382, 120, 42, "#fff"))
+  plate(c, studio.socket, 0, 0, 191 * studioPadding)
+
   c.restore()
   const w = mix(108, 2180, focus)
   const h = mix(mix(108, 98, build), 13, focus)
   if (build < 1) {
     c.save()
     c.globalAlpha = 1 - ease(build, 0.25, 0.8)
-    if (studio) {
-      const tick = 1 - ease(t, 11.08, 11.25)
-      plate(c, studio.blank, dx, 0, 54 * studioPadding)
-      c.globalAlpha *= tick
-      plate(c, studio.check, dx, 0, 54 * studioPadding)
-    } else plate(c, art.tile, dx, 0, 54, 0.14)
+
+    const tick = 1 - ease(t, 11.08, 11.25)
+    plate(c, studio.blank, dx, 0, 54 * studioPadding)
+    c.globalAlpha *= tick
+    plate(c, studio.check, dx, 0, 54 * studioPadding)
+
     c.restore()
   }
   c.save()
   c.globalAlpha = build
   // Use the physical key while it is a button, then dissolve it into
   // the graphic line rather than stretching its bevel and reflections.
-  const line = studio ? ease(focus, 0, 0.12) : 1
-  if (studio && line < 1) {
+  const line = ease(focus, 0, 0.12)
+  if (line < 1) {
     c.save()
     c.globalAlpha *= 1 - line
     plate(c, studio.key, dx, 0, 54 * studioPadding)
@@ -242,7 +223,6 @@ export function controls(
   c.restore()
   c.save()
   c.globalAlpha = 1 - ease(t, 11.08, 11.25)
-  if (!studio) check(c, 0, 0, 25.38)
   c.restore()
   c.globalAlpha = rise(t, 11.2, 11.53) * (1 - ease(t, 15.8, 16.09))
   for (const [i, path] of views.entries()) {
