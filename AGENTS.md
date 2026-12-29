@@ -1,4 +1,4 @@
-<!-- Generated: 2026-07-12 | Updated: 2026-07-12 -->
+<!-- Generated: 2026-07-12 | Updated: 2026-12-29 -->
 
 # smlee.info
 
@@ -20,11 +20,12 @@
 
 ## Subdirectories
 
-| Directory | Purpose                                             |
-| --------- | --------------------------------------------------- |
-| `src/`    | 애플리케이션 소스 전체 (see `src/AGENTS.md`)        |
-| `public/` | 정적 자산 + `r/`(레지스트리 빌드 산출 JSON, 커밋됨) |
-| `docs/`   | 로컬 전용 개인 자료 — gitignore됨, 커밋 금지        |
+| Directory          | Purpose                                             |
+| ------------------ | --------------------------------------------------- |
+| `src/`             | 애플리케이션 소스 전체 (see `src/AGENTS.md`)        |
+| `public/`          | 정적 자산 + `r/`(레지스트리 빌드 산출 JSON, 커밋됨) |
+| `design-system/`   | 디자인 명세와 브라우저 검수 도구                    |
+| `apps/brand-film/` | V5 영상 제작과 검수용 독립 npm 프로젝트             |
 
 ## For AI Agents
 

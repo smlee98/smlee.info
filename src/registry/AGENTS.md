@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-07-12 | Updated: 2026-07-12 -->
+<!-- Generated: 2026-07-12 | Updated: 2026-12-29 -->
 
 # registry
 
@@ -16,12 +16,12 @@
 
 ## Subdirectories
 
-| Directory                | Purpose                                                                  |
-| ------------------------ | ------------------------------------------------------------------------ |
-| `components/`            | 공개 컴포넌트 원본 (text-flip, copy-button, github-contributions 등 9종) |
-| `examples/`              | 문서 카탈로그용 데모 (`_registry.ts`에 등록)                             |
-| `hooks/` `icons/` `lib/` | 컴포넌트가 의존하는 훅·아이콘·유틸 (haptic 등)                           |
-| `transformed/`           | **빌드 산출물** — `build-registry.mts`가 생성. 직접 수정 금지            |
+| Directory                | Purpose                                                              |
+| ------------------------ | -------------------------------------------------------------------- |
+| `components/`            | 공개 컴포넌트 원본 (text-flip, copy-button, github-contributions 등) |
+| `examples/`              | 문서 카탈로그용 데모 (`_registry.ts`에 등록)                         |
+| `hooks/` `icons/` `lib/` | 컴포넌트가 의존하는 훅·아이콘·유틸 (haptic 등)                       |
+| `transformed/`           | **빌드 산출물** — `build-registry.mts`가 생성. 직접 수정 금지        |
 
 ## For AI Agents
 
@@ -39,6 +39,6 @@
 
 ### Internal
 
-- 컴포넌트 문서 페이지(`app/(app)/(docs)/components`)가 여기의 예제·소스를 렌더링한다.
+- 갤러리의 목록과 상세는 `app/(app)/(pages)/components/`에 있다. `src/scripts/system-registry.mts`가 설치 항목을 만든다.
 
 <!-- MANUAL: Any manually added notes below this line are preserved on regeneration -->

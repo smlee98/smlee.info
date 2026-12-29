@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-07-12 | Updated: 2026-07-12 -->
+<!-- Generated: 2026-07-12 | Updated: 2026-12-29 -->
 
 # features
 
@@ -9,18 +9,23 @@
 
 ## Subdirectories
 
-| Directory    | Purpose                                                                       |
-| ------------ | ----------------------------------------------------------------------------- |
-| `portfolio/` | 홈 화면의 모든 섹션과 정형 데이터 (see `portfolio/AGENTS.md`)                 |
-| `doc/`       | MDX 콘텐츠 엔진 — 블로그 글·컴포넌트 문서의 원본과 로딩 (see `doc/AGENTS.md`) |
-| `blog/`      | 블로그 목록·검색·시리즈 목차 UI (see `blog/AGENTS.md`)                        |
+| Directory      | Purpose                                                                       |
+| -------------- | ----------------------------------------------------------------------------- |
+| `portfolio/`   | 홈 화면의 모든 섹션과 정형 데이터 (see `portfolio/AGENTS.md`)                 |
+| `doc/`         | MDX 콘텐츠 엔진 — 블로그 글·컴포넌트 문서의 원본과 로딩 (see `doc/AGENTS.md`) |
+| `blog/`        | 블로그 목록·검색·시리즈 목차 UI (see `blog/AGENTS.md`)                        |
+| `system/`      | 컴포넌트와 블록의 목록, 상세, 예제 및 설치 안내                               |
+| `playground/`  | MDX 기반 컴포넌트의 인터랙티브 예제와 설정                                    |
+| `foundations/` | 디자인 기준 가이드                                                            |
+| `pdf/`         | 이력서와 포트폴리오 PDF 렌더링                                                |
+| `preview/`     | 출력 문서 미리보기                                                            |
 
 ## For AI Agents
 
 ### Working In This Directory
 
 - 역할 분담: **doc이 콘텐츠를 소유**하고(원본 MDX + 로딩 로직), **blog는 그것을 화면에 그리는 UI**, **portfolio는 홈의 정형 데이터와 섹션**이다. 콘텐츠 관련 작업은 먼저 doc에서 시작할 것.
-- feature 간 직접 import는 blog→doc(데이터 소비) 방향만 존재한다. 새 결합을 만들기 전에 그 방향성을 유지할 것.
+- 갤러리는 `playground`의 설정을 사용하고, 미리보기와 PDF는 포트폴리오 데이터를 공유한다. 기존 데이터를 다시 정의하지 않는다.
 
 ## Dependencies
 

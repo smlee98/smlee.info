@@ -1,24 +1,26 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-07-12 | Updated: 2026-07-12 -->
+<!-- Generated: 2026-07-12 | Updated: 2026-12-29 -->
 
 # app
 
 ## Purpose
 
-Next.js App Router 라우트. 라우트 그룹 5개가 각각 다른 성격의 출력을 담당한다: 화면((app)), LLM용 텍스트((llms)), RSS((rss)), OG 이미지(og), 그리고 SEO 파일들.
+Next.js App Router에서 사이트 화면, 문서 미리보기, LLM용 텍스트, RSS와 OG 이미지, SEO 경로를 관리한다.
 
 ## Key Files
 
-| File                       | Description                                                                |
-| -------------------------- | -------------------------------------------------------------------------- |
-| `layout.tsx`               | 루트 레이아웃 (폰트, 프로바이더, 전역 JSON-LD)                             |
-| `(app)/page.tsx`           | 홈 — 포트폴리오 섹션들을 순서대로 조립하는 단일 파일                       |
-| `(app)/(pages)/`           | 목록형 페이지: 블로그 목록, 컴포넌트 카탈로그                              |
-| `(app)/(docs)/`            | 상세 페이지: `blog/[slug]`, `components/[slug]` + 문서용 레이아웃·사이드바 |
-| `(llms)/*/route.ts`        | `/llms.txt`, `/llms-full.txt`, `/experience.md` 등 LLM용 텍스트 라우트     |
-| `(rss)/*/rss/route.ts`     | 블로그·컴포넌트 RSS 피드                                                   |
-| `og/simple/route.tsx`      | 동적 OG 이미지 (`/og/simple?title=...&description=...`)                    |
-| `sitemap.ts` / `robots.ts` | SEO 파일                                                                   |
+| File                       | Description                                                            |
+| -------------------------- | ---------------------------------------------------------------------- |
+| `layout.tsx`               | 루트 레이아웃 (폰트, 프로바이더, 전역 JSON-LD)                         |
+| `(app)/page.tsx`           | 홈 — 포트폴리오 섹션들을 순서대로 조립하는 단일 파일                   |
+| `(app)/(pages)/`           | 블로그 목록과 디자인 기준, 컴포넌트·블록 목록 및 상세                  |
+| `(app)/(docs)/`            | 블로그 글과 문서 레이아웃                                              |
+| `(preview)/`               | 이력서와 포트폴리오 미리보기                                           |
+| `block-preview/`           | 개별 블록 미리보기                                                     |
+| `(llms)/*/route.ts`        | `/llms.txt`, `/llms-full.txt`, `/experience.md` 등 LLM용 텍스트 라우트 |
+| `(rss)/*/rss/route.ts`     | 블로그·컴포넌트 RSS 피드                                               |
+| `og/simple/route.tsx`      | 동적 OG 이미지 (`/og/simple?title=...&description=...`)                |
+| `sitemap.ts` / `robots.ts` | SEO 파일                                                               |
 
 ## For AI Agents
 
@@ -31,7 +33,7 @@ Next.js App Router 라우트. 라우트 그룹 5개가 각각 다른 성격의 �
 
 ### Testing Requirements
 
-- 라우트 자체 테스트는 없음. `yarn check-types` + `yarn lint`로 검증, 화면 확인은 `yarn dev`.
+- OG 이미지 경로는 `og/simple/route.test.ts`에서 검증한다. `yarn check-types` + `yarn lint`로 검증, 화면 확인은 `yarn dev`.
 
 ## Dependencies
 

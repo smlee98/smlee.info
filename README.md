@@ -23,6 +23,19 @@
 - **링크가 곧 명함** — 페이지 링크를 공유하면 `/og` 라우트가 미리보기 이미지를 그 자리에서 만들어줘요.
 - **AI도 읽어가요** — 사이트 전체를 LLM이 읽기 좋은 형태로 내려주는 `/llms-full.txt` 라우트가 있어요.
 
+## 프로젝트 구조
+
+| 경로                                           | 관리하는 내용                                                        |
+| ---------------------------------------------- | -------------------------------------------------------------------- |
+| `src/app/`                                     | 화면과 공개 라우트                                                   |
+| `src/features/`                                | 프로필과 경력, 블로그와 MDX 원본, PDF, 컴포넌트 갤러리와 디자인 기준 |
+| `src/components/`                              | 사이트 공용 화면과 UI 원본, SML 컴포넌트                             |
+| `src/registry/`, `src/scripts/`                | 공개 컴포넌트와 설치용 레지스트리 생성 도구                          |
+| [디자인 시스템](design-system/VERIFICATION.md) | 디자인 기준과 브라우저 검수 방법                                     |
+| [브랜드 필름](apps/brand-film/README.md)       | V5 영상 제작과 홈 재생 검수                                          |
+
+`registry.json`, `public/r/`, `src/registry/__index__.tsx`, `src/registry/transformed/`는 `yarn registry:build`로 갱신해요. 홈페이지에서 재생하는 영상은 `public/brand-film/v5/`에 있어요.
+
 ## 문구를 쓸 때
 
 먼저 그 화면을 쓰는 사람이 어디서 멈췄을지 떠올려요.

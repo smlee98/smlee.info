@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-07-12 | Updated: 2026-07-12 -->
+<!-- Generated: 2026-07-12 | Updated: 2026-12-29 -->
 
 # components
 
@@ -26,12 +26,13 @@
 | `base/`           | @base-ui/react 기반 프리미티브 (`base/ui/*`) + 애니메이션 래퍼 |
 | `animated-icons/` | 애니메이션 아이콘                                              |
 | `kibo-ui/`        | kibo-ui 포팅 컴포넌트 (image-zoom)                             |
-| `react-bits/`     | react-bits 포팅 컴포넌트                                       |
+| `sml/`            | SML 자체 제작 컴포넌트와 동작 테스트                           |
 
 ## For AI Agents
 
 ### Working In This Directory
 
+- 설치된 UI의 파일 목록과 내용은 `src/scripts/ui-integrity.test.ts`가 검사한다. 자체 동작은 `sml/`에 둔다.
 - 같은 이름의 프리미티브가 `ui/`와 `base/ui/`에 공존한다 (예: collapsible). import 경로를 바꿀 때는 어느 계열인지 확인할 것.
 - MDX 문서에서 새 컴포넌트를 쓰려면 만들기만 해서는 안 되고 `mdx.tsx` 매핑에 등록해야 한다.
 
