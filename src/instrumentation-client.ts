@@ -1,4 +1,4 @@
-import { rememberGalleryRequest } from "@/features/system/gallery-request"
+import { rememberGalleryRequest } from "@/features/system/navigation/gallery-request"
 
 export function onRouterTransitionStart(
   href: string,

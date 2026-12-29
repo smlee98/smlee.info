@@ -1,4 +1,4 @@
-import type { groups } from "./groups"
+import type { groups } from "@/features/system/data/groups"
 
 export type Usage = { name: string; path: string; props: string[] }
 

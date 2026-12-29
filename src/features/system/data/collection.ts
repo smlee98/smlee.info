@@ -1,6 +1,6 @@
 import { getComponentDocs } from "@/features/doc/data/documents"
+import { detailPath } from "@/features/system/navigation/detail-path"
 
-import { detailPath } from "./detail-path"
 import { groupComponents } from "./groups"
 
 // Keep document routes and showcase previews in a single server-side inventory.

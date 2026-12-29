@@ -4,7 +4,7 @@
 
 - 서비스 경로: /components. [공식 전체 분류](https://heroui.com/en/docs/react/components)의 18개 그룹을 한국어로 표시한다. 등급별 목록·뱃지, 디자인 시스템/인터랙션 탭, 외부 원본 버튼은 없다. 원본 출처와 비교 상태는 [진행표](STATUS.md)에서 확인한다.
 - 원본 카탈로그 148종과 기존 MDX 데모 12종을 하나의 목록에서 검색한다. 예: 버튼에 BookmarkButton·CopyButton, AI에 ThinkingIndicator, 차트에 GitHubContributions. 기존 상세 URL과 하단 설정은 유지했다.
-- src/features/system/groups.ts: 분류 순서와 기존 데모 매핑. catalog.json: 이름·slug·분류·한글 검색어. examples/: 실행 및 복사용 TSX. settings.tsx와 options.ts: 설정과 복사할 코드의 기본값 동기화. src/components/ui/: 배포용 프리미티브. src/styles/system.css: 실험실 전용 토큰과 모션 설정. src/styles/panels.css: 실제 패널과 표시기에 필요한 전환.
+- src/features/system/data/groups.ts: 분류 순서와 기존 데모 매핑. catalog.json: 이름·slug·분류·한글 검색어. examples/: 실행 및 복사용 TSX. settings.tsx와 options.ts: 설정과 복사할 코드의 기본값 동기화. src/components/ui/: 배포용 프리미티브. src/styles/system.css: 실험실 전용 토큰과 모션 설정. src/styles/panels.css: 실제 패널과 표시기에 필요한 전환.
 - Button은 기존 size·variant·asChild·ref와 네이티브 클릭을 유지하고 tertiary, destructive-soft, loading을 추가했다. 단일 Select는 기존 문자열 계약을 유지하고 배열은 별도 다중 선택 조합으로 처리한다. 날짜는 로컬 달력 날짜와 시간을 구별한다. 외부 데이터·권한이 필요한 UI는 로컬 데이터를 사용한다. HeroUI 런타임, 추가 패키지, 원본의 이미지나 예제 코드는 배포하지 않는다.
 
 ## 재현

@@ -1,4 +1,4 @@
-import { detailPath } from "./detail-path"
+import { detailPath } from "@/features/system/navigation/detail-path"
 
 export const exhibits = [
   { id: "components", title: "컴포넌트", path: "/components", ready: true },

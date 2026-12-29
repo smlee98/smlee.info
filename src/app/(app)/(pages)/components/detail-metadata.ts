@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-import catalog from "@/features/system/catalog.json"
-import { detailPath } from "@/features/system/detail-path"
-import { patterns } from "@/features/system/showcase"
+import catalog from "@/features/system/data/catalog.json"
+import { patterns } from "@/features/system/data/showcase"
+import { detailPath } from "@/features/system/navigation/detail-path"
 
 type Tab = "components" | "blocks"
 

@@ -5,7 +5,7 @@ import sharp from "sharp"
 const root = ".omx/hero"
 const source = JSON.parse(await readFile(root + "/survey/catalog.json", "utf8"))
 const catalog = JSON.parse(
-  await readFile("src/features/system/catalog.json", "utf8")
+  await readFile("src/features/system/data/catalog.json", "utf8")
 )
 const out = root + "/pairs"
 await mkdir(out, { recursive: true })

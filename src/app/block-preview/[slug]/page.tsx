@@ -1,8 +1,8 @@
 import { Suspense } from "react"
 import { notFound } from "next/navigation"
 
-import { DetachedBlock } from "@/features/system/detached-block"
-import { patterns } from "@/features/system/showcase"
+import { patterns } from "@/features/system/data/showcase"
+import { DetachedBlock } from "@/features/system/preview/detached-block"
 
 export const dynamicParams = false
 

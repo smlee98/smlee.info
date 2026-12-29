@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next"
 
 import { SITE_INFO } from "@/config/site"
 import { getBlogPosts, getComponentDocs } from "@/features/doc/data/documents"
-import { getComponentCollection } from "@/features/system/collection"
-import { exhibitItems, exhibits } from "@/features/system/showcase"
+import { getComponentCollection } from "@/features/system/data/collection"
+import { exhibitItems, exhibits } from "@/features/system/data/showcase"
 
 export const revalidate = false
 export const dynamic = "force-static"

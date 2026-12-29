@@ -19,7 +19,7 @@ Edge 1280px 라이트 / 390px 터치 다크 모션 감소에서 한글 입력, �
 - **Free 선택/컬렉션**: 단일 Select 계약과 별도 MultiSelect 배열 계약. Autocomplete는 트리거 내부 검색, Combobox는 본문에서 검색. NFC 한글 필터와 조합 중 Enter 확정 방어. ListBox는 활성 항목/선택을 나누며 키보드·다중 선택·비활성, TagGroup은 제거 후 포커스 복귀. 다국어 문자 탐색·자유 입력 기본값 확장 및 여러 IME에 대한 실제 단말 검증은 남음.
 - **Pro 폼**: 11종 작동 예제. 네 셀 편집 컴포넌트는 좁은 셀 패턴 예제이며 대규모 DataGrid에서 포커스/이벤트 전파 회귀는 아직. DropZone은 형식/크기 거부와 로컬 callback, 전송은 하지 않는다. RichTextEditor는 본문에서 굵게·기울임·제목·인용·목록·실행 취소를 적용하는 WYSIWYG 편집면을 제공한다. 원본 공개 예제의 구분된 툴바, 문서 여백, 글자 수, 데이터 출력 구조를 비교했다. 브라우저 네이티브 편집 명령을 사용하며 초점과 undo를 유지한다. 붙여넣기는 텍스트만 허용하고 HTML은 줄·서식 허용 목록으로 변환한다. Markdown과 허용된 구조 결과를 제공한다. 원본 선택 버블, 링크 편집, 플러그인 확장의 대응은 남아 있다. NumberStepper는 길게 누르기 및 취소를 지원한다. Pro 원본 내부 동작은 단정하지 않으며 공개 레퍼런스와 별도 비교 필요.
 
-실행 확인: 14개 Edge 브라우저 사례에서 NumberField 실제 폼 값, Slider와 RadioGroup 방향키, Calendar 이동, DateRange 선택, ColorField/SwatchPicker, 검색형 Combobox/Autocomplete와 IME, OTP, 안전한 서식, DropZone 거부/수락, Form submit/reset, TagGroup 후속 초점 확인. 시각 캡처는 .omx/hero/local-*.png. 테스트 6개는 src/features/system/inputs.test.ts (NFC, HSV/알파, 윤일·날짜 비활성, 차트 결측/음수/0).
+실행 확인: 14개 Edge 브라우저 사례에서 NumberField 실제 폼 값, Slider와 RadioGroup 방향키, Calendar 이동, DateRange 선택, ColorField/SwatchPicker, 검색형 Combobox/Autocomplete와 IME, OTP, 안전한 서식, DropZone 거부/수락, Form submit/reset, TagGroup 후속 초점 확인. 시각 캡처는 .omx/hero/local-*.png. 테스트 6개는 src/features/system/tests/inputs.test.ts (NFC, HSV/알파, 윤일·날짜 비활성, 차트 결측/음수/0).
 
 ### 회귀 테스트 재실행
 

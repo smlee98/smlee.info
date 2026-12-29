@@ -3,7 +3,7 @@ import { parse, type Container } from "postcss"
 import { registrySchema, type Registry } from "shadcn/schema"
 import ts from "typescript"
 
-import { patterns } from "../features/system/showcase"
+import { patterns } from "../features/system/data/showcase"
 import { getRegistryItemUrl, toasterSetup } from "../utils/registry"
 import { createPublicApi } from "./public-api.js"
 
@@ -55,7 +55,7 @@ export function systemRegistry() {
   const items: Registry["items"] = []
   const names = new Set<string>()
   const read = (path: string) => readFileSync(path, "utf8")
-  const catalog = JSON.parse(read("src/features/system/catalog.json")) as {
+  const catalog = JSON.parse(read("src/features/system/data/catalog.json")) as {
     slug: string
     name: string
   }[]

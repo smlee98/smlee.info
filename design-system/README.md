@@ -6,8 +6,8 @@
 
 | 작업                           | 위치                                                                                       |
 | ------------------------------ | ------------------------------------------------------------------------------------------ |
-| 컴포넌트 예제와 분류           | [예제](../src/features/system/examples/)와 [카탈로그](../src/features/system/catalog.json) |
-| 블록                           | [블록 소스](../src/features/system/blocks/)와 [목록](../src/features/system/showcase.ts)   |
+| 컴포넌트 예제와 분류           | [예제](../src/features/system/examples/)와 [카탈로그](../src/features/system/data/catalog.json) |
+| 블록                           | [블록 소스](../src/features/system/blocks/)와 [목록](../src/features/system/data/showcase.ts)   |
 | 원본과 자체 구현 구분          | [UI 무결성 검사](../src/scripts/ui-integrity.test.ts)와 [SML](../src/components/sml/)      |
 | 예제 동기화와 모션 보고서 생성 | [scripts/](scripts/)                                                                       |
 | 검수 기준과 측정 기록          | [docs/](docs/)                                                                             |

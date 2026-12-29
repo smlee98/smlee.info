@@ -2,10 +2,10 @@ import {
   catalog as playground,
   type Entry,
 } from "@/features/playground/catalog"
+import { normalize, searchItems } from "@/features/system/search/search"
 
 import catalog from "./catalog.json"
 import { numberExamples, samples } from "./samples"
-import { normalize, searchItems } from "./search"
 
 export const groups = [
   "버튼",
@@ -192,7 +192,7 @@ export function extra({ title, slug }: Entry) {
   }
 }
 
-export { normalize } from "./search"
+export { normalize } from "@/features/system/search/search"
 
 const searchAliases = new Map<string, string[]>()
 for (const { id, slug, label, alias } of samples) {

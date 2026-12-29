@@ -5,14 +5,18 @@ import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { blockGroups, type Block } from "@/features/system/data/showcase"
+import type { useGalleryNavigation } from "@/features/system/navigation/use-gallery-navigation"
+import { BlockView } from "@/features/system/preview/block-preview"
+import {
+  PreviewCollection,
+  PreviewFrame,
+} from "@/features/system/preview/preview-frame"
+import { SearchLabel } from "@/features/system/search/search-label"
 
-import { BlockView } from "./block-preview"
-import { PreviewCollection, PreviewFrame } from "./preview"
-import { SearchLabel } from "./search-label"
-import { blockGroups, type Block } from "./showcase"
-import type { useGalleryNavigation } from "./use-gallery-navigation"
-
-const TemplateThumbnail = lazy(() => import("./studio/thumbnail"))
+const TemplateThumbnail = lazy(
+  () => import("@/features/system/studio/thumbnail")
+)
 
 type PatternItem =
   | Block

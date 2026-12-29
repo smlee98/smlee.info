@@ -8,8 +8,11 @@ import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { DemoSelect } from "@/components/demo-select"
-import { ExamplePanel, InstallPanel } from "@/features/system/example-panel"
-import { RelatedSamples } from "@/features/system/related-samples"
+import { RelatedSamples } from "@/features/system/detail/related-samples"
+import {
+  ExamplePanel,
+  InstallPanel,
+} from "@/features/system/installation/example-panel"
 
 import {
   catalog,

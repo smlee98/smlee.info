@@ -1,7 +1,7 @@
 import { resolve } from "node:path"
 import ts from "typescript"
 
-import type { PublicApi, Usage } from "../features/system/usage"
+import type { PublicApi, Usage } from "../features/system/installation/usage"
 
 const common = new Set([
   "className",

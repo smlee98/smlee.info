@@ -18,7 +18,7 @@ const out = ".omx/hero/intelligence-local"
 await fs.mkdir(out, { recursive: true })
 const catalog = JSON.parse(
   await fs.readFile(
-    new URL("../../../src/features/system/catalog.json", import.meta.url),
+    new URL("../../../src/features/system/data/catalog.json", import.meta.url),
     "utf8"
   )
 ).filter((item) => ["AI", "음성"].includes(item.group))

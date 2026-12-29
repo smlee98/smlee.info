@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation"
 
-import { samples } from "@/features/system/samples"
+import { samples } from "@/features/system/data/samples"
 
 // Keep shared links pointing at the exact example in its comparison collection.
 export default async function Page({

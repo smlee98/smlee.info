@@ -1,6 +1,6 @@
 import "server-only"
 
-import registry from "../../../registry.json"
+import registry from "../../../../registry.json"
 import { indexBlockUsage } from "./block-usage"
 
 // Derive the reverse index once on the server, never send registry sources to clients.

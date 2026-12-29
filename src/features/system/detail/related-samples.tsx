@@ -6,11 +6,15 @@ import Link from "next/link"
 import { getRegistryItemUrl } from "@/utils/registry"
 import { ArrowUpRight, ChevronDown } from "lucide-react"
 
-import { detailPath } from "./detail-path"
-import { CopyAction } from "./example-panel"
-import { examples } from "./examples"
-import { numberExamples, promoted, samples } from "./samples"
-import { scenarios } from "./scenarios"
+import {
+  numberExamples,
+  promoted,
+  samples,
+} from "@/features/system/data/samples"
+import { examples } from "@/features/system/examples"
+import { CopyAction } from "@/features/system/installation/example-panel"
+import { detailPath } from "@/features/system/navigation/detail-path"
+import { scenarios } from "@/features/system/scenarios"
 
 const flows: Record<string, [string, string]> = {
   input: ["scenario-account", "비밀번호 표시와 숨기기"],

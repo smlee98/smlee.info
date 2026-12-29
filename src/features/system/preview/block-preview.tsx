@@ -23,76 +23,138 @@ import {
 
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Slider } from "@/components/sml/slider"
+import { usedComponents } from "@/features/system/data/block-usage"
+import type { Block } from "@/features/system/data/showcase"
+import type { Usage } from "@/features/system/installation/usage"
+import { detailPath } from "@/features/system/navigation/detail-path"
 
-import { usedComponents } from "./block-usage"
-import { detailPath } from "./detail-path"
-import { PreviewFrame } from "./preview"
-import type { Block } from "./showcase"
-import type { Usage } from "./usage"
+import { PreviewFrame } from "./preview-frame"
 
 const views: Record<Block["slug"], ComponentType> = {
-  "block-public-profile": lazy(() => import("./blocks/public-profile")),
-  "block-sign-up": lazy(() => import("./blocks/sign-up")),
-  "block-reset-password": lazy(() => import("./blocks/reset-password")),
-  "block-create-workspace": lazy(() => import("./blocks/create-workspace")),
-  "block-invite-team": lazy(() => import("./blocks/invite-team")),
-  "block-interests": lazy(() => import("./blocks/interests")),
-  "block-checklist": lazy(() => import("./blocks/checklist")),
-  "block-edit-profile": lazy(() => import("./blocks/edit-profile")),
-  "block-profile-photo": lazy(() => import("./blocks/profile-photo")),
-  "block-contacts": lazy(() => import("./blocks/contacts")),
-  "block-verify-code": lazy(() => import("./blocks/verify-code")),
-  "block-reauth": lazy(() => import("./blocks/reauth")),
-  "block-appearance": lazy(() => import("./blocks/appearance")),
-  "block-devices": lazy(() => import("./blocks/devices")),
-  "block-integrations": lazy(() => import("./blocks/integrations")),
-  "block-delete-workspace": lazy(() => import("./blocks/delete-workspace")),
-  "block-sign-in": lazy(() => import("./blocks/sign-in")),
-  "block-notifications": lazy(() => import("./blocks/notifications")),
-  "block-analytics": lazy(() => import("./blocks/analytics")),
-  "block-members": lazy(() => import("./blocks/members")),
-  "block-composer": lazy(() => import("./blocks/composer")),
-  "block-execution": lazy(() => import("./blocks/execution")),
-  "block-invoices": lazy(() => import("./blocks/invoices")),
-  "block-usage-limit": lazy(() => import("./blocks/usage-limit")),
-  "block-first-record": lazy(() => import("./blocks/first-record")),
-  "block-save-conflict": lazy(() => import("./blocks/save-conflict")),
-  "block-service-status": lazy(() => import("./blocks/service-status")),
-  "block-feedback": lazy(() => import("./blocks/feedback")),
-  "block-plans": lazy(() => import("./blocks/plans")),
-  "block-payment-methods": lazy(() => import("./blocks/payment-methods")),
-  "block-answer-comparison": lazy(() => import("./blocks/answer-comparison")),
-  "block-draft-review": lazy(() => import("./blocks/draft-review")),
-  "block-voice-query": lazy(() => import("./blocks/voice-query")),
-  "block-schedule": lazy(() => import("./blocks/schedule")),
-  "block-tasks": lazy(() => import("./blocks/tasks")),
-  "block-task-board": lazy(() => import("./blocks/task-board")),
-  "block-file-explorer": lazy(() => import("./blocks/file-explorer")),
-  "block-notes": lazy(() => import("./blocks/notes")),
-  "block-inbox": lazy(() => import("./blocks/inbox")),
-  "block-comments": lazy(() => import("./blocks/comments")),
-  "block-conversations": lazy(() => import("./blocks/conversations")),
-  "block-sharing": lazy(() => import("./blocks/sharing")),
-  "block-cited-answer": lazy(() => import("./blocks/cited-answer")),
-  "block-tool-history": lazy(() => import("./blocks/tool-history")),
-  "block-funnel": lazy(() => import("./blocks/funnel")),
-  "block-comparison": lazy(() => import("./blocks/comparison")),
-  "block-booking": lazy(() => import("./blocks/booking")),
-  "block-address": lazy(() => import("./blocks/address")),
-  "block-application": lazy(() => import("./blocks/application")),
-  "block-file-submit": lazy(() => import("./blocks/file-submit")),
-  "block-conditions": lazy(() => import("./blocks/conditions")),
-  "block-records": lazy(() => import("./blocks/records")),
-  "block-saved-filters": lazy(() => import("./blocks/saved-filters")),
-  "block-history": lazy(() => import("./blocks/history")),
-  "block-import-data": lazy(() => import("./blocks/import-data")),
-  "block-goal": lazy(() => import("./blocks/goal")),
-  "block-acquisition": lazy(() => import("./blocks/acquisition")),
-  "block-sidebar": lazy(() => import("./blocks/sidebar")),
-  "block-workspace-switcher": lazy(() => import("./blocks/workspace-switcher")),
-  "block-quick-command": lazy(() => import("./blocks/quick-command")),
-  "block-breadcrumbs": lazy(() => import("./blocks/breadcrumbs")),
-  "block-section-nav": lazy(() => import("./blocks/section-nav")),
+  "block-public-profile": lazy(
+    () => import("@/features/system/blocks/public-profile")
+  ),
+  "block-sign-up": lazy(() => import("@/features/system/blocks/sign-up")),
+  "block-reset-password": lazy(
+    () => import("@/features/system/blocks/reset-password")
+  ),
+  "block-create-workspace": lazy(
+    () => import("@/features/system/blocks/create-workspace")
+  ),
+  "block-invite-team": lazy(
+    () => import("@/features/system/blocks/invite-team")
+  ),
+  "block-interests": lazy(() => import("@/features/system/blocks/interests")),
+  "block-checklist": lazy(() => import("@/features/system/blocks/checklist")),
+  "block-edit-profile": lazy(
+    () => import("@/features/system/blocks/edit-profile")
+  ),
+  "block-profile-photo": lazy(
+    () => import("@/features/system/blocks/profile-photo")
+  ),
+  "block-contacts": lazy(() => import("@/features/system/blocks/contacts")),
+  "block-verify-code": lazy(
+    () => import("@/features/system/blocks/verify-code")
+  ),
+  "block-reauth": lazy(() => import("@/features/system/blocks/reauth")),
+  "block-appearance": lazy(() => import("@/features/system/blocks/appearance")),
+  "block-devices": lazy(() => import("@/features/system/blocks/devices")),
+  "block-integrations": lazy(
+    () => import("@/features/system/blocks/integrations")
+  ),
+  "block-delete-workspace": lazy(
+    () => import("@/features/system/blocks/delete-workspace")
+  ),
+  "block-sign-in": lazy(() => import("@/features/system/blocks/sign-in")),
+  "block-notifications": lazy(
+    () => import("@/features/system/blocks/notifications")
+  ),
+  "block-analytics": lazy(() => import("@/features/system/blocks/analytics")),
+  "block-members": lazy(() => import("@/features/system/blocks/members")),
+  "block-composer": lazy(() => import("@/features/system/blocks/composer")),
+  "block-execution": lazy(() => import("@/features/system/blocks/execution")),
+  "block-invoices": lazy(() => import("@/features/system/blocks/invoices")),
+  "block-usage-limit": lazy(
+    () => import("@/features/system/blocks/usage-limit")
+  ),
+  "block-first-record": lazy(
+    () => import("@/features/system/blocks/first-record")
+  ),
+  "block-save-conflict": lazy(
+    () => import("@/features/system/blocks/save-conflict")
+  ),
+  "block-service-status": lazy(
+    () => import("@/features/system/blocks/service-status")
+  ),
+  "block-feedback": lazy(() => import("@/features/system/blocks/feedback")),
+  "block-plans": lazy(() => import("@/features/system/blocks/plans")),
+  "block-payment-methods": lazy(
+    () => import("@/features/system/blocks/payment-methods")
+  ),
+  "block-answer-comparison": lazy(
+    () => import("@/features/system/blocks/answer-comparison")
+  ),
+  "block-draft-review": lazy(
+    () => import("@/features/system/blocks/draft-review")
+  ),
+  "block-voice-query": lazy(
+    () => import("@/features/system/blocks/voice-query")
+  ),
+  "block-schedule": lazy(() => import("@/features/system/blocks/schedule")),
+  "block-tasks": lazy(() => import("@/features/system/blocks/tasks")),
+  "block-task-board": lazy(() => import("@/features/system/blocks/task-board")),
+  "block-file-explorer": lazy(
+    () => import("@/features/system/blocks/file-explorer")
+  ),
+  "block-notes": lazy(() => import("@/features/system/blocks/notes")),
+  "block-inbox": lazy(() => import("@/features/system/blocks/inbox")),
+  "block-comments": lazy(() => import("@/features/system/blocks/comments")),
+  "block-conversations": lazy(
+    () => import("@/features/system/blocks/conversations")
+  ),
+  "block-sharing": lazy(() => import("@/features/system/blocks/sharing")),
+  "block-cited-answer": lazy(
+    () => import("@/features/system/blocks/cited-answer")
+  ),
+  "block-tool-history": lazy(
+    () => import("@/features/system/blocks/tool-history")
+  ),
+  "block-funnel": lazy(() => import("@/features/system/blocks/funnel")),
+  "block-comparison": lazy(() => import("@/features/system/blocks/comparison")),
+  "block-booking": lazy(() => import("@/features/system/blocks/booking")),
+  "block-address": lazy(() => import("@/features/system/blocks/address")),
+  "block-application": lazy(
+    () => import("@/features/system/blocks/application")
+  ),
+  "block-file-submit": lazy(
+    () => import("@/features/system/blocks/file-submit")
+  ),
+  "block-conditions": lazy(() => import("@/features/system/blocks/conditions")),
+  "block-records": lazy(() => import("@/features/system/blocks/records")),
+  "block-saved-filters": lazy(
+    () => import("@/features/system/blocks/saved-filters")
+  ),
+  "block-history": lazy(() => import("@/features/system/blocks/history")),
+  "block-import-data": lazy(
+    () => import("@/features/system/blocks/import-data")
+  ),
+  "block-goal": lazy(() => import("@/features/system/blocks/goal")),
+  "block-acquisition": lazy(
+    () => import("@/features/system/blocks/acquisition")
+  ),
+  "block-sidebar": lazy(() => import("@/features/system/blocks/sidebar")),
+  "block-workspace-switcher": lazy(
+    () => import("@/features/system/blocks/workspace-switcher")
+  ),
+  "block-quick-command": lazy(
+    () => import("@/features/system/blocks/quick-command")
+  ),
+  "block-breadcrumbs": lazy(
+    () => import("@/features/system/blocks/breadcrumbs")
+  ),
+  "block-section-nav": lazy(
+    () => import("@/features/system/blocks/section-nav")
+  ),
 }
 
 export const BlockView = memo(function BlockView({ item }: { item: Block }) {

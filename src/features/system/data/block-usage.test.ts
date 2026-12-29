@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 
-import registry from "../../../registry.json"
+import registry from "../../../../registry.json"
 import { indexBlockUsage, usedComponents } from "./block-usage"
 import { patterns } from "./showcase"
 

@@ -8,21 +8,29 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogTrigger } from "@/components/ui/dialog"
 import { Progress, ProgressCircle } from "@/components/ui/progress"
 import { catalog as playground } from "@/features/playground/catalog"
-
-import catalog from "./catalog.json"
-import { detailPath } from "./detail-path"
-import { examples } from "./examples"
+import catalog from "@/features/system/data/catalog.json"
 import {
   groupComponents,
   groupKey,
   groups,
   resolveGroup,
   showcaseSections,
-} from "./groups"
-import { exampleSource, options } from "./options"
-import { numberExamples, promoted, samples } from "./samples"
-import { scenarios } from "./scenarios"
-import { blockGroups, exhibitItems, exhibits, patterns } from "./showcase"
+} from "@/features/system/data/groups"
+import {
+  numberExamples,
+  promoted,
+  samples,
+} from "@/features/system/data/samples"
+import {
+  blockGroups,
+  exhibitItems,
+  exhibits,
+  patterns,
+} from "@/features/system/data/showcase"
+import { examples } from "@/features/system/examples"
+import { exampleSource, options } from "@/features/system/gallery/options"
+import { detailPath } from "@/features/system/navigation/detail-path"
+import { scenarios } from "@/features/system/scenarios"
 
 describe("studio component contracts", () => {
   it("keeps showcase routes distinct from MDX pages and resolves each pattern", () => {

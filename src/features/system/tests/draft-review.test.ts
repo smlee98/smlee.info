@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest"
 
-import { restoreSentence, reviseSentence } from "./blocks/draft-review"
+import {
+  restoreSentence,
+  reviseSentence,
+} from "@/features/system/blocks/draft-review"
 
 describe("sentence review", () => {
   it("does not undo an identical sentence typed in another location", () => {

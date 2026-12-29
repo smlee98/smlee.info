@@ -2,9 +2,9 @@ import Link from "next/link"
 import { ArrowRightIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { getComponentCollection } from "@/features/system/collection"
-import { FeaturedPreview } from "@/features/system/featured-preview"
-import { PreviewCollection } from "@/features/system/preview"
+import { getComponentCollection } from "@/features/system/data/collection"
+import { FeaturedPreview } from "@/features/system/preview/featured-preview"
+import { PreviewCollection } from "@/features/system/preview/preview-frame"
 
 import { Panel, PanelHeader, PanelTitle, PanelTitleSup } from "./panel"
 import { PanelTitleCopy } from "./panel-title-copy"

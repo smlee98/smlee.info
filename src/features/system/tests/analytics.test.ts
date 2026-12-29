@@ -3,14 +3,13 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
 import { AreaChart, chartTicks } from "@/components/ui/chart"
-
 import Analytics, {
   analyticsPeriods,
   analyticsSummary,
   closestPeriodPoint,
-} from "./blocks/analytics"
-import { comparePeriods } from "./blocks/comparison"
-import { GoalProgress } from "./blocks/goal"
+} from "@/features/system/blocks/analytics"
+import { comparePeriods } from "@/features/system/blocks/comparison"
+import { GoalProgress } from "@/features/system/blocks/goal"
 
 describe("period and goal boundaries", () => {
   it("aligns unequal periods by day number without filling missing days with zeros", () => {

@@ -4,12 +4,12 @@ import type { CollectionPage, WithContext } from "schema-dts"
 import { JSON_LD_ID } from "@/config/json-ld"
 import { jsonLdBreadcrumbList, JsonLdScript } from "@/lib/json-ld"
 import { absoluteUrl } from "@/lib/utils"
-import { getComponentCollection } from "@/features/system/collection"
+import { getComponentCollection } from "@/features/system/data/collection"
 import {
   exhibitItems,
   exhibits,
   type Exhibit,
-} from "@/features/system/showcase"
+} from "@/features/system/data/showcase"
 
 const description = "직접 써 보고, 마음에 들면 코드를 가져가세요."
 export function sectionMetadata(id: Exhibit): Metadata {

@@ -5,11 +5,11 @@ import {
   encodeDraft,
   settings,
 } from "@/features/playground/catalog"
+import { groupComponents } from "@/features/system/data/groups"
+import { patterns } from "@/features/system/data/showcase"
+import { detailPath } from "@/features/system/navigation/detail-path"
 
-import { detailPath } from "./detail-path"
-import { groupComponents } from "./groups"
 import { highlightRange, normalize, searchItems } from "./search"
-import { patterns } from "./showcase"
 
 it("matches Korean initials, synonyms and a single typo without widening literal hits", () => {
   const find = (term: string) =>

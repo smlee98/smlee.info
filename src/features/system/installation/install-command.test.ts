@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs"
 import { expect, it } from "vitest"
 
+import { exampleSource } from "@/features/system/gallery/options"
+
 import { installCommand } from "./install-command"
-import { exampleSource } from "./options"
 
 it("keeps the registry target and version across CLI runners", () => {
   const target = "shadcn@latest add https://smlee.info/r/demo-button.json"

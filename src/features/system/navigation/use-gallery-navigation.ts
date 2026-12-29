@@ -11,14 +11,15 @@ import type { Route } from "next"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { createLoader, parseAsString, useQueryStates } from "nuqs"
 
+import { numberExamples } from "@/features/system/data/samples"
+import { exhibits, type Exhibit } from "@/features/system/data/showcase"
+
 import { detailPath } from "./detail-path"
 import {
   consumeGalleryRequest,
   requestFor,
   subscribeToGalleryRequest,
 } from "./gallery-request"
-import { numberExamples } from "./samples"
-import { exhibits, type Exhibit } from "./showcase"
 
 const editable = {
   q: parseAsString.withDefault(""),

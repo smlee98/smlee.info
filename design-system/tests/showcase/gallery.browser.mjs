@@ -10,7 +10,7 @@ const root = process.env.SITE_URL ?? "http://127.0.0.1:3174"
 const dir = process.env.SML_REVIEW_DIR ?? ".omx/hero/local"
 const catalog = JSON.parse(
   fs.readFileSync(
-    new URL("../../../src/features/system/catalog.json", import.meta.url),
+    new URL("../../../src/features/system/data/catalog.json", import.meta.url),
     "utf8"
   )
 )

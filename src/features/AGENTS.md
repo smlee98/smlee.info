@@ -20,6 +20,14 @@
 | `pdf/`         | 이력서와 포트폴리오 PDF 렌더링                                                |
 | `preview/`     | 출력 문서 미리보기                                                            |
 
+## 컴포넌트 갤러리
+
+- `system/gallery/`는 목록과 탭, 화면 설정을 조립한다. 검색과 단축키는 `search/`, URL·스크롤 복원은 `navigation/`에서 관리한다.
+- `system/detail/`은 상세 화면, `preview/`는 미리보기, `installation/`은 예제 소스와 설치 명령을 담당한다.
+- `system/data/catalog.json`과 `system/examples/`를 바꾼 후 `node design-system/scripts/sync.mjs`로 예제 로더를 갱신한다. 블록 목록은 `system/data/showcase.ts`, 구현은 `system/blocks/`에 둔다.
+- `system/data/block-usage.server.ts`는 레지스트리 원문을 서버에서만 읽는다. 클라이언트에는 연관 항목만 전달한다.
+- [검수 안내](../../design-system/README.md)에서 기능별 브라우저 검사를 확인한다.
+
 ## For AI Agents
 
 ### Working In This Directory

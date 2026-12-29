@@ -4,8 +4,8 @@ import { useId, useState } from "react"
 import Link from "next/link"
 import { ArrowUpRight, ChevronDown } from "lucide-react"
 
-import { detailPath } from "./detail-path"
-import { patterns, type Block } from "./showcase"
+import { patterns, type Block } from "@/features/system/data/showcase"
+import { detailPath } from "@/features/system/navigation/detail-path"
 
 const blocks = new Map<string, Block>(
   patterns.blocks.map((block) => [block.slug, block])

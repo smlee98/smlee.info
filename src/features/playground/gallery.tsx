@@ -1,6 +1,6 @@
 "use client"
 
-import { PreviewFrame } from "@/features/system/preview"
+import { PreviewFrame } from "@/features/system/preview/preview-frame"
 
 import { catalog } from "./catalog"
 import { CardPreview } from "./controls"

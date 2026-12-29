@@ -1,6 +1,7 @@
+import type { Usage } from "@/features/system/installation/usage"
+
 import catalog from "./catalog.json"
 import { patterns } from "./showcase"
-import type { Usage } from "./usage"
 
 // Some public gallery names describe a pattern rather than its JSX export.
 const catalogAliases = new Map([

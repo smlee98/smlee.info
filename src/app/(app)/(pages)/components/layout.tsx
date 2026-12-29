@@ -1,8 +1,8 @@
 import { Suspense, type ReactNode } from "react"
 
 import { Skeleton } from "@/components/sml/skeleton"
-import { getRelatedBlocks } from "@/features/system/block-usage.server"
-import { getComponentCollection } from "@/features/system/collection"
+import { getRelatedBlocks } from "@/features/system/data/block-usage.server"
+import { getComponentCollection } from "@/features/system/data/collection"
 import { SystemGallery } from "@/features/system/gallery"
 
 export default function ShowcaseLayout({ children }: { children: ReactNode }) {

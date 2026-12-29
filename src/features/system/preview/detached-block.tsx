@@ -4,9 +4,9 @@ import { useLayoutEffect } from "react"
 import { useSearchParams } from "next/navigation"
 
 import { palette } from "@/config/studio"
+import type { Block } from "@/features/system/data/showcase"
 
 import { BlockStage } from "./block-preview"
-import type { Block } from "./showcase"
 
 export function DetachedBlock({ item }: { item: Block }) {
   const query = useSearchParams()
