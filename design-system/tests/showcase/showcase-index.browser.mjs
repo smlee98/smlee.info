@@ -1,0 +1,325 @@
+import assert from "node:assert/strict"
+import fs from "node:fs"
+import { createRequire } from "node:module"
+
+const { chromium } = createRequire(
+  new URL("../../../apps/brand-film/package.json", import.meta.url)
+)("playwright-core")
+const site = process.env.SITE_URL ?? "http://127.0.0.1:3174"
+// The reference list is a snapshot of the original brief, not the live catalog.
+const reference = fs.readFileSync(
+  new URL("../../docs/components/REFERENCE.md", import.meta.url),
+  "utf8"
+)
+const expected = new Map()
+const originals = new Map()
+for (const [, category, ids] of reference.matchAll(
+  /^\|\s+([^|]+?)\s+\|\s+([A-Z][a-zA-Z0-9, ]*)\s+\|$/gm
+)) {
+  if (ids.trim() === "ID") continue
+  for (const sourceId of ids.trim().split(", ")) {
+    const slug = sourceId
+      .replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2")
+      .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+      .toLowerCase()
+    assert.ok(category && !expected.has(slug), sourceId)
+    expected.set(slug, category.trim())
+    originals.set(slug, { sourceId })
+  }
+}
+assert.equal(originals.size, 148)
+
+// Snapshot of components already in the gallery before the HeroUI inventory.
+// Do not derive these or the original IDs from the implementation under test.
+const extras = {
+  "text-flip": "타이포그래피",
+  "icon-swap": "미디어",
+  "dot-grid-spotlight": "유틸리티",
+  "number-roll": "피드백",
+  "thinking-indicator": "AI",
+  "bookmark-button": "버튼",
+  "copy-button": "버튼",
+  "progress-ring": "피드백",
+  "middle-truncation": "타이포그래피",
+  "chevrons-up-down-icon": "미디어",
+  haptic: "피드백",
+  "github-contributions": "차트",
+}
+assert.equal(Object.keys(extras).length, 12)
+for (const [slug, group] of Object.entries(extras)) {
+  assert.ok(!expected.has(slug), slug)
+  expected.set(slug, group)
+}
+
+// Snapshot from SCENARIO-AUDIT.md. These are query-based details, not the
+// pre-existing MDX routes, nor items from the original 148-entry appendix.
+const promoted = new Map([
+  [
+    "bottom-tab",
+    { sourceId: "BottomTab", group: "탐색", title: "하단 내비게이션" },
+  ],
+  [
+    "check-result",
+    { sourceId: "CheckResult", group: "피드백", title: "완료 표시" },
+  ],
+  [
+    "flip-card",
+    { sourceId: "FlipCard", group: "데이터 표시", title: "양면 카드" },
+  ],
+  [
+    "text-typing",
+    { sourceId: "TextTyping", group: "타이포그래피", title: "한글 타이핑" },
+  ],
+  [
+    "text-reveal",
+    { sourceId: "TextReveal", group: "타이포그래피", title: "문구 등장" },
+  ],
+  [
+    "streaming-text",
+    { sourceId: "StreamingText", group: "AI", title: "점진적 응답" },
+  ],
+  [
+    "scroll-header",
+    { sourceId: "ScrollHeader", group: "탐색", title: "스크롤 고정 제목" },
+  ],
+  [
+    "scroll-reveal",
+    { sourceId: "ScrollReveal", group: "유틸리티", title: "스크롤 등장" },
+  ],
+  [
+    "marquee",
+    { sourceId: "Marquee", group: "데이터 표시", title: "흐르는 목록" },
+  ],
+])
+assert.equal(promoted.size, 9)
+for (const [slug, { group }] of promoted) {
+  assert.ok(!expected.has(slug), slug)
+  expected.set(slug, group)
+}
+const queryDetails = new Map([...originals, ...promoted])
+// These variants still have direct detail routes, but numeric interactions
+// are found under NumberRoll and NumberValue in the browsable index.
+const hiddenDetails = new Map([
+  ["number-field", "예산 입력"],
+  ["number-stepper", "수량 변경"],
+])
+for (const slug of hiddenDetails.keys()) assert.ok(expected.delete(slug), slug)
+assert.equal(expected.size, 167)
+assert.equal(queryDetails.size, 157)
+const groups = Map.groupBy(expected.keys(), (slug) => expected.get(slug))
+assert.equal(groups.size, 18)
+
+const browser = await chromium.launch({
+  executablePath:
+    process.env.CHROME_PATH ??
+    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+})
+const errors = []
+const newPage = async () => {
+  const p = await browser.newPage({ viewport: { width: 1440, height: 940 } })
+  p.setDefaultTimeout(16000)
+  p.on("pageerror", (error) => errors.push(error.message))
+  return p
+}
+async function open(page, params = {}) {
+  const url = new URL(
+    params.component ? "/components/view/" + params.component : "/components",
+    site
+  )
+  for (const [key, value] of Object.entries(params))
+    if (key !== "component") url.searchParams.set(key, value)
+  const response = await page.goto(url.href, {
+    waitUntil: "domcontentloaded",
+    timeout: 60000,
+  })
+  assert.equal(response.status(), 200, url.href)
+}
+const actual = (page) =>
+  page
+    .locator("[data-demo]")
+    .evaluateAll((items) => items.map((item) => item.dataset.demo))
+async function assertCards(page, slugs, label) {
+  const sorted = [...slugs].sort()
+  // A debounced search can swap equally sized sets; wait for the requested
+  // inventory, not only its length.
+  await page
+    .waitForFunction(
+      (expected) =>
+        Array.from(
+          document.querySelectorAll("[data-demo]"),
+          (card) => card.dataset.demo
+        )
+          .sort()
+          .join(",") === expected,
+      sorted.join(",")
+    )
+    .catch(async (err) => {
+      const got = await actual(page)
+      const missing = sorted.filter((slug) => !got.includes(slug))
+      const unexpected = got.filter((slug) => !sorted.includes(slug))
+      throw new Error(
+        `${label}: expected ${sorted.length}, got ${got.length}; missing [${missing}], unexpected [${unexpected}]`,
+        { cause: err }
+      )
+    })
+  assert.deepEqual((await actual(page)).sort(), sorted, label)
+}
+const summary = {
+  appendix: originals.size,
+  extras: Object.keys(extras).length,
+  promoted: promoted.size,
+  hidden: hiddenDetails.size,
+  all: expected.size,
+  filters: {},
+  search: {},
+  details: { system: 0, legacy: 0, promoted: 0 },
+}
+try {
+  const page = await newPage()
+  await open(page)
+  await assertCards(page, expected.keys(), "all cards")
+  assert.deepEqual((await actual(page)).slice(0, 6), [
+    "button",
+    "switch",
+    "bottom-tab",
+    "number-roll",
+    "check-result",
+    "line-chart",
+  ])
+  const entries = await page
+    .locator("[data-demo]")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => [
+        node.dataset.demo,
+        node.querySelector(".showcase-caption > span")?.textContent,
+        node.querySelector("[data-show-code] [lang=en]")?.textContent ??
+          node.querySelector("a[href^='/components/']")?.getAttribute("href"),
+      ])
+    )
+  const titles = new Map(hiddenDetails)
+  for (const [slug, title, caption] of entries) {
+    assert.ok(title?.trim(), slug)
+    titles.set(slug, title)
+    assert.equal(
+      caption,
+      queryDetails.get(slug)?.sourceId ?? "/components/" + slug
+    )
+    if (Object.hasOwn(extras, slug)) summary.details.legacy++
+    if (promoted.has(slug)) assert.equal(title, promoted.get(slug).title)
+  }
+  const filter = page.getByRole("tablist", { name: "컴포넌트 분류" })
+  for (const [group, slugs] of groups) {
+    await filter.getByRole("tab", { name: group, exact: true }).click()
+    await assertCards(page, slugs, group)
+    assert.deepEqual(
+      await page
+        .locator("[data-component-group]")
+        .evaluateAll((nodes) =>
+          nodes.map((node) => node.getAttribute("data-component-group"))
+        ),
+      [group]
+    )
+    summary.filters[group] = {
+      system: slugs.filter((slug) => originals.has(slug)).length,
+      legacy: slugs.filter((slug) => Object.hasOwn(extras, slug)).length,
+      promoted: slugs.filter((slug) => promoted.has(slug)).length,
+      total: slugs.length,
+    }
+  }
+  await filter.getByRole("tab", { name: "전체", exact: true }).click()
+  await assertCards(page, expected.keys(), "restored")
+  const search = page.getByRole("searchbox", { name: "컴포넌트 검색" })
+  for (const [query, slug] of [
+    ["고객에게없는검색어", null],
+    ["DATE RANGE PICKER", "date-range-picker"],
+    ["즐겨찾기", "bookmark-button"],
+    ["할 일 체크".normalize("NFD"), "checkbox"],
+    ["파형 탐색", "waveform"],
+    ["BottomTab", "bottom-tab"],
+    ["하단 내비게이션", "bottom-tab"],
+    ["CheckRing", "check-result"],
+    ["StickyNavigation", "scroll-header"],
+    ["TextStagger", "text-reveal"],
+    ["MarqueeCross", "marquee"],
+  ]) {
+    await search.fill(query)
+    if (!slug) {
+      await page
+        .getByText("조건에 맞는 컴포넌트가 없어요.", { exact: false })
+        .first()
+        .waitFor()
+      await assertCards(page, [], query)
+    } else await page.locator('[data-demo="' + slug + '"]').waitFor()
+    summary.search[query.normalize("NFC")] = (await actual(page)).length
+  }
+  for (const [query, slug] of [
+    ["NumberStepper", "number-roll"],
+    ["NumberField", "number-value"],
+  ]) {
+    await search.fill(query)
+    await assertCards(page, [slug], query)
+    summary.search[query] = (await actual(page)).length
+  }
+  await search.fill("NumberRoll")
+  await assertCards(page, ["number-roll", "number-value"], "NumberRoll")
+  assert.equal((await actual(page))[0], "number-roll")
+  summary.search.NumberRoll = (await actual(page)).length
+  await search.clear()
+  await assertCards(page, expected.keys(), "search cleared")
+  await page.locator('[data-demo="button"] [data-show-code]').click()
+  await page.waitForURL((url) => url.pathname === "/components/view/button")
+  await page.getByRole("button", { name: "목록으로" }).click()
+  await assertCards(page, expected.keys(), "detail back")
+  await page.close()
+
+  // Real detail pages, including the dynamic example and the registry source
+  // loaded by the detail panel. Keep workers bounded to avoid dev-server load.
+  const pending = [...queryDetails.entries()]
+  await Promise.all(
+    Array.from({ length: 3 }, async () => {
+      const p = await newPage()
+      try {
+        while (pending.length) {
+          const [slug, { sourceId }] = pending.shift()
+          await open(p, { component: slug })
+          const heading = p.locator("#component-heading")
+          await heading.waitFor()
+          const text = await heading.innerText()
+          assert.ok(
+            text.includes(sourceId) && text.includes(titles.get(slug)),
+            slug + ": " + text
+          )
+          const frame = p.locator(
+            '[data-ui-demo="' + slug + '"][data-detail="true"]'
+          )
+          await frame.waitFor()
+          await p.waitForFunction((id) => {
+            const example = document.querySelector(
+              '[data-ui-demo="' + id + '"]'
+            )
+            return (
+              example?.children.length &&
+              !example.querySelector("[data-preview-loading]") &&
+              !example.firstElementChild?.textContent.startsWith("불러오는 중")
+            )
+          }, slug)
+          await p
+            .locator("article pre")
+            .filter({ hasText: "export default function Example" })
+            .waitFor()
+          if (promoted.has(slug)) summary.details.promoted++
+          else summary.details.system++
+        }
+      } finally {
+        await p.close()
+      }
+    })
+  )
+  assert.equal(summary.details.system, originals.size)
+  assert.equal(summary.details.legacy, Object.keys(extras).length)
+  assert.equal(summary.details.promoted, promoted.size)
+  assert.deepEqual(errors, [])
+  console.log(JSON.stringify(summary, null, 2))
+} finally {
+  await browser.close()
+}

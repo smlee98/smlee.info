@@ -25,14 +25,14 @@
 
 ## 프로젝트 구조
 
-| 경로                                           | 관리하는 내용                                                        |
-| ---------------------------------------------- | -------------------------------------------------------------------- |
-| `src/app/`                                     | 화면과 공개 라우트                                                   |
-| `src/features/`                                | 프로필과 경력, 블로그와 MDX 원본, PDF, 컴포넌트 갤러리와 디자인 기준 |
-| `src/components/`                              | 사이트 공용 화면과 UI 원본, SML 컴포넌트                             |
-| `src/registry/`, `src/scripts/`                | 공개 컴포넌트와 설치용 레지스트리 생성 도구                          |
-| [디자인 시스템](design-system/VERIFICATION.md) | 디자인 기준과 브라우저 검수 방법                                     |
-| [브랜드 필름](apps/brand-film/README.md)       | V5 영상 제작과 홈 재생 검수                                          |
+| 경로                                     | 관리하는 내용                                                        |
+| ---------------------------------------- | -------------------------------------------------------------------- |
+| `src/app/`                               | 화면과 공개 라우트                                                   |
+| `src/features/`                          | 프로필과 경력, 블로그와 MDX 원본, PDF, 컴포넌트 갤러리와 디자인 기준 |
+| `src/components/`                        | 사이트 공용 화면과 UI 원본, SML 컴포넌트                             |
+| `src/registry/`, `src/scripts/`          | 공개 컴포넌트와 설치용 레지스트리 생성 도구                          |
+| [디자인 시스템](design-system/README.md) | 디자인 기준과 브라우저 검수 방법                                     |
+| [브랜드 필름](apps/brand-film/README.md) | V5 영상 제작과 홈 재생 검수                                          |
 
 `registry.json`, `public/r/`, `src/registry/__index__.tsx`, `src/registry/transformed/`는 `yarn registry:build`로 갱신해요. 홈페이지에서 재생하는 영상은 `public/brand-film/v5/`에 있어요.
 
@@ -84,4 +84,4 @@ Next.js 16 (App Router) · React 19 · Tailwind CSS v4 · shadcn/ui (Radix UI + 
 
 ## License
 
-코드는 [MIT](./LICENSE)예요 — 마음껏 가져가세요. 다만 글과 프로필·경력 같은 개인 데이터는 제 이야기니까, 포크하실 때는 여러분의 이야기로 채워주세요.
+코드는 [MIT](LICENSE)예요 — 마음껏 가져가세요. 다만 글과 프로필·경력 같은 개인 데이터는 제 이야기니까, 포크하실 때는 여러분의 이야기로 채워주세요.

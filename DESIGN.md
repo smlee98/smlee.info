@@ -4,7 +4,7 @@
 
 상태: 적용 중 · 2026-12-24 · 범위: `/components`, 컴포넌트·블록 상세, `/foundations`, 설치되는 공통 UI.
 
-[검수 목록](design-system/REFERENCE.md)은 구성 범위와 공식 문서, [적용 보고서](design-system/SHOWCASE.md)는 구현 범위와 검증 기록이다. 실제 수치는 [제품 토큰](src/styles/primitives.css)과 [쇼케이스 스타일](src/styles/system.css)에서 관리한다.
+[검수 목록](design-system/docs/components/REFERENCE.md)은 구성 범위와 공식 문서, [적용 보고서](design-system/docs/components/SHOWCASE.md)는 구현 범위와 검증 기록이다. 실제 수치는 [제품 토큰](src/styles/primitives.css)과 [쇼케이스 스타일](src/styles/system.css)에서 관리한다.
 
 ## Brand
 
@@ -34,7 +34,7 @@
 - [Apple의 인터랙션 강연](https://developer.apple.com/videos/play/wwdc2018/803/)을 참고해 도중에 반대로 입력해도 현재 위치에서 방향을 바꾸도록 한다. 히트 영역은 움직이지 않는다.
 - [토스의 디자인 시스템](https://toss.tech/article/toss-design-system)과 [인터랙션 디자인](https://toss.tech/article/1st_interaction_designer)을 참고해 화면 장식보다 입력과 결과 사이의 관계를 먼저 설계한다.
 - [HeroUI](https://heroui.com/en/docs/react/components)는 기능 범위와 분류의 참고점이다. 프로젝트의 shadcn/ui 조합 방식과 Radix의 키보드 조작을 유지한다.
-- [assistant-ui](https://www.assistant-ui.com/elements)는 [AI 그룹](design-system/intelligence.md)의 대화 흐름과 정보 배치를 참고한다. 입력과 본문을 먼저 보여 주고, 진행 과정과 출처는 필요할 때 펼친다. 색·타이포그래피·모션은 다른 그룹과 같은 제품 토큰을 쓴다.
+- [assistant-ui](https://www.assistant-ui.com/elements)는 [AI 그룹](design-system/docs/components/intelligence.md)의 대화 흐름과 정보 배치를 참고한다. 입력과 본문을 먼저 보여 주고, 진행 과정과 출처는 필요할 때 펼친다. 색·타이포그래피·모션은 다른 그룹과 같은 제품 토큰을 쓴다.
 
 ## Visual language
 
@@ -68,7 +68,7 @@
 
 ## Implementation constraints
 
-공통 스타일은 설치 결과에도 포함한다. 전시 배경·배치·고정 검색·가상 응답은 제품 코드에 넣지 않는다. 예제마다 지연 로딩 경계를 유지하고, 레퍼런스 캡처는 배포하지 않는다. 등록과 검수는 [적용 보고서](design-system/SHOWCASE.md)를 따른다.
+공통 스타일은 설치 결과에도 포함한다. 전시 배경·배치·고정 검색·가상 응답은 제품 코드에 넣지 않는다. 예제마다 지연 로딩 경계를 유지하고, 레퍼런스 캡처는 배포하지 않는다. 등록과 검수는 [적용 보고서](design-system/docs/components/SHOWCASE.md)를 따른다.
 
 ## Open questions
 
