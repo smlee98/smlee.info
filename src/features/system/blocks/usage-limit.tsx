@@ -6,9 +6,9 @@ import { Gauge } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { NumberValue } from "@/components/ui/number-value"
 import { Progress } from "@/components/ui/progress"
-import { Slider } from "@/components/ui/slider"
-import { Switch } from "@/components/ui/switch"
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { Segment, SegmentItem } from "@/components/sml/segment"
+import { Slider } from "@/components/sml/slider"
+import { Switch } from "@/components/sml/switch"
 
 const format = new Intl.NumberFormat("ko-KR")
 
@@ -47,19 +47,21 @@ export default function Example() {
             사용량 한도
           </h3>
         </div>
-        <ToggleGroup
+        <Segment
           type="single"
           aria-label="사용량 예시"
           value={mode}
           onValueChange={(value) => {
             if (value) setMode(value)
           }}
-          size="sm"
-          className="mt-1 max-w-full @min-[26rem]:mt-0"
+
+          className="mt-1 w-44 @min-[26rem]:mt-0"
         >
-          <ToggleGroupItem value="current">현재</ToggleGroupItem>
-          <ToggleGroupItem value="over">초과 예시</ToggleGroupItem>
-        </ToggleGroup>
+          <SegmentItem className="flex-none" value="current">
+            현재
+          </SegmentItem>
+          <SegmentItem value="over">초과 예시</SegmentItem>
+        </Segment>
       </header>
       <div className="mt-4 grid min-w-0 gap-3 @min-[34rem]:grid-cols-[1.05fr_1fr]">
         <div className="min-w-0 rounded-2xl border border-border/65 bg-muted/30 p-4">

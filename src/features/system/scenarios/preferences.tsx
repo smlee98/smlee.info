@@ -24,7 +24,7 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { Switch } from "@/components/ui/switch"
+import { Switch } from "@/components/sml/switch"
 
 const periods = ["바로 받기", "하루에 한 번", "일주일에 한 번"]
 export default function Example() {

@@ -5,8 +5,8 @@ import { Bell, Check, FileText, Layers3, LayoutGrid } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { BottomTab } from "@/components/ui/lab-navigation"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { BottomTab } from "@/components/sml/bottom-tab"
 
 const sections = [
   { value: "overview", label: "개요", Icon: LayoutGrid },

@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react"
 
-import { Skeleton } from "@/components/ui/skeleton"
+import { Skeleton } from "@/components/sml/skeleton"
 import { getRelatedBlocks } from "@/features/system/block-usage.server"
 import { getComponentCollection } from "@/features/system/collection"
 import { SystemGallery } from "@/features/system/gallery"

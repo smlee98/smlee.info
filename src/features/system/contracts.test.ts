@@ -328,6 +328,7 @@ describe("studio component contracts", () => {
     for (const { slug } of catalog) verify("demo-" + slug, [])
     for (const { slug } of patterns.blocks) verify("demo-" + slug, [])
     for (const slug of Object.keys(scenarios)) verify("demo-" + slug, [])
+    for (const name of ["switch", "slider", "lab-navigation"]) verify(name, [])
     expect([...visited].sort()).toEqual(registered.sort())
   })
 })

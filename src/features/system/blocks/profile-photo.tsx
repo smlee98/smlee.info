@@ -8,7 +8,7 @@ import { useSingleRequest } from "@/hooks/use-single-request"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import { DropZone } from "@/components/ui/drop-zone"
-import { Slider } from "@/components/ui/slider"
+import { Slider } from "@/components/sml/slider"
 
 export type ProfilePhoto = { file: File; zoom: number }
 const formats = ["image/jpeg", "image/png", "image/webp"]

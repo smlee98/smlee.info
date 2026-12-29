@@ -42,14 +42,15 @@ const tasks = names.map((label, index) => ({
 
 export default function Example() {
   const [rows, setRows] = useState(tasks)
+  const done = rows.filter((row) => row.status === "완료").length
   return (
     <div className="grid w-full max-w-xl gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 px-1">
         <strong className="text-sm font-semibold tracking-tight">
           출시 전 점검
         </strong>
-        <span className="text-xs text-muted-foreground">
-          이름을 눌러 수정해요
+        <span className="text-xs font-medium text-muted-foreground tabular-nums">
+          남은 항목 {rows.length - done}개
         </span>
       </div>
       <DataGrid
@@ -77,6 +78,9 @@ export default function Example() {
           )
         }
       />
+      <p className="text-xs text-muted-foreground">
+        이름을 눌러 수정하고 Esc로 취소해요.
+      </p>
     </div>
   )
 }

@@ -42,8 +42,8 @@ export default function Example() {
       return `"use client"
 
 import { useState } from "react"
-// 진행률을 조절하려면 @smlee/slider도 함께 설치해 주세요.
-import { Slider } from "@/components/ui/slider"
+// 진행률을 조절하려면 @smlee/sml-slider도 함께 설치해 주세요.
+import { Slider } from "@/components/sml/slider"
 import { ProgressRing } from "@/components/progress-ring"
 
 export default function Example() {

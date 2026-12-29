@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 
-import { Slider } from "@/components/ui/slider"
+import { Slider } from "@/components/sml/slider"
 
 export default function Example({
   step = 1,
@@ -15,7 +15,7 @@ export default function Example({
     Math.max(lower + step, Math.round(selection[1] / step) * step),
   ]
   return (
-    <div className="grid w-full max-w-56 gap-1.5">
+    <div className="grid w-full max-w-56 gap-7">
       <div className="flex justify-between text-sm">
         <span className="inline-flex items-center gap-2">
           밝기 범위
@@ -32,7 +32,7 @@ export default function Example({
             ))}
           </span>
         </span>
-        <output className="text-muted-foreground tabular-nums">
+        <output className="font-semibold tabular-nums">
           {values.join("–")}%
         </output>
       </div>

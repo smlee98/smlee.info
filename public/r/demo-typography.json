@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/typography.tsx",
-      "content": "\"use client\"\n\nimport { Typography } from \"@/components/ui/typography-text\"\n\nexport default function Example({\n  title = \"작은 변화의 시작\",\n}: { title?: string } = {}) {\n  return (\n    <article className=\"grid max-w-64 min-w-0 gap-2\">\n      <Typography as=\"h2\">{title}</Typography>\n      <Typography>\n        저장할 때 <Typography as=\"code\">Button</Typography>이 달라져요.\n      </Typography>\n      <Typography as=\"small\">\n        <time dateTime=\"2026-12-23\">2026년 12월 23일</time>\n      </Typography>\n    </article>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Typography } from \"@/components/ui/typography-text\"\n\nexport default function Example({\n  title = \"작은 변화의 시작\",\n}: { title?: string } = {}) {\n  return (\n    <article className=\"grid max-w-64 min-w-0 gap-2\">\n      <Typography as=\"h2\">{title}</Typography>\n      <Typography>\n        저장할 때{\" \"}\n        <Typography as=\"code\" className=\"me-0.5\">\n          Button\n        </Typography>\n        이 달라져요.\n      </Typography>\n      <Typography as=\"small\">\n        <time dateTime=\"2026-12-23\">2026년 12월 23일</time>\n      </Typography>\n    </article>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/typography.tsx"
     }
@@ -21,7 +21,8 @@
         "name": "Typography",
         "path": "@/components/ui/typography-text",
         "props": [
-          "as"
+          "as",
+          "className"
         ]
       }
     ],

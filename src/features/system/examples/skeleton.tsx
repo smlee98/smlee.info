@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 
 import { usePendingFocus } from "@/hooks/use-pending-focus"
 import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
+import { Skeleton } from "@/components/sml/skeleton"
 
 export default function Example({ delay = 1250 }: { delay?: number } = {}) {
   const [busy, setBusy] = useState(false)

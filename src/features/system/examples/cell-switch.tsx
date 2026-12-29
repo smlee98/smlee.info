@@ -1,7 +1,7 @@
 "use client"
 
-import { Switch } from "@/components/ui/switch"
 import { PropertyTable } from "@/components/ui/table"
+import { Switch } from "@/components/sml/switch"
 
 export default function Example() {
   return (

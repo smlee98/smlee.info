@@ -1,6 +1,6 @@
 "use client"
 
-import { Switch } from "@/components/ui/switch"
+import { Switch } from "@/components/sml/switch"
 
 export default function Example({
   size = "default",

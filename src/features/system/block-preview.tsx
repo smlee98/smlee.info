@@ -21,8 +21,8 @@ import {
   Tablet,
 } from "lucide-react"
 
-import { Slider } from "@/components/ui/slider"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { Slider } from "@/components/sml/slider"
 
 import { usedComponents } from "./block-usage"
 import { detailPath } from "./detail-path"

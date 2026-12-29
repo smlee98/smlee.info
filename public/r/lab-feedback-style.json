@@ -336,18 +336,18 @@
       "[data-slot=\"lab-digit-leaving\"]": {
         "animation": "lab-count-out 450ms cubic-bezier(0.2, 0.75, 0.2, 1) forwards"
       },
-      "[data-slot=\"skeleton\"]": {
+      "[data-sml-skeleton]": {
         "background-image": "linear-gradient(\n      105deg,\n      transparent 32%,\n      var(--lab-shine-color, rgb(255 255 255 / 0.7)) 50%,\n      transparent 68%\n    )",
         "background-size": "250% 100%",
         "animation": "lab-skeleton 1200ms linear\n      var(--lab-skeleton-repetitions, infinite)"
       },
-      ".dark [data-slot=\"skeleton\"]": {
+      ".dark [data-sml-skeleton]": {
         "--lab-shine-color": "rgb(255 255 255 / 0.07)"
       },
       "[data-slot=\"lab-skeleton-group\"]": {
         "clip-path": "inset(0)"
       },
-      "[data-slot=\"lab-skeleton-group\"] [data-slot=\"skeleton\"]": {
+      "[data-slot=\"lab-skeleton-group\"] [data-sml-skeleton]": {
         "animation": "none",
         "background-image": "none"
       },

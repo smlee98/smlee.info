@@ -19,7 +19,12 @@ beforeAll(() => {
     "lab-feedback",
     "floating-field",
   ]
-  api = createPublicApi(modules.map((name) => "@/components/ui/" + name))
+  api = createPublicApi([
+    ...modules.map((name) => "@/components/ui/" + name),
+    "@/components/sml/switch",
+    "@/components/sml/bottom-tab",
+    "@/components/sml/slider",
+  ])
 }, 30_000)
 
 function field(module: string, name: string, prop: string) {
@@ -31,6 +36,18 @@ function field(module: string, name: string, prop: string) {
 }
 
 describe("showcase public API", () => {
+  it("resolves custom controls independently of the original UI paths", () => {
+    for (const [slug, name, prop] of [
+      ["switch", "Switch", "onCheckedChange"],
+      ["bottom-tab", "BottomTab", "onValueChange"],
+      ["slider", "Slider", "labels"],
+    ]) {
+      const path = "@/components/sml/" + slug
+      expect(
+        api({ path, name, props: [prop] }).fields.map((f) => f.name)
+      ).toContain(prop)
+    }
+  })
   it("resolves variant unions and product defaults instead of demo settings", () => {
     expect(field("button", "Button", "size")).toMatchObject({
       optional: true,

@@ -51,14 +51,28 @@ try {
     const nav = lab("BottomTab")
     const first = nav.getByRole("button", { name: "홈", exact: true })
     const last = nav.getByRole("button", { name: "설정", exact: true })
-    const pill = nav.locator("[aria-hidden=true]").first()
+    const pill = nav.locator('[data-slot="lab-bottom-selection"]')
+    const start = await pill.boundingBox()
+    const end = await last.boundingBox()
     await last.press("Space")
     assert.equal(await last.getAttribute("aria-current"), "page")
     if (!reduced) {
-      const t1 = await pill.evaluate((el) => getComputedStyle(el).transform)
-      await page.waitForTimeout(90)
-      const t2 = await pill.evaluate((el) => getComputedStyle(el).transform)
-      assert.notEqual(t1, t2)
+      // Measure the visible position regardless of whether the rail uses left or transform.
+      await pill.evaluate(
+        (el, [from, to]) =>
+          new Promise((resolve, reject) => {
+            const deadline = performance.now() + 1500
+            const frame = () => {
+              const x = el.getBoundingClientRect().left
+              if (x > from + 1 && x < to - 1) resolve()
+              else if (performance.now() > deadline)
+                reject(new Error("No intermediate tab position"))
+              else requestAnimationFrame(frame)
+            }
+            frame()
+          }),
+        [start.x, end.x]
+      )
       await nav.screenshot({ path: out + "/bottom-mid.png" })
     }
     await first.press("Space")

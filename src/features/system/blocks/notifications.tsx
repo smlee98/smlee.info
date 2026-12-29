@@ -13,8 +13,8 @@ import { toast } from "sonner"
 
 import { useSingleRequest } from "@/hooks/use-single-request"
 import { Button } from "@/components/ui/button"
-import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Switch } from "@/components/sml/switch"
 
 const channels = [
   { key: "push", label: "앱 알림", icon: Bell },
@@ -237,7 +237,6 @@ export default function Example({
               setDraft(saved)
               setFailed(false)
               returnToSettings()
-              toast.success("변경사항을 되돌렸어요.")
             }}
           >
             취소

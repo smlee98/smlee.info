@@ -20,7 +20,7 @@ function exampleUsage(source: ts.SourceFile) {
     const path = statement.moduleSpecifier.text
     const names = statement.importClause?.namedBindings
     if (
-      !path.startsWith("@/components/ui/") ||
+      !/^@\/components\/(ui|sml)\//.test(path) ||
       !names ||
       !ts.isNamedImports(names)
     )
@@ -115,6 +115,7 @@ export function systemRegistry() {
   })
   const labStyles: Record<string, string[]> = {
     "lab-core": [
+      "sml-button",
       "button",
       "item",
       "dropdown-menu",
@@ -125,19 +126,20 @@ export function systemRegistry() {
       "sheet",
       "sonner",
     ],
-    "lab-forms": ["switch", "checkbox", "floating-field", "accordion"],
+    "lab-forms": ["sml-switch", "checkbox", "floating-field", "accordion"],
+    "sml/controls": ["sml-segment", "sml-slider"],
     "lab-feedback": [
       "lab-feedback",
       "progress",
       "spinner",
-      "skeleton",
+      "sml-skeleton",
       "toggle",
       "number-value",
       "emoji-reaction-button",
     ],
     "lab-motion": [
       "lab-motion",
-      "lab-navigation",
+      "sml-bottom-tab",
       "lab-text",
       "display",
       "interactive-display",
@@ -145,7 +147,7 @@ export function systemRegistry() {
   }
   for (const name of Object.keys(labStyles))
     items.push({
-      name: name + "-style",
+      name: name.replace("/", "-") + "-style",
       type: "registry:style",
       registryDependencies: [getRegistryItemUrl(primitives)],
       css: css(parse(read("src/styles/" + name + ".css"))),
@@ -165,7 +167,7 @@ export function systemRegistry() {
       dependencies.add(getRegistryItemUrl(primitives))
     for (const [style, components] of Object.entries(labStyles))
       if (components.includes(name))
-        dependencies.add(getRegistryItemUrl(style + "-style"))
+        dependencies.add(getRegistryItemUrl(style.replace("/", "-") + "-style"))
     if (
       kind === "registry:ui" &&
       (source.text.includes("--ui-") ||
@@ -196,8 +198,10 @@ export function systemRegistry() {
         continue
       const from = stmt.moduleSpecifier.text
       if (from === "@/lib/utils" || from === "react") continue
-      if (from.startsWith("@/components/ui/") || from.startsWith("@/hooks/")) {
-        const dep = from.split("/").at(-1)!
+      if (/^@\/(components\/(ui|sml)|hooks)\//.test(from)) {
+        const dep = from.startsWith("@/components/sml/")
+          ? from.slice("@/components/".length).replaceAll("/", "-")
+          : from.split("/").at(-1)!
         const base = "src/" + from.slice(2)
         visit(
           dep,
@@ -227,7 +231,9 @@ export function systemRegistry() {
         ? "@hooks/" + name + ".ts"
         : kind === "registry:block"
           ? "@components/examples/" + name.slice(5) + ".tsx"
-          : "@ui/" + name + ".tsx"
+          : path.startsWith("src/components/sml/")
+            ? "@components/" + path.slice("src/components/".length)
+            : "@ui/" + name + ".tsx"
     const type = kind === "registry:block" ? "registry:component" : kind
     items.push({
       name,
@@ -272,9 +278,26 @@ export function systemRegistry() {
       "registry:block",
       block.name
     )
+  // Legacy install names resolve the implementation without writing into @ui.
+  for (const [name, target] of Object.entries({
+    switch: "sml-switch",
+    slider: "sml-slider",
+    "lab-navigation": "sml-bottom-tab",
+  })) {
+    if (names.has(name) || !names.has(target))
+      throw Error("Invalid alias: " + name)
+    items.push({
+      type: "registry:component",
+      name,
+      files: [],
+      registryDependencies: [getRegistryItemUrl(target)],
+    })
+  }
   const ui = items.filter((item) => item.type === "registry:ui")
   const api = createPublicApi(
-    ui.map((item) => "@/components/ui/" + item.name),
+    ui.map((item) =>
+      item.files![0].path.replace(/^src\//, "@/").replace(/\.tsx?$/, "")
+    ),
     items.flatMap(
       (item) =>
         (item.meta?.usage as ReturnType<typeof exampleUsage> | undefined) ?? []

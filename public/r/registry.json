@@ -350,31 +350,31 @@
           }
         },
         "@media (forced-colors: active)": {
-          "[data-slot=\"button\"],\n  [data-slot=\"checkbox\"],\n  [data-slot=\"radio-group-item\"],\n  [data-slot=\"slider-thumb\"],\n  [data-slot=\"switch\"],\n  [data-slot=\"toggle\"]": {
+          ".lab-button,\n  [data-lab-check],\n  :where([data-ui-demo], [data-template], .studio-block)\n    [data-slot=\"radio-group-item\"],\n  [data-sml-slider] [data-slot=\"slider-thumb\"],\n  [data-lab-switch],\n  :where([data-ui-demo], .studio-block, [data-template]) [data-slot=\"toggle\"]": {
             "border": "1px solid ButtonText"
           },
-          "[data-slot=\"slider-range\"],\n  [data-slot=\"radio-group-item\"][data-state=\"checked\"] > span,\n  [data-slot=\"progress-indicator\"]": {
+          "[data-sml-slider] [data-slot=\"slider-range\"],\n  :where([data-ui-demo], [data-template], .studio-block)\n    [data-slot=\"radio-group-item\"][data-state=\"checked\"]\n    > span,\n  [data-slot=\"progress-indicator\"]": {
             "background": "Highlight"
           },
-          "[data-slot=\"slider-track\"]": {
+          "[data-sml-slider] [data-slot=\"slider-track\"]": {
             "border": "1px solid ButtonText"
           },
-          "[data-slot=\"switch\"][data-state] > [data-slot=\"switch-thumb\"]::before": {
+          "[data-lab-switch][data-state] > [data-slot=\"switch-thumb\"]::before": {
             "forced-color-adjust": "none",
             "background": "ButtonText"
           },
-          "[data-slot=\"switch\"][data-state=\"checked\"]\n    > [data-slot=\"switch-thumb\"]::before": {
+          "[data-lab-switch][data-state=\"checked\"] > [data-slot=\"switch-thumb\"]::before": {
             "background": "Highlight"
           },
-          "[data-slot=\"switch\"][data-state=\"checked\"],\n  [data-slot=\"checkbox\"]:is(\n    [data-state=\"checked\"],\n    [data-state=\"indeterminate\"]\n  ),\n  [data-slot=\"toggle-group-item\"][data-state=\"on\"],\n  [data-slot=\"tabs-trigger\"][aria-selected=\"true\"],\n  [data-slot=\"toggle\"][data-state=\"on\"]": {
+          "[data-lab-switch][data-state=\"checked\"],\n  [data-lab-check]:is([data-state=\"checked\"], [data-state=\"indeterminate\"]),\n  :where([data-sml-segment], .studio-block, [data-ui-demo], [data-template])\n    [data-slot=\"toggle-group-item\"][data-state=\"on\"],\n  [data-custom-trigger] [data-slot=\"tabs-trigger\"][aria-selected=\"true\"],\n  :where([data-ui-demo], .studio-block, [data-template])\n    [data-slot=\"toggle\"][data-state=\"on\"]": {
             "outline": "2px solid Highlight",
             "outline-offset": "-1px"
           },
-          ":is(\n      [data-slot=\"button\"],\n      [data-slot=\"toolbar-toggle-item\"],\n      [data-slot=\"pagination-link\"],\n      [data-slot=\"stepper-step\"],\n      [data-slot=\"toc-link\"],\n      [data-slot=\"kpi-selector\"],\n      [data-slot=\"carousel\"] button,\n      [data-slot=\"chat-list-view\"] button,\n      [data-slot=\"map-layer\"] button,\n      [data-bottom-target],\n      [data-agenda-day],\n      [data-view-mode],\n      .studio-block button,\n      [data-template] button\n    ):is(\n      [aria-current=\"true\"],\n      [aria-current=\"page\"],\n      [aria-current=\"step\"],\n      [aria-current=\"location\"],\n      [aria-pressed=\"true\"]\n    ):where(:not([data-day])),\n  [data-slot=\"toolbar-toggle-item\"][aria-checked=\"true\"],\n  [data-slot=\"file-tree-item\"][aria-selected=\"true\"]": {
+          ":is(\n      .lab-button,\n      [data-slot=\"toolbar-toggle-item\"],\n      [data-slot=\"pagination-link\"],\n      [data-slot=\"stepper-step\"],\n      [data-slot=\"toc-link\"],\n      [data-slot=\"kpi-selector\"],\n      [data-slot=\"carousel\"] button,\n      [data-slot=\"chat-list-view\"] button,\n      [data-slot=\"map-layer\"] button,\n      [data-bottom-target],\n      [data-agenda-day],\n      [data-view-mode],\n      .studio-block button,\n      [data-template] button\n    ):is(\n      [aria-current=\"true\"],\n      [aria-current=\"page\"],\n      [aria-current=\"step\"],\n      [aria-current=\"location\"],\n      [aria-pressed=\"true\"]\n    ):where(:not([data-day])),\n  [data-slot=\"toolbar-toggle-item\"][aria-checked=\"true\"],\n  [data-slot=\"file-tree-item\"][aria-selected=\"true\"]": {
             "outline": "2px solid Highlight",
             "outline-offset": "-2px"
           },
-          ":is(:is(\n      [data-slot=\"button\"],\n      [data-slot=\"toolbar-toggle-item\"],\n      [data-slot=\"pagination-link\"],\n      [data-slot=\"stepper-step\"],\n      [data-slot=\"toc-link\"],\n      [data-slot=\"kpi-selector\"],\n      [data-slot=\"carousel\"] button,\n      [data-slot=\"chat-list-view\"] button,\n      [data-slot=\"map-layer\"] button,\n      [data-bottom-target],\n      [data-agenda-day],\n      [data-view-mode],\n      .studio-block button,\n      [data-template] button\n    ):is(\n      [aria-current=\"true\"],\n      [aria-current=\"page\"],\n      [aria-current=\"step\"],\n      [aria-current=\"location\"],\n      [aria-pressed=\"true\"]\n    ):where(:not([data-day])),\n  [data-slot=\"toolbar-toggle-item\"][aria-checked=\"true\"],\n  [data-slot=\"file-tree-item\"][aria-selected=\"true\"]):focus-visible": {
+          ":is(:is(\n      .lab-button,\n      [data-slot=\"toolbar-toggle-item\"],\n      [data-slot=\"pagination-link\"],\n      [data-slot=\"stepper-step\"],\n      [data-slot=\"toc-link\"],\n      [data-slot=\"kpi-selector\"],\n      [data-slot=\"carousel\"] button,\n      [data-slot=\"chat-list-view\"] button,\n      [data-slot=\"map-layer\"] button,\n      [data-bottom-target],\n      [data-agenda-day],\n      [data-view-mode],\n      .studio-block button,\n      [data-template] button\n    ):is(\n      [aria-current=\"true\"],\n      [aria-current=\"page\"],\n      [aria-current=\"step\"],\n      [aria-current=\"location\"],\n      [aria-pressed=\"true\"]\n    ):where(:not([data-day])),\n  [data-slot=\"toolbar-toggle-item\"][aria-checked=\"true\"],\n  [data-slot=\"file-tree-item\"][aria-selected=\"true\"]):focus-visible": {
             "outline": "4px double ButtonText",
             "outline-offset": "-4px"
           },
@@ -421,7 +421,7 @@
             "outline": "2px dashed ButtonText",
             "outline-offset": "-3px"
           },
-          ":is([data-slot], [data-day]):focus-visible": {
+          ":is(\n    [data-lab-check],\n    [data-lab-switch],\n    .lab-button,\n    [data-bottom-target],\n    [data-sml-segment] button,\n    [data-sml-slider] [role=\"slider\"],\n    :where([data-ui-demo], [data-template], .studio-block)\n      :is([data-slot], [data-day])\n  ):focus-visible": {
             "outline": "2px dashed ButtonText",
             "outline-offset": "2px"
           }
@@ -732,14 +732,14 @@
         ".lab-button:active:not(:disabled, [aria-disabled=\"true\"])": {
           "--ui-button-tint-strength": "9%"
         },
-        ":is(\n  [data-slot=\"dropdown-menu-item\"],\n  [data-slot=\"dropdown-menu-radio-item\"],\n  [data-slot=\"dropdown-menu-checkbox-item\"],\n  [data-slot=\"context-menu-item\"],\n  [data-slot=\"select-item\"],\n  [data-lab-row]\n)": {
+        ":is(\n  :where([data-ui-floating]) [data-slot=\"dropdown-menu-item\"],\n  :where([data-ui-floating]) [data-slot=\"dropdown-menu-radio-item\"],\n  :where([data-ui-floating]) [data-slot=\"dropdown-menu-checkbox-item\"],\n  :where([data-ui-floating]) [data-slot=\"context-menu-item\"],\n  :where([data-ui-floating]) [data-slot=\"select-item\"],\n  [data-lab-row]\n)": {
           "min-height": "40px",
           "border-radius": "10px",
           "gap": "8px",
           "letter-spacing": "-0.3px",
           "transition": "background-color 160ms ease"
         },
-        ":is(\n    [data-slot=\"dropdown-menu-item\"],\n    [data-slot=\"dropdown-menu-radio-item\"],\n    [data-slot=\"dropdown-menu-checkbox-item\"],\n    [data-slot=\"context-menu-item\"],\n    [data-slot=\"select-item\"],\n    [data-lab-row]\n  ):not([data-variant=\"destructive\"]):is([data-highlighted], :focus-visible)": {
+        ":is(\n    :where([data-ui-floating]) [data-slot=\"dropdown-menu-item\"],\n    :where([data-ui-floating]) [data-slot=\"dropdown-menu-radio-item\"],\n    :where([data-ui-floating]) [data-slot=\"dropdown-menu-checkbox-item\"],\n    :where([data-ui-floating]) [data-slot=\"context-menu-item\"],\n    :where([data-ui-floating]) [data-slot=\"select-item\"],\n    [data-lab-row]\n  ):not([data-variant=\"destructive\"]):is([data-highlighted], :focus-visible)": {
           "background-color": "var(--ui-row-hover)"
         },
         "[data-lab-row]": {
@@ -858,7 +858,7 @@
           "--y": "translateY(var(--lab-offset))"
         },
         "@media (prefers-reduced-motion: reduce)": {
-          ".lab-button,\n  .lab-button::before,\n  .lab-button > [data-slot=\"button-label\"],\n  [data-lab-row],\n  [data-slot=\"dropdown-menu-item\"],\n  [data-slot=\"dropdown-menu-radio-item\"],\n  [data-slot=\"dropdown-menu-checkbox-item\"],\n  [data-slot=\"context-menu-item\"],\n  [data-slot=\"select-item\"]": {
+          ".lab-button,\n  .lab-button::before,\n  .lab-button > [data-slot=\"button-label\"],\n  [data-lab-row],\n  :where([data-ui-floating]) [data-slot=\"dropdown-menu-item\"],\n  :where([data-ui-floating]) [data-slot=\"dropdown-menu-radio-item\"],\n  :where([data-ui-floating]) [data-slot=\"dropdown-menu-checkbox-item\"],\n  :where([data-ui-floating]) [data-slot=\"context-menu-item\"],\n  :where([data-ui-floating]) [data-slot=\"select-item\"]": {
             "transition": "none !important"
           }
         }
@@ -874,62 +874,84 @@
       ],
       "css": {
         "[data-lab-switch]": {
-          "--switch-thumb": "22px",
-          "--switch-pressed": "28px",
-          "--switch-inset": "3px",
-          "width": "51px",
-          "height": "28px",
+          "--switch-thumb": "24.6px",
+          "--switch-inset": "2.7px",
+          "--switch-pressed": "28.86px",
+          "--switch-off": "var(--ui-switch-off, #dfe4ed)",
+          "--switch-on": "var(--ui-switch-on, var(--ui-action, var(--primary)))",
+          "--switch-position": "0",
+          "--switch-lift": "0",
+          "--switch-center": "calc(\n    50% + (var(--switch-position) - 0.5) *\n      (\n        100% - var(--switch-thumb) - 2 * var(--switch-inset) -\n          var(--switch-lift) * var(--switch-inset) * 0.85\n      )\n  )",
+          "--switch-color": "color-mix(\n    in srgb,\n    var(--switch-off),\n    var(--switch-on) calc(var(--switch-tint, var(--switch-position)) * 100%)\n  )",
+          "width": "52px",
+          "height": "30px",
+          "touch-action": "pan-y pinch-zoom",
           "border-radius": "999px",
-          "background-color": "var(--ui-switch-off, #858d9c)",
-          "transition": "background-color 300ms ease"
+          "background": "linear-gradient(\n      color-mix(in srgb, var(--switch-color), white 6%),\n      color-mix(in srgb, var(--switch-color), black 3%)\n    )\n    var(--switch-color)"
         },
         ".dark [data-lab-switch]": {
-          "--ui-switch-off": "#697483"
+          "--switch-off": "var(--ui-switch-off, #444c5b)",
+          "--switch-wash": "var(--ui-switch-off, #4c5a70)"
         },
         "[data-lab-switch][data-state=\"checked\"]": {
-          "background-color": "var(--ui-switch-on, var(--ui-action, var(--primary)))"
+          "--switch-position": "1"
         },
         "[data-lab-switch][data-size=\"sm\"]": {
           "--switch-thumb": "12px",
-          "--switch-pressed": "16px",
+          "--switch-pressed": "14px",
           "--switch-inset": "2px",
           "width": "32px",
           "height": "16px"
         },
         "[data-lab-switch][data-size=\"lg\"]": {
           "--switch-thumb": "26px",
-          "--switch-pressed": "32px",
+          "--switch-pressed": "30.5px",
+          "--switch-inset": "3px",
           "width": "59px",
           "height": "32px"
         },
-        "[data-lab-switch] > [data-slot=\"switch-thumb\"]": {
-          "width": "var(--switch-thumb)",
-          "height": "var(--switch-thumb)",
-          "inset-inline-start": "var(--switch-inset)",
-          "transition": "inset-inline-start 285ms cubic-bezier(0.22, 1.27, 0.46, 1)"
+        "[data-lab-switch]::before": {
+          "content": "\"\"",
+          "pointer-events": "none",
+          "position": "absolute",
+          "inset": "0",
+          "border-radius": "inherit",
+          "opacity": "var(--switch-flow, 0)",
+          "background": "linear-gradient(\n    100deg,\n    var(--switch-on) calc(var(--switch-center) - 4px),\n    var(--switch-wash, var(--switch-off)) calc(var(--switch-center) + 4px)\n  )"
         },
-        "[data-lab-switch][data-state=\"checked\"] > [data-slot=\"switch-thumb\"]": {
-          "inset-inline-start": "calc(100% - var(--switch-thumb) - var(--switch-inset))"
+        "[data-lab-switch]:dir(rtl)::before": {
+          "transform": "scaleX(-1)"
+        },
+        "[data-lab-switch] > [data-slot=\"switch-thumb\"]": {
+          "--switch-width": "calc(\n    var(--switch-thumb) *\n      (1 + 0.173 * var(--switch-lift) + var(--switch-stretch, 0))\n  )",
+          "width": "var(--switch-width)",
+          "height": "calc(var(--switch-thumb) * (1 + 0.102 * var(--switch-lift)))",
+          "inset-inline-start": "calc(var(--switch-center) - var(--switch-width) / 2)"
+        },
+        "[data-sml-switch] > [data-slot=\"switch-thumb\"]": {
+          "--switch-width": "calc(var(--switch-thumb) * (1 + 0.15 * var(--switch-lift)))",
+          "height": "var(--switch-width)"
         },
         "[data-lab-switch] > [data-slot=\"switch-thumb\"]::before": {
           "content": "\"\"",
           "position": "absolute",
-          "inset-block": "0",
-          "inset-inline-start": "0",
-          "width": "var(--switch-thumb)",
-          "border-radius": "999px",
-          "background": "white",
-          "box-shadow": "0 1px 3px rgb(0 0 0 / 18%)",
-          "transition": "width var(--ui-press-out, 190ms) cubic-bezier(0.22, 0.76, 0.27, 1)"
+          "inset": "0",
+          "border-radius": "50%",
+          "background": "linear-gradient(white 45%, #f9fafc)",
+          "box-shadow": "0 1.55px 3px rgb(25 42 75 / 21%),\n    inset 0 0 0 0.42px rgb(1 35 84 / 6%)"
         },
-        "[data-lab-switch][data-state=\"checked\"] > [data-slot=\"switch-thumb\"]::before": {
-          "inset-inline-start": "auto",
-          "inset-inline-end": "0"
+        "[data-lab-switch] > [data-slot=\"switch-thumb\"]::after": {
+          "content": "\"\"",
+          "position": "absolute",
+          "inset": "0",
+          "opacity": "var(--switch-lift)",
+          "border-radius": "50%",
+          "background": "radial-gradient(\n      ellipse 78% 72% at var(--switch-light, 36%) 14%,\n      #ffffffda,\n      #ffffff65 52%,\n      #ffffff06\n    ),\n    linear-gradient(\n      165deg,\n      #ffffff4d,\n      transparent 40%,\n      #ffffff02 68%,\n      #ffffff54\n    ),\n    linear-gradient(\n      100deg,\n      var(--switch-reflection-start, transparent),\n      var(--switch-reflection-end, transparent)\n    )",
+          "box-shadow": "inset 0.35px 0.55px 0 0.25px #ffffffb8,\n    inset -0.3px -0.45px 0 0.25px #ffffff80"
         },
-        "@media (prefers-reduced-motion: no-preference)": {
-          "[data-lab-switch]:active:not([data-disabled])\n    > [data-slot=\"switch-thumb\"]::before": {
-            "width": "var(--switch-pressed)",
-            "transition-duration": "var(--ui-press-in, 95ms)"
+        "@media (forced-colors: active)": {
+          "[data-lab-switch]::before,\n  [data-lab-switch] > [data-slot=\"switch-thumb\"]::after": {
+            "display": "none"
           }
         },
         "[data-lab-check] [data-draw]": {
@@ -1150,6 +1172,119 @@
           "[data-lab-switch],\n  [data-lab-switch] > [data-slot=\"switch-thumb\"],\n  [data-lab-switch] > [data-slot=\"switch-thumb\"]::before,\n  [data-lab-accordion] [data-slot],\n  [data-lab-accordion]::after,\n  [data-slot=\"floating-field\"],\n  [data-slot=\"floating-field\"]::after,\n  [data-slot=\"floating-field-label\"],\n  [data-lab-check] [data-state=\"checked\"] > svg > [data-draw]": {
             "animation": "none !important",
             "transition": "none !important"
+          }
+        }
+      },
+      "type": "registry:style",
+      "author": "smlee98 <https://smlee.info>",
+      "files": []
+    },
+    {
+      "name": "sml-controls-style",
+      "registryDependencies": [
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "css": {
+        "[data-sml-segment]": {
+          "padding": "4px",
+          "min-height": "46px",
+          "background": "var(--muted)",
+          "border-radius": "16px"
+        },
+        "[data-sml-segment] [data-sml-indicator]": {
+          "position": "absolute",
+          "pointer-events": "none",
+          "inset": "4px auto 4px 0",
+          "border-radius": "12.5px",
+          "background": "var(--card)",
+          "box-shadow": "0 1px 4px rgb(15 30 60 / 12%),\n    0 0 0 0.5px rgb(15 30 60 / 5%)"
+        },
+        "[data-sml-segment][data-dragging] button": {
+          "color": "var(--muted-foreground)"
+        },
+        "[data-sml-segment][data-dragging] button[data-preview]": {
+          "color": "var(--foreground)"
+        },
+        "@media (prefers-reduced-motion: no-preference)": {
+          "[data-sml-segment]:not([data-dragging]) [data-sml-indicator]": {
+            "transition": "transform 310ms cubic-bezier(0.22, 0.92, 0.32, 1.04),\n      width 245ms ease-out"
+          }
+        },
+        "[data-ui-motion=\"reduce\"] [data-sml-segment] [data-sml-indicator]": {
+          "transition": "none"
+        },
+        "@media (forced-colors: active)": {
+          "[data-sml-segment] [data-sml-indicator]": {
+            "outline": "2px solid Highlight"
+          }
+        },
+        "[data-sml-slider]": {
+          "--sml-track": "7px",
+          "--sml-thumb": "26px",
+          "--sml-fill": "var(--ui-mark, var(--ui-action, var(--primary)))"
+        },
+        "[data-sml-slider] [data-slot=\"slider-track\"]": {
+          "height": "var(--sml-track)",
+          "margin-inline": "calc(var(--sml-thumb) / 2)"
+        },
+        "[data-sml-slider] [data-slot=\"slider-range\"]": {
+          "height": "100%"
+        },
+        "[data-sml-slider][data-orientation=\"vertical\"] [data-slot=\"slider-track\"]": {
+          "width": "var(--sml-track)",
+          "height": "auto",
+          "margin": "calc(var(--sml-thumb) / 2) 0"
+        },
+        "[data-sml-slider][data-orientation=\"vertical\"] [data-slot=\"slider-range\"]": {
+          "width": "100%",
+          "height": "auto"
+        },
+        "[data-sml-slider] [data-slot=\"slider-thumb\"]": {
+          "width": "var(--sml-thumb)",
+          "height": "var(--sml-thumb)"
+        },
+        "[data-sml-slider] [data-sml-grip]": {
+          "position": "absolute",
+          "inset": "0",
+          "border-radius": "50%",
+          "background": "white",
+          "box-shadow": "0 1px 4px #19294438,\n    inset 0 0 0 0.5px #091f461f",
+          "pointer-events": "none",
+          "transition": "scale 185ms cubic-bezier(0.2, 0.8, 0.2, 1)"
+        },
+        "[data-sml-slider] [data-held] [data-sml-grip]": {
+          "--sml-edge": "max(0%, calc(50% - var(--sml-fill-length) * var(--sml-travel)))",
+          "scale": "1.204",
+          "overflow": "hidden",
+          "background": "radial-gradient(ellipse at 46% 12%, white, transparent 74%), #f6f8fc"
+        },
+        "[data-sml-slider] [data-held] [data-sml-grip]::after": {
+          "content": "\"\"",
+          "position": "absolute",
+          "inset": "30% 0",
+          "border-radius": "50%",
+          "background": "linear-gradient(\n    to right,\n    transparent var(--sml-edge),\n    color-mix(in srgb, var(--sml-fill) 42%, white) var(--sml-edge) 50%,\n    transparent 50%\n  )",
+          "transform": "rotate(var(--sml-axis, 0deg)) scaleX(var(--sml-direction, 1))"
+        },
+        "[data-sml-slider][dir=\"rtl\"]": {
+          "--sml-axis": "180deg"
+        },
+        "[data-sml-slider][data-orientation=\"vertical\"]": {
+          "--sml-axis": "-90deg"
+        },
+        "[data-sml-slider] [data-reverse]": {
+          "--sml-direction": "-1"
+        },
+        "[data-sml-slider] [data-slot=\"slider-thumb\"]:focus": {
+          "z-index": "1"
+        },
+        "[data-ui-motion=\"reduce\"] [data-sml-slider] [data-sml-grip]": {
+          "transition": "none"
+        },
+        "@media (prefers-reduced-motion: reduce), (forced-colors: active)": {
+          "[data-sml-slider] [data-held] [data-sml-grip]": {
+            "scale": "1",
+            "transition": "none"
           }
         }
       },
@@ -1492,18 +1627,18 @@
           "[data-slot=\"lab-digit-leaving\"]": {
             "animation": "lab-count-out 450ms cubic-bezier(0.2, 0.75, 0.2, 1) forwards"
           },
-          "[data-slot=\"skeleton\"]": {
+          "[data-sml-skeleton]": {
             "background-image": "linear-gradient(\n      105deg,\n      transparent 32%,\n      var(--lab-shine-color, rgb(255 255 255 / 0.7)) 50%,\n      transparent 68%\n    )",
             "background-size": "250% 100%",
             "animation": "lab-skeleton 1200ms linear\n      var(--lab-skeleton-repetitions, infinite)"
           },
-          ".dark [data-slot=\"skeleton\"]": {
+          ".dark [data-sml-skeleton]": {
             "--lab-shine-color": "rgb(255 255 255 / 0.07)"
           },
           "[data-slot=\"lab-skeleton-group\"]": {
             "clip-path": "inset(0)"
           },
-          "[data-slot=\"lab-skeleton-group\"] [data-slot=\"skeleton\"]": {
+          "[data-slot=\"lab-skeleton-group\"] [data-sml-skeleton]": {
             "animation": "none",
             "background-image": "none"
           },
@@ -1600,6 +1735,12 @@
           },
           "[data-slot=\"carousel-dots\"] button[aria-current] span": {
             "background": "Highlight"
+          },
+          "[data-slot=\"lab-bottom-lens\"]": {
+            "display": "none"
+          },
+          "[data-slot=\"lab-bottom-rail\"]": {
+            "outline": "1px solid ButtonText"
           }
         },
         "[data-slot=\"carousel-track\"]": {
@@ -1771,26 +1912,85 @@
           "[data-slot=\"lab-glow-ring\"]": {
             "animation": "none !important",
             "opacity": "0"
+          },
+          "[data-slot=\"lab-bottom-icon\"] [data-face]": {
+            "transition": "none !important"
           }
+        },
+        "[data-slot=\"lab-bottom-rail\"]": {
+          "--tab-width": "calc((100% - 10px) / var(--tab-count))",
+          "--tab-x": "calc(5px + var(--tab-index) * var(--tab-width))",
+          "--tab-light": "0",
+          "--tab-surface": "#fff",
+          "--tab-ink": "#505d6e",
+          "--tab-accent": "color-mix(in srgb, var(--ui-action, #087ef4), black 12%)",
+          "--tab-well": "#f1f3f7",
+          "padding": "5px",
+          "isolation": "isolate",
+          "border-radius": "999px",
+          "background": "var(--tab-surface)",
+          "box-shadow": "inset 0 0 0 1px rgb(32 55 91 / calc(0.078 - 0.06 * var(--tab-light))),\n    0 3px 9px rgb(32 55 91 / 5.7%),\n    0 10px 28px rgb(32 55 91 / 4.4%)"
+        },
+        ".dark [data-slot=\"lab-bottom-rail\"]": {
+          "--tab-surface": "#242931",
+          "--tab-well": "#373f4c",
+          "--tab-ink": "#c8cfda",
+          "--tab-accent": "color-mix(in srgb, var(--ui-action, #56adff), white 18%)",
+          "box-shadow": "inset 0 0 0 1px rgb(255 255 255 / calc(0.063 - 0.051 * var(--tab-light))),\n    0 5px 18px #060a1129"
+        },
+        "[data-slot=\"lab-bottom-selection\"],\n[data-slot=\"lab-bottom-lens\"]": {
+          "position": "absolute",
+          "pointer-events": "none",
+          "left": "0",
+          "top": "5px"
+        },
+        "[data-slot=\"lab-bottom-selection\"]": {
+          "left": "var(--tab-x)",
+          "width": "var(--tab-width)",
+          "height": "45px",
+          "border-radius": "999px",
+          "background": "var(--tab-well)",
+          "opacity": "var(--tab-flat, 1)"
+        },
+        "[data-slot=\"lab-bottom-lens\"]": {
+          "z-index": "1",
+          "width": "var(--lens-width, var(--tab-width))",
+          "height": "var(--lens-height, 45px)",
+          "transform": "translate3d(var(--lens-x, 0px), var(--lens-y, 0px), 0)",
+          "border-radius": "calc(var(--lens-height, 45px) / 2)",
+          "opacity": "var(--tab-light)",
+          "background": "rgb(255 255 255 / 6%)",
+          "backdrop-filter": "blur(0.23px) saturate(1.46) brightness(1.035)",
+          "box-shadow": "inset 0 0 0 1px #fffffff2,\n    0 0 0 0.55px #142e5210,\n    0 1.6px 3px #20324d0a,\n    0 5px 14px #12253e19"
+        },
+        ".dark [data-slot=\"lab-bottom-lens\"]": {
+          "background": "rgb(40 50 64 / 6%)",
+          "backdrop-filter": "blur(0.24px) saturate(1.15) brightness(1.25)",
+          "box-shadow": "inset 0 0 0 0.95px #eef5ff58,\n    0 0.7px 2px #0002,\n    0 5px 16px #0004"
+        },
+        "[data-bottom-target][aria-current]": {
+          "--nav-ink": "100%"
+        },
+        "[data-slot=\"lab-bottom-icon\"]": {
+          "display": "grid",
+          "color": "color-mix(\n    in srgb,\n    var(--tab-ink),\n    var(--tab-accent) var(--nav-ink, 0%)\n  )",
+          "transform": "translate(\n      var(--nav-drift, 0px),\n      calc(-2px * var(--nav-lens-emphasis, 0))\n    )\n    scale(calc(1 + var(--nav-lens-emphasis, 0)))"
+        },
+        "[data-slot=\"lab-bottom-icon\"] [data-face]": {
+          "fill": "currentColor",
+          "fill-opacity": "0",
+          "transition": "fill-opacity 90ms"
+        },
+        "[data-bottom-target][data-nearest] [data-face],\n[data-slot=\"lab-bottom-rail\"]:not(:has([data-nearest]))\n  [aria-current]\n  [data-face]": {
+          "fill-opacity": "1"
+        },
+        "[data-bottom-target][data-nearest] [data-inlay],\n[data-slot=\"lab-bottom-rail\"]:not(:has([data-nearest]))\n  [aria-current]\n  [data-inlay]": {
+          "color": "var(--tab-surface)"
         }
       },
       "type": "registry:style",
       "author": "smlee98 <https://smlee.info>",
       "files": []
-    },
-    {
-      "name": "use-pending-focus",
-      "dependencies": [],
-      "registryDependencies": [],
-      "files": [
-        {
-          "path": "src/hooks/use-pending-focus.ts",
-          "type": "registry:hook",
-          "target": "@hooks/use-pending-focus.ts"
-        }
-      ],
-      "type": "registry:hook",
-      "author": "smlee98 <https://smlee.info>"
     },
     {
       "name": "lab-feedback",
@@ -1812,7 +2012,7 @@
       "author": "smlee98 <https://smlee.info>"
     },
     {
-      "name": "button",
+      "name": "sml-button",
       "dependencies": [
         "class-variance-authority",
         "radix-ui"
@@ -1824,9 +2024,9 @@
       ],
       "files": [
         {
-          "path": "src/components/ui/button.tsx",
+          "path": "src/components/sml/button.tsx",
           "type": "registry:ui",
-          "target": "@ui/button.tsx"
+          "target": "@components/sml/button.tsx"
         }
       ],
       "type": "registry:ui",
@@ -1860,9 +2060,9 @@
         "sonner"
       ],
       "registryDependencies": [
-        "https://smlee.info/r/button.json",
-        "https://smlee.info/r/sonner.json",
-        "https://smlee.info/r/use-pending-focus.json"
+        "https://smlee.info/r/lab-feedback.json",
+        "https://smlee.info/r/sml-button.json",
+        "https://smlee.info/r/sonner.json"
       ],
       "files": [
         {
@@ -1875,23 +2075,33 @@
         "usage": [
           {
             "name": "Button",
-            "path": "@/components/ui/button",
+            "path": "@/components/sml/button",
             "props": [
+              "type",
+              "aria-label",
               "variant",
               "size",
               "className",
               "style",
               "aria-busy",
+              "aria-disabled",
               "disabled",
               "loading",
               "onClick"
+            ]
+          },
+          {
+            "name": "LoadingDots",
+            "path": "@/components/ui/lab-feedback",
+            "props": [
+              "className"
             ]
           }
         ],
         "api": [
           {
             "name": "Button",
-            "path": "@/components/ui/button",
+            "path": "@/components/sml/button",
             "fields": [
               {
                 "name": "variant",
@@ -1918,43 +2128,8 @@
                 "defaultValue": "false"
               },
               {
-                "name": "id",
-                "type": "string",
-                "optional": true
-              },
-              {
                 "name": "style",
                 "type": "React.CSSProperties",
-                "optional": true
-              },
-              {
-                "name": "title",
-                "type": "string",
-                "optional": true
-              },
-              {
-                "name": "onFocus",
-                "type": "React.FocusEventHandler<HTMLButtonElement>",
-                "optional": true
-              },
-              {
-                "name": "onBlur",
-                "type": "React.FocusEventHandler<HTMLButtonElement>",
-                "optional": true
-              },
-              {
-                "name": "onKeyDown",
-                "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-                "optional": true
-              },
-              {
-                "name": "onPointerDown",
-                "type": "React.PointerEventHandler<HTMLButtonElement>",
-                "optional": true
-              },
-              {
-                "name": "onPointerCancel",
-                "type": "React.PointerEventHandler<HTMLButtonElement>",
                 "optional": true
               },
               {
@@ -1988,6 +2163,23 @@
                 "optional": true
               }
             ]
+          },
+          {
+            "name": "LoadingDots",
+            "path": "@/components/ui/lab-feedback",
+            "fields": [
+              {
+                "name": "size",
+                "type": "\"inline\" | \"display\"",
+                "optional": true,
+                "defaultValue": "\"inline\""
+              },
+              {
+                "name": "className",
+                "type": "string",
+                "optional": true
+              }
+            ]
           }
         ]
       },
@@ -2007,6 +2199,27 @@
         }
       ],
       "type": "registry:hook",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "button",
+      "dependencies": [
+        "class-variance-authority",
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/lab-core-style.json",
+        "https://smlee.info/r/lab-feedback.json",
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/button.tsx",
+          "type": "registry:ui",
+          "target": "@ui/button.tsx"
+        }
+      ],
+      "type": "registry:ui",
       "author": "smlee98 <https://smlee.info>"
     },
     {
@@ -4546,19 +4759,52 @@
       "author": "smlee98 <https://smlee.info>"
     },
     {
-      "name": "switch",
+      "name": "use-horizontal-drag",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/hooks/use-horizontal-drag.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-horizontal-drag.ts"
+        }
+      ],
+      "type": "registry:hook",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "use-touch-motion",
       "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/hooks/use-touch-motion.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-touch-motion.ts"
+        }
+      ],
+      "type": "registry:hook",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "sml-switch",
+      "dependencies": [
+        "motion",
         "radix-ui"
       ],
       "registryDependencies": [
         "https://smlee.info/r/lab-forms-style.json",
-        "https://smlee.info/r/studio-primitives.json"
+        "https://smlee.info/r/studio-primitives.json",
+        "https://smlee.info/r/use-horizontal-drag.json",
+        "https://smlee.info/r/use-touch-motion.json"
       ],
       "files": [
         {
-          "path": "src/components/ui/switch.tsx",
+          "path": "src/components/sml/switch.tsx",
           "type": "registry:ui",
-          "target": "@ui/switch.tsx"
+          "target": "@components/sml/switch.tsx"
         }
       ],
       "type": "registry:ui",
@@ -4571,7 +4817,7 @@
       "registryDependencies": [
         "https://smlee.info/r/checkbox.json",
         "https://smlee.info/r/field.json",
-        "https://smlee.info/r/switch.json"
+        "https://smlee.info/r/sml-switch.json"
       ],
       "files": [
         {
@@ -4584,7 +4830,7 @@
         "usage": [
           {
             "name": "Switch",
-            "path": "@/components/ui/switch",
+            "path": "@/components/sml/switch",
             "props": [
               "checked",
               "onCheckedChange"
@@ -4617,7 +4863,7 @@
         "api": [
           {
             "name": "Switch",
-            "path": "@/components/ui/switch",
+            "path": "@/components/sml/switch",
             "fields": [
               {
                 "name": "size",
@@ -6814,7 +7060,9 @@
     {
       "name": "demo-radio-group",
       "title": "RadioGroup",
-      "dependencies": [],
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
         "https://smlee.info/r/radio-group.json"
       ],
@@ -12912,7 +13160,9 @@
     {
       "name": "demo-sheet",
       "title": "Sheet",
-      "dependencies": [],
+      "dependencies": [
+        "lucide-react"
+      ],
       "registryDependencies": [
         "https://smlee.info/r/button.json",
         "https://smlee.info/r/dialog.json",
@@ -12930,7 +13180,9 @@
           {
             "name": "Drawer",
             "path": "@/components/ui/drawer",
-            "props": []
+            "props": [
+              "onOpenChange"
+            ]
           },
           {
             "name": "DrawerTrigger",
@@ -12943,9 +13195,10 @@
             "name": "Button",
             "path": "@/components/ui/button",
             "props": [
+              "className",
               "variant",
               "type",
-              "className"
+              "onClick"
             ]
           },
           {
@@ -14321,8 +14574,8 @@
         "sonner"
       ],
       "registryDependencies": [
-        "https://smlee.info/r/button.json",
         "https://smlee.info/r/dropdown-menu.json",
+        "https://smlee.info/r/sml-button.json",
         "https://smlee.info/r/sonner.json",
         "https://smlee.info/r/use-toast-options.json"
       ],
@@ -14349,10 +14602,11 @@
           },
           {
             "name": "Button",
-            "path": "@/components/ui/button",
+            "path": "@/components/sml/button",
             "props": [
               "variant",
-              "size"
+              "size",
+              "onClick"
             ]
           },
           {
@@ -14494,7 +14748,7 @@
           },
           {
             "name": "Button",
-            "path": "@/components/ui/button",
+            "path": "@/components/sml/button",
             "fields": [
               {
                 "name": "variant",
@@ -14521,43 +14775,8 @@
                 "defaultValue": "false"
               },
               {
-                "name": "id",
-                "type": "string",
-                "optional": true
-              },
-              {
                 "name": "style",
                 "type": "React.CSSProperties",
-                "optional": true
-              },
-              {
-                "name": "title",
-                "type": "string",
-                "optional": true
-              },
-              {
-                "name": "onFocus",
-                "type": "React.FocusEventHandler<HTMLButtonElement>",
-                "optional": true
-              },
-              {
-                "name": "onBlur",
-                "type": "React.FocusEventHandler<HTMLButtonElement>",
-                "optional": true
-              },
-              {
-                "name": "onKeyDown",
-                "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-                "optional": true
-              },
-              {
-                "name": "onPointerDown",
-                "type": "React.PointerEventHandler<HTMLButtonElement>",
-                "optional": true
-              },
-              {
-                "name": "onPointerCancel",
-                "type": "React.PointerEventHandler<HTMLButtonElement>",
                 "optional": true
               },
               {
@@ -15450,18 +15669,19 @@
       "author": "smlee98 <https://smlee.info>"
     },
     {
-      "name": "slider",
+      "name": "sml-slider",
       "dependencies": [
         "radix-ui"
       ],
       "registryDependencies": [
+        "https://smlee.info/r/sml-controls-style.json",
         "https://smlee.info/r/studio-primitives.json"
       ],
       "files": [
         {
-          "path": "src/components/ui/slider.tsx",
+          "path": "src/components/sml/slider.tsx",
           "type": "registry:ui",
-          "target": "@ui/slider.tsx"
+          "target": "@components/sml/slider.tsx"
         }
       ],
       "type": "registry:ui",
@@ -15472,7 +15692,7 @@
       "title": "Slider",
       "dependencies": [],
       "registryDependencies": [
-        "https://smlee.info/r/slider.json"
+        "https://smlee.info/r/sml-slider.json"
       ],
       "files": [
         {
@@ -15485,7 +15705,7 @@
         "usage": [
           {
             "name": "Slider",
-            "path": "@/components/ui/slider",
+            "path": "@/components/sml/slider",
             "props": [
               "step",
               "minStepsBetweenThumbs",
@@ -15500,7 +15720,7 @@
         "api": [
           {
             "name": "Slider",
-            "path": "@/components/ui/slider",
+            "path": "@/components/sml/slider",
             "fields": [
               {
                 "name": "min",
@@ -15515,6 +15735,18 @@
                 "defaultValue": "100"
               },
               {
+                "name": "step",
+                "type": "number",
+                "optional": true,
+                "defaultValue": "1"
+              },
+              {
+                "name": "minStepsBetweenThumbs",
+                "type": "number",
+                "optional": true,
+                "defaultValue": "0"
+              },
+              {
                 "name": "name",
                 "type": "string",
                 "optional": true
@@ -15527,16 +15759,6 @@
               {
                 "name": "dir",
                 "type": "Direction",
-                "optional": true
-              },
-              {
-                "name": "step",
-                "type": "number",
-                "optional": true
-              },
-              {
-                "name": "minStepsBetweenThumbs",
-                "type": "number",
                 "optional": true
               },
               {
@@ -15621,7 +15843,7 @@
       "title": "Switch",
       "dependencies": [],
       "registryDependencies": [
-        "https://smlee.info/r/switch.json"
+        "https://smlee.info/r/sml-switch.json"
       ],
       "files": [
         {
@@ -15634,7 +15856,7 @@
         "usage": [
           {
             "name": "Switch",
-            "path": "@/components/ui/switch",
+            "path": "@/components/sml/switch",
             "props": [
               "size",
               "disabled",
@@ -15647,7 +15869,7 @@
         "api": [
           {
             "name": "Switch",
-            "path": "@/components/ui/switch",
+            "path": "@/components/sml/switch",
             "fields": [
               {
                 "name": "size",
@@ -16573,17 +16795,30 @@
       "author": "smlee98 <https://smlee.info>"
     },
     {
-      "name": "skeleton",
+      "name": "use-pending-focus",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/hooks/use-pending-focus.ts",
+          "type": "registry:hook",
+          "target": "@hooks/use-pending-focus.ts"
+        }
+      ],
+      "type": "registry:hook",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "sml-skeleton",
       "dependencies": [],
       "registryDependencies": [
-        "https://smlee.info/r/lab-feedback-style.json",
-        "https://smlee.info/r/studio-primitives.json"
+        "https://smlee.info/r/lab-feedback-style.json"
       ],
       "files": [
         {
-          "path": "src/components/ui/skeleton.tsx",
+          "path": "src/components/sml/skeleton.tsx",
           "type": "registry:ui",
-          "target": "@ui/skeleton.tsx"
+          "target": "@components/sml/skeleton.tsx"
         }
       ],
       "type": "registry:ui",
@@ -16595,7 +16830,7 @@
       "dependencies": [],
       "registryDependencies": [
         "https://smlee.info/r/button.json",
-        "https://smlee.info/r/skeleton.json",
+        "https://smlee.info/r/sml-skeleton.json",
         "https://smlee.info/r/use-pending-focus.json"
       ],
       "files": [
@@ -16609,7 +16844,7 @@
         "usage": [
           {
             "name": "Skeleton",
-            "path": "@/components/ui/skeleton",
+            "path": "@/components/sml/skeleton",
             "props": [
               "className"
             ]
@@ -16628,7 +16863,7 @@
         "api": [
           {
             "name": "Skeleton",
-            "path": "@/components/ui/skeleton",
+            "path": "@/components/sml/skeleton",
             "fields": [
               {
                 "name": "ref",
@@ -21089,7 +21324,8 @@
             "name": "Typography",
             "path": "@/components/ui/typography-text",
             "props": [
-              "as"
+              "as",
+              "className"
             ]
           }
         ],
@@ -23503,7 +23739,7 @@
       "title": "CellSlider",
       "dependencies": [],
       "registryDependencies": [
-        "https://smlee.info/r/slider.json",
+        "https://smlee.info/r/sml-slider.json",
         "https://smlee.info/r/table.json"
       ],
       "files": [
@@ -23526,7 +23762,7 @@
           },
           {
             "name": "Slider",
-            "path": "@/components/ui/slider",
+            "path": "@/components/sml/slider",
             "props": [
               "className",
               "labels",
@@ -23559,7 +23795,7 @@
           },
           {
             "name": "Slider",
-            "path": "@/components/ui/slider",
+            "path": "@/components/sml/slider",
             "fields": [
               {
                 "name": "min",
@@ -23574,6 +23810,18 @@
                 "defaultValue": "100"
               },
               {
+                "name": "step",
+                "type": "number",
+                "optional": true,
+                "defaultValue": "1"
+              },
+              {
+                "name": "minStepsBetweenThumbs",
+                "type": "number",
+                "optional": true,
+                "defaultValue": "0"
+              },
+              {
                 "name": "name",
                 "type": "string",
                 "optional": true
@@ -23586,16 +23834,6 @@
               {
                 "name": "dir",
                 "type": "Direction",
-                "optional": true
-              },
-              {
-                "name": "step",
-                "type": "number",
-                "optional": true
-              },
-              {
-                "name": "minStepsBetweenThumbs",
-                "type": "number",
                 "optional": true
               },
               {
@@ -23680,7 +23918,7 @@
       "title": "CellSwitch",
       "dependencies": [],
       "registryDependencies": [
-        "https://smlee.info/r/switch.json",
+        "https://smlee.info/r/sml-switch.json",
         "https://smlee.info/r/table.json"
       ],
       "files": [
@@ -23703,7 +23941,7 @@
           },
           {
             "name": "Switch",
-            "path": "@/components/ui/switch",
+            "path": "@/components/sml/switch",
             "props": [
               "aria-label",
               "defaultChecked"
@@ -23734,7 +23972,7 @@
           },
           {
             "name": "Switch",
-            "path": "@/components/ui/switch",
+            "path": "@/components/sml/switch",
             "fields": [
               {
                 "name": "size",
@@ -27320,11 +27558,31 @@
       "author": "smlee98 <https://smlee.info>"
     },
     {
+      "name": "sml-segment",
+      "dependencies": [
+        "motion",
+        "radix-ui"
+      ],
+      "registryDependencies": [
+        "https://smlee.info/r/sml-controls-style.json",
+        "https://smlee.info/r/use-horizontal-drag.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/sml/segment.tsx",
+          "type": "registry:ui",
+          "target": "@components/sml/segment.tsx"
+        }
+      ],
+      "type": "registry:ui",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
       "name": "demo-segment",
       "title": "Segment",
       "dependencies": [],
       "registryDependencies": [
-        "https://smlee.info/r/toggle-group.json"
+        "https://smlee.info/r/sml-segment.json"
       ],
       "files": [
         {
@@ -27336,62 +27594,48 @@
       "meta": {
         "usage": [
           {
-            "name": "ToggleGroup",
-            "path": "@/components/ui/toggle-group",
+            "name": "Segment",
+            "path": "@/components/sml/segment",
             "props": [
               "type",
               "aria-label",
               "value",
               "onValueChange",
               "data-period",
-              "spacing",
               "className"
             ]
           },
           {
-            "name": "ToggleGroupItem",
-            "path": "@/components/ui/toggle-group",
+            "name": "SegmentItem",
+            "path": "@/components/sml/segment",
             "props": [
-              "value",
-              "className"
+              "value"
             ]
           }
         ],
         "api": [
           {
-            "name": "ToggleGroup",
-            "path": "@/components/ui/toggle-group",
+            "name": "Segment",
+            "path": "@/components/sml/segment",
             "fields": [
               {
                 "name": "type",
-                "type": "\"single\" | \"multiple\"",
+                "type": "\"single\"",
                 "optional": false
               },
               {
-                "name": "orientation",
-                "type": "\"horizontal\" | \"vertical\"",
-                "optional": true,
-                "defaultValue": "\"horizontal\""
-              },
-              {
-                "name": "spacing",
-                "type": "number",
-                "optional": true,
-                "defaultValue": "0"
-              },
-              {
                 "name": "value",
-                "type": "string | string[]",
+                "type": "string",
                 "optional": true
               },
               {
                 "name": "defaultValue",
-                "type": "string | string[]",
+                "type": "string",
                 "optional": true
               },
               {
                 "name": "onValueChange",
-                "type": "((value: string) => void) | ((value: string[]) => void)",
+                "type": "((value: string) => void)",
                 "optional": true
               },
               {
@@ -27405,6 +27649,11 @@
                 "optional": true
               },
               {
+                "name": "orientation",
+                "type": "\"horizontal\" | \"vertical\"",
+                "optional": true
+              },
+              {
                 "name": "dir",
                 "type": "Direction",
                 "optional": true
@@ -27412,16 +27661,6 @@
               {
                 "name": "asChild",
                 "type": "boolean",
-                "optional": true
-              },
-              {
-                "name": "variant",
-                "type": "\"default\" | \"outline\" | null",
-                "optional": true
-              },
-              {
-                "name": "size",
-                "type": "\"default\" | \"sm\" | \"lg\" | null",
                 "optional": true
               },
               {
@@ -27436,41 +27675,29 @@
               },
               {
                 "name": "children",
-                "type": "React.ReactNode",
+                "type": "ReactNode",
                 "optional": true
               },
               {
                 "name": "onClick",
-                "type": "React.MouseEventHandler<HTMLDivElement>",
+                "type": "MouseEventHandler<HTMLDivElement>",
                 "optional": true
               },
               {
                 "name": "ref",
-                "type": "React.Ref<HTMLDivElement>",
+                "type": "Ref<HTMLDivElement>",
                 "optional": true
               }
             ]
           },
           {
-            "name": "ToggleGroupItem",
-            "path": "@/components/ui/toggle-group",
+            "name": "SegmentItem",
+            "path": "@/components/sml/segment",
             "fields": [
               {
                 "name": "value",
                 "type": "string",
                 "optional": false
-              },
-              {
-                "name": "variant",
-                "type": "\"default\" | \"outline\" | null",
-                "optional": true,
-                "defaultValue": "\"default\""
-              },
-              {
-                "name": "size",
-                "type": "\"default\" | \"sm\" | \"lg\" | null",
-                "optional": true,
-                "defaultValue": "\"default\""
               },
               {
                 "name": "asChild",
@@ -27484,12 +27711,12 @@
               },
               {
                 "name": "children",
-                "type": "React.ReactNode",
+                "type": "ReactNode",
                 "optional": true
               },
               {
                 "name": "onClick",
-                "type": "React.MouseEventHandler<HTMLButtonElement>",
+                "type": "MouseEventHandler<HTMLButtonElement>",
                 "optional": true
               },
               {
@@ -27504,7 +27731,7 @@
               },
               {
                 "name": "ref",
-                "type": "React.Ref<HTMLButtonElement>",
+                "type": "Ref<HTMLButtonElement>",
                 "optional": true
               }
             ]
@@ -27542,6 +27769,22 @@
         }
       ],
       "type": "registry:hook",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "skeleton",
+      "dependencies": [],
+      "registryDependencies": [
+        "https://smlee.info/r/studio-primitives.json"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/skeleton.tsx",
+          "type": "registry:ui",
+          "target": "@ui/skeleton.tsx"
+        }
+      ],
+      "type": "registry:ui",
       "author": "smlee98 <https://smlee.info>"
     },
     {
@@ -38766,19 +39009,18 @@
       "author": "smlee98 <https://smlee.info>"
     },
     {
-      "name": "lab-navigation",
-      "dependencies": [
-        "motion"
-      ],
+      "name": "sml-bottom-tab",
+      "dependencies": [],
       "registryDependencies": [
         "https://smlee.info/r/lab-motion-style.json",
-        "https://smlee.info/r/studio-primitives.json"
+        "https://smlee.info/r/use-horizontal-drag.json",
+        "https://smlee.info/r/use-touch-motion.json"
       ],
       "files": [
         {
-          "path": "src/components/ui/lab-navigation.tsx",
+          "path": "src/components/sml/bottom-tab.tsx",
           "type": "registry:ui",
-          "target": "@ui/lab-navigation.tsx"
+          "target": "@components/sml/bottom-tab.tsx"
         }
       ],
       "type": "registry:ui",
@@ -38787,11 +39029,9 @@
     {
       "name": "demo-bottom-tab",
       "title": "BottomTab",
-      "dependencies": [
-        "lucide-react"
-      ],
+      "dependencies": [],
       "registryDependencies": [
-        "https://smlee.info/r/lab-navigation.json"
+        "https://smlee.info/r/sml-bottom-tab.json"
       ],
       "files": [
         {
@@ -38804,7 +39044,7 @@
         "usage": [
           {
             "name": "BottomTab",
-            "path": "@/components/ui/lab-navigation",
+            "path": "@/components/sml/bottom-tab",
             "props": [
               "items",
               "value",
@@ -38816,7 +39056,7 @@
         "api": [
           {
             "name": "BottomTab",
-            "path": "@/components/ui/lab-navigation",
+            "path": "@/components/sml/bottom-tab",
             "fields": [
               {
                 "name": "items",
@@ -42806,8 +43046,8 @@
         "https://smlee.info/r/dialog.json",
         "https://smlee.info/r/drawer.json",
         "https://smlee.info/r/radio-group.json",
-        "https://smlee.info/r/sonner.json",
-        "https://smlee.info/r/switch.json"
+        "https://smlee.info/r/sml-switch.json",
+        "https://smlee.info/r/sonner.json"
       ],
       "files": [
         {
@@ -42865,7 +43105,7 @@
           },
           {
             "name": "Switch",
-            "path": "@/components/ui/switch",
+            "path": "@/components/sml/switch",
             "props": [
               "checked",
               "onCheckedChange"
@@ -43318,7 +43558,7 @@
           },
           {
             "name": "Switch",
-            "path": "@/components/ui/switch",
+            "path": "@/components/sml/switch",
             "fields": [
               {
                 "name": "size",
@@ -43892,8 +44132,8 @@
         "https://smlee.info/r/button.json",
         "https://smlee.info/r/display.json",
         "https://smlee.info/r/lab-motion.json",
-        "https://smlee.info/r/lab-navigation.json",
-        "https://smlee.info/r/lab-text.json"
+        "https://smlee.info/r/lab-text.json",
+        "https://smlee.info/r/sml-bottom-tab.json"
       ],
       "files": [
         {
@@ -43949,7 +44189,7 @@
           },
           {
             "name": "BottomTab",
-            "path": "@/components/ui/lab-navigation",
+            "path": "@/components/sml/bottom-tab",
             "props": [
               "label",
               "items",
@@ -44203,7 +44443,7 @@
           },
           {
             "name": "BottomTab",
-            "path": "@/components/ui/lab-navigation",
+            "path": "@/components/sml/bottom-tab",
             "fields": [
               {
                 "name": "items",
@@ -44828,7 +45068,7 @@
             "fields": [
               {
                 "name": "size",
-                "type": "\"display\" | \"inline\"",
+                "type": "\"inline\" | \"display\"",
                 "optional": true,
                 "defaultValue": "\"inline\""
               },
@@ -44912,8 +45152,8 @@
       "registryDependencies": [
         "https://smlee.info/r/button.json",
         "https://smlee.info/r/select.json",
+        "https://smlee.info/r/sml-switch.json",
         "https://smlee.info/r/sonner.json",
-        "https://smlee.info/r/switch.json",
         "https://smlee.info/r/tabs.json",
         "https://smlee.info/r/use-pending-focus.json"
       ],
@@ -44956,7 +45196,7 @@
           },
           {
             "name": "Switch",
-            "path": "@/components/ui/switch",
+            "path": "@/components/sml/switch",
             "props": [
               "aria-label",
               "checked",
@@ -45171,7 +45411,7 @@
           },
           {
             "name": "Switch",
-            "path": "@/components/ui/switch",
+            "path": "@/components/sml/switch",
             "fields": [
               {
                 "name": "size",
@@ -46768,9 +47008,9 @@
       ],
       "registryDependencies": [
         "https://smlee.info/r/button.json",
+        "https://smlee.info/r/sml-switch.json",
         "https://smlee.info/r/sonner.json",
         "https://smlee.info/r/studio-primitives.json",
-        "https://smlee.info/r/switch.json",
         "https://smlee.info/r/tabs.json",
         "https://smlee.info/r/use-single-request.json"
       ],
@@ -46821,7 +47061,7 @@
           },
           {
             "name": "Switch",
-            "path": "@/components/ui/switch",
+            "path": "@/components/sml/switch",
             "props": [
               "id",
               "aria-labelledby",
@@ -47043,7 +47283,7 @@
           },
           {
             "name": "Switch",
-            "path": "@/components/ui/switch",
+            "path": "@/components/sml/switch",
             "fields": [
               {
                 "name": "size",
@@ -49601,8 +49841,8 @@
       "registryDependencies": [
         "https://smlee.info/r/avatar.json",
         "https://smlee.info/r/badge.json",
-        "https://smlee.info/r/studio-primitives.json",
-        "https://smlee.info/r/switch.json"
+        "https://smlee.info/r/sml-switch.json",
+        "https://smlee.info/r/studio-primitives.json"
       ],
       "files": [
         {
@@ -49624,7 +49864,7 @@
           },
           {
             "name": "Switch",
-            "path": "@/components/ui/switch",
+            "path": "@/components/sml/switch",
             "props": [
               "aria-controls",
               "checked",
@@ -49685,7 +49925,7 @@
           },
           {
             "name": "Switch",
-            "path": "@/components/ui/switch",
+            "path": "@/components/sml/switch",
             "fields": [
               {
                 "name": "size",
@@ -53584,7 +53824,7 @@
         "https://smlee.info/r/avatar.json",
         "https://smlee.info/r/button.json",
         "https://smlee.info/r/drop-zone.json",
-        "https://smlee.info/r/slider.json",
+        "https://smlee.info/r/sml-slider.json",
         "https://smlee.info/r/sonner.json",
         "https://smlee.info/r/studio-primitives.json",
         "https://smlee.info/r/use-single-request.json"
@@ -53614,7 +53854,7 @@
           },
           {
             "name": "Slider",
-            "path": "@/components/ui/slider",
+            "path": "@/components/sml/slider",
             "props": [
               "ref",
               "min",
@@ -53732,7 +53972,7 @@
           },
           {
             "name": "Slider",
-            "path": "@/components/ui/slider",
+            "path": "@/components/sml/slider",
             "fields": [
               {
                 "name": "min",
@@ -53747,6 +53987,18 @@
                 "defaultValue": "100"
               },
               {
+                "name": "step",
+                "type": "number",
+                "optional": true,
+                "defaultValue": "1"
+              },
+              {
+                "name": "minStepsBetweenThumbs",
+                "type": "number",
+                "optional": true,
+                "defaultValue": "0"
+              },
+              {
                 "name": "name",
                 "type": "string",
                 "optional": true
@@ -53759,16 +54011,6 @@
               {
                 "name": "dir",
                 "type": "Direction",
-                "optional": true
-              },
-              {
-                "name": "step",
-                "type": "number",
-                "optional": true
-              },
-              {
-                "name": "minStepsBetweenThumbs",
-                "type": "number",
                 "optional": true
               },
               {
@@ -56486,9 +56728,9 @@
       "registryDependencies": [
         "https://smlee.info/r/button.json",
         "https://smlee.info/r/color-picker.json",
+        "https://smlee.info/r/sml-switch.json",
         "https://smlee.info/r/studio-palette.json",
         "https://smlee.info/r/studio-primitives.json",
-        "https://smlee.info/r/switch.json",
         "https://smlee.info/r/toggle-group.json"
       ],
       "files": [
@@ -56546,7 +56788,7 @@
           },
           {
             "name": "Switch",
-            "path": "@/components/ui/switch",
+            "path": "@/components/sml/switch",
             "props": [
               "id",
               "checked",
@@ -56846,7 +57088,7 @@
           },
           {
             "name": "Switch",
-            "path": "@/components/ui/switch",
+            "path": "@/components/sml/switch",
             "fields": [
               {
                 "name": "size",
@@ -61741,7 +61983,7 @@
       "registryDependencies": [
         "https://smlee.info/r/badge.json",
         "https://smlee.info/r/button.json",
-        "https://smlee.info/r/lab-navigation.json",
+        "https://smlee.info/r/sml-bottom-tab.json",
         "https://smlee.info/r/studio-primitives.json",
         "https://smlee.info/r/tabs.json"
       ],
@@ -61810,7 +62052,7 @@
           },
           {
             "name": "BottomTab",
-            "path": "@/components/ui/lab-navigation",
+            "path": "@/components/sml/bottom-tab",
             "props": [
               "label",
               "items",
@@ -62154,7 +62396,7 @@
           },
           {
             "name": "BottomTab",
-            "path": "@/components/ui/lab-navigation",
+            "path": "@/components/sml/bottom-tab",
             "fields": [
               {
                 "name": "items",
@@ -70540,9 +70782,9 @@
         "https://smlee.info/r/checkbox.json",
         "https://smlee.info/r/input.json",
         "https://smlee.info/r/progress.json",
+        "https://smlee.info/r/sml-switch.json",
         "https://smlee.info/r/sonner.json",
-        "https://smlee.info/r/studio-primitives.json",
-        "https://smlee.info/r/switch.json"
+        "https://smlee.info/r/studio-primitives.json"
       ],
       "files": [
         {
@@ -70555,7 +70797,7 @@
         "usage": [
           {
             "name": "Switch",
-            "path": "@/components/ui/switch",
+            "path": "@/components/sml/switch",
             "props": [
               "size",
               "checked",
@@ -70609,7 +70851,7 @@
         "api": [
           {
             "name": "Switch",
-            "path": "@/components/ui/switch",
+            "path": "@/components/sml/switch",
             "fields": [
               {
                 "name": "size",
@@ -80836,10 +81078,10 @@
         "https://smlee.info/r/badge.json",
         "https://smlee.info/r/number-value.json",
         "https://smlee.info/r/progress.json",
-        "https://smlee.info/r/slider.json",
-        "https://smlee.info/r/studio-primitives.json",
-        "https://smlee.info/r/switch.json",
-        "https://smlee.info/r/toggle-group.json"
+        "https://smlee.info/r/sml-segment.json",
+        "https://smlee.info/r/sml-slider.json",
+        "https://smlee.info/r/sml-switch.json",
+        "https://smlee.info/r/studio-primitives.json"
       ],
       "files": [
         {
@@ -80851,21 +81093,21 @@
       "meta": {
         "usage": [
           {
-            "name": "ToggleGroup",
-            "path": "@/components/ui/toggle-group",
+            "name": "Segment",
+            "path": "@/components/sml/segment",
             "props": [
               "type",
               "aria-label",
               "value",
               "onValueChange",
-              "size",
               "className"
             ]
           },
           {
-            "name": "ToggleGroupItem",
-            "path": "@/components/ui/toggle-group",
+            "name": "SegmentItem",
+            "path": "@/components/sml/segment",
             "props": [
+              "className",
               "value"
             ]
           },
@@ -80897,7 +81139,7 @@
           },
           {
             "name": "Switch",
-            "path": "@/components/ui/switch",
+            "path": "@/components/sml/switch",
             "props": [
               "id",
               "checked",
@@ -80907,7 +81149,7 @@
           },
           {
             "name": "Slider",
-            "path": "@/components/ui/slider",
+            "path": "@/components/sml/slider",
             "props": [
               "min",
               "max",
@@ -80921,39 +81163,27 @@
         ],
         "api": [
           {
-            "name": "ToggleGroup",
-            "path": "@/components/ui/toggle-group",
+            "name": "Segment",
+            "path": "@/components/sml/segment",
             "fields": [
               {
                 "name": "type",
-                "type": "\"single\" | \"multiple\"",
+                "type": "\"single\"",
                 "optional": false
               },
               {
-                "name": "orientation",
-                "type": "\"horizontal\" | \"vertical\"",
-                "optional": true,
-                "defaultValue": "\"horizontal\""
-              },
-              {
-                "name": "spacing",
-                "type": "number",
-                "optional": true,
-                "defaultValue": "0"
-              },
-              {
                 "name": "value",
-                "type": "string | string[]",
+                "type": "string",
                 "optional": true
               },
               {
                 "name": "defaultValue",
-                "type": "string | string[]",
+                "type": "string",
                 "optional": true
               },
               {
                 "name": "onValueChange",
-                "type": "((value: string) => void) | ((value: string[]) => void)",
+                "type": "((value: string) => void)",
                 "optional": true
               },
               {
@@ -80967,6 +81197,11 @@
                 "optional": true
               },
               {
+                "name": "orientation",
+                "type": "\"horizontal\" | \"vertical\"",
+                "optional": true
+              },
+              {
                 "name": "dir",
                 "type": "Direction",
                 "optional": true
@@ -80974,16 +81209,6 @@
               {
                 "name": "asChild",
                 "type": "boolean",
-                "optional": true
-              },
-              {
-                "name": "variant",
-                "type": "\"default\" | \"outline\" | null",
-                "optional": true
-              },
-              {
-                "name": "size",
-                "type": "\"default\" | \"sm\" | \"lg\" | null",
                 "optional": true
               },
               {
@@ -80998,41 +81223,29 @@
               },
               {
                 "name": "children",
-                "type": "React.ReactNode",
+                "type": "ReactNode",
                 "optional": true
               },
               {
                 "name": "onClick",
-                "type": "React.MouseEventHandler<HTMLDivElement>",
+                "type": "MouseEventHandler<HTMLDivElement>",
                 "optional": true
               },
               {
                 "name": "ref",
-                "type": "React.Ref<HTMLDivElement>",
+                "type": "Ref<HTMLDivElement>",
                 "optional": true
               }
             ]
           },
           {
-            "name": "ToggleGroupItem",
-            "path": "@/components/ui/toggle-group",
+            "name": "SegmentItem",
+            "path": "@/components/sml/segment",
             "fields": [
               {
                 "name": "value",
                 "type": "string",
                 "optional": false
-              },
-              {
-                "name": "variant",
-                "type": "\"default\" | \"outline\" | null",
-                "optional": true,
-                "defaultValue": "\"default\""
-              },
-              {
-                "name": "size",
-                "type": "\"default\" | \"sm\" | \"lg\" | null",
-                "optional": true,
-                "defaultValue": "\"default\""
               },
               {
                 "name": "asChild",
@@ -81046,12 +81259,12 @@
               },
               {
                 "name": "children",
-                "type": "React.ReactNode",
+                "type": "ReactNode",
                 "optional": true
               },
               {
                 "name": "onClick",
-                "type": "React.MouseEventHandler<HTMLButtonElement>",
+                "type": "MouseEventHandler<HTMLButtonElement>",
                 "optional": true
               },
               {
@@ -81066,7 +81279,7 @@
               },
               {
                 "name": "ref",
-                "type": "React.Ref<HTMLButtonElement>",
+                "type": "Ref<HTMLButtonElement>",
                 "optional": true
               }
             ]
@@ -81197,7 +81410,7 @@
           },
           {
             "name": "Switch",
-            "path": "@/components/ui/switch",
+            "path": "@/components/sml/switch",
             "fields": [
               {
                 "name": "size",
@@ -81289,7 +81502,7 @@
           },
           {
             "name": "Slider",
-            "path": "@/components/ui/slider",
+            "path": "@/components/sml/slider",
             "fields": [
               {
                 "name": "min",
@@ -81304,6 +81517,18 @@
                 "defaultValue": "100"
               },
               {
+                "name": "step",
+                "type": "number",
+                "optional": true,
+                "defaultValue": "1"
+              },
+              {
+                "name": "minStepsBetweenThumbs",
+                "type": "number",
+                "optional": true,
+                "defaultValue": "0"
+              },
+              {
                 "name": "name",
                 "type": "string",
                 "optional": true
@@ -81316,16 +81541,6 @@
               {
                 "name": "dir",
                 "type": "Direction",
-                "optional": true
-              },
-              {
-                "name": "step",
-                "type": "number",
-                "optional": true
-              },
-              {
-                "name": "minStepsBetweenThumbs",
-                "type": "number",
                 "optional": true
               },
               {
@@ -83834,6 +84049,33 @@
         ]
       },
       "type": "registry:block",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "switch",
+      "registryDependencies": [
+        "https://smlee.info/r/sml-switch.json"
+      ],
+      "files": [],
+      "type": "registry:component",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "slider",
+      "registryDependencies": [
+        "https://smlee.info/r/sml-slider.json"
+      ],
+      "files": [],
+      "type": "registry:component",
+      "author": "smlee98 <https://smlee.info>"
+    },
+    {
+      "name": "lab-navigation",
+      "registryDependencies": [
+        "https://smlee.info/r/sml-bottom-tab.json"
+      ],
+      "files": [],
+      "type": "registry:component",
       "author": "smlee98 <https://smlee.info>"
     }
   ]

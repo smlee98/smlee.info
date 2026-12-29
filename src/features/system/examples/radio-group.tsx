@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { Package, Truck } from "lucide-react"
 
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 
@@ -40,6 +41,11 @@ export default function Example({
               aria-label={label}
               aria-description={index ? "배송비 3,000원" : "무료"}
             />
+            {index ? (
+              <Truck aria-hidden className="size-5" />
+            ) : (
+              <Package aria-hidden className="size-5" />
+            )}
             {label}
             <span className="ms-auto text-[13px] text-muted-foreground tabular-nums">
               {index ? "3,000원" : "무료"}

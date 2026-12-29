@@ -5,7 +5,7 @@ import { Eye, EyeOff, Mail, MapPin, NotebookText } from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import { Switch } from "@/components/ui/switch"
+import { Switch } from "@/components/sml/switch"
 
 const fields = [
   {

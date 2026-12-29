@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sml-skeleton",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/lab-feedback-style.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/sml/skeleton.tsx",
+      "content": "import { cn } from \"@/lib/utils\"\n\nexport function Skeleton({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      aria-hidden=\"true\"\n      data-slot=\"skeleton\"\n      data-sml-skeleton=\"\"\n      className={cn(\"rounded-lg bg-foreground/8\", className)}\n      {...props}\n    />\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@components/sml/skeleton.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

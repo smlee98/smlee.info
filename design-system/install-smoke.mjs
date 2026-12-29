@@ -106,7 +106,8 @@ console.log(
   standalone.length,
   "standalone entries"
 )
-const entries = [...want, ...standalone]
+const aliases = ["switch", "slider", "lab-navigation"]
+const entries = [...new Set([...want, ...standalone, ...aliases])]
 // A full install alone can pass because an unrelated demo happens to pull in
 // a missing dependency. Check each installed import against its own manifest.
 async function checkInstalledImports(require) {
@@ -340,6 +341,18 @@ try {
     "shadcn",
     typeof cli.bin === "string" ? cli.bin : cli.bin.shadcn
   )
+  // Even an explicit overwrite of the registry must leave the host's UI alone.
+  const hostControls = new Map()
+  for (const name of ["switch", "slider"]) {
+    const file = "src/components/ui/" + name + ".tsx"
+    const existing = path.join(fixture, file)
+    if (!reuse)
+      await put(
+        file,
+        "export const hostControl = " + JSON.stringify(name) + "\n"
+      )
+    hostControls.set(existing, await fs.readFile(existing, "utf8"))
+  }
   await run(process.execPath, [
     shadcn,
     "add",
@@ -351,6 +364,9 @@ try {
     ...(mode === "dry-run" ? ["--dry-run"] : []),
   ])
   assert.deepEqual(errors, [])
+  for (const [file, source] of hostControls) {
+    assert.equal(await fs.readFile(file, "utf8"), source, file + " overwritten")
+  }
   for (const name of [
     ...entries,
     "button",
@@ -369,6 +385,10 @@ try {
     "chat-input",
     "use-assistant-stream",
     "lab-navigation",
+    "sml-bottom-tab",
+    "sml-switch",
+    "sml-slider",
+    ...(all ? ["sml-skeleton", "skeleton"] : []),
     "lab-text",
     "lab-motion",
   ])
@@ -401,6 +421,8 @@ try {
       const source = await read(path.join(registry, name + ".json"))
       if (source.files[0].content.includes("@/components/ui/"))
         assert.match(tsx, /@\/components\/ui\//)
+      if (source.files[0].content.includes("@/components/sml/"))
+        assert.match(tsx, /@\/components\/sml\//)
     }
     const css = await fs.readFile(
       path.join(fixture, "src/styles/globals.css"),

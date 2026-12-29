@@ -6,8 +6,8 @@ import { Check, Laptop, Moon, RotateCcw, Sun } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { ColorSwatchPicker } from "@/components/ui/color-picker"
 import { palette } from "@/components/ui/studio-palette"
-import { Switch } from "@/components/ui/switch"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { Switch } from "@/components/sml/switch"
 
 const themes = [
   { value: "light", label: "라이트", Icon: Sun },

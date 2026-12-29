@@ -29,13 +29,13 @@ import {
   ScrollScene,
   TiltCard,
 } from "@/components/ui/lab-motion"
-import { BottomTab } from "@/components/ui/lab-navigation"
 import {
   StreamingText,
   TextLineReveal,
   TextStagger,
   TextTyping,
 } from "@/components/ui/lab-text"
+import { BottomTab } from "@/components/sml/bottom-tab"
 
 const nav = [
   { value: "home", label: "홈", icon: <House size={22} /> },

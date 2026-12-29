@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 
-import { Slider } from "@/components/ui/slider"
 import { PropertyTable } from "@/components/ui/table"
+import { Slider } from "@/components/sml/slider"
 
 export default function Example() {
   const [value, setValue] = useState([55])

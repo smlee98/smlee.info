@@ -10,7 +10,9 @@ const browser = await chromium.launch({
     process.env.CHROME_PATH ??
     "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
 })
-const out = ".omx/motion-pass/bottom-tab"
+const out = process.env.SML_REVIEW_DIR
+  ? process.env.SML_REVIEW_DIR + "/bottom-tab"
+  : ".omx/motion-pass/bottom-tab"
 await mkdir(out, { recursive: true })
 const site = process.env.SITE_URL ?? "http://127.0.0.1:3174"
 
@@ -49,17 +51,20 @@ const waitOpacity = (page, active) =>
     { active, lensSelector }
   )
 async function assertNeutralLens(lens) {
-  const { background, filter } = await lens.evaluate((el) => {
+  const { fill, shadow, pointerEvents, hidden } = await lens.evaluate((el) => {
     const style = getComputedStyle(el)
-    return { background: style.backgroundImage, filter: style.backdropFilter }
+    return {
+      fill: style.backgroundColor,
+      shadow: style.boxShadow,
+      pointerEvents: style.pointerEvents,
+      hidden: el.getAttribute("aria-hidden"),
+    }
   })
-  const stops = [...background.matchAll(/rgba?\((\d+),\s*(\d+),\s*(\d+)/g)]
-  assert.equal(stops.length, 3, background)
-  assert.ok(
-    stops.every(([, r, g, b]) => r === g && g === b),
-    background
-  )
-  assert.notEqual(filter, "none")
+  const [r, g, b, alpha] = fill.match(/[\d.]+/g).map(Number)
+  assert.ok(Math.max(r, g, b) - Math.min(r, g, b) <= 25 && alpha <= 0.12, fill)
+  assert.notEqual(shadow, "none")
+  assert.equal(pointerEvents, "none")
+  assert.equal(hidden, "true")
 }
 async function selected(nav, label) {
   assert.equal(await nav.locator("[aria-current=page]").innerText(), label)
@@ -78,6 +83,164 @@ async function assertAligned(nav) {
   })
 }
 
+async function assertShortTap(button, lens) {
+  const height = (await lens.boundingBox()).height
+  await button.click()
+  await selected(lens.locator(".."), "검색")
+  const grab = await lens.evaluate(async (el, height) => {
+    const rail = el.parentElement
+    const cell = rail.querySelector("[aria-current]")
+    const box = cell.getBoundingClientRect()
+    const left = () => parseFloat(rail.style.getPropertyValue("--tab-x"))
+    const send = (type, dx) =>
+      cell.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          pointerId: 87,
+          isPrimary: true,
+          clientX: box.left + box.width / 2 + dx,
+          clientY: box.top + box.height / 2,
+        })
+      )
+    const start = performance.now()
+    while (performance.now() - start < 180) {
+      await new Promise(requestAnimationFrame)
+      if (el.getBoundingClientRect().height <= height + 4) continue
+      const anchor = left()
+      send("pointerdown", 0)
+      await new Promise((resolve) => setTimeout(resolve, 200))
+      const held = left()
+      send("pointermove", 5)
+      await new Promise(requestAnimationFrame)
+      await new Promise(requestAnimationFrame)
+      const moved = left()
+      send("pointercancel", 5)
+      return { anchor, held, moved }
+    }
+    throw new Error("Short tap did not lift the lens after selection")
+  }, height)
+  assert.ok(Math.abs(grab.held - grab.anchor) < 0.1)
+  assert.ok(Math.abs(grab.moved - grab.anchor - 5) < 0.1)
+  await waitOpacity(lens.page(), false)
+  await selected(lens.locator(".."), "검색")
+  await button.press("Home")
+  await selected(lens.locator(".."), "홈")
+  await waitOpacity(lens.page(), false)
+  await assertAligned(lens.locator("../.."))
+}
+
+async function assertOffsetDrag(rail) {
+  const page = rail.page()
+  for (const scale of [1, 1.5]) {
+    const [start, y, center] = await rail.evaluate((el, scale) => {
+      el.style.transform = `scale(${scale})`
+      const cell = el.querySelector("[aria-current]").getBoundingClientRect()
+      return [
+        cell.right - 2 * scale,
+        cell.top + cell.height / 2,
+        cell.x + cell.width / 2,
+      ]
+    }, scale)
+    await page.mouse.move(start, y)
+    await page.mouse.down()
+    await page.mouse.move(start + 5 * scale, y)
+    await waitOpacity(page, true)
+    await page.waitForTimeout(100)
+    const actual = await rail.locator(lensSelector).evaluate((el) => {
+      const box = el.getBoundingClientRect()
+      return box.x + box.width / 2
+    })
+    await page.mouse.up()
+    await waitOpacity(page, false)
+    await selected(rail, "홈")
+    assert.ok(
+      Math.abs(actual - center - 5 * scale) <= 1,
+      `grab offset at ${scale}x: ${actual - center}px`
+    )
+    await assertAligned(rail)
+  }
+  await rail.evaluate((el) => el.style.removeProperty("transform"))
+}
+
+async function assertDragShape(rail) {
+  const samples = await rail.evaluate(async (el, selector) => {
+    const lens = el.querySelector(selector)
+    const home = el.querySelector("[aria-current]")
+    const cell = home.getBoundingClientRect()
+    const start = cell.left + cell.width / 2
+    const send = (type, dx) =>
+      home.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          pointerId: 42,
+          isPrimary: true,
+          clientX: start + dx,
+          clientY: cell.y + cell.height / 2,
+        })
+      )
+    const frame = () => new Promise(requestAnimationFrame)
+    const read = () => {
+      const box = lens.getBoundingClientRect()
+      return {
+        x: box.left + box.width / 2 - start,
+        width: box.width / cell.width,
+        height: box.height,
+        selected: home.hasAttribute("aria-current"),
+      }
+    }
+    send("pointerdown", 0)
+    const deadline = performance.now() + 1500
+    while (read().width < 1.295 && performance.now() < deadline) await frame()
+    const held = read()
+    const travel = async (direction) => {
+      const frames = []
+      for (let i = 1; i <= 13; i++) {
+        const dx = direction > 0 ? 5 * i : 65 - 5 * i
+        const before = read()
+        send("pointermove", dx)
+        const jump = read().width - before.width
+        await frame()
+        frames.push({ ...read(), dx, jump })
+      }
+      return frames
+    }
+    const forward = await travel(1)
+    const reverse = await travel(-1)
+    const stop = performance.now()
+    const idle = []
+    while (performance.now() - stop < 300) {
+      await frame()
+      idle.push(read())
+    }
+    send("pointerup", 0)
+    return { held, forward, reverse, idle }
+  }, lensSelector)
+  const { held, forward, reverse, idle } = samples
+  const moving = [...forward, ...reverse]
+  const peak = Math.max(...moving.map((f) => f.width))
+  const stopped = idle.at(-1)
+  assert.ok(held.width >= 1.295 && held.width < 1.31)
+  assert.ok(peak > held.width + 0.01, "steady movement should stretch the lens")
+  assert.ok(
+    forward.filter((f) => f.width > held.width + 0.005).length >= 3,
+    "stretch should persist across multiple frames"
+  )
+  assert.ok(moving.some((f) => f.height < held.height - 0.1))
+  assert.ok(moving.every((f) => Math.abs(f.x - f.dx) <= 1))
+  assert.ok(
+    moving.every((f) => Math.abs(f.jump) < 0.01),
+    "shape jumped on pointer input"
+  )
+  assert.ok(reverse[0].width > held.width + 0.005, "reversal lost the stretch")
+  assert.ok(idle.every((f) => Math.abs(f.x) <= 1 && f.height > 57))
+  assert.ok(
+    stopped.width < peak - 0.005 && Math.abs(stopped.width - held.width) < 0.01
+  )
+  assert.ok([...moving, ...idle].every((f) => f.selected))
+  await selected(rail, "홈")
+  await waitOpacity(rail.page(), false)
+}
+
 try {
   for (const colorScheme of ["light", "dark"]) {
     const { page, nav, sample, button, errors } = await open({
@@ -87,22 +250,32 @@ try {
     const lens = nav.locator(lensSelector)
     await assertNeutralLens(lens)
     await sample.screenshot({ path: out + "/rest-" + colorScheme + ".png" })
+    if (colorScheme === "light") {
+      const rail = lens.locator("..")
+      await assertOffsetDrag(rail)
+      await assertDragShape(rail)
+      await assertShortTap(button("검색"), lens)
+    }
     const a = await coords(button("홈"))
     const b = await coords(button("저장"))
     // During a drag only the lens moves; navigation remains controlled.
     await page.mouse.move(...a)
     await page.mouse.down()
+    await waitOpacity(page, true)
+    await selected(nav, "홈")
     await page.mouse.move(...b, { steps: 5 })
     await waitOpacity(page, true)
     await page.waitForFunction((lensSelector) => {
       const lens = document.querySelector(lensSelector)
-      const matrix = new DOMMatrixReadOnly(getComputedStyle(lens).transform)
+      const box = lens.getBoundingClientRect()
+      const radius = parseFloat(getComputedStyle(lens).borderTopLeftRadius)
       const next = lens.parentElement.querySelector(
         '[data-bottom-target="save"]'
       )
       return (
-        matrix.a > 1.07 &&
-        matrix.d < 0.99 &&
+        box.width > next.offsetWidth * 1.1 &&
+        box.height > next.offsetHeight &&
+        Math.abs(radius - box.height / 2) < 0.05 &&
         Number(next.style.getPropertyValue("--nav-lens-emphasis")) > 0.08
       )
     }, lensSelector)
@@ -132,6 +305,48 @@ try {
     await waitOpacity(page, false)
     await selected(nav, "저장")
 
+    await page.mouse.move(...b)
+    await page.mouse.down()
+    await page.mouse.move(...a, { steps: 5 })
+    await page.mouse.move(...b, { steps: 5 })
+    await page.mouse.up()
+    await selected(nav, "저장")
+    await waitOpacity(page, false)
+    await assertAligned(nav)
+    // The final sample may be delivered only with pointerup.
+    const profile = await coords(button("설정"))
+    await rail.evaluate(
+      (el, [start, end]) => {
+        const send = (type, x) =>
+          el.dispatchEvent(
+            new PointerEvent(type, {
+              pointerId: 31,
+              bubbles: true,
+              isPrimary: true,
+              clientX: x,
+              clientY: start[1],
+            })
+          )
+        send("pointerdown", start[0])
+        send("pointermove", start[0] - 12)
+        send("pointerup", end[0])
+      },
+      [b, profile]
+    )
+    await selected(nav, "설정")
+    await waitOpacity(page, false)
+    await rail.evaluate((el) => (el.dir = "rtl"))
+    const rtlStart = await coords(button("설정"))
+    const rtlEnd = await coords(button("홈"))
+    await page.mouse.move(...rtlStart)
+    await page.mouse.down()
+    await page.mouse.move(...rtlEnd, { steps: 6 })
+    await selected(nav, "설정")
+    await page.mouse.up()
+    await selected(nav, "홈")
+    await waitOpacity(page, false)
+    await assertAligned(nav)
+    await rail.evaluate((el) => el.removeAttribute("dir"))
     await button("설정").click()
     await button("홈").press("Space")
     await button("검색").press("Enter")

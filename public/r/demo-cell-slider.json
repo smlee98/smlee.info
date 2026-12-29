@@ -5,13 +5,13 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/slider.json",
+    "https://smlee.info/r/sml-slider.json",
     "https://smlee.info/r/table.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/cell-slider.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Slider } from \"@/components/ui/slider\"\nimport { PropertyTable } from \"@/components/ui/table\"\n\nexport default function Example() {\n  const [value, setValue] = useState([55])\n  return (\n    <PropertyTable\n      subject=\"작업\"\n      property=\"완성도\"\n      rows={[\n        {\n          label: \"가이드\",\n          control: (\n            <div className=\"flex min-w-0 items-center gap-2\">\n              <Slider\n                className=\"min-h-11\"\n                labels={[\"가이드 완성도\"]}\n                value={value}\n                onValueChange={setValue}\n              />\n              <output className=\"w-11 shrink-0 text-right text-[13px] font-medium tabular-nums\">\n                {value[0]}%\n              </output>\n            </div>\n          ),\n        },\n      ]}\n    />\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { PropertyTable } from \"@/components/ui/table\"\nimport { Slider } from \"@/components/sml/slider\"\n\nexport default function Example() {\n  const [value, setValue] = useState([55])\n  return (\n    <PropertyTable\n      subject=\"작업\"\n      property=\"완성도\"\n      rows={[\n        {\n          label: \"가이드\",\n          control: (\n            <div className=\"flex min-w-0 items-center gap-2\">\n              <Slider\n                className=\"min-h-11\"\n                labels={[\"가이드 완성도\"]}\n                value={value}\n                onValueChange={setValue}\n              />\n              <output className=\"w-11 shrink-0 text-right text-[13px] font-medium tabular-nums\">\n                {value[0]}%\n              </output>\n            </div>\n          ),\n        },\n      ]}\n    />\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/cell-slider.tsx"
     }
@@ -29,7 +29,7 @@
       },
       {
         "name": "Slider",
-        "path": "@/components/ui/slider",
+        "path": "@/components/sml/slider",
         "props": [
           "className",
           "labels",
@@ -62,7 +62,7 @@
       },
       {
         "name": "Slider",
-        "path": "@/components/ui/slider",
+        "path": "@/components/sml/slider",
         "fields": [
           {
             "name": "min",
@@ -77,6 +77,18 @@
             "defaultValue": "100"
           },
           {
+            "name": "step",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "1"
+          },
+          {
+            "name": "minStepsBetweenThumbs",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "0"
+          },
+          {
             "name": "name",
             "type": "string",
             "optional": true
@@ -89,16 +101,6 @@
           {
             "name": "dir",
             "type": "Direction",
-            "optional": true
-          },
-          {
-            "name": "step",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "minStepsBetweenThumbs",
-            "type": "number",
             "optional": true
           },
           {

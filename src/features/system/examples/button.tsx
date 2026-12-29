@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
-import { usePendingFocus } from "@/hooks/use-pending-focus"
-import { Button } from "@/components/ui/button"
+import { LoadingDots } from "@/components/ui/lab-feedback"
+import { Button } from "@/components/sml/button"
 
 export default function Example({
   variant = "default",
@@ -33,11 +33,8 @@ export default function Example({
     []
   )
 
-  const rememberFocus = usePendingFocus(pending)
-
-  function save(event: React.MouseEvent<HTMLButtonElement>) {
+  function save() {
     if (request.current !== undefined || loading) return
-    rememberFocus(event.currentTarget)
     setPending(true)
     onLoadingChange?.(true)
     reveal.current = setTimeout(() => setShowLoader(true), 150)
@@ -52,6 +49,8 @@ export default function Example({
   }
   return (
     <Button
+      type="button"
+      aria-label="변경사항 저장"
       variant={variant}
       size={size}
       className={size === "lg" ? "min-w-40" : "min-w-36"}
@@ -60,11 +59,24 @@ export default function Example({
           radius === "round" ? 999 : radius === "square" ? 4 : undefined,
       }}
       aria-busy={pending || loading}
-      disabled={disabled || pending}
-      loading={showLoader || loading}
+      aria-disabled={pending || undefined}
+      disabled={disabled}
+      loading={loading && !pending}
       onClick={save}
     >
-      변경사항 저장
+      <span className="inline-grid">
+        <span
+          className={pending ? "invisible [grid-area:1/1]" : "[grid-area:1/1]"}
+        >
+          변경사항 저장
+        </span>
+        {pending &&
+          (showLoader ? (
+            <LoadingDots className="[grid-area:1/1]" />
+          ) : (
+            <span className="[grid-area:1/1]">저장 중</span>
+          ))}
+      </span>
     </Button>
   )
 }

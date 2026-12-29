@@ -21,16 +21,18 @@ export default function Example() {
     },
   ])
   const [streaming, setStreaming] = useState(false)
+  const [interrupted, setInterrupted] = useState(false)
   const [pages, setPages] = useState(0)
   const timer = useRef<number>(undefined)
   const nextId = useRef(2)
   useEffect(() => () => window.clearInterval(timer.current), [])
-  const send = (text: string) => {
-    if (streaming) return
-    setInput("")
+  const send = (text: string, retry = false) => {
+    if (timer.current !== undefined) return
+    setInterrupted(false)
+    if (!retry) setInput("")
     setDraft("")
     const id = nextId.current++
-    setMessages((m) => [...m, { id, speaker: "user", text }])
+    if (!retry) setMessages((m) => [...m, { id, speaker: "user", text }])
     setStreaming(true)
     let count = 0
     timer.current = window.setInterval(() => {
@@ -39,6 +41,7 @@ export default function Example() {
       setDraft(reply.slice(0, count))
       if (count >= reply.length) {
         window.clearInterval(timer.current)
+        timer.current = undefined
         const id = nextId.current++
         setMessages((m) => [...m, { id, speaker: "assistant", text: reply }])
         setDraft("")
@@ -92,6 +95,8 @@ export default function Example() {
         streaming={streaming}
         onStop={() => {
           window.clearInterval(timer.current)
+          timer.current = undefined
+          setInterrupted(true)
           const id = nextId.current++
           if (draft)
             setMessages((m) => [
@@ -102,9 +107,22 @@ export default function Example() {
           setStreaming(false)
         }}
       />
-      <p className="text-xs text-muted-foreground">
-        예시 대화 · 입력한 내용은 전송하지 않아요.
-      </p>
+      <div className="flex min-h-7 items-center justify-between gap-2 text-xs text-muted-foreground">
+        <span role="status">
+          {streaming
+            ? "답변을 작성하고 있어요."
+            : "예시 대화 · 입력한 내용은 전송하지 않아요."}
+        </span>
+        {interrupted && (
+          <button
+            type="button"
+            className="rounded-lg px-2 py-1 font-medium text-foreground hover:bg-muted"
+            onClick={() => send("", true)}
+          >
+            다시 받기
+          </button>
+        )}
+      </div>
     </div>
   )
 }

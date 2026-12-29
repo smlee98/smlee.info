@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
-import { Switch } from "@/components/ui/switch"
+import { Switch } from "@/components/sml/switch"
 
 type Task = { id: string; title: string; done: boolean }
 const sample: Task[] = [

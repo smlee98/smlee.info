@@ -5,12 +5,12 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/toggle-group.json"
+    "https://smlee.info/r/sml-segment.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/segment.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ToggleGroup, ToggleGroupItem } from \"@/components/ui/toggle-group\"\n\nconst periods = {\n  day: { label: \"하루\", range: \"12.23\", count: 6 },\n  week: { label: \"최근 7일\", range: \"12.17–12.23\", count: 32 },\n  month: { label: \"최근 30일\", range: \"11.24–12.23\", count: 128 },\n}\n\nexport default function Example() {\n  const [value, setValue] = useState<keyof typeof periods>(\"week\")\n  const summary = periods[value]\n  return (\n    <div className=\"flex flex-col items-center gap-2\">\n      <ToggleGroup\n        type=\"single\"\n        aria-label=\"기간\"\n        value={value}\n        onValueChange={(v) => {\n          if (v === \"day\" || v === \"week\" || v === \"month\") setValue(v)\n        }}\n        data-period={value}\n        spacing={1}\n        className=\"relative isolate grid w-48 grid-cols-3 rounded-[14px] bg-muted p-1 before:absolute before:inset-y-1 before:start-1 before:-z-10 before:w-[calc((100%_-_1rem)/3)] before:rounded-[10px] before:bg-card before:shadow-sm before:transition-transform before:duration-250 before:ease-out data-[period=month]:before:translate-x-[calc(200%_+_8px)] data-[period=week]:before:translate-x-[calc(100%_+_4px)] motion-reduce:before:transition-none\"\n      >\n        <ToggleGroupItem\n          value=\"day\"\n          className=\"h-8 rounded-[10px] bg-transparent text-xs text-muted-foreground hover:bg-transparent data-[state=on]:bg-transparent data-[state=on]:text-foreground\"\n        >\n          일별\n        </ToggleGroupItem>\n        <ToggleGroupItem\n          value=\"week\"\n          className=\"h-8 rounded-[10px] bg-transparent text-xs text-muted-foreground hover:bg-transparent data-[state=on]:bg-transparent data-[state=on]:text-foreground\"\n        >\n          주별\n        </ToggleGroupItem>\n        <ToggleGroupItem\n          value=\"month\"\n          className=\"h-8 rounded-[10px] bg-transparent text-xs text-muted-foreground hover:bg-transparent data-[state=on]:bg-transparent data-[state=on]:text-foreground\"\n        >\n          월별\n        </ToggleGroupItem>\n      </ToggleGroup>\n      <div role=\"status\" className=\"grid gap-1 text-center tabular-nums\">\n        <span className=\"text-sm font-medium\">\n          <span>{summary.label}</span> · 완료 {summary.count}건\n        </span>\n        <span className=\"text-xs text-muted-foreground\">{summary.range}</span>\n      </div>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Segment, SegmentItem } from \"@/components/sml/segment\"\n\nconst periods = {\n  day: { label: \"하루\", range: \"12.23\", count: 6 },\n  week: { label: \"최근 7일\", range: \"12.17–12.23\", count: 32 },\n  month: { label: \"최근 30일\", range: \"11.24–12.23\", count: 128 },\n}\n\nexport default function Example() {\n  const [value, setValue] = useState<keyof typeof periods>(\"week\")\n  const summary = periods[value]\n  return (\n    <div className=\"flex flex-col items-center gap-2\">\n      <Segment\n        type=\"single\"\n        aria-label=\"기간\"\n        value={value}\n        onValueChange={(v) => {\n          if (v === \"day\" || v === \"week\" || v === \"month\") setValue(v)\n        }}\n        data-period={value}\n        className=\"w-60\"\n      >\n        <SegmentItem value=\"day\">일별</SegmentItem>\n        <SegmentItem value=\"week\">주별</SegmentItem>\n        <SegmentItem value=\"month\">월별</SegmentItem>\n      </Segment>\n      <div\n        role=\"status\"\n        className=\"flex w-full items-baseline justify-between gap-2 tabular-nums\"\n      >\n        <span className=\"text-sm font-medium\">\n          <span>{summary.label}</span> · 완료{\" \"}\n          <strong className=\"text-lg\">{summary.count}</strong>건\n        </span>\n        <span className=\"text-xs text-muted-foreground\">{summary.range}</span>\n      </div>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/segment.tsx"
     }
@@ -18,62 +18,48 @@
   "meta": {
     "usage": [
       {
-        "name": "ToggleGroup",
-        "path": "@/components/ui/toggle-group",
+        "name": "Segment",
+        "path": "@/components/sml/segment",
         "props": [
           "type",
           "aria-label",
           "value",
           "onValueChange",
           "data-period",
-          "spacing",
           "className"
         ]
       },
       {
-        "name": "ToggleGroupItem",
-        "path": "@/components/ui/toggle-group",
+        "name": "SegmentItem",
+        "path": "@/components/sml/segment",
         "props": [
-          "value",
-          "className"
+          "value"
         ]
       }
     ],
     "api": [
       {
-        "name": "ToggleGroup",
-        "path": "@/components/ui/toggle-group",
+        "name": "Segment",
+        "path": "@/components/sml/segment",
         "fields": [
           {
             "name": "type",
-            "type": "\"single\" | \"multiple\"",
+            "type": "\"single\"",
             "optional": false
           },
           {
-            "name": "orientation",
-            "type": "\"horizontal\" | \"vertical\"",
-            "optional": true,
-            "defaultValue": "\"horizontal\""
-          },
-          {
-            "name": "spacing",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "0"
-          },
-          {
             "name": "value",
-            "type": "string | string[]",
+            "type": "string",
             "optional": true
           },
           {
             "name": "defaultValue",
-            "type": "string | string[]",
+            "type": "string",
             "optional": true
           },
           {
             "name": "onValueChange",
-            "type": "((value: string) => void) | ((value: string[]) => void)",
+            "type": "((value: string) => void)",
             "optional": true
           },
           {
@@ -87,6 +73,11 @@
             "optional": true
           },
           {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true
+          },
+          {
             "name": "dir",
             "type": "Direction",
             "optional": true
@@ -94,16 +85,6 @@
           {
             "name": "asChild",
             "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "variant",
-            "type": "\"default\" | \"outline\" | null",
-            "optional": true
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"sm\" | \"lg\" | null",
             "optional": true
           },
           {
@@ -118,41 +99,29 @@
           },
           {
             "name": "children",
-            "type": "React.ReactNode",
+            "type": "ReactNode",
             "optional": true
           },
           {
             "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "type": "MouseEventHandler<HTMLDivElement>",
             "optional": true
           },
           {
             "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
+            "type": "Ref<HTMLDivElement>",
             "optional": true
           }
         ]
       },
       {
-        "name": "ToggleGroupItem",
-        "path": "@/components/ui/toggle-group",
+        "name": "SegmentItem",
+        "path": "@/components/sml/segment",
         "fields": [
           {
             "name": "value",
             "type": "string",
             "optional": false
-          },
-          {
-            "name": "variant",
-            "type": "\"default\" | \"outline\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"sm\" | \"lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
           },
           {
             "name": "asChild",
@@ -166,12 +135,12 @@
           },
           {
             "name": "children",
-            "type": "React.ReactNode",
+            "type": "ReactNode",
             "optional": true
           },
           {
             "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "type": "MouseEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
@@ -186,7 +155,7 @@
           },
           {
             "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
+            "type": "Ref<HTMLButtonElement>",
             "optional": true
           }
         ]

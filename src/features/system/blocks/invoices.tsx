@@ -158,7 +158,7 @@ export default function Example({ records = invoices }: Props = {}) {
         </div>
         <Badge variant="outline">예시</Badge>
       </header>
-      <div className="mt-5 grid grid-cols-2 items-center gap-2 @min-[28rem]:flex">
+      <div className="mt-5 grid items-center gap-2 @min-[19rem]:grid-cols-2 @min-[28rem]:flex">
         <Select value={month} onValueChange={setMonth}>
           <SelectTrigger
             aria-label="청구 기간"

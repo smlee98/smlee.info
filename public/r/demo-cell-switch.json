@@ -5,13 +5,13 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/switch.json",
+    "https://smlee.info/r/sml-switch.json",
     "https://smlee.info/r/table.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/cell-switch.tsx",
-      "content": "\"use client\"\n\nimport { Switch } from \"@/components/ui/switch\"\nimport { PropertyTable } from \"@/components/ui/table\"\n\nexport default function Example() {\n  return (\n    <PropertyTable\n      subject=\"문서\"\n      property=\"공개 상태\"\n      rows={[\"프로젝트 소개\", \"디자인 원칙\"].map((label, i) => ({\n        label,\n        control: (\n          <label className=\"flex min-h-11 w-fit cursor-pointer items-center pe-3\">\n            <Switch\n              aria-label={label + \" 공개 상태\"}\n              defaultChecked={i === 0}\n            />\n          </label>\n        ),\n      }))}\n    />\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { PropertyTable } from \"@/components/ui/table\"\nimport { Switch } from \"@/components/sml/switch\"\n\nexport default function Example() {\n  return (\n    <PropertyTable\n      subject=\"문서\"\n      property=\"공개 상태\"\n      rows={[\"프로젝트 소개\", \"디자인 원칙\"].map((label, i) => ({\n        label,\n        control: (\n          <label className=\"flex min-h-11 w-fit cursor-pointer items-center pe-3\">\n            <Switch\n              aria-label={label + \" 공개 상태\"}\n              defaultChecked={i === 0}\n            />\n          </label>\n        ),\n      }))}\n    />\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/cell-switch.tsx"
     }
@@ -29,7 +29,7 @@
       },
       {
         "name": "Switch",
-        "path": "@/components/ui/switch",
+        "path": "@/components/sml/switch",
         "props": [
           "aria-label",
           "defaultChecked"
@@ -60,7 +60,7 @@
       },
       {
         "name": "Switch",
-        "path": "@/components/ui/switch",
+        "path": "@/components/sml/switch",
         "fields": [
           {
             "name": "size",

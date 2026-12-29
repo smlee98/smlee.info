@@ -23,8 +23,8 @@ import { useIsClient } from "@/hooks/use-is-client"
 import { Button } from "@/components/ui/button"
 import { ColorSwatchPicker } from "@/components/ui/color-picker"
 import { Input } from "@/components/ui/input"
-import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Switch } from "@/components/sml/switch"
 import type { Entry } from "@/features/playground/catalog"
 import { encodeDraft } from "@/features/playground/catalog"
 import { DetailPlayground, useSettings } from "@/features/playground/controls"
@@ -188,6 +188,9 @@ function Resources({ item, values }: Pick<PreviewProps, "item" | "values">) {
   const [files, setFiles] = useState<SourceFile[]>([])
   const [usage, setUsage] = useState<Usage[]>([])
   const [api, setApi] = useState<PublicApi[]>([])
+  const implementation = usage.find((entry) =>
+    entry.path.endsWith("/" + item.slug)
+  )
   const code = raw && exampleSource(raw, item.slug, values)
   const [attempt, retry] = useState(0)
   useEffect(() => {
@@ -236,9 +239,9 @@ function Resources({ item, values }: Pick<PreviewProps, "item" | "values">) {
       <ExamplePanel
         files={files}
         registry={
-          usage.some((u) => u.path.endsWith("/" + item.slug))
-            ? item.slug
-            : undefined
+          implementation?.path.startsWith("@/components/sml/")
+            ? "sml-" + item.slug
+            : implementation && item.slug
         }
         code={code}
         retry={() => {
