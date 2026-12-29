@@ -4,7 +4,7 @@
 
 ## 참조를 다시 확인하는 법
 
-- 저장소 루트에서 `node design-system/scripts/survey.mjs`. 기존 film 워크스페이스의 Playwright를 사용한다. Windows 기본 Edge 이외에는 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`를 지정한다.
+- 저장소 루트에서 `node design-system/scripts/survey.mjs`로 실행한다. Windows 기본 Edge 이외에는 `CHROME_PATH` 또는 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`를 지정한다.
 - 일부 항목만 다시 볼 때는 `node design-system/scripts/survey.mjs --refresh button accordion file-tree`. `free`, `pro`로 등급 전체를 선택할 수도 있다.
 - 저장된 결과만 집계하려면 `node design-system/scripts/survey.mjs --report`. 양 테마 캡처가 모두 있는 항목은 기본 재실행에서 건너뛴다.
 - 출력: Git 및 빌드 제외 경로 `.omx/hero/survey/`에 각 항목의 light/dark JPG 및 DOM 실측 JSON. 브라우저 1440×940, 두 작업자, 시스템 테마를 변경한다. 사이트 검색·AI 임베드·로그인·유료 코드 열기·마이크·외부 제출을 하지 않는다.

@@ -1,18 +1,10 @@
 import assert from "node:assert/strict"
 import fs from "node:fs/promises"
-import { createRequire } from "node:module"
 
+import { launchBrowser } from "../shared/browser.mjs"
 import { expectToast } from "../shared/expect-toast.mjs"
 
-const require = createRequire(
-  new URL("../../../apps/brand-film/package.json", import.meta.url)
-)
-const { chromium } = require("playwright-core")
-const browser = await chromium.launch({
-  executablePath:
-    process.env.BROWSER_EXECUTABLE ||
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-})
+const browser = await launchBrowser(process.env.BROWSER_EXECUTABLE)
 const base = process.env.DESIGN_SYSTEM_URL || "http://127.0.0.1:3174"
 try {
   for (const mode of ["light", "dark"]) {

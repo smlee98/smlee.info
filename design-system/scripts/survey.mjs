@@ -1,12 +1,9 @@
 import fs from "node:fs/promises"
-import { createRequire } from "node:module"
 import path from "node:path"
 import { setTimeout as pause } from "node:timers/promises"
 
-const require = createRequire(
-  new URL("../../apps/brand-film/package.json", import.meta.url)
-)
-const { chromium } = require("playwright-core")
+import { launchBrowser } from "../tests/shared/browser.mjs"
+
 const host = "https://heroui.com"
 const output = path.resolve(".omx/hero/survey")
 await fs.mkdir(output, { recursive: true })
@@ -53,13 +50,9 @@ if (process.argv.includes("--report")) {
   await report()
   process.exit(0)
 }
-const standardEdge =
-  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
-const browser = await chromium.launch({
-  executablePath:
-    process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ??
-    (process.platform === "win32" ? standardEdge : undefined),
-})
+const browser = await launchBrowser(
+  process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+)
 const site = await browser.newContext({
   viewport: { width: 1440, height: 940 },
   colorScheme: "light",

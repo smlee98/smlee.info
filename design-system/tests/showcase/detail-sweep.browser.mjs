@@ -2,11 +2,9 @@
 // DETAIL_WIDTH overrides the default 320px; DETAIL_CAPTURE=1 captures every stage.
 import assert from "node:assert/strict"
 import { mkdir, writeFile } from "node:fs/promises"
-import { createRequire } from "node:module"
 
-const { chromium } = createRequire(
-  new URL("../../../apps/brand-film/package.json", import.meta.url)
-)("playwright-core")
+import { launchBrowser } from "../shared/browser.mjs"
+
 const site = process.env.SITE_URL ?? "http://127.0.0.1:3174"
 const out = ".omx/detail-sweep"
 const width = Number(process.env.DETAIL_WIDTH ?? 320)
@@ -16,11 +14,7 @@ const wanted = process.argv.slice(2)
 const capture = process.env.DETAIL_CAPTURE === "1"
 await mkdir(out, { recursive: true })
 
-const browser = await chromium.launch({
-  executablePath:
-    process.env.CHROME_PATH ??
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-})
+const browser = await launchBrowser()
 
 const results = []
 const runtime = []

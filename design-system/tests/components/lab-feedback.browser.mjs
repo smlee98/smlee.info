@@ -1,25 +1,18 @@
 import assert from "node:assert/strict"
 import fs from "node:fs/promises"
-import { createRequire } from "node:module"
 import { homedir } from "node:os"
 import { join } from "node:path"
 
+import { launchBrowser } from "../shared/browser.mjs"
 import { expectToast } from "../shared/expect-toast.mjs"
 
-const { chromium } = createRequire(
-  new URL("../../../apps/brand-film/package.json", import.meta.url)
-)("playwright-core")
 const out =
   join(
     process.env.SML_REVIEW_DIR ?? join(homedir(), ".sml-review"),
     "feedback"
   ) + "/"
 await fs.mkdir(out, { recursive: true })
-const b = await chromium.launch({
-  executablePath:
-    process.env.CHROME_PATH ??
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-})
+const b = await launchBrowser()
 const url =
   (process.env.SITE_URL ?? "http://127.0.0.1:3174") +
   "/components?component=scenario-feedback"

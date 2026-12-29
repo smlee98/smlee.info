@@ -2,20 +2,12 @@
 // node design-system/tests/showcase/scenarios.browser.mjs [optional scenario slugs].
 import assert from "node:assert/strict"
 import { mkdirSync } from "node:fs"
-import { createRequire } from "node:module"
 
+import { launchBrowser } from "../shared/browser.mjs"
 import { expectToast } from "../shared/expect-toast.mjs"
 
-const require = createRequire(
-  new URL("../../../apps/brand-film/package.json", import.meta.url)
-)
-const { chromium } = require("playwright-core")
 const url = process.env.COMPONENTS_URL || "http://127.0.0.1:3174/components"
-const browser = await chromium.launch({
-  executablePath:
-    process.env.BROWSER_PATH ||
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-})
+const browser = await launchBrowser(process.env.BROWSER_PATH)
 const out = process.env.SCENARIO_CAPTURE_DIR
 if (out) mkdirSync(out, { recursive: true })
 

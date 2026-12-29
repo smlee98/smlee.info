@@ -1,18 +1,12 @@
 import assert from "node:assert/strict"
 import fs from "node:fs/promises"
-import { createRequire } from "node:module"
 
-const { chromium } = createRequire(
-  new URL("../../../apps/brand-film/package.json", import.meta.url)
-)("playwright-core")
+import { launchBrowser } from "../shared/browser.mjs"
+
 const site = process.env.SITE_URL ?? "http://127.0.0.1:3174"
 const out = ".omx/grid-polish"
 await fs.mkdir(out, { recursive: true })
-const browser = await chromium.launch({
-  executablePath:
-    process.env.CHROME_PATH ??
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-})
+const browser = await launchBrowser()
 
 try {
   for (const [width, theme] of [

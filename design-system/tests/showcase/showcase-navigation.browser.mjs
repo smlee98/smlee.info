@@ -1,17 +1,11 @@
 // Exercise navigation with actual pointer/touch interactions, including a lazy,
 // variable-height card above the viewport on the way back.
 import assert from "node:assert/strict"
-import { createRequire } from "node:module"
 
-const { chromium } = createRequire(
-  new URL("../../../apps/brand-film/package.json", import.meta.url)
-)("playwright-core")
+import { launchBrowser } from "../shared/browser.mjs"
+
 const base = (process.env.SITE_URL ?? "http://127.0.0.1:3174") + "/components"
-const browser = await chromium.launch({
-  executablePath:
-    process.env.CHROME_PATH ??
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-})
+const browser = await launchBrowser()
 const errors = []
 try {
   for (const width of [1440, 768, 390, 320]) {

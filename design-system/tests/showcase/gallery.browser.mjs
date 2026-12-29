@@ -1,11 +1,9 @@
 import assert from "node:assert/strict"
 import fs from "node:fs"
-import { createRequire } from "node:module"
 import sharp from "sharp"
 
-const { chromium } = createRequire(
-  new URL("../../../apps/brand-film/package.json", import.meta.url)
-)("playwright-core")
+import { launchBrowser } from "../shared/browser.mjs"
+
 const root = process.env.SITE_URL ?? "http://127.0.0.1:3174"
 const dir = process.env.SML_REVIEW_DIR ?? ".omx/hero/local"
 const catalog = JSON.parse(
@@ -29,11 +27,7 @@ assert.equal(documentSlugs.length, 12)
 const expected = [...catalogSlugs, ...documentSlugs].sort()
 const total = expected.length
 fs.mkdirSync(dir, { recursive: true })
-const browser = await chromium.launch({
-  executablePath:
-    process.env.CHROME_PATH ??
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-})
+const browser = await launchBrowser()
 try {
   for (const theme of ["light", "dark", "desktop-dark", "mobile-light"]) {
     if (process.argv.length > 2 && !process.argv.includes(theme)) continue

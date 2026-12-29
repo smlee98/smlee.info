@@ -1,18 +1,11 @@
 import assert from "node:assert/strict"
-import { createRequire } from "node:module"
+import { fileURLToPath } from "node:url"
 
+import { launchBrowser } from "../shared/browser.mjs"
 import { expectToast } from "../shared/expect-toast.mjs"
 
-const require = createRequire(import.meta.url)
-const { chromium } = createRequire(
-  new URL("../../../apps/brand-film/package.json", import.meta.url)
-)("playwright-core")
 const base = (process.env.SITE_URL ?? "http://127.0.0.1:3174") + "/components"
-const browser = await chromium.launch({
-  executablePath:
-    process.env.CHROME_PATH ??
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-})
+const browser = await launchBrowser()
 const errors = []
 async function check(page, label) {
   await page.locator("[data-gallery-ready=true]").waitFor()
@@ -24,7 +17,9 @@ async function check(page, label) {
     label
   )
   if (!(await page.evaluate(() => Boolean(window.axe)))) {
-    await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") })
+    await page.addScriptTag({
+      path: fileURLToPath(import.meta.resolve("axe-core/axe.min.js")),
+    })
   }
   const issues = await page.evaluate(async () => {
     const { violations } = await window.axe.run(

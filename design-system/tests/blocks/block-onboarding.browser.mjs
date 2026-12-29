@@ -1,19 +1,13 @@
 import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
-import { createRequire } from "node:module"
 
-const { chromium } = createRequire(
-  new URL("../../../apps/brand-film/package.json", import.meta.url)
-)("playwright-core")
+import { launchBrowser } from "../shared/browser.mjs"
+
 const url =
   (process.env.SITE_URL ?? "http://127.0.0.1:3174") + "/components/blocks"
 const out = process.env.SCREENSHOT_DIR ?? ".omx/block-onboarding"
 await mkdir(out, { recursive: true })
-const browser = await chromium.launch({
-  executablePath:
-    process.env.CHROME_PATH ??
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-})
+const browser = await launchBrowser()
 const button = (view, name) => view.getByRole("button", { name, exact: true })
 const focused = (page, locator) => locator.and(page.locator(":focus")).waitFor()
 

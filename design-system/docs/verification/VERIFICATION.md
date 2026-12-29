@@ -21,7 +21,7 @@ git diff --check
 yarn dev -p 3174
 ```
 
-별도 셸에서 아래 검사를 수행한다. apps/brand-film의 기존 playwright-core와 Windows Edge를 사용한다. 동시에 여러 브라우저를 실행하면 개발 서버의 최초 컴파일이 길어질 수 있어 개별 실행을 권장한다.
+별도 셸에서 아래 검사를 수행한다. 루트에서 `yarn install`로 설치한 Playwright와 로컬 Chromium 계열 브라우저를 사용한다. 별도로 영상 앱을 설치할 필요는 없다. 동시에 여러 브라우저를 실행하면 개발 서버의 최초 컴파일이 길어질 수 있어 개별 실행을 권장한다.
 
 ```sh
 node design-system/tests/components/core.browser.mjs

@@ -1,17 +1,10 @@
 import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
-import { createRequire } from "node:module"
 
+import { launchBrowser } from "../shared/browser.mjs"
 import { expectToast } from "../shared/expect-toast.mjs"
 
-const { chromium } = createRequire(
-  new URL("../../../apps/brand-film/package.json", import.meta.url)
-)("playwright-core")
-const browser = await chromium.launch({
-  executablePath:
-    process.env.CHROME_PATH ??
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-})
+const browser = await launchBrowser()
 const site = process.env.SITE_URL ?? "http://localhost:3000"
 const dir = ".omx/block-review"
 await mkdir(dir, { recursive: true })

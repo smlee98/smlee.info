@@ -1,18 +1,11 @@
 import assert from "node:assert/strict"
 import fs from "node:fs"
-import { createRequire } from "node:module"
 
+import { launchBrowser } from "../shared/browser.mjs"
 import { expectToast } from "../shared/expect-toast.mjs"
 
-const { chromium } = createRequire(
-  new URL("../../../apps/brand-film/package.json", import.meta.url)
-)("playwright-core")
 const base = (process.env.SITE_URL ?? "http://127.0.0.1:3174") + "/components"
-const b = await chromium.launch({
-  executablePath:
-    process.env.CHROME_PATH ??
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-})
+const b = await launchBrowser()
 const p = await b.newPage({
   viewport: { width: 1440, height: 925 },
   permissions: ["clipboard-read", "clipboard-write"],

@@ -1,20 +1,13 @@
 // Run from the workspace with Next dev already listening.
 // This independently exercises browser examples using the existing Playwright install.
 import assert from "node:assert/strict"
-import { createRequire } from "node:module"
 
+import { launchBrowser } from "../shared/browser.mjs"
 import { expectToast } from "../shared/expect-toast.mjs"
 
-const { chromium } = createRequire(
-  new URL("../../../apps/brand-film/package.json", import.meta.url)
-)("playwright-core")
-
-const address = process.env.FILM_BASE_URL || "http://127.0.0.1:3174"
-const browser = await chromium.launch({
-  executablePath:
-    process.env.CHROME_PATH ||
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-})
+const address =
+  process.env.SITE_URL || process.env.FILM_BASE_URL || "http://127.0.0.1:3174"
+const browser = await launchBrowser()
 const page = await browser.newPage({
   viewport: { width: 390, height: 844 },
   colorScheme: "dark",

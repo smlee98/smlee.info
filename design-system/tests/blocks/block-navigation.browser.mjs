@@ -1,17 +1,11 @@
 import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
-import { createRequire } from "node:module"
 
-const { chromium } = createRequire(
-  new URL("../../../apps/brand-film/package.json", import.meta.url)
-)("playwright-core")
+import { launchBrowser } from "../shared/browser.mjs"
+
 const site = process.env.SITE_URL ?? "http://localhost:3000"
 const output = ".omx/block-review"
-const browser = await chromium.launch({
-  executablePath:
-    process.env.CHROME_PATH ??
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-})
+const browser = await launchBrowser()
 const button = (root, name) => root.getByRole("button", { name, exact: true })
 
 async function flow(width, colorScheme) {

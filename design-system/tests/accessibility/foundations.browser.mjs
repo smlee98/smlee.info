@@ -1,19 +1,13 @@
 import assert from "node:assert/strict"
 import { mkdir } from "node:fs/promises"
-import { createRequire } from "node:module"
+import { fileURLToPath } from "node:url"
 
-const require = createRequire(import.meta.url)
-const { chromium } = createRequire(
-  new URL("../../../apps/brand-film/package.json", import.meta.url)
-)("playwright-core")
+import { launchBrowser } from "../shared/browser.mjs"
+
 const base = process.env.SITE_URL ?? "http://127.0.0.1:3174"
 const output = ".omx/foundations"
 await mkdir(output, { recursive: true })
-const browser = await chromium.launch({
-  executablePath:
-    process.env.CHROME_PATH ??
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-})
+const browser = await launchBrowser()
 const errors = []
 
 try {
@@ -89,7 +83,9 @@ try {
         code
       )
     }
-    await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") })
+    await page.addScriptTag({
+      path: fileURLToPath(import.meta.resolve("axe-core/axe.min.js")),
+    })
     await review("colors")
     await guide.getByRole("radio", { name: "보라" }).check()
     const studio = await guide.evaluate((root) => ({

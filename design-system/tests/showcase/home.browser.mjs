@@ -1,19 +1,13 @@
 import assert from "node:assert/strict"
 import fs from "node:fs"
-import { createRequire } from "node:module"
 
-const { chromium } = createRequire(
-  new URL("../../../apps/brand-film/package.json", import.meta.url)
-)("playwright-core")
+import { launchBrowser } from "../shared/browser.mjs"
+
 const site = process.env.SITE_URL ?? "http://127.0.0.1:3174"
 const dir = ".omx/showcase"
 const total = 148 - 2 + 12 + 9
 fs.mkdirSync(dir, { recursive: true })
-const browser = await chromium.launch({
-  executablePath:
-    process.env.CHROME_PATH ??
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-})
+const browser = await launchBrowser()
 const featured = [
   "bookmark-button",
   "switch",

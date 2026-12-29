@@ -2,22 +2,16 @@ import assert from "node:assert/strict"
 import { spawn } from "node:child_process"
 import { once } from "node:events"
 import fs from "node:fs/promises"
-import { createRequire } from "node:module"
 import path from "node:path"
 
-const require = createRequire(
-  new URL("../../../apps/brand-film/package.json", import.meta.url)
-)
-const { chromium } = require("playwright-core")
+import { launchBrowser } from "../shared/browser.mjs"
+
 const ffmpeg =
-  process.env.FFMPEG_PATH ?? require("@ffmpeg-installer/ffmpeg").path
+  process.env.FFMPEG_PATH ??
+  (await import("@ffmpeg-installer/ffmpeg")).default.path
 const output = ".omx/showcase"
 await fs.mkdir(output, { recursive: true })
-const browser = await chromium.launch({
-  executablePath:
-    process.env.CHROME_PATH ??
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-})
+const browser = await launchBrowser()
 try {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 960 },

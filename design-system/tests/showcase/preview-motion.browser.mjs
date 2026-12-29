@@ -1,15 +1,9 @@
 import assert from "node:assert/strict"
 import fs from "node:fs"
-import { createRequire } from "node:module"
 
-const { chromium } = createRequire(
-  new URL("../../../apps/brand-film/package.json", import.meta.url)
-)("playwright-core")
-const browser = await chromium.launch({
-  executablePath:
-    process.env.CHROME_PATH ??
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-})
+import { launchBrowser } from "../shared/browser.mjs"
+
+const browser = await launchBrowser()
 const url = (process.env.SITE_URL ?? "http://127.0.0.1:3174") + "/components"
 const dir = ".omx/motion-pass/hints"
 fs.mkdirSync(dir, { recursive: true })

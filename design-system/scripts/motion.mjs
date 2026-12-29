@@ -1,18 +1,12 @@
 import fs from "node:fs/promises"
-import { createRequire } from "node:module"
 import { setTimeout as pause } from "node:timers/promises"
 
-const { chromium } = createRequire(
-  new URL("../../apps/brand-film/package.json", import.meta.url)
-)("playwright-core")
+import { launchBrowser } from "../tests/shared/browser.mjs"
+
 const input = JSON.parse(
   await fs.readFile(".omx/hero/survey/catalog.json", "utf8")
 )
-const browser = await chromium.launch({
-  executablePath:
-    process.env.CHROME_PATH ??
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-})
+const browser = await launchBrowser()
 const mode = process.argv.includes("--local") ? "local" : "official"
 const dest = ".omx/hero/finish/" + mode
 await fs.mkdir(dest, { recursive: true })

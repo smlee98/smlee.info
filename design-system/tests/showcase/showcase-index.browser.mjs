@@ -1,10 +1,8 @@
 import assert from "node:assert/strict"
 import fs from "node:fs"
-import { createRequire } from "node:module"
 
-const { chromium } = createRequire(
-  new URL("../../../apps/brand-film/package.json", import.meta.url)
-)("playwright-core")
+import { launchBrowser } from "../shared/browser.mjs"
+
 const site = process.env.SITE_URL ?? "http://127.0.0.1:3174"
 // The reference list is a snapshot of the original brief, not the live catalog.
 const reference = fs.readFileSync(
@@ -109,11 +107,7 @@ assert.equal(queryDetails.size, 157)
 const groups = Map.groupBy(expected.keys(), (slug) => expected.get(slug))
 assert.equal(groups.size, 18)
 
-const browser = await chromium.launch({
-  executablePath:
-    process.env.CHROME_PATH ??
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-})
+const browser = await launchBrowser()
 const errors = []
 const newPage = async () => {
   const p = await browser.newPage({ viewport: { width: 1440, height: 940 } })
@@ -273,48 +267,61 @@ try {
   await page.close()
 
   // Real detail pages, including the dynamic example and the registry source
-  // loaded by the detail panel. Keep workers bounded to avoid dev-server load.
-  const pending = [...queryDetails.entries()]
-  await Promise.all(
-    Array.from({ length: 3 }, async () => {
-      const p = await newPage()
-      try {
-        while (pending.length) {
-          const [slug, { sourceId }] = pending.shift()
-          await open(p, { component: slug })
-          const heading = p.locator("#component-heading")
-          await heading.waitFor()
-          const text = await heading.innerText()
-          assert.ok(
-            text.includes(sourceId) && text.includes(titles.get(slug)),
-            slug + ": " + text
+  // loaded by the detail panel. Check one route at a time so concurrent
+  // navigations do not compete for chunks on the development server.
+  const p = await newPage()
+  p.on("requestfailed", (request) => {
+    if (
+      request.resourceType() === "script" &&
+      request.failure()?.errorText !== "net::ERR_ABORTED"
+    ) {
+      console.error(p.url(), request.url(), request.failure()?.errorText)
+    }
+  })
+  try {
+    for (const [slug, { sourceId }] of queryDetails) {
+      await open(p, { component: slug })
+      await p.waitForLoadState("load")
+      const heading = p.locator("#component-heading")
+      await heading.waitFor()
+      const text = await heading.innerText()
+      assert.ok(
+        text.includes(sourceId) && text.includes(titles.get(slug)),
+        slug + ": " + text
+      )
+      const frame = p.locator(
+        '[data-ui-demo="' + slug + '"][data-detail="true"]'
+      )
+      await frame.waitFor()
+      await p.waitForFunction(
+        (id) => {
+          const example = document.querySelector(
+            '[data-ui-demo="' + id + '"][data-detail="true"]'
           )
-          const frame = p.locator(
-            '[data-ui-demo="' + slug + '"][data-detail="true"]'
+          return (
+            example?.children.length &&
+            !example.querySelector("[data-preview-loading]") &&
+            !example.firstElementChild?.textContent.startsWith("불러오는 중")
           )
-          await frame.waitFor()
-          await p.waitForFunction((id) => {
-            const example = document.querySelector(
-              '[data-ui-demo="' + id + '"]'
-            )
-            return (
-              example?.children.length &&
-              !example.querySelector("[data-preview-loading]") &&
-              !example.firstElementChild?.textContent.startsWith("불러오는 중")
-            )
-          }, slug)
-          await p
-            .locator("article pre")
-            .filter({ hasText: "export default function Example" })
-            .waitFor()
-          if (promoted.has(slug)) summary.details.promoted++
-          else summary.details.system++
-        }
-      } finally {
-        await p.close()
-      }
-    })
-  )
+        },
+        slug,
+        { polling: 100 }
+      )
+      await p
+        .locator("article pre")
+        .filter({ hasText: "export default function Example" })
+        .waitFor()
+      if (promoted.has(slug)) summary.details.promoted++
+      else summary.details.system++
+    }
+  } catch (error) {
+    throw new Error(
+      "Detail check failed at " + p.url() + " " + errors.join("\n"),
+      { cause: error }
+    )
+  } finally {
+    await p.close()
+  }
   assert.equal(summary.details.system, originals.size)
   assert.equal(summary.details.legacy, Object.keys(extras).length)
   assert.equal(summary.details.promoted, promoted.size)
