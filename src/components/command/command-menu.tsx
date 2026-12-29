@@ -31,14 +31,13 @@ import {
   CommandList,
   CommandShortcut,
 } from "@/components/ui/command"
+import { Kbd } from "@/components/ui/kbd"
+import { NewsIcon, ReactIcon } from "@/components/icons"
+import { SmLeeMark } from "@/components/icons/smlee-mark"
 import { ComponentIcon } from "@/features/doc/components/component-icon"
 import type { DocPreview } from "@/features/doc/types/document"
 import { SOCIAL_ICONS } from "@/features/portfolio/components/social-link-icons"
 import { SOCIAL_LINKS } from "@/features/portfolio/data/social-links"
-
-import { NewsIcon, ReactIcon } from "./icons"
-import { SmLeeMark } from "./smlee-mark"
-import { Kbd } from "./ui/kbd"
 
 type CommandKind = "command" | "page" | "link" | "component"
 

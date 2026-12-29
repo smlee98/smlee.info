@@ -19,8 +19,8 @@ import {
 } from "@/components/base/ui/tooltip"
 import { Prose } from "@/components/base/ui/typography"
 import { MDX } from "@/components/mdx"
-import { TOCInline } from "@/components/toc-inline"
-import { TOCMinimap } from "@/components/toc-minimap"
+import { TOCInline } from "@/components/mdx/toc-inline"
+import { TOCMinimap } from "@/components/mdx/toc-minimap"
 import { PostSeriesNav } from "@/features/blog/components/post-series-nav"
 import { DocKeyboardShortcuts } from "@/features/doc/components/doc-keyboard-shortcuts"
 import {

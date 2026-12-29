@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react"
 
-import { InlineScript } from "@/components/inline-script"
+import { InlineScript } from "@/components/layout/inline-script"
 
 import { IntroItem, IntroItemContent, IntroItemIcon } from "./intro-item"
 

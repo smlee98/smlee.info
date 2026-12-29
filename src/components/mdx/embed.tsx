@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils"
-
-import { ImageZoom } from "./kibo-ui/image-zoom"
+import { ImageZoom } from "@/components/kibo-ui/image-zoom"
 
 export function YouTubeEmbed({
   videoId,

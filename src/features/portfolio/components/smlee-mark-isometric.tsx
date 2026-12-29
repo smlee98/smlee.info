@@ -15,7 +15,7 @@ import {
 
 import { metalClickSound } from "@/lib/soundcn/metal-click"
 import { useSound } from "@/hooks/soundcn/use-sound"
-import { GLYPHS } from "@/components/smlee-mark"
+import { GLYPHS } from "@/components/icons/smlee-mark"
 
 const transition: Transition = {
   type: "spring",

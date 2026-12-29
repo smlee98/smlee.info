@@ -3,10 +3,10 @@ import dynamic from "next/dynamic"
 import { MOBILE_NAV } from "@/config/site"
 import { cn } from "@/lib/utils"
 import { Separator } from "@/components/base/ui/separator"
-import { CommandMenuTrigger } from "@/components/command-menu-trigger"
+import { CommandMenuTrigger } from "@/components/command/command-menu-trigger"
 import { getDocPreviews } from "@/features/doc/data/documents"
 
-const NavMobile = dynamic(() => import("@/components/nav-mobile"))
+const NavMobile = dynamic(() => import("@/components/layout/nav-mobile"))
 
 export function SiteBottomNav() {
   return (

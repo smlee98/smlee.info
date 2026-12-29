@@ -9,7 +9,7 @@ import {
   PageHeading,
   PageHeadingTagline,
   PageHeadingTitle,
-} from "@/components/page-heading"
+} from "@/components/layout/page-heading"
 import { PostList } from "@/features/blog/components/post-list"
 import { PostListWithSearch } from "@/features/blog/components/post-list-with-search"
 import { PostSearchInput } from "@/features/blog/components/post-search-input"

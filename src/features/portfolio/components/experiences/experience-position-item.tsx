@@ -13,7 +13,7 @@ import {
 } from "@/components/base/ui/collapsible"
 import { Separator } from "@/components/base/ui/separator"
 import { Prose } from "@/components/base/ui/typography"
-import { Markdown } from "@/components/markdown"
+import { Markdown } from "@/components/mdx/markdown"
 import type { ExperiencePosition } from "@/features/portfolio/types/experiences"
 
 export function ExperiencePositionItem({

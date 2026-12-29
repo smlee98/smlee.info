@@ -1,11 +1,11 @@
 import dynamic from "next/dynamic"
 
-import { SiteBottomNav } from "@/components/site-bottom-nav"
-import { SiteFooter } from "@/components/site-footer"
-import { SiteHeader } from "@/components/site-header"
+import { SiteBottomNav } from "@/components/layout/site-bottom-nav"
+import { SiteFooter } from "@/components/layout/site-footer"
+import { SiteHeader } from "@/components/layout/site-header"
 
 const ScrollToTop = dynamic(() =>
-  import("@/components/scroll-to-top").then((mod) => mod.ScrollToTop)
+  import("@/components/layout/scroll-to-top").then((mod) => mod.ScrollToTop)
 )
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {

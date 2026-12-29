@@ -1,4 +1,4 @@
-import { InlineScript } from "@/components/inline-script"
+import { InlineScript } from "@/components/layout/inline-script"
 
 type RevealEncodedTextScriptProps = {
   id: string

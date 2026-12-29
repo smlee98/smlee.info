@@ -33,8 +33,8 @@ import {
   TabsTrigger,
 } from "@/components/base/ui/tabs"
 import { Code } from "@/components/base/ui/typography"
-import { CodeCollapsibleWrapper } from "@/components/code-collapsible-wrapper"
-import { ComponentSource } from "@/components/component-source"
+import { CodeCollapsibleWrapper } from "@/components/mdx/code-collapsible-wrapper"
+import { ComponentSource } from "@/components/mdx/component-source"
 import { AutoTypeTable } from "@/features/doc/components/auto-type-table"
 
 import { Callout } from "./callout"

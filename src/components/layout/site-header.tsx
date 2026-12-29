@@ -2,11 +2,11 @@ import Link from "next/link"
 
 import { MAIN_NAV } from "@/config/site"
 import { Separator } from "@/components/base/ui/separator"
-import { CommandMenuTrigger } from "@/components/command-menu-trigger"
-import { NavDesktop } from "@/components/nav-desktop"
-import { NavItemGitHub } from "@/components/nav-item-github"
-import { SmLeeMark } from "@/components/smlee-mark"
-import { ThemeToggle } from "@/components/theme-toggle"
+import { CommandMenuTrigger } from "@/components/command/command-menu-trigger"
+import { SmLeeMark } from "@/components/icons/smlee-mark"
+import { NavDesktop } from "@/components/layout/nav-desktop"
+import { NavItemGitHub } from "@/components/layout/nav-item-github"
+import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { getDocPreviews } from "@/features/doc/data/documents"
 
 export function SiteHeader() {

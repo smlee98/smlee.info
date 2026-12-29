@@ -6,12 +6,15 @@ import { useHotkeys } from "react-hotkeys-hook"
 import { META_THEME_COLORS } from "@/config/site"
 import { useClickSound } from "@/hooks/soundcn/use-click-sound"
 import { useMetaColor } from "@/hooks/use-meta-color"
-
-import { MoonIcon } from "./animated-icons/moon-icon"
-import { SunMediumIcon } from "./animated-icons/sun-medium-icon"
-import { Tooltip, TooltipContent, TooltipTrigger } from "./base/ui/tooltip"
-import { Button } from "./ui/button"
-import { Kbd } from "./ui/kbd"
+import { Button } from "@/components/ui/button"
+import { Kbd } from "@/components/ui/kbd"
+import { MoonIcon } from "@/components/animated-icons/moon-icon"
+import { SunMediumIcon } from "@/components/animated-icons/sun-medium-icon"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/base/ui/tooltip"
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme()

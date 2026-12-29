@@ -4,7 +4,7 @@ import { decodeEmail, decodePhoneNumber } from "@/utils/string"
 import { urlToName } from "@/utils/url"
 
 import { formatPhoneNumber } from "@/lib/libphonenumber"
-import { Markdown } from "@/components/markdown"
+import { Markdown } from "@/components/mdx/markdown"
 import { PortfolioFaqThread } from "@/features/portfolio/components/faq"
 import { CERTIFICATIONS } from "@/features/portfolio/data/certifications"
 import {

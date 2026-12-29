@@ -10,8 +10,8 @@ import { JSON_LD_ID, personJsonLd } from "@/config/json-ld"
 import { META_THEME_COLORS, SITE_INFO } from "@/config/site"
 import { fontVariables } from "@/lib/fonts"
 import { JsonLdScript } from "@/lib/json-ld"
-import { InlineScript } from "@/components/inline-script"
-import { Providers } from "@/components/providers"
+import { InlineScript } from "@/components/layout/inline-script"
+import { Providers } from "@/components/layout/providers"
 import { USER } from "@/features/portfolio/data/user"
 
 function getWebSiteJsonLd(): WithContext<WebSite> {

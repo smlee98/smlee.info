@@ -2,8 +2,7 @@ import type { ComponentProps } from "react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/base/ui/button"
-
-import { V0Icon } from "./icons"
+import { V0Icon } from "@/components/icons"
 
 export function OpenInV0Button({
   url,

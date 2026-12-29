@@ -9,14 +9,14 @@
 
 ## Key Files
 
-| File                                               | Description                                                           |
-| -------------------------------------------------- | --------------------------------------------------------------------- |
-| `mdx.tsx`                                          | MDX 컴포넌트 매핑 — MDX에서 쓸 컴포넌트(Callout 등)는 여기에 등록     |
-| `markdown.tsx`                                     | 일반 Markdown 문자열 렌더러 (`USER.about`, 프로젝트 설명 등에서 사용) |
-| `command-menu.tsx`                                 | ⌘K 커맨드 메뉴 — 변경 빈도가 가장 높은 파일                           |
-| `site-header.tsx` / `site-footer.tsx` / `nav*.tsx` | 사이트 셸                                                             |
-| `component-preview.tsx` / `component-source.tsx`   | 컴포넌트 문서의 미리보기·소스 표시                                    |
-| `icons.tsx`                                        | 공용 아이콘 모음                                                      |
+| File                                                                    | Description                                                           |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `mdx/index.tsx`                                                         | MDX 컴포넌트 매핑 — MDX에서 쓸 컴포넌트(Callout 등)는 여기에 등록     |
+| `mdx/markdown.tsx`                                                      | 일반 Markdown 문자열 렌더러 (`USER.about`, 프로젝트 설명 등에서 사용) |
+| `command/command-menu.tsx`                                              | 사이트 검색 및 페이지 이동                                            |
+| `layout/site-header.tsx` / `layout/site-footer.tsx` / `layout/nav*.tsx` | 사이트 셸                                                             |
+| `mdx/component-preview.tsx` / `mdx/component-source.tsx`                | 컴포넌트 문서의 미리보기·소스 표시                                    |
+| `icons/index.tsx`                                                       | 공용 아이콘 모음                                                      |
 
 ## Subdirectories
 
@@ -34,7 +34,7 @@
 
 - 설치된 UI의 파일 목록과 내용은 `src/scripts/ui-integrity.test.ts`가 검사한다. 자체 동작은 `sml/`에 둔다.
 - 같은 이름의 프리미티브가 `ui/`와 `base/ui/`에 공존한다 (예: collapsible). import 경로를 바꿀 때는 어느 계열인지 확인할 것.
-- MDX 문서에서 새 컴포넌트를 쓰려면 만들기만 해서는 안 되고 `mdx.tsx` 매핑에 등록해야 한다.
+- MDX 문서에서 새 컴포넌트를 쓰려면 만들기만 해서는 안 되고 `mdx/index.tsx` 매핑에 등록해야 한다.
 
 ### Common Patterns
 

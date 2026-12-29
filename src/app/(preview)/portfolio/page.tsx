@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { urlToName } from "@/utils/url"
 
 import { cn } from "@/lib/utils"
-import { Markdown } from "@/components/markdown"
+import { Markdown } from "@/components/mdx/markdown"
 import { PortfolioCareerOverview } from "@/features/portfolio/components/experiences/portfolio-career-overview"
 import { getPortfolioCareerOverview } from "@/features/portfolio/components/experiences/portfolio-career-overview-layout"
 import { PORTFOLIO_SECTIONS } from "@/features/portfolio/data/document-content"

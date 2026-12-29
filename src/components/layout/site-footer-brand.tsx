@@ -12,7 +12,7 @@ import {
   MARK_PATH,
   MARK_VIEWBOX_HEIGHT,
   MARK_VIEWBOX_WIDTH,
-} from "@/components/smlee-mark"
+} from "@/components/icons/smlee-mark"
 
 const VIEWBOX_WIDTH = 1410
 const VIEWBOX_HEIGHT = 258

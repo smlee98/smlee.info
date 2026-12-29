@@ -19,8 +19,8 @@ import {
   TooltipTrigger,
 } from "@/components/base/ui/tooltip"
 import { Code as CodeInline } from "@/components/base/ui/typography"
-import { CodeCollapsibleWrapper } from "@/components/code-collapsible-wrapper"
-import { OpenInV0Button } from "@/components/v0-open-button"
+import { CodeCollapsibleWrapper } from "@/components/mdx/code-collapsible-wrapper"
+import { OpenInV0Button } from "@/components/mdx/v0-open-button"
 import { Index } from "@/registry/__index__"
 
 export function ComponentPreview({

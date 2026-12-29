@@ -12,7 +12,7 @@ import {
 } from "@/components/base/ui/collapsible"
 import { Separator } from "@/components/base/ui/separator"
 import { Prose } from "@/components/base/ui/typography"
-import { Markdown } from "@/components/markdown"
+import { Markdown } from "@/components/mdx/markdown"
 import type { Education } from "@/features/portfolio/types/education"
 
 export function EducationItem({ item }: { item: Education }) {

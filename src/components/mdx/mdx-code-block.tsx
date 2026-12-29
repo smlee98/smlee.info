@@ -1,10 +1,10 @@
 import type { NpmCommands } from "@/types/unist"
 import { cn } from "@/lib/utils"
+import { CopyButton } from "@/components/copy-button"
+import { getIconForLanguageExtension } from "@/components/icons"
 import { MiddleTruncation } from "@/registry/components/middle-truncation"
 
 import { CodeBlockCommand } from "./code-block-command"
-import { CopyButton } from "./copy-button"
-import { getIconForLanguageExtension } from "./icons"
 
 export const mdxCodeBlockComponents = {
   figure({ className, ...props }: React.ComponentProps<"figure">) {

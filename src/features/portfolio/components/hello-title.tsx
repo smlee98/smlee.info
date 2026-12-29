@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react"
 
-import { InlineScript } from "@/components/inline-script"
+import { InlineScript } from "@/components/layout/inline-script"
 import { PanelTitle } from "@/features/portfolio/components/panel"
 
 const ID = "hello"

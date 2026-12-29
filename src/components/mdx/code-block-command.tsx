@@ -12,10 +12,9 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/base/ui/tabs"
+import { CopyButton } from "@/components/copy-button"
+import { getIconForPackageManager } from "@/components/icons"
 import { IconSwap, IconSwapItem } from "@/registry/components/icon-swap"
-
-import { CopyButton } from "./copy-button"
-import { getIconForPackageManager } from "./icons"
 
 export function CodeBlockCommand({
   __pnpm__,

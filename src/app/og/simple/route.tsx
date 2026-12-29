@@ -6,7 +6,7 @@ import {
   MARK_PATH,
   MARK_VIEWBOX_HEIGHT,
   MARK_VIEWBOX_WIDTH,
-} from "@/components/smlee-mark"
+} from "@/components/icons/smlee-mark"
 
 // The OG renderer bundled with Next cannot shape Wanted Sans's Latin
 // ligatures. Use the existing Monoplex TTF for mixed Korean/English text.

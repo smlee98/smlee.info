@@ -1,5 +1,5 @@
 import { Prose } from "@/components/base/ui/typography"
-import { Markdown } from "@/components/markdown"
+import { Markdown } from "@/components/mdx/markdown"
 import { HelloTitle } from "@/features/portfolio/components/hello-title"
 import {
   Panel,

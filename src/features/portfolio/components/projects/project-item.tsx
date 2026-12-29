@@ -19,7 +19,7 @@ import {
 } from "@/components/base/ui/tooltip"
 import { Prose } from "@/components/base/ui/typography"
 import { GitHubIcon } from "@/components/icons"
-import { Markdown } from "@/components/markdown"
+import { Markdown } from "@/components/mdx/markdown"
 
 import type { Project } from "../../types/projects"
 import { ProjectPreviews, ProjectPreviewsPending } from "./project-previews"

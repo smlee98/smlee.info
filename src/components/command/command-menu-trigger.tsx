@@ -5,11 +5,10 @@ import dynamic from "next/dynamic"
 import { useHotkeys } from "react-hotkeys-hook"
 
 import { trackEvent } from "@/lib/events"
+import { Button } from "@/components/ui/button"
+import { Kbd, KbdGroup } from "@/components/ui/kbd"
+import { SearchIcon } from "@/components/icons"
 import type { DocPreview } from "@/features/doc/types/document"
-
-import { SearchIcon } from "./icons"
-import { Button } from "./ui/button"
-import { Kbd, KbdGroup } from "./ui/kbd"
 
 const loadMenu = () => import("./command-menu")
 const CommandMenu = dynamic(loadMenu)

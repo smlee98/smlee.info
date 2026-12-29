@@ -6,7 +6,7 @@ import type { GeneratedDoc, Generator } from "fumadocs-typescript"
 import type { Nodes } from "hast"
 import { toJsxRuntime, type Jsx } from "hast-util-to-jsx-runtime"
 
-import { mdxCodeBlockComponents } from "@/components/mdx-code-block"
+import { mdxCodeBlockComponents } from "@/components/mdx/mdx-code-block"
 import {
   TypeTable,
   type ParameterNode,

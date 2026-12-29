@@ -14,9 +14,9 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible"
 import { Prose } from "@/components/base/ui/typography"
-import { ComponentPreview } from "@/components/component-preview"
 import { MDX } from "@/components/mdx"
-import { TOCInline } from "@/components/toc-inline"
+import { ComponentPreview } from "@/components/mdx/component-preview"
+import { TOCInline } from "@/components/mdx/toc-inline"
 import { LLMCopyButtonWithViewOptions } from "@/features/doc/components/doc-page-actions"
 import { DocShareMenu } from "@/features/doc/components/doc-share-menu"
 import { getComponentDocs, getDocBySlug } from "@/features/doc/data/documents"
