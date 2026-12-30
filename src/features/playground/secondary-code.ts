@@ -158,7 +158,9 @@ export default function Example() {
           <summary className="cursor-pointer">
             <MiddleTruncation minEnd={6} ellipsis={${JSON.stringify(ellipsis)}}>{name}</MiddleTruncation>
           </summary>
-          <p className="wrap-anywhere">{name}</p>
+          <p className="wrap-anywhere">
+            {name.slice(0, -6)}<span className="whitespace-nowrap">{name.slice(-6)}</span>
+          </p>
         </details>
       ))}
     </div>

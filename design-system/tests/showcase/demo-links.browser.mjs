@@ -88,6 +88,8 @@ try {
         await activate(
           sources.getByRole("button", { name: "React API", exact: true })
         )
+        if (touch)
+          await sources.getByRole("link", { name: "출처 열기" }).waitFor()
         await activate(page.getByRole("link", { name: "출처 열기" }))
         await d.getByText(/컴포넌트의 메모리는 상태/).waitFor()
       },

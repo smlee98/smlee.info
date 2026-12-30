@@ -122,11 +122,14 @@ const tests = {
   },
   haptic: async (demo) => {
     await demo.getByRole("radio", { name: "두 번", exact: true }).click()
-    await demo.getByRole("button", { name: "진동 체험하기" }).click()
+    const button = demo.getByRole("button", { name: "진동 체험하기" })
+    const initialIcon = await button.locator("svg").getAttribute("class")
+    await button.click()
     await demo
       .getByRole("status")
       .getByText("이 기기에서는 진동을 지원하지 않아요")
       .waitFor()
+    assert.equal(await button.locator("svg").getAttribute("class"), initialIcon)
   },
   "github-contributions": async (demo) => {
     const squares = demo.locator("svg rect")
@@ -166,7 +169,9 @@ try {
   for (const [slug, test] of Object.entries(tests)) {
     if (requested.length && !requested.includes(slug)) continue
     try {
+      await page.locator('[data-gallery-ready="true"]').waitFor()
       await search.fill(slug)
+      await page.waitForURL((url) => url.searchParams.get("q") === slug)
       const demo = page.locator('[data-demo="' + slug + '"]')
       await holdSettings(demo)
       await test(demo)
