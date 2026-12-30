@@ -21,7 +21,7 @@ const focused = (control) => control.and(page.locator(":focus")).waitFor()
 const blockOwners = new Map([
   ["sidebar", "sidebar"],
   ["app-layout", "sidebar"],
-  ["navbar", "section-nav"],
+  ["navbar", "inbox"],
   ["form", "edit-profile"],
 ])
 
@@ -30,7 +30,7 @@ const examples = {
     const all = demo.getByRole("checkbox", { name: "전체 선택" })
     assert.equal(await all.getAttribute("aria-checked"), "mixed")
     await all.click()
-    await visible(demo, "2개 채널 선택")
+    await visible(demo, "2개 채널로 새 소식을 보내요.")
     await demo.getByRole("checkbox", { name: "앱 알림" }).click()
     assert.equal(await all.getAttribute("aria-checked"), "mixed")
     await all.click()
@@ -40,7 +40,7 @@ const examples = {
   "checkbox-button-group": async (demo) => {
     const friday = demo.getByRole("checkbox", { name: "금" })
     await friday.press("Space")
-    await visible(demo, "월 · 금")
+    await visible(demo, "월, 금")
     await demo.getByRole("checkbox", { name: "월" }).click()
     await visible(demo.locator("output"), "금")
     assert.equal(await demo.locator("output").innerText(), "금")
@@ -172,7 +172,7 @@ const examples = {
     const plot = demo.getByRole("group", { name: "평일 방문과 신청" })
     const tooltip = plot.getByRole("status")
     await plot.press("Home")
-    await visible(tooltip, "41건")
+    await tooltip.getByText("41건", { exact: true }).waitFor()
     await visible(tooltip, "18건")
     await plot.press("ArrowRight")
     await visible(tooltip, "58건")
@@ -189,65 +189,44 @@ const examples = {
     await button(demo, "응답 시연").click()
     await visible(demo, "필요한 내용부터 정리했어요.")
   },
-  sidebar: async (demo) => {
-    const toggle = button(demo, "사이드바 토글")
-    await toggle.click()
-    await button(demo, "보관함").click()
-    await visible(demo, "버튼 초안")
-    await toggle.click()
-    await button(demo, "보관함").waitFor({ state: "hidden" })
-    await visible(demo, "버튼 초안")
-    await toggle.click()
-    assert.equal(
-      await button(demo, "보관함").getAttribute("aria-current"),
-      "page"
-    )
-  },
-  "app-layout": async (demo) => {
-    const menu = button(demo, "메뉴 접기 또는 펼치기")
-    const content = demo.getByRole("heading", { name: "일정" })
-    await button(demo, "일정").click()
-    await visible(demo, "오늘 일정은 없어요.")
-    const initial = await content.boundingBox()
-    await menu.click()
-    const expanded = await content.boundingBox()
-    assert.ok(expanded.width > initial.width && expanded.x < initial.x)
-    await menu.click()
-    assert.equal((await content.boundingBox()).width, initial.width)
-  },
+  sidebar: chooseWorkspace,
+  "app-layout": chooseWorkspace,
   navbar: async (demo) => {
-    await button(demo, "블로그").click()
-    await visible(demo, "블로그 미리보기")
+    await button(demo, "모두 읽기").click()
+    await demo.getByText(/읽지 않은 알림 0개/).waitFor()
+    await button(demo, "되돌리기").click()
+    await demo.getByText(/읽지 않은 알림 2개/).waitFor()
     await page.setViewportSize({ width: 390, height: 844 })
-    await button(demo, "메뉴 열기").click()
-    const dialog = page.getByRole("dialog")
-    await button(dialog, "홈").click()
-    await dialog.waitFor({ state: "hidden" })
-    await visible(demo, "홈 미리보기")
+    await button(demo, "모두 읽기").click()
+    await demo.getByText(/읽지 않은 알림 0개/).waitFor()
     await page.setViewportSize({ width: 1440, height: 960 })
   },
   form: async (demo) => {
-    const open = button(demo, "프로필 수정")
-    const dialog = page.getByRole("dialog")
-    const name = dialog.getByRole("textbox", { name: "이름" })
-    const sharing = dialog.getByRole("checkbox", { name: "모두에게 공개" })
-    await open.click()
-    await name.fill("취소할 이름")
-    await sharing.click()
-    await button(dialog, "취소").click()
-    await dialog.waitFor({ state: "hidden" })
-    await visible(demo, "이승민 · 전체 공개")
-    await open.click()
-    await name.fill("초기화할 이름")
-    await sharing.click()
-    await button(dialog, "초기화").click()
-    assert.equal(await name.inputValue(), "이승민")
-    assert.equal(await sharing.getAttribute("aria-checked"), "true")
-    await name.fill("홍길동")
-    await sharing.click()
-    await button(dialog, "저장").click()
-    await visible(demo, "홍길동 · 나만 보기")
+    const bio = demo.getByRole("textbox", { name: /한 줄 소개/ })
+    const initial = await bio.inputValue()
+    await bio.fill("취소할 소개")
+    await button(demo, "취소").click()
+    assert.equal(await bio.inputValue(), initial)
+    await bio.fill("작업실에서 만나요.")
+    await visible(demo, "작업실에서 만나요.")
+    await button(demo, "저장하기").click()
+    await visible(demo, "변경사항이 없어요.")
+    await button(demo, "공개 범위").click()
+    await demo.getByRole("switch", { name: "비공개 프로필" }).click()
+    assert.equal(
+      await demo.getByText("작업실에서 만나요.", { exact: true }).count(),
+      0
+    )
   },
+}
+
+async function chooseWorkspace(demo) {
+  await button(demo, "작업실 선택").click()
+  await page.getByRole("option", { name: /디자인팀/ }).click()
+  await demo
+    .getByText(/디자인팀 .*작업|디자인팀 .*회의록/)
+    .first()
+    .waitFor()
 }
 
 try {
@@ -272,16 +251,17 @@ try {
     await page.locator('[data-gallery-ready="true"]').waitFor()
     await examples[slug](demo)
     const title = await page.locator("#component-heading").innerText()
-    const back = page.getByRole("link", { name: /블록으로/ })
     const block = blockOwners.get(slug)
-    assert.equal(await back.count(), block ? 1 : 0, slug)
-    const group = block ? "구성 예제" : "다른 예제"
-    const links = page.getByRole("navigation", { name: group, exact: true })
-    const parent = block ? back : links.getByRole("link").first()
+    const links = page.locator("nav.example-switcher")
+    const parent = links.getByRole("link").first()
     const destination = await parent.getAttribute("href")
     if (block) assert.equal(destination, "/components/blocks/" + block, slug)
     else assert.ok(destination.startsWith("/components/view/"), slug)
     assert.notEqual(destination, path)
+    assert.equal(
+      await links.locator('a[aria-current="page"]').getAttribute("href"),
+      path
+    )
     await parent.click()
     await page.waitForURL(site + destination)
     const child = links.getByRole("link", { name: title, exact: true })

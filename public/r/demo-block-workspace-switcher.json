@@ -3,21 +3,15 @@
   "name": "demo-block-workspace-switcher",
   "title": "Workspace Switcher",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/badge.json",
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/input.json",
-    "https://smlee.info/r/list-box.json",
-    "https://smlee.info/r/popover.json",
+    "https://smlee.info/r/sml-studio-flow.json",
     "https://smlee.info/r/studio-primitives.json"
   ],
   "files": [
     {
       "path": "src/features/system/blocks/workspace-switcher.tsx",
-      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport {\n  ArrowDown,\n  Building2,\n  ChevronsUpDown,\n  Layers3,\n  Users,\n} from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport { Input } from \"@/components/ui/input\"\nimport { filterItems, ListBox } from \"@/components/ui/list-box\"\nimport {\n  Popover,\n  PopoverContent,\n  PopoverTrigger,\n} from \"@/components/ui/popover\"\n\nexport type Workspace = {\n  value: string\n  label: string\n  members: number\n  role: string\n  disabled?: boolean\n}\nconst samples: Workspace[] = [\n  { value: \"studio\", label: \"Studio\", members: 8, role: \"관리자\" },\n  { value: \"lab\", label: \"디자인팀\", members: 4, role: \"편집자\" },\n  { value: \"lab-review\", label: \"디자인팀 · 리뷰\", members: 10, role: \"뷰어\" },\n  { value: \"research\", label: \"제품 리서치\", members: 6, role: \"뷰어\" },\n  {\n    value: \"archive\",\n    label: \"보관한 작업실\",\n    members: 2,\n    role: \"접근 제한\",\n    disabled: true,\n  },\n]\n\nexport default function Example({\n  workspaces = samples,\n  onSwitch,\n}: {\n  workspaces?: Workspace[]\n  onSwitch?: (workspace: Workspace) => void\n} = {}) {\n  const title = useId()\n  const [selected, setSelected] = useState(\n    () => workspaces.find((workspace) => !workspace.disabled)?.value\n  )\n  const [open, setOpen] = useState(false)\n  const [query, setQuery] = useState(\"\")\n  const [active, setActive] = useState<string>()\n  const search = useRef<HTMLInputElement>(null)\n  const options = useRef<HTMLDivElement>(null)\n  const workspace =\n    workspaces.find((item) => item.value === selected && !item.disabled) ??\n    workspaces.find((item) => !item.disabled)\n  const filtered = filterItems(\n    workspaces.map((item) => ({\n      ...item,\n      description: \"팀원 \" + item.members + \"명 · \" + item.role,\n    })),\n    query\n  )\n  function show(next: boolean) {\n    setOpen(next)\n    if (!next) {\n      setQuery(\"\")\n      setActive(undefined)\n    }\n  }\n  return (\n    <section\n      data-block-preview=\"workspace-switcher\"\n      aria-labelledby={title}\n      className=\"studio-block studio-block-padded max-w-[26rem]\"\n    >\n      <div className=\"studio-block-icon grid\">\n        <Building2 aria-hidden size={19} />\n      </div>\n      <h3\n        id={title}\n        className=\"mt-4 text-xl/7 font-semibold tracking-tight break-keep\"\n      >\n        작업실 전환\n      </h3>\n      <p className=\"mt-1 text-[13px]/5 break-keep text-muted-foreground\">\n        함께 일할 공간을 선택하세요.\n      </p>\n      <div className=\"mt-5 rounded-2xl border border-border/70 bg-muted/25 p-3.5\">\n        <p className=\"mb-2 text-xs font-medium text-muted-foreground\">\n          현재 작업실\n        </p>\n        <Popover open={open} onOpenChange={show}>\n          <PopoverTrigger asChild>\n            <Button\n              type=\"button\"\n              variant=\"outline\"\n              disabled={!workspace}\n              aria-label=\"작업실 선택\"\n              aria-describedby={workspace ? title + \"-active\" : undefined}\n              className=\"w-full justify-between border-border bg-card ps-2 pe-2.5\"\n            >\n              <span className=\"flex min-w-0 items-center gap-2 text-start\">\n                <Layers3\n                  aria-hidden\n                  className=\"text-(--ui-secondary-fg,var(--foreground))\"\n                />\n                <span className=\"truncate\">\n                  {workspace?.label ?? \"작업실 없음\"}\n                </span>\n              </span>\n              <ChevronsUpDown\n                aria-hidden\n                className=\"size-3.5 text-muted-foreground\"\n              />\n            </Button>\n          </PopoverTrigger>\n          <PopoverContent\n            aria-label=\"작업실 선택\"\n            align=\"start\"\n            className=\"w-(--radix-popover-trigger-width) max-w-[calc(100vw-24px)] min-w-45 gap-2 p-2.5\"\n            onOpenAutoFocus={(e) => {\n              e.preventDefault()\n              search.current?.focus()\n            }}\n          >\n            <Input\n              ref={search}\n              type=\"search\"\n              value={query}\n              onChange={(e) => {\n                setQuery(e.target.value)\n                setActive(undefined)\n              }}\n              aria-label=\"작업실 검색\"\n              placeholder=\"작업실 검색\"\n              onKeyDown={(e) => {\n                if (\n                  e.key === \"ArrowDown\" &&\n                  !e.nativeEvent.isComposing &&\n                  e.keyCode !== 229 &&\n                  filtered.length\n                ) {\n                  e.preventDefault()\n                  const list =\n                    options.current?.querySelector<HTMLElement>(\n                      '[role=\"listbox\"]'\n                    )\n                  list?.focus()\n                  setActive(filtered.find((row) => !row.disabled)?.value)\n                }\n              }}\n            />\n            <div ref={options}>\n              <ListBox\n                highlight={query}\n                active={active ?? filtered.find((row) => !row.disabled)?.value}\n                onActivate={setActive}\n                label=\"작업실 목록\"\n                items={filtered}\n                value={workspace ? [workspace.value] : []}\n                onValueChange={([value]) => {\n                  const next = workspaces.find(\n                    (row) => row.value === value && !row.disabled\n                  )\n                  if (!next) return\n                  setSelected(value)\n                  show(false)\n                  if (workspace?.value !== value) onSwitch?.(next)\n                }}\n              />\n            </div>\n            <p className=\"hidden text-xs text-muted-foreground pointer-fine:flex pointer-fine:items-center pointer-fine:gap-1\">\n              <ArrowDown aria-hidden size={12} />\n              목록으로 이동\n            </p>\n          </PopoverContent>\n        </Popover>\n        {workspace && (\n          <div\n            role=\"status\"\n            id={title + \"-active\"}\n            className=\"mt-3 flex flex-wrap items-center justify-between gap-2\"\n          >\n            <span className=\"sr-only\">{workspace.label}</span>\n            <span className=\"flex items-center gap-1.5 text-xs text-muted-foreground\">\n              <Users aria-hidden size={14} />\n              팀원 {workspace.members}명\n            </span>\n            <Badge variant=\"secondary\">{workspace.role}</Badge>\n          </div>\n        )}\n      </div>\n    </section>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport Flow from \"@/components/sml/studio-flow\"\nimport type { Workspace } from \"@/components/sml/studio-flow\"\n\nexport type { Workspace } from \"@/components/sml/studio-flow\"\nexport default function Example(\n  props: {\n    workspaces?: Workspace[]\n    onSwitch?: (workspace: Workspace) => void\n  } = {}\n) {\n  return <Flow {...props} entry=\"workspace-switcher\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/block-workspace-switcher.tsx"
     }
@@ -25,35 +19,153 @@
   "meta": {
     "usage": [
       {
-        "name": "Popover",
-        "path": "@/components/ui/popover",
+        "path": "@/components/ui/button",
+        "name": "Button",
+        "props": [
+          "type",
+          "variant",
+          "size",
+          "onClick",
+          "aria-expanded",
+          "className",
+          "ref",
+          "aria-label",
+          "disabled",
+          "aria-describedby",
+          "aria-keyshortcuts"
+        ]
+      },
+      {
+        "path": "@/components/ui/sidebar",
+        "name": "SidebarMenu",
+        "props": [
+          "aria-label",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/sidebar",
+        "name": "SidebarMenuButton",
+        "props": [
+          "type",
+          "isActive",
+          "aria-current",
+          "aria-label",
+          "onClick",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/sidebar",
+        "name": "SidebarMenuItem",
+        "props": [
+          "key"
+        ]
+      },
+      {
+        "path": "@/components/ui/tooltip",
+        "name": "Tooltip",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/tooltip",
+        "name": "TooltipTrigger",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "path": "@/components/ui/tooltip",
+        "name": "TooltipContent",
+        "props": [
+          "side"
+        ]
+      },
+      {
+        "path": "@/components/ui/sidebar",
+        "name": "SidebarProvider",
+        "props": [
+          "open",
+          "keyboardShortcut",
+          "persistOpenState",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/sidebar",
+        "name": "Sidebar",
+        "props": [
+          "collapsible",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/sidebar",
+        "name": "SidebarContent",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/tooltip",
+        "name": "TooltipProvider",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/drawer",
+        "name": "Drawer",
         "props": [
           "open",
           "onOpenChange"
         ]
       },
       {
-        "name": "PopoverTrigger",
-        "path": "@/components/ui/popover",
+        "path": "@/components/ui/drawer",
+        "name": "DrawerTrigger",
         "props": [
           "asChild"
         ]
       },
       {
-        "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/ui/drawer",
+        "name": "DrawerContent",
         "props": [
-          "type",
-          "variant",
-          "disabled",
-          "aria-label",
-          "aria-describedby",
-          "className"
+          "onCloseAutoFocus"
         ]
       },
       {
-        "name": "PopoverContent",
+        "path": "@/components/ui/drawer",
+        "name": "DrawerHeader",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/drawer",
+        "name": "DrawerTitle",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/drawer",
+        "name": "DrawerDescription",
+        "props": []
+      },
+      {
         "path": "@/components/ui/popover",
+        "name": "Popover",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "path": "@/components/ui/popover",
+        "name": "PopoverTrigger",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "path": "@/components/ui/popover",
+        "name": "PopoverContent",
         "props": [
           "aria-label",
           "align",
@@ -62,8 +174,8 @@
         ]
       },
       {
-        "name": "Input",
         "path": "@/components/ui/input",
+        "name": "Input",
         "props": [
           "ref",
           "type",
@@ -75,8 +187,8 @@
         ]
       },
       {
-        "name": "ListBox",
         "path": "@/components/ui/list-box",
+        "name": "ListBox",
         "props": [
           "highlight",
           "active",
@@ -88,14 +200,915 @@
         ]
       },
       {
-        "name": "Badge",
-        "path": "@/components/ui/badge",
+        "path": "@/components/ui/dialog",
+        "name": "Dialog",
         "props": [
-          "variant"
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "DialogTrigger",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "path": "@/components/ui/kbd",
+        "name": "KbdGroup",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/kbd",
+        "name": "Kbd",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "DialogContent",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "DialogTitle",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "DialogDescription",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/command",
+        "name": "Command",
+        "props": [
+          "label",
+          "className",
+          "onKeyDownCapture"
+        ]
+      },
+      {
+        "path": "@/components/ui/command",
+        "name": "CommandInput",
+        "props": [
+          "placeholder"
+        ]
+      },
+      {
+        "path": "@/components/ui/command",
+        "name": "CommandList",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/command",
+        "name": "CommandGroup",
+        "props": [
+          "heading",
+          "key"
+        ]
+      },
+      {
+        "path": "@/components/ui/command",
+        "name": "CommandItem",
+        "props": [
+          "key",
+          "value",
+          "onSelect",
+          "data-shortcut",
+          "aria-keyshortcuts"
+        ]
+      },
+      {
+        "path": "@/components/ui/command",
+        "name": "CommandEmpty",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/command",
+        "name": "CommandShortcut",
+        "props": [
+          "aria-hidden",
+          "className"
         ]
       }
     ],
+    "implementation": "sml-studio-flow",
     "api": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SidebarMenu",
+        "path": "@/components/ui/sidebar",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLUListElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLUListElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SidebarMenuButton",
+        "path": "@/components/ui/sidebar",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "isActive",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "variant",
+            "type": "\"default\" | \"outline\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "tooltip",
+            "type": "string | (TooltipContentProps & React.RefAttributes<HTMLDivElement>)",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SidebarMenuItem",
+        "path": "@/components/ui/sidebar",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLLIElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLLIElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Tooltip",
+        "path": "@/components/ui/tooltip",
+        "fields": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "delayDuration",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "disableHoverableContent",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TooltipTrigger",
+        "path": "@/components/ui/tooltip",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TooltipContent",
+        "path": "@/components/ui/tooltip",
+        "fields": [
+          {
+            "name": "sideOffset",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "6"
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "aria-label",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "((event: PointerDownOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "side",
+            "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+            "optional": true
+          },
+          {
+            "name": "align",
+            "type": "\"center\" | \"start\" | \"end\"",
+            "optional": true
+          },
+          {
+            "name": "alignOffset",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "arrowPadding",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "avoidCollisions",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "collisionBoundary",
+            "type": "Boundary | Boundary[]",
+            "optional": true
+          },
+          {
+            "name": "collisionPadding",
+            "type": "number | Partial<Record<\"top\" | \"right\" | \"bottom\" | \"left\", number>>",
+            "optional": true
+          },
+          {
+            "name": "sticky",
+            "type": "\"partial\" | \"always\"",
+            "optional": true
+          },
+          {
+            "name": "hideWhenDetached",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "updatePositionStrategy",
+            "type": "\"always\" | \"optimized\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SidebarProvider",
+        "path": "@/components/ui/sidebar",
+        "fields": [
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "keyboardShortcut",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "persistOpenState",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Sidebar",
+        "path": "@/components/ui/sidebar",
+        "fields": [
+          {
+            "name": "side",
+            "type": "\"right\" | \"left\"",
+            "optional": true,
+            "defaultValue": "\"left\""
+          },
+          {
+            "name": "variant",
+            "type": "\"sidebar\" | \"floating\" | \"inset\"",
+            "optional": true,
+            "defaultValue": "\"sidebar\""
+          },
+          {
+            "name": "collapsible",
+            "type": "\"icon\" | \"none\" | \"offcanvas\"",
+            "optional": true,
+            "defaultValue": "\"offcanvas\""
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SidebarContent",
+        "path": "@/components/ui/sidebar",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TooltipProvider",
+        "path": "@/components/ui/tooltip",
+        "fields": [
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": false
+          },
+          {
+            "name": "delayDuration",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "0"
+          },
+          {
+            "name": "skipDelayDuration",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "disableHoverableContent",
+            "type": "boolean",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Drawer",
+        "path": "@/components/ui/drawer",
+        "fields": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "modal",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DrawerTrigger",
+        "path": "@/components/ui/drawer",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DrawerContent",
+        "path": "@/components/ui/drawer",
+        "fields": [
+          {
+            "name": "side",
+            "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+            "optional": true,
+            "defaultValue": "\"bottom\""
+          },
+          {
+            "name": "defaultSnapIndex",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "0"
+          },
+          {
+            "name": "dismissible",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onCloseAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "((event: PointerDownOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onFocusOutside",
+            "type": "((event: FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onInteractOutside",
+            "type": "((event: PointerDownOutsideEvent | FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "deferPointerDownOutside",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "showCloseButton",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "footer",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "scrollLabel",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "snapPoints",
+            "type": "number[]",
+            "optional": true
+          },
+          {
+            "name": "snapIndex",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "onSnapIndexChange",
+            "type": "((index: number) => void)",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DrawerHeader",
+        "path": "@/components/ui/drawer",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DrawerTitle",
+        "path": "@/components/ui/drawer",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLHeadingElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLHeadingElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DrawerDescription",
+        "path": "@/components/ui/drawer",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLParagraphElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLParagraphElement>",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "Popover",
         "path": "@/components/ui/popover",
@@ -164,106 +1177,6 @@
           {
             "name": "ref",
             "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Button",
-        "path": "@/components/ui/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
             "optional": true
           }
         ]
@@ -528,6 +1441,11 @@
             "optional": true
           },
           {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
             "name": "onInput",
             "type": "React.InputEventHandler<HTMLInputElement>",
             "optional": true
@@ -634,22 +1552,84 @@
         ]
       },
       {
-        "name": "Badge",
-        "path": "@/components/ui/badge",
+        "name": "Dialog",
+        "path": "@/components/ui/dialog",
         "fields": [
           {
-            "name": "variant",
-            "type": "\"default\" | \"secondary\" | \"outline\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"danger\" | null",
+            "name": "open",
+            "type": "boolean",
             "optional": true
           },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "modal",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogTrigger",
+        "path": "@/components/ui/dialog",
+        "fields": [
           {
             "name": "asChild",
             "type": "boolean",
             "optional": true
           },
           {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
             "name": "ref",
-            "type": "Ref<HTMLSpanElement>",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "KbdGroup",
+        "path": "@/components/ui/kbd",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "Ref<HTMLElement>",
             "optional": true
           },
           {
@@ -664,7 +1644,515 @@
           },
           {
             "name": "onClick",
-            "type": "MouseEventHandler<HTMLSpanElement>",
+            "type": "MouseEventHandler<HTMLElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Kbd",
+        "path": "@/components/ui/kbd",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "Ref<HTMLElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogContent",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "showCloseButton",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "showOverlay",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onCloseAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "((event: PointerDownOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onFocusOutside",
+            "type": "((event: FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onInteractOutside",
+            "type": "((event: PointerDownOutsideEvent | FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "deferPointerDownOutside",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "overlayVariant",
+            "type": "\"opaque\" | \"blur\" | \"transparent\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogTitle",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLHeadingElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLHeadingElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogDescription",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLParagraphElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLParagraphElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Command",
+        "path": "@/components/ui/command",
+        "fields": [
+          {
+            "name": "defaultValue",
+            "type": "string | (readonly string[] & string)",
+            "optional": true
+          },
+          {
+            "name": "onKeyDownCapture",
+            "type": "React.KeyboardEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "shouldFilter",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "filter",
+            "type": "CommandFilter",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "disablePointerSelection",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "vimBindings",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CommandInput",
+        "path": "@/components/ui/command",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((search: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLInputElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CommandList",
+        "path": "@/components/ui/command",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CommandGroup",
+        "path": "@/components/ui/command",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "heading",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "forceMount",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CommandItem",
+        "path": "@/components/ui/command",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onSelect",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "keywords",
+            "type": "string[]",
+            "optional": true
+          },
+          {
+            "name": "forceMount",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CommandEmpty",
+        "path": "@/components/ui/command",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CommandShortcut",
+        "path": "@/components/ui/command",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLSpanElement>",
             "optional": true
           }
         ]

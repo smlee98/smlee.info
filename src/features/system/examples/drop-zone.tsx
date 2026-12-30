@@ -36,12 +36,20 @@ export default function Example() {
   }
   return (
     <div className="grid w-full max-w-64 min-w-0 gap-2">
+      {items.length > 0 && (
+        <div className="flex items-center justify-between text-[15px] font-medium">
+          <span>첨부 파일</span>
+          <span className="tabular-nums">
+            {items.filter((item) => !item.reason).length}개
+          </span>
+        </div>
+      )}
       <DropZone
         key={revision}
         inputRef={input}
         multiple
         accept={["image/*", ".pdf"]}
-        description="이미지 또는 PDF · 파일당 최대 10MB. 파일은 이 기기에서만 사용해요."
+        description="이미지 또는 PDF를 10MB까지 올릴 수 있어요."
         onFiles={(files) => add(files.map((file) => ({ file })))}
         onRejected={(files) => {
           if (files.length) add(files)
@@ -55,7 +63,7 @@ export default function Example() {
           {items.map(({ id, file, reason }) => (
             <li
               key={id}
-              className="flex min-w-0 items-center gap-1 rounded-xl border border-border/70 bg-card px-2 py-1.5 text-xs"
+              className="flex min-w-0 items-center gap-1 border-b border-border/70 py-1.5 text-[13px]"
             >
               {!reason && (
                 <Check
@@ -67,6 +75,13 @@ export default function Example() {
                 <p className="truncate font-medium" title={file.name}>
                   {file.name}
                 </p>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {file.size < 1024
+                    ? file.size + "B"
+                    : file.size < 1048576
+                      ? (file.size / 1024).toFixed(1) + "KB"
+                      : (file.size / 1048576).toFixed(1) + "MB"}
+                </span>
                 {reason ? (
                   <p className="mt-1 leading-4 break-keep text-destructive">
                     {reason}
@@ -77,7 +92,7 @@ export default function Example() {
               </div>
               {reason && (
                 <Button
-                  size="icon-sm"
+                  size="icon"
                   variant="ghost"
                   type="button"
                   aria-label={file.name + " 다시 선택"}
@@ -90,7 +105,7 @@ export default function Example() {
                 </Button>
               )}
               <Button
-                size="icon-sm"
+                size="icon"
                 variant="ghost"
                 type="button"
                 aria-label={file.name + " 제거"}

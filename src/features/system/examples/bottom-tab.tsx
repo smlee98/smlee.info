@@ -20,7 +20,7 @@ const destinations = [
   },
   {
     value: "explore",
-    label: "둘러보기",
+    label: "검색",
     icon: (
       <Glyph>
         <circle data-face="" cx="12" cy="12" r="9.2" />
@@ -35,7 +35,7 @@ const destinations = [
   },
   {
     value: "saved",
-    label: "저장 목록",
+    label: "저장",
     icon: (
       <Glyph>
         <path
@@ -47,7 +47,7 @@ const destinations = [
   },
   {
     value: "profile",
-    label: "내 정보",
+    label: "설정",
     icon: (
       <Glyph>
         <circle data-face="" cx="12" cy="7.85" r="4.12" />
@@ -82,11 +82,52 @@ export default function Example() {
   const current = destinations.find((item) => item.value === value)!
   return (
     <div className="grid w-full max-w-[274px] min-w-0 gap-4">
-      <div className="grid min-h-16 place-content-center gap-1.5 text-center">
-        <span className="text-xs font-medium text-muted-foreground">
-          현재 위치
+      <div className="grid min-h-14 grid-cols-[1fr_auto] items-center gap-3 px-2">
+        <div
+          key={value}
+          aria-live="polite"
+          className="motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in motion-safe:slide-in-from-bottom-1"
+        >
+          <p className="text-[13px] font-medium text-muted-foreground">
+            {current.label}
+          </p>
+          <p className="text-lg font-semibold tracking-tight">
+            {
+              {
+                home: "최근 읽은 글",
+                explore: "이번 주 인기 글",
+                saved: "나중에 읽을 글",
+                profile: "읽기 환경",
+              }[value]
+            }
+          </p>
+        </div>
+        <span className="flex items-center -space-x-2" aria-hidden>
+          {value === "profile" ? (
+            <span className="font-serif text-3xl">Aa</span>
+          ) : (
+            (value === "saved"
+              ? ["#8474dc"]
+              : value === "explore"
+                ? ["#16866a", "#0089b9"]
+                : ["#247dcc", "#ed9864", "#027b69"]
+            ).map((color, i) => (
+              <span
+                key={color}
+                style={{
+                  background:
+                    "linear-gradient(105deg, #0003, transparent 13%, #fff3 14%, transparent 24%), linear-gradient(160deg," +
+                    color +
+                    ", color-mix(in srgb, " +
+                    color +
+                    " 70%, black))",
+                  rotate: i * 5 - 5 + "deg",
+                }}
+                className="relative h-10 w-7 rounded-[4px] shadow-sm ring-1 ring-background before:absolute before:top-2 before:left-2 before:h-0.5 before:w-3 before:bg-white/60 after:absolute after:bottom-0.5 after:left-1 after:h-0.5 after:w-5 after:bg-white/75"
+              />
+            ))
+          )}
         </span>
-        <p className="text-xl font-semibold tracking-tight">{current.label}</p>
       </div>
       <BottomTab
         items={destinations}

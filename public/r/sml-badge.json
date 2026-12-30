@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sml-badge",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/avatar.json",
+    "https://smlee.info/r/badge.json",
+    "https://smlee.info/r/popover.json",
+    "https://smlee.info/r/sml-button.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/sml/badge.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Bell } from \"lucide-react\"\n\nimport { Avatar, AvatarFallback } from \"@/components/ui/avatar\"\nimport { Badge, NotificationBadge } from \"@/components/ui/badge\"\nimport {\n  Popover,\n  PopoverContent,\n  PopoverTrigger,\n} from \"@/components/ui/popover\"\nimport { Button } from \"@/components/sml/button\"\n\nexport function Notifications({\n  initial = \"bell\",\n  count = 8,\n  variant = \"destructive\",\n  size = \"default\",\n  placement = \"top\",\n}: {\n  initial?: \"bell\" | \"status\"\n  count?: 8 | 9 | 10 | 42 | 100 | 0\n  variant?:\n    \"destructive\" | \"default\" | \"success\" | \"warning\" | \"info\" | \"outline\"\n  size?: \"sm\" | \"default\" | \"lg\"\n  placement?: \"top\" | \"bottom\"\n} = {}) {\n  const [total, setTotal] = useState(count as number)\n  const [read, setRead] = useState(initial === \"status\")\n  const unread = read ? 0 : total\n  return (\n    <div className=\"grid w-full max-w-72 gap-4\">\n      <div className=\"flex items-center gap-3\">\n        <strong className=\"me-auto text-lg\">새 소식</strong>\n        <Badge\n          variant={read ? \"success\" : \"warning\"}\n          className=\"h-7 px-3 text-[13px]\"\n        >\n          {read ? \"읽음\" : \"읽지 않음\"}\n        </Badge>\n        <Popover>\n          <PopoverTrigger asChild>\n            <Button\n              type=\"button\"\n              variant=\"ghost\"\n              size=\"icon-lg\"\n              aria-label={`새 소식 ${unread}개`}\n            >\n              <NotificationBadge\n                count={unread}\n                variant={variant}\n                placement={placement}\n                className={\n                  size === \"sm\"\n                    ? \"h-3.5 min-w-3.5 text-[9px]\"\n                    : size === \"lg\"\n                      ? \"h-5 min-w-5 text-xs\"\n                      : undefined\n                }\n                aria-hidden\n              >\n                <Avatar>\n                  <AvatarFallback className=\"bg-background text-muted-foreground\">\n                    <Bell size={18} />\n                  </AvatarFallback>\n                </Avatar>\n              </NotificationBadge>\n            </Button>\n          </PopoverTrigger>\n          <PopoverContent\n            className=\"w-fit max-w-[calc(100vw_-_2rem)] px-4 py-3 text-sm\"\n            aria-label=\"새 소식\"\n          >\n            {unread\n              ? `읽지 않은 소식이 ${unread}개 있어요.`\n              : \"새 소식을 모두 읽었어요.\"}\n          </PopoverContent>\n        </Popover>\n      </div>\n      <div className=\"flex flex-wrap gap-2\">\n        <Button\n          variant=\"secondary\"\n          onClick={() => {\n            setRead(false)\n            setTotal(unread + 1)\n          }}\n        >\n          새 소식 받기\n        </Button>\n        <Button disabled={read || !unread} onClick={() => setRead(true)}>\n          모두 읽기\n        </Button>\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@components/sml/badge.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

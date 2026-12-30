@@ -5,12 +5,12 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/checkbox.json"
+    "https://smlee.info/r/sml-checkbox-examples.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/checkbox-button-group.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Checkbox } from \"@/components/ui/checkbox\"\n\nexport default function Example() {\n  const items = [\"월\", \"화\", \"수\", \"목\", \"금\", \"토\", \"일\"]\n  const [selected, setSelected] = useState<string[]>([\"월\"])\n  return (\n    <fieldset className=\"w-full max-w-72 min-w-0\">\n      <legend className=\"mb-2 text-sm font-medium\">알림을 받을 요일</legend>\n      <div className=\"grid grid-cols-7 gap-1\">\n        {items.map((item) => (\n          <Checkbox\n            key={item}\n            asChild\n            className=\"relative h-9 w-full min-w-0 rounded-xl text-[13px] font-medium text-foreground shadow-none data-[state=checked]:bg-[var(--ui-solid,var(--primary))] data-[state=checked]:font-semibold data-[state=checked]:text-[var(--ui-action-fg,var(--primary-foreground))] pointer-coarse:min-h-11\"\n            name=\"days\"\n            value={item}\n            checked={selected.includes(item)}\n            onCheckedChange={(checked) =>\n              setSelected((prev) =>\n                checked ? [...prev, item] : prev.filter((day) => day !== item)\n              )\n            }\n          >\n            <button type=\"button\">{item}</button>\n          </Checkbox>\n        ))}\n      </div>\n      <div className=\"mt-2 text-xs text-muted-foreground\">\n        <span>반복 요일 · </span>\n        <output>\n          {items.filter((day) => selected.includes(day)).join(\" · \") ||\n            \"선택된 요일이 없어요.\"}\n        </output>\n      </div>\n    </fieldset>\n  )\n}\n",
+      "content": "\"use client\"\n\nexport { DaysExample as default } from \"@/components/sml/checkbox-examples\"\n",
       "type": "registry:component",
       "target": "@components/examples/checkbox-button-group.tsx"
     }
@@ -18,19 +18,20 @@
   "meta": {
     "usage": [
       {
-        "name": "Checkbox",
         "path": "@/components/ui/checkbox",
+        "name": "Checkbox",
         "props": [
-          "key",
-          "asChild",
           "className",
+          "checked",
+          "onCheckedChange",
           "name",
           "value",
-          "checked",
-          "onCheckedChange"
+          "key",
+          "asChild"
         ]
       }
     ],
+    "implementation": "sml-checkbox-examples",
     "api": [
       {
         "name": "Checkbox",

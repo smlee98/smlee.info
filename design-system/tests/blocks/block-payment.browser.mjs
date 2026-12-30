@@ -40,7 +40,7 @@ async function run(width, colorScheme) {
     )
   }
   async function open(name) {
-    await p.goto(site + "/components/blocks?component=block-" + name, {
+    await p.goto(site + "/components/blocks/" + name, {
       waitUntil: "domcontentloaded",
       timeout: 40000,
     })

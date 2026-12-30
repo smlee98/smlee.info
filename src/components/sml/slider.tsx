@@ -179,6 +179,11 @@ export function Slider({
     if (track) move(event)
   }
 
+  const gapRatio =
+    values.length === 2 && max > min
+      ? Math.abs(values[1] - values[0]) / (max - min)
+      : 1
+  const close = !vertical && gapRatio < 0.3
   const controls = (
     <>
       <Primitive.Track
@@ -220,9 +225,36 @@ export function Slider({
           {active === i && formatValueText && (
             <span
               aria-hidden
-              className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-lg bg-foreground px-2 py-1 text-xs whitespace-nowrap text-background tabular-nums"
+              style={
+                close
+                  ? {
+                      left:
+                        "calc(50% + " +
+                        ((i === 0 ? 1 : -1) *
+                          (props.inverted ? -1 : 1) *
+                          gapRatio) /
+                          2 +
+                        " * var(--sml-travel))",
+                    }
+                  : undefined
+              }
+              className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-lg bg-foreground px-2 py-1 text-[13px]/[18px] whitespace-nowrap text-background tabular-nums"
             >
-              {formatValueText(v, i)}
+              {close
+                ? values.map((n, index) => (
+                    <span
+                      key={index}
+                      className={
+                        index === i
+                          ? "font-bold underline underline-offset-2"
+                          : "opacity-80"
+                      }
+                    >
+                      {index === 1 && " – "}
+                      {formatValueText(n, index)}
+                    </span>
+                  ))
+                : formatValueText(v, i)}
             </span>
           )}
         </Primitive.Thumb>

@@ -3,11 +3,8 @@
   "name": "demo-block-usage-limit",
   "title": "Usage Limit",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/badge.json",
     "https://smlee.info/r/number-value.json",
     "https://smlee.info/r/progress.json",
     "https://smlee.info/r/sml-segment.json",
@@ -18,7 +15,7 @@
   "files": [
     {
       "path": "src/features/system/blocks/usage-limit.tsx",
-      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\nimport { Gauge } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { NumberValue } from \"@/components/ui/number-value\"\nimport { Progress } from \"@/components/ui/progress\"\nimport { Segment, SegmentItem } from \"@/components/sml/segment\"\nimport { Slider } from \"@/components/sml/slider\"\nimport { Switch } from \"@/components/sml/switch\"\n\nconst format = new Intl.NumberFormat(\"ko-KR\")\n\nexport default function Example() {\n  const id = useId()\n  const [mode, setMode] = useState(\"current\")\n  const [notify, setNotify] = useState(true)\n  const [threshold, setThreshold] = useState(80)\n  const rows = [\n    { label: \"공유 문서\", size: 42, color: \"bg-sky-500\" },\n    {\n      label: \"첨부 파일\",\n      size: mode === \"over\" ? 57 : 24,\n      color: \"bg-indigo-500\",\n    },\n    { label: \"버전 기록\", size: 12, color: \"bg-violet-500\" },\n  ]\n  const limit = 100\n  const total = rows.reduce((sum, row) => sum + row.size, 0)\n  const percent = Math.round((total / limit) * 100)\n  const remaining = limit - total\n  const warning = notify && total >= (threshold * limit) / 100\n  return (\n    <section\n      data-block-preview=\"usage-limit\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded max-w-[50rem] text-sm\"\n    >\n      <header className=\"flex flex-wrap items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <Gauge className=\"size-4\" aria-hidden />\n        </span>\n        <div className=\"min-w-0 flex-1 basis-[calc(100%-3rem)] @min-[26rem]:basis-auto\">\n          <p className=\"text-xs text-muted-foreground\">Studio · 저장 공간</p>\n          <h3 id={id} className=\"text-base/5 font-semibold tracking-tight\">\n            사용량 한도\n          </h3>\n        </div>\n        <Segment\n          type=\"single\"\n          aria-label=\"사용량 예시\"\n          value={mode}\n          onValueChange={(value) => {\n            if (value) setMode(value)\n          }}\n\n          className=\"mt-1 w-44 @min-[26rem]:mt-0\"\n        >\n          <SegmentItem className=\"flex-none\" value=\"current\">\n            현재\n          </SegmentItem>\n          <SegmentItem value=\"over\">초과 예시</SegmentItem>\n        </Segment>\n      </header>\n      <div className=\"mt-4 grid min-w-0 gap-3 @min-[34rem]:grid-cols-[1.05fr_1fr]\">\n        <div className=\"min-w-0 rounded-2xl border border-border/65 bg-muted/30 p-4\">\n          <div className=\"flex flex-wrap items-center justify-between gap-2\">\n            <p className=\"text-xs font-medium text-muted-foreground\">\n              이번 달 사용량\n            </p>\n            <Badge\n              variant=\"secondary\"\n              className={\n                remaining < 0\n                  ? \"bg-rose-500/10 text-rose-800 dark:text-rose-300\"\n                  : \"bg-primary/10 text-(--ui-secondary-fg,var(--foreground))\"\n              }\n            >\n              {percent}%\n            </Badge>\n          </div>\n          <p className=\"mt-2 text-lg font-semibold tracking-tight tabular-nums\">\n            <NumberValue value={total} /> GB{\" \"}\n            <span className=\"text-xs font-medium text-muted-foreground\">\n              / {limit} GB\n            </span>\n          </p>\n          <div className=\"relative mt-3 pb-5\">\n            <Progress\n              value={total}\n              max={limit}\n              aria-label=\"저장 공간 사용량\"\n              aria-valuetext={\n                total +\n                \"GB 사용 중, 한도 \" +\n                limit +\n                \"GB\" +\n                (notify ? \", 알림 기준 \" + threshold + \"%\" : \"\")\n              }\n              indicatorClassName={\n                remaining < 0\n                  ? \"bg-rose-500\"\n                  : warning\n                    ? \"bg-amber-500\"\n                    : undefined\n              }\n            />\n            {notify && (\n              <span\n                aria-hidden\n                className=\"pointer-events-none absolute inset-x-0 top-0 text-muted-foreground\"\n              >\n                <span\n                  style={{ left: threshold + \"%\" }}\n                  className=\"absolute -top-1 h-3.5 w-0.5 -translate-x-1/2 rounded-full bg-foreground ring-1 ring-card\"\n                />\n                <span\n                  className=\"absolute top-3.5 -translate-x-1/2 text-[11px] leading-none whitespace-nowrap tabular-nums\"\n                  style={{\n                    left: \"clamp(2rem,\" + threshold + \"%,calc(100% - 2rem))\",\n                  }}\n                >\n                  알림 {threshold}%\n                </span>\n              </span>\n            )}\n          </div>\n          <p\n            role=\"status\"\n            className={\n              \"mt-1.5 text-xs leading-5 break-keep \" +\n              (remaining < 0\n                ? \"font-medium text-rose-800 dark:text-rose-300\"\n                : \"text-muted-foreground\")\n            }\n          >\n            {remaining < 0\n              ? \"한도를 \" + format.format(-remaining) + \" GB 넘었어요.\"\n              : format.format(remaining) + \" GB 더 사용할 수 있어요.\"}\n          </p>\n          <dl className=\"mt-3 space-y-1.5 border-t border-border/65 pt-3 text-xs\">\n            {rows.map((row) => (\n              <div\n                key={row.label}\n                className=\"flex flex-wrap items-center justify-between gap-x-2\"\n              >\n                <dt className=\"flex items-center gap-1.5 text-muted-foreground\">\n                  <span\n                    className={\"size-1.5 shrink-0 rounded-full \" + row.color}\n                    aria-hidden\n                  />\n                  {row.label}\n                </dt>\n                <dd className=\"font-medium tabular-nums\">\n                  {format.format(row.size)} GB\n                </dd>\n              </div>\n            ))}\n          </dl>\n        </div>\n        <div className=\"min-w-0 rounded-2xl border border-border/65 p-4\">\n          <div className=\"flex items-center justify-between gap-3\">\n            <label\n              htmlFor={id + \"-notification\"}\n              className=\"font-semibold break-keep\"\n            >\n              사용량 알림\n            </label>\n            <Switch\n              id={id + \"-notification\"}\n              checked={notify}\n              onCheckedChange={setNotify}\n              className=\"shrink-0\"\n            />\n          </div>\n          <p className=\"mt-2 text-xs/5 break-keep text-muted-foreground\">\n            한도에 가까워지면 알려 드려요.\n          </p>\n          <div className=\"mt-4 flex flex-wrap items-baseline justify-between gap-x-2 text-xs\">\n            <span className=\"text-muted-foreground\">알림 기준</span>\n            <span className=\"font-semibold tabular-nums\">{threshold}%</span>\n          </div>\n          <Slider\n            min={50}\n            max={100}\n            step={5}\n            value={[threshold]}\n            labels={[\"알림 기준 (%)\"]}\n            disabled={!notify}\n            onValueChange={([value]) => setThreshold(value)}\n          />\n          <div className=\"flex justify-between text-xs text-muted-foreground tabular-nums\">\n            <span>50%</span>\n            <span>100%</span>\n          </div>\n          <p\n            role=\"status\"\n            className={\n              \"mt-3 rounded-lg px-2.5 py-2 text-xs/5 break-keep \" +\n              (warning\n                ? \"bg-amber-500/10 text-amber-900 dark:text-amber-200\"\n                : \"bg-muted/60 text-muted-foreground\")\n            }\n          >\n            {!notify\n              ? \"알림을 껐어요.\"\n              : warning\n                ? \"현재 사용량이 알림 기준에 도달했어요.\"\n                : \"아직 알림 기준에 도달하지 않았어요.\"}\n          </p>\n        </div>\n      </div>\n    </section>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\n\nimport { NumberValue } from \"@/components/ui/number-value\"\nimport { Progress } from \"@/components/ui/progress\"\nimport { Segment, SegmentItem } from \"@/components/sml/segment\"\nimport { Slider } from \"@/components/sml/slider\"\nimport { Switch } from \"@/components/sml/switch\"\n\nconst format = new Intl.NumberFormat(\"ko-KR\")\n\nexport default function Example() {\n  const id = useId()\n  const [mode, setMode] = useState(\"current\")\n  const [notify, setNotify] = useState(true)\n  const [threshold, setThreshold] = useState(80)\n  const rows = [\n    { label: \"공유 문서\", size: 42, color: \"bg-sky-500\" },\n    {\n      label: \"첨부 파일\",\n      size: mode === \"over\" ? 57 : 24,\n      color: \"bg-indigo-500\",\n    },\n    { label: \"버전 기록\", size: 12, color: \"bg-violet-500\" },\n  ]\n  const limit = 100\n  const total = rows.reduce((sum, row) => sum + row.size, 0)\n  const percent = Math.round((total / limit) * 100)\n  const remaining = limit - total\n  const warning = notify && total >= (threshold * limit) / 100\n  return (\n    <section\n      data-block-preview=\"usage-limit\"\n      aria-labelledby={id}\n      className=\"mx-auto w-full max-w-[44rem] min-w-0 py-4 text-sm [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11\"\n    >\n      <header className=\"flex flex-wrap items-center gap-2.5\">\n        <div className=\"min-w-0 flex-1 basis-[calc(100%-3rem)] @min-[26rem]:basis-auto\">\n          <p className=\"text-xs text-muted-foreground\">Studio · 저장 공간</p>\n          <h3 id={id} className=\"text-xl/7 font-semibold tracking-tight\">\n            사용량 한도\n          </h3>\n        </div>\n        <Segment\n          type=\"single\"\n          aria-label=\"사용량 예시\"\n          value={mode}\n          onValueChange={(value) => {\n            if (value) setMode(value)\n          }}\n\n          className=\"mt-1 w-44 @min-[26rem]:mt-0\"\n        >\n          <SegmentItem className=\"flex-none\" value=\"current\">\n            현재\n          </SegmentItem>\n          <SegmentItem value=\"over\">초과 예시</SegmentItem>\n        </Segment>\n      </header>\n      <div className=\"mt-4 grid min-w-0 gap-4 @min-[34rem]:grid-cols-[1.05fr_1fr]\">\n        <div className=\"min-w-0 py-1\">\n          <p className=\"text-sm font-medium text-muted-foreground\">\n            이번 달 사용량\n          </p>\n          <p\n            role=\"status\"\n            className={\n              \"mt-1 text-lg/6 font-semibold tracking-tight break-keep tabular-nums @min-[16rem]:text-xl/7 \" +\n              (remaining < 0 ? \"text-rose-800 dark:text-rose-300\" : \"\")\n            }\n          >\n            {remaining < 0\n              ? \"한도를 \" + format.format(-remaining) + \" GB 넘었어요.\"\n              : format.format(remaining) + \" GB 더 사용할 수 있어요.\"}\n          </p>\n          <div className=\"mt-3 flex flex-wrap items-baseline justify-between gap-x-2 text-sm text-muted-foreground tabular-nums\">\n            <p>\n              <NumberValue value={total} /> GB / {limit} GB\n            </p>\n            <span>{percent}%</span>\n          </div>\n          <div className=\"relative mt-5 pb-6\">\n            <Progress\n              value={total}\n              max={limit}\n              aria-label=\"저장 공간 사용량\"\n              aria-valuetext={\n                total +\n                \"GB 사용 중, 한도 \" +\n                limit +\n                \"GB\" +\n                (notify ? \", 알림 기준 \" + threshold + \"%\" : \"\")\n              }\n              indicatorClassName={\n                remaining < 0\n                  ? \"bg-rose-500\"\n                  : warning\n                    ? \"bg-amber-500\"\n                    : undefined\n              }\n            />\n            <Slider\n              min={50}\n              max={100}\n              step={5}\n              value={[threshold]}\n              labels={[\"알림 기준 (%)\"]}\n              disabled={!notify}\n              onValueChange={([value]) => setThreshold(value)}\n              style={{\n                position: \"absolute\",\n                right: 0,\n                top: \"-1.25rem\",\n                width: \"50%\",\n              }}\n              className=\"[&_[data-slot=slider-track]]:opacity-0 [&_[data-sml-grip]]:opacity-0\"\n            />\n            {notify && (\n              <span\n                aria-hidden\n                className=\"pointer-events-none absolute inset-x-0 top-0 text-muted-foreground\"\n              >\n                <span\n                  style={{ left: threshold + \"%\" }}\n                  className=\"absolute -top-2 h-5 w-1 -translate-x-1/2 rounded-full bg-foreground ring-1 ring-card\"\n                />\n                <span\n                  className=\"absolute top-3.5 -translate-x-1/2 text-[11px] leading-none whitespace-nowrap tabular-nums\"\n                  style={{\n                    left: \"clamp(2rem,\" + threshold + \"%,calc(100% - 2rem))\",\n                  }}\n                >\n                  알림 {threshold}%\n                </span>\n              </span>\n            )}\n          </div>\n          <dl className=\"mt-3 space-y-2 border-t border-border/65 pt-3 text-sm\">\n            {rows.map((row) => (\n              <div\n                key={row.label}\n                className=\"flex flex-wrap items-center justify-between gap-x-2\"\n              >\n                <dt className=\"flex items-center gap-1.5 text-muted-foreground\">\n                  <span\n                    className={\"size-1.5 shrink-0 rounded-full \" + row.color}\n                    aria-hidden\n                  />\n                  {row.label}\n                </dt>\n                <dd className=\"font-medium tabular-nums\">\n                  {format.format(row.size)} GB\n                </dd>\n              </div>\n            ))}\n          </dl>\n        </div>\n        <div className=\"min-w-0 border-t border-border pt-4 @min-[34rem]:border-s @min-[34rem]:border-t-0 @min-[34rem]:ps-4\">\n          <div className=\"flex items-center justify-between gap-3\">\n            <label\n              htmlFor={id + \"-notification\"}\n              className=\"font-semibold break-keep\"\n            >\n              사용량 알림\n            </label>\n            <Switch\n              id={id + \"-notification\"}\n              checked={notify}\n              onCheckedChange={setNotify}\n              className=\"shrink-0\"\n            />\n          </div>\n          <p className=\"mt-3 text-sm/6 break-keep text-muted-foreground\">\n            한도에 가까워지면 알려 드려요.\n          </p>\n          <div className=\"mt-4 flex flex-wrap items-baseline justify-between gap-x-2 text-sm\">\n            <span className=\"text-muted-foreground\">알림 기준</span>\n            <span className=\"font-semibold tabular-nums\">\n              <input\n                type=\"number\"\n                className=\"w-20 rounded-xl border border-input bg-card px-3 py-2 text-[15px] font-semibold ring-ring focus-visible:ring-2\"\n                min={50}\n                max={100}\n                aria-label=\"알림 기준 직접 입력\"\n                value={threshold}\n                disabled={!notify}\n                onChange={(e) =>\n                  setThreshold(\n                    Math.min(100, Math.max(50, Number(e.target.value)))\n                  )\n                }\n              />\n              %\n            </span>\n          </div>\n\n          <p\n            role=\"status\"\n            className=\"mt-3 text-sm/6 break-keep text-muted-foreground\"\n          >\n            {!notify\n              ? \"알림을 껐어요.\"\n              : warning\n                ? \"현재 사용량이 알림 기준에 도달했어요.\"\n                : \"하루 2GB씩 쓰면 약 \" +\n                  Math.ceil((threshold - total) / 2) +\n                  \"일 뒤에 알려 드려요.\"}\n          </p>\n        </div>\n      </div>\n    </section>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/block-usage-limit.tsx"
     }
@@ -26,8 +23,8 @@
   "meta": {
     "usage": [
       {
-        "name": "Segment",
         "path": "@/components/sml/segment",
+        "name": "Segment",
         "props": [
           "type",
           "aria-label",
@@ -37,31 +34,23 @@
         ]
       },
       {
-        "name": "SegmentItem",
         "path": "@/components/sml/segment",
+        "name": "SegmentItem",
         "props": [
           "className",
           "value"
         ]
       },
       {
-        "name": "Badge",
-        "path": "@/components/ui/badge",
-        "props": [
-          "variant",
-          "className"
-        ]
-      },
-      {
-        "name": "NumberValue",
         "path": "@/components/ui/number-value",
+        "name": "NumberValue",
         "props": [
           "value"
         ]
       },
       {
-        "name": "Progress",
         "path": "@/components/ui/progress",
+        "name": "Progress",
         "props": [
           "value",
           "max",
@@ -71,18 +60,8 @@
         ]
       },
       {
-        "name": "Switch",
-        "path": "@/components/sml/switch",
-        "props": [
-          "id",
-          "checked",
-          "onCheckedChange",
-          "className"
-        ]
-      },
-      {
-        "name": "Slider",
         "path": "@/components/sml/slider",
+        "name": "Slider",
         "props": [
           "min",
           "max",
@@ -90,10 +69,23 @@
           "value",
           "labels",
           "disabled",
-          "onValueChange"
+          "onValueChange",
+          "style",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/sml/switch",
+        "name": "Switch",
+        "props": [
+          "id",
+          "checked",
+          "onCheckedChange",
+          "className"
         ]
       }
     ],
+    "implementation": "sml-segment",
     "api": [
       {
         "name": "Segment",
@@ -218,42 +210,6 @@
         ]
       },
       {
-        "name": "Badge",
-        "path": "@/components/ui/badge",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"default\" | \"secondary\" | \"outline\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"danger\" | null",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLSpanElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLSpanElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
         "name": "NumberValue",
         "path": "@/components/ui/number-value",
         "fields": [
@@ -267,6 +223,11 @@
             "type": "string",
             "optional": true,
             "defaultValue": "\"ko-KR\""
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "optional": true
           },
           {
             "name": "options",
@@ -337,6 +298,126 @@
           {
             "name": "onClick",
             "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Slider",
+        "path": "@/components/sml/slider",
+        "fields": [
+          {
+            "name": "min",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "0"
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "100"
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "1"
+          },
+          {
+            "name": "minStepsBetweenThumbs",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "0"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "number[]",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "number[]",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: number[]) => void)",
+            "optional": true
+          },
+          {
+            "name": "onValueCommit",
+            "type": "((value: number[]) => void)",
+            "optional": true
+          },
+          {
+            "name": "inverted",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "form",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "labels",
+            "type": "readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "formatValueText",
+            "type": "((value: number, index: number) => string)",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
             "optional": true
           }
         ]
@@ -429,121 +510,6 @@
           {
             "name": "ref",
             "type": "Ref<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Slider",
-        "path": "@/components/sml/slider",
-        "fields": [
-          {
-            "name": "min",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "0"
-          },
-          {
-            "name": "max",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "100"
-          },
-          {
-            "name": "step",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "1"
-          },
-          {
-            "name": "minStepsBetweenThumbs",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "0"
-          },
-          {
-            "name": "name",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "orientation",
-            "type": "\"horizontal\" | \"vertical\"",
-            "optional": true
-          },
-          {
-            "name": "dir",
-            "type": "Direction",
-            "optional": true
-          },
-          {
-            "name": "value",
-            "type": "number[]",
-            "optional": true
-          },
-          {
-            "name": "defaultValue",
-            "type": "number[]",
-            "optional": true
-          },
-          {
-            "name": "onValueChange",
-            "type": "((value: number[]) => void)",
-            "optional": true
-          },
-          {
-            "name": "onValueCommit",
-            "type": "((value: number[]) => void)",
-            "optional": true
-          },
-          {
-            "name": "inverted",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "form",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "labels",
-            "type": "readonly string[]",
-            "optional": true
-          },
-          {
-            "name": "formatValueText",
-            "type": "((value: number, index: number) => string)",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLSpanElement>",
             "optional": true
           }
         ]

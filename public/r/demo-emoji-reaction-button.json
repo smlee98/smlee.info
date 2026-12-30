@@ -5,12 +5,12 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/emoji-reaction-button.json"
+    "https://smlee.info/r/sml-emoji-reaction-button-examples.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/emoji-reaction-button.tsx",
-      "content": "\"use client\"\n\nimport { EmojiReactionButton } from \"@/components/ui/emoji-reaction-button\"\n\nexport default function Example() {\n  return (\n    <div className=\"flex flex-wrap justify-center gap-1.5\">\n      <EmojiReactionButton emoji=\"❤️\" count={11} defaultPressed />\n      <EmojiReactionButton emoji=\"👏\" count={9} />\n      <EmojiReactionButton emoji=\"🔥\" count={2} />\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nexport { ReactionExample as default } from \"@/components/sml/emoji-reaction-button-examples\"\n",
       "type": "registry:component",
       "target": "@components/examples/emoji-reaction-button.tsx"
     }
@@ -18,15 +18,71 @@
   "meta": {
     "usage": [
       {
-        "name": "EmojiReactionButton",
         "path": "@/components/ui/emoji-reaction-button",
+        "name": "EmojiReactionButton",
         "props": [
+          "key",
           "emoji",
           "count",
-          "defaultPressed"
+          "pressed",
+          "onPressedChange",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/popover",
+        "name": "Popover",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "path": "@/components/ui/popover",
+        "name": "PopoverTrigger",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
+        "name": "Button",
+        "props": [
+          "variant",
+          "size",
+          "aria-label",
+          "key",
+          "className",
+          "aria-pressed",
+          "onClick"
+        ]
+      },
+      {
+        "path": "@/components/ui/popover",
+        "name": "PopoverContent",
+        "props": [
+          "side",
+          "aria-label",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/emoji-picker",
+        "name": "EmojiPicker",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
         ]
       }
     ],
+    "implementation": "sml-emoji-reaction-button-examples",
     "api": [
       {
         "name": "EmojiReactionButton",
@@ -96,6 +152,340 @@
           {
             "name": "type",
             "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Popover",
+        "path": "@/components/ui/popover",
+        "fields": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "modal",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "PopoverTrigger",
+        "path": "@/components/ui/popover",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/sml/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "PopoverContent",
+        "path": "@/components/ui/popover",
+        "fields": [
+          {
+            "name": "sideOffset",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "8"
+          },
+          {
+            "name": "align",
+            "type": "\"center\" | \"start\" | \"end\"",
+            "optional": true,
+            "defaultValue": "\"center\""
+          },
+          {
+            "name": "collisionPadding",
+            "type": "number | Partial<Record<\"top\" | \"right\" | \"bottom\" | \"left\", number>>",
+            "optional": true,
+            "defaultValue": "12"
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "side",
+            "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+            "optional": true
+          },
+          {
+            "name": "alignOffset",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "arrowPadding",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "avoidCollisions",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "collisionBoundary",
+            "type": "Boundary | Boundary[]",
+            "optional": true
+          },
+          {
+            "name": "sticky",
+            "type": "\"partial\" | \"always\"",
+            "optional": true
+          },
+          {
+            "name": "hideWhenDetached",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "updatePositionStrategy",
+            "type": "\"always\" | \"optimized\"",
+            "optional": true
+          },
+          {
+            "name": "onCloseAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "((event: PointerDownOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onFocusOutside",
+            "type": "((event: FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onInteractOutside",
+            "type": "((event: PointerDownOutsideEvent | FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "deferPointerDownOutside",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "EmojiPicker",
+        "path": "@/components/ui/emoji-picker",
+        "fields": [
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          },
+          {
+            "name": "items",
+            "type": "EmojiItem[]",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
             "optional": true
           }
         ]

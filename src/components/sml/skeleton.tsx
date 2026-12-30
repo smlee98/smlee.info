@@ -6,7 +6,10 @@ export function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
       aria-hidden="true"
       data-slot="skeleton"
       data-sml-skeleton=""
-      className={cn("rounded-lg bg-foreground/8", className)}
+      className={cn(
+        "rounded-[10px] bg-foreground/8 [--lab-skeleton-repetitions:1]",
+        className
+      )}
       {...props}
     />
   )

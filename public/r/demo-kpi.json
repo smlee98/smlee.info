@@ -5,12 +5,12 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/display.json"
+    "https://smlee.info/r/sml-kpi.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/kpi.tsx",
-      "content": "\"use client\"\n\nimport { KPI } from \"@/components/ui/display\"\n\nexport default function Example({\n  baseline = \"지난달\",\n}: { baseline?: \"지난달\" | \"0회\" } = {}) {\n  return (\n    <div className=\"w-full max-w-44\">\n      <KPI\n        label=\"이달의 방문\"\n        value={8240}\n        unit=\"회\"\n        previous={baseline === \"0회\" ? 0 : 7331}\n        comparison=\"지난달 대비\"\n      />\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Metrics } from \"@/components/sml/kpi\"\n\nexport default function Example({\n  baseline = \"지난달\",\n  ...props\n}: Omit<NonNullable<React.ComponentProps<typeof Metrics>>, \"initial\"> = {}) {\n  return <Metrics {...props} baseline={baseline} />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/kpi.tsx"
     }
@@ -18,55 +18,224 @@
   "meta": {
     "usage": [
       {
-        "name": "KPI",
-        "path": "@/components/ui/display",
+        "path": "@/components/sml/kpi",
+        "name": "Metrics",
         "props": [
-          "label",
+          "baseline"
+        ]
+      },
+      {
+        "path": "@/components/sml/segment",
+        "name": "Segment",
+        "props": [
+          "className",
+          "type",
           "value",
-          "unit",
-          "previous",
-          "comparison"
+          "aria-label",
+          "onValueChange"
+        ]
+      },
+      {
+        "path": "@/components/sml/segment",
+        "name": "SegmentItem",
+        "props": [
+          "value"
+        ]
+      },
+      {
+        "path": "@/components/ui/number-value",
+        "name": "TrendChip",
+        "props": [
+          "value"
         ]
       }
     ],
+    "implementation": "sml-kpi",
     "api": [
       {
-        "name": "KPI",
-        "path": "@/components/ui/display",
+        "name": "Metrics",
+        "path": "@/components/sml/kpi",
         "fields": [
           {
-            "name": "label",
+            "name": "initial",
+            "type": "\"group\" | \"visit\" | \"trend\"",
+            "optional": true,
+            "defaultValue": "\"visit\""
+          },
+          {
+            "name": "baseline",
+            "type": "\"지난달\" | \"0회\"",
+            "optional": true,
+            "defaultValue": "\"지난달\""
+          }
+        ]
+      },
+      {
+        "name": "Segment",
+        "path": "@/components/sml/segment",
+        "fields": [
+          {
+            "name": "type",
+            "type": "\"single\"",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "rovingFocus",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SegmentItem",
+        "path": "@/components/sml/segment",
+        "fields": [
+          {
+            "name": "value",
             "type": "string",
             "optional": false
           },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TrendChip",
+        "path": "@/components/ui/number-value",
+        "fields": [
           {
             "name": "value",
             "type": "number",
             "optional": false
           },
           {
-            "name": "unit",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "trend",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "previous",
-            "type": "number | null",
-            "optional": true
-          },
-          {
-            "name": "comparison",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "loading",
+            "name": "inverted",
             "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"ko-KR\""
+          },
+          {
+            "name": "variant",
+            "type": "\"default\" | \"secondary\" | \"outline\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"danger\" | null",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
             "optional": true
           }
         ]

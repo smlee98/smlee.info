@@ -23,9 +23,8 @@ const nodes = [
 export default function Example() {
   const [value, setValue] = useState("readme")
   return (
-    <div className="grid w-full max-w-64 gap-2">
-      <FileTree nodes={nodes} value={value} onValueChange={setValue} />
-      <output className="min-w-0 truncate px-2 text-xs text-muted-foreground">
+    <div className="grid w-full max-w-80 gap-3 [&_[role=tree]]:border-0 [&_[role=tree]]:bg-transparent [&_[role=treeitem]]:min-h-11 [&_[role=treeitem]]:rounded-xl">
+      <output className="min-w-0 px-2 text-base font-semibold break-all">
         {(
           {
             docs: "docs",
@@ -37,6 +36,7 @@ export default function Example() {
           } as Record<string, string>
         )[value] ?? value}
       </output>
+      <FileTree nodes={nodes} value={value} onValueChange={setValue} />
     </div>
   )
 }

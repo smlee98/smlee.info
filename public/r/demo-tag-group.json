@@ -3,15 +3,16 @@
   "name": "demo-tag-group",
   "title": "TagGroup",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
+  "dependencies": [
+    "lucide-react"
+  ],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/tag-group.json"
+    "https://smlee.info/r/button.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/tag-group.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { TagGroup } from \"@/components/ui/tag-group\"\n\nconst initial = [\n  { value: \"design\", label: \"디자인\" },\n  { value: \"docs\", label: \"문서\" },\n  { value: \"web\", label: \"웹\" },\n]\nexport default function Example() {\n  const [items, setItems] = useState(initial)\n  const intact = items.length === initial.length\n  return (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <p className=\"text-sm font-medium\">프로젝트 태그</p>\n      <TagGroup\n        items={items}\n        onRemove={(value) =>\n          setItems((prior) => prior.filter((item) => item.value !== value))\n        }\n      />\n      <Button\n        variant=\"ghost\"\n        size=\"xs\"\n        className=\"justify-self-center\"\n        aria-disabled={intact}\n        onClick={() => {\n          if (!intact) setItems(initial)\n        }}\n      >\n        복원\n      </Button>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useLayoutEffect, useRef, useState } from \"react\"\nimport { X } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\n\nconst initial = [\n  { value: \"design\", label: \"디자인\" },\n  { value: \"docs\", label: \"문서\" },\n  { value: \"web\", label: \"웹\" },\n]\nexport default function Example() {\n  const list = useRef<HTMLUListElement>(null)\n  const pending = useRef<number | null>(null)\n  const restore = useRef<HTMLButtonElement>(null)\n  const [selected, setSelected] = useState<string[]>([])\n  const [items, setItems] = useState(initial)\n  const removed = initial.filter((tag) => !items.includes(tag))\n  const intact = removed.length === 0\n  useLayoutEffect(() => {\n    if (pending.current === null) return\n    const index = pending.current\n    pending.current = null\n    const next =\n      list.current?.querySelectorAll<HTMLButtonElement>(\"[data-remove]\")[\n        Math.min(index, items.length - 1)\n      ] ?? restore.current\n    next?.focus({ preventScroll: true })\n  }, [items])\n  return (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <p className=\"text-[15px] font-medium\">프로젝트 태그</p>\n      <ul ref={list} aria-label=\"태그\" className=\"flex flex-wrap gap-1.5\">\n        {items.map((item, index) => (\n          <li\n            key={item.value}\n            className=\"inline-flex rounded-xl bg-muted text-[15px] has-[[aria-pressed=true]]:bg-(--ui-action,var(--primary))/15\"\n          >\n            <button\n              type=\"button\"\n              className=\"min-h-11 rounded-xl ps-3 pe-1 font-medium focus-visible:outline-2 focus-visible:outline-ring aria-pressed:text-(--ui-secondary-fg,var(--primary))\"\n              aria-pressed={selected.includes(item.value)}\n              onClick={() =>\n                setSelected((prev) =>\n                  prev.includes(item.value)\n                    ? prev.filter((x) => x !== item.value)\n                    : [...prev, item.value]\n                )\n              }\n            >\n              {item.label}\n            </button>\n            <button\n              type=\"button\"\n              data-remove=\"\"\n              className=\"grid size-11 place-items-center rounded-xl focus-visible:outline-2 focus-visible:outline-ring\"\n              aria-label={item.label + \" 제거\"}\n              onClick={() => {\n                pending.current = index\n                setSelected((prev) => prev.filter((x) => x !== item.value))\n                setItems((prev) => prev.filter((x) => x !== item))\n              }}\n            >\n              <X className=\"size-4\" aria-hidden />\n            </button>\n          </li>\n        ))}\n        {!items.length && (\n          <li className=\"text-[14px] text-muted-foreground\">\n            남은 태그가 없어요.\n          </li>\n        )}\n      </ul>\n      <div className=\"flex min-h-9 items-center justify-between gap-1\">\n        <output className=\"min-w-0 text-xs break-keep text-muted-foreground\">\n          {!intact && removed.map((tag) => tag.label).join(\", \") + \" 삭제됨\"}\n        </output>\n        <Button\n          ref={restore}\n          variant=\"ghost\"\n          size=\"default\"\n          className=\"shrink-0\"\n          aria-disabled={intact}\n          onClick={() => {\n            if (!intact) setItems(initial)\n          }}\n        >\n          복원\n        </Button>\n      </div>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/tag-group.tsx"
     }
@@ -19,17 +20,10 @@
   "meta": {
     "usage": [
       {
-        "name": "TagGroup",
-        "path": "@/components/ui/tag-group",
-        "props": [
-          "items",
-          "onRemove"
-        ]
-      },
-      {
-        "name": "Button",
         "path": "@/components/ui/button",
+        "name": "Button",
         "props": [
+          "ref",
           "variant",
           "size",
           "className",
@@ -39,28 +33,6 @@
       }
     ],
     "api": [
-      {
-        "name": "TagGroup",
-        "path": "@/components/ui/tag-group",
-        "fields": [
-          {
-            "name": "items",
-            "type": "readonly { value: string; label: string; }[]",
-            "optional": false
-          },
-          {
-            "name": "onRemove",
-            "type": "(value: string) => void",
-            "optional": false
-          },
-          {
-            "name": "label",
-            "type": "string",
-            "optional": true,
-            "defaultValue": "\"태그\""
-          }
-        ]
-      },
       {
         "name": "Button",
         "path": "@/components/ui/button",
@@ -102,31 +74,6 @@
           {
             "name": "title",
             "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

@@ -28,6 +28,12 @@ try {
       if (msg.type() === "error") errors.push(msg.text().slice(-700))
     })
     await page.addInitScript((theme) => (localStorage.theme = theme), theme)
+    await page.addInitScript(() => {
+      navigator.clipboard.writeText = async (text) => {
+        window.copiedText = text
+      }
+      navigator.clipboard.readText = async () => window.copiedText ?? ""
+    })
     await page.goto(root + "/components", {
       waitUntil: "domcontentloaded",
       timeout: 90000,
@@ -82,7 +88,7 @@ try {
     const search = page.getByRole("searchbox", { name: "컴포넌트 검색" })
     await search.fill("색상 선택")
     const picker = demo("color-picker")
-    const trigger = picker.locator(".showcase-frame button")
+    const trigger = picker.locator(".showcase-frame button").first()
     const center = async (element) => {
       const { x, width } = await element.boundingBox()
       return x + width / 2
@@ -117,11 +123,16 @@ try {
       await popup.waitFor({ state: "detached" })
       assert.ok(await trigger.evaluate((el) => el === document.activeElement))
     }
-    await search.fill("작업 내역")
+    await search.fill("Table")
     const table = demo("table").locator("[data-slot=table-container]")
     for (const width of [360, 320, 375]) {
       await page.setViewportSize({ width, height: 950 })
-      await table.getByText("120,000원").waitFor()
+      const more = demo("table").getByRole("button", {
+        name: /더 보기|더 불러오기/,
+      })
+      if (!(await table.getByText("120,000", { exact: true }).count()))
+        await more.click()
+      await table.getByText("120,000", { exact: true }).waitFor()
       const select = table.getByRole("checkbox", { name: "검색 선택" })
       await select.scrollIntoViewIfNeeded()
       const box = await select.boundingBox()
@@ -149,8 +160,8 @@ try {
       )
     }
     await page.setViewportSize({ width: 360, height: 950 })
-    await search.fill("추천 질문")
-    const suggestions = demo("prompt-suggestion")
+    await search.fill("PromptSuggestion")
+    const suggestions = demo("prompt-input")
     const question = suggestions.getByRole("button", {
       name: /제품 출시 체크리스트/,
     })
@@ -176,7 +187,7 @@ try {
       .getByRole("textbox", { name: "이름", exact: true })
       .fill("이도윤")
     await dialog.getByRole("button", { name: "저장", exact: true }).click()
-    await profile.getByText("이도윤").waitFor()
+    await demo("modal").getByText("이도윤").waitFor()
     await expectToast(demo("modal"), "프로필을 저장했어요.")
     await profile.click()
     await dialog
@@ -184,13 +195,21 @@ try {
       .fill("취소할 이름")
     await dialog.getByRole("button", { name: "취소" }).click()
     await dialog.waitFor({ state: "hidden" })
-    await profile.getByText("이도윤").waitFor()
+    await demo("modal").getByText("이도윤").waitFor()
     await search.fill("Popover")
-    await demo("popover").getByRole("button", { name: "최근 수정순" }).click()
-    await dialog.getByRole("button", { name: "이름순" }).click()
-    await demo("popover").getByRole("button", { name: "이름순" }).waitFor()
+    await demo("popover")
+      .getByRole("button", { name: /문서 정렬.*최근 수정순/ })
+      .click()
+    await page.getByRole("button", { name: "이름순", exact: true }).click()
+    await demo("popover")
+      .getByRole("button", { name: /문서 정렬.*이름순/ })
+      .waitFor()
     await search.fill("InputGroup")
-    const path = demo("input-group")
+    await demo("input").locator(".showcase-caption").click()
+    await page.waitForURL(
+      (url) => url.pathname === "/components/view/input-group"
+    )
+    const path = page.locator(".showcase-detail")
     await path.getByRole("textbox").fill("notes")
     await path.getByRole("button", { name: "주소 복사" }).click()
     await expectToast(path, "주소를 복사했어요.", "복사했어요")

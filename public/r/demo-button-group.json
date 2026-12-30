@@ -3,21 +3,15 @@
   "name": "demo-button-group",
   "title": "ButtonGroup",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react",
-    "sonner"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button-group.json",
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/dropdown-menu.json",
-    "https://smlee.info/r/sonner.json",
-    "https://smlee.info/r/use-toast-options.json"
+    "https://smlee.info/r/sml-button-examples.json",
+    "https://smlee.info/r/sonner.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/button-group.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { ChevronDown } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\nimport { ButtonGroup, ButtonGroupSeparator } from \"@/components/ui/button-group\"\nimport {\n  DropdownMenu,\n  DropdownMenuContent,\n  DropdownMenuItem,\n  DropdownMenuTrigger,\n} from \"@/components/ui/dropdown-menu\"\n\nexport default function Example() {\n  const [scope, setScope] = useState(\"PDF\")\n  const toastOptions = useToastOptions()\n  return (\n    <ButtonGroup aria-label=\"내보내기\">\n      <Button\n        onClick={() =>\n          toast.success(scope + \" 파일을 준비했어요.\", toastOptions())\n        }\n      >\n        {scope} 내보내기\n      </Button>\n      <ButtonGroupSeparator className=\"bg-white/40\" />\n      <DropdownMenu>\n        <DropdownMenuTrigger asChild>\n          <Button size=\"icon\" aria-label=\"파일 형식\">\n            <ChevronDown />\n          </Button>\n        </DropdownMenuTrigger>\n        <DropdownMenuContent align=\"end\">\n          {[\"PDF\", \"CSV\"].map((s) => (\n            <DropdownMenuItem key={s} onSelect={() => setScope(s)}>\n              {s}\n            </DropdownMenuItem>\n          ))}\n        </DropdownMenuContent>\n      </DropdownMenu>\n    </ButtonGroup>\n  )\n}\n",
+      "content": "\"use client\"\n\nexport { SplitExample as default } from \"@/components/sml/button-examples\"\n",
       "type": "registry:component",
       "target": "@components/examples/button-group.tsx"
     }
@@ -25,91 +19,85 @@
   "meta": {
     "usage": [
       {
-        "name": "ButtonGroup",
-        "path": "@/components/ui/button-group",
-        "props": [
-          "aria-label"
-        ]
-      },
-      {
+        "path": "@/components/sml/button",
         "name": "Button",
-        "path": "@/components/ui/button",
         "props": [
-          "onClick",
+          "type",
+          "aria-label",
+          "variant",
           "size",
-          "aria-label"
+          "className",
+          "style",
+          "aria-busy",
+          "disabled",
+          "loading",
+          "onClick",
+          "ref"
         ]
       },
       {
-        "name": "ButtonGroupSeparator",
-        "path": "@/components/ui/button-group",
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
         "props": [
           "className"
         ]
       },
       {
-        "name": "DropdownMenu",
+        "path": "@/components/ui/button-group",
+        "name": "ButtonGroup",
+        "props": [
+          "aria-label"
+        ]
+      },
+      {
+        "path": "@/components/ui/button-group",
+        "name": "ButtonGroupSeparator",
+        "props": [
+          "className"
+        ]
+      },
+      {
         "path": "@/components/ui/dropdown-menu",
+        "name": "DropdownMenu",
         "props": []
       },
       {
-        "name": "DropdownMenuTrigger",
         "path": "@/components/ui/dropdown-menu",
+        "name": "DropdownMenuTrigger",
         "props": [
           "asChild"
         ]
       },
       {
-        "name": "DropdownMenuContent",
         "path": "@/components/ui/dropdown-menu",
+        "name": "DropdownMenuContent",
         "props": [
           "align"
         ]
       },
       {
-        "name": "DropdownMenuItem",
         "path": "@/components/ui/dropdown-menu",
+        "name": "DropdownMenuItem",
         "props": [
           "key",
           "onSelect"
         ]
-      }
-    ],
-    "api": [
-      {
-        "name": "ButtonGroup",
-        "path": "@/components/ui/button-group",
-        "fields": [
-          {
-            "name": "orientation",
-            "type": "\"horizontal\" | \"vertical\" | null",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
       },
       {
+        "path": "@/components/ui/close-button",
+        "name": "CloseButton",
+        "props": [
+          "ref",
+          "className",
+          "onClick"
+        ]
+      }
+    ],
+    "implementation": "sml-button-examples",
+    "api": [
+      {
         "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/sml/button",
         "fields": [
           {
             "name": "variant",
@@ -136,18 +124,8 @@
             "defaultValue": "false"
           },
           {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
             "name": "style",
             "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
             "optional": true
           },
           {
@@ -203,6 +181,54 @@
           {
             "name": "onClick",
             "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ButtonGroup",
+        "path": "@/components/ui/button-group",
+        "fields": [
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\" | null",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
             "optional": true
           }
         ]
@@ -502,6 +528,57 @@
           {
             "name": "ref",
             "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CloseButton",
+        "path": "@/components/ui/close-button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
             "optional": true
           }
         ]

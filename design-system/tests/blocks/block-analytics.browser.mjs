@@ -39,7 +39,7 @@ async function run(width, colorScheme) {
     )
   }
   async function open(name) {
-    await p.goto(site + "/components/blocks?component=block-" + name, {
+    await p.goto(site + "/components/blocks/" + name, {
       waitUntil: "domcontentloaded",
       timeout: 40000,
     })
@@ -83,21 +83,20 @@ async function run(width, colorScheme) {
   const chart = source.getByRole("group", { name: "경로별 방문자" })
   const legend = source.getByRole("group", { name: "유입 경로 선택" })
   const buttons = legend.getByRole("button")
+  assert.equal(await buttons.count(), 4)
+  for (const row of await buttons.all()) {
+    assert.doesNotMatch(await row.innerText(), /%/)
+    assert.ok(await row.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
+  }
   await click(buttons.nth(1))
+  await source.locator("dl").getByText("3,893명 더 적어요.").waitFor()
   assert.equal(await buttons.nth(1).getAttribute("aria-pressed"), "true")
   await chart.press("End")
   await chart.press("Enter")
   assert.equal(await buttons.nth(3).getAttribute("aria-pressed"), "true")
   await chart.press("Escape")
-  const path = chart.locator("path").nth(0)
-  const pos = await path.evaluate((el) => {
-    const point = el
-      .getPointAtLength(el.getTotalLength() / 2)
-      .matrixTransform(el.getScreenCTM())
-    return { x: point.x, y: point.y }
-  })
-  if (mobile) await p.touchscreen.tap(pos.x, pos.y)
-  else await p.mouse.click(pos.x, pos.y)
+  const path = chart.getByRole("button", { name: /검색/ })
+  await click(path)
   await buttons.nth(0).and(p.locator('[aria-pressed="true"]')).waitFor()
   await chart.press("Escape")
   assert.match(await source.locator("dl").innerText(), /4,269/)

@@ -8,7 +8,6 @@ import {
   SearchX,
   ShieldCheck,
   UserMinus,
-  UsersRound,
 } from "lucide-react"
 import { toast } from "sonner"
 
@@ -99,8 +98,13 @@ const avatarTones = [
 export default function Example({
   initialMembers = demoMembers,
   onMembersChange,
+  onRoleChange,
 }: {
   initialMembers?: readonly Member[]
+  onRoleChange?: (
+    members: readonly Member[],
+    role: Role
+  ) => Promise<readonly string[]>
   onMembersChange?: (next: readonly Member[]) => void
 } = {}) {
   const heading = useId()
@@ -108,6 +112,8 @@ export default function Example({
   const restore = useRef(false)
   const leavingRole = useRef(false)
   const [members, setMembers] = useState(initialMembers)
+  const [failed, setFailed] = useState<string[]>([])
+  const [saving, setSaving] = useState(false)
   const [query, setQuery] = useState("")
   const [role, setRole] = useState("all")
   const [selection, setSelection] = useState<string[]>([])
@@ -150,16 +156,13 @@ export default function Example({
     <section
       aria-labelledby={heading}
       data-block-preview="members"
-      className="studio-block max-w-[58rem]"
+      className="mx-auto w-full max-w-[54rem] min-w-0 [&_button]:min-h-11 [&_input]:min-h-11 [&_tr]:h-16"
     >
       <header className="flex items-center justify-between gap-2 px-4 pt-4 pb-3.5 @min-[34rem]:px-6">
         <div className="flex items-center gap-2.5">
-          <span aria-hidden className="studio-block-icon grid">
-            <UsersRound className="size-4" />
-          </span>
           <div>
             <p className="text-xs leading-4 font-medium text-muted-foreground">
-              워크스페이스 · 접근 관리
+              작업실
             </p>
             <h3
               id={heading}
@@ -216,6 +219,15 @@ export default function Example({
         </Select>
       </div>
 
+      {failed.length > 0 && (
+        <p role="alert" className="py-3 text-sm text-destructive">
+          {members
+            .filter((m) => failed.includes(m.id))
+            .map((m) => m.name)
+            .join(", ")}
+          님의 역할을 바꾸지 못했어요. 다시 시도해 주세요.
+        </p>
+      )}
       <Table aria-label="워크스페이스 멤버" className="table-fixed">
         <TableHeader className="border-y border-border/55 bg-muted/55">
           <TableRow className="hover:bg-transparent">
@@ -287,7 +299,7 @@ export default function Example({
                       </AvatarFallback>
                     </Avatar>
                     <span className="grid min-w-0 gap-0.5">
-                      <span className="truncate text-sm leading-4 font-semibold">
+                      <span className="truncate text-[15px] leading-5 font-semibold">
                         {member.name}
                       </span>
                       <span
@@ -417,7 +429,12 @@ export default function Example({
               }}
             >
               <AlertDialogTrigger asChild>
-                <Button type="button" size="sm" variant="secondary">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={saving}
+                >
                   역할 변경
                 </Button>
               </AlertDialogTrigger>
@@ -483,16 +500,39 @@ export default function Example({
                 <AlertDialogFooter>
                   <AlertDialogCancel>취소</AlertDialogCancel>
                   <AlertDialogAction
-                    disabled={!roleChanges.length}
-                    onClick={() => {
+                    disabled={!roleChanges.length || saving}
+                    onClick={async () => {
+                      if (saving) return
                       restore.current = true
-                      apply(
-                        members.map((m) =>
-                          roleChanges.includes(m) ? { ...m, role: bulkRole } : m
-                        ),
-                        roleChanges.length + "명의 역할을 바꿨어요."
+                      setSaving(true)
+                      let missed: readonly string[] = []
+                      try {
+                        missed = onRoleChange
+                          ? await onRoleChange(roleChanges, bulkRole)
+                          : roleChanges
+                              .filter(
+                                (m) =>
+                                  m.id === demoMembers[2].id &&
+                                  !failed.includes(m.id)
+                              )
+                              .map((m) => m.id)
+                      } catch {
+                        missed = roleChanges.map((m) => m.id)
+                      } finally {
+                        setSaving(false)
+                      }
+                      const changed = roleChanges.filter(
+                        (m) => !missed.includes(m.id)
                       )
-                      setSelection([])
+                      if (changed.length)
+                        apply(
+                          members.map((m) =>
+                            changed.includes(m) ? { ...m, role: bulkRole } : m
+                          ),
+                          changed.length + "명의 역할을 바꿨어요."
+                        )
+                      setFailed([...missed])
+                      setSelection([...missed])
                     }}
                   >
                     {roleChanges.length

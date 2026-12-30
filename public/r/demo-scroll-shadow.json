@@ -5,12 +5,12 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/scroll-shadow.json"
+    "https://smlee.info/r/sml-floating-toc.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/scroll-shadow.tsx",
-      "content": "\"use client\"\n\nimport { ScrollShadow } from \"@/components/ui/scroll-shadow\"\n\nexport default function Example() {\n  return (\n    <ScrollShadow\n      className=\"h-40 w-full max-w-60 px-2\"\n      aria-label=\"최근 작업\"\n      role=\"region\"\n      tabIndex={0}\n    >\n      {[\n        \"설정 화면\",\n        \"인증 흐름\",\n        \"검색 결과\",\n        \"프로필\",\n        \"알림 센터\",\n        \"캘린더\",\n        \"자료실\",\n        \"시작 가이드\",\n      ].map((v, i) => (\n        <p\n          key={v}\n          className=\"flex items-center gap-3 border-b border-foreground/5 py-2.5 text-sm last:border-b-0\"\n        >\n          <span className=\"text-xs text-muted-foreground tabular-nums\">\n            0{i + 1}\n          </span>\n          {v}\n        </p>\n      ))}\n    </ScrollShadow>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Article } from \"@/components/sml/floating-toc\"\n\nexport default function Example(\n  props: Omit<NonNullable<React.ComponentProps<typeof Article>>, \"initial\"> = {}\n) {\n  return <Article {...props} initial=\"shadow\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/scroll-shadow.tsx"
     }
@@ -18,62 +18,30 @@
   "meta": {
     "usage": [
       {
-        "name": "ScrollShadow",
-        "path": "@/components/ui/scroll-shadow",
+        "path": "@/components/sml/floating-toc",
+        "name": "Article",
         "props": [
-          "className",
-          "aria-label",
-          "role",
-          "tabIndex"
+          "initial"
         ]
       }
     ],
+    "implementation": "sml-floating-toc",
     "api": [
       {
-        "name": "ScrollShadow",
-        "path": "@/components/ui/scroll-shadow",
+        "name": "Article",
+        "path": "@/components/sml/floating-toc",
         "fields": [
           {
-            "name": "orientation",
-            "type": "\"horizontal\" | \"vertical\"",
+            "name": "initial",
+            "type": "\"header\" | \"toc\" | \"reveal\" | \"shadow\"",
             "optional": true,
-            "defaultValue": "\"vertical\""
+            "defaultValue": "\"toc\""
           },
           {
-            "name": "size",
-            "type": "number",
+            "name": "progress",
+            "type": "boolean",
             "optional": true,
-            "defaultValue": "36"
-          },
-          {
-            "name": "tabIndex",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "role",
-            "type": "AriaRole",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
-            "optional": true
+            "defaultValue": "true"
           }
         ]
       }

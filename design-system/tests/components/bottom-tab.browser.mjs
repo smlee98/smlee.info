@@ -156,6 +156,54 @@ async function assertOffsetDrag(rail) {
   await rail.evaluate((el) => el.style.removeProperty("transform"))
 }
 
+async function assertFlick(rail) {
+  const cases = [
+    { from: 0, steps: [15, 30], age: 16, expected: 1 },
+    { from: 1, steps: [-15, -30], age: 16, expected: 0 },
+    { from: 0, steps: [15, 30], age: 72, expected: 0 },
+    { from: 0, steps: [15, 30], age: 160, expected: 0 },
+    { from: 0, steps: [6.6, 13.2], age: 16, expected: 0 },
+    { from: 0, steps: [18.5, 37], age: 160, expected: 1 },
+    { from: 0, steps: [23, 45, 30], age: 16, expected: 0 },
+  ]
+  for (const { from, steps, age, expected } of cases) {
+    const buttons = rail.locator("[data-bottom-target]")
+    await buttons.nth(from).press("Enter")
+    await assertAligned(rail.locator(".."))
+    const result = await rail.evaluate(
+      (el, { from, steps, age }) => {
+        const cells = [...el.querySelectorAll("button")]
+        const box = cells[from].getBoundingClientRect()
+        const current = () =>
+          cells.findIndex((cell) => cell.hasAttribute("aria-current"))
+        const send = (type, offset, time) => {
+          const event = new PointerEvent(type, {
+            bubbles: true,
+            pointerId: 92,
+            isPrimary: true,
+            clientX: box.x + box.width / 2 + offset,
+            clientY: box.y + box.height / 2,
+          })
+          Object.defineProperty(event, "timeStamp", { value: time })
+          cells[from].dispatchEvent(event)
+        }
+        // Give the last reversal a slower sample than the initial throw.
+        send("pointerdown", 0, 0)
+        const times = [5, 10, 42]
+        steps.forEach((step, i) => send("pointermove", step, times[i]))
+        const held = current()
+        send("pointerup", steps.at(-1), times[steps.length - 1] + age)
+        return held
+      },
+      { from, steps, age }
+    )
+    assert.equal(result, from, "drag only previews the destination")
+    await selected(rail, await buttons.nth(expected).innerText())
+    await waitOpacity(rail.page(), false)
+    await assertAligned(rail.locator(".."))
+  }
+}
+
 async function assertDragShape(rail) {
   const samples = await rail.evaluate(async (el, selector) => {
     const lens = el.querySelector(selector)
@@ -246,6 +294,7 @@ try {
     await sample.screenshot({ path: out + "/rest-" + colorScheme + ".png" })
     if (colorScheme === "light") {
       const rail = lens.locator("..")
+      await assertFlick(rail)
       await assertOffsetDrag(rail)
       await assertDragShape(rail)
       await assertShortTap(button("검색"), lens)

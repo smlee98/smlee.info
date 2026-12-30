@@ -5,13 +5,12 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/drawer.json"
+    "https://smlee.info/r/sml-sheet.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/drawer.tsx",
-      "content": "\"use client\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Drawer,\n  DrawerContent,\n  DrawerDescription,\n  DrawerHeader,\n  DrawerTitle,\n  DrawerTrigger,\n} from \"@/components/ui/drawer\"\n\nconst products = [\n  { title: \"드립백 9개\", option: \"미디엄 로스트 · 9개입\", price: 13500 },\n  { title: \"스테인리스 텀블러\", option: \"실버 · 350ml\", price: 24000 },\n  { title: \"디카페인 원두\", option: \"홀빈 · 200g\", price: 16000 },\n]\nconst cost = products.reduce((sum, item) => sum + item.price, 0)\nconst won = (amount: number) => amount.toLocaleString(\"ko-KR\") + \"원\"\nexport default function Example() {\n  return (\n    <div className=\"grid w-full max-w-64 justify-items-center gap-3 text-center\">\n      <div className=\"grid gap-1\">\n        <p className=\"text-sm font-semibold\">드립백 9개 외 2개</p>\n        <p className=\"text-xs text-muted-foreground\">배송 준비 중</p>\n      </div>\n      <Drawer>\n        <DrawerTrigger asChild>\n          <Button variant=\"outline\">주문 내역 보기</Button>\n        </DrawerTrigger>\n        <DrawerContent side=\"right\" scrollLabel=\"주문 상세 내용\">\n          <DrawerHeader className=\"sticky top-0 z-10 shrink-0 border-b border-border/70 bg-popover ps-0 pe-9\">\n            <DrawerTitle>주문 내역</DrawerTitle>\n            <DrawerDescription>배송 준비 중인 주문이에요.</DrawerDescription>\n          </DrawerHeader>\n          <ul className=\"shrink-0 divide-y divide-border/60 px-1\">\n            {products.map(({ title, option, price }) => (\n              <li className=\"grid gap-1 py-4\" key={title}>\n                <span className=\"font-medium\">{title}</span>\n                <span className=\"text-xs text-muted-foreground\">{option}</span>\n                <strong className=\"mt-1 tabular-nums\">{won(price)}</strong>\n              </li>\n            ))}\n          </ul>\n          <dl className=\"grid shrink-0 grid-cols-[1fr_auto] gap-3 rounded-2xl bg-muted/50 p-4 text-[13px] [&_dd]:text-end [&_dd]:tabular-nums\">\n            <dt>상품 금액</dt>\n            <dd>{won(cost)}</dd>\n            <dt>배송비</dt>\n            <dd>무료</dd>\n            <dt className=\"font-semibold\">결제 금액</dt>\n            <dd className=\"font-semibold\">{won(cost)}</dd>\n          </dl>\n          <section className=\"grid shrink-0 gap-2 px-1 pb-4 text-sm\">\n            <h3 className=\"font-semibold\">배송과 반품</h3>\n            <p className=\"text-[13px]/6 break-keep text-muted-foreground\">\n              상품 세 가지를 한 번에 보내요. 발송 후 이틀 안에 받아볼 수 있어요.\n            </p>\n            <p className=\"text-[13px]/6 break-keep text-muted-foreground\">\n              포장을 열기 전이라면 상품을 받은 날부터 7일 안에 반품을 신청할 수\n              있어요.\n            </p>\n          </section>\n        </DrawerContent>\n      </Drawer>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { PlaceSheet } from \"@/components/sml/sheet\"\n\nexport default function Example(\n  props: Omit<\n    NonNullable<React.ComponentProps<typeof PlaceSheet>>,\n    \"initial\"\n  > = {}\n) {\n  return <PlaceSheet {...props} initial=\"right\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/drawer.tsx"
     }
@@ -19,51 +18,139 @@
   "meta": {
     "usage": [
       {
-        "name": "Drawer",
-        "path": "@/components/ui/drawer",
-        "props": []
+        "path": "@/components/sml/sheet",
+        "name": "PlaceSheet",
+        "props": [
+          "initial"
+        ]
       },
       {
-        "name": "DrawerTrigger",
         "path": "@/components/ui/drawer",
+        "name": "Drawer",
+        "props": [
+          "key",
+          "onOpenChange"
+        ]
+      },
+      {
+        "path": "@/components/ui/drawer",
+        "name": "DrawerTrigger",
         "props": [
           "asChild"
         ]
       },
       {
+        "path": "@/components/sml/button",
         "name": "Button",
-        "path": "@/components/ui/button",
         "props": [
-          "variant"
+          "aria-label",
+          "className",
+          "variant",
+          "type",
+          "onClick"
         ]
       },
       {
-        "name": "DrawerContent",
         "path": "@/components/ui/drawer",
+        "name": "DrawerContent",
         "props": [
           "side",
-          "scrollLabel"
+          "snapPoints",
+          "className",
+          "scrollLabel",
+          "footer"
         ]
       },
       {
-        "name": "DrawerHeader",
         "path": "@/components/ui/drawer",
+        "name": "DrawerClose",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "path": "@/components/ui/drawer",
+        "name": "DrawerHeader",
         "props": [
           "className"
         ]
       },
       {
-        "name": "DrawerTitle",
         "path": "@/components/ui/drawer",
+        "name": "DrawerTitle",
         "props": []
       },
       {
-        "name": "DrawerDescription",
         "path": "@/components/ui/drawer",
+        "name": "DrawerDescription",
         "props": []
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "Dialog",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "DialogTrigger",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "DialogContent",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "DialogHeader",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "DialogTitle",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "DialogDescription",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "DialogFooter",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "DialogClose",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
+        ]
       }
     ],
+    "implementation": "sml-sheet",
     "api": [
+      {
+        "name": "PlaceSheet",
+        "path": "@/components/sml/sheet",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"right\" | \"bottom\"",
+            "optional": true,
+            "defaultValue": "\"bottom\""
+          }
+        ]
+      },
       {
         "name": "Drawer",
         "path": "@/components/ui/drawer",
@@ -138,7 +225,7 @@
       },
       {
         "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/sml/button",
         "fields": [
           {
             "name": "variant",
@@ -165,18 +252,8 @@
             "defaultValue": "false"
           },
           {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
             "name": "style",
             "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
             "optional": true
           },
           {
@@ -356,6 +433,47 @@
         ]
       },
       {
+        "name": "DrawerClose",
+        "path": "@/components/ui/drawer",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
         "name": "DrawerHeader",
         "path": "@/components/ui/drawer",
         "fields": [
@@ -439,6 +557,349 @@
           {
             "name": "ref",
             "type": "Ref<HTMLParagraphElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Dialog",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "modal",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogTrigger",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogContent",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "showCloseButton",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "showOverlay",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onCloseAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "((event: PointerDownOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onFocusOutside",
+            "type": "((event: FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onInteractOutside",
+            "type": "((event: PointerDownOutsideEvent | FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "deferPointerDownOutside",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "overlayVariant",
+            "type": "\"opaque\" | \"blur\" | \"transparent\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogHeader",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogTitle",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLHeadingElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLHeadingElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogDescription",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLParagraphElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLParagraphElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogFooter",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "showCloseButton",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogClose",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
             "optional": true
           }
         ]

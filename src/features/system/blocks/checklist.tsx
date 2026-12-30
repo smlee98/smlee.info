@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, useState } from "react"
-import { ChevronDown, CircleCheck, ListChecks, RotateCcw } from "lucide-react"
+import { ChevronDown, RotateCcw } from "lucide-react"
 
 import { useSingleRequest } from "@/hooks/use-single-request"
 import { Badge } from "@/components/ui/badge"
@@ -75,32 +75,22 @@ export default function Example({
     <section
       aria-labelledby={id + "-title"}
       data-block-preview="checklist"
-      className="studio-block studio-block-padded max-w-[26rem]"
+      className="mx-auto w-full max-w-[30rem] min-w-0 py-5 [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11"
     >
       <div className="flex min-w-0 items-start gap-3">
-        <span className="studio-block-icon grid">
-          {checked ? (
-            <CircleCheck aria-hidden className="size-5" />
-          ) : (
-            <ListChecks aria-hidden className="size-5" />
-          )}
-        </span>
         <div className="min-w-0">
-          <p className="text-xs font-medium text-muted-foreground">
-            Studio · 시작하기
-          </p>
           <h2
             id={id + "-title"}
-            className="text-base/6 font-semibold tracking-tight"
+            className="text-xl/7 font-semibold tracking-tight"
           >
             시작 체크리스트
           </h2>
         </div>
       </div>
       <Collapsible open={open} onOpenChange={setOpen} className="mt-4">
-        <div className="rounded-2xl bg-muted/55 px-3 pb-3">
+        <div className="pb-3">
           <CollapsibleTrigger className="group flex min-h-10 w-full flex-wrap items-center justify-between gap-1 rounded-lg text-left text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <span className="tabular-nums">
+            <span className="text-lg tabular-nums">
               {steps.length}개 중 {completed.length}개 완료
             </span>
             <span className="ms-auto flex items-center gap-1 text-xs text-muted-foreground">
@@ -112,7 +102,7 @@ export default function Example({
             </span>
           </CollapsibleTrigger>
           <Progress
-            className="h-1.5"
+            className="h-1.5 motion-safe:transition-all"
             value={completed.length}
             max={steps.length}
             aria-label="체크리스트 진행률"
@@ -122,17 +112,18 @@ export default function Example({
           />
         </div>
         <CollapsibleContent>
-          <ul className="mt-2 divide-y divide-border/70">
+          <ul className="ms-3 mt-4 border-l-2 border-primary/20">
             {steps.map(({ id: key, label, description }) => {
               const done = completed.includes(key)
               const active = key === nextStep
               return (
                 <li key={key}>
                   <label
-                    className="my-0.5 flex min-h-11 cursor-pointer items-center gap-2.5 rounded-xl px-2 py-2 hover:bg-muted/35 data-[next=true]:bg-(--ui-action,var(--primary))/7 motion-safe:transition-colors"
+                    className="-ms-3 flex min-h-14 cursor-pointer items-center gap-4 rounded-xl py-2 hover:bg-muted/35 data-[next=true]:bg-(--ui-action,var(--primary))/7 motion-safe:transition-colors"
                     data-next={active}
                   >
                     <Checkbox
+                      className="size-5 bg-background"
                       checked={done}
                       aria-label={label}
                       aria-disabled={pending}
@@ -158,7 +149,7 @@ export default function Example({
                       {active && (
                         <span
                           id={id + key}
-                          className="block text-xs/4 text-muted-foreground"
+                          className="block text-sm/5 text-muted-foreground"
                         >
                           {description}
                         </span>

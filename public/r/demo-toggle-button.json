@@ -3,16 +3,14 @@
   "name": "demo-toggle-button",
   "title": "ToggleButton",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/toggle.json"
+    "https://smlee.info/r/sml-toggle-button-examples.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/toggle-button.tsx",
-      "content": "\"use client\"\n\nimport { Heart } from \"lucide-react\"\n\nimport { Toggle } from \"@/components/ui/toggle\"\n\nexport default function Example({\n  variant = \"default\",\n  size = \"default\",\n  pressed = false,\n  disabled = false,\n  onEdit,\n}: {\n  variant?: \"default\" | \"outline\"\n  size?: \"default\" | \"sm\" | \"lg\"\n  pressed?: boolean\n  disabled?: boolean\n  onEdit?: (next: { pressed: boolean }) => void\n} = {}) {\n  return (\n    <Toggle\n      size={size}\n      disabled={disabled}\n      pressed={onEdit ? pressed : undefined}\n      defaultPressed={pressed}\n      onPressedChange={(pressed) => onEdit?.({ pressed })}\n      variant={variant}\n      className=\"data-[state=on]:bg-rose-600 data-[state=on]:text-white data-[state=on]:[&_svg]:fill-current\"\n    >\n      <Heart\n        aria-hidden\n        className=\"transition-[fill] duration-150 motion-reduce:transition-none\"\n      />\n      좋아요\n    </Toggle>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { ToggleExample } from \"@/components/sml/toggle-button-examples\"\n\nexport default function Example({\n  variant = \"default\",\n  size = \"default\",\n  pressed = false,\n  disabled = false,\n  ...props\n}: NonNullable<React.ComponentProps<typeof ToggleExample>> = {}) {\n  return (\n    <ToggleExample\n      {...props}\n      variant={variant}\n      size={size}\n      pressed={pressed}\n      disabled={disabled}\n    />\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/toggle-button.tsx"
     }
@@ -20,8 +18,18 @@
   "meta": {
     "usage": [
       {
-        "name": "Toggle",
+        "path": "@/components/sml/toggle-button-examples",
+        "name": "ToggleExample",
+        "props": [
+          "variant",
+          "size",
+          "pressed",
+          "disabled"
+        ]
+      },
+      {
         "path": "@/components/ui/toggle",
+        "name": "Toggle",
         "props": [
           "size",
           "disabled",
@@ -31,9 +39,64 @@
           "variant",
           "className"
         ]
+      },
+      {
+        "path": "@/components/ui/toggle-group",
+        "name": "ToggleGroup",
+        "props": [
+          "type",
+          "aria-label",
+          "value",
+          "onValueChange",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/toggle-group",
+        "name": "ToggleGroupItem",
+        "props": [
+          "value",
+          "aria-label"
+        ]
       }
     ],
+    "implementation": "sml-toggle-button-examples",
     "api": [
+      {
+        "name": "ToggleExample",
+        "path": "@/components/sml/toggle-button-examples",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"default\" | \"outline\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "pressed",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "onEdit",
+            "type": "((next: { pressed: boolean; }) => void)",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "Toggle",
         "path": "@/components/ui/toggle",
@@ -64,6 +127,157 @@
             "name": "onPressedChange",
             "type": "((pressed: boolean) => void)",
             "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ToggleGroup",
+        "path": "@/components/ui/toggle-group",
+        "fields": [
+          {
+            "name": "type",
+            "type": "\"single\" | \"multiple\"",
+            "optional": false
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true,
+            "defaultValue": "\"horizontal\""
+          },
+          {
+            "name": "spacing",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "0"
+          },
+          {
+            "name": "value",
+            "type": "string | string[]",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | string[]",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void) | ((value: string[]) => void)",
+            "optional": true
+          },
+          {
+            "name": "rovingFocus",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "variant",
+            "type": "\"default\" | \"outline\" | null",
+            "optional": true
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\" | null",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ToggleGroupItem",
+        "path": "@/components/ui/toggle-group",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "variant",
+            "type": "\"default\" | \"outline\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
           },
           {
             "name": "asChild",

@@ -44,9 +44,7 @@ try {
         })
     }
     const open = async (slug) => {
-      const response = await page.goto(
-        root + "/components/blocks?component=block-" + slug
-      )
+      const response = await page.goto(root + "/components/blocks/" + slug)
       assert.equal(response.status(), 200)
       const block = page.locator('[data-block-preview="' + slug + '"]')
       await block.waitFor()
@@ -59,6 +57,14 @@ try {
       locator.and(page.locator(":focus")).waitFor()
     const signup = await open("sign-up")
     const email = signup.getByLabel("이메일", { exact: true })
+    await activate(button(signup, "가입하기"))
+    const name = signup.getByLabel("이름", { exact: true })
+    await focused(name)
+    await name.fill("김서아")
+    await activate(signup.getByText("이용약관 읽기"))
+    await signup.getByText("계정 보호").waitFor()
+    await activate(signup.getByText("이용약관 읽기"))
+    assert.equal(await name.inputValue(), "김서아")
     await activate(button(signup, "가입하기"))
     await focused(email)
     await email.fill("studio@example.com")
@@ -83,7 +89,7 @@ try {
     assert.equal(await signup.getByRole("status").count(), 0)
     assert.equal(await email.count(), 0)
     await activate(button(signup, "다시 입력하기"))
-    await focused(email)
+    await focused(name)
     assert.equal(await email.inputValue(), "")
 
     await page.clock.install()

@@ -4,7 +4,7 @@ import { useId, useState } from "react"
 import { Check } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { chartColors, PieChart } from "@/components/ui/chart"
+import { chartColors } from "@/components/ui/chart"
 import { NumberValue } from "@/components/ui/number-value"
 
 const sample = [
@@ -14,10 +14,6 @@ const sample = [
   { label: "소셜 미디어", visits: 765 },
 ]
 const format = new Intl.NumberFormat("ko-KR")
-const percent = new Intl.NumberFormat("ko-KR", {
-  style: "percent",
-  maximumFractionDigits: 1,
-})
 type Source = { label: string; visits: number }
 export default function Example({
   sources = sample,
@@ -37,12 +33,12 @@ export default function Example({
   }
   return (
     <section
-      className="studio-block studio-block-padded max-w-[26rem] text-sm"
+      className="mx-auto w-full max-w-[34rem] min-w-0 py-4 text-sm [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11"
       data-block-preview="acquisition"
       aria-labelledby={id}
     >
       <header className="flex items-baseline justify-between gap-2">
-        <h3 id={id} className="text-base font-semibold tracking-tight">
+        <h3 id={id} className="text-xl font-semibold tracking-tight">
           유입 경로
         </h3>
         <span className="text-xs text-muted-foreground tabular-nums">
@@ -51,21 +47,58 @@ export default function Example({
       </header>
       {total > 0 ? (
         <>
-          <PieChart
-            className="mx-auto max-w-72 gap-0 border-0 bg-transparent p-0 [&_figcaption]:sr-only"
-            data={sources}
-            title="경로별 방문자"
-            series={[{ key: "visits", label: "방문" }]}
-            innerRadius={50}
-            selectedSlice={active}
-            onSliceSelect={select}
-            showLegend={false}
-            unit="명"
-          />
+          <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2">
+            <strong className="text-3xl tracking-tight tabular-nums">
+              {format.format(source.visits)}명
+            </strong>
+            <span className="text-sm text-muted-foreground">
+              전체 방문 {format.format(total)}명 중{" "}
+              {((source.visits / total) * 100).toFixed(1)}%
+            </span>
+          </div>
+          <div
+            className="mt-3 flex h-11 overflow-hidden rounded-full"
+            role="group"
+            aria-label="경로별 방문자"
+            tabIndex={0}
+            onKeyDown={(event) => {
+              if (
+                ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
+              ) {
+                event.preventDefault()
+                select(
+                  event.key === "Home"
+                    ? 0
+                    : event.key === "End"
+                      ? sources.length - 1
+                      : (active +
+                          (event.key === "ArrowRight" ? 1 : -1) +
+                          sources.length) %
+                        sources.length
+                )
+              } else if (event.key === "Enter") select(active)
+            }}
+          >
+            {sources.map((s, index) => (
+              <button
+                key={s.label}
+                type="button"
+                aria-pressed={index === active}
+                aria-label={s.label + " " + format.format(s.visits) + "명"}
+                onClick={() => select(index)}
+                className={
+                  index === active
+                    ? "bg-primary ring-ring ring-inset focus-visible:ring-2"
+                    : "bg-muted ring-ring ring-inset focus-visible:ring-2"
+                }
+                style={{ width: (s.visits / total) * 100 + "%" }}
+              />
+            ))}
+          </div>
           <div
             role="group"
             aria-label="유입 경로 선택"
-            className="mt-2 grid gap-1"
+            className="mt-6 grid gap-1"
           >
             {sources.map(({ label, visits }, i) => (
               <Button
@@ -75,7 +108,7 @@ export default function Example({
                 variant="ghost"
                 aria-pressed={i === active}
                 onClick={() => select(i)}
-                className="h-auto min-h-10 min-w-0 justify-start gap-2 px-3 text-[13px] aria-pressed:bg-muted aria-pressed:ring-1 aria-pressed:ring-border pointer-coarse:min-h-11"
+                className="h-auto min-h-10 min-w-0 justify-start gap-2 px-3 text-[15px] aria-pressed:bg-muted pointer-coarse:min-h-11 [&_[data-slot=button-label]]:w-full"
               >
                 <span
                   aria-hidden
@@ -84,41 +117,44 @@ export default function Example({
                     backgroundColor: chartColors[i % chartColors.length],
                   }}
                 />
-                <span className="min-w-0 flex-1 truncate text-start">
+                <span className="min-w-0 flex-1 text-start break-keep">
                   {label}
                 </span>
-                <span className="tabular-nums">{format.format(visits)}명</span>
-                <span className="flex min-w-[4.5rem] items-center justify-end gap-1 tabular-nums">
+                <span className="shrink-0 tabular-nums">
+                  {format.format(visits)}명
+                </span>
+                <span className="grid size-3 shrink-0 place-items-center">
                   {i === active && <Check className="size-3!" aria-hidden />}
-                  {percent.format(visits / total)}
                 </span>
               </Button>
             ))}
           </div>
           <dl
             aria-live="polite"
-            className="mt-4 grid grid-cols-2 divide-x divide-border/75 border-t border-border/65 pt-4"
+            className="mt-4 border-t border-border/65 pt-4 text-sm/6 break-keep"
           >
-            <div className="pe-2">
-              <dt className="text-xs break-keep text-muted-foreground">
-                {source.label}
-              </dt>
-              <dd className="mt-1 font-semibold">
-                <NumberValue
-                  value={source.visits}
-                  className="text-xl tracking-tight"
-                />
-                명
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+              <dt className="text-muted-foreground">나머지 경로 합계</dt>
+              <dd className="font-semibold tabular-nums">
+                <NumberValue value={total - source.visits} />명
               </dd>
             </div>
-            <div className="ps-4">
-              <dt className="text-xs text-muted-foreground">나머지 경로</dt>
-              <dd className="mt-1 font-semibold">
-                <NumberValue
-                  value={total - source.visits}
-                  className="text-xl tracking-tight"
-                />
-                명
+            <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2">
+              <dt className="text-muted-foreground">{source.label}</dt>
+              <dd className="font-semibold tabular-nums">
+                {source.visits * 2 === total ? (
+                  "나머지와 같아요."
+                ) : (
+                  <>
+                    <span className="font-normal">나머지 경로보다 </span>
+                    <span className="whitespace-nowrap">
+                      {format.format(Math.abs(total - source.visits * 2))}
+                      {source.visits * 2 > total
+                        ? "명 더 많아요."
+                        : "명 더 적어요."}
+                    </span>
+                  </>
+                )}
               </dd>
             </div>
           </dl>

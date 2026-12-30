@@ -3,16 +3,14 @@
   "name": "demo-chip",
   "title": "Chip",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/badge.json"
+    "https://smlee.info/r/sml-badge.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/chip.tsx",
-      "content": "\"use client\"\n\nimport { AlertCircle, Check, Clock3 } from \"lucide-react\"\n\nimport { Badge } from \"@/components/ui/badge\"\n\nexport default function Example() {\n  return (\n    <div\n      role=\"group\"\n      aria-label=\"처리 상태\"\n      className=\"flex flex-wrap justify-center gap-2 [&>[data-slot=badge]]:h-6 [&>[data-slot=badge]]:px-2.5\"\n    >\n      <Badge variant=\"success\">\n        <Check aria-hidden />\n        완료\n      </Badge>\n      <Badge variant=\"warning\">\n        <Clock3 aria-hidden />\n        검토 중\n      </Badge>\n      <Badge variant=\"danger\">\n        <AlertCircle aria-hidden />\n        실패\n      </Badge>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Notifications } from \"@/components/sml/badge\"\n\nexport default function Example(\n  props: Omit<\n    NonNullable<React.ComponentProps<typeof Notifications>>,\n    \"initial\"\n  > = {}\n) {\n  return <Notifications {...props} initial=\"status\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/chip.tsx"
     }
@@ -20,14 +18,121 @@
   "meta": {
     "usage": [
       {
-        "name": "Badge",
-        "path": "@/components/ui/badge",
+        "path": "@/components/sml/badge",
+        "name": "Notifications",
         "props": [
-          "variant"
+          "initial"
+        ]
+      },
+      {
+        "path": "@/components/ui/badge",
+        "name": "Badge",
+        "props": [
+          "variant",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/popover",
+        "name": "Popover",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/popover",
+        "name": "PopoverTrigger",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
+        "name": "Button",
+        "props": [
+          "type",
+          "variant",
+          "size",
+          "aria-label",
+          "onClick",
+          "disabled"
+        ]
+      },
+      {
+        "path": "@/components/ui/badge",
+        "name": "NotificationBadge",
+        "props": [
+          "count",
+          "variant",
+          "placement",
+          "className",
+          "aria-hidden"
+        ]
+      },
+      {
+        "path": "@/components/ui/avatar",
+        "name": "Avatar",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/avatar",
+        "name": "AvatarFallback",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/popover",
+        "name": "PopoverContent",
+        "props": [
+          "className",
+          "aria-label"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
         ]
       }
     ],
+    "implementation": "sml-badge",
     "api": [
+      {
+        "name": "Notifications",
+        "path": "@/components/sml/badge",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"status\" | \"bell\"",
+            "optional": true,
+            "defaultValue": "\"bell\""
+          },
+          {
+            "name": "count",
+            "type": "0 | 10 | 100 | 8 | 9 | 42",
+            "optional": true,
+            "defaultValue": "8"
+          },
+          {
+            "name": "variant",
+            "type": "\"default\" | \"outline\" | \"destructive\" | \"success\" | \"warning\" | \"info\"",
+            "optional": true,
+            "defaultValue": "\"destructive\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "placement",
+            "type": "\"top\" | \"bottom\"",
+            "optional": true,
+            "defaultValue": "\"top\""
+          }
+        ]
+      },
       {
         "name": "Badge",
         "path": "@/components/ui/badge",
@@ -60,6 +165,436 @@
           {
             "name": "onClick",
             "type": "MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Popover",
+        "path": "@/components/ui/popover",
+        "fields": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "modal",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "PopoverTrigger",
+        "path": "@/components/ui/popover",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/sml/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "NotificationBadge",
+        "path": "@/components/ui/badge",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"default\" | \"secondary\" | \"outline\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"danger\" | null",
+            "optional": true,
+            "defaultValue": "\"destructive\""
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "99"
+          },
+          {
+            "name": "placement",
+            "type": "\"top\" | \"bottom\"",
+            "optional": true,
+            "defaultValue": "\"top\""
+          },
+          {
+            "name": "count",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Avatar",
+        "path": "@/components/ui/avatar",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AvatarFallback",
+        "path": "@/components/ui/avatar",
+        "fields": [
+          {
+            "name": "delayMs",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "PopoverContent",
+        "path": "@/components/ui/popover",
+        "fields": [
+          {
+            "name": "sideOffset",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "8"
+          },
+          {
+            "name": "align",
+            "type": "\"center\" | \"start\" | \"end\"",
+            "optional": true,
+            "defaultValue": "\"center\""
+          },
+          {
+            "name": "collisionPadding",
+            "type": "number | Partial<Record<\"top\" | \"right\" | \"bottom\" | \"left\", number>>",
+            "optional": true,
+            "defaultValue": "12"
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "side",
+            "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+            "optional": true
+          },
+          {
+            "name": "alignOffset",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "arrowPadding",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "avoidCollisions",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "collisionBoundary",
+            "type": "Boundary | Boundary[]",
+            "optional": true
+          },
+          {
+            "name": "sticky",
+            "type": "\"partial\" | \"always\"",
+            "optional": true
+          },
+          {
+            "name": "hideWhenDetached",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "updatePositionStrategy",
+            "type": "\"always\" | \"optimized\"",
+            "optional": true
+          },
+          {
+            "name": "onCloseAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "((event: PointerDownOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onFocusOutside",
+            "type": "((event: FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onInteractOutside",
+            "type": "((event: PointerDownOutsideEvent | FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "deferPointerDownOutside",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
             "optional": true
           }
         ]

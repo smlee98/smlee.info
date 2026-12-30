@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/input-otp.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { InputOTP } from \"@/components/ui/input-otp\"\n\nexport default function Example({\n  length = 6,\n  disabled = false,\n}: { length?: 6 | 4; disabled?: boolean } = {}) {\n  const [code, setCode] = useState(\"\")\n  return (\n    <label className=\"grid gap-2 text-sm\">\n      인증 코드\n      <InputOTP\n        aria-label={length + \"자리 인증 코드\"}\n        disabled={disabled}\n        value={code.slice(0, length)}\n        onChange={setCode}\n        maxLength={length}\n        name=\"code\"\n        placeholder={\"0\".repeat(length)}\n        pattern={\"[0-9]{\" + length + \"}\"}\n      />\n    </label>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\n\nimport { InputOTP } from \"@/components/ui/input-otp\"\n\nexport default function Example({\n  length = 6,\n  disabled = false,\n}: { length?: 6 | 4; disabled?: boolean } = {}) {\n  const [code, setCode] = useState(\"\")\n  const [left, setLeft] = useState(180)\n  useEffect(() => {\n    if (disabled || left === 0) return\n    const t = setTimeout(() => setLeft(left - 1), 1000)\n    return () => clearTimeout(t)\n  }, [disabled, left])\n  return (\n    <div className=\"grid gap-2 text-[15px]\">\n      <div className=\"flex gap-1\" aria-hidden>\n        {Array.from({ length }, (_, i) => (\n          <span\n            key={i}\n            className=\"h-1 flex-1 rounded-full\"\n            style={{\n              background:\n                i < code.length\n                  ? \"var(--ui-action,var(--primary))\"\n                  : \"var(--muted)\",\n            }}\n          />\n        ))}\n      </div>\n      <label className=\"grid gap-2\">\n        {code.length === length ? \"인증 코드 입력 완료\" : \"인증 코드\"}\n        <InputOTP\n          aria-label={length + \"자리 인증 코드\"}\n          disabled={disabled || !left}\n          className=\"[&_[data-slot=input-otp-slot]]:h-11 [&_[data-slot=input-otp-slot]]:text-lg\"\n          value={code.slice(0, length)}\n          onChange={setCode}\n          maxLength={length}\n          name=\"code\"\n          placeholder={\"0\".repeat(length)}\n          pattern={\"[0-9]{\" + length + \"}\"}\n        />\n      </label>\n      <div className=\"flex items-center justify-between text-[13px] text-muted-foreground\">\n        <span className=\"tabular-nums\">\n          {left\n            ? Math.floor(left / 60) +\n              \":\" +\n              String(left % 60).padStart(2, \"0\") +\n              \" 남음\"\n            : \"인증 코드가 만료됐어요.\"}\n        </span>\n        <button\n          type=\"button\"\n          className=\"min-h-11 font-medium text-foreground\"\n          onClick={() => {\n            setLeft(180)\n            setCode(\"\")\n          }}\n          disabled={disabled}\n        >\n          다시 받기\n        </button>\n      </div>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/input-otp.tsx"
     }
@@ -18,11 +18,12 @@
   "meta": {
     "usage": [
       {
-        "name": "InputOTP",
         "path": "@/components/ui/input-otp",
+        "name": "InputOTP",
         "props": [
           "aria-label",
           "disabled",
+          "className",
           "value",
           "onChange",
           "maxLength",
@@ -96,8 +97,8 @@
             "optional": true
           },
           {
-            "name": "placeholder",
-            "type": "string",
+            "name": "min",
+            "type": "string | number",
             "optional": true
           },
           {
@@ -106,8 +107,8 @@
             "optional": true
           },
           {
-            "name": "min",
-            "type": "string | number",
+            "name": "placeholder",
+            "type": "string",
             "optional": true
           },
           {

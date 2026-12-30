@@ -55,7 +55,11 @@ describe("component and block links", () => {
       }
     }
     expect(Object.values(index).flat()).toHaveLength(pairs.size)
-    expect(index["number-field"]).toEqual(["block-conditions", "block-goal"])
+    expect(index["number-field"]).toEqual([
+      "block-conditions",
+      "block-saved-filters",
+      "block-goal",
+    ])
     expect(index.button).toContain("block-sign-in")
     expect(index.button).not.toContain("block-funnel")
   })

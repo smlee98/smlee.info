@@ -121,18 +121,18 @@ export default function Example({
     <section
       data-block-preview="draft-review"
       aria-labelledby={id}
-      className="studio-block studio-block-padded max-w-[50rem] text-sm"
+      className="mx-auto w-full max-w-[40rem] min-w-0 py-4 text-sm [&_button]:min-h-11"
     >
       <header className="mb-4 flex items-center gap-2.5">
         <span className="studio-block-icon grid">
           <PenLine className="size-4" aria-hidden />
         </span>
-        <h3 id={id} className="text-base/5 font-semibold tracking-tight">
+        <h3 id={id} className="text-xl/7 font-semibold tracking-tight">
           <label htmlFor={id + "-draft"}>배송 안내 초안</label>
         </h3>
         {changes.length > 1 && (
           <span className="ms-auto text-xs text-muted-foreground tabular-nums">
-            검토 {history.length} / {changes.length}
+            남은 제안 {changes.length - history.length}개
           </span>
         )}
       </header>
@@ -141,7 +141,7 @@ export default function Example({
         ref={field}
         value={text}
         onChange={(e) => update(e.target.value)}
-        className="min-h-20 resize-y rounded-xl leading-6 break-keep"
+        className="min-h-24 resize-y rounded-xl text-[15px]/7 break-keep"
       />
       <div role="status" className="text-[13px] text-muted-foreground">
         {decision ? (
@@ -167,7 +167,14 @@ export default function Example({
           <h4 className="mb-2.5 font-semibold tracking-tight break-keep">
             더 쉽게 읽히는 표현으로 바꿔볼까요?
           </h4>
-          <SentenceDiff change={current} />
+          <p className="text-[16px]/8 wrap-anywhere whitespace-pre-wrap">
+            {text.slice(0, text.indexOf(current.before))}
+            <span className="inline-grid rounded-md bg-muted px-1 align-baseline">
+              <del className="text-muted-foreground">{current.before}</del>
+              <ins className="text-primary no-underline">{current.after}</ins>
+            </span>
+            {text.slice(text.indexOf(current.before) + current.before.length)}
+          </p>
           <div className="mt-4 flex flex-wrap justify-end gap-2">
             <Button
               type="button"

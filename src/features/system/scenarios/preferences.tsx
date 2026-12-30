@@ -45,15 +45,24 @@ export default function Example() {
       }}
     >
       <DrawerTrigger asChild>
-        <Button variant="secondary">
-          <Bell />
-          알림 설정
-          <span className="text-xs text-muted-foreground">
-            {saved.enabled ? saved.period : "꺼짐"}
+        <Button
+          variant="ghost"
+          className="h-auto min-h-16 w-full max-w-72 gap-3 rounded-2xl bg-background px-4 py-3"
+        >
+          <Bell
+            aria-hidden
+            className="size-5 text-[var(--ui-action,var(--primary))]"
+          />
+          <span className="grid grow justify-items-start gap-1 text-[15px] font-semibold">
+            알림 설정
+            <span className="text-[13px] font-normal text-muted-foreground">
+              {saved.enabled ? "작업 알림 · " + saved.period : "작업 알림 꺼짐"}
+            </span>
           </span>
+          <ChevronRight aria-hidden className="ms-auto" />
         </Button>
       </DrawerTrigger>
-      <DrawerContent>
+      <DrawerContent className="mx-auto w-full max-w-md">
         <DrawerHeader>
           <DrawerTitle>알림 설정</DrawerTitle>
           <DrawerDescription>작업 소식을 언제 받을지 정해요.</DrawerDescription>

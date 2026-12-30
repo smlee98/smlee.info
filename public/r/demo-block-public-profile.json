@@ -3,19 +3,16 @@
   "name": "demo-block-public-profile",
   "title": "Public Profile",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/avatar.json",
-    "https://smlee.info/r/badge.json",
-    "https://smlee.info/r/sml-switch.json",
+    "https://smlee.info/r/sml-profile-flow.json",
+    "https://smlee.info/r/sonner.json",
     "https://smlee.info/r/studio-primitives.json"
   ],
   "files": [
     {
       "path": "src/features/system/blocks/public-profile.tsx",
-      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\nimport { Eye, EyeOff, Mail, MapPin, NotebookText } from \"lucide-react\"\n\nimport { Avatar, AvatarFallback } from \"@/components/ui/avatar\"\nimport { Badge } from \"@/components/ui/badge\"\nimport { Switch } from \"@/components/sml/switch\"\n\nconst fields = [\n  {\n    key: \"bio\",\n    label: \"한 줄 소개\",\n    icon: NotebookText,\n    value: \"만드는 과정도 함께 나누고 싶어요.\",\n  },\n  { key: \"location\", label: \"활동 지역\", icon: MapPin, value: \"서울\" },\n  { key: \"email\", label: \"이메일\", icon: Mail, value: \"seoa@example.com\" },\n] as const\nexport type ProfileVisibility = Record<(typeof fields)[number][\"key\"], boolean>\nconst initial = { bio: true, location: true, email: false }\n\nexport default function Example({\n  initialVisibility = initial,\n  onChange,\n}: {\n  initialVisibility?: ProfileVisibility\n  onChange?: (visibility: ProfileVisibility) => void\n} = {}) {\n  const id = useId()\n  const [shown, setShown] = useState(initialVisibility)\n  const visible = fields.filter(({ key }) => shown[key])\n\n  return (\n    <section\n      aria-labelledby={id + \"-title\"}\n      data-block-preview=\"public-profile\"\n      className=\"studio-block studio-block-padded max-w-[50rem]\"\n    >\n      <div className=\"flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4\">\n        <div>\n          <h2\n            id={id + \"-title\"}\n            className=\"text-base/5 font-semibold tracking-tight break-keep\"\n          >\n            공개 프로필\n          </h2>\n          <p className=\"mt-1 text-[13px]/5 break-keep text-muted-foreground\">\n            다른 사람에게 보여줄 정보를 골라요.\n          </p>\n        </div>\n        <Badge\n          variant=\"secondary\"\n          aria-hidden\n          className=\"shrink-0 tabular-nums\"\n        >\n          {visible.length}/{fields.length} 공개\n        </Badge>\n      </div>\n      <div className=\"mt-5 grid min-w-0 gap-5 @min-[34rem]:grid-cols-[1fr_1.08fr] @min-[34rem]:items-start\">\n        <fieldset className=\"min-w-0\">\n          <legend className=\"mb-1 text-xs font-semibold text-muted-foreground\">\n            공개할 항목\n          </legend>\n          {fields.map(({ key, label, icon: Icon }) => (\n            <label\n              key={key}\n              className=\"flex min-w-0 items-center justify-between gap-2 border-b border-border/65 py-3 last:border-b-0\"\n            >\n              <span className=\"flex min-w-0 items-center gap-2 text-sm wrap-anywhere\">\n                <Icon\n                  className=\"size-4 shrink-0 text-muted-foreground\"\n                  aria-hidden\n                />\n                {label}\n              </span>\n              <Switch\n                aria-controls={id + \"-visitor\"}\n                checked={shown[key]}\n                onCheckedChange={(checked) => {\n                  const next = { ...shown, [key]: checked }\n                  setShown(next)\n                  onChange?.(next)\n                }}\n              />\n            </label>\n          ))}\n        </fieldset>\n        <div\n          role=\"region\"\n          id={id + \"-visitor\"}\n          aria-labelledby={id + \"-visitor-title\"}\n          className=\"min-w-0 rounded-2xl border border-border/70 bg-muted/35 p-4\"\n        >\n          <div\n            id={id + \"-visitor-title\"}\n            className=\"flex items-center gap-2 text-xs font-medium text-muted-foreground\"\n          >\n            <Eye className=\"size-4 shrink-0\" aria-hidden />\n            방문자 화면\n          </div>\n          <div className=\"mt-4 flex min-w-0 items-center gap-3\">\n            <Avatar className=\"size-10 shrink-0\">\n              <AvatarFallback className=\"bg-(--ui-action,var(--primary))/12 font-semibold text-(--ui-secondary-fg,var(--foreground))\">\n                서아\n              </AvatarFallback>\n            </Avatar>\n            <div className=\"min-w-0\">\n              <p className=\"text-[15px] font-semibold\">김서아</p>\n              <p className=\"text-xs text-muted-foreground\">Studio</p>\n            </div>\n          </div>\n          <dl className=\"mt-4 grid gap-2 text-sm wrap-anywhere\">\n            {visible.map(({ key, label, value, icon: Icon }) => (\n              <div key={key} className=\"flex items-start gap-2\">\n                <dt className=\"flex shrink-0 items-center pt-0.5 text-muted-foreground\">\n                  <Icon className=\"size-4\" aria-hidden />\n                  <span className=\"sr-only\">{label}</span>\n                </dt>\n                <dd className=\"min-w-0\">{value}</dd>\n              </div>\n            ))}\n          </dl>\n          <p\n            role=\"status\"\n            className={\n              visible.length\n                ? \"sr-only\"\n                : \"mt-3 flex items-center gap-2 text-xs text-muted-foreground\"\n            }\n          >\n            {visible.length ? (\n              `${visible.length}개 항목을 공개해요.`\n            ) : (\n              <>\n                <EyeOff className=\"size-4 shrink-0\" aria-hidden />\n                이름과 작업실만 보여요.\n              </>\n            )}\n          </p>\n        </div>\n      </div>\n    </section>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport Flow, { type VisibilityProps } from \"@/components/sml/profile-flow\"\n\nexport type { ProfileVisibility } from \"@/components/sml/profile-flow\"\nexport default function Example(props: VisibilityProps = {}) {\n  return <Flow {...props} entry=\"public-profile\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/block-public-profile.tsx"
     }
@@ -23,56 +20,142 @@
   "meta": {
     "usage": [
       {
-        "name": "Badge",
-        "path": "@/components/ui/badge",
+        "path": "@/components/ui/button",
+        "name": "Button",
         "props": [
+          "key",
+          "aria-pressed",
           "variant",
-          "aria-hidden",
-          "className"
+          "onClick",
+          "type",
+          "size",
+          "disabled"
         ]
       },
       {
-        "name": "Switch",
         "path": "@/components/sml/switch",
+        "name": "Switch",
         "props": [
-          "aria-controls",
           "checked",
-          "onCheckedChange"
+          "onCheckedChange",
+          "disabled"
         ]
       },
       {
-        "name": "Avatar",
-        "path": "@/components/ui/avatar",
+        "path": "@/components/ui/input",
+        "name": "Input",
         "props": [
-          "className"
+          "id",
+          "autoComplete",
+          "ref",
+          "value",
+          "maxLength",
+          "required",
+          "disabled",
+          "aria-invalid",
+          "aria-describedby",
+          "onChange"
         ]
       },
       {
-        "name": "AvatarFallback",
-        "path": "@/components/ui/avatar",
+        "path": "@/components/ui/textarea",
+        "name": "Textarea",
         "props": [
-          "className"
+          "id",
+          "aria-describedby",
+          "className",
+          "maxLength",
+          "value",
+          "disabled",
+          "onChange"
+        ]
+      },
+      {
+        "path": "@/components/sml/slider",
+        "name": "Slider",
+        "props": [
+          "ref",
+          "min",
+          "max",
+          "value",
+          "step",
+          "labels",
+          "formatValueText",
+          "disabled",
+          "onValueChange"
+        ]
+      },
+      {
+        "path": "@/components/ui/drop-zone",
+        "name": "DropZone",
+        "props": [
+          "inputRef",
+          "accept",
+          "maxSize",
+          "disabled",
+          "description",
+          "onFiles"
         ]
       }
     ],
+    "implementation": "sml-profile-flow",
     "api": [
       {
-        "name": "Badge",
-        "path": "@/components/ui/badge",
+        "name": "Button",
+        "path": "@/components/ui/button",
         "fields": [
           {
             "name": "variant",
-            "type": "\"default\" | \"secondary\" | \"outline\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"danger\" | null",
-            "optional": true
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
           },
           {
             "name": "asChild",
             "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
             "optional": true
           },
           {
             "name": "ref",
-            "type": "Ref<HTMLSpanElement>",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
             "optional": true
           },
           {
@@ -82,12 +165,12 @@
           },
           {
             "name": "children",
-            "type": "ReactNode",
+            "type": "React.ReactNode",
             "optional": true
           },
           {
             "name": "onClick",
-            "type": "MouseEventHandler<HTMLSpanElement>",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
             "optional": true
           }
         ]
@@ -185,17 +268,383 @@
         ]
       },
       {
-        "name": "Avatar",
-        "path": "@/components/ui/avatar",
+        "name": "Input",
+        "path": "@/components/ui/input",
         "fields": [
           {
-            "name": "size",
-            "type": "\"default\" | \"sm\" | \"lg\"",
+            "name": "variant",
+            "type": "\"default\" | \"secondary\"",
             "optional": true,
             "defaultValue": "\"default\""
           },
           {
+            "name": "autoComplete",
+            "type": "React.HTMLInputAutoCompleteAttribute",
+            "optional": true
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "max",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "maxLength",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "min",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "minLength",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "pattern",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "step",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "React.ChangeEventHandler<HTMLInputElement, HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "autoCapitalize",
+            "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "spellCheck",
+            "type": "Booleanish",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "inputMode",
+            "type": "\"search\" | \"text\" | \"none\" | \"tel\" | \"url\" | \"email\" | \"numeric\" | \"decimal\"",
+            "optional": true
+          },
+          {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "onInput",
+            "type": "React.InputEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "React.HTMLInputTypeAttribute",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLInputElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Textarea",
+        "path": "@/components/ui/textarea",
+        "fields": [
+          {
+            "name": "maxLength",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "rows",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "React.ChangeEventHandler<HTMLTextAreaElement, HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "onCompositionStart",
+            "type": "React.CompositionEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Slider",
+        "path": "@/components/sml/slider",
+        "fields": [
+          {
+            "name": "min",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "0"
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "100"
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "1"
+          },
+          {
+            "name": "minStepsBetweenThumbs",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "0"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "number[]",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "number[]",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: number[]) => void)",
+            "optional": true
+          },
+          {
+            "name": "onValueCommit",
+            "type": "((value: number[]) => void)",
+            "optional": true
+          },
+          {
+            "name": "inverted",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "form",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "optional": true
+          },
+          {
             "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "labels",
+            "type": "readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "formatValueText",
+            "type": "((value: number, index: number) => string)",
+            "optional": true
+          },
+          {
+            "name": "disabled",
             "type": "boolean",
             "optional": true
           },
@@ -211,7 +660,7 @@
           },
           {
             "name": "onClick",
-            "type": "MouseEventHandler<HTMLSpanElement>",
+            "type": "MouseEventHandler<HTMLDivElement>",
             "optional": true
           },
           {
@@ -222,47 +671,56 @@
         ]
       },
       {
-        "name": "AvatarFallback",
-        "path": "@/components/ui/avatar",
+        "name": "DropZone",
+        "path": "@/components/ui/drop-zone",
         "fields": [
           {
-            "name": "delayMs",
+            "name": "onFiles",
+            "type": "(files: File[]) => void",
+            "optional": false
+          },
+          {
+            "name": "maxSize",
             "type": "number",
-            "optional": true
+            "optional": true,
+            "defaultValue": "10_000_000"
           },
           {
-            "name": "role",
-            "type": "AriaRole",
-            "optional": true
-          },
-          {
-            "name": "asChild",
+            "name": "multiple",
             "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "onRejected",
+            "type": "((files: RejectedFile[]) => void)",
             "optional": true
           },
           {
-            "name": "className",
+            "name": "inputRef",
+            "type": "Ref<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "accept",
+            "type": "readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "description",
             "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLSpanElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLSpanElement>",
             "optional": true
           }
         ]
       }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

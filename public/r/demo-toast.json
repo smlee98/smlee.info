@@ -3,19 +3,15 @@
   "name": "demo-toast",
   "title": "Toast",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react",
-    "sonner"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/sonner.json",
-    "https://smlee.info/r/use-toast-options.json"
+    "https://smlee.info/r/sml-toast.json",
+    "https://smlee.info/r/sonner.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/toast.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\nimport { Archive, FileText } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\n\nexport default function Example({\n  position = \"bottom-center\",\n}: { position?: \"bottom-center\" | \"top-center\" } = {}) {\n  const toastOptions = useToastOptions()\n  const [archived, setArchived] = useState(false)\n  const notice = useRef<string | number>(undefined)\n  useEffect(\n    () => () => {\n      if (notice.current !== undefined) toast.dismiss(notice.current)\n    },\n    []\n  )\n\n  function restore() {\n    setArchived(false)\n    notice.current = toast.success(\"보관을 취소했어요\", {\n      ...toastOptions(),\n      position,\n      closeButton: false,\n      description: undefined,\n      action: undefined,\n    })\n  }\n\n  return (\n    <div className=\"flex w-full max-w-64 items-center gap-2\">\n      <span className=\"grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground\">\n        <FileText aria-hidden className=\"size-4\" />\n      </span>\n      <span className=\"min-w-0 flex-1 truncate text-sm font-medium\">\n        {archived ? \"여행 계획 · 보관함\" : \"여행 계획\"}\n      </span>\n      <Button\n        size=\"sm\"\n        variant=\"secondary\"\n        onClick={() => {\n          if (archived) return restore()\n          setArchived(true)\n          notice.current = toast.success(\"보관했어요\", {\n            ...toastOptions(),\n            position,\n            closeButton: position === \"bottom-center\",\n            description: \"여행 계획을 보관함으로 옮겼어요.\",\n            action: {\n              label: \"되돌리기\",\n              onClick: (event) => {\n                event.preventDefault()\n                restore()\n              },\n            },\n          })\n        }}\n      >\n        {!archived && <Archive aria-hidden />}\n        {archived ? \"되돌리기\" : \"보관\"}\n      </Button>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { SaveNotice } from \"@/components/sml/toast\"\n\nexport default function Example({\n  position = \"bottom-center\",\n  ...props\n}: Omit<NonNullable<React.ComponentProps<typeof SaveNotice>>, \"initial\"> = {}) {\n  return <SaveNotice {...props} position={position} />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/toast.tsx"
     }
@@ -23,19 +19,84 @@
   "meta": {
     "usage": [
       {
-        "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/sml/toast",
+        "name": "SaveNotice",
         "props": [
-          "size",
+          "position"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "CheckResult",
+        "props": [
           "variant",
-          "onClick"
+          "key"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
+        "name": "Button",
+        "props": [
+          "variant",
+          "loading",
+          "onClick",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
         ]
       }
     ],
+    "implementation": "sml-toast",
     "api": [
       {
+        "name": "SaveNotice",
+        "path": "@/components/sml/toast",
+        "fields": [
+          {
+            "name": "position",
+            "type": "\"bottom-center\" | \"top-center\"",
+            "optional": true,
+            "defaultValue": "\"bottom-center\""
+          },
+          {
+            "name": "variant",
+            "type": "\"pop\" | \"ring\"",
+            "optional": true,
+            "defaultValue": "\"ring\""
+          },
+          {
+            "name": "initial",
+            "type": "\"save\" | \"check\"",
+            "optional": true,
+            "defaultValue": "\"save\""
+          }
+        ]
+      },
+      {
+        "name": "CheckResult",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"pop\" | \"ring\"",
+            "optional": true,
+            "defaultValue": "\"pop\""
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
         "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/sml/button",
         "fields": [
           {
             "name": "variant",
@@ -62,18 +123,8 @@
             "defaultValue": "false"
           },
           {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
             "name": "style",
             "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
             "optional": true
           },
           {
@@ -129,6 +180,23 @@
           {
             "name": "onClick",
             "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
             "optional": true
           }
         ]

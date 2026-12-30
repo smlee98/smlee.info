@@ -93,7 +93,7 @@ export default function Example({
     <section
       aria-labelledby={id + "-title"}
       data-block-preview="contacts"
-      className="studio-block studio-block-padded max-w-[50rem]"
+      className="mx-auto w-full max-w-[40rem] min-w-0 py-4 [&_button]:min-h-11 [&_form]:min-w-0 [&_form]:flex-wrap [&_form>div]:min-w-0 [&_form>div]:flex-wrap [&_input]:min-h-11 [&_li]:flex-wrap [&_li]:gap-2 [&_li]:py-4"
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border/70 pb-4">
         <div>
@@ -107,24 +107,22 @@ export default function Example({
             새 이메일을 확인하고 기본 연락처를 정해요.
           </p>
         </div>
-        <Button
-          type="button"
-          ref={add}
-          size="sm"
-          variant="outline"
-          aria-expanded={step !== "closed"}
-          onClick={() => {
-            if (step !== "closed") return closeForm()
-            setEmail("")
-            setStep("email")
-          }}
-        >
-          <Plus
-            aria-hidden
-            className={step === "closed" ? undefined : "rotate-45"}
-          />
-          {step === "closed" ? "이메일 추가" : "추가 취소"}
-        </Button>
+        {step === "closed" && (
+          <Button
+            type="button"
+            ref={add}
+            size="sm"
+            variant="outline"
+            aria-expanded={false}
+            onClick={() => {
+              setEmail("")
+              setStep("email")
+            }}
+          >
+            <Plus aria-hidden />
+            이메일 추가
+          </Button>
+        )}
       </div>
       <div
         className={
@@ -133,6 +131,9 @@ export default function Example({
             : "mt-3 grid min-w-0 grid-cols-1 gap-4 @min-[40rem]:grid-cols-[1.05fr_1fr] @min-[40rem]:items-start"
         }
       >
+        <p className="mb-2 text-sm font-medium text-primary">
+          기본 주소로 소식을 받아요.
+        </p>
         <ul
           aria-label="연락처 목록"
           className="min-w-0 divide-y divide-border/65"
@@ -142,11 +143,11 @@ export default function Example({
               key={contact.email}
               className="flex min-w-0 items-center gap-2 py-3"
             >
-              <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground @max-[17rem]:hidden">
+              <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground @max-[24rem]:hidden">
                 <Mail className="size-4" aria-hidden />
               </span>
               <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1.5">
-                <span className="min-w-0 text-sm font-medium wrap-anywhere @max-[17rem]:text-[13px]">
+                <span className="min-w-0 text-[15px] font-medium wrap-anywhere">
                   {contact.email}
                 </span>
                 {contact.primary && <Badge variant="secondary">기본</Badge>}
@@ -296,8 +297,8 @@ export default function Example({
           </form>
         )}
       </div>
-      <p className="mt-2 text-xs/5 break-keep text-muted-foreground">
-        기본 이메일을 지우려면 먼저 다른 주소를 기본으로 지정해 주세요.
+      <p className="mt-4 text-sm/5 break-keep text-muted-foreground">
+        인증한 이메일만 기본 주소로 쓸 수 있어요.
       </p>
       <AlertDialog
         open={Boolean(removing)}

@@ -24,14 +24,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 
 type Invoice = {
   id: string
@@ -92,21 +84,6 @@ function total(row: Invoice) {
 }
 type Props = { records?: readonly Invoice[] }
 
-function Status({ paid }: { paid: boolean }) {
-  return (
-    <Badge
-      variant="secondary"
-      className={
-        paid
-          ? "bg-emerald-500/10 text-emerald-800 dark:text-emerald-300"
-          : "bg-amber-500/10 text-amber-800 dark:text-amber-200"
-      }
-    >
-      {paid ? "결제 완료" : "결제 예정"}
-    </Badge>
-  )
-}
-
 export default function Example({ records = invoices }: Props = {}) {
   const id = useId()
   const [month, setMonth] = useState("all")
@@ -121,7 +98,14 @@ export default function Example({ records = invoices }: Props = {}) {
       (month === "all" || row.date.startsWith(month)) &&
       (status === "all" || row.paid === (status === "paid"))
   )
-  const paid = rows.reduce((sum, row) => sum + (row.paid ? total(row) : 0), 0)
+  const groups = [true, false].map((paid) => {
+    const matching = rows.filter((row) => row.paid === paid)
+    return {
+      label: paid ? "결제 완료" : "결제 예정",
+      count: matching.length,
+      amount: matching.reduce((sum, row) => sum + total(row), 0),
+    }
+  })
   function receiptButton(row: Invoice) {
     return row.paid ? (
       <Button
@@ -144,7 +128,7 @@ export default function Example({ records = invoices }: Props = {}) {
     <section
       data-block-preview="invoices"
       aria-labelledby={id}
-      className="studio-block studio-block-padded max-w-[50rem] text-sm"
+      className="mx-auto w-full max-w-[42rem] min-w-0 py-4 text-sm [&_button]:min-h-11"
     >
       <header className="flex items-center gap-2.5">
         <span className="studio-block-icon grid">
@@ -152,7 +136,7 @@ export default function Example({ records = invoices }: Props = {}) {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-xs text-muted-foreground">Studio · 결제</p>
-          <h3 id={id} className="text-base/5 font-semibold tracking-tight">
+          <h3 id={id} className="text-xl/7 font-semibold tracking-tight">
             청구 내역
           </h3>
         </div>
@@ -193,58 +177,30 @@ export default function Example({ records = invoices }: Props = {}) {
       </div>
       <div
         role="status"
-        className="my-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground"
+        className="my-3 grid gap-2 text-xs text-muted-foreground @min-[27rem]:grid-cols-2 @min-[27rem]:gap-6"
       >
-        <span>{rows.length}건</span>
-        <span>
-          결제 완료 합계{" "}
-          <strong className="ms-1 font-semibold text-foreground tabular-nums">
-            {won(paid)}
-          </strong>
-        </span>
+        {groups.map(({ label, count, amount }) => (
+          <div key={label} className="flex flex-wrap items-baseline gap-x-2">
+            <span>{label}</span>
+            <span>{count}건</span>
+            <strong className="ms-auto text-sm font-semibold text-foreground tabular-nums">
+              {won(amount)}
+            </strong>
+          </div>
+        ))}
       </div>
       {rows.length ? (
         <>
-          <div className="hidden overflow-hidden rounded-xl border border-border/70 @min-[34rem]:block">
-            <Table aria-label="청구 목록">
-              <TableHeader>
-                <TableRow>
-                  <TableHead scope="col">청구일</TableHead>
-                  <TableHead scope="col">항목</TableHead>
-                  <TableHead scope="col">금액</TableHead>
-                  <TableHead scope="col">상태</TableHead>
-                  <TableHead scope="col">영수증</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((row) => (
-                  <TableRow key={row.id}>
-                    <TableCell className="text-muted-foreground">
-                      {row.date}
-                    </TableCell>
-                    <TableCell className="font-medium">{row.item}</TableCell>
-                    <TableCell className="font-medium tabular-nums">
-                      {won(total(row))}
-                    </TableCell>
-                    <TableCell>
-                      <Status paid={row.paid} />
-                    </TableCell>
-                    <TableCell>{receiptButton(row)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
           <ul
             aria-label="청구 목록"
-            className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/70 @min-[34rem]:hidden"
+            className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/70"
           >
             {rows.map((row) => (
               <li key={row.id}>
                 <Collapsible>
                   <CollapsibleTrigger className="group flex w-full cursor-pointer items-center justify-between gap-2 px-3 py-3 text-start outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
                     <span className="min-w-0">
-                      <span className="block text-[13px] font-medium break-keep">
+                      <span className="block text-[15px] font-medium break-keep">
                         {row.item}
                       </span>
                       <span className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-xs text-muted-foreground">
@@ -260,7 +216,7 @@ export default function Example({ records = invoices }: Props = {}) {
                         </span>
                       </span>
                     </span>
-                    <span className="flex shrink-0 items-center gap-1.5 text-[13px] font-semibold tabular-nums">
+                    <span className="flex shrink-0 items-center gap-1.5 text-[16px] font-semibold tabular-nums">
                       {won(total(row))}
                       <ChevronDown
                         className="size-3.5 text-muted-foreground transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none"
@@ -268,7 +224,32 @@ export default function Example({ records = invoices }: Props = {}) {
                       />
                     </span>
                   </CollapsibleTrigger>
-                  <CollapsibleContent className="flex flex-wrap items-center justify-between gap-2 px-3 pb-3">
+                  <CollapsibleContent className="grid gap-3 px-3 pb-4">
+                    {row.paid && (
+                      <dl className="grid gap-2 border-l-2 border-primary ps-3 text-sm">
+                        <div className="flex justify-between gap-3">
+                          <dt>결제일</dt>
+                          <dd>{row.date}</dd>
+                        </div>
+                        {(
+                          row.charges ?? [
+                            { label: row.item, amount: row.amount },
+                          ]
+                        ).map(({ label, amount }) => (
+                          <div
+                            key={label}
+                            className="flex justify-between gap-3"
+                          >
+                            <dt>{label}</dt>
+                            <dd>{won(amount)}</dd>
+                          </div>
+                        ))}
+                        <div className="flex justify-between gap-3 font-medium">
+                          <dt>결제 금액</dt>
+                          <dd>{won(total(row))}</dd>
+                        </div>
+                      </dl>
+                    )}
                     <span className="text-xs text-muted-foreground">
                       {row.id}
                     </span>

@@ -54,7 +54,7 @@ export default function Example() {
   const id = useId()
   const [selected, select] = useState(0)
   const reader = useRef<HTMLElement>(null)
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(false)
   const citation = useRef<HTMLButtonElement | null>(null)
   const note = sources[selected]
   function pick(index: number, target: HTMLButtonElement) {
@@ -79,7 +79,7 @@ export default function Example() {
     <section
       aria-labelledby={id + "-title"}
       data-block-preview="cited-answer"
-      className="studio-block max-w-[50rem]"
+      className="mx-auto w-full max-w-[46rem] min-w-0 [&_button]:min-h-11"
     >
       <header className="flex items-center gap-2.5 border-b border-border/65 px-4 py-4 @min-[33rem]:px-5">
         <span className="studio-block-icon grid">
@@ -88,7 +88,7 @@ export default function Example() {
         <div className="min-w-0 flex-1">
           <h3
             id={id + "-title"}
-            className="text-base/5 font-semibold tracking-tight"
+            className="text-xl/7 font-semibold tracking-tight"
           >
             출처가 있는 답변
           </h3>
@@ -106,7 +106,7 @@ export default function Example() {
           <p className="mb-3 w-fit rounded-xl bg-muted px-3 py-2 text-[13px]/5 break-keep">
             이번 배포 전에 뭘 확인해야 하나요?
           </p>
-          <div className="space-y-2.5 text-sm/6 break-keep">
+          <div className="space-y-3 text-[16px]/7 break-keep">
             <Markdown>
               {"먼저 **내부 테스트 계정**에서 배송지 편집을 확인해요."}
             </Markdown>
@@ -116,7 +116,7 @@ export default function Example() {
               "전체 공개 날짜는 확인되지 않았어요.",
             ].map((line, index) => (
               <p key={line}>
-                {line}{" "}
+                {line.slice(0, line.lastIndexOf(" ") + 1)}
                 <Button
                   type="button"
                   size="xs"
@@ -126,17 +126,17 @@ export default function Example() {
                   aria-pressed={open && selected === index}
                   aria-expanded={open && selected === index}
                   aria-controls={id + "-source"}
-                  className="inline-flex h-7 min-w-7 scroll-my-36 rounded-full bg-muted px-1.5 align-baseline text-xs aria-pressed:bg-(--ui-action,var(--primary))/10 aria-pressed:text-(--ui-secondary-fg,var(--foreground)) aria-pressed:ring-1 aria-pressed:ring-(--ui-action,var(--primary))/45"
+                  className="inline-flex min-w-11 scroll-my-36 rounded-md px-1.5 align-baseline text-[15px] text-primary underline underline-offset-4 aria-pressed:bg-(--ui-action,var(--primary))/10 aria-pressed:text-(--ui-secondary-fg,var(--foreground)) aria-pressed:ring-1 aria-pressed:ring-(--ui-action,var(--primary))/45"
                   onClick={(event) => pick(index, event.currentTarget)}
                 >
-                  {index + 1}
+                  {line.slice(line.lastIndexOf(" ") + 1)}
                 </Button>
               </p>
             ))}
           </div>
           <p className="mt-4 flex items-center gap-1.5 text-xs/5 text-muted-foreground">
-            <Quote className="size-3.5" aria-hidden /> 번호를 누르면 근거를 볼
-            수 있어요.
+            <Quote className="size-3.5" aria-hidden /> 밑줄 친 말을 누르면
+            근거를 볼 수 있어요.
           </p>
         </div>
         <section
@@ -185,6 +185,12 @@ export default function Example() {
             )}
           </div>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <Button
+              variant="ghost"
+              onClick={() => select((selected + 1) % sources.length)}
+            >
+              다음 근거
+            </Button>
             <ChatSource name="출처 정보" href="">
               {note.passage
                 ? `${note.title} · ${note.location}. Studio 작업실의 예시 문서예요.`

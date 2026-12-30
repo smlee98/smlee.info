@@ -21,7 +21,7 @@ const documentSlugs = fs
   .map((file) => file.slice(0, -4))
 assert.equal(catalogSlugs.size, 157)
 assert.equal(documentSlugs.length, 12)
-const total = 148
+const total = 69
 fs.mkdirSync(dir, { recursive: true })
 const browser = await launchBrowser()
 try {
@@ -64,7 +64,7 @@ try {
     const cards = page.locator("[data-ui-demo]")
     const all = page.locator("[data-demo]")
     assert.equal(await all.count(), total)
-    assert.equal(await page.locator("[data-component-group]").count(), 19)
+    assert.equal(await page.locator("[data-component-group]").count(), 8)
     assert.equal(await page.locator('a[href*="heroui."]').count(), 0)
     assert.equal(
       await page.getByText(/^(Free|Pro|인터랙션|디자인 시스템)$/).count(),
@@ -89,20 +89,16 @@ try {
       new URL(url).pathname.split("/").pop()
     )
     assert.deepEqual([...slugs].sort(), published.sort())
-    assert.equal(slugs.filter((slug) => catalogSlugs.has(slug)).length, 136)
-    assert.ok(documentSlugs.every((slug) => slugs.includes(slug)))
+    assert.equal(slugs.filter((slug) => catalogSlugs.has(slug)).length, 68)
+    assert.deepEqual(
+      documentSlugs.filter((slug) => slugs.includes(slug)),
+      ["github-contributions"]
+    )
     assert.deepEqual(
       await cards.evaluateAll((nodes) => nodes.map((n) => n.dataset.uiDemo)),
       slugs
     )
-    assert.deepEqual(slugs.slice(0, 6), [
-      "button",
-      "switch",
-      "bottom-tab",
-      "number-roll",
-      "check-result",
-      "line-chart",
-    ])
+    assert.deepEqual(slugs.slice(0, 3), ["time-field", "switch", "bottom-tab"])
     for (const slug of ["tabs", "input", "toast"])
       assert.ok(slugs.includes(slug), slug + " must remain available")
     const propagation = await page.evaluate(() => {
@@ -123,9 +119,9 @@ try {
         ),
       ]
     })
-    assert.deepEqual(propagation, [total, true])
+    assert.deepEqual(propagation, [1, true])
     const results = []
-    for (const slug of documentSlugs) {
+    for (const slug of documentSlugs.filter((slug) => slugs.includes(slug))) {
       const entry = page.locator('[data-demo="' + slug + '"]')
       await entry.evaluate((node) =>
         node.scrollIntoView({ block: "center", behavior: "instant" })

@@ -51,6 +51,7 @@ export function BottomTab({
     left: 0,
     scale: 1,
     at: 0,
+    direction: 0,
     animate: false,
     from: null as number | null,
   })
@@ -165,6 +166,7 @@ export function BottomTab({
       // A drag on the selected cell preserves where the user grabbed it.
       // Another cell is a direct target, even while the previous move settles.
       g.from = hit === selected(cells) ? motion.position : null
+      g.at = g.from ?? (clientX - g.left) * g.scale
       g.animate = allowsMotion(rail!)
       if (g.animate) motion.press()
     },
@@ -177,24 +179,31 @@ export function BottomTab({
         g.from === null
           ? (clientX - g.left) * g.scale
           : g.from + delta * g.scale
-      g.at = clamp(
+      const at = clamp(
         x,
         Math.min(cells[0].center, last.center),
         Math.max(cells[0].center, last.center)
       )
+      g.direction = Math.sign(at - g.at)
+      g.at = at
       if (g.animate) motion.drag(g.at, velocity * g.scale)
     },
     finish(commit, velocity, age) {
       const cells = targets.current
       if (!cells.length) return
       const g = grip.current
-      const target = nearest(cells, g.at)
-      const speed = commit
-        ? clamp(
-            velocity * g.scale * 1000,
-            -5 * target.width,
-            5 * target.width
-          ) *
+      const interval =
+        cells.length > 1 ? Math.abs(cells[1].center - cells[0].center) : 0
+      const limit = 5 * interval
+      const recent = velocity * g.scale * 1000
+      const hasMomentum = commit && recent * g.direction > 0
+      // A reversal can leave the smoothed velocity pointing the wrong way.
+      // Only project the destination, never the position under the pointer.
+      const projected =
+        hasMomentum && age < 72 ? clamp(recent, -limit, limit) * 0.024 : 0
+      const target = nearest(cells, g.at + projected)
+      const speed = hasMomentum
+        ? clamp(recent, -5 * target.width, 5 * target.width) *
           smooth((100 - age) / 60) *
           (0.72 + 0.28 * smooth(Math.abs(target.center - g.at) / 12))
         : 0

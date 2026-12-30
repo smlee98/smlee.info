@@ -106,7 +106,14 @@ console.log(
   standalone.length,
   "standalone entries"
 )
-const aliases = ["switch", "slider", "lab-navigation"]
+// These original entry points must still install without a demo importing them.
+const aliases = [
+  "switch",
+  "slider",
+  "lab-navigation",
+  "surface",
+  "typography-text",
+]
 const entries = [...new Set([...want, ...standalone, ...aliases])]
 // A full install alone can pass because an unrelated demo happens to pull in
 // a missing dependency. Check each installed import against its own manifest.
@@ -416,7 +423,21 @@ try {
         name.slice(5) + ".tsx"
       )
       const tsx = await fs.readFile(file, "utf8")
-      assert.match(tsx, /export default function Example/)
+      // A route can re-export a shared interaction as its installed default.
+      assert.match(tsx, /export (?:default |\{[^}]*\bdefault\b)/)
+      const declared = await read(path.join(registry, name + ".json"))
+      const implementation = declared.meta?.implementation
+      if (implementation) {
+        const dependency = await read(
+          path.join(registry, implementation + ".json")
+        )
+        assert.ok(dependency.files[0].target.startsWith("@components/sml/"))
+        const installed = await fs.readFile(
+          path.join(fixture, "src", dependency.files[0].target.slice(1)),
+          "utf8"
+        )
+        assert.ok(installed.trim().length > 0, implementation)
+      }
       // Standalone link and contents examples need no component imports.
       const source = await read(path.join(registry, name + ".json"))
       if (source.files[0].content.includes("@/components/ui/"))

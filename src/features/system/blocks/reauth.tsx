@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react"
-import { FileText, LockKeyhole, ShieldCheck } from "lucide-react"
+import { LockKeyhole, ShieldCheck } from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -98,16 +98,10 @@ export default function Example({
     <section
       aria-labelledby={id + "-title"}
       data-block-preview="reauth"
-      className="studio-block studio-block-padded max-w-[42rem]"
+      className="mx-auto w-full max-w-[34rem] min-w-0 py-4 [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11 [&_textarea]:min-h-28"
     >
-      <div className="grid gap-4 @min-[34rem]:grid-cols-[1.3fr_1fr] @min-[34rem]:items-center @min-[34rem]:gap-6">
+      <div className="grid gap-5">
         <div className="min-w-0">
-          <div className="mb-4 flex items-center gap-2.5">
-            <span className="studio-block-icon grid">
-              <FileText className="size-4.5" aria-hidden />
-            </span>
-            <span className="text-sm font-semibold">Studio 작업실</span>
-          </div>
           <h3
             id={id + "-title"}
             className="text-xl/7 font-semibold tracking-tight break-keep"
@@ -139,7 +133,7 @@ export default function Example({
             />
           </div>
         </div>
-        <div className="grid gap-3 rounded-2xl bg-muted/55 p-4 @min-[34rem]:gap-5">
+        <div className="grid gap-3 border-t border-border pt-4">
           <div className="flex min-w-0 items-start gap-2.5" role="status">
             {verified ? (
               <ShieldCheck
@@ -193,6 +187,13 @@ export default function Example({
             >
               <div className="grid gap-1.5">
                 <DialogTitle>본인 확인</DialogTitle>
+                <p className="line-clamp-1 text-sm text-muted-foreground">
+                  {draft === initialDraft && !onConfirm
+                    ? initialDraft
+                    : "작성 중인 문서 · 마지막 줄 " +
+                      (draft.split("\n").at(-1)?.length ?? 0) +
+                      "자"}
+                </p>
                 <DialogDescription>
                   작업 메모를 저장하려면 본인 확인이 필요해요. 확인 후 초안으로
                   돌아가요.
@@ -201,13 +202,13 @@ export default function Example({
               <div className="flex min-w-0 items-center gap-2.5 rounded-xl bg-muted/60 p-2.5">
                 <Avatar className="shrink-0">
                   <AvatarFallback className="bg-primary/10 text-(--ui-secondary-fg,var(--foreground))">
-                    {account.name.slice(-2)}
+                    {account.name.slice(0, 1)}
                   </AvatarFallback>
                 </Avatar>
                 <div className="min-w-0">
-                  <p className="font-semibold">{account.name}</p>
+                  <p className="font-semibold">{account.name.slice(0, 1)}••</p>
                   <p className="text-xs break-all text-muted-foreground">
-                    {account.email}
+                    {account.email.replace(/^(.).+(@.*)$/, "$1•••$2")}
                   </p>
                 </div>
               </div>

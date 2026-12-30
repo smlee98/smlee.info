@@ -4,8 +4,8 @@ import fs from "node:fs"
 import { launchBrowser } from "../shared/browser.mjs"
 
 const site = process.env.SITE_URL ?? "http://127.0.0.1:3174"
-const dir = ".omx/showcase"
-const total = 148
+const dir = process.env.SML_REVIEW_DIR ?? ".omx/showcase"
+const total = 69
 fs.mkdirSync(dir, { recursive: true })
 const browser = await launchBrowser()
 const featured = [
@@ -143,15 +143,15 @@ try {
       })
       await hit(toggle)
       assert.equal(await toggle.getAttribute("aria-checked"), "false")
-      await hit(
-        card("number-roll").getByRole("button", { name: "숫자 늘리기" })
-      )
+      await hit(card("number-roll").getByRole("button", { name: "1 더하기" }))
       assert.match(
         await card("number-roll").locator("[aria-live=polite]").innerText(),
         /1,300/
       )
       await hit(card("tabs").getByRole("tab", { name: "설정" }))
-      await card("tabs").getByText("팀에 알림을 보낼 조건을 정해요.").waitFor()
+      await card("tabs")
+        .getByText(/팀에 알림을\s*보낼 조건을 정해요./)
+        .waitFor()
       const progress = card("progress-ring")
       await progress.getByRole("slider").press("ArrowRight")
       assert.equal(
@@ -166,7 +166,7 @@ try {
             getComputedStyle(n.querySelector("svg")).color
         )
       )
-      const pick = card("color-picker").getByRole("button")
+      const pick = card("color-picker").getByRole("button").first()
       const originalColor = await pick.innerText()
       await hit(pick)
       const popup = page.getByRole("dialog", { name: "색상 선택" })

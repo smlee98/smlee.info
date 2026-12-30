@@ -226,22 +226,26 @@ async function preferences(page, demo) {
   await expectToast(demo, "작업 알림을 껐어요.")
 }
 async function profile(page, demo) {
-  const trigger = demo.getByRole("button", { name: "프로필 수정" })
-  await trigger.click()
-  const dialog = page.getByRole("dialog", { name: "프로필 수정" })
-  await dialog.getByLabel("이름").fill("홍길동")
-  await dialog.getByRole("checkbox", { name: "모두에게 공개" }).press("Space")
-  await dialog.getByRole("button", { name: "저장" }).click()
-  await dialog.waitFor({ state: "hidden" })
-  assert.match(await demo.locator("output").textContent(), /홍길동 · 나만 보기/)
+  const bio = demo.getByRole("textbox", { name: /한 줄 소개/ })
+  const previous = await bio.inputValue()
+  await bio.fill("취소할 소개")
+  await demo.getByRole("button", { name: "취소", exact: true }).click()
+  assert.equal(await bio.inputValue(), previous)
+  await bio.fill("새 프로젝트를 준비해요.")
+  await demo.getByRole("button", { name: "저장하기", exact: true }).click()
+  await demo.getByText("변경사항이 없어요.", { exact: true }).waitFor()
+  await demo.getByRole("button", { name: "공개 범위", exact: true }).click()
+  await demo.getByRole("switch", { name: "비공개 프로필" }).click()
   assert.equal(
-    await trigger.evaluate((node) => node === document.activeElement),
-    true
+    await demo.getByText("새 프로젝트를 준비해요.", { exact: true }).count(),
+    0
   )
 }
 async function table(page, demo) {
   const body = demo.getByRole("table", { name: "변경 내역" }).locator("tbody")
-  assert.match(await demo.locator("output").textContent(), /^6건 중/)
+  assert.match(await demo.locator("output").textContent(), /232,?600\s*원/)
+  await demo.getByRole("button", { name: "더 보기", exact: true }).click()
+  assert.equal(await body.locator("tr").count(), 6)
   assert.ok((await body.locator("tr").count()) >= 3)
   await demo.getByRole("button", { name: "기간 선택" }).click()
   const calendar = page.locator("[data-slot=calendar]")
@@ -254,87 +258,68 @@ async function table(page, demo) {
   assert.equal(await body.locator("tr").count(), 1)
   assert.match(await body.textContent(), /검색/)
   await demo.getByRole("button", { name: "초기화" }).click()
-  assert.match(await demo.locator("output").textContent(), /^6건 중/)
+  assert.match(await demo.locator("output").textContent(), /232,?600\s*원/)
   assert.ok((await body.locator("tr").count()) >= 3)
 }
 async function kanban(page, demo) {
-  const move = demo.getByRole("button", { name: "피드백 정리 다음 열" })
-  await move.press("Enter")
-  await demo.getByRole("button", { name: "피드백 정리 이전 열" }).waitFor()
-  assert.match(await demo.getByRole("status").textContent(), /진행 중/)
+  await demo.getByText("목록", { exact: true }).click()
+  const bar = demo.getByRole("progressbar", { name: "할 일 진행률" })
+  const before = Number(await bar.getAttribute("aria-valuenow"))
+  const name = "새 검토 항목"
+  await demo.getByRole("textbox", { name: "새 할 일" }).fill(name)
+  await demo.getByRole("button", { name: "할 일 추가", exact: true }).click()
+  const row = demo.getByRole("checkbox", { name })
+  await row.press("Space")
+  assert.equal(Number(await bar.getAttribute("aria-valuenow")), before + 1)
+  await demo.getByText("보드", { exact: true }).click()
+  const board = demo.locator('[aria-label="작업 보드"]:visible')
+  if (await board.count())
+    await board.getByText(name, { exact: true }).waitFor()
+  else {
+    await demo
+      .getByRole("group", { name: "작업 단계" })
+      .getByText("완료", { exact: false })
+      .first()
+      .click()
+    await demo.getByText(name, { exact: true }).waitFor()
+  }
+  await demo.getByText("목록", { exact: true }).click()
+  assert.ok(await row.isChecked())
 }
 async function assistant(page, demo) {
+  const button = (name) =>
+    demo.getByRole("button", { name, exact: typeof name === "string" })
+  await button("회의 결과를 세 단계로 정리해 줘").click()
+  await button("메시지 보내기").click()
+  await button("응답 중지").click()
   await demo
-    .getByRole("button", { name: "회의 결과를 세 단계로 정리해 줘" })
-    .click()
-  await demo.getByRole("button", { name: "메시지 보내기" }).click()
-  await demo.getByText("응답을 마쳤어요.", { exact: true }).waitFor()
-  await demo
-    .getByText("이 답변은 로컬 시연용이에요.", { exact: true })
+    .getByText(/응답을 중지했어요/)
+    .first()
     .waitFor()
-  await demo.getByText("시연용 초안을 남길까요?", { exact: true }).waitFor()
-
-  const button = (name) => demo.getByRole("button", { name, exact: true })
-  const log = demo.getByRole("log")
-  const input = demo.getByRole("textbox")
-  await demo.getByRole("radio", { name: "첫 문장만 남기기" }).check()
-  await button("계속").click()
-  const saved = demo.getByRole("button", { name: /이 대화에 남긴 초안/ })
-  await saved.click()
-  const draft = saved.locator("..")
-  await draft.getByText(/주문서에 최근 배송지/).waitFor()
-  assert.doesNotMatch(await draft.innerText(), /디자인팀/)
-  await saved.click()
-
+  await button("다시 시도").click()
+  await button("근거 보기").click()
+  await button("초안 편집").click()
+  const draft = demo.getByRole("textbox", { name: "초안 편집" })
+  await draft.fill("수요일에 시안을 공유해요.")
+  await button("편집 마치기").click()
+  await demo.getByText(/저장 범위는 이 대화/).waitFor()
   await page.setViewportSize({ width: 320, height: 720 })
   await page.emulateMedia({ reducedMotion: "reduce" })
-  await button("모델: Fast").click()
-  await page.getByRole("button", { name: /Max.*배경/ }).click()
-  await button("모델: Max").waitFor()
-  await demo.locator("input[type=file]").setInputFiles({
-    name: "release-notes-for-a-very-long-project-name.md",
-    mimeType: "text/markdown",
-    buffer: Buffer.from("sample"),
-  })
-  await input.fill("배포 공지를 써 줘")
-  await input.press("Enter")
-  await button("응답 중지").click()
-  await demo.getByText("응답을 중지했어요.", { exact: true }).first().waitFor()
-  await button("다시 시도").click()
-  await log.getByText(/이번 주 달라진 점/).waitFor()
-  await log.evaluate((el) => {
-    el.scrollTop = 0
-  })
-  await button("최근 메시지로 이동").waitFor()
-  await log.getByText(/주소 입력에 걸리는 시간/).waitFor()
-  await button("건너뛰기").waitFor()
-  assert.equal(
-    await log.evaluate((el) => el.scrollTop),
-    0,
-    "do not follow while reading older replies"
-  )
-  await button("최근 메시지로 이동").click()
-  await page.waitForFunction(() => {
-    const el = document.querySelector('[role="log"]')
-    return el && el.scrollHeight - el.scrollTop - el.clientHeight < 2
-  })
+  await button("대화 목록으로").click()
+  await button(/디자인 검토.*내일/).click()
+  await demo
+    .getByText(/수요일에 시안을 공유해요/)
+    .first()
+    .waitFor()
+  await demo
+    .getByText(/회의 메모 ·/)
+    .first()
+    .waitFor()
   assert.ok(await demo.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
-  await button("건너뛰기").click()
-  await log.getByText("초안을 남기지 않았어요.").waitFor()
-  await button("새 대화").click()
-  assert.equal(await log.count(), 0)
-  await button("로컬 예제 안내").click()
-  await page.getByRole("button", { name: "연결 오류 시연" }).click()
-  await log.getByText(/답변을 받지 못했어요/).waitFor()
-  await button("다시 시도").click()
-  await button("건너뛰기").waitFor()
-  assert.equal(await log.locator("[data-speaker=user]").count(), 1)
-  assert.equal(await log.locator("[data-speaker=assistant]").count(), 1)
-  await page.setViewportSize({ width: 1280, height: 900 })
 }
-
 async function save(page, demo) {
   const responseMode = demo.getByRole("combobox", { name: "예제 응답" })
+  await demo.getByText("시연 설정 · 응답 방식", { exact: true }).waitFor()
   const state = demo.getByRole("status")
   await demo.getByRole("tab", { name: "이메일", exact: true }).click()
   const comments = demo.getByRole("switch", { name: "새 댓글", exact: true })

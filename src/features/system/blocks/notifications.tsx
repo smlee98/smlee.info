@@ -63,6 +63,7 @@ export default function Example({
   const { pending, run } = useSingleRequest()
   const [saved, setSaved] = useState(initialPreferences)
   const [draft, setDraft] = useState(initialPreferences)
+  const [channel, setChannel] = useState<Channel>("push")
   const [failed, setFailed] = useState(false)
   const changed = channels.filter(({ key }) =>
     topics.some(({ key: topic }) => draft[key][topic] !== saved[key][topic])
@@ -103,15 +104,9 @@ export default function Example({
       aria-busy={pending}
       onSubmit={save}
       data-block-preview="notifications"
-      className="studio-block studio-block-padded max-w-[26rem]"
+      className="mx-auto w-full max-w-[32rem] min-w-0 py-4 [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11"
     >
-      <div className="flex items-center gap-2.5">
-        <div className="studio-block-icon grid">
-          <Bell aria-hidden className="size-4.5" strokeWidth={2.1} />
-        </div>
-        <p className="text-sm font-semibold tracking-tight">Studio</p>
-      </div>
-      <div className="mt-5 space-y-1">
+      <div>
         <h3
           id={id + "-title"}
           className="text-base/6 font-semibold tracking-tight"
@@ -128,7 +123,28 @@ export default function Example({
               : "받고 싶은 소식만 골라 보세요."}
         </p>
       </div>
-      <Tabs defaultValue="push" className="mt-4 gap-1.5">
+      <Tabs
+        value={channel}
+        onValueChange={(value) => setChannel(value as Channel)}
+        className="mt-4 gap-1.5"
+      >
+        <div
+          className="order-2 my-2 border-l-2 border-primary py-2 ps-3"
+          role="status"
+        >
+          <p className="text-xs text-muted-foreground">
+            {channel === "push" ? "앱 알림" : "이메일 제목"}
+          </p>
+          <p className="text-[15px] font-medium">
+            {draft[channel].replies
+              ? "유진님이 배포 노트에 댓글을 남겼어요."
+              : draft[channel].team
+                ? "하린님이 작업실에 합류했어요."
+                : draft[channel].digest
+                  ? "이번 주에 문서 8개가 바뀌었어요."
+                  : "이 채널로는 알림을 받지 않아요."}
+          </p>
+        </div>
         <TabsList
           aria-label="알림 채널"
           variant="line"
@@ -162,6 +178,21 @@ export default function Example({
             value={key}
             className="divide-y divide-border/60"
           >
+            <div className="mb-2 flex min-h-12 items-center justify-between gap-3 border-b border-border">
+              <span className="font-semibold">모든 소식</span>
+              <Switch
+                aria-label="모든 소식"
+                checked={topics.every((t) => draft[key][t.key])}
+                disabled={pending}
+                onCheckedChange={(checked) => {
+                  setDraft({
+                    ...draft,
+                    [key]: { replies: checked, team: checked, digest: checked },
+                  })
+                  setFailed(false)
+                }}
+              />
+            </div>
             {topics.map(({ key: topic, title, description, icon: Icon }) => {
               const prefix = id + "-" + key + "-" + topic
               return (

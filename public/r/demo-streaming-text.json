@@ -3,17 +3,14 @@
   "name": "demo-streaming-text",
   "title": "StreamingText",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/lab-text.json"
+    "https://smlee.info/r/sml-streaming-text.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/streaming-text.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\nimport { Play, RotateCcw, Square } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { StreamingText } from \"@/components/ui/lab-text\"\n\nconst sample = [\n  \"이번 주에 \",\n  \"작업 7건을 \",\n  \"마쳤어요. \",\n  \"남은 작업 2건은 \",\n  \"다음 주에 \",\n  \"이어서 해요.\",\n]\n\ntype Phase = \"idle\" | \"running\" | \"stopped\" | \"complete\"\nconst initial: { count: number; phase: Phase } = { count: 0, phase: \"idle\" }\n\nexport default function Example({\n  pace = \"차분하게\",\n  chunks = sample,\n}: { pace?: \"차분하게\" | \"빠르게\"; chunks?: string[] } = {}) {\n  const fullText = chunks.join(\"\").normalize(\"NFC\")\n  const start = useRef<HTMLButtonElement>(null)\n  const [stream, setStream] = useState(initial)\n  const { count, phase } = stream\n  const running = phase === \"running\"\n  const status =\n    phase === \"idle\"\n      ? \"준비됨\"\n      : running\n        ? \"응답 중\"\n        : phase === \"stopped\"\n          ? \"중지됨\"\n          : \"완료\"\n  useEffect(() => {\n    if (!running) return\n    const media = window.matchMedia(\"(prefers-reduced-motion: reduce)\")\n    const scope = start.current?.closest(\"[data-ui-motion]\")\n    const finishIfReduced = () => {\n      if (media.matches || scope?.getAttribute(\"data-ui-motion\") === \"reduce\") {\n        setStream((current) =>\n          current.phase === \"running\"\n            ? { count: chunks.length, phase: \"complete\" }\n            : current\n        )\n      }\n    }\n    const observer = scope ? new MutationObserver(finishIfReduced) : undefined\n    if (scope)\n      observer?.observe(scope, {\n        attributes: true,\n        attributeFilter: [\"data-ui-motion\"],\n      })\n    media.addEventListener(\"change\", finishIfReduced)\n    finishIfReduced()\n    return () => {\n      media.removeEventListener(\"change\", finishIfReduced)\n      observer?.disconnect()\n    }\n  }, [running, chunks.length])\n  useEffect(() => {\n    if (!running) return\n    const timer = window.setTimeout(\n      () => {\n        const next = Math.min(count + 1, chunks.length)\n        setStream((current) =>\n          current.phase === \"running\"\n            ? {\n                count: next,\n                phase: next === chunks.length ? \"complete\" : \"running\",\n              }\n            : current\n        )\n      },\n      pace === \"빠르게\" ? 170 : 320\n    )\n    return () => window.clearTimeout(timer)\n  }, [count, pace, running, chunks.length])\n\n  return (\n    <div className=\"grid w-full max-w-xs gap-3\">\n      <div className=\"border-s-2 border-border/75 ps-3\">\n        <div className=\"mb-1 flex flex-wrap items-center justify-between gap-x-2 text-xs font-medium text-muted-foreground\">\n          <span>작업 요약</span>\n          <span role=\"status\">{status}</span>\n        </div>\n        <div className=\"relative text-sm leading-6\">\n          <p className=\"invisible\" aria-hidden>\n            {fullText}\n          </p>\n          <p className=\"absolute inset-0\">\n            {count > 0 ? (\n              <StreamingText\n                text={chunks.slice(0, count).join(\"\").normalize(\"NFC\")}\n              />\n            ) : (\n              <span className=\"text-muted-foreground\">\n                새 응답을 받아 보세요.\n              </span>\n            )}\n          </p>\n        </div>\n      </div>\n      <div className=\"flex flex-wrap gap-2\">\n        <Button\n          type=\"button\"\n          ref={start}\n          disabled={!chunks.length}\n          variant=\"secondary\"\n          size=\"sm\"\n          onClick={(event) => {\n            if (running) {\n              setStream({ count, phase: \"stopped\" })\n            } else if (\n              window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches ||\n              event.currentTarget.closest('[data-ui-motion=\"reduce\"]')\n            ) {\n              setStream({ count: chunks.length, phase: \"complete\" })\n            } else {\n              setStream({ count: 0, phase: \"running\" })\n            }\n          }}\n        >\n          {running ? <Square aria-hidden /> : <Play aria-hidden />}\n          {running ? \"응답 중지\" : phase === \"idle\" ? \"응답 시작\" : \"다시 응답\"}\n        </Button>\n        {phase !== \"idle\" && (\n          <Button\n            type=\"button\"\n            size=\"sm\"\n            variant=\"ghost\"\n            onClick={() => {\n              start.current?.focus()\n              setStream(initial)\n            }}\n          >\n            <RotateCcw aria-hidden />\n            초기화\n          </Button>\n        )}\n      </div>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Response } from \"@/components/sml/streaming-text\"\n\nexport default function Example({\n  pace = \"차분하게\",\n  ...props\n}: Omit<NonNullable<React.ComponentProps<typeof Response>>, \"initial\"> = {}) {\n  return <Response {...props} pace={pace} />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/streaming-text.tsx"
     }
@@ -21,26 +18,89 @@
   "meta": {
     "usage": [
       {
-        "name": "StreamingText",
+        "path": "@/components/sml/streaming-text",
+        "name": "Response",
+        "props": [
+          "pace"
+        ]
+      },
+      {
         "path": "@/components/ui/lab-text",
+        "name": "StreamingText",
         "props": [
           "text"
         ]
       },
       {
+        "path": "@/components/ui/chat-format",
+        "name": "Loader",
+        "props": [
+          "variant",
+          "decorative"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-format",
+        "name": "TextShimmer",
+        "props": [
+          "active"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
         "name": "Button",
-        "path": "@/components/ui/button",
         "props": [
           "type",
           "ref",
           "disabled",
           "variant",
-          "size",
           "onClick"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
         ]
       }
     ],
+    "implementation": "sml-streaming-text",
     "api": [
+      {
+        "name": "Response",
+        "path": "@/components/sml/streaming-text",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"stream\" | \"thinking\" | \"shimmer\"",
+            "optional": true,
+            "defaultValue": "\"stream\""
+          },
+          {
+            "name": "speed",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "1"
+          },
+          {
+            "name": "pace",
+            "type": "\"차분하게\" | \"빠르게\"",
+            "optional": true,
+            "defaultValue": "\"차분하게\""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "chunks",
+            "type": "string[]",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "StreamingText",
         "path": "@/components/ui/lab-text",
@@ -59,8 +119,71 @@
         ]
       },
       {
+        "name": "Loader",
+        "path": "@/components/ui/chat-format",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"search\" | \"ring\" | \"dots\" | \"pulse\" | \"skeleton\" | \"radial\"",
+            "optional": true,
+            "defaultValue": "\"ring\""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"불러오는 중…\""
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"lg\"",
+            "optional": true,
+            "defaultValue": "\"sm\""
+          },
+          {
+            "name": "decorative",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "active",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TextShimmer",
+        "path": "@/components/ui/chat-format",
+        "fields": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": false
+          },
+          {
+            "name": "active",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
         "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/sml/button",
         "fields": [
           {
             "name": "variant",
@@ -87,18 +210,8 @@
             "defaultValue": "false"
           },
           {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
             "name": "style",
             "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
             "optional": true
           },
           {
@@ -154,6 +267,23 @@
           {
             "name": "onClick",
             "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
             "optional": true
           }
         ]

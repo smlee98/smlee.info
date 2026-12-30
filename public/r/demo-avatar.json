@@ -3,16 +3,14 @@
   "name": "demo-avatar",
   "title": "Avatar",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/avatar.json"
+    "https://smlee.info/r/sml-avatar-group.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/avatar.tsx",
-      "content": "\"use client\"\n\nimport { UserRound } from \"lucide-react\"\n\nimport { Avatar, AvatarFallback, AvatarImage } from \"@/components/ui/avatar\"\n\nexport default function Example({\n  size = \"lg\",\n  square = false,\n  fallback = false,\n  src,\n  status = \"none\",\n}: {\n  size?: \"lg\" | \"default\" | \"sm\"\n  square?: boolean\n  fallback?: boolean\n  src?: string\n  status?: \"none\" | \"online\" | \"away\"\n} = {}) {\n  return (\n    <div className=\"flex items-center gap-3\">\n      <span className=\"relative inline-flex\">\n        <Avatar size={size} className={square ? \"rounded-xl\" : undefined}>\n          {!fallback && (\n            <AvatarImage\n              alt=\"푸른 산\"\n              src={\n                src ??\n                \"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%2394bcff'/%3E%3Ccircle cx='26' cy='13' r='6' fill='%23fffed2'/%3E%3Cpath d='M0 30 Q10 5 40 30V40H0' fill='%233c78ec'/%3E%3Cpath d='M0 38 Q20 20 40 23V40H0' fill='%23184088'/%3E%3C/svg%3E\"\n              }\n            />\n          )}\n          <AvatarFallback\n            role=\"img\"\n            aria-label=\"푸른 산\"\n            className=\"bg-blue-100 text-blue-900\"\n          >\n            산\n          </AvatarFallback>\n        </Avatar>\n        {status !== \"none\" && (\n          <span\n            role=\"img\"\n            aria-label={status === \"online\" ? \"온라인\" : \"자리 비움\"}\n            className={\n              status === \"online\"\n                ? \"absolute right-0 bottom-0 size-2.5 rounded-full bg-emerald-500 ring-2 ring-[color:var(--ui-avatar-surface,var(--background))]\"\n                : \"absolute right-0 bottom-0 size-2.5 rounded-full bg-amber-400 ring-2 ring-[color:var(--ui-avatar-surface,var(--background))]\"\n            }\n          />\n        )}\n      </span>\n      <Avatar>\n        <AvatarFallback className=\"bg-purple-100 text-purple-900\">\n          윤\n        </AvatarFallback>\n      </Avatar>\n      <Avatar size=\"sm\" className=\"rounded-lg\">\n        <AvatarFallback className=\"bg-muted text-muted-foreground ring-1 ring-border ring-inset\">\n          <UserRound aria-hidden size={16} />\n          <span className=\"sr-only\">기본 프로필</span>\n        </AvatarFallback>\n      </Avatar>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Participants } from \"@/components/sml/avatar-group\"\n\nexport default function Example({\n  size = \"lg\",\n  square = false,\n  fallback = false,\n  status = \"none\",\n  ...props\n}: Omit<\n  NonNullable<React.ComponentProps<typeof Participants>>,\n  \"initial\"\n> = {}) {\n  return (\n    <Participants\n      {...props}\n      size={size}\n      square={square}\n      fallback={fallback}\n      status={status}\n      initial=\"single\"\n    />\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/avatar.tsx"
     }
@@ -20,32 +18,141 @@
   "meta": {
     "usage": [
       {
-        "name": "Avatar",
-        "path": "@/components/ui/avatar",
+        "path": "@/components/sml/avatar-group",
+        "name": "Participants",
         "props": [
+          "size",
+          "square",
+          "fallback",
+          "status",
+          "initial"
+        ]
+      },
+      {
+        "path": "@/components/ui/avatar",
+        "name": "Avatar",
+        "props": [
+          "key",
+          "aria-hidden",
           "size",
           "className"
         ]
       },
       {
-        "name": "AvatarImage",
         "path": "@/components/ui/avatar",
+        "name": "AvatarFallback",
         "props": [
-          "alt",
-          "src"
+          "className"
         ]
       },
       {
-        "name": "AvatarFallback",
-        "path": "@/components/ui/avatar",
+        "path": "@/components/sml/button",
+        "name": "Button",
         "props": [
-          "role",
+          "variant",
+          "onClick"
+        ]
+      },
+      {
+        "path": "@/components/ui/popover",
+        "name": "Popover",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/popover",
+        "name": "PopoverTrigger",
+        "props": [
           "aria-label",
+          "aria-description",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/avatar",
+        "name": "AvatarGroup",
+        "props": [
+          "as",
+          "max"
+        ]
+      },
+      {
+        "path": "@/components/ui/popover",
+        "name": "PopoverContent",
+        "props": [
+          "aria-label",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/avatar",
+        "name": "AvatarImage",
+        "props": [
+          "src",
+          "alt"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
           "className"
         ]
       }
     ],
+    "implementation": "sml-avatar-group",
     "api": [
+      {
+        "name": "Participants",
+        "path": "@/components/sml/avatar-group",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"group\" | \"single\"",
+            "optional": true,
+            "defaultValue": "\"group\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\"",
+            "optional": true,
+            "defaultValue": "\"lg\""
+          },
+          {
+            "name": "square",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "fallback",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "status",
+            "type": "\"none\" | \"online\" | \"away\"",
+            "optional": true,
+            "defaultValue": "\"none\""
+          },
+          {
+            "name": "max",
+            "type": "2 | 4 | 3 | 5",
+            "optional": true,
+            "defaultValue": "3"
+          },
+          {
+            "name": "src",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "people",
+            "type": "readonly string[]",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "Avatar",
         "path": "@/components/ui/avatar",
@@ -79,6 +186,369 @@
           {
             "name": "ref",
             "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AvatarFallback",
+        "path": "@/components/ui/avatar",
+        "fields": [
+          {
+            "name": "delayMs",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/sml/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Popover",
+        "path": "@/components/ui/popover",
+        "fields": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "modal",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "PopoverTrigger",
+        "path": "@/components/ui/popover",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AvatarGroup",
+        "path": "@/components/ui/avatar",
+        "fields": [
+          {
+            "name": "max",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "as",
+            "type": "\"div\" | \"span\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement> | Ref<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement> | MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "PopoverContent",
+        "path": "@/components/ui/popover",
+        "fields": [
+          {
+            "name": "sideOffset",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "8"
+          },
+          {
+            "name": "align",
+            "type": "\"center\" | \"start\" | \"end\"",
+            "optional": true,
+            "defaultValue": "\"center\""
+          },
+          {
+            "name": "collisionPadding",
+            "type": "number | Partial<Record<\"top\" | \"right\" | \"bottom\" | \"left\", number>>",
+            "optional": true,
+            "defaultValue": "12"
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "side",
+            "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+            "optional": true
+          },
+          {
+            "name": "alignOffset",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "arrowPadding",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "avoidCollisions",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "collisionBoundary",
+            "type": "Boundary | Boundary[]",
+            "optional": true
+          },
+          {
+            "name": "sticky",
+            "type": "\"partial\" | \"always\"",
+            "optional": true
+          },
+          {
+            "name": "hideWhenDetached",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "updatePositionStrategy",
+            "type": "\"always\" | \"optimized\"",
+            "optional": true
+          },
+          {
+            "name": "onCloseAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "((event: PointerDownOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onFocusOutside",
+            "type": "((event: FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onInteractOutside",
+            "type": "((event: PointerDownOutsideEvent | FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "deferPointerDownOutside",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
             "optional": true
           }
         ]
@@ -130,42 +600,18 @@
         ]
       },
       {
-        "name": "AvatarFallback",
-        "path": "@/components/ui/avatar",
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
         "fields": [
           {
-            "name": "delayMs",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "role",
-            "type": "AriaRole",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
           },
           {
             "name": "className",
             "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLSpanElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLSpanElement>",
             "optional": true
           }
         ]

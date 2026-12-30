@@ -4,18 +4,46 @@
   "title": "FloatingTOC",
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
-  "registryDependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/sml-floating-toc.json"
+  ],
   "files": [
     {
       "path": "src/features/system/examples/floating-toc.tsx",
-      "content": "\"use client\"\n\nimport { useId, useLayoutEffect, useRef, useState } from \"react\"\n\nconst chapters = [\n  { label: \"개요\", text: \"작업에 필요한 화면과 도구를 한곳에서 확인해요.\" },\n  {\n    label: \"설치와 초기 설정\",\n    text: \"설치한 컴포넌트는 프로젝트에서 바로 편집할 수 있어요.\",\n  },\n  {\n    label: \"사용 방법\",\n    text: \"전달한 값에 따라 어떤 상태가 바뀌는지 확인해요.\",\n  },\n]\n\nexport default function Example() {\n  const id = useId()\n  const container = useRef<HTMLDivElement>(null)\n  const [active, setActive] = useState(0)\n  const navigation = useRef<HTMLElement>(null)\n  useLayoutEffect(() => {\n    const nav = navigation.current\n    const current = nav?.querySelector<HTMLAnchorElement>(\n      'a[aria-current=\"location\"]'\n    )\n    if (!nav || !current) return\n    const position = () => {\n      nav.style.setProperty(\"--anchor-y\", current.offsetTop + \"px\")\n      nav.style.setProperty(\"--anchor-height\", current.offsetHeight + \"px\")\n    }\n    position()\n    const resize = new ResizeObserver(position)\n    resize.observe(nav)\n    for (const link of nav.querySelectorAll(\"a\")) resize.observe(link)\n    return () => resize.disconnect()\n  }, [active])\n  const chapterId = (index: number) => id + \"-\" + index\n  return (\n    <div className=\"w-full max-w-72 overflow-hidden rounded-2xl border border-border/70 bg-popover shadow-(--ui-shadow-card)\">\n      <p className=\"border-b border-border/70 px-3 py-2.5 text-xs font-medium text-muted-foreground\">\n        컴포넌트 가이드\n      </p>\n      <div className=\"grid min-w-0 grid-cols-[minmax(0,1fr)_5.5rem]\">\n        <div\n          ref={container}\n          className=\"h-44 snap-y snap-proximity overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring\"\n          tabIndex={0}\n          aria-label=\"문서\"\n          onScroll={(e) => {\n            const root = e.currentTarget\n            const top = root.getBoundingClientRect().top\n            setActive(\n              Array.from(root.children).reduce(\n                (current, section, i) =>\n                  section.getBoundingClientRect().top <= top + 24 ? i : current,\n                0\n              )\n            )\n          }}\n        >\n          {chapters.map(({ label, text }, i) => (\n            <section\n              key={label}\n              id={chapterId(i)}\n              className=\"min-h-full snap-start space-y-2 px-3 py-4 text-sm wrap-anywhere break-keep\"\n            >\n              <p className=\"text-xs font-medium text-muted-foreground tabular-nums\">\n                {String(i + 1).padStart(2, \"0\")}\n              </p>\n              <h3 className=\"font-semibold\">{label}</h3>\n              <p className=\"text-xs leading-5 text-muted-foreground\">{text}</p>\n            </section>\n          ))}\n        </div>\n        <nav\n          ref={navigation}\n          className=\"relative grid content-start gap-1 border-s border-border/70 p-1.5 text-xs before:absolute before:-start-px before:top-0 before:h-(--anchor-height) before:w-0.5 before:translate-y-(--anchor-y) before:rounded-full before:bg-(--ui-action,var(--primary)) before:transition-[height,translate] before:duration-200 before:ease-out motion-reduce:before:transition-none\"\n          aria-label=\"목차\"\n        >\n          {chapters.map(({ label }, i) => (\n            <a\n              href={\"#\" + chapterId(i)}\n              key={label}\n              data-slot=\"toc-link\"\n              aria-current={active === i ? \"location\" : undefined}\n              className=\"grid min-h-10 items-center rounded-lg px-2 py-2 leading-4 font-medium text-balance wrap-anywhere break-keep text-muted-foreground hover:bg-muted/60 hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-[current=location]:font-semibold aria-[current=location]:text-foreground\"\n              onClick={(e) => {\n                e.preventDefault()\n                const root = container.current\n                const section = root?.children[i]\n                if (root && section) {\n                  root.scrollTop +=\n                    section.getBoundingClientRect().top -\n                    root.getBoundingClientRect().top\n                  setActive(i)\n                }\n              }}\n            >\n              {label}\n            </a>\n          ))}\n        </nav>\n      </div>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Article } from \"@/components/sml/floating-toc\"\n\nexport default function Example(\n  props: Omit<NonNullable<React.ComponentProps<typeof Article>>, \"initial\"> = {}\n) {\n  return <Article {...props} />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/floating-toc.tsx"
     }
   ],
   "meta": {
-    "usage": [],
-    "api": []
+    "usage": [
+      {
+        "path": "@/components/sml/floating-toc",
+        "name": "Article",
+        "props": []
+      }
+    ],
+    "implementation": "sml-floating-toc",
+    "api": [
+      {
+        "name": "Article",
+        "path": "@/components/sml/floating-toc",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"header\" | \"toc\" | \"reveal\" | \"shadow\"",
+            "optional": true,
+            "defaultValue": "\"toc\""
+          },
+          {
+            "name": "progress",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          }
+        ]
+      }
+    ]
   },
   "type": "registry:block"
 }

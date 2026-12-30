@@ -19,7 +19,7 @@
       "inset": "4px auto 4px 0",
       "border-radius": "12.5px",
       "background": "var(--card)",
-      "box-shadow": "0 1px 4px rgb(15 30 60 / 12%),\n    0 0 0 0.5px rgb(15 30 60 / 5%)"
+      "box-shadow": "0 1px 3px rgb(15 30 60 / 10%),\n    0 0 0 0.5px rgb(15 30 60 / 5%)"
     },
     "[data-sml-segment][data-dragging] button": {
       "color": "var(--muted-foreground)"
@@ -108,6 +108,12 @@
         "scale": "1",
         "transition": "none"
       }
+    },
+    "[data-sml-segment] [data-slot=\"toggle-group-item\"]": {
+      "min-height": "38px"
+    },
+    "[data-sml-slider] [data-slot=\"slider-thumb\"][data-held]": {
+      "z-index": "2"
     }
   },
   "type": "registry:style"

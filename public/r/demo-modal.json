@@ -3,22 +3,15 @@
   "name": "demo-modal",
   "title": "Modal",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react",
-    "sonner"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/dialog.json",
-    "https://smlee.info/r/input.json",
-    "https://smlee.info/r/sonner.json",
-    "https://smlee.info/r/textarea.json",
-    "https://smlee.info/r/use-toast-options.json"
+    "https://smlee.info/r/sml-modal.json",
+    "https://smlee.info/r/sonner.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/modal.tsx",
-      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { Pencil } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogFooter,\n  DialogHeader,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport { Input } from \"@/components/ui/input\"\nimport { Textarea } from \"@/components/ui/textarea\"\n\nfunction trackViewport(panel: HTMLDivElement | null) {\n  const viewport = window.visualViewport\n  if (!panel || !viewport) return\n  function update() {\n    panel?.style.setProperty(\"--view-top\", (viewport?.offsetTop ?? 0) + \"px\")\n    panel?.style.setProperty(\n      \"--view-height\",\n      (viewport?.height ?? window.innerHeight) + \"px\"\n    )\n  }\n  update()\n  viewport.addEventListener(\"resize\", update)\n  viewport.addEventListener(\"scroll\", update)\n  return () => {\n    viewport.removeEventListener(\"resize\", update)\n    viewport.removeEventListener(\"scroll\", update)\n  }\n}\n\nexport default function Example({\n  backdrop = \"opaque\",\n  width = 360,\n  placement = \"center\",\n}: {\n  backdrop?: \"opaque\" | \"blur\" | \"transparent\"\n  width?: 360 | 420 | 512\n  placement?: \"center\" | \"top\" | \"bottom\"\n} = {}) {\n  const [name, setName] = useState(\"이승민\")\n  const [open, setOpen] = useState(false)\n  const [draft, edit] = useState(name)\n  const [intro, saveIntro] = useState(\"\")\n  const [description, setDescription] = useState(\"\")\n  const saved = useRef(false)\n  const options = useToastOptions()\n  return (\n    <Dialog\n      open={open}\n      onOpenChange={(next) => {\n        if (next) {\n          saved.current = false\n          edit(name)\n          setDescription(intro)\n        }\n        setOpen(next)\n      }}\n    >\n      <DialogTrigger asChild>\n        <Button\n          variant=\"ghost\"\n          aria-label=\"프로필 보기\"\n          className=\"h-auto gap-3 rounded-2xl px-3 py-2\"\n        >\n          <span\n            aria-hidden\n            className=\"grid size-10 place-items-center rounded-full bg-sky-100 text-base font-semibold text-sky-900\"\n          >\n            {Array.from(name)[0]}\n          </span>\n          <span className=\"grid min-w-0 gap-0.5 text-start\">\n            <strong className=\"max-w-32 truncate\">{name}</strong>\n            <span className=\"max-w-40 truncate text-xs text-muted-foreground\">\n              {intro || \"프로필 편집\"}\n            </span>\n          </span>\n          <Pencil className=\"ms-2 text-muted-foreground\" />\n        </Button>\n      </DialogTrigger>\n      <DialogContent\n        overlayVariant={backdrop}\n        ref={trackViewport}\n        className=\"flex max-h-[calc(var(--view-height,100dvh)-2rem)] flex-col gap-4 p-5\"\n        style={{\n          maxWidth: \"min(calc(100% - 2rem), \" + width + \"px)\",\n          top:\n            placement === \"center\"\n              ? \"calc(var(--view-top,0px) + var(--view-height,100dvh) / 2)\"\n              : placement === \"top\"\n                ? \"calc(var(--view-top,0px) + 1rem)\"\n                : \"calc(var(--view-top,0px) + var(--view-height,100dvh) - 1rem)\",\n          translate:\n            placement === \"center\"\n              ? undefined\n              : placement === \"top\"\n                ? \"-50% 0\"\n                : \"-50% -100%\",\n        }}\n      >\n        <DialogHeader>\n          <DialogTitle>내 프로필</DialogTitle>\n          <DialogDescription>\n            팀원에게 보이는 이름과 소개를 바꿔요.\n          </DialogDescription>\n        </DialogHeader>\n        <form\n          className=\"flex min-h-0 flex-col gap-3\"\n          onSubmit={(event) => {\n            event.preventDefault()\n            if (draft.trim() && !saved.current) {\n              saved.current = true\n              saveIntro(description.trim())\n              toast.success(\"프로필을 저장했어요.\", options(\"profile\"))\n              setName(draft.trim())\n              setOpen(false)\n            }\n          }}\n        >\n          <div className=\"-mx-1 grid min-h-16 gap-4 overflow-y-auto overscroll-contain p-1\">\n            <label className=\"grid gap-2 text-sm font-medium\">\n              이름\n              <Input\n                required\n                aria-invalid={!draft.trim() || undefined}\n                maxLength={24}\n                value={draft}\n                onChange={(event) => edit(event.target.value)}\n              />\n            </label>\n            {!draft.trim() && (\n              <p\n                role=\"alert\"\n                className=\"text-xs text-(--ui-error-text,var(--destructive))\"\n              >\n                표시할 이름을 입력해 주세요.\n              </p>\n            )}\n            <label className=\"grid gap-2 text-sm font-medium\">\n              한 줄 소개\n              <Textarea\n                rows={2}\n                maxLength={100}\n                value={description}\n                onChange={(e) => setDescription(e.target.value)}\n                placeholder=\"어떤 일을 하는지 알려 주세요.\"\n                className=\"max-h-40 min-h-20 resize-none\"\n              />\n            </label>\n          </div>\n          <DialogFooter className=\"shrink-0 flex-row justify-end pt-1\">\n            <DialogClose asChild>\n              <Button type=\"button\" variant=\"secondary\">\n                취소\n              </Button>\n            </DialogClose>\n            <Button type=\"submit\" disabled={!draft.trim()}>\n              저장\n            </Button>\n          </DialogFooter>\n        </form>\n      </DialogContent>\n    </Dialog>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { EditDialog } from \"@/components/sml/modal\"\n\nexport default function Example({\n  backdrop = \"opaque\",\n  width = 360,\n  placement = \"center\",\n  ...props\n}: Omit<NonNullable<React.ComponentProps<typeof EditDialog>>, \"initial\"> = {}) {\n  return (\n    <EditDialog\n      {...props}\n      backdrop={backdrop}\n      width={width}\n      placement={placement}\n    />\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/modal.tsx"
     }
@@ -26,34 +19,43 @@
   "meta": {
     "usage": [
       {
-        "name": "Dialog",
+        "path": "@/components/sml/modal",
+        "name": "EditDialog",
+        "props": [
+          "backdrop",
+          "width",
+          "placement"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
+        "name": "Button",
+        "props": [
+          "variant",
+          "onClick",
+          "aria-label",
+          "type",
+          "disabled"
+        ]
+      },
+      {
         "path": "@/components/ui/dialog",
+        "name": "Dialog",
         "props": [
           "open",
           "onOpenChange"
         ]
       },
       {
-        "name": "DialogTrigger",
         "path": "@/components/ui/dialog",
+        "name": "DialogTrigger",
         "props": [
           "asChild"
         ]
       },
       {
-        "name": "Button",
-        "path": "@/components/ui/button",
-        "props": [
-          "variant",
-          "aria-label",
-          "className",
-          "type",
-          "disabled"
-        ]
-      },
-      {
-        "name": "DialogContent",
         "path": "@/components/ui/dialog",
+        "name": "DialogContent",
         "props": [
           "overlayVariant",
           "ref",
@@ -62,23 +64,23 @@
         ]
       },
       {
+        "path": "@/components/ui/dialog",
         "name": "DialogHeader",
-        "path": "@/components/ui/dialog",
         "props": []
       },
       {
+        "path": "@/components/ui/dialog",
         "name": "DialogTitle",
-        "path": "@/components/ui/dialog",
         "props": []
       },
       {
+        "path": "@/components/ui/dialog",
         "name": "DialogDescription",
-        "path": "@/components/ui/dialog",
         "props": []
       },
       {
-        "name": "Input",
         "path": "@/components/ui/input",
+        "name": "Input",
         "props": [
           "required",
           "aria-invalid",
@@ -88,8 +90,8 @@
         ]
       },
       {
-        "name": "Textarea",
         "path": "@/components/ui/textarea",
+        "name": "Textarea",
         "props": [
           "rows",
           "maxLength",
@@ -100,21 +102,203 @@
         ]
       },
       {
-        "name": "DialogFooter",
         "path": "@/components/ui/dialog",
+        "name": "DialogFooter",
         "props": [
           "className"
         ]
       },
       {
-        "name": "DialogClose",
         "path": "@/components/ui/dialog",
+        "name": "DialogClose",
         "props": [
           "asChild"
         ]
+      },
+      {
+        "path": "@/components/ui/alert-dialog",
+        "name": "AlertDialog",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/alert-dialog",
+        "name": "AlertDialogTrigger",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "path": "@/components/ui/alert-dialog",
+        "name": "AlertDialogContent",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/alert-dialog",
+        "name": "AlertDialogTitle",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/alert-dialog",
+        "name": "AlertDialogDescription",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/alert-dialog",
+        "name": "AlertDialogFooter",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/alert-dialog",
+        "name": "AlertDialogCancel",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/alert-dialog",
+        "name": "AlertDialogAction",
+        "props": [
+          "className",
+          "variant",
+          "onClick"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
+        ]
       }
     ],
+    "implementation": "sml-modal",
     "api": [
+      {
+        "name": "EditDialog",
+        "path": "@/components/sml/modal",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"profile\" | \"draft\"",
+            "optional": true,
+            "defaultValue": "\"profile\""
+          },
+          {
+            "name": "backdrop",
+            "type": "\"opaque\" | \"blur\" | \"transparent\"",
+            "optional": true,
+            "defaultValue": "\"opaque\""
+          },
+          {
+            "name": "width",
+            "type": "360 | 420 | 512",
+            "optional": true,
+            "defaultValue": "360"
+          },
+          {
+            "name": "placement",
+            "type": "\"center\" | \"top\" | \"bottom\"",
+            "optional": true,
+            "defaultValue": "\"center\""
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/sml/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "Dialog",
         "path": "@/components/ui/dialog",
@@ -183,106 +367,6 @@
           {
             "name": "ref",
             "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Button",
-        "path": "@/components/ui/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
             "optional": true
           }
         ]
@@ -599,6 +683,11 @@
             "optional": true
           },
           {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
             "name": "onInput",
             "type": "React.InputEventHandler<HTMLInputElement>",
             "optional": true
@@ -815,6 +904,331 @@
           {
             "name": "ref",
             "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AlertDialog",
+        "path": "@/components/ui/alert-dialog",
+        "fields": [
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AlertDialogTrigger",
+        "path": "@/components/ui/alert-dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AlertDialogContent",
+        "path": "@/components/ui/alert-dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onCloseAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onFocusOutside",
+            "type": "((event: FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "deferPointerDownOutside",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AlertDialogTitle",
+        "path": "@/components/ui/alert-dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLHeadingElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLHeadingElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AlertDialogDescription",
+        "path": "@/components/ui/alert-dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLParagraphElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLParagraphElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AlertDialogFooter",
+        "path": "@/components/ui/alert-dialog",
+        "fields": [
+          {
+            "name": "showCloseButton",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AlertDialogCancel",
+        "path": "@/components/ui/alert-dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AlertDialogAction",
+        "path": "@/components/ui/alert-dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
             "optional": true
           }
         ]

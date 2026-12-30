@@ -57,7 +57,7 @@ export default function Example() {
     <section
       data-block-preview="payment-methods"
       aria-labelledby={id}
-      className="studio-block studio-block-padded max-w-[26rem] text-sm"
+      className="mx-auto w-full max-w-[32rem] min-w-0 py-4 text-sm [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11"
     >
       <header className="flex items-center gap-2.5">
         <span className="studio-block-icon grid">
@@ -69,16 +69,23 @@ export default function Example() {
             id={id}
             ref={heading}
             tabIndex={-1}
-            className="text-base/5 font-semibold tracking-tight outline-none"
+            className="text-xl/7 font-semibold tracking-tight outline-none"
           >
             결제 수단
           </h3>
         </div>
         <Badge variant="secondary">시연</Badge>
       </header>
-      <p className="mt-4 mb-3 text-[13px]/5 break-keep text-muted-foreground">
+      <p className="mt-5 mb-4 text-base/6 break-keep">
         기본 카드로 다음 구독료를 결제해요.
       </p>
+      <div className="mb-4 border-l-2 border-primary ps-3 text-sm/6">
+        다음 결제에 사용할 카드
+        <p className="text-lg font-semibold">
+          {cards.find((c) => c.id === primary)?.name} ·{" "}
+          {cards.find((c) => c.id === primary)?.last}
+        </p>
+      </div>
       <RadioGroup
         aria-label="결제 카드 선택"
         value={value}
@@ -114,14 +121,14 @@ export default function Example() {
               <CreditCard className="size-3.5" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block font-medium">{card.name}</span>
+              <span className="block text-[15px] font-medium">{card.name}</span>
               <span className="block text-xs text-muted-foreground tabular-nums">
                 •••• {card.last}
               </span>
             </span>
             {card.id === primary && (
               <span className="shrink-0">
-                <Badge variant="secondary" className="text-[10px]">
+                <Badge variant="secondary" className="text-xs">
                   기본 카드
                 </Badge>
               </span>
@@ -129,7 +136,7 @@ export default function Example() {
           </label>
         ))}
       </RadioGroup>
-      <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-border/65 pt-3">
+      <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-border/65 pt-4">
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button

@@ -3,17 +3,15 @@
   "name": "demo-navbar",
   "title": "Navbar",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/sheet.json"
+    "https://smlee.info/r/sml-inbox-flow.json",
+    "https://smlee.info/r/sonner.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/navbar.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { ArrowUpRight, Layers3, Menu } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Sheet,\n  SheetClose,\n  SheetContent,\n  SheetDescription,\n  SheetHeader,\n  SheetTitle,\n  SheetTrigger,\n} from \"@/components/ui/sheet\"\n\nconst descriptions = {\n  홈: \"새 문서와 최근 작업을 찾아요.\",\n  블로그: \"만들면서 배운 내용을 기록해요.\",\n  컴포넌트: \"화면을 만드는 재사용 UI를 살펴봐요.\",\n}\ntype Section = keyof typeof descriptions\nconst sections = Object.keys(descriptions) as Section[]\n\nexport default function Example() {\n  const [section, select] = useState<Section>(\"컴포넌트\")\n  return (\n    <div className=\"@container/nav w-full max-w-md rounded-2xl border border-border/70 bg-popover shadow-(--ui-shadow-card)\">\n      <nav\n        aria-label=\"사이트 메뉴\"\n        className=\"flex min-h-12 flex-wrap items-center gap-x-1 border-b border-border/70 px-2\"\n      >\n        <button\n          type=\"button\"\n          onClick={() => select(\"홈\")}\n          aria-current={section === \"홈\" ? \"page\" : undefined}\n          className=\"me-auto flex min-h-8 items-center gap-1.5 rounded-lg px-1.5 text-sm font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:text-[var(--ui-secondary-fg,var(--foreground))]\"\n        >\n          <Layers3 className=\"size-4\" aria-hidden />\n          Studio\n        </button>\n        {sections\n          .filter((label) => label !== \"홈\")\n          .map((label) => (\n            <button\n              type=\"button\"\n              key={label}\n              onClick={() => select(label)}\n              aria-current={section === label ? \"page\" : undefined}\n              className=\"hidden min-h-8 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:bg-muted aria-[current=page]:text-foreground motion-reduce:transition-none @min-[22rem]/nav:inline-flex @min-[22rem]/nav:items-center\"\n            >\n              {label}\n            </button>\n          ))}\n        <Sheet>\n          <SheetTrigger asChild>\n            <Button\n              className=\"@min-[22rem]/nav:hidden\"\n              size=\"icon-sm\"\n              variant=\"ghost\"\n              aria-label=\"메뉴 열기\"\n            >\n              <Menu />\n            </Button>\n          </SheetTrigger>\n          <SheetContent>\n            <SheetHeader>\n              <SheetTitle>Studio</SheetTitle>\n              <SheetDescription>\n                예제에서 둘러볼 페이지를 골라요.\n              </SheetDescription>\n            </SheetHeader>\n            <div className=\"grid gap-1 px-4\">\n              {sections.map((label) => (\n                <SheetClose asChild key={label}>\n                  <button\n                    type=\"button\"\n                    onClick={() => select(label)}\n                    className=\"flex min-h-11 items-center justify-between gap-2 rounded-xl px-3 text-start text-sm hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-ring aria-[current=page]:bg-muted\"\n                    aria-current={section === label ? \"page\" : undefined}\n                  >\n                    {label}\n                    <ArrowUpRight className=\"size-3.5\" aria-hidden />\n                  </button>\n                </SheetClose>\n              ))}\n            </div>\n          </SheetContent>\n        </Sheet>\n      </nav>\n      <div\n        role=\"status\"\n        className=\"grid min-h-20 content-center gap-1 px-3 py-2.5\"\n      >\n        <p className=\"text-sm font-semibold\">{section} 미리보기</p>\n        <p className=\"text-xs leading-5 text-muted-foreground\">\n          {descriptions[section]}\n        </p>\n      </div>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport Flow from \"@/components/sml/inbox-flow\"\n\nexport default function Example(props: Record<string, never> = {}) {\n  return <Flow {...props} entry=\"navbar\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/navbar.tsx"
     }
@@ -21,129 +19,84 @@
   "meta": {
     "usage": [
       {
-        "name": "Sheet",
-        "path": "@/components/ui/sheet",
-        "props": []
-      },
-      {
-        "name": "SheetTrigger",
-        "path": "@/components/ui/sheet",
-        "props": [
-          "asChild"
-        ]
-      },
-      {
-        "name": "Button",
         "path": "@/components/ui/button",
+        "name": "Button",
         "props": [
-          "className",
+          "type",
           "size",
           "variant",
-          "aria-label"
+          "aria-disabled",
+          "onClick",
+          "className"
         ]
       },
       {
-        "name": "SheetContent",
-        "path": "@/components/ui/sheet",
-        "props": []
-      },
-      {
-        "name": "SheetHeader",
-        "path": "@/components/ui/sheet",
-        "props": []
-      },
-      {
-        "name": "SheetTitle",
-        "path": "@/components/ui/sheet",
-        "props": []
-      },
-      {
-        "name": "SheetDescription",
-        "path": "@/components/ui/sheet",
-        "props": []
-      },
-      {
-        "name": "SheetClose",
-        "path": "@/components/ui/sheet",
+        "path": "@/components/ui/tabs",
+        "name": "Tabs",
         "props": [
-          "asChild",
-          "key"
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "path": "@/components/ui/tabs",
+        "name": "TabsList",
+        "props": [
+          "variant",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/tabs",
+        "name": "TabsTrigger",
+        "props": [
+          "value",
+          "ref"
+        ]
+      },
+      {
+        "path": "@/components/ui/badge",
+        "name": "Badge",
+        "props": [
+          "variant",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/tabs",
+        "name": "TabsContent",
+        "props": [
+          "value",
+          "key",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/collapsible",
+        "name": "Collapsible",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "path": "@/components/ui/collapsible",
+        "name": "CollapsibleTrigger",
+        "props": [
+          "id",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/collapsible",
+        "name": "CollapsibleContent",
+        "props": [
+          "className"
         ]
       }
     ],
+    "implementation": "sml-inbox-flow",
     "api": [
-      {
-        "name": "Sheet",
-        "path": "@/components/ui/sheet",
-        "fields": [
-          {
-            "name": "open",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "defaultOpen",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "onOpenChange",
-            "type": "((open: boolean) => void)",
-            "optional": true
-          },
-          {
-            "name": "modal",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "SheetTrigger",
-        "path": "@/components/ui/sheet",
-        "fields": [
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
       {
         "name": "Button",
         "path": "@/components/ui/button",
@@ -188,31 +141,6 @@
             "optional": true
           },
           {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
             "name": "ref",
             "type": "React.Ref<HTMLButtonElement>",
             "optional": true
@@ -245,20 +173,204 @@
         ]
       },
       {
-        "name": "SheetContent",
-        "path": "@/components/ui/sheet",
+        "name": "Tabs",
+        "path": "@/components/ui/tabs",
         "fields": [
           {
-            "name": "side",
-            "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
             "optional": true,
-            "defaultValue": "\"right\""
+            "defaultValue": "\"horizontal\""
           },
           {
-            "name": "showCloseButton",
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "activationMode",
+            "type": "\"manual\" | \"automatic\"",
+            "optional": true
+          },
+          {
+            "name": "asChild",
             "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TabsList",
+        "path": "@/components/ui/tabs",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"line\" | \"default\"",
             "optional": true,
-            "defaultValue": "true"
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TabsTrigger",
+        "path": "@/components/ui/tabs",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"default\" | \"secondary\" | \"outline\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"danger\" | null",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TabsContent",
+        "path": "@/components/ui/tabs",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
           },
           {
             "name": "forceMount",
@@ -271,41 +383,6 @@
             "optional": true
           },
           {
-            "name": "onOpenAutoFocus",
-            "type": "((event: Event) => void)",
-            "optional": true
-          },
-          {
-            "name": "onCloseAutoFocus",
-            "type": "((event: Event) => void)",
-            "optional": true
-          },
-          {
-            "name": "onEscapeKeyDown",
-            "type": "((event: KeyboardEvent) => void)",
-            "optional": true
-          },
-          {
-            "name": "onPointerDownOutside",
-            "type": "((event: PointerDownOutsideEvent) => void)",
-            "optional": true
-          },
-          {
-            "name": "onFocusOutside",
-            "type": "((event: FocusOutsideEvent) => void)",
-            "optional": true
-          },
-          {
-            "name": "onInteractOutside",
-            "type": "((event: PointerDownOutsideEvent | FocusOutsideEvent) => void)",
-            "optional": true
-          },
-          {
-            "name": "deferPointerDownOutside",
-            "type": "boolean",
-            "optional": true
-          },
-          {
             "name": "className",
             "type": "string",
             "optional": true
@@ -328,12 +405,32 @@
         ]
       },
       {
-        "name": "SheetHeader",
-        "path": "@/components/ui/sheet",
+        "name": "Collapsible",
+        "path": "@/components/ui/collapsible",
         "fields": [
           {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
             "optional": true
           },
           {
@@ -343,23 +440,28 @@
           },
           {
             "name": "children",
-            "type": "React.ReactNode",
+            "type": "ReactNode",
             "optional": true
           },
           {
             "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
             "optional": true
           }
         ]
       },
       {
-        "name": "SheetTitle",
-        "path": "@/components/ui/sheet",
+        "name": "CollapsibleTrigger",
+        "path": "@/components/ui/collapsible",
         "fields": [
           {
-            "name": "tabIndex",
-            "type": "number",
+            "name": "id",
+            "type": "string",
             "optional": true
           },
           {
@@ -374,74 +476,12 @@
           },
           {
             "name": "children",
-            "type": "React.ReactNode",
+            "type": "ReactNode",
             "optional": true
           },
           {
             "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLHeadingElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLHeadingElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "SheetDescription",
-        "path": "@/components/ui/sheet",
-        "fields": [
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLParagraphElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLParagraphElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "SheetClose",
-        "path": "@/components/ui/sheet",
-        "fields": [
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "type": "MouseEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
@@ -456,12 +496,49 @@
           },
           {
             "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CollapsibleContent",
+        "path": "@/components/ui/collapsible",
+        "fields": [
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
             "optional": true
           }
         ]
       }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

@@ -3,20 +3,15 @@
   "name": "demo-pressable-feedback",
   "title": "PressableFeedback",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react",
-    "sonner"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/sonner.json",
-    "https://smlee.info/r/use-pending-focus.json",
-    "https://smlee.info/r/use-toast-options.json"
+    "https://smlee.info/r/sml-button-examples.json",
+    "https://smlee.info/r/sonner.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/pressable-feedback.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\nimport { RotateCcw, Send } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { usePendingFocus } from \"@/hooks/use-pending-focus\"\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\n\nexport default function Example() {\n  const toastOptions = useToastOptions()\n  const [pending, setPending] = useState(false)\n  const [count, setCount] = useState(0)\n  const rememberFocus = usePendingFocus(pending)\n  useEffect(() => {\n    if (!pending) return\n    const timer = setTimeout(() => {\n      setCount((v) => v + 1)\n      setPending(false)\n      toast.success(\"메시지를 보냈어요.\", toastOptions())\n    }, 900)\n    return () => clearTimeout(timer)\n  }, [pending, toastOptions])\n  return (\n    <div className=\"flex w-full max-w-64 items-center gap-2\">\n      <Button\n        className=\"flex-1\"\n        loading={pending}\n        onClick={(event) => {\n          // Captured touch can dispatch click on its original target after dragging out.\n          const rect = event.currentTarget.getBoundingClientRect()\n          if (\n            event.detail &&\n            (event.clientX < rect.left ||\n              event.clientX > rect.right ||\n              event.clientY < rect.top ||\n              event.clientY > rect.bottom)\n          )\n            return\n          rememberFocus(event.currentTarget)\n          setPending(true)\n        }}\n      >\n        <Send /> 보내기\n        {count > 0 && <span className=\"tabular-nums\">{count}건</span>}\n      </Button>\n      <Button\n        aria-label=\"초기화\"\n        size=\"icon\"\n        variant=\"outline\"\n        disabled={pending || count === 0}\n        onClick={() => setCount(0)}\n      >\n        <RotateCcw />\n      </Button>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nexport { PressExample as default } from \"@/components/sml/button-examples\"\n",
       "type": "registry:component",
       "target": "@components/examples/pressable-feedback.tsx"
     }
@@ -24,23 +19,85 @@
   "meta": {
     "usage": [
       {
+        "path": "@/components/sml/button",
         "name": "Button",
-        "path": "@/components/ui/button",
         "props": [
+          "type",
+          "aria-label",
+          "variant",
+          "size",
           "className",
+          "style",
+          "aria-busy",
+          "disabled",
           "loading",
           "onClick",
-          "aria-label",
-          "size",
-          "variant",
-          "disabled"
+          "ref"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/button-group",
+        "name": "ButtonGroup",
+        "props": [
+          "aria-label"
+        ]
+      },
+      {
+        "path": "@/components/ui/button-group",
+        "name": "ButtonGroupSeparator",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/dropdown-menu",
+        "name": "DropdownMenu",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/dropdown-menu",
+        "name": "DropdownMenuTrigger",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "path": "@/components/ui/dropdown-menu",
+        "name": "DropdownMenuContent",
+        "props": [
+          "align"
+        ]
+      },
+      {
+        "path": "@/components/ui/dropdown-menu",
+        "name": "DropdownMenuItem",
+        "props": [
+          "key",
+          "onSelect"
+        ]
+      },
+      {
+        "path": "@/components/ui/close-button",
+        "name": "CloseButton",
+        "props": [
+          "ref",
+          "className",
+          "onClick"
         ]
       }
     ],
+    "implementation": "sml-button-examples",
     "api": [
       {
         "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/sml/button",
         "fields": [
           {
             "name": "variant",
@@ -67,18 +124,8 @@
             "defaultValue": "false"
           },
           {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
             "name": "style",
             "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
             "optional": true
           },
           {
@@ -134,6 +181,404 @@
           {
             "name": "onClick",
             "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ButtonGroup",
+        "path": "@/components/ui/button-group",
+        "fields": [
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\" | null",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ButtonGroupSeparator",
+        "path": "@/components/ui/button-group",
+        "fields": [
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true,
+            "defaultValue": "\"vertical\""
+          },
+          {
+            "name": "decorative",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DropdownMenu",
+        "path": "@/components/ui/dropdown-menu",
+        "fields": [
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "modal",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DropdownMenuTrigger",
+        "path": "@/components/ui/dropdown-menu",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DropdownMenuContent",
+        "path": "@/components/ui/dropdown-menu",
+        "fields": [
+          {
+            "name": "sideOffset",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "4"
+          },
+          {
+            "name": "align",
+            "type": "\"center\" | \"start\" | \"end\"",
+            "optional": true,
+            "defaultValue": "\"start\""
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "side",
+            "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+            "optional": true
+          },
+          {
+            "name": "alignOffset",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "arrowPadding",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "avoidCollisions",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "collisionBoundary",
+            "type": "Boundary | Boundary[]",
+            "optional": true
+          },
+          {
+            "name": "collisionPadding",
+            "type": "number | Partial<Record<\"top\" | \"right\" | \"bottom\" | \"left\", number>>",
+            "optional": true
+          },
+          {
+            "name": "sticky",
+            "type": "\"partial\" | \"always\"",
+            "optional": true
+          },
+          {
+            "name": "hideWhenDetached",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "updatePositionStrategy",
+            "type": "\"always\" | \"optimized\"",
+            "optional": true
+          },
+          {
+            "name": "onCloseAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "((event: PointerDownOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onFocusOutside",
+            "type": "((event: FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onInteractOutside",
+            "type": "((event: PointerDownOutsideEvent | FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DropdownMenuItem",
+        "path": "@/components/ui/dropdown-menu",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"default\" | \"destructive\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "onSelect",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "textValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "inset",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CloseButton",
+        "path": "@/components/ui/close-button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
             "optional": true
           }
         ]

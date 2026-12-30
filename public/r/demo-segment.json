@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/segment.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Segment, SegmentItem } from \"@/components/sml/segment\"\n\nconst periods = {\n  day: { label: \"하루\", range: \"12.23\", count: 6 },\n  week: { label: \"최근 7일\", range: \"12.17–12.23\", count: 32 },\n  month: { label: \"최근 30일\", range: \"11.24–12.23\", count: 128 },\n}\n\nexport default function Example() {\n  const [value, setValue] = useState<keyof typeof periods>(\"week\")\n  const summary = periods[value]\n  return (\n    <div className=\"flex flex-col items-center gap-2\">\n      <Segment\n        type=\"single\"\n        aria-label=\"기간\"\n        value={value}\n        onValueChange={(v) => {\n          if (v === \"day\" || v === \"week\" || v === \"month\") setValue(v)\n        }}\n        data-period={value}\n        className=\"w-60\"\n      >\n        <SegmentItem value=\"day\">일별</SegmentItem>\n        <SegmentItem value=\"week\">주별</SegmentItem>\n        <SegmentItem value=\"month\">월별</SegmentItem>\n      </Segment>\n      <div\n        role=\"status\"\n        className=\"flex w-full items-baseline justify-between gap-2 tabular-nums\"\n      >\n        <span className=\"text-sm font-medium\">\n          <span>{summary.label}</span> · 완료{\" \"}\n          <strong className=\"text-lg\">{summary.count}</strong>건\n        </span>\n        <span className=\"text-xs text-muted-foreground\">{summary.range}</span>\n      </div>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Segment, SegmentItem } from \"@/components/sml/segment\"\n\nconst periods = {\n  day: { label: \"하루\", range: \"12.23\", count: 6 },\n  week: { label: \"최근 7일\", range: \"12.17–12.23\", count: 32 },\n  month: { label: \"최근 30일\", range: \"11.24–12.23\", count: 128 },\n}\n\nexport default function Example() {\n  const [value, setValue] = useState<keyof typeof periods>(\"week\")\n  const summary = periods[value]\n  const values =\n    value === \"day\"\n      ? [1, 2, 3]\n      : value === \"week\"\n        ? [3, 5, 3, 4, 5, 6, 6]\n        : [26, 27, 21, 48, 6]\n  return (\n    <div className=\"flex flex-col items-center gap-2\">\n      <Segment\n        type=\"single\"\n        aria-label=\"기간\"\n        value={value}\n        onValueChange={(v) => {\n          if (v === \"day\" || v === \"week\" || v === \"month\") setValue(v)\n        }}\n        data-period={value}\n        className=\"w-60 max-w-full\"\n      >\n        <SegmentItem value=\"day\">일별</SegmentItem>\n        <SegmentItem className=\"flex-[1.2]\" value=\"week\">\n          주별\n        </SegmentItem>\n        <SegmentItem className=\"flex-[1.35]\" value=\"month\">\n          월별\n        </SegmentItem>\n      </Segment>\n      <div aria-hidden className=\"flex h-14 w-full items-end gap-1\">\n        {values.map((v, i) => (\n          <span\n            key={i}\n            className=\"flex-1 rounded-t-md bg-(--ui-action,var(--primary))/70\"\n            style={{ height: (v / Math.max(...values)) * 100 + \"%\" }}\n          />\n        ))}\n      </div>\n      <div\n        role=\"status\"\n        className=\"flex w-full items-baseline justify-between gap-2 tabular-nums\"\n      >\n        <span className=\"text-[15px] font-medium\">\n          <span>{summary.label}</span> 완료{\" \"}\n          <strong className=\"text-2xl\">{summary.count}</strong>건\n        </span>\n        <span className=\"text-[13px] text-muted-foreground\">\n          {summary.range}\n        </span>\n      </div>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/segment.tsx"
     }
@@ -18,8 +18,8 @@
   "meta": {
     "usage": [
       {
-        "name": "Segment",
         "path": "@/components/sml/segment",
+        "name": "Segment",
         "props": [
           "type",
           "aria-label",
@@ -30,13 +30,15 @@
         ]
       },
       {
-        "name": "SegmentItem",
         "path": "@/components/sml/segment",
+        "name": "SegmentItem",
         "props": [
-          "value"
+          "value",
+          "className"
         ]
       }
     ],
+    "implementation": "sml-segment",
     "api": [
       {
         "name": "Segment",

@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useCallback, useMemo } from "react"
+import React, { useCallback, useMemo, useState } from "react"
 import { useRouter } from "@bprogress/next/app"
 import {
   BoxIcon,
@@ -39,6 +39,8 @@ import { ComponentIcon } from "@/features/doc/components/component-icon"
 import type { DocPreview } from "@/features/doc/types/document"
 import { SOCIAL_ICONS } from "@/features/portfolio/components/social-link-icons"
 import { SOCIAL_LINKS } from "@/features/portfolio/data/social-links"
+import catalog from "@/features/system/data/catalog.json"
+import { normalize } from "@/features/system/search/search"
 
 type CommandKind = "command" | "page" | "link" | "component"
 
@@ -183,6 +185,8 @@ export default function CommandMenu({
   setOpen: (open: boolean) => void
 }) {
   const router = useRouter()
+  const [query, setQuery] = useState("")
+  if (!open && query) setQuery("")
 
   const { setTheme } = useTheme()
 
@@ -196,13 +200,20 @@ export default function CommandMenu({
         name: "command_menu_action",
         properties: {
           action: "navigate",
-          href: href,
+          href: href.startsWith("/components?q=") ? "/components" : href,
           open_in_new_tab: openInNewTab,
         },
       })
 
       if (openInNewTab) {
         window.open(href, "_blank", "noopener")
+      } else if (
+        location.pathname === "/components" &&
+        href.startsWith("/components?q=")
+      ) {
+        // The gallery stays mounted. Update its client-side filters and keep Back.
+        window.history.pushState(null, "", href)
+        window.scrollTo({ top: 0, behavior: "instant" })
       } else {
         router.push(href)
       }
@@ -279,9 +290,21 @@ export default function CommandMenu({
     [docs]
   )
 
+  const term = query.trim()
+  const componentMatch =
+    term &&
+    catalog.some(
+      ({ name, slug }) =>
+        normalize(name) === normalize(term) ||
+        normalize(slug) === normalize(term)
+    )
+  const openResults = () =>
+    handleOpenLink("/components?" + new URLSearchParams({ q: term }))
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
       <CommandInput
+        value={query}
+        onValueChange={setQuery}
         aria-label="사이트 검색어"
         placeholder="페이지, 글, 컴포넌트 찾기"
       />
@@ -290,11 +313,29 @@ export default function CommandMenu({
         <CommandList className="min-h-80 scroll-fade">
           <CommandEmpty>
             <p className="font-sans font-medium">찾는 결과가 없어요</p>
-            <p className="mt-1 font-sans text-muted-foreground">
-              더 짧은 단어나 다른 이름으로 찾아보세요.
-            </p>
+            {term && (
+              <button
+                type="button"
+                className="mt-2 text-sm underline underline-offset-4"
+                onClick={openResults}
+              >
+                컴포넌트 목록에서 검색하기
+              </button>
+            )}
           </CommandEmpty>
 
+          {componentMatch && (
+            <CommandGroup heading="컴포넌트 목록">
+              <CommandItem
+                value={query}
+                data-kind="component"
+                onSelect={openResults}
+              >
+                <BoxIcon />
+                <span className="truncate">‘{term}’ 검색 결과 보기</span>
+              </CommandItem>
+            </CommandGroup>
+          )}
           <CommandLinkGroup
             heading="페이지"
             links={MENU_LINKS}

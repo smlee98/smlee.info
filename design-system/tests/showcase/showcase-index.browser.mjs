@@ -95,36 +95,204 @@ for (const [slug, { group }] of promoted) {
   expected.set(slug, group)
 }
 const queryDetails = new Map([...originals, ...promoted])
-// These variants still have direct detail routes, but numeric interactions
-// are found under NumberRoll and NumberValue in the browsable index.
-const hiddenDetails = new Set(["number-field", "number-stepper"])
+// Keep the independent historical inventory above. The approved Soft Touch
+// grouping is a fixed snapshot so a missing card cannot update its own test.
+const representatives = [
+  ["button", "누르기와 선택", "Button"],
+  ["toggle-button", "누르기와 선택", "Toggle"],
+  ["emoji-reaction-button", "누르기와 선택", "Reaction"],
+  ["checkbox", "누르기와 선택", "Checkbox"],
+  ["radio-group", "누르기와 선택", "RadioGroup"],
+  ["switch", "누르기와 선택", "Switch"],
+  ["slider", "누르기와 선택", "Slider"],
+  ["rating", "누르기와 선택", "Rating"],
+  ["fieldset", "입력과 편집", "Field"],
+  ["input", "입력과 편집", "Input"],
+  ["search-field", "입력과 편집", "SearchField"],
+  ["number-field", "입력과 편집", "NumberField"],
+  ["input-otp", "입력과 편집", "InputOTP"],
+  ["select", "입력과 편집", "Select"],
+  ["list-box", "입력과 편집", "ListBox"],
+  ["combo-box", "입력과 편집", "ComboBox"],
+  ["tag-group", "입력과 편집", "TagGroup"],
+  ["drop-zone", "입력과 편집", "DropZone"],
+  ["rich-text-editor", "입력과 편집", "RichTextEditor"],
+  ["color-picker", "입력과 편집", "ColorPicker"],
+  ["calendar", "시간과 이동", "Calendar"],
+  ["date-picker", "시간과 이동", "DatePicker"],
+  ["time-field", "시간과 이동", "TimeField"],
+  ["bottom-tab", "시간과 이동", "BottomTab"],
+  ["segment", "시간과 이동", "Segment"],
+  ["tabs", "시간과 이동", "Tabs"],
+  ["breadcrumbs", "시간과 이동", "Breadcrumbs"],
+  ["pagination", "시간과 이동", "Pagination"],
+  ["stepper", "시간과 이동", "Stepper"],
+  ["accordion", "시간과 이동", "Accordion"],
+  ["link", "시간과 이동", "Link"],
+  ["command", "시간과 이동", "Command"],
+  ["dropdown", "오버레이와 피드백", "Menu"],
+  ["modal", "오버레이와 피드백", "Dialog"],
+  ["sheet", "오버레이와 피드백", "Sheet"],
+  ["popover", "오버레이와 피드백", "Popover"],
+  ["tooltip", "오버레이와 피드백", "Tooltip"],
+  ["toast", "오버레이와 피드백", "Toast"],
+  ["alert", "오버레이와 피드백", "Alert"],
+  ["progress-bar", "오버레이와 피드백", "Progress"],
+  ["meter", "오버레이와 피드백", "Meter"],
+  ["skeleton", "오버레이와 피드백", "Loading"],
+  ["empty-state", "오버레이와 피드백", "EmptyState"],
+  ["card", "콘텐츠와 도구", "Card"],
+  ["resizable", "콘텐츠와 도구", "Resizable"],
+  ["toolbar", "콘텐츠와 도구", "Toolbar"],
+  ["avatar", "콘텐츠와 도구", "Avatar"],
+  ["badge", "콘텐츠와 도구", "Badge"],
+  ["carousel", "콘텐츠와 도구", "Carousel"],
+  ["list-view", "콘텐츠와 도구", "ListView"],
+  ["file-tree", "콘텐츠와 도구", "FileTree"],
+  ["map", "콘텐츠와 도구", "Map"],
+  ["timeline", "콘텐츠와 도구", "Timeline"],
+  ["number-value", "숫자와 데이터", "NumberDisplay"],
+  ["kpi", "숫자와 데이터", "KPI"],
+  ["table", "숫자와 데이터", "Table"],
+  ["data-grid", "숫자와 데이터", "DataGrid"],
+  ["line-chart", "숫자와 데이터", "TrendChart"],
+  ["bar-chart", "숫자와 데이터", "BarChart"],
+  ["pie-chart", "숫자와 데이터", "ShareChart"],
+  ["radar-chart", "숫자와 데이터", "RadarChart"],
+  ["github-contributions", "숫자와 데이터", "ContributionMap"],
+  ["agent-progress", "대화와 미디어", "AgentProgress"],
+  ["chat-message", "대화와 미디어", "ChatMessage"],
+  ["markdown", "대화와 미디어", "Markdown"],
+  ["prompt-input", "대화와 미디어", "PromptInput"],
+  ["streaming-text", "대화와 미디어", "ResponseStatus"],
+  ["audio-player", "대화와 미디어", "AudioPlayer"],
+  ["speech-input", "대화와 미디어", "SpeechInput"],
+]
+const topicTitles = new Map([
+  ["typography", "문자와 단축키"],
+  ["surface", "면과 구분"],
+  ["flip-card", "표면의 반응"],
+  ["scroll-header", "스크롤과 읽기"],
+])
+const expectedNames = new Map(
+  representatives.map(([slug, , name]) => [slug, name])
+)
 const variants = new Map([
+  ["button-group", "button"],
+  ["close-button", "button"],
+  ["copy-button", "button"],
+  ["pressable-feedback", "button"],
+  ["bookmark-button", "toggle-button"],
+  ["toggle-button-group", "toggle-button"],
+  ["emoji-picker", "emoji-reaction-button"],
   ["checkbox-group", "checkbox"],
   ["checkbox-button-group", "checkbox"],
   ["radio-button-group", "radio-group"],
-  ["disclosure-group", "accordion"],
+  ["cell-switch", "switch"],
+  ["cell-slider", "slider"],
+  ["description", "fieldset"],
+  ["field-error", "fieldset"],
+  ["label", "fieldset"],
+  ["error-message", "fieldset"],
+  ["input-group", "input"],
+  ["text-area", "input"],
   ["text-field", "input"],
-  ["error-message", "field-error"],
+  ["number-stepper", "number-field"],
+  ["native-select", "select"],
   ["inline-select", "select"],
   ["cell-select", "select"],
-  ["range-calendar", "calendar"],
+  ["autocomplete", "combo-box"],
+  ["color-area", "color-picker"],
+  ["color-field", "color-picker"],
+  ["color-slider", "color-picker"],
+  ["color-swatch", "color-picker"],
+  ["color-swatch-picker", "color-picker"],
   ["cell-color-picker", "color-picker"],
-  ["cell-slider", "slider"],
-  ["cell-switch", "switch"],
-  ["pressable-feedback", "button"],
+  ["range-calendar", "calendar"],
+  ["date-field", "date-picker"],
+  ["date-range-picker", "date-picker"],
+  ["disclosure", "accordion"],
+  ["disclosure-group", "accordion"],
+  ["context-menu", "dropdown"],
+  ["alert-dialog", "modal"],
+  ["drawer", "sheet"],
+  ["hover-card", "popover"],
+  ["check-result", "toast"],
+  ["progress-circle", "progress-bar"],
+  ["progress-ring", "progress-bar"],
+  ["spinner", "skeleton"],
+  ["loader", "skeleton"],
+  ["chat-loader", "skeleton"],
+  ["item-card", "card"],
+  ["item-card-group", "card"],
+  ["action-bar", "toolbar"],
+  ["avatar-group", "avatar"],
+  ["chip", "badge"],
+  ["number-roll", "number-value"],
+  ["kpi-group", "kpi"],
+  ["trend-chip", "kpi"],
+  ["area-chart", "line-chart"],
+  ["composed-chart", "line-chart"],
   ["chart-tooltip", "line-chart"],
-  ["chat-loader", "loader"],
+  ["radial-chart", "pie-chart"],
+  ["chain-of-thought", "agent-progress"],
+  ["reasoning", "agent-progress"],
+  ["chat-message-actions", "chat-message"],
+  ["chat-source", "chat-message"],
+  ["chat-tool", "chat-message"],
+  ["code-block", "markdown"],
+  ["chat-attachment", "prompt-input"],
+  ["model-selector", "prompt-input"],
+  ["prompt-suggestion", "prompt-input"],
+  ["text-shimmer", "streaming-text"],
+  ["thinking-indicator", "streaming-text"],
+  ["waveform", "audio-player"],
+  ["mic-selector", "speech-input"],
+  ["voice-visualizer", "speech-input"],
 ])
-const blockExamples = ["sidebar", "app-layout", "navbar", "form"]
-for (const slug of [...hiddenDetails, ...variants.keys(), ...blockExamples]) {
-  assert.ok(queryDetails.has(slug), slug)
-  assert.ok(expected.delete(slug), slug)
-}
+const blockExamples = [
+  "form",
+  "agenda",
+  "navbar",
+  "approval-card",
+  "sidebar",
+  "app-layout",
+  "kanban",
+  "widget",
+  "chat-conversation",
+  "chat-list-view",
+  "typography",
+  "kbd",
+  "middle-truncation",
+  "surface",
+  "separator",
+  "chevrons-up-down-icon",
+  "icon-swap",
+  "text-flip",
+  "text-reveal",
+  "text-typing",
+  "marquee",
+  "flip-card",
+  "holo-card",
+  "dot-grid-spotlight",
+  "haptic",
+  "scroll-header",
+  "floating-toc",
+  "scroll-reveal",
+  "scroll-shadow",
+]
+const hiddenDetails = new Set([...variants.keys(), ...blockExamples])
+assert.deepEqual(
+  [...expected.keys()].sort(),
+  [...expectedNames.keys(), ...hiddenDetails].sort()
+)
+expected.clear()
+for (const [slug, group] of representatives) expected.set(slug, group)
 for (const owner of variants.values()) assert.ok(expected.has(owner), owner)
-assert.equal(expected.size, 148)
+assert.equal(expected.size, 69)
 assert.equal(queryDetails.size, 157)
 const groups = Map.groupBy(expected.keys(), (slug) => expected.get(slug))
-assert.equal(groups.size, 18)
+assert.equal(groups.size, 7)
 
 const browser = await launchBrowser()
 const errors = []
@@ -192,29 +360,13 @@ const summary = {
 try {
   const page = await newPage()
   await open(page)
+  await page.locator('[data-gallery-ready="true"]').waitFor()
   await assertCards(page, expected.keys(), "all cards")
-  assert.deepEqual((await actual(page)).slice(0, 6), [
-    "button",
+  assert.deepEqual((await actual(page)).slice(0, 3), [
+    "time-field",
     "switch",
     "bottom-tab",
-    "number-roll",
-    "check-result",
-    "line-chart",
   ])
-  const legacyNames = {
-    "text-flip": "TextFlip",
-    "icon-swap": "IconSwap",
-    "dot-grid-spotlight": "DotGridSpotlight",
-    "number-roll": "NumberRoll",
-    "thinking-indicator": "ThinkingIndicator",
-    "bookmark-button": "BookmarkButton",
-    "copy-button": "CopyButton",
-    "progress-ring": "ProgressRing",
-    "middle-truncation": "MiddleTruncation",
-    "chevrons-up-down-icon": "ChevronsUpDownIcon",
-    haptic: "HapticFeedback",
-    "github-contributions": "GitHubContributions",
-  }
   const entries = await page
     .locator("[data-demo]")
     .evaluateAll((nodes) =>
@@ -230,11 +382,10 @@ try {
     )
   for (const [slug, title, href, links, arrows] of entries) {
     const source = queryDetails.get(slug)
-    assert.equal(title, source?.sourceId ?? legacyNames[slug], slug)
+    assert.equal(title, expectedNames.get(slug), slug)
     assert.equal(links, 1, slug)
     assert.equal(arrows, 1, slug)
     assert.equal(href, (source ? "/components/view/" : "/components/") + slug)
-    if (Object.hasOwn(extras, slug)) summary.details.legacy++
   }
   const filter = page.getByRole("tablist", { name: "컴포넌트 분류" })
   for (const [group, slugs] of groups) {
@@ -260,16 +411,13 @@ try {
   const search = page.getByRole("searchbox", { name: "컴포넌트 검색" })
   for (const [query, slug] of [
     ["고객에게없는검색어", null],
-    ["DATE RANGE PICKER", "date-range-picker"],
-    ["즐겨찾기", "bookmark-button"],
+    ["DATE RANGE PICKER", "date-picker"],
+    ["즐겨찾기", "toggle-button"],
     ["할 일 체크".normalize("NFD"), "checkbox"],
-    ["파형 탐색", "waveform"],
+    ["파형 탐색", "audio-player"],
     ["BottomTab", "bottom-tab"],
     ["하단 내비게이션", "bottom-tab"],
-    ["CheckRing", "check-result"],
-    ["StickyNavigation", "scroll-header"],
-    ["TextStagger", "text-reveal"],
-    ["MarqueeCross", "marquee"],
+    ["CheckRing", "toast"],
   ]) {
     await search.fill(query)
     if (!slug) {
@@ -282,13 +430,26 @@ try {
     summary.search[query.normalize("NFC")] = (await actual(page)).length
   }
   for (const [query, slug] of [
-    ["NumberStepper", "number-roll"],
-    ["NumberField", "number-value"],
+    ["StickyNavigation", "scroll-header"],
+    ["TextStagger", "text-flip"],
+    ["MarqueeCross", "text-flip"],
+  ]) {
+    await search.fill(query)
+    await page
+      .locator('.surface-directory [data-showcase-item="' + slug + '"]')
+      .waitFor()
+    await assertCards(page, [], query)
+  }
+  for (const [query, slug] of [
+    ["NumberStepper", "number-field"],
+    ["NumberField", "number-field"],
     ["Radio Group", "radio-group"],
     ["라디오", "radio-group"],
     ["배송 방법", "radio-group"],
     ["ㅂㅅㅂㅂ", "radio-group"],
-    ...variants,
+    ...[...variants].filter(([slug]) =>
+      ["radio-button-group", "checkbox-button-group"].includes(slug)
+    ),
   ]) {
     await search.fill(query)
     await assertCards(page, [slug], query)
@@ -300,9 +461,26 @@ try {
     }
     summary.search[query] = (await actual(page)).length
   }
+  for (const [child, owner] of variants) {
+    await search.fill(child)
+    const card = page.locator('[data-demo="' + owner + '"]')
+    await card.waitFor()
+    const expectedHref =
+      (queryDetails.has(child) ? "/components/view/" : "/components/") + child
+    const match = card.locator("a.showcase-caption")
+    await page.waitForURL((url) => url.searchParams.get("q") === child)
+    await page.waitForFunction(
+      ([owner, expected]) =>
+        document.querySelector('[data-demo="' + owner + '"] .showcase-caption')
+          ?.pathname === expected,
+      [owner, expectedHref]
+    )
+    const target = new URL(await match.getAttribute("href"), site)
+    assert.equal(target.pathname, expectedHref, child)
+  }
   await search.fill("NumberRoll")
-  await assertCards(page, ["number-roll", "number-value"], "NumberRoll")
-  assert.equal((await actual(page))[0], "number-roll")
+  await assertCards(page, ["number-value"], "NumberRoll")
+  assert.equal((await actual(page))[0], "number-value")
   summary.search.NumberRoll = (await actual(page)).length
   await search.clear()
   await assertCards(page, expected.keys(), "search cleared")
@@ -325,13 +503,33 @@ try {
     }
   })
   try {
+    // Several original documents are variants or foundation examples now.
+    // Check the real document routes and their own install targets.
+    for (const slug of Object.keys(extras)) {
+      const response = await p.goto(new URL("/components/" + slug, site).href, {
+        waitUntil: "domcontentloaded",
+        timeout: 60000,
+      })
+      assert.equal(response.status(), 200, slug)
+      await p.locator("#component-heading").waitFor()
+      await p.locator(".showcase-detail").first().waitFor()
+      await p
+        .getByText("/r/demo-" + slug + ".json")
+        .first()
+        .waitFor()
+      summary.details.legacy++
+    }
     for (const [slug, { sourceId }] of queryDetails) {
       await open(p, { component: slug })
       await p.waitForLoadState("load")
       const heading = p.locator("#component-heading")
       await heading.waitFor()
       const text = await heading.innerText()
-      assert.equal(text.trim(), sourceId, slug)
+      assert.equal(
+        text.trim(),
+        expectedNames.get(slug) ?? topicTitles.get(slug) ?? sourceId,
+        slug
+      )
       const frame = p.locator(
         '[data-ui-demo="' + slug + '"][data-detail="true"]'
       )
@@ -352,7 +550,7 @@ try {
       )
       await p
         .locator("article pre")
-        .filter({ hasText: "export default function Example" })
+        .filter({ hasText: /export (?:default |\{[^}]*\bdefault\b)/ })
         .waitFor()
       if (promoted.has(slug)) summary.details.promoted++
       else summary.details.system++

@@ -3,17 +3,14 @@
   "name": "demo-number-value",
   "title": "NumberValue",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/number-value.json"
+    "https://smlee.info/r/sml-number-value.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/number-value.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Minus, Plus } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { NumberValue } from \"@/components/ui/number-value\"\n\nexport default function Example({\n  currency = \"KRW\",\n  initialValue = 99000,\n}: { initialValue?: number; currency?: \"KRW\" | \"USD\" | \"EUR\" } = {}) {\n  const [n, setN] = useState(initialValue)\n  return (\n    <div className=\"flex w-full max-w-64 items-center justify-between gap-2\">\n      <Button\n        aria-label={currency === \"KRW\" ? \"천 원 빼기\" : \"1,000 빼기\"}\n        size=\"icon-sm\"\n        variant=\"secondary\"\n        onClick={() => setN((value) => value - 1000)}\n      >\n        <Minus />\n      </Button>\n      <NumberValue\n        className=\"min-w-0 text-center text-lg font-semibold whitespace-nowrap\"\n        value={n}\n        options={{ style: \"currency\", currency }}\n        aria-live=\"polite\"\n        aria-atomic=\"true\"\n      />\n      <Button\n        aria-label={currency === \"KRW\" ? \"천 원 더하기\" : \"1,000 더하기\"}\n        size=\"icon-sm\"\n        variant=\"secondary\"\n        onClick={() => setN((value) => value + 1000)}\n      >\n        <Plus />\n      </Button>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Balance } from \"@/components/sml/number-value\"\n\nexport default function Example({\n  currency = \"KRW\",\n  ...props\n}: Omit<NonNullable<React.ComponentProps<typeof Balance>>, \"initial\"> = {}) {\n  return <Balance {...props} currency={currency} />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/number-value.tsx"
     }
@@ -21,8 +18,27 @@
   "meta": {
     "usage": [
       {
+        "path": "@/components/sml/number-value",
+        "name": "Balance",
+        "props": [
+          "currency"
+        ]
+      },
+      {
+        "path": "@/components/ui/number-value",
+        "name": "NumberValue",
+        "props": [
+          "className",
+          "value",
+          "style",
+          "options",
+          "aria-live",
+          "aria-atomic"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
         "name": "Button",
-        "path": "@/components/ui/button",
         "props": [
           "aria-label",
           "size",
@@ -31,21 +47,108 @@
         ]
       },
       {
-        "name": "NumberValue",
-        "path": "@/components/ui/number-value",
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
         "props": [
-          "className",
-          "value",
-          "options",
-          "aria-live",
-          "aria-atomic"
+          "className"
         ]
       }
     ],
+    "implementation": "sml-number-value",
     "api": [
       {
+        "name": "Balance",
+        "path": "@/components/sml/number-value",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"currency\" | \"roll\"",
+            "optional": true,
+            "defaultValue": "\"currency\""
+          },
+          {
+            "name": "currency",
+            "type": "\"KRW\" | \"USD\" | \"EUR\"",
+            "optional": true,
+            "defaultValue": "\"KRW\""
+          },
+          {
+            "name": "initialValue",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "count",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "onCountChange",
+            "type": "((count: number) => void)",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "NumberValue",
+        "path": "@/components/ui/number-value",
+        "fields": [
+          {
+            "name": "value",
+            "type": "number",
+            "optional": false
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"ko-KR\""
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "options",
+            "type": "Intl.NumberFormatOptions",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
         "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/sml/button",
         "fields": [
           {
             "name": "variant",
@@ -72,18 +175,8 @@
             "defaultValue": "false"
           },
           {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
             "name": "style",
             "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
             "optional": true
           },
           {
@@ -144,43 +237,18 @@
         ]
       },
       {
-        "name": "NumberValue",
-        "path": "@/components/ui/number-value",
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
         "fields": [
           {
-            "name": "value",
-            "type": "number",
-            "optional": false
-          },
-          {
-            "name": "locale",
-            "type": "string",
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
             "optional": true,
-            "defaultValue": "\"ko-KR\""
-          },
-          {
-            "name": "options",
-            "type": "Intl.NumberFormatOptions",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLSpanElement>",
-            "optional": true
+            "defaultValue": "\"inline\""
           },
           {
             "name": "className",
             "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLSpanElement>",
             "optional": true
           }
         ]

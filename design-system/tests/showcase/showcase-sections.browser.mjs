@@ -6,70 +6,47 @@ const base = (process.env.SITE_URL ?? "http://127.0.0.1:3174") + "/components"
 const browser = await launchBrowser()
 
 const sections = [
-  ["컴포넌트", "", 148],
-  ["블록", "/blocks", 62],
+  ["컴포넌트", "", 69],
+  ["블록", "/blocks", 39],
 ]
 const blocks = [
   "block-sign-in",
-  "block-notifications",
-  "block-members",
-  "block-analytics",
-  "block-composer",
-  "block-execution",
-  "block-public-profile",
   "block-sign-up",
-  "block-reset-password",
+  "block-verify-code",
+  "block-reauth",
   "block-create-workspace",
-  "block-invite-team",
   "block-interests",
   "block-checklist",
   "block-edit-profile",
-  "block-profile-photo",
   "block-contacts",
-  "block-verify-code",
-  "block-reauth",
+  "block-notifications",
   "block-appearance",
   "block-devices",
   "block-integrations",
   "block-delete-workspace",
-  "block-sidebar",
-  "block-workspace-switcher",
-  "block-quick-command",
-  "block-breadcrumbs",
-  "block-section-nav",
+  "block-members",
+  "block-sharing",
   "block-booking",
+  "block-schedule",
   "block-address",
   "block-application",
   "block-file-submit",
-  "block-conditions",
-  "block-records",
-  "block-saved-filters",
-  "block-history",
   "block-import-data",
+  "block-conditions",
   "block-goal",
   "block-acquisition",
   "block-funnel",
-  "block-comparison",
-  "block-schedule",
-  "block-tasks",
-  "block-task-board",
-  "block-file-explorer",
-  "block-notes",
-  "block-inbox",
   "block-comments",
-  "block-conversations",
-  "block-sharing",
+  "block-inbox",
+  "block-composer",
+  "block-execution",
   "block-cited-answer",
-  "block-tool-history",
   "block-answer-comparison",
   "block-draft-review",
-  "block-voice-query",
   "block-plans",
   "block-payment-methods",
   "block-invoices",
   "block-usage-limit",
-  "block-first-record",
-  "block-save-conflict",
   "block-service-status",
   "block-feedback",
 ]
@@ -127,7 +104,7 @@ function gallery(page) {
     tabs,
     tab: (name) => tabs.getByRole("tab", { name, exact: true }),
     search: (name) => page.getByRole("searchbox", { name: name + " 검색" }),
-    items: page.locator("[data-showcase-item]"),
+    items: page.locator("li[data-showcase-item]"),
     item: (id) => page.locator('[data-showcase-item="' + id + '"]'),
     back: page.getByRole("button", { name: "목록으로", exact: true }),
   }
@@ -187,11 +164,24 @@ try {
     0
   )
   assert.equal(await desktop.locator("[data-demo]").count(), sections[0][2])
+  assert.deepEqual(
+    await desktop
+      .locator(".surface-directory a")
+      .evaluateAll((els) => els.map((el) => el.dataset.showcaseItem)),
+    [
+      "typography",
+      "surface",
+      "chevrons-up-down-icon",
+      "text-flip",
+      "flip-card",
+      "scroll-header",
+    ]
+  )
   assert.equal(await tab("컴포넌트").getAttribute("aria-selected"), "true")
 
   await search("컴포넌트").fill("AppLayout")
   const suggestion = desktop.getByRole("navigation", { name: "블록에서 찾기" })
-  const sidebar = suggestion.locator('a[href^="/components/blocks/sidebar"]')
+  const sidebar = suggestion.locator('a[href^="/components/view/app-layout"]')
   await sidebar.waitFor()
   assert.match(await sidebar.innerText(), /AppLayout.*접이식 사이드바/s)
   assert.equal(await desktop.locator("[data-demo]").count(), 0)
@@ -209,9 +199,12 @@ try {
   await tab("블록").and(desktop.locator(":focus")).waitFor()
   assert.equal(desktop.url(), base)
   await search("컴포넌트").fill("CardFlip")
-  await desktop.locator('[data-demo="flip-card"]').waitFor()
+  await desktop
+    .locator('.surface-directory [data-showcase-item="flip-card"]')
+    .waitFor()
+  assert.equal(await desktop.locator(".surface-directory a").count(), 1)
   await desktop.waitForURL((url) => url.searchParams.get("q") === "CardFlip")
-  assert.equal(await desktop.locator("[data-demo]").count(), 1)
+  assert.equal(await desktop.locator("[data-demo]").count(), 0)
 
   await tab("블록").press("Enter")
   await desktop.waitForURL(base + "/blocks")
@@ -232,22 +225,41 @@ try {
       .then((ids) => ids.sort()),
     blocks.toSorted()
   )
-  await checkPinnedTabs(desktop, 62)
+  await checkPinnedTabs(desktop, 39)
+  assert.deepEqual(
+    await desktop
+      .locator(".surface-directory a")
+      .evaluateAll((nodes) => nodes.map((x) => x.dataset.showcaseItem)),
+    [
+      "block-sidebar",
+      "block-file-explorer",
+      "block-records",
+      "block-notes",
+      "block-tasks",
+      "block-analytics",
+      "block-conversations",
+    ]
+  )
   await search("블록").fill("AppLayout")
   await desktop.waitForURL((url) => url.searchParams.get("q") === "AppLayout")
-  const sidebarCaption = item("block-sidebar").locator(".showcase-caption")
-  assert.match(await sidebarCaption.innerText(), /접이식 사이드바/)
-  assert.match(await sidebarCaption.innerText(), /Sidebar.*AppLayout/s)
-  assert.equal(await items.count(), 1)
+  const sidebarCaption = item("block-sidebar")
+  assert.match(await sidebarCaption.innerText(), /작업실/)
+  assert.match(await sidebarCaption.innerText(), /AppLayout/)
+  assert.equal(
+    new URL(await sidebarCaption.getAttribute("href"), base).pathname,
+    "/components/view/app-layout"
+  )
+  assert.equal(await desktop.locator(".surface-directory a").count(), 1)
   await search("블록").clear()
   await desktop.waitForURL(base + "/blocks")
   await items.nth(blocks.length - 1).waitFor()
   await desktop.evaluate(() =>
     window.scrollTo({ top: 6200, behavior: "instant" })
   )
+  await desktop.locator(".block-collection-heading").first().waitFor()
   const pinned = await search("블록").boundingBox()
-  await search("블록").fill("설정")
-  await desktop.waitForURL((url) => url.searchParams.get("q") === "설정")
+  await search("블록").fill("알림")
+  await desktop.waitForURL((url) => url.searchParams.get("q") === "알림")
   const heading = await desktop
     .locator(".block-collection-heading")
     .first()
@@ -269,14 +281,14 @@ try {
   await tab("컴포넌트").click()
   await desktop.waitForURL(base + "?q=CardFlip")
   assert.equal(await search("컴포넌트").inputValue(), "CardFlip")
-  await desktop.goto(base + "/blocks?group=분석&q=활동")
+  await desktop.goto(base + "/blocks?group=분석&q=목표")
   await desktop.waitForURL(
     (url) =>
-      url.searchParams.get("group") === "analytics" &&
-      url.searchParams.get("q") === "활동"
+      url.searchParams.get("group") === "team" &&
+      url.searchParams.get("q") === "목표"
   )
-  await item("block-analytics").waitFor()
-  assert.equal(await search("블록").inputValue(), "활동")
+  await item("block-goal").waitFor()
+  assert.equal(await search("블록").inputValue(), "목표")
   assert.equal(
     await desktop
       .locator('.category-rail [aria-selected="true"]')
@@ -376,7 +388,7 @@ try {
       await filter(name).waitFor()
       assert.equal(await choose(name).getAttribute("aria-selected"), "true")
       const cards = mobile.locator(
-        path ? "[data-showcase-item]" : "[data-demo]"
+        path ? "li[data-showcase-item]" : "[data-demo]"
       )
       await cards.first().waitFor()
       assert.equal(await cards.count(), total)
@@ -392,7 +404,7 @@ try {
         exact: true,
       })
       const triggers = categories.getByRole("tab")
-      assert.equal(await triggers.count(), path ? 14 : 19)
+      assert.equal(await triggers.count(), path ? 7 : 8)
       const rail = mobile.locator(".category-rail")
       await mobile.getByRole("button", { name: "다음 분류 보기" }).tap()
       await mobile.waitForFunction(
@@ -403,7 +415,7 @@ try {
         () => document.querySelector(".category-rail").scrollLeft <= 1
       )
       await triggers.first().press("End")
-      const last = path ? "feedback" : "voice"
+      const last = path ? "support" : "conversation"
       await mobile.waitForURL((url) => url.searchParams.get("group") === last)
       await triggers
         .last()
@@ -422,7 +434,7 @@ try {
       await triggers.nth(1).tap()
       await mobile.waitForURL(
         (url) =>
-          url.searchParams.get("group") === (path ? "analytics" : "buttons")
+          url.searchParams.get("group") === (path ? "getting-started" : "press")
       )
       await checkOverflow(mobile, name + " at " + width + "px")
     }

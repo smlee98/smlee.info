@@ -5,7 +5,6 @@ import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { examplesOf } from "@/features/system/data/example-groups"
 import { blockGroups, type Block } from "@/features/system/data/showcase"
 import type { useGalleryNavigation } from "@/features/system/navigation/use-gallery-navigation"
 import { BlockView } from "@/features/system/preview/block-preview"
@@ -19,13 +18,14 @@ const TemplateThumbnail = lazy(
   () => import("@/features/system/studio/thumbnail")
 )
 
-type PatternItem =
+type PatternItem = { exampleSlug?: string; exampleName?: string } & (
   | Block
   | {
       slug: string
       title: string
       description: string
     }
+)
 
 export function PatternGrid({
   items,
@@ -64,7 +64,7 @@ export function PatternGrid({
       >
         {rows.map((item, index) => {
           const block = "group" in item ? item : undefined
-          const examples = examplesOf(item.slug)
+          const target = item.exampleSlug ?? item.slug
           return (
             <li
               key={item.slug}
@@ -98,7 +98,7 @@ export function PatternGrid({
                 </div>
               )}
               <Link
-                href={navigation.href(item.slug)}
+                href={navigation.href(target)}
                 prefetch={false}
                 scroll={false}
                 className={cn(
@@ -109,7 +109,7 @@ export function PatternGrid({
                 aria-label={item.title + " 상세 보기"}
                 aria-describedby={descriptions + item.slug}
                 onNavigate={(event) =>
-                  navigation.open(event, item.slug, onOpenTemplate)
+                  navigation.open(event, target, onOpenTemplate)
                 }
               >
                 <span className="grid min-w-0 gap-1 wrap-anywhere break-keep">
@@ -121,17 +121,12 @@ export function PatternGrid({
                     className="text-[13px]/5 font-normal tracking-normal text-muted-foreground"
                   >
                     <SearchLabel text={item.description} query={query} />
-                    {examples.length > 0 && (
+                    {item.exampleName && (
                       <span
                         className="mt-1 block font-medium text-foreground"
                         lang="en"
                       >
-                        <SearchLabel
-                          text={examples
-                            .map((example) => example.name)
-                            .join(" · ")}
-                          query={query}
-                        />
+                        <SearchLabel text={item.exampleName} query={query} />
                       </span>
                     )}
                   </span>
@@ -151,10 +146,16 @@ export function PatternGrid({
   }
   if (templates)
     return <div className="@container/patterns">{list(items, true)}</div>
+  const feature =
+    !filtered && !query
+      ? items.find((item) => item.slug === "block-booking")
+      : undefined
   const groups = blockGroups
     .map((group) => ({
       name: group,
-      rows: items.filter((item) => "group" in item && item.group === group),
+      rows: items.filter(
+        (item) => item !== feature && "group" in item && item.group === group
+      ),
     }))
     .filter((group) => group.rows.length)
   return (
@@ -162,6 +163,9 @@ export function PatternGrid({
       className="block-collection @container/patterns"
       inventory={items}
     >
+      {feature && (
+        <section data-featured-block="">{list([feature], true)}</section>
+      )}
       {groups.map(({ name, rows }, index) => (
         <section
           key={name}

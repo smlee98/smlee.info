@@ -5,13 +5,13 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/field.json",
-    "https://smlee.info/r/input.json"
+    "https://smlee.info/r/sml-fieldset-examples.json",
+    "https://smlee.info/r/sonner.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/field-error.tsx",
-      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\n\nimport { Field, FieldError, FieldLabel } from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\n\nexport default function Example() {\n  const id = useId()\n  const [invalid, setInvalid] = useState(true)\n  function validate(name: string) {\n    const graphemes = new Intl.Segmenter(\"ko\", { granularity: \"grapheme\" })\n    setInvalid(Array.from(graphemes.segment(name.trim())).length < 3)\n  }\n  return (\n    <Field className=\"max-w-64 gap-1.5\">\n      <FieldLabel htmlFor={id}>사용자 이름</FieldLabel>\n      <Input\n        id={id}\n        defaultValue=\"sm\"\n        aria-invalid={invalid}\n        aria-describedby={invalid ? id + \"-error\" : undefined}\n        onChange={(e) => {\n          if (!(e.nativeEvent as InputEvent).isComposing)\n            validate(e.currentTarget.value)\n        }}\n        onCompositionEnd={(e) => validate(e.currentTarget.value)}\n      />\n      {invalid && (\n        <FieldError id={id + \"-error\"}>세 글자 이상 입력해 주세요.</FieldError>\n      )}\n    </Field>\n  )\n}\n",
+      "content": "\"use client\"\n\nexport { ErrorExample as default } from \"@/components/sml/fieldset-examples\"\n",
       "type": "registry:component",
       "target": "@components/examples/field-error.tsx"
     }
@@ -19,40 +19,347 @@
   "meta": {
     "usage": [
       {
-        "name": "Field",
+        "path": "@/components/sml/switch",
+        "name": "Switch",
+        "props": [
+          "checked",
+          "onCheckedChange"
+        ]
+      },
+      {
         "path": "@/components/ui/field",
+        "name": "FieldSet",
+        "props": [
+          "disabled",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/field",
+        "name": "FieldLegend",
         "props": [
           "className"
         ]
       },
       {
-        "name": "FieldLabel",
+        "path": "@/components/ui/checkbox",
+        "name": "Checkbox",
+        "props": [
+          "disabled",
+          "defaultChecked"
+        ]
+      },
+      {
         "path": "@/components/ui/field",
+        "name": "Field",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/field",
+        "name": "FieldLabel",
         "props": [
           "htmlFor"
         ]
       },
       {
-        "name": "Input",
         "path": "@/components/ui/input",
+        "name": "Input",
         "props": [
+          "className",
           "id",
+          "value",
+          "onChange",
+          "aria-describedby",
           "defaultValue",
           "aria-invalid",
-          "aria-describedby",
-          "onChange",
-          "onCompositionEnd"
+          "onCompositionEnd",
+          "type",
+          "required",
+          "placeholder",
+          "ref"
         ]
       },
       {
-        "name": "FieldError",
         "path": "@/components/ui/field",
+        "name": "FieldDescription",
+        "props": [
+          "className",
+          "id"
+        ]
+      },
+      {
+        "path": "@/components/ui/field",
+        "name": "FieldError",
         "props": [
           "id"
         ]
+      },
+      {
+        "path": "@/components/ui/label",
+        "name": "Label",
+        "props": [
+          "htmlFor",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
+        "name": "Button",
+        "props": [
+          "size",
+          "variant",
+          "className",
+          "onClick"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
+        ]
       }
     ],
+    "implementation": "sml-fieldset-examples",
     "api": [
+      {
+        "name": "Switch",
+        "path": "@/components/sml/switch",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onCheckedChange",
+            "type": "((checked: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "ChangeEventHandler<HTMLButtonElement, Element>",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "FieldSet",
+        "path": "@/components/ui/field",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "Ref<HTMLFieldSetElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLFieldSetElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "FieldLegend",
+        "path": "@/components/ui/field",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"label\" | \"legend\"",
+            "optional": true,
+            "defaultValue": "\"legend\""
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLLegendElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLLegendElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Checkbox",
+        "path": "@/components/ui/checkbox",
+        "fields": [
+          {
+            "name": "checked",
+            "type": "CheckboxPrimitive.CheckedState",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "CheckboxPrimitive.CheckedState",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onCheckedChange",
+            "type": "((checked: CheckboxPrimitive.CheckedState) => void)",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "ChangeEventHandler<HTMLButtonElement, Element>",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "Field",
         "path": "@/components/ui/field",
@@ -252,6 +559,11 @@
             "optional": true
           },
           {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
             "name": "onInput",
             "type": "React.InputEventHandler<HTMLInputElement>",
             "optional": true
@@ -289,6 +601,37 @@
           {
             "name": "onClick",
             "type": "React.MouseEventHandler<HTMLInputElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "FieldDescription",
+        "path": "@/components/ui/field",
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLParagraphElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLParagraphElement>",
             "optional": true
           }
         ]
@@ -333,8 +676,152 @@
             "optional": true
           }
         ]
+      },
+      {
+        "name": "Label",
+        "path": "@/components/ui/label",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "htmlFor",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLLabelElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLLabelElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/sml/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
       }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

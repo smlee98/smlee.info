@@ -3,21 +3,14 @@
   "name": "demo-spinner",
   "title": "Spinner",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react",
-    "sonner"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/sonner.json",
-    "https://smlee.info/r/spinner.json",
-    "https://smlee.info/r/use-pending-focus.json",
-    "https://smlee.info/r/use-toast-options.json"
+    "https://smlee.info/r/sml-loading.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/spinner.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\nimport { RefreshCw } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { usePendingFocus } from \"@/hooks/use-pending-focus\"\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\nimport { Spinner } from \"@/components/ui/spinner\"\n\nexport default function Example({ delay = 1200 }: { delay?: number } = {}) {\n  const [loading, setLoading] = useState(false)\n  const toastOptions = useToastOptions()\n  const rememberFocus = usePendingFocus(loading)\n  useEffect(() => {\n    if (!loading) return\n    const timer = setTimeout(() => {\n      setLoading(false)\n      toast.success(\"받은 편지함을 업데이트했어요.\", toastOptions())\n    }, delay)\n    return () => clearTimeout(timer)\n  }, [loading, toastOptions, delay])\n\n  return (\n    <div className=\"grid justify-items-center gap-2\">\n      <Button\n        variant=\"secondary\"\n        disabled={loading}\n        aria-busy={loading}\n        onClick={(event) => {\n          rememberFocus(event.currentTarget)\n          setLoading(true)\n        }}\n      >\n        {loading ? <Spinner aria-hidden /> : <RefreshCw aria-hidden />}\n        새로고침\n      </Button>\n      <p className=\"min-h-5 text-xs text-muted-foreground\">\n        <span role=\"status\">{loading ? \"업데이트 중\" : null}</span>\n        {!loading && \"받은 편지함을 업데이트해요.\"}\n      </p>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Waiting } from \"@/components/sml/loading\"\n\nexport default function Example(\n  props: Omit<NonNullable<React.ComponentProps<typeof Waiting>>, \"initial\"> = {}\n) {\n  return <Waiting {...props} initial=\"short\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/spinner.tsx"
     }
@@ -25,27 +18,178 @@
   "meta": {
     "usage": [
       {
+        "path": "@/components/sml/loading",
+        "name": "Waiting",
+        "props": [
+          "initial"
+        ]
+      },
+      {
+        "path": "@/components/sml/skeleton",
+        "name": "Skeleton",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/spinner",
+        "name": "Spinner",
+        "props": [
+          "aria-hidden"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-format",
+        "name": "Loader",
+        "props": [
+          "active",
+          "variant",
+          "label"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
         "name": "Button",
-        "path": "@/components/ui/button",
         "props": [
           "variant",
-          "disabled",
-          "aria-busy",
+          "data-preview-playing",
           "onClick"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
+        ]
+      }
+    ],
+    "implementation": "sml-loading",
+    "api": [
+      {
+        "name": "Waiting",
+        "path": "@/components/sml/loading",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"article\" | \"style\" | \"short\" | \"answer\"",
+            "optional": true,
+            "defaultValue": "\"article\""
+          },
+          {
+            "name": "delay",
+            "type": "number",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Skeleton",
+        "path": "@/components/sml/skeleton",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
         ]
       },
       {
         "name": "Spinner",
         "path": "@/components/ui/spinner",
-        "props": [
-          "aria-hidden"
+        "fields": [
+          {
+            "name": "strokeWidth",
+            "type": "string | number",
+            "optional": true,
+            "defaultValue": "2.75"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<SVGSVGElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<SVGSVGElement>",
+            "optional": true
+          }
         ]
-      }
-    ],
-    "api": [
+      },
+      {
+        "name": "Loader",
+        "path": "@/components/ui/chat-format",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"search\" | \"ring\" | \"dots\" | \"pulse\" | \"skeleton\" | \"radial\"",
+            "optional": true,
+            "defaultValue": "\"ring\""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"불러오는 중…\""
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"lg\"",
+            "optional": true,
+            "defaultValue": "\"sm\""
+          },
+          {
+            "name": "decorative",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "active",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/sml/button",
         "fields": [
           {
             "name": "variant",
@@ -72,18 +216,8 @@
             "defaultValue": "false"
           },
           {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
             "name": "style",
             "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
             "optional": true
           },
           {
@@ -144,44 +278,23 @@
         ]
       },
       {
-        "name": "Spinner",
-        "path": "@/components/ui/spinner",
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
         "fields": [
           {
-            "name": "strokeWidth",
-            "type": "string | number",
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
             "optional": true,
-            "defaultValue": "2.75"
+            "defaultValue": "\"inline\""
           },
           {
             "name": "className",
             "type": "string",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<SVGSVGElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<SVGSVGElement>",
             "optional": true
           }
         ]
       }
     ]
   },
-  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

@@ -5,13 +5,13 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/agent-progress.json",
-    "https://smlee.info/r/button.json"
+    "https://smlee.info/r/sml-execution-flow.json",
+    "https://smlee.info/r/sonner.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/approval-card.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\n\nimport { ApprovalCard } from \"@/components/ui/agent-progress\"\nimport { Button } from \"@/components/ui/button\"\n\nconst options = [\n  { id: \"summary\", label: \"요약만\", description: \"출시 일정과 담당자\" },\n  {\n    id: \"attachment\",\n    label: \"요약과 첨부 파일\",\n    description: \"회의록.pdf 포함\",\n  },\n]\n\nexport default function Example() {\n  const [attempt, setAttempt] = useState(0)\n  const [status, setStatus] = useState<\"idle\" | \"pending\" | \"error\" | \"done\">(\n    \"idle\"\n  )\n  const [fail, setFail] = useState(false)\n\n  const delivery = useRef<number | undefined>(undefined)\n  useEffect(() => () => window.clearTimeout(delivery.current), [])\n\n  async function decide(choice: string | null) {\n    if (choice === null) {\n      setStatus(\"done\")\n      return\n    }\n    setStatus(\"pending\")\n    await new Promise<void>((resolve) => {\n      delivery.current = window.setTimeout(resolve, 680)\n    })\n    if (fail) {\n      setFail(false)\n      setStatus(\"error\")\n      throw new Error(\"Failed simulated delivery\")\n    }\n    setStatus(\"done\")\n  }\n\n  return (\n    <div className=\"grid w-full max-w-sm gap-2\">\n      <div className=\"flex flex-wrap items-center justify-between gap-1 px-1 text-xs text-muted-foreground\">\n        <span>AI 작업 · 발송 시뮬레이션</span>\n        {status === \"done\" ? (\n          <Button\n            variant=\"ghost\"\n            size=\"xs\"\n            onClick={() => {\n              setAttempt((n) => n + 1)\n              setStatus(\"idle\")\n              setFail(false)\n            }}\n          >\n            다시 시작\n          </Button>\n        ) : (\n          <Button\n            variant=\"ghost\"\n            size=\"xs\"\n            aria-pressed={fail}\n            disabled={status !== \"idle\"}\n            onClick={() => setFail(!fail)}\n          >\n            {fail ? \"오류 재현 취소\" : \"오류 재현\"}\n          </Button>\n        )}\n      </div>\n      <ApprovalCard\n        key={attempt}\n        title=\"기획팀 4명에게 회의 내용을 보낼까요?\"\n        options={options}\n        pendingMessage=\"승인 후 모의 발송을 처리 중이에요.\"\n        approvedMessage=\"승인됨 · 기획팀 4명에게 모의 발송을 마쳤어요.\"\n        onDecision={decide}\n      />\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport Flow from \"@/components/sml/execution-flow\"\n\nexport default function Example(props: Record<string, never> = {}) {\n  return <Flow {...props} entry=\"approval-card\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/approval-card.tsx"
     }
@@ -19,30 +19,142 @@
   "meta": {
     "usage": [
       {
-        "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/ui/badge",
+        "name": "Badge",
         "props": [
           "variant",
-          "size",
-          "onClick",
-          "aria-pressed",
-          "disabled"
+          "className"
         ]
       },
       {
-        "name": "ApprovalCard",
-        "path": "@/components/ui/agent-progress",
+        "path": "@/components/ui/button",
+        "name": "Button",
         "props": [
-          "key",
+          "variant",
+          "onClick",
+          "aria-expanded",
+          "size",
+          "type",
+          "loading",
+          "disabled",
+          "aria-pressed",
+          "aria-controls",
+          "className",
+          "ref",
+          "aria-disabled"
+        ]
+      },
+      {
+        "path": "@/components/ui/agent-progress",
+        "name": "AgentProgress",
+        "props": [
+          "className",
+          "label",
+          "open",
+          "onOpenChange",
+          "status",
+          "steps"
+        ]
+      },
+      {
+        "path": "@/components/ui/agent-progress",
+        "name": "ApprovalCard",
+        "props": [
+          "className",
           "title",
           "options",
-          "pendingMessage",
-          "approvedMessage",
           "onDecision"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-content",
+        "name": "ChatTool",
+        "props": [
+          "name"
+        ]
+      },
+      {
+        "path": "@/components/ui/tabs",
+        "name": "Tabs",
+        "props": [
+          "value",
+          "onValueChange",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/tabs",
+        "name": "TabsList",
+        "props": [
+          "aria-label",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/tabs",
+        "name": "TabsTrigger",
+        "props": [
+          "value"
+        ]
+      },
+      {
+        "path": "@/components/ui/tabs",
+        "name": "TabsContent",
+        "props": [
+          "value",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-format",
+        "name": "CodeBlock",
+        "props": [
+          "key",
+          "onCopySuccess",
+          "language",
+          "code",
+          "className"
         ]
       }
     ],
+    "implementation": "sml-execution-flow",
     "api": [
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"default\" | \"secondary\" | \"outline\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"danger\" | null",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "Button",
         "path": "@/components/ui/button",
@@ -87,31 +199,6 @@
             "optional": true
           },
           {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
             "name": "ref",
             "type": "React.Ref<HTMLButtonElement>",
             "optional": true
@@ -139,6 +226,83 @@
           {
             "name": "onClick",
             "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AgentProgress",
+        "path": "@/components/ui/agent-progress",
+        "fields": [
+          {
+            "name": "label",
+            "type": "ReactNode",
+            "optional": false
+          },
+          {
+            "name": "status",
+            "type": "WorkStatus",
+            "optional": false
+          },
+          {
+            "name": "steps",
+            "type": "WorkStep[]",
+            "optional": false
+          },
+          {
+            "name": "foldCompleted",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "showStatus",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onCancel",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
             "optional": true
           }
         ]
@@ -200,8 +364,253 @@
             "optional": true
           }
         ]
+      },
+      {
+        "name": "ChatTool",
+        "path": "@/components/ui/chat-content",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "status",
+            "type": "WorkStatus",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Tabs",
+        "path": "@/components/ui/tabs",
+        "fields": [
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true,
+            "defaultValue": "\"horizontal\""
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "activationMode",
+            "type": "\"manual\" | \"automatic\"",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TabsList",
+        "path": "@/components/ui/tabs",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"line\" | \"default\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TabsTrigger",
+        "path": "@/components/ui/tabs",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TabsContent",
+        "path": "@/components/ui/tabs",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "CodeBlock",
+        "path": "@/components/ui/chat-format",
+        "fields": [
+          {
+            "name": "code",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"text\""
+          },
+          {
+            "name": "onCopySuccess",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
       }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

@@ -17,7 +17,7 @@
   "files": [
     {
       "path": "src/features/system/blocks/appearance.tsx",
-      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\nimport { Check, Laptop, Moon, RotateCcw, Sun } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { ColorSwatchPicker } from \"@/components/ui/color-picker\"\nimport { palette } from \"@/components/ui/studio-palette\"\nimport { ToggleGroup, ToggleGroupItem } from \"@/components/ui/toggle-group\"\nimport { Switch } from \"@/components/sml/switch\"\n\nconst themes = [\n  { value: \"light\", label: \"라이트\", Icon: Sun },\n  { value: \"dark\", label: \"다크\", Icon: Moon },\n  { value: \"system\", label: \"시스템\", Icon: Laptop },\n] as const\nexport type Appearance = {\n  theme: (typeof themes)[number][\"value\"]\n  color: string\n  reducedMotion: boolean\n}\nconst defaults: Appearance = {\n  theme: \"system\",\n  color: \"#0084ff\",\n  reducedMotion: false,\n}\n\nexport default function Example({\n  initialValue = defaults,\n  onChange,\n}: {\n  initialValue?: Appearance\n  onChange?: (next: Appearance) => void\n} = {}) {\n  const id = useId()\n  const [settings, setSettings] = useState(initialValue)\n  const { theme, color, reducedMotion } = settings\n  const [checked, setChecked] = useState(true)\n  const count = checked ? 4 : 3\n  function change(patch: Partial<Appearance>) {\n    const next = { ...settings, ...patch }\n    setSettings(next)\n    onChange?.(next)\n  }\n  return (\n    <section\n      data-block-preview=\"appearance\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded max-w-[26rem] text-sm\"\n    >\n      <header className=\"mb-4 flex flex-wrap items-center justify-between gap-1\">\n        <h3 id={id} className=\"text-base/6 font-semibold tracking-tight\">\n          화면 설정\n        </h3>\n        <Button\n          type=\"button\"\n          variant=\"ghost\"\n          size=\"sm\"\n          onClick={() => {\n            change(defaults)\n            setChecked(true)\n          }}\n          className=\"-me-2 text-muted-foreground\"\n        >\n          <RotateCcw aria-hidden className=\"size-3.5\" />\n          기본값\n        </Button>\n      </header>\n      <div\n        data-theme-preview={theme}\n        data-ui-motion={reducedMotion ? \"reduce\" : undefined}\n        className={\n          \"mb-4 rounded-2xl border border-black/5 bg-[#f4f6fa] p-4 text-zinc-950 data-[theme-preview=dark]:border-white/10 data-[theme-preview=dark]:bg-[#22242c] data-[theme-preview=dark]:text-white [@media(prefers-color-scheme:dark)]:data-[theme-preview=system]:border-white/10 [@media(prefers-color-scheme:dark)]:data-[theme-preview=system]:bg-[#22242c] [@media(prefers-color-scheme:dark)]:data-[theme-preview=system]:text-white \" +\n          (reducedMotion\n            ? \"\"\n            : \"motion-safe:transition-colors motion-safe:duration-200\")\n        }\n      >\n        <button\n          type=\"button\"\n          aria-pressed={checked}\n          aria-label=\"자료 정리 완료\"\n          aria-describedby={id + \"-total\"}\n          onClick={() => setChecked((v) => !v)}\n          className=\"flex w-full cursor-pointer items-center gap-2.5 rounded-lg text-start outline-offset-4 focus-visible:outline-2\"\n        >\n          <span\n            style={\n              checked\n                ? { backgroundColor: color === \"#0084ff\" ? \"#0666cf\" : color }\n                : { boxShadow: \"inset 0 0 0 2px \" + color }\n            }\n            className={\n              \"grid size-8 shrink-0 place-items-center rounded-full text-white \" +\n              (reducedMotion ? \"\" : \"motion-safe:transition-colors\")\n            }\n          >\n            {checked && <Check aria-hidden size={17} strokeWidth={3} />}\n          </span>\n          <span className=\"flex-1\">\n            <span className=\"block text-xs opacity-75\">오늘 할 일</span>\n            <span className=\"block font-semibold\">자료 정리</span>\n          </span>\n          <span id={id + \"-total\"} className=\"text-sm font-medium tabular-nums\">\n            {count} / 6<span className=\"sr-only\"> 완료</span>\n          </span>\n        </button>\n        <div className=\"mt-4 flex gap-1\" aria-hidden>\n          {[0, 1, 2, 3, 4, 5].map((n) => (\n            <span\n              className={\n                \"h-1.5 flex-1 rounded-full bg-current/10 \" +\n                (reducedMotion\n                  ? \"\"\n                  : \"motion-safe:transition-colors motion-safe:duration-200\")\n              }\n              key={n}\n              style={n < count ? { backgroundColor: color } : undefined}\n            />\n          ))}\n        </div>\n      </div>\n      <ToggleGroup\n        type=\"single\"\n        aria-label=\"화면 모드\"\n        value={theme}\n        onValueChange={(value) => {\n          const choice = themes.find((t) => t.value === value)\n          if (choice) change({ theme: choice.value })\n        }}\n        spacing={1}\n        className=\"grid w-full grid-cols-3 rounded-[14px] bg-muted p-1\"\n      >\n        {themes.map(({ value, label, Icon }) => (\n          <ToggleGroupItem\n            key={value}\n            value={value}\n            className=\"h-9 min-w-0 gap-1.5 rounded-[10px] bg-transparent px-1 text-xs text-muted-foreground hover:bg-transparent data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-sm\"\n          >\n            <Icon aria-hidden className=\"size-3.5 @max-[16rem]:hidden\" />\n            {label}\n          </ToggleGroupItem>\n        ))}\n      </ToggleGroup>\n      <div className=\"mt-3 flex flex-wrap items-center justify-between gap-x-2 border-b border-border/60 py-3\">\n        <span className=\"font-medium\">강조 색상</span>\n        <ColorSwatchPicker\n          size=\"sm\"\n          label=\"미리보기 색상\"\n          value={color}\n          colors={Object.keys(palette)}\n          labels={palette}\n          onValueChange={(color) => change({ color })}\n        />\n      </div>\n      <div className=\"flex items-center justify-between gap-3 pt-4\">\n        <label htmlFor={id + \"-reduce\"} className=\"cursor-pointer font-medium\">\n          동작 줄이기\n          <span className=\"mt-0.5 block text-xs font-normal text-muted-foreground\">\n            색과 진행률이 움직임 없이 바뀌어요.\n          </span>\n        </label>\n        <Switch\n          id={id + \"-reduce\"}\n          checked={reducedMotion}\n          onCheckedChange={(reducedMotion) => change({ reducedMotion })}\n        />\n      </div>\n    </section>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\nimport { Check, Laptop, Moon, RotateCcw, Sun } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { ColorSwatchPicker } from \"@/components/ui/color-picker\"\nimport { palette } from \"@/components/ui/studio-palette\"\nimport { ToggleGroup, ToggleGroupItem } from \"@/components/ui/toggle-group\"\nimport { Switch } from \"@/components/sml/switch\"\n\nconst themes = [\n  { value: \"light\", label: \"라이트\", Icon: Sun },\n  { value: \"dark\", label: \"다크\", Icon: Moon },\n  { value: \"system\", label: \"시스템\", Icon: Laptop },\n] as const\nexport type Appearance = {\n  theme: (typeof themes)[number][\"value\"]\n  color: string\n  reducedMotion: boolean\n}\nconst defaults: Appearance = {\n  theme: \"system\",\n  color: \"#0084ff\",\n  reducedMotion: false,\n}\n\nexport default function Example({\n  initialValue = defaults,\n  onChange,\n}: {\n  initialValue?: Appearance\n  onChange?: (next: Appearance) => void\n} = {}) {\n  const id = useId()\n  const [saved, setSaved] = useState(initialValue)\n  const [settings, setSettings] = useState(initialValue)\n  const { theme, color, reducedMotion } = settings\n  const [checked, setChecked] = useState(true)\n  const count = checked ? 4 : 3\n  function change(patch: Partial<Appearance>) {\n    const next = { ...settings, ...patch }\n    setSettings(next)\n  }\n  return (\n    <section\n      data-block-preview=\"appearance\"\n      aria-labelledby={id}\n      className=\"mx-auto w-full max-w-[30rem] min-w-0 py-4 text-sm [&_button]:min-h-11 [&_button]:motion-safe:transition-colors [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11\"\n    >\n      <header className=\"mb-4 flex flex-wrap items-center justify-between gap-1\">\n        <h3 id={id} className=\"text-xl/7 font-semibold tracking-tight\">\n          작업실 조명\n        </h3>\n        <Button\n          type=\"button\"\n          variant=\"ghost\"\n          size=\"sm\"\n          onClick={() => {\n            change(defaults)\n            setChecked(true)\n          }}\n          className=\"text-muted-foreground\"\n        >\n          <RotateCcw aria-hidden className=\"size-3.5\" />\n          기본값\n        </Button>\n      </header>\n      <ToggleGroup\n        type=\"single\"\n        aria-label=\"화면 모드\"\n        value={theme}\n        onValueChange={(value) => {\n          const choice = themes.find((t) => t.value === value)\n          if (choice) change({ theme: choice.value })\n        }}\n        spacing={1}\n        className=\"grid w-full grid-cols-3 gap-1 rounded-xl bg-muted/60 p-1\"\n      >\n        {themes.map(({ value, label, Icon }) => (\n          <ToggleGroupItem\n            key={value}\n            value={value}\n            className=\"h-11 min-w-0 gap-1.5 rounded-[10px] bg-transparent px-1 text-sm text-muted-foreground hover:bg-transparent data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-sm\"\n          >\n            <Icon aria-hidden className=\"size-3.5 @max-[16rem]:hidden\" />\n            {label}\n          </ToggleGroupItem>\n        ))}\n      </ToggleGroup>\n      <div\n        data-theme-preview={theme}\n        data-ui-motion={reducedMotion ? \"reduce\" : undefined}\n        className={\n          \"mt-3 rounded-[20px] bg-[#f4f6fa] p-5 text-zinc-950 data-[theme-preview=dark]:border-white/10 data-[theme-preview=dark]:bg-[#22242c] data-[theme-preview=dark]:text-white [@media(prefers-color-scheme:dark)]:data-[theme-preview=system]:border-white/10 [@media(prefers-color-scheme:dark)]:data-[theme-preview=system]:bg-[#22242c] [@media(prefers-color-scheme:dark)]:data-[theme-preview=system]:text-white \" +\n          (reducedMotion\n            ? \"\"\n            : \"motion-safe:transition-colors motion-safe:duration-200\")\n        }\n      >\n        <button\n          type=\"button\"\n          aria-pressed={checked}\n          aria-label=\"자료 정리 완료\"\n          aria-describedby={id + \"-total\"}\n          onClick={() => setChecked((v) => !v)}\n          className=\"grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg text-start outline-offset-4 focus-visible:outline-2\"\n        >\n          <span\n            style={\n              checked\n                ? { backgroundColor: color === \"#0084ff\" ? \"#0666cf\" : color }\n                : { boxShadow: \"inset 0 0 0 2px \" + color }\n            }\n            className={\n              \"grid size-8 shrink-0 place-items-center rounded-full text-white \" +\n              (reducedMotion ? \"\" : \"motion-safe:transition-colors\")\n            }\n          >\n            {checked && <Check aria-hidden size={17} strokeWidth={3} />}\n          </span>\n          <span className=\"flex-1\">\n            <span className=\"block text-xs opacity-75\">오늘 할 일</span>\n            <span className=\"block text-base font-semibold\">자료 정리</span>\n          </span>\n          <span\n            id={id + \"-total\"}\n            className=\"text-2xl font-semibold tracking-tight tabular-nums\"\n          >\n            {count} / 6<span className=\"sr-only\"> 완료</span>\n          </span>\n        </button>\n        <div className=\"mt-4 flex gap-1\" aria-hidden>\n          {[0, 1, 2, 3, 4, 5].map((n) => (\n            <span\n              className={\n                \"h-1.5 flex-1 rounded-full bg-current/10 \" +\n                (reducedMotion\n                  ? \"\"\n                  : \"motion-safe:transition-colors motion-safe:duration-200\")\n              }\n              key={n}\n              style={n < count ? { backgroundColor: color } : undefined}\n            />\n          ))}\n        </div>\n      </div>\n      <div className=\"mt-1 flex flex-wrap items-center justify-between gap-2 border-b border-border/60 py-4\">\n        <span className=\"font-medium\">강조 색상</span>\n        <ColorSwatchPicker\n          size=\"sm\"\n          label=\"미리보기 색상\"\n          value={color}\n          colors={Object.keys(palette)}\n          labels={palette}\n          onValueChange={(color) => change({ color })}\n        />\n      </div>\n      <div className=\"flex items-center justify-between gap-3 pt-4\">\n        <label htmlFor={id + \"-reduce\"} className=\"cursor-pointer font-medium\">\n          동작 줄이기\n          <span className=\"mt-0.5 block text-xs font-normal text-muted-foreground\">\n            색과 진행률이 움직임 없이 바뀌어요.\n          </span>\n        </label>\n        <Switch\n          id={id + \"-reduce\"}\n          checked={reducedMotion}\n          onCheckedChange={(reducedMotion) => change({ reducedMotion })}\n        />\n      </div>\n      <div className=\"mt-5 flex justify-end gap-2\">\n        <Button\n          variant=\"ghost\"\n          onClick={() => {\n            setSettings(saved)\n            setChecked(true)\n          }}\n        >\n          취소\n        </Button>\n        <Button\n          onClick={() => {\n            setSaved(settings)\n            onChange?.(settings)\n          }}\n          disabled={settings === saved}\n        >\n          적용하기\n        </Button>\n      </div>\n    </section>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/block-appearance.tsx"
     }
@@ -25,19 +25,20 @@
   "meta": {
     "usage": [
       {
-        "name": "Button",
         "path": "@/components/ui/button",
+        "name": "Button",
         "props": [
           "type",
           "variant",
           "size",
           "onClick",
-          "className"
+          "className",
+          "disabled"
         ]
       },
       {
-        "name": "ToggleGroup",
         "path": "@/components/ui/toggle-group",
+        "name": "ToggleGroup",
         "props": [
           "type",
           "aria-label",
@@ -48,8 +49,8 @@
         ]
       },
       {
-        "name": "ToggleGroupItem",
         "path": "@/components/ui/toggle-group",
+        "name": "ToggleGroupItem",
         "props": [
           "key",
           "value",
@@ -57,8 +58,8 @@
         ]
       },
       {
-        "name": "ColorSwatchPicker",
         "path": "@/components/ui/color-picker",
+        "name": "ColorSwatchPicker",
         "props": [
           "size",
           "label",
@@ -69,8 +70,8 @@
         ]
       },
       {
-        "name": "Switch",
         "path": "@/components/sml/switch",
+        "name": "Switch",
         "props": [
           "id",
           "checked",
@@ -78,6 +79,7 @@
         ]
       }
     ],
+    "implementation": "sml-switch",
     "api": [
       {
         "name": "Button",
@@ -120,31 +122,6 @@
           {
             "name": "title",
             "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

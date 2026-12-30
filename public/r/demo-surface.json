@@ -3,18 +3,14 @@
   "name": "demo-surface",
   "title": "Surface",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/input.json",
-    "https://smlee.info/r/select.json",
-    "https://smlee.info/r/surface.json"
+    "https://smlee.info/r/sml-surface.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/surface.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Users } from \"lucide-react\"\n\nimport { Input } from \"@/components/ui/input\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\nimport { Surface } from \"@/components/ui/surface\"\n\nexport default function Example() {\n  const [query, setQuery] = useState(\"\")\n  const [permission, setPermission] = useState(\"edit\")\n  const matched = \"우리 팀 전체\"\n    .replaceAll(\" \", \"\")\n    .includes(query.replace(/\\s+/g, \"\"))\n  return (\n    <Surface className=\"w-full max-w-68 space-y-3\">\n      <div className=\"space-y-1\">\n        <h3 className=\"font-semibold\">공유 범위</h3>\n        <p className=\"text-xs leading-5 text-muted-foreground\">\n          이 문서에 접근할 수 있는 사람\n        </p>\n      </div>\n      <Input\n        aria-label=\"공유 대상 검색\"\n        placeholder=\"이름이나 팀 검색\"\n        type=\"search\"\n        value={query}\n        onChange={(e) => setQuery(e.target.value)}\n      />\n      <Surface\n        level=\"secondary\"\n        className=\"flex flex-wrap items-center justify-between gap-2 rounded-xl p-2.5\"\n      >\n        {matched ? (\n          <>\n            <span className=\"flex items-center gap-1.5 text-xs font-medium\">\n              <Users className=\"size-4 text-muted-foreground\" aria-hidden />\n              우리 팀 전체\n            </span>\n            <Surface level=\"tertiary\" className=\"rounded-lg p-0 ring-0\">\n              <Select value={permission} onValueChange={setPermission}>\n                <SelectTrigger\n                  size=\"sm\"\n                  aria-label=\"우리 팀 권한\"\n                  className=\"rounded-lg border-transparent bg-transparent px-2 text-xs shadow-none\"\n                >\n                  <SelectValue />\n                </SelectTrigger>\n                <SelectContent position=\"popper\" align=\"end\">\n                  <SelectItem value=\"edit\">편집 가능</SelectItem>\n                  <SelectItem value=\"read\">읽기 전용</SelectItem>\n                </SelectContent>\n              </Select>\n            </Surface>\n          </>\n        ) : (\n          <p role=\"status\" className=\"py-2 text-xs text-muted-foreground\">\n            일치하는 팀이 없어요.\n          </p>\n        )}\n      </Surface>\n    </Surface>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Subscription } from \"@/components/sml/surface\"\n\nexport default function Example(\n  props: Omit<\n    NonNullable<React.ComponentProps<typeof Subscription>>,\n    \"initial\"\n  > = {}\n) {\n  return <Subscription {...props} />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/surface.tsx"
     }
@@ -22,238 +18,112 @@
   "meta": {
     "usage": [
       {
-        "name": "Surface",
-        "path": "@/components/ui/surface",
-        "props": [
-          "className",
-          "level"
-        ]
+        "path": "@/components/sml/surface",
+        "name": "Subscription",
+        "props": []
       },
       {
-        "name": "Input",
-        "path": "@/components/ui/input",
+        "path": "@/components/sml/button",
+        "name": "Button",
         "props": [
-          "aria-label",
-          "placeholder",
-          "type",
-          "value",
-          "onChange"
-        ]
-      },
-      {
-        "name": "Select",
-        "path": "@/components/ui/select",
-        "props": [
-          "value",
-          "onValueChange"
-        ]
-      },
-      {
-        "name": "SelectTrigger",
-        "path": "@/components/ui/select",
-        "props": [
-          "size",
-          "aria-label",
+          "aria-pressed",
+          "variant",
+          "onClick",
           "className"
         ]
       },
       {
-        "name": "SelectValue",
-        "path": "@/components/ui/select",
-        "props": []
-      },
-      {
-        "name": "SelectContent",
-        "path": "@/components/ui/select",
+        "path": "@/components/ui/separator",
+        "name": "Separator",
         "props": [
-          "position",
-          "align"
+          "orientation",
+          "className",
+          "decorative"
         ]
       },
       {
-        "name": "SelectItem",
-        "path": "@/components/ui/select",
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
         "props": [
-          "value"
+          "className"
         ]
       }
     ],
+    "implementation": "sml-surface",
     "api": [
       {
-        "name": "Surface",
-        "path": "@/components/ui/surface",
+        "name": "Subscription",
+        "path": "@/components/sml/surface",
         "fields": [
           {
-            "name": "level",
-            "type": "\"default\" | \"secondary\" | \"tertiary\"",
+            "name": "initial",
+            "type": "\"separator\" | \"surface\"",
             "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
-            "optional": true
+            "defaultValue": "\"surface\""
           }
         ]
       },
       {
-        "name": "Input",
-        "path": "@/components/ui/input",
+        "name": "Button",
+        "path": "@/components/sml/button",
         "fields": [
           {
             "name": "variant",
-            "type": "\"default\" | \"secondary\"",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
             "optional": true,
             "defaultValue": "\"default\""
           },
           {
-            "name": "autoComplete",
-            "type": "React.HTMLInputAutoCompleteAttribute",
-            "optional": true
-          },
-          {
-            "name": "checked",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "max",
-            "type": "string | number",
-            "optional": true
-          },
-          {
-            "name": "maxLength",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "min",
-            "type": "string | number",
-            "optional": true
-          },
-          {
-            "name": "minLength",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "multiple",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "name",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "pattern",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "placeholder",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "readOnly",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "required",
-            "type": "boolean",
-            "optional": true
-          },
-          {
             "name": "size",
-            "type": "number",
-            "optional": true
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
           },
           {
-            "name": "step",
-            "type": "string | number",
-            "optional": true
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
           },
           {
-            "name": "value",
-            "type": "string | number | readonly string[]",
-            "optional": true
-          },
-          {
-            "name": "onChange",
-            "type": "React.ChangeEventHandler<HTMLInputElement, HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "defaultChecked",
+            "name": "asChild",
             "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
             "optional": true
           },
           {
-            "name": "defaultValue",
-            "type": "string | number | readonly string[]",
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
-            "name": "autoCapitalize",
-            "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
-            "optional": true
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "spellCheck",
-            "type": "Booleanish",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "inputMode",
-            "type": "\"search\" | \"text\" | \"none\" | \"tel\" | \"url\" | \"email\" | \"numeric\" | \"decimal\"",
-            "optional": true
-          },
-          {
-            "name": "onCompositionEnd",
-            "type": "React.CompositionEventHandler<HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "onInput",
-            "type": "React.InputEventHandler<HTMLInputElement>",
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
             "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLInputElement>",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
             "name": "ref",
-            "type": "React.Ref<HTMLInputElement>",
+            "type": "React.Ref<HTMLButtonElement>",
             "optional": true
           },
           {
@@ -263,115 +133,7 @@
           },
           {
             "name": "type",
-            "type": "React.HTMLInputTypeAttribute",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLInputElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Select",
-        "path": "@/components/ui/select",
-        "fields": [
-          {
-            "name": "open",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "defaultOpen",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "onOpenChange",
-            "type": "((open: boolean) => void)",
-            "optional": true
-          },
-          {
-            "name": "dir",
-            "type": "Direction",
-            "optional": true
-          },
-          {
-            "name": "name",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "autoComplete",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "required",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "form",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "value",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "defaultValue",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onValueChange",
-            "type": "((value: string) => void)",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "SelectTrigger",
-        "path": "@/components/ui/select",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"default\" | \"sm\"",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
+            "type": "\"button\" | \"submit\" | \"reset\"",
             "optional": true
           },
           {
@@ -388,150 +150,28 @@
             "name": "onClick",
             "type": "React.MouseEventHandler<HTMLButtonElement>",
             "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
           }
         ]
       },
       {
-        "name": "SelectValue",
-        "path": "@/components/ui/select",
+        "name": "Separator",
+        "path": "@/components/ui/separator",
         "fields": [
           {
-            "name": "placeholder",
-            "type": "React.ReactNode",
-            "optional": true
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true,
+            "defaultValue": "\"horizontal\""
+          },
+          {
+            "name": "decorative",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
           },
           {
             "name": "asChild",
             "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLSpanElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLSpanElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "SelectContent",
-        "path": "@/components/ui/select",
-        "fields": [
-          {
-            "name": "position",
-            "type": "\"item-aligned\" | \"popper\"",
-            "optional": true,
-            "defaultValue": "\"item-aligned\""
-          },
-          {
-            "name": "sideOffset",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "5"
-          },
-          {
-            "name": "align",
-            "type": "\"center\" | \"start\" | \"end\"",
-            "optional": true,
-            "defaultValue": "\"center\""
-          },
-          {
-            "name": "forceMount",
-            "type": "true",
-            "optional": true
-          },
-          {
-            "name": "onCloseAutoFocus",
-            "type": "((event: Event) => void)",
-            "optional": true
-          },
-          {
-            "name": "onEscapeKeyDown",
-            "type": "((event: KeyboardEvent) => void)",
-            "optional": true
-          },
-          {
-            "name": "onPointerDownOutside",
-            "type": "((event: PointerDownOutsideEvent) => void)",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "side",
-            "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
-            "optional": true
-          },
-          {
-            "name": "alignOffset",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "arrowPadding",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "avoidCollisions",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "collisionBoundary",
-            "type": "Boundary | Boundary[]",
-            "optional": true
-          },
-          {
-            "name": "collisionPadding",
-            "type": "number | Partial<Record<\"top\" | \"right\" | \"bottom\" | \"left\", number>>",
-            "optional": true
-          },
-          {
-            "name": "sticky",
-            "type": "\"partial\" | \"always\"",
-            "optional": true
-          },
-          {
-            "name": "hideWhenDetached",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "updatePositionStrategy",
-            "type": "\"always\" | \"optimized\"",
             "optional": true
           },
           {
@@ -557,47 +197,18 @@
         ]
       },
       {
-        "name": "SelectItem",
-        "path": "@/components/ui/select",
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
         "fields": [
           {
-            "name": "value",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "textValue",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
           },
           {
             "name": "className",
             "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
             "optional": true
           }
         ]

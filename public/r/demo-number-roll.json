@@ -1,0 +1,264 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-number-roll",
+  "title": "NumberRoll",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/sml-number-value.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/number-roll.tsx",
+      "content": "\"use client\"\n\nimport { Balance } from \"@/components/sml/number-value\"\n\nexport default function Example({\n  count = \"1299\",\n  step = \"1\",\n  duration = \"0.4\",\n  update,\n}: {\n  count?: string\n  step?: string\n  duration?: string\n  update?: (key: string, value: string) => void\n} = {}) {\n  return (\n    <Balance\n      initial=\"roll\"\n      initialValue={Number(count)}\n      count={update ? Number(count) : undefined}\n      step={Number(step)}\n      duration={Number(duration)}\n      onCountChange={\n        update ? (value) => update(\"count\", String(value)) : undefined\n      }\n    />\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/number-roll.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "path": "@/components/sml/number-value",
+        "name": "Balance",
+        "props": [
+          "initial",
+          "initialValue",
+          "count",
+          "step",
+          "duration",
+          "onCountChange"
+        ]
+      },
+      {
+        "path": "@/components/ui/number-value",
+        "name": "NumberValue",
+        "props": [
+          "className",
+          "value",
+          "style",
+          "options",
+          "aria-live",
+          "aria-atomic"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
+        "name": "Button",
+        "props": [
+          "aria-label",
+          "size",
+          "variant",
+          "onClick"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
+        ]
+      }
+    ],
+    "implementation": "sml-number-value",
+    "api": [
+      {
+        "name": "Balance",
+        "path": "@/components/sml/number-value",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"currency\" | \"roll\"",
+            "optional": true,
+            "defaultValue": "\"currency\""
+          },
+          {
+            "name": "currency",
+            "type": "\"KRW\" | \"USD\" | \"EUR\"",
+            "optional": true,
+            "defaultValue": "\"KRW\""
+          },
+          {
+            "name": "initialValue",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "count",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "onCountChange",
+            "type": "((count: number) => void)",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "NumberValue",
+        "path": "@/components/ui/number-value",
+        "fields": [
+          {
+            "name": "value",
+            "type": "number",
+            "optional": false
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"ko-KR\""
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "options",
+            "type": "Intl.NumberFormatOptions",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/sml/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -3,23 +3,16 @@
   "name": "demo-block-edit-profile",
   "title": "Edit Profile",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react",
-    "sonner"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/avatar.json",
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/sml-profile-flow.json",
     "https://smlee.info/r/sonner.json",
-    "https://smlee.info/r/studio-primitives.json",
-    "https://smlee.info/r/textarea.json",
-    "https://smlee.info/r/use-single-request.json"
+    "https://smlee.info/r/studio-primitives.json"
   ],
   "files": [
     {
       "path": "src/features/system/blocks/edit-profile.tsx",
-      "content": "\"use client\"\n\nimport { useId, useRef, useState, type FormEvent } from \"react\"\nimport { PencilLine } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useSingleRequest } from \"@/hooks/use-single-request\"\nimport { Avatar, AvatarFallback } from \"@/components/ui/avatar\"\nimport { Button } from \"@/components/ui/button\"\nimport { Input } from \"@/components/ui/input\"\nimport { Textarea } from \"@/components/ui/textarea\"\n\nexport type Profile = { name: string; bio: string }\nconst initial = {\n  name: \"김서아\",\n  bio: \"Studio에서 팀의 작업을 정리하고 있어요.\",\n}\nconst limit = 120\n\nexport default function Example({\n  initialProfile = initial,\n  onSave,\n}: {\n  initialProfile?: Profile\n  onSave?: (profile: Profile) => void | Promise<void>\n} = {}) {\n  const id = useId()\n  const name = useRef<HTMLInputElement>(null)\n  const { run, pending } = useSingleRequest()\n  const [saved, setSaved] = useState(initialProfile)\n  const [draft, setDraft] = useState(initialProfile)\n  const [saveError, setSaveError] = useState(\"\")\n  const [error, setError] = useState(\"\")\n  const changedName = draft.name !== saved.name\n  const changedBio = draft.bio !== saved.bio\n  const dirty = changedName || changedBio\n  const fieldMark = (\n    <span\n      className=\"ms-1.5 text-xs font-medium text-(--ui-secondary-fg,var(--foreground))\"\n      aria-hidden\n    >\n      수정 중\n    </span>\n  )\n\n  function edit(key: keyof Profile, value: string) {\n    setDraft((previous) => ({ ...previous, [key]: value }))\n    setSaveError(\"\")\n    if (key === \"name\") setError(\"\")\n  }\n\n  async function save(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault()\n    if (pending || !dirty) return\n    if (!draft.name.trim()) {\n      setError(\"이름을 입력해 주세요.\")\n      name.current?.focus()\n      return\n    }\n    const next = { name: draft.name.trim(), bio: draft.bio.trim() }\n    setSaveError(\"\")\n    const result = await run(() => onSave?.(next))\n    if (!result) return\n    if (!result.ok) {\n      setSaveError(\"입력한 내용은 그대로예요. 다시 저장해 주세요.\")\n      return\n    }\n    setSaved(next)\n    setDraft(next)\n    toast.success(\"프로필을 저장했어요.\")\n    requestAnimationFrame(() => {\n      if (document.activeElement === document.body) name.current?.focus()\n    })\n  }\n\n  return (\n    <section\n      aria-labelledby={id + \"-title\"}\n      data-block-preview=\"edit-profile\"\n      className=\"studio-block studio-block-padded max-w-[26rem]\"\n    >\n      <div className=\"flex items-center gap-3\">\n        <Avatar className=\"size-12 shrink-0 rounded-[16px]\">\n          <AvatarFallback className=\"rounded-[16px] bg-(--ui-action,var(--primary))/12 font-semibold text-(--ui-secondary-fg,var(--foreground))\">\n            {saved.name.slice(-2)}\n          </AvatarFallback>\n        </Avatar>\n        <div className=\"min-w-0\">\n          <p className=\"truncate text-[15px] font-semibold\">{saved.name}</p>\n          <p className=\"text-xs text-muted-foreground\">Studio · 내 계정</p>\n        </div>\n        <PencilLine\n          className=\"ms-auto size-4 shrink-0 text-muted-foreground\"\n          aria-hidden\n        />\n      </div>\n      <h2\n        id={id + \"-title\"}\n        className=\"mt-5 text-xl/7 font-semibold tracking-tight\"\n      >\n        프로필 편집\n      </h2>\n      <p className=\"mt-1 text-sm text-muted-foreground\">\n        팀원에게 보이는 이름과 소개를 바꿔요.\n      </p>\n      <form\n        aria-busy={pending}\n        className=\"mt-5 grid gap-4\"\n        onSubmit={save}\n        noValidate\n      >\n        <div className=\"grid gap-1.5\">\n          <label className=\"text-sm font-medium\" htmlFor={id + \"-name\"}>\n            이름{changedName && fieldMark}\n          </label>\n          <Input\n            id={id + \"-name\"}\n            autoComplete=\"name\"\n            ref={name}\n            value={draft.name}\n            maxLength={40}\n            required\n            disabled={pending}\n            aria-invalid={Boolean(error)}\n            aria-describedby={error ? id + \"-error\" : undefined}\n            onChange={(event) => edit(\"name\", event.target.value)}\n          />\n          {error && (\n            <p\n              role=\"alert\"\n              id={id + \"-error\"}\n              className=\"text-xs text-destructive\"\n            >\n              {error}\n            </p>\n          )}\n        </div>\n        <div className=\"grid gap-1.5\">\n          <label\n            className=\"flex items-end justify-between gap-2 text-sm font-medium\"\n            htmlFor={id + \"-bio\"}\n          >\n            <span>한 줄 소개{changedBio && fieldMark}</span>\n            <span\n              aria-hidden\n              className=\"text-xs font-normal text-muted-foreground tabular-nums\"\n            >\n              {draft.bio.length}/{limit}\n            </span>\n          </label>\n          <Textarea\n            id={id + \"-bio\"}\n            aria-describedby={id + \"-bio-hint\"}\n            className=\"max-h-32 min-h-20 resize-y overflow-y-auto\"\n            maxLength={limit}\n            value={draft.bio}\n            disabled={pending}\n            onChange={(event) => edit(\"bio\", event.target.value)}\n          />\n          <p id={id + \"-bio-hint\"} className=\"sr-only\">\n            최대 {limit}자까지 적을 수 있어요.\n          </p>\n        </div>\n        <div className=\"flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4\">\n          {saveError ? (\n            <p\n              role=\"alert\"\n              className=\"min-w-0 grow basis-40 text-xs/5 break-keep text-destructive\"\n            >\n              {saveError}\n            </p>\n          ) : (\n            !pending && (\n              <p className=\"text-xs text-muted-foreground\">\n                {!dirty ? (\n                  \"변경사항이 없어요.\"\n                ) : (\n                  <span role=\"status\">\n                    {changedName && changedBio\n                      ? \"이름과 소개\"\n                      : changedName\n                        ? \"이름\"\n                        : \"소개\"}{\" \"}\n                    · 저장 전\n                  </span>\n                )}\n              </p>\n            )\n          )}\n          <div className=\"ms-auto flex flex-wrap gap-1\">\n            <Button\n              type=\"button\"\n              variant=\"ghost\"\n              size=\"sm\"\n              disabled={!dirty || pending}\n              onClick={() => {\n                setDraft(saved)\n                setError(\"\")\n                setSaveError(\"\")\n                name.current?.focus()\n              }}\n            >\n              취소\n            </Button>\n            <Button type=\"submit\" size=\"sm\" disabled={!dirty || pending}>\n              {pending ? \"저장 중…\" : \"저장하기\"}\n            </Button>\n          </div>\n        </div>\n      </form>\n    </section>\n  )\n}\n",
+      "content": "\"use client\"\nexport { default, type Profile } from \"@/components/sml/profile-flow\"\n",
       "type": "registry:component",
       "target": "@components/examples/block-edit-profile.tsx"
     }
@@ -27,22 +20,30 @@
   "meta": {
     "usage": [
       {
-        "name": "Avatar",
-        "path": "@/components/ui/avatar",
+        "path": "@/components/ui/button",
+        "name": "Button",
         "props": [
-          "className"
+          "key",
+          "aria-pressed",
+          "variant",
+          "onClick",
+          "type",
+          "size",
+          "disabled"
         ]
       },
       {
-        "name": "AvatarFallback",
-        "path": "@/components/ui/avatar",
+        "path": "@/components/sml/switch",
+        "name": "Switch",
         "props": [
-          "className"
+          "checked",
+          "onCheckedChange",
+          "disabled"
         ]
       },
       {
-        "name": "Input",
         "path": "@/components/ui/input",
+        "name": "Input",
         "props": [
           "id",
           "autoComplete",
@@ -57,8 +58,8 @@
         ]
       },
       {
-        "name": "Textarea",
         "path": "@/components/ui/textarea",
+        "name": "Textarea",
         "props": [
           "id",
           "aria-describedby",
@@ -70,21 +71,113 @@
         ]
       },
       {
-        "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/sml/slider",
+        "name": "Slider",
         "props": [
-          "type",
-          "variant",
-          "size",
+          "ref",
+          "min",
+          "max",
+          "value",
+          "step",
+          "labels",
+          "formatValueText",
           "disabled",
-          "onClick"
+          "onValueChange"
+        ]
+      },
+      {
+        "path": "@/components/ui/drop-zone",
+        "name": "DropZone",
+        "props": [
+          "inputRef",
+          "accept",
+          "maxSize",
+          "disabled",
+          "description",
+          "onFiles"
         ]
       }
     ],
+    "implementation": "sml-profile-flow",
     "api": [
       {
-        "name": "Avatar",
-        "path": "@/components/ui/avatar",
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Switch",
+        "path": "@/components/sml/switch",
         "fields": [
           {
             "name": "size",
@@ -93,8 +186,53 @@
             "defaultValue": "\"default\""
           },
           {
+            "name": "checked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onCheckedChange",
+            "type": "((checked: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "ChangeEventHandler<HTMLButtonElement, Element>",
+            "optional": true
+          },
+          {
             "name": "asChild",
             "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
             "optional": true
           },
           {
@@ -109,53 +247,22 @@
           },
           {
             "name": "onClick",
-            "type": "MouseEventHandler<HTMLSpanElement>",
+            "type": "MouseEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
-            "name": "ref",
-            "type": "Ref<HTMLSpanElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "AvatarFallback",
-        "path": "@/components/ui/avatar",
-        "fields": [
-          {
-            "name": "delayMs",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "role",
-            "type": "AriaRole",
-            "optional": true
-          },
-          {
-            "name": "asChild",
+            "name": "disabled",
             "type": "boolean",
             "optional": true
           },
           {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLSpanElement>",
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
             "optional": true
           },
           {
             "name": "ref",
-            "type": "Ref<HTMLSpanElement>",
+            "type": "Ref<HTMLButtonElement>",
             "optional": true
           }
         ]
@@ -288,6 +395,11 @@
           {
             "name": "onCompositionEnd",
             "type": "React.CompositionEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLInputElement>",
             "optional": true
           },
           {
@@ -439,86 +551,101 @@
         ]
       },
       {
-        "name": "Button",
-        "path": "@/components/ui/button",
+        "name": "Slider",
+        "path": "@/components/sml/slider",
         "fields": [
           {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "name": "min",
+            "type": "number",
             "optional": true,
-            "defaultValue": "\"default\""
+            "defaultValue": "0"
           },
           {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "name": "max",
+            "type": "number",
             "optional": true,
-            "defaultValue": "\"default\""
+            "defaultValue": "100"
           },
           {
-            "name": "loading",
-            "type": "boolean | null",
+            "name": "step",
+            "type": "number",
             "optional": true,
-            "defaultValue": "false"
+            "defaultValue": "1"
           },
           {
-            "name": "asChild",
+            "name": "minStepsBetweenThumbs",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "0"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "number[]",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "number[]",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: number[]) => void)",
+            "optional": true
+          },
+          {
+            "name": "onValueCommit",
+            "type": "((value: number[]) => void)",
+            "optional": true
+          },
+          {
+            "name": "inverted",
             "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
+            "optional": true
           },
           {
-            "name": "id",
+            "name": "form",
             "type": "string",
             "optional": true
           },
           {
             "name": "style",
-            "type": "React.CSSProperties",
+            "type": "CSSProperties",
             "optional": true
           },
           {
-            "name": "title",
-            "type": "string",
+            "name": "asChild",
+            "type": "boolean",
             "optional": true
           },
           {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "name": "labels",
+            "type": "readonly string[]",
             "optional": true
           },
           {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
+            "name": "formatValueText",
+            "type": "((value: number, index: number) => string)",
             "optional": true
           },
           {
             "name": "disabled",
             "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
             "optional": true
           },
           {
@@ -528,12 +655,66 @@
           },
           {
             "name": "children",
-            "type": "React.ReactNode",
+            "type": "ReactNode",
             "optional": true
           },
           {
             "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DropZone",
+        "path": "@/components/ui/drop-zone",
+        "fields": [
+          {
+            "name": "onFiles",
+            "type": "(files: File[]) => void",
+            "optional": false
+          },
+          {
+            "name": "maxSize",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "10_000_000"
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "onRejected",
+            "type": "((files: RejectedFile[]) => void)",
+            "optional": true
+          },
+          {
+            "name": "inputRef",
+            "type": "Ref<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "accept",
+            "type": "readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "description",
+            "type": "string",
             "optional": true
           }
         ]

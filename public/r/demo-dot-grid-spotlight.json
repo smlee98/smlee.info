@@ -1,0 +1,242 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-dot-grid-spotlight",
+  "title": "DotGridSpotlight",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/sml-flip-card.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/dot-grid-spotlight.tsx",
+      "content": "\"use client\"\n\nimport { RouteCard } from \"@/components/sml/flip-card\"\n\nexport default function Example({\n  spacing,\n  radius,\n  size,\n}: { spacing?: string; radius?: string; size?: string } = {}) {\n  return (\n    <RouteCard initial=\"dots\" spacing={spacing} radius={radius} size={size} />\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/dot-grid-spotlight.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "path": "@/components/sml/flip-card",
+        "name": "RouteCard",
+        "props": [
+          "initial",
+          "spacing",
+          "radius",
+          "size"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-motion",
+        "name": "FlipCard",
+        "props": [
+          "className",
+          "flipped",
+          "onSettled",
+          "front",
+          "back"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
+        "name": "Button",
+        "props": [
+          "ref",
+          "type",
+          "variant",
+          "size",
+          "className",
+          "aria-pressed",
+          "aria-label",
+          "onClick"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
+        ]
+      }
+    ],
+    "implementation": "sml-flip-card",
+    "api": [
+      {
+        "name": "RouteCard",
+        "path": "@/components/sml/flip-card",
+        "fields": [
+          {
+            "name": "spacing",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"14\""
+          },
+          {
+            "name": "radius",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"108\""
+          },
+          {
+            "name": "size",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"1.5\""
+          },
+          {
+            "name": "pattern",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"light\""
+          },
+          {
+            "name": "initial",
+            "type": "\"dots\" | \"flip\" | \"light\" | \"haptic\"",
+            "optional": true,
+            "defaultValue": "\"flip\""
+          }
+        ]
+      },
+      {
+        "name": "FlipCard",
+        "path": "@/components/ui/lab-motion",
+        "fields": [
+          {
+            "name": "front",
+            "type": "ReactNode",
+            "optional": false
+          },
+          {
+            "name": "back",
+            "type": "ReactNode",
+            "optional": false
+          },
+          {
+            "name": "flipped",
+            "type": "boolean",
+            "optional": false
+          },
+          {
+            "name": "onSettled",
+            "type": "((back: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/sml/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

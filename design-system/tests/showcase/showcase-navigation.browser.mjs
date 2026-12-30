@@ -28,7 +28,7 @@ try {
     await p.locator('[data-gallery-ready="true"]').waitFor()
     assert.equal(await rail.locator("[data-reading]").count(), 0)
     const anchor = p
-      .locator('[data-component-group="폼"] li[data-demo]')
+      .locator('[data-component-group="입력과 편집"] li[data-demo]')
       .first()
     await anchor.evaluate((el) =>
       el.scrollIntoView({ block: "center", behavior: "instant" })
@@ -43,7 +43,7 @@ try {
         behavior: "instant",
       })
     )
-    await category("폼")
+    await category("입력과 편집")
       .and(p.locator("[data-reading]"))
       .waitFor({ state: "attached" })
     assert.equal(await category("전체").getAttribute("aria-selected"), "true")
@@ -66,8 +66,8 @@ try {
     await p.waitForURL(base + "/blocks")
     const search = p.getByRole("searchbox", { name: "블록 검색" })
     if (width === 1440) {
-      await search.fill("설정")
-      await p.waitForURL((url) => url.searchParams.get("q") === "설정")
+      await search.fill("알림")
+      await p.waitForURL((url) => url.searchParams.get("q") === "알림")
       await p
         .locator(
           "[data-showcase-item] .showcase-frame > :not([data-preview-loading])"
@@ -81,32 +81,32 @@ try {
       await p.waitForURL(base)
       await anchor.waitFor()
       await p.goForward()
-      await p.waitForURL((url) => url.searchParams.get("q") === "설정")
+      await p.waitForURL((url) => url.searchParams.get("q") === "알림")
       await search.waitFor()
       await p.waitForLoadState("networkidle")
       assert.ok(Math.abs((await p.evaluate(() => scrollY)) - 1080) < 50)
       await search.clear()
       await p.waitForURL(base + "/blocks")
     }
-    await press(category("분석"))
-    await p.waitForURL(base + "/blocks?group=analytics")
+    await press(category("기록과 협업"))
+    await p.waitForURL(base + "/blocks?group=team")
     assert.equal(await p.locator(".block-collection-heading").count(), 0)
     await p
       .locator("[data-block-group] h2.sr-only")
       .waitFor({ state: "attached" })
     await search.fill("검색결과가없는문구")
     await press(p.getByRole("button", { name: "검색어 지우기" }))
-    await p.waitForURL(base + "/blocks?group=analytics")
+    await p.waitForURL(base + "/blocks?group=team")
     assert.equal(await search.inputValue(), "")
-    assert.equal(await p.locator("[data-showcase-item]").count(), 5)
-    await search.fill("활동")
-    await p.waitForURL((url) => url.searchParams.get("q") === "활동")
+    assert.equal(await p.locator("[data-showcase-item]").count(), 6)
+    await search.fill("목표")
+    await p.waitForURL((url) => url.searchParams.get("q") === "목표")
     await press(tab("컴포넌트"))
     await p.waitForURL(base)
     await p.waitForFunction(
       (y) => {
         const first = document.querySelector(
-          '[data-component-group="폼"] li[data-demo]'
+          '[data-component-group="입력과 편집"] li[data-demo]'
         )
         return first && Math.abs(first.getBoundingClientRect().top - y) < 8
       },
@@ -116,29 +116,31 @@ try {
     await press(tab("블록"))
     await p.waitForURL(
       (url) =>
-        url.searchParams.get("group") === "analytics" &&
-        url.searchParams.get("q") === "활동"
+        url.searchParams.get("group") === "team" &&
+        url.searchParams.get("q") === "목표"
     )
-    assert.equal(await search.inputValue(), "활동")
+    assert.equal(await search.inputValue(), "목표")
     const caption = p.locator(
-      '[data-showcase-item="block-analytics"] .showcase-caption'
+      '[data-showcase-item="block-goal"] .showcase-caption'
     )
     await press(caption)
-    await p.waitForURL((url) => url.pathname === "/components/blocks/analytics")
+    await p.waitForURL((url) => url.pathname === "/components/blocks/goal")
     await p
-      .locator('link[rel="canonical"][href$="/components/blocks/analytics"]')
+      .locator('link[rel="canonical"][href$="/components/blocks/goal"]')
       .waitFor({ state: "attached" })
     await press(p.getByRole("button", { name: "목록으로", exact: true }))
     await caption.and(p.locator(":focus")).waitFor()
-    assert.equal(await search.inputValue(), "활동")
+    assert.equal(await search.inputValue(), "목표")
     await press(tab("컴포넌트"))
     await p.waitForURL(base)
     await press(p.getByRole("button", { name: "전체 분류 보기" }))
     const all = p.getByRole("menu", { name: "컴포넌트 분류" })
     await all.waitFor()
-    assert.equal(await all.getByRole("menuitemradio").count(), 19)
-    await press(all.getByRole("menuitemradio", { name: "음성" }))
-    await p.waitForURL((url) => url.searchParams.get("group") === "voice")
+    assert.equal(await all.getByRole("menuitemradio").count(), 8)
+    await press(all.getByRole("menuitemradio", { name: "대화와 미디어" }))
+    await p.waitForURL(
+      (url) => url.searchParams.get("group") === "conversation"
+    )
     const query = p.getByRole("searchbox", { name: "컴포넌트 검색" })
     await query.fill("button")
     await press(p.getByRole("button", { name: "분류 해제" }))
@@ -201,6 +203,7 @@ try {
     await p.goto(base + "/view/radio-button-group?q=RadioButtonGroup", {
       waitUntil: "domcontentloaded",
     })
+    await p.locator('[data-gallery-ready="true"]').waitFor()
     await p
       .getByRole("heading", { name: "RadioButtonGroup", exact: true })
       .waitFor()

@@ -84,13 +84,13 @@ function Sample({
     <section
       data-lab={id}
       aria-label={title}
-      className="grid min-w-0 grid-rows-[auto_1fr] gap-3 rounded-[22px] border bg-card p-3.5 shadow-xs"
+      className="grid min-w-0 grid-rows-[auto_1fr] gap-2 border-t py-3"
     >
       <header className="flex min-h-7 items-center justify-between gap-1">
         <h3 className="ms-1 text-sm font-semibold tracking-tight">{title}</h3>
         {action}
       </header>
-      <div className="grid min-h-36 min-w-0 place-items-center rounded-2xl bg-muted/60 px-3 py-4">
+      <div className="grid min-h-36 min-w-0 place-items-center px-1 py-4">
         <div className="w-full min-w-0">{children}</div>
       </div>
     </section>
@@ -249,6 +249,9 @@ export default function Example({ sample, renderLink }: SampleOptions = {}) {
   const cards: Record<string, ReactNode> = {
     BottomTab: (
       <Sample id="BottomTab" title="하단 내비게이션">
+        <output className="text-lg font-semibold">
+          {nav.find((item) => item.value === tab)?.label}
+        </output>
         <BottomTab
           label="예제 내비게이션"
           items={nav}
@@ -382,7 +385,7 @@ export default function Example({ sample, renderLink }: SampleOptions = {}) {
       cards={cards}
       sample={sample}
       renderLink={renderLink}
-      className="grid w-full min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      className="grid w-full min-w-0 gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3 [&>div:first-child]:sm:col-span-2"
       data-slot="lab-motion-gallery"
     />
   )

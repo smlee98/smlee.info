@@ -5,12 +5,12 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/date-picker.json"
+    "https://smlee.info/r/sml-date-picker-examples.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/date-field.tsx",
-      "content": "\"use client\"\n\nimport { useId } from \"react\"\n\nimport { DateField } from \"@/components/ui/date-picker\"\n\nexport default function Example() {\n  const hint = useId()\n  return (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <DateField\n        label=\"발행일\"\n        defaultValue=\"2026-12-23\"\n        aria-describedby={hint}\n      />\n      <p id={hint} className=\"text-xs text-muted-foreground\">\n        연도, 월, 일 순서로 입력해 주세요.\n      </p>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nexport { DateInputExample as default } from \"@/components/sml/date-picker-examples\"\n",
       "type": "registry:component",
       "target": "@components/examples/date-field.tsx"
     }
@@ -18,16 +18,99 @@
   "meta": {
     "usage": [
       {
-        "name": "DateField",
         "path": "@/components/ui/date-picker",
+        "name": "DatePicker",
         "props": [
           "label",
-          "defaultValue",
+          "value",
+          "onValueChange",
+          "min",
+          "max"
+        ]
+      },
+      {
+        "path": "@/components/ui/date-picker",
+        "name": "DateField",
+        "props": [
+          "label",
+          "value",
+          "onChange",
           "aria-describedby"
+        ]
+      },
+      {
+        "path": "@/components/ui/date-picker",
+        "name": "DateRangePicker",
+        "props": [
+          "value",
+          "onValueChange"
         ]
       }
     ],
+    "implementation": "sml-date-picker-examples",
     "api": [
+      {
+        "name": "DatePicker",
+        "path": "@/components/ui/date-picker",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"날짜\""
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "min",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "max",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "timeZone",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "DateField",
         "path": "@/components/ui/date-picker",
@@ -150,6 +233,32 @@
           {
             "name": "onClick",
             "type": "MouseEventHandler<HTMLInputElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DateRangePicker",
+        "path": "@/components/ui/date-picker",
+        "fields": [
+          {
+            "name": "value",
+            "type": "DateRange | undefined",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(range: DateRange | undefined) => void",
+            "optional": false
+          },
+          {
+            "name": "defaultMonth",
+            "type": "Date",
+            "optional": true
+          },
+          {
+            "name": "label",
+            "type": "string",
             "optional": true
           }
         ]

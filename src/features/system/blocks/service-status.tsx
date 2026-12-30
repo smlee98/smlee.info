@@ -69,6 +69,9 @@ export default function Example({
   onRefresh?: () => Promise<Snapshot>
 } = {}) {
   const id = useId()
+  const [selection, select] = useState(
+    initial.services.find((s) => s.delayed)?.name ?? ""
+  )
   const [snapshot, setSnapshot] = useState(initial)
   const [state, setState] = useState<"idle" | "current" | "error">("idle")
   const { pending: checking, run } = useSingleRequest()
@@ -88,7 +91,7 @@ export default function Example({
     <section
       data-block-preview="service-status"
       aria-labelledby={id}
-      className="studio-block studio-block-padded max-w-[26rem] text-sm"
+      className="mx-auto w-full max-w-[32rem] min-w-0 py-4 text-sm [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11"
     >
       <header className="flex items-center gap-2.5">
         <span className="studio-block-icon grid">
@@ -98,7 +101,7 @@ export default function Example({
           <p className="text-xs text-muted-foreground">
             Studio · {onRefresh === demoRefresh ? "예시" : "모니터링"}
           </p>
-          <h3 id={id} className="text-base/5 font-semibold tracking-tight">
+          <h3 id={id} className="text-xl/7 font-semibold tracking-tight">
             서비스 상태
           </h3>
         </div>
@@ -137,34 +140,48 @@ export default function Example({
           새 상태를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.
         </p>
       )}
-      <ul className="my-4 grid gap-3 rounded-2xl bg-muted/50 p-3.5">
+      <ul className="my-4 grid gap-1 border-y border-border py-3">
         {snapshot.services.map(({ name, delayed }) => {
           return (
-            <li
-              key={name}
-              className="flex items-center justify-between gap-2 text-[13px]"
-            >
-              {name}
-              <Badge
-                variant="secondary"
-                className={
-                  delayed
-                    ? "bg-amber-500/12 text-amber-800 dark:text-amber-300"
-                    : "bg-transparent text-emerald-800 dark:text-emerald-300"
-                }
+            <li key={name} className="grid text-[15px]">
+              <button
+                className="flex items-center justify-between gap-3 rounded-xl px-2 py-2 ring-ring focus-visible:ring-2 aria-pressed:bg-muted"
+                aria-pressed={selection === name}
+                onClick={() => select(name)}
               >
-                <span
-                  aria-hidden
-                  className="size-1.5 rounded-full bg-current"
-                />
-                {delayed ? "지연" : "정상"}
-              </Badge>
+                {name}
+                <Badge
+                  variant="secondary"
+                  className={
+                    delayed
+                      ? "bg-amber-500/12 text-amber-800 dark:text-amber-300"
+                      : "bg-transparent text-emerald-800 dark:text-emerald-300"
+                  }
+                >
+                  <span
+                    aria-hidden
+                    className="size-1.5 rounded-full bg-current"
+                  />
+                  {delayed ? "지연" : "정상"}
+                </Badge>
+              </button>
             </li>
           )
         })}
       </ul>
-      {snapshot.events.length > 0 && (
-        <Collapsible className="group border-t border-border/60 pt-2">
+      {selection && (
+        <p className="text-sm font-medium">
+          {selection} ·{" "}
+          {selection === "파일 동기화"
+            ? snapshot.events.map((event) => event.time).join(" → ")
+            : "최근 장애 기록이 없어요."}
+        </p>
+      )}
+      {selection === "파일 동기화" && snapshot.events.length > 0 && (
+        <Collapsible
+          defaultOpen
+          className="group border-t border-border/60 pt-2"
+        >
           <CollapsibleTrigger asChild>
             <Button
               type="button"

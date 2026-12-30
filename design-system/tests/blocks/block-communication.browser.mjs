@@ -43,10 +43,10 @@ try {
         )
       )
     async function open(slug) {
-      const r = await p.goto(
-        site + "/components/blocks?component=block-" + slug,
-        { waitUntil: "domcontentloaded", timeout: 40000 }
-      )
+      const r = await p.goto(site + "/components/blocks/" + slug, {
+        waitUntil: "domcontentloaded",
+        timeout: 40000,
+      })
       assert.equal(r.status(), 200)
       const panel = p.locator('[data-block-preview="' + slug + '"]')
       await panel.waitFor()

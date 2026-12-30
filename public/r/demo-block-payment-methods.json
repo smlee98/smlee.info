@@ -18,7 +18,7 @@
   "files": [
     {
       "path": "src/features/system/blocks/payment-methods.tsx",
-      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { CreditCard, Trash2 } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport {\n  AlertDialog,\n  AlertDialogAction,\n  AlertDialogCancel,\n  AlertDialogContent,\n  AlertDialogDescription,\n  AlertDialogFooter,\n  AlertDialogHeader,\n  AlertDialogTitle,\n  AlertDialogTrigger,\n} from \"@/components/ui/alert-dialog\"\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport { RadioGroup, RadioGroupItem } from \"@/components/ui/radio-group\"\n\nconst sample = [\n  {\n    id: \"main\",\n    name: \"업무용 카드\",\n    last: \"2048\",\n    tone: \"bg-muted text-foreground/70\",\n  },\n  {\n    id: \"backup\",\n    name: \"보조 카드\",\n    last: \"7316\",\n    tone: \"bg-indigo-500/10 text-indigo-700 dark:text-indigo-300\",\n  },\n]\n\nexport default function Example() {\n  const id = useId()\n  const heading = useRef<HTMLHeadingElement>(null)\n  const [cards, setCards] = useState(sample)\n  const [primary, setPrimary] = useState(sample[0].id)\n  const [value, setValue] = useState(primary)\n  const picked = cards.find((card) => card.id === value)\n  const isPrimary = value === primary\n  const confirmed = useRef(false)\n  const buttons = useRef(new Map<string, HTMLButtonElement>())\n  const restoreAfterChange = (event: Event) => {\n    if (!confirmed.current) return\n    event.preventDefault()\n    confirmed.current = false\n    ;(buttons.current.get(primary) ?? heading.current)?.focus({\n      preventScroll: true,\n    })\n  }\n\n  return (\n    <section\n      data-block-preview=\"payment-methods\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded max-w-[26rem] text-sm\"\n    >\n      <header className=\"flex items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <CreditCard className=\"size-4\" aria-hidden />\n        </span>\n        <div className=\"min-w-0 flex-1\">\n          <p className=\"text-xs text-muted-foreground\">Studio · 구독</p>\n          <h3\n            id={id}\n            ref={heading}\n            tabIndex={-1}\n            className=\"text-base/5 font-semibold tracking-tight outline-none\"\n          >\n            결제 수단\n          </h3>\n        </div>\n        <Badge variant=\"secondary\">시연</Badge>\n      </header>\n      <p className=\"mt-4 mb-3 text-[13px]/5 break-keep text-muted-foreground\">\n        기본 카드로 다음 구독료를 결제해요.\n      </p>\n      <RadioGroup\n        aria-label=\"결제 카드 선택\"\n        value={value}\n        onValueChange={setValue}\n        className=\"gap-2\"\n      >\n        {cards.map((card) => (\n          <label\n            key={card.id}\n            data-picked={value === card.id}\n            className=\"flex cursor-pointer flex-wrap items-center gap-x-2.5 gap-y-1 rounded-xl border border-border/70 px-3 py-2.5 transition-colors data-[picked=true]:border-[var(--ui-action,var(--primary))]/45 data-[picked=true]:bg-[color-mix(in_oklab,var(--ui-action,var(--primary))_5%,var(--card))] motion-reduce:transition-none\"\n          >\n            <RadioGroupItem\n              ref={(node) => {\n                if (node) buttons.current.set(card.id, node)\n                else buttons.current.delete(card.id)\n              }}\n              value={card.id}\n              aria-label={\n                card.name +\n                \" 끝 번호 \" +\n                card.last +\n                (card.id === primary ? \" · 기본 카드\" : \"\")\n              }\n            />\n            <span\n              aria-hidden\n              className={\n                \"hidden aspect-[1.5] w-8 shrink-0 place-items-center rounded-[5px] @min-[17rem]:grid \" +\n                card.tone\n              }\n            >\n              <CreditCard className=\"size-3.5\" />\n            </span>\n            <span className=\"min-w-0 flex-1\">\n              <span className=\"block font-medium\">{card.name}</span>\n              <span className=\"block text-xs text-muted-foreground tabular-nums\">\n                •••• {card.last}\n              </span>\n            </span>\n            {card.id === primary && (\n              <span className=\"shrink-0\">\n                <Badge variant=\"secondary\" className=\"text-[10px]\">\n                  기본 카드\n                </Badge>\n              </span>\n            )}\n          </label>\n        ))}\n      </RadioGroup>\n      <div className=\"mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-border/65 pt-3\">\n        <AlertDialog>\n          <AlertDialogTrigger asChild>\n            <Button\n              type=\"button\"\n              variant=\"ghost\"\n              size=\"sm\"\n              disabled={isPrimary || !picked}\n            >\n              <Trash2 aria-hidden />\n              삭제\n            </Button>\n          </AlertDialogTrigger>\n          <AlertDialogContent onCloseAutoFocus={restoreAfterChange}>\n            <AlertDialogHeader className=\"gap-2\">\n              <AlertDialogTitle>\n                {picked?.name ?? \"이 카드\"}를 삭제할까요?\n              </AlertDialogTitle>\n              <AlertDialogDescription>\n                끝 번호가 {picked?.last}인 카드예요. 기본 결제 수단은 그대로\n                유지해요.\n              </AlertDialogDescription>\n            </AlertDialogHeader>\n            <AlertDialogFooter className=\"grid grid-cols-2 gap-2\">\n              <AlertDialogCancel>취소</AlertDialogCancel>\n              <AlertDialogAction\n                className=\"bg-red-700 text-white hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-700\"\n                onClick={() => {\n                  if (!picked || isPrimary || cards.length < 2) return\n                  confirmed.current = true\n                  setCards(cards.filter((card) => card.id !== picked.id))\n                  setValue(primary)\n                  toast.success(picked.name + \"를 삭제했어요.\")\n                }}\n              >\n                카드 삭제\n              </AlertDialogAction>\n            </AlertDialogFooter>\n          </AlertDialogContent>\n        </AlertDialog>\n        <AlertDialog>\n          <AlertDialogTrigger asChild>\n            <Button\n              type=\"button\"\n              size=\"sm\"\n              variant=\"secondary\"\n              disabled={isPrimary || !picked}\n            >\n              기본으로 설정\n            </Button>\n          </AlertDialogTrigger>\n          <AlertDialogContent onCloseAutoFocus={restoreAfterChange}>\n            <AlertDialogHeader className=\"gap-2\">\n              <AlertDialogTitle>기본 카드를 바꿀까요?</AlertDialogTitle>\n              <AlertDialogDescription>\n                다음 구독료는{\" \"}\n                <span className=\"whitespace-nowrap\">\n                  {picked?.name} (•••• {picked?.last})로\n                </span>{\" \"}\n                결제해요. 실제로 청구하지 않아요.\n              </AlertDialogDescription>\n            </AlertDialogHeader>\n            <AlertDialogFooter className=\"grid grid-cols-2 gap-2\">\n              <AlertDialogCancel>취소</AlertDialogCancel>\n              <AlertDialogAction\n                onClick={() => {\n                  if (!picked || isPrimary) return\n                  confirmed.current = true\n                  setPrimary(value)\n                  toast.success(picked.name + \"를 기본 카드로 바꿨어요.\")\n                }}\n              >\n                변경하기\n              </AlertDialogAction>\n            </AlertDialogFooter>\n          </AlertDialogContent>\n        </AlertDialog>\n      </div>\n      <p className=\"mt-2 text-xs/5 text-muted-foreground\">\n        {isPrimary\n          ? \"기본 카드는 삭제할 수 없어요.\"\n          : \"실제 카드는 변경하지 않아요.\"}\n      </p>\n    </section>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { CreditCard, Trash2 } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport {\n  AlertDialog,\n  AlertDialogAction,\n  AlertDialogCancel,\n  AlertDialogContent,\n  AlertDialogDescription,\n  AlertDialogFooter,\n  AlertDialogHeader,\n  AlertDialogTitle,\n  AlertDialogTrigger,\n} from \"@/components/ui/alert-dialog\"\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport { RadioGroup, RadioGroupItem } from \"@/components/ui/radio-group\"\n\nconst sample = [\n  {\n    id: \"main\",\n    name: \"업무용 카드\",\n    last: \"2048\",\n    tone: \"bg-muted text-foreground/70\",\n  },\n  {\n    id: \"backup\",\n    name: \"보조 카드\",\n    last: \"7316\",\n    tone: \"bg-indigo-500/10 text-indigo-700 dark:text-indigo-300\",\n  },\n]\n\nexport default function Example() {\n  const id = useId()\n  const heading = useRef<HTMLHeadingElement>(null)\n  const [cards, setCards] = useState(sample)\n  const [primary, setPrimary] = useState(sample[0].id)\n  const [value, setValue] = useState(primary)\n  const picked = cards.find((card) => card.id === value)\n  const isPrimary = value === primary\n  const confirmed = useRef(false)\n  const buttons = useRef(new Map<string, HTMLButtonElement>())\n  const restoreAfterChange = (event: Event) => {\n    if (!confirmed.current) return\n    event.preventDefault()\n    confirmed.current = false\n    ;(buttons.current.get(primary) ?? heading.current)?.focus({\n      preventScroll: true,\n    })\n  }\n\n  return (\n    <section\n      data-block-preview=\"payment-methods\"\n      aria-labelledby={id}\n      className=\"mx-auto w-full max-w-[32rem] min-w-0 py-4 text-sm [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11\"\n    >\n      <header className=\"flex items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <CreditCard className=\"size-4\" aria-hidden />\n        </span>\n        <div className=\"min-w-0 flex-1\">\n          <p className=\"text-xs text-muted-foreground\">Studio · 구독</p>\n          <h3\n            id={id}\n            ref={heading}\n            tabIndex={-1}\n            className=\"text-xl/7 font-semibold tracking-tight outline-none\"\n          >\n            결제 수단\n          </h3>\n        </div>\n        <Badge variant=\"secondary\">시연</Badge>\n      </header>\n      <p className=\"mt-5 mb-4 text-base/6 break-keep\">\n        기본 카드로 다음 구독료를 결제해요.\n      </p>\n      <div className=\"mb-4 border-l-2 border-primary ps-3 text-sm/6\">\n        다음 결제에 사용할 카드\n        <p className=\"text-lg font-semibold\">\n          {cards.find((c) => c.id === primary)?.name} ·{\" \"}\n          {cards.find((c) => c.id === primary)?.last}\n        </p>\n      </div>\n      <RadioGroup\n        aria-label=\"결제 카드 선택\"\n        value={value}\n        onValueChange={setValue}\n        className=\"gap-2\"\n      >\n        {cards.map((card) => (\n          <label\n            key={card.id}\n            data-picked={value === card.id}\n            className=\"flex cursor-pointer flex-wrap items-center gap-x-2.5 gap-y-1 rounded-xl border border-border/70 px-3 py-2.5 transition-colors data-[picked=true]:border-[var(--ui-action,var(--primary))]/45 data-[picked=true]:bg-[color-mix(in_oklab,var(--ui-action,var(--primary))_5%,var(--card))] motion-reduce:transition-none\"\n          >\n            <RadioGroupItem\n              ref={(node) => {\n                if (node) buttons.current.set(card.id, node)\n                else buttons.current.delete(card.id)\n              }}\n              value={card.id}\n              aria-label={\n                card.name +\n                \" 끝 번호 \" +\n                card.last +\n                (card.id === primary ? \" · 기본 카드\" : \"\")\n              }\n            />\n            <span\n              aria-hidden\n              className={\n                \"hidden aspect-[1.5] w-8 shrink-0 place-items-center rounded-[5px] @min-[17rem]:grid \" +\n                card.tone\n              }\n            >\n              <CreditCard className=\"size-3.5\" />\n            </span>\n            <span className=\"min-w-0 flex-1\">\n              <span className=\"block text-[15px] font-medium\">{card.name}</span>\n              <span className=\"block text-xs text-muted-foreground tabular-nums\">\n                •••• {card.last}\n              </span>\n            </span>\n            {card.id === primary && (\n              <span className=\"shrink-0\">\n                <Badge variant=\"secondary\" className=\"text-xs\">\n                  기본 카드\n                </Badge>\n              </span>\n            )}\n          </label>\n        ))}\n      </RadioGroup>\n      <div className=\"mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-border/65 pt-4\">\n        <AlertDialog>\n          <AlertDialogTrigger asChild>\n            <Button\n              type=\"button\"\n              variant=\"ghost\"\n              size=\"sm\"\n              disabled={isPrimary || !picked}\n            >\n              <Trash2 aria-hidden />\n              삭제\n            </Button>\n          </AlertDialogTrigger>\n          <AlertDialogContent onCloseAutoFocus={restoreAfterChange}>\n            <AlertDialogHeader className=\"gap-2\">\n              <AlertDialogTitle>\n                {picked?.name ?? \"이 카드\"}를 삭제할까요?\n              </AlertDialogTitle>\n              <AlertDialogDescription>\n                끝 번호가 {picked?.last}인 카드예요. 기본 결제 수단은 그대로\n                유지해요.\n              </AlertDialogDescription>\n            </AlertDialogHeader>\n            <AlertDialogFooter className=\"grid grid-cols-2 gap-2\">\n              <AlertDialogCancel>취소</AlertDialogCancel>\n              <AlertDialogAction\n                className=\"bg-red-700 text-white hover:bg-red-800 dark:bg-red-600 dark:hover:bg-red-700\"\n                onClick={() => {\n                  if (!picked || isPrimary || cards.length < 2) return\n                  confirmed.current = true\n                  setCards(cards.filter((card) => card.id !== picked.id))\n                  setValue(primary)\n                  toast.success(picked.name + \"를 삭제했어요.\")\n                }}\n              >\n                카드 삭제\n              </AlertDialogAction>\n            </AlertDialogFooter>\n          </AlertDialogContent>\n        </AlertDialog>\n        <AlertDialog>\n          <AlertDialogTrigger asChild>\n            <Button\n              type=\"button\"\n              size=\"sm\"\n              variant=\"secondary\"\n              disabled={isPrimary || !picked}\n            >\n              기본으로 설정\n            </Button>\n          </AlertDialogTrigger>\n          <AlertDialogContent onCloseAutoFocus={restoreAfterChange}>\n            <AlertDialogHeader className=\"gap-2\">\n              <AlertDialogTitle>기본 카드를 바꿀까요?</AlertDialogTitle>\n              <AlertDialogDescription>\n                다음 구독료는{\" \"}\n                <span className=\"whitespace-nowrap\">\n                  {picked?.name} (•••• {picked?.last})로\n                </span>{\" \"}\n                결제해요. 실제로 청구하지 않아요.\n              </AlertDialogDescription>\n            </AlertDialogHeader>\n            <AlertDialogFooter className=\"grid grid-cols-2 gap-2\">\n              <AlertDialogCancel>취소</AlertDialogCancel>\n              <AlertDialogAction\n                onClick={() => {\n                  if (!picked || isPrimary) return\n                  confirmed.current = true\n                  setPrimary(value)\n                  toast.success(picked.name + \"를 기본 카드로 바꿨어요.\")\n                }}\n              >\n                변경하기\n              </AlertDialogAction>\n            </AlertDialogFooter>\n          </AlertDialogContent>\n        </AlertDialog>\n      </div>\n      <p className=\"mt-2 text-xs/5 text-muted-foreground\">\n        {isPrimary\n          ? \"기본 카드는 삭제할 수 없어요.\"\n          : \"실제 카드는 변경하지 않아요.\"}\n      </p>\n    </section>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/block-payment-methods.tsx"
     }
@@ -26,16 +26,16 @@
   "meta": {
     "usage": [
       {
-        "name": "Badge",
         "path": "@/components/ui/badge",
+        "name": "Badge",
         "props": [
           "variant",
           "className"
         ]
       },
       {
-        "name": "RadioGroup",
         "path": "@/components/ui/radio-group",
+        "name": "RadioGroup",
         "props": [
           "aria-label",
           "value",
@@ -44,8 +44,8 @@
         ]
       },
       {
-        "name": "RadioGroupItem",
         "path": "@/components/ui/radio-group",
+        "name": "RadioGroupItem",
         "props": [
           "ref",
           "value",
@@ -53,20 +53,20 @@
         ]
       },
       {
-        "name": "AlertDialog",
         "path": "@/components/ui/alert-dialog",
+        "name": "AlertDialog",
         "props": []
       },
       {
-        "name": "AlertDialogTrigger",
         "path": "@/components/ui/alert-dialog",
+        "name": "AlertDialogTrigger",
         "props": [
           "asChild"
         ]
       },
       {
-        "name": "Button",
         "path": "@/components/ui/button",
+        "name": "Button",
         "props": [
           "type",
           "variant",
@@ -75,44 +75,44 @@
         ]
       },
       {
-        "name": "AlertDialogContent",
         "path": "@/components/ui/alert-dialog",
+        "name": "AlertDialogContent",
         "props": [
           "onCloseAutoFocus"
         ]
       },
       {
+        "path": "@/components/ui/alert-dialog",
         "name": "AlertDialogHeader",
-        "path": "@/components/ui/alert-dialog",
         "props": [
           "className"
         ]
       },
       {
+        "path": "@/components/ui/alert-dialog",
         "name": "AlertDialogTitle",
-        "path": "@/components/ui/alert-dialog",
         "props": []
       },
       {
+        "path": "@/components/ui/alert-dialog",
         "name": "AlertDialogDescription",
-        "path": "@/components/ui/alert-dialog",
         "props": []
       },
       {
-        "name": "AlertDialogFooter",
         "path": "@/components/ui/alert-dialog",
+        "name": "AlertDialogFooter",
         "props": [
           "className"
         ]
       },
       {
-        "name": "AlertDialogCancel",
         "path": "@/components/ui/alert-dialog",
+        "name": "AlertDialogCancel",
         "props": []
       },
       {
-        "name": "AlertDialogAction",
         "path": "@/components/ui/alert-dialog",
+        "name": "AlertDialogAction",
         "props": [
           "className",
           "onClick"
@@ -406,31 +406,6 @@
           {
             "name": "title",
             "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

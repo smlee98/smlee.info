@@ -5,6 +5,7 @@ import { patterns } from "./showcase"
 
 // Some public gallery names describe a pattern rather than its JSX export.
 const catalogAliases = new Map([
+  ["Daylight", "TimeField"],
   ["ToggleGroup", "Segment"],
   ["Dialog", "Modal"],
   ["Collapsible", "Disclosure"],

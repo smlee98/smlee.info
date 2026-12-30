@@ -29,6 +29,10 @@ import { exampleSource, options } from "@/features/system/gallery/options"
 import { detailPath } from "@/features/system/navigation/detail-path"
 import { scenarios } from "@/features/system/scenarios"
 
+import { components, topics, workflows } from "../data/collections"
+import { directoryRows } from "../gallery/directory"
+import { normalize } from "../search/search"
+
 describe("studio component contracts", () => {
   it("keeps showcase routes distinct from MDX pages and resolves each pattern", () => {
     expect(new Set(exhibits.map(({ path }) => path)).size).toBe(3)
@@ -54,7 +58,7 @@ describe("studio component contracts", () => {
           "src/features/system/blocks/" + slug.slice(6) + ".tsx",
           "utf8"
         )
-      ).toContain("export default function Example")
+      ).toMatch(/export (?:default |\{[^}]*\bdefault\b)/)
   })
   it("keeps all detail paths unique and separate from document and collection routes", () => {
     const paths = [
@@ -71,7 +75,7 @@ describe("studio component contracts", () => {
         "/components/blocks/" + slug.slice(6)
       )
     expect(exhibitItems("blocks").map(({ href }) => href)).toEqual(
-      patterns.blocks.map(({ slug }) => detailPath("blocks", slug))
+      workflows.map(({ slug }) => detailPath("blocks", slug))
     )
   })
   it("keeps the 148 original and nine promoted slugs unique and resolves each preview", () => {
@@ -96,15 +100,20 @@ describe("studio component contracts", () => {
     for (const { id, label, slug, alias, scenario } of samples) {
       expect(scenarios[scenario]).toBeDefined()
       for (const term of [id, label, alias]) {
-        if (term) expect(search(term)).toContain(slug)
+        if (term) {
+          const key = ownerOf(slug) ?? slug
+          if (topics.some((item) => item.slug === key))
+            expect(
+              directoryRows(false, normalize(term)).map((hit) => hit.item.slug),
+              term
+            ).toContain(key)
+          else expect(search(term), term).toContain(key)
+        }
       }
     }
-    expect(search("NumberRoll").slice(0, 2)).toEqual([
-      "number-roll",
-      "number-value",
-    ])
-    expect(search("NumberField")).toEqual(["number-value"])
-    expect(search("NumberStepper")).toEqual(["number-roll"])
+    expect(search("NumberRoll")).toEqual(["number-value"])
+    expect(search("NumberField")).toEqual(["number-field"])
+    expect(search("NumberStepper")).toEqual(["number-field"])
   })
   it("mixes existing and new examples once in each functional group", () => {
     const entries = Object.keys(playground).map((slug) => ({
@@ -116,23 +125,24 @@ describe("studio component contracts", () => {
     const all = sections.flatMap((section) =>
       section.items.map((item) => item.slug)
     )
-    expect(all).toHaveLength(148 + 12 + 9 - 2 - 15 - 4)
+    expect(all).toEqual(components.map((item) => item.slug))
     expect(new Set(all).size).toEqual(all.length)
-    const buttons = groupComponents(entries, "버튼", "")[0].items.map(
+    const buttons = groupComponents(entries, "누르기와 선택", "")[0].items.map(
       (item) => item.slug
     )
     expect(buttons).toEqual(
       expect.arrayContaining([
         "button",
-        "bookmark-button",
+        "toggle-button",
         "emoji-reaction-button",
       ])
     )
-    expect(groupComponents(entries, "버튼", "복사")[0].items[0].slug).toBe(
-      "copy-button"
-    )
     expect(
-      groupComponents(entries, "폼", "체크박스".normalize("NFD"))[0].items
+      groupComponents(entries, "누르기와 선택", "복사")[0].items[0].exampleSlug
+    ).toBe("copy-button")
+    expect(
+      groupComponents(entries, "누르기와 선택", "체크박스".normalize("NFD"))[0]
+        .items
     ).toHaveLength(1)
   })
   it("uses unique stable group keys and still reads Korean bookmarks", () => {
@@ -146,9 +156,10 @@ describe("studio component contracts", () => {
       expect(resolveGroup(labels, label)).toBe(label)
     }
     expect(resolveGroup(groups, "analytics")).toBe("")
-    expect(resolveGroup(blockGroups, "analytics")).toBe("분석")
+    expect(resolveGroup(blockGroups, "analytics")).toBe("기록과 협업")
+    expect(resolveGroup(groups, "폼")).toBe("입력과 편집")
   })
-  it("curates six real demos once without changing the category inventory", () => {
+  it("curates interactive demos once without changing the category inventory", () => {
     const entries = Object.keys(playground).map((slug) => ({
       slug,
       title: slug,
@@ -156,19 +167,13 @@ describe("studio component contracts", () => {
     const inventory = groupComponents(entries, "", "")
     const [first, ...rest] = showcaseSections(inventory, "", "")
     expect(first.items.map((i) => i.slug)).toEqual([
-      "button",
+      "time-field",
       "switch",
       "bottom-tab",
-      "number-roll",
-      "check-result",
-      "line-chart",
     ])
     const all = [first, ...rest].flatMap((section) => section.items)
     expect(all.map((i) => i.slug).sort()).toEqual(
-      [...catalog, ...entries]
-        .map((i) => i.slug)
-        .filter((slug) => !ownerOf(slug))
-        .sort()
+      components.map((i) => i.slug).sort()
     )
     for (const item of all) {
       expect(["single", "group", "scene", "wide"]).toContain(item.frame)
@@ -329,11 +334,21 @@ describe("studio component contracts", () => {
         verify(child, [...ancestors, name])
       }
     }
-    for (const slug of Object.keys(playground)) verify(slug, [])
+    for (const slug of Object.keys(playground)) {
+      verify(slug, [])
+      verify("demo-" + slug, [])
+    }
     for (const { slug } of catalog) verify("demo-" + slug, [])
     for (const { slug } of patterns.blocks) verify("demo-" + slug, [])
     for (const slug of Object.keys(scenarios)) verify("demo-" + slug, [])
-    for (const name of ["switch", "slider", "lab-navigation"]) verify(name, [])
+    for (const name of [
+      "switch",
+      "slider",
+      "lab-navigation",
+      "surface",
+      "typography-text",
+    ])
+      verify(name, [])
     expect([...visited].sort()).toEqual(registered.sort())
   })
 })

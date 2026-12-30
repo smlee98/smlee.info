@@ -5,15 +5,13 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/chat-content.json",
-    "https://smlee.info/r/collapsible.json",
-    "https://smlee.info/r/input.json"
+    "https://smlee.info/r/sml-prompt-input.json",
+    "https://smlee.info/r/sonner.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/chat-attachment.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { ChatAttachment } from \"@/components/ui/chat-content\"\nimport {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n} from \"@/components/ui/collapsible\"\nimport { Input } from \"@/components/ui/input\"\n\nconst reports = [\"지난 분기 요약.md\", \"신규 기능 점검표.csv\"]\nexport default function Example() {\n  const [files, setFiles] = useState(reports)\n  const [status, setStatus] = useState<\n    \"uploading\" | \"failed\" | \"retry\" | \"ready\"\n  >(\"uploading\")\n  const input = useRef<HTMLInputElement>(null)\n  useEffect(() => {\n    if (status !== \"retry\") return\n    const id = window.setTimeout(() => setStatus(\"ready\"), 730)\n    return () => window.clearTimeout(id)\n  }, [status])\n  return (\n    <div className=\"grid w-full max-w-xs gap-2\">\n      {files.map((name) => {\n        const sample = name === reports[0]\n        const loading = sample && (status === \"uploading\" || status === \"retry\")\n        return (\n          <ChatAttachment\n            key={name}\n            className=\"w-full bg-card p-2.5 shadow-(--ui-shadow-field)\"\n            name={name}\n            description={\n              sample\n                ? \"1.2KB · \" +\n                  (loading\n                    ? \"업로드 75%\"\n                    : status === \"ready\"\n                      ? \"첨부됨\"\n                      : \"업로드 실패\")\n                : \"3.6KB · 첨부됨\"\n            }\n            progress={loading ? 75 : undefined}\n            error={\n              sample && status === \"failed\"\n                ? \"업로드를 완료하지 못했어요.\"\n                : undefined\n            }\n            onRetry={() => {\n              setStatus(\"retry\")\n              input.current?.focus({ preventScroll: true })\n            }}\n            onRemove={() => {\n              setFiles(files.filter((item) => item !== name))\n              if (sample) setStatus(\"uploading\")\n              input.current?.focus({ preventScroll: true })\n            }}\n          >\n            {sample && (\n              <Collapsible>\n                <CollapsibleTrigger className=\"my-0.5 rounded text-xs font-medium text-[var(--ui-secondary-fg,var(--foreground))] hover:underline\">\n                  미리보기\n                </CollapsibleTrigger>\n                <CollapsibleContent className=\"text-xs text-muted-foreground\">\n                  첫 주 베타 피드백을 반영했어요.\n                </CollapsibleContent>\n              </Collapsible>\n            )}\n          </ChatAttachment>\n        )\n      })}\n      <Input\n        ref={input}\n        aria-label=\"함께 보낼 메시지\"\n        placeholder=\"메시지 입력\"\n      />\n      <div className=\"flex flex-wrap justify-end gap-1\">\n        {files.length < reports.length && (\n          <Button\n            size=\"sm\"\n            variant=\"secondary\"\n            onClick={() => {\n              setFiles(reports)\n              input.current?.focus({ preventScroll: true })\n            }}\n          >\n            샘플 복원\n          </Button>\n        )}\n        {files.includes(reports[0]) &&\n          (status === \"ready\" || status === \"uploading\") && (\n            <Button\n              size=\"sm\"\n              variant=\"ghost\"\n              className=\"text-xs text-muted-foreground\"\n              onClick={() => {\n                setStatus(\"failed\")\n                input.current?.focus({ preventScroll: true })\n              }}\n            >\n              오류 상태 보기\n            </Button>\n          )}\n      </div>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Composer } from \"@/components/sml/prompt-input\"\n\nexport default function Example(\n  props: Omit<\n    NonNullable<React.ComponentProps<typeof Composer>>,\n    \"initial\"\n  > = {}\n) {\n  return <Composer {...props} initial=\"attachment\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/chat-attachment.tsx"
     }
@@ -21,59 +19,242 @@
   "meta": {
     "usage": [
       {
-        "name": "ChatAttachment",
-        "path": "@/components/ui/chat-content",
+        "path": "@/components/sml/prompt-input",
+        "name": "Composer",
+        "props": [
+          "initial"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-input",
+        "name": "PromptSuggestion",
         "props": [
           "key",
+          "variant",
           "className",
+          "onClick"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-input",
+        "name": "PromptInput",
+        "props": [
+          "inputRef",
+          "leadingTools",
+          "value",
+          "onValueChange",
+          "onAttach",
+          "streaming",
+          "onStop",
+          "onSend"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-input",
+        "name": "ModelSelector",
+        "props": [
+          "models",
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-content",
+        "name": "ChatAttachment",
+        "props": [
           "name",
           "description",
-          "progress",
           "error",
-          "onRetry",
-          "onRemove"
+          "onRemove",
+          "onRetry"
         ]
       },
       {
-        "name": "Collapsible",
-        "path": "@/components/ui/collapsible",
-        "props": []
-      },
-      {
-        "name": "CollapsibleTrigger",
-        "path": "@/components/ui/collapsible",
-        "props": [
-          "className"
-        ]
-      },
-      {
-        "name": "CollapsibleContent",
-        "path": "@/components/ui/collapsible",
-        "props": [
-          "className"
-        ]
-      },
-      {
-        "name": "Input",
-        "path": "@/components/ui/input",
-        "props": [
-          "ref",
-          "aria-label",
-          "placeholder"
-        ]
-      },
-      {
+        "path": "@/components/sml/button",
         "name": "Button",
-        "path": "@/components/ui/button",
         "props": [
-          "size",
           "variant",
           "onClick",
+          "aria-expanded",
+          "aria-pressed"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
           "className"
         ]
       }
     ],
+    "implementation": "sml-prompt-input",
     "api": [
+      {
+        "name": "Composer",
+        "path": "@/components/sml/prompt-input",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"prompt\" | \"attachment\" | \"model\" | \"suggestion\"",
+            "optional": true,
+            "defaultValue": "\"prompt\""
+          }
+        ]
+      },
+      {
+        "name": "PromptSuggestion",
+        "path": "@/components/ui/chat-input",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "PromptInput",
+        "path": "@/components/ui/chat-input",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          },
+          {
+            "name": "onSend",
+            "type": "(value: string) => void | Promise<void>",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"무엇이든 물어보세요\""
+          },
+          {
+            "name": "onStop",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "onAttach",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "inputRef",
+            "type": "Ref<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "sendDisabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "streaming",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "leadingTools",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "tools",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ModelSelector",
+        "path": "@/components/ui/chat-input",
+        "fields": [
+          {
+            "name": "models",
+            "type": "ChatModel[]",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          }
+        ]
+      },
       {
         "name": "ChatAttachment",
         "path": "@/components/ui/chat-content",
@@ -131,313 +312,8 @@
         ]
       },
       {
-        "name": "Collapsible",
-        "path": "@/components/ui/collapsible",
-        "fields": [
-          {
-            "name": "defaultOpen",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "open",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "onOpenChange",
-            "type": "((open: boolean) => void)",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "CollapsibleTrigger",
-        "path": "@/components/ui/collapsible",
-        "fields": [
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "CollapsibleContent",
-        "path": "@/components/ui/collapsible",
-        "fields": [
-          {
-            "name": "forceMount",
-            "type": "true",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Input",
-        "path": "@/components/ui/input",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"default\" | \"secondary\"",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "autoComplete",
-            "type": "React.HTMLInputAutoCompleteAttribute",
-            "optional": true
-          },
-          {
-            "name": "checked",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "max",
-            "type": "string | number",
-            "optional": true
-          },
-          {
-            "name": "maxLength",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "min",
-            "type": "string | number",
-            "optional": true
-          },
-          {
-            "name": "minLength",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "multiple",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "name",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "pattern",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "placeholder",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "readOnly",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "required",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "size",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "step",
-            "type": "string | number",
-            "optional": true
-          },
-          {
-            "name": "value",
-            "type": "string | number | readonly string[]",
-            "optional": true
-          },
-          {
-            "name": "onChange",
-            "type": "React.ChangeEventHandler<HTMLInputElement, HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "defaultChecked",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "defaultValue",
-            "type": "string | number | readonly string[]",
-            "optional": true
-          },
-          {
-            "name": "autoCapitalize",
-            "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
-            "optional": true
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "spellCheck",
-            "type": "Booleanish",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "inputMode",
-            "type": "\"search\" | \"text\" | \"none\" | \"tel\" | \"url\" | \"email\" | \"numeric\" | \"decimal\"",
-            "optional": true
-          },
-          {
-            "name": "onCompositionEnd",
-            "type": "React.CompositionEventHandler<HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "onInput",
-            "type": "React.InputEventHandler<HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "React.HTMLInputTypeAttribute",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLInputElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
         "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/sml/button",
         "fields": [
           {
             "name": "variant",
@@ -464,18 +340,8 @@
             "defaultValue": "false"
           },
           {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
             "name": "style",
             "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
             "optional": true
           },
           {
@@ -534,8 +400,26 @@
             "optional": true
           }
         ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
       }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

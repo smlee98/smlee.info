@@ -3,19 +3,15 @@
   "name": "demo-prompt-input",
   "title": "PromptInput",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "sonner"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/chat-content.json",
-    "https://smlee.info/r/chat-input.json",
-    "https://smlee.info/r/sonner.json",
-    "https://smlee.info/r/use-toast-options.json"
+    "https://smlee.info/r/sml-prompt-input.json",
+    "https://smlee.info/r/sonner.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/prompt-input.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { ChatAttachment } from \"@/components/ui/chat-content\"\nimport { PromptInput } from \"@/components/ui/chat-input\"\n\nexport default function Example() {\n  const [text, setText] = useState(\"\")\n  const toastOptions = useToastOptions()\n  const [file, setFile] = useState<File | null>(null)\n  const [phase, setPhase] = useState<\"idle\" | \"pending\" | \"stopped\">(\"idle\")\n  const input = useRef<HTMLInputElement>(null)\n  const timer = useRef<number>(undefined)\n  const submitted = useRef<{ text: string; file: File | null }>(null)\n  useEffect(() => () => window.clearTimeout(timer.current), [])\n  return (\n    <div className=\"grid w-full max-w-lg min-w-0 gap-2\">\n      <input\n        type=\"file\"\n        ref={input}\n        hidden\n        onChange={(e) => {\n          setFile(e.target.files?.[0] ?? null)\n          e.target.value = \"\"\n        }}\n      />\n      <p className=\"px-1 text-sm leading-5 font-medium break-keep\">\n        회의록을 첨부해 할 일을 물어보세요.\n      </p>\n      <PromptInput\n        value={text}\n        onValueChange={(value) => {\n          if (phase === \"stopped\") setPhase(\"idle\")\n          setText(value)\n        }}\n        onAttach={() => input.current?.click()}\n        streaming={phase === \"pending\"}\n        onStop={() => {\n          window.clearTimeout(timer.current)\n          const last = submitted.current\n          if (last && !text && !file) {\n            setText(last.text)\n            setFile(last.file)\n          }\n          submitted.current = null\n          setPhase(\"stopped\")\n        }}\n        onSend={() => {\n          submitted.current = { text, file }\n          setPhase(\"pending\")\n          setText(\"\")\n          setFile(null)\n          timer.current = window.setTimeout(() => {\n            submitted.current = null\n            setPhase(\"idle\")\n            toast.success(\"예시 메시지를 받았어요.\", toastOptions())\n          }, 800)\n        }}\n      >\n        {file && (\n          <ChatAttachment\n            name={file.name}\n            description=\"로컬 첨부 · 전송하지 않아요.\"\n            onRemove={() => setFile(null)}\n          />\n        )}\n      </PromptInput>\n      <p\n        role=\"status\"\n        className=\"min-h-4 px-1 text-xs wrap-anywhere text-muted-foreground\"\n      >\n        {phase === \"pending\"\n          ? \"응답을 준비해요.\"\n          : phase === \"stopped\"\n            ? \"응답 생성을 중지했어요.\"\n            : \"예시 입력 · 파일은 기기 밖으로 보내지 않아요.\"}\n      </p>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Composer } from \"@/components/sml/prompt-input\"\n\nexport default function Example(\n  props: Omit<\n    NonNullable<React.ComponentProps<typeof Composer>>,\n    \"initial\"\n  > = {}\n) {\n  return <Composer {...props} />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/prompt-input.tsx"
     }
@@ -23,9 +19,26 @@
   "meta": {
     "usage": [
       {
-        "name": "PromptInput",
+        "path": "@/components/sml/prompt-input",
+        "name": "Composer",
+        "props": []
+      },
+      {
         "path": "@/components/ui/chat-input",
+        "name": "PromptSuggestion",
         "props": [
+          "key",
+          "variant",
+          "className",
+          "onClick"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-input",
+        "name": "PromptInput",
+        "props": [
+          "inputRef",
+          "leadingTools",
           "value",
           "onValueChange",
           "onAttach",
@@ -35,16 +48,113 @@
         ]
       },
       {
-        "name": "ChatAttachment",
+        "path": "@/components/ui/chat-input",
+        "name": "ModelSelector",
+        "props": [
+          "models",
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
         "path": "@/components/ui/chat-content",
+        "name": "ChatAttachment",
         "props": [
           "name",
           "description",
-          "onRemove"
+          "error",
+          "onRemove",
+          "onRetry"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
+        "name": "Button",
+        "props": [
+          "variant",
+          "onClick",
+          "aria-expanded",
+          "aria-pressed"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
         ]
       }
     ],
+    "implementation": "sml-prompt-input",
     "api": [
+      {
+        "name": "Composer",
+        "path": "@/components/sml/prompt-input",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"prompt\" | \"attachment\" | \"model\" | \"suggestion\"",
+            "optional": true,
+            "defaultValue": "\"prompt\""
+          }
+        ]
+      },
+      {
+        "name": "PromptSuggestion",
+        "path": "@/components/ui/chat-input",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "PromptInput",
         "path": "@/components/ui/chat-input",
@@ -123,6 +233,27 @@
         ]
       },
       {
+        "name": "ModelSelector",
+        "path": "@/components/ui/chat-input",
+        "fields": [
+          {
+            "name": "models",
+            "type": "ChatModel[]",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          }
+        ]
+      },
+      {
         "name": "ChatAttachment",
         "path": "@/components/ui/chat-content",
         "fields": [
@@ -174,6 +305,113 @@
           {
             "name": "onClick",
             "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/sml/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
             "optional": true
           }
         ]

@@ -5,12 +5,12 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/calendar.json"
+    "https://smlee.info/r/sml-calendar-examples.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/calendar.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Calendar } from \"@/components/ui/calendar\"\n\nexport default function Example() {\n  const [date, select] = useState(new Date(2026, 11, 23))\n  return (\n    <div className=\"grid w-full justify-items-center gap-2\">\n      <Calendar selected={date} onSelect={select} />\n      <output className=\"text-xs text-muted-foreground tabular-nums\">\n        선택일 ·{\" \"}\n        {date.toLocaleDateString(\"ko-KR\", {\n          year: \"numeric\",\n          month: \"long\",\n          day: \"numeric\",\n        })}\n      </output>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nexport { CalendarExample as default } from \"@/components/sml/calendar-examples\"\n",
       "type": "registry:component",
       "target": "@components/examples/calendar.tsx"
     }
@@ -18,14 +18,19 @@
   "meta": {
     "usage": [
       {
-        "name": "Calendar",
         "path": "@/components/ui/calendar",
+        "name": "Calendar",
         "props": [
           "selected",
-          "onSelect"
+          "onSelect",
+          "disabled",
+          "mode",
+          "previewEnd",
+          "onDayPreview"
         ]
       }
     ],
+    "implementation": "sml-calendar-examples",
     "api": [
       {
         "name": "Calendar",

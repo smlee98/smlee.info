@@ -170,6 +170,79 @@ const sizes = [
 ]
 const minimum = 320
 
+function observeBottomNav(stage: HTMLElement) {
+  const nav = document.querySelector('[data-slot="site-bottom-nav"]')
+  const header = stage.closest("main")?.previousElementSibling
+  const viewport = window.visualViewport
+  let frame = 0
+  let activeForm: HTMLFormElement | null = null
+
+  function visibleBottom() {
+    const bar = nav?.getBoundingClientRect()
+    const edge = viewport ? viewport.offsetTop + viewport.height : innerHeight
+    return bar?.width ? Math.min(edge, bar.top) : edge
+  }
+
+  function submitRect() {
+    return activeForm
+      ?.querySelector('button[type="submit"]:enabled')
+      ?.getBoundingClientRect()
+  }
+
+  function reveal(event: Event) {
+    const target = event.target
+    if (!(target instanceof HTMLElement)) return
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(() => {
+      const active = document.activeElement
+      const control =
+        active instanceof HTMLElement && stage.contains(active)
+          ? active
+          : target
+      activeForm = control.closest("form")
+      const rect = control.getBoundingClientRect()
+      if (!rect.width || rect.top >= innerHeight) return
+
+      // Selecting a value can enable the form action without focusing it.
+      const top = Math.max(
+        header?.getBoundingClientRect().bottom ?? 0,
+        viewport?.offsetTop ?? 0
+      )
+      const bottom = Math.max(rect.bottom, submitRect()?.bottom ?? 0)
+      const offset = Math.min(bottom - visibleBottom() + 8, rect.top - top - 8)
+      if (offset > 0) window.scrollBy({ top: offset, behavior: "instant" })
+    })
+  }
+
+  function settle() {
+    if (!activeForm || !stage.contains(activeForm) || window.scrollY <= 0)
+      return
+    const action = submitRect()
+    const bottom = visibleBottom()
+    // Leave a deliberate scroll away from the form alone.
+    if (
+      action?.width &&
+      action.top < innerHeight &&
+      action.bottom > bottom &&
+      action.top < bottom + action.height
+    ) {
+      window.scrollBy({ top: action.bottom - bottom + 8, behavior: "instant" })
+    }
+  }
+
+  stage.addEventListener("focusin", reveal)
+  stage.addEventListener("click", reveal)
+  document.addEventListener("scrollend", settle)
+  viewport?.addEventListener("resize", settle)
+  return () => {
+    cancelAnimationFrame(frame)
+    stage.removeEventListener("focusin", reveal)
+    stage.removeEventListener("click", reveal)
+    document.removeEventListener("scrollend", settle)
+    viewport?.removeEventListener("resize", settle)
+  }
+}
+
 // Keep one mounted example across viewport changes and enlargement. Portals
 // for menus and dialogs remain in the document, above the enlarged surface.
 export function BlockStage({
@@ -216,6 +289,11 @@ export function BlockStage({
     observer.observe(inner)
     return () => observer.disconnect()
   }, [])
+
+  useLayoutEffect(() => {
+    if (viewport.current && !expanded && !detached)
+      return observeBottomNav(viewport.current)
+  }, [expanded, detached])
 
   function select(next: number) {
     setResizing(false)

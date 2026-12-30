@@ -36,10 +36,9 @@ try {
     const activate = (locator) => (mobile ? locator.tap() : locator.click())
     page.setDefaultTimeout(15000)
     async function open(slug) {
-      const response = await page.goto(
-        base + "/components/blocks?component=block-" + slug,
-        { waitUntil: "domcontentloaded" }
-      )
+      const response = await page.goto(base + "/components/blocks/" + slug, {
+        waitUntil: "domcontentloaded",
+      })
       assert.equal(response.status(), 200)
       const block = page.locator('[data-block-preview="' + slug + '"]')
       await block.waitFor()
@@ -72,6 +71,7 @@ try {
       name: "출처 3: 전체 공개 일정",
       exact: true,
     })
+    await activate(cited.getByRole("button", { name: /출처 1:/ }))
     assert.match(await current.locator("mark").innerText(), /내부 테스트 계정/)
     if (mobile) await activate(qa)
     else await qa.press("Enter")
@@ -93,6 +93,14 @@ try {
       exact: true,
     })
     assert.match(await detail.locator("pre").innerText(), /unavailable/)
+    assert.ok(
+      await retry.evaluate((node) => {
+        const json = node.closest("section").querySelector("pre")
+        return (
+          node.compareDocumentPosition(json) & Node.DOCUMENT_POSITION_FOLLOWING
+        )
+      })
+    )
     await inspect(tool, "failed")
     await activate(detail.getByRole("tab", { name: "입력", exact: true }))
     const displayed = await detail.locator("pre").innerText()

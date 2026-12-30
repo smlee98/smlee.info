@@ -3,17 +3,14 @@
   "name": "demo-voice-visualizer",
   "title": "VoiceVisualizer",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "motion"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/voice-input.json"
+    "https://smlee.info/r/sml-speech-input.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/voice-visualizer.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\nimport { useInView, usePageInView } from \"motion/react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { VoiceVisualizer } from \"@/components/ui/voice-input\"\n\nexport default function Example() {\n  const region = useRef<HTMLDivElement>(null)\n  const frame = useRef(0)\n  const inView = useInView(region)\n  const pageInView = usePageInView()\n  const [running, setRunning] = useState(false)\n  const [frames, setFrames] = useState(0)\n  useEffect(() => {\n    if (!running || !inView || !pageInView) return\n    const id = window.setInterval(() => {\n      setFrames(++frame.current)\n      if (frame.current === 64) setRunning(false)\n    }, 125)\n    return () => window.clearInterval(id)\n  }, [inView, pageInView, running])\n  return (\n    <div ref={region} className=\"grid justify-items-center gap-2\">\n      <p className=\"text-xs text-muted-foreground\">\n        마이크 없이 샘플 파형을 확인해요.\n      </p>\n      <VoiceVisualizer\n        level={running ? Math.abs(Math.sin(frames / 4)) * 0.9 : 0}\n        seconds={frames / 8}\n        status={running ? \"recording\" : \"idle\"}\n      />\n      <Button\n        type=\"button\"\n        variant=\"secondary\"\n        size=\"xs\"\n        onClick={() => {\n          if (!running) {\n            frame.current = 0\n            setFrames(0)\n          }\n          setRunning(!running)\n        }}\n      >\n        {running ? \"샘플 중지\" : \"샘플 신호 재생\"}\n      </Button>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Dictation } from \"@/components/sml/speech-input\"\n\nexport default function Example(\n  props: Omit<\n    NonNullable<React.ComponentProps<typeof Dictation>>,\n    \"initial\"\n  > = {}\n) {\n  return <Dictation {...props} initial=\"wave\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/voice-visualizer.tsx"
     }
@@ -21,8 +18,41 @@
   "meta": {
     "usage": [
       {
-        "name": "VoiceVisualizer",
+        "path": "@/components/sml/speech-input",
+        "name": "Dictation",
+        "props": [
+          "initial"
+        ]
+      },
+      {
         "path": "@/components/ui/voice-input",
+        "name": "MicSelector",
+        "props": [
+          "className",
+          "level",
+          "onDisconnect",
+          "devices",
+          "value",
+          "onValueChange",
+          "onRequest"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
+        "name": "Button",
+        "props": [
+          "key",
+          "size",
+          "variant",
+          "aria-pressed",
+          "onClick",
+          "type",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/voice-input",
+        "name": "VoiceVisualizer",
         "props": [
           "level",
           "seconds",
@@ -30,69 +60,94 @@
         ]
       },
       {
-        "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/ui/chat-input",
+        "name": "PromptInput",
         "props": [
-          "type",
-          "variant",
-          "size",
-          "onClick"
+          "inputRef",
+          "sendDisabled",
+          "className",
+          "value",
+          "onValueChange",
+          "onSend",
+          "tools"
+        ]
+      },
+      {
+        "path": "@/components/ui/voice-input",
+        "name": "SpeechInput",
+        "props": [
+          "adapter",
+          "disabled",
+          "onActivityChange",
+          "onTranscript"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
         ]
       }
     ],
+    "implementation": "sml-speech-input",
     "api": [
       {
-        "name": "VoiceVisualizer",
+        "name": "Dictation",
+        "path": "@/components/sml/speech-input",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"wave\" | \"speech\" | \"mic\"",
+            "optional": true,
+            "defaultValue": "\"speech\""
+          }
+        ]
+      },
+      {
+        "name": "MicSelector",
         "path": "@/components/ui/voice-input",
         "fields": [
           {
-            "name": "level",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "0"
+            "name": "devices",
+            "type": "MicOption[]",
+            "optional": false
           },
           {
-            "name": "seconds",
-            "type": "number | null",
-            "optional": true,
-            "defaultValue": "0"
-          },
-          {
-            "name": "status",
-            "type": "\"idle\" | \"connecting\" | \"recording\"",
-            "optional": true,
-            "defaultValue": "\"idle\""
-          },
-          {
-            "name": "statusLabel",
+            "name": "value",
             "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(id: string) => void",
+            "optional": false
+          },
+          {
+            "name": "onRequest",
+            "type": "(() => Promise<void> | void)",
             "optional": true
           },
           {
-            "name": "ref",
-            "type": "Ref<HTMLDivElement>",
+            "name": "onDisconnect",
+            "type": "((id: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "level",
+            "type": "number",
             "optional": true
           },
           {
             "name": "className",
             "type": "string",
             "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
-            "optional": true
           }
         ]
       },
       {
         "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/sml/button",
         "fields": [
           {
             "name": "variant",
@@ -119,18 +174,8 @@
             "defaultValue": "false"
           },
           {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
             "name": "style",
             "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
             "optional": true
           },
           {
@@ -186,6 +231,180 @@
           {
             "name": "onClick",
             "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "VoiceVisualizer",
+        "path": "@/components/ui/voice-input",
+        "fields": [
+          {
+            "name": "level",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "0"
+          },
+          {
+            "name": "seconds",
+            "type": "number | null",
+            "optional": true,
+            "defaultValue": "0"
+          },
+          {
+            "name": "status",
+            "type": "\"idle\" | \"connecting\" | \"recording\"",
+            "optional": true,
+            "defaultValue": "\"idle\""
+          },
+          {
+            "name": "statusLabel",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "PromptInput",
+        "path": "@/components/ui/chat-input",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          },
+          {
+            "name": "onSend",
+            "type": "(value: string) => void | Promise<void>",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"무엇이든 물어보세요\""
+          },
+          {
+            "name": "onStop",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "onAttach",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "inputRef",
+            "type": "Ref<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "sendDisabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "streaming",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "leadingTools",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "tools",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SpeechInput",
+        "path": "@/components/ui/voice-input",
+        "fields": [
+          {
+            "name": "adapter",
+            "type": "SpeechAdapter",
+            "optional": false
+          },
+          {
+            "name": "onTranscript",
+            "type": "(text: string) => void",
+            "optional": false
+          },
+          {
+            "name": "onActivityChange",
+            "type": "((active: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
             "optional": true
           }
         ]

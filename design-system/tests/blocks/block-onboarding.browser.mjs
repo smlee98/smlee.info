@@ -78,7 +78,7 @@ async function interests(page, view, press) {
   assert.equal(await design.getAttribute("aria-checked"), "true")
   await press(view.getByRole("checkbox", { name: "개발", exact: true }))
   await view.getByRole("status").getByText("2개 선택").waitFor()
-  await press(button(view, "선택 완료"))
+  await press(button(view, "2개 주제로 시작"))
   await focused(page, view.getByRole("heading", { name: "선택을 마쳤어요" }))
   assert.equal(
     await view
@@ -89,7 +89,7 @@ async function interests(page, view, press) {
   )
   await press(button(view, "다시 선택"))
   assert.equal(await design.getAttribute("aria-checked"), "true")
-  await press(button(view, "건너뛰기"))
+  await press(button(view, "선택 없이 시작"))
   await view.getByText(/지금 고른 주제는 없어요/).waitFor()
 }
 
@@ -141,7 +141,7 @@ try {
         ["interests", interests],
         ["checklist", checklist],
       ]) {
-        const response = await page.goto(url + "?component=block-" + slug, {
+        const response = await page.goto(url + "/" + slug, {
           waitUntil: "domcontentloaded",
         })
         assert.equal(response.status(), 200)

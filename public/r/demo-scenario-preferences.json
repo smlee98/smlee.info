@@ -18,7 +18,7 @@
   "files": [
     {
       "path": "src/features/system/scenarios/preferences.tsx",
-      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { Bell, ChevronRight } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogFooter,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport {\n  Drawer,\n  DrawerContent,\n  DrawerDescription,\n  DrawerFooter,\n  DrawerHeader,\n  DrawerTitle,\n  DrawerTrigger,\n} from \"@/components/ui/drawer\"\nimport { RadioGroup, RadioGroupItem } from \"@/components/ui/radio-group\"\nimport { Switch } from \"@/components/sml/switch\"\n\nconst periods = [\"바로 받기\", \"하루에 한 번\", \"일주일에 한 번\"]\nexport default function Example() {\n  const [saved, save] = useState({ enabled: true, period: periods[1] })\n  const [draft, edit] = useState(saved)\n  const [open, setOpen] = useState(false)\n  const [pending, select] = useState(saved.period)\n  const committed = useRef(false)\n  return (\n    <Drawer\n      open={open}\n      onOpenChange={(v) => {\n        if (v) {\n          committed.current = false\n          edit(saved)\n        }\n        setOpen(v)\n      }}\n    >\n      <DrawerTrigger asChild>\n        <Button variant=\"secondary\">\n          <Bell />\n          알림 설정\n          <span className=\"text-xs text-muted-foreground\">\n            {saved.enabled ? saved.period : \"꺼짐\"}\n          </span>\n        </Button>\n      </DrawerTrigger>\n      <DrawerContent>\n        <DrawerHeader>\n          <DrawerTitle>알림 설정</DrawerTitle>\n          <DrawerDescription>작업 소식을 언제 받을지 정해요.</DrawerDescription>\n        </DrawerHeader>\n        <label className=\"flex items-center justify-between rounded-2xl bg-muted/70 px-4 py-4 text-sm font-medium\">\n          작업 알림\n          <Switch\n            checked={draft.enabled}\n            onCheckedChange={(enabled) => edit({ ...draft, enabled })}\n          />\n        </label>\n        <Dialog\n          onOpenChange={(v) => {\n            if (v) select(draft.period)\n          }}\n        >\n          <DialogTrigger asChild>\n            <Button\n              variant=\"ghost\"\n              disabled={!draft.enabled}\n              className=\"h-12 w-full justify-between rounded-xl\"\n            >\n              <span>알림 주기</span>\n              <span className=\"ms-auto text-muted-foreground\">\n                {draft.period}\n              </span>\n              <ChevronRight />\n            </Button>\n          </DialogTrigger>\n          <DialogContent className=\"sm:max-w-sm\">\n            <DialogTitle>알림 주기</DialogTitle>\n            <DialogDescription>\n              여러 소식을 모아서 받을 수도 있어요.\n            </DialogDescription>\n            <RadioGroup\n              aria-label=\"알림 주기\"\n              value={pending}\n              onValueChange={select}\n            >\n              {periods.map((value) => (\n                <label key={value} className=\"flex items-center gap-2 py-2\">\n                  <RadioGroupItem value={value} />\n                  {value}\n                </label>\n              ))}\n            </RadioGroup>\n            <DialogFooter>\n              <DialogClose asChild>\n                <Button onClick={() => edit({ ...draft, period: pending })}>\n                  적용\n                </Button>\n              </DialogClose>\n            </DialogFooter>\n          </DialogContent>\n        </Dialog>\n        <DrawerFooter>\n          <Button\n            onClick={() => {\n              if (committed.current) return\n              committed.current = true\n              save(draft)\n              setOpen(false)\n              toast.success(\n                draft.enabled\n                  ? \"알림 설정을 저장했어요.\"\n                  : \"작업 알림을 껐어요.\"\n              )\n            }}\n          >\n            저장\n          </Button>\n        </DrawerFooter>\n      </DrawerContent>\n    </Drawer>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { Bell, ChevronRight } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogFooter,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport {\n  Drawer,\n  DrawerContent,\n  DrawerDescription,\n  DrawerFooter,\n  DrawerHeader,\n  DrawerTitle,\n  DrawerTrigger,\n} from \"@/components/ui/drawer\"\nimport { RadioGroup, RadioGroupItem } from \"@/components/ui/radio-group\"\nimport { Switch } from \"@/components/sml/switch\"\n\nconst periods = [\"바로 받기\", \"하루에 한 번\", \"일주일에 한 번\"]\nexport default function Example() {\n  const [saved, save] = useState({ enabled: true, period: periods[1] })\n  const [draft, edit] = useState(saved)\n  const [open, setOpen] = useState(false)\n  const [pending, select] = useState(saved.period)\n  const committed = useRef(false)\n  return (\n    <Drawer\n      open={open}\n      onOpenChange={(v) => {\n        if (v) {\n          committed.current = false\n          edit(saved)\n        }\n        setOpen(v)\n      }}\n    >\n      <DrawerTrigger asChild>\n        <Button\n          variant=\"ghost\"\n          className=\"h-auto min-h-16 w-full max-w-72 gap-3 rounded-2xl bg-background px-4 py-3\"\n        >\n          <Bell\n            aria-hidden\n            className=\"size-5 text-[var(--ui-action,var(--primary))]\"\n          />\n          <span className=\"grid grow justify-items-start gap-1 text-[15px] font-semibold\">\n            알림 설정\n            <span className=\"text-[13px] font-normal text-muted-foreground\">\n              {saved.enabled ? \"작업 알림 · \" + saved.period : \"작업 알림 꺼짐\"}\n            </span>\n          </span>\n          <ChevronRight aria-hidden className=\"ms-auto\" />\n        </Button>\n      </DrawerTrigger>\n      <DrawerContent className=\"mx-auto w-full max-w-md\">\n        <DrawerHeader>\n          <DrawerTitle>알림 설정</DrawerTitle>\n          <DrawerDescription>작업 소식을 언제 받을지 정해요.</DrawerDescription>\n        </DrawerHeader>\n        <label className=\"flex items-center justify-between rounded-2xl bg-muted/70 px-4 py-4 text-sm font-medium\">\n          작업 알림\n          <Switch\n            checked={draft.enabled}\n            onCheckedChange={(enabled) => edit({ ...draft, enabled })}\n          />\n        </label>\n        <Dialog\n          onOpenChange={(v) => {\n            if (v) select(draft.period)\n          }}\n        >\n          <DialogTrigger asChild>\n            <Button\n              variant=\"ghost\"\n              disabled={!draft.enabled}\n              className=\"h-12 w-full justify-between rounded-xl\"\n            >\n              <span>알림 주기</span>\n              <span className=\"ms-auto text-muted-foreground\">\n                {draft.period}\n              </span>\n              <ChevronRight />\n            </Button>\n          </DialogTrigger>\n          <DialogContent className=\"sm:max-w-sm\">\n            <DialogTitle>알림 주기</DialogTitle>\n            <DialogDescription>\n              여러 소식을 모아서 받을 수도 있어요.\n            </DialogDescription>\n            <RadioGroup\n              aria-label=\"알림 주기\"\n              value={pending}\n              onValueChange={select}\n            >\n              {periods.map((value) => (\n                <label key={value} className=\"flex items-center gap-2 py-2\">\n                  <RadioGroupItem value={value} />\n                  {value}\n                </label>\n              ))}\n            </RadioGroup>\n            <DialogFooter>\n              <DialogClose asChild>\n                <Button onClick={() => edit({ ...draft, period: pending })}>\n                  적용\n                </Button>\n              </DialogClose>\n            </DialogFooter>\n          </DialogContent>\n        </Dialog>\n        <DrawerFooter>\n          <Button\n            onClick={() => {\n              if (committed.current) return\n              committed.current = true\n              save(draft)\n              setOpen(false)\n              toast.success(\n                draft.enabled\n                  ? \"알림 설정을 저장했어요.\"\n                  : \"작업 알림을 껐어요.\"\n              )\n            }}\n          >\n            저장\n          </Button>\n        </DrawerFooter>\n      </DrawerContent>\n    </Drawer>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/scenario-preferences.tsx"
     }
@@ -26,92 +26,94 @@
   "meta": {
     "usage": [
       {
-        "name": "Drawer",
         "path": "@/components/ui/drawer",
+        "name": "Drawer",
         "props": [
           "open",
           "onOpenChange"
         ]
       },
       {
-        "name": "DrawerTrigger",
         "path": "@/components/ui/drawer",
+        "name": "DrawerTrigger",
         "props": [
           "asChild"
         ]
       },
       {
-        "name": "Button",
         "path": "@/components/ui/button",
+        "name": "Button",
         "props": [
           "variant",
-          "disabled",
           "className",
+          "disabled",
           "onClick"
         ]
       },
       {
+        "path": "@/components/ui/drawer",
         "name": "DrawerContent",
-        "path": "@/components/ui/drawer",
-        "props": []
+        "props": [
+          "className"
+        ]
       },
       {
+        "path": "@/components/ui/drawer",
         "name": "DrawerHeader",
-        "path": "@/components/ui/drawer",
         "props": []
       },
       {
+        "path": "@/components/ui/drawer",
         "name": "DrawerTitle",
-        "path": "@/components/ui/drawer",
         "props": []
       },
       {
+        "path": "@/components/ui/drawer",
         "name": "DrawerDescription",
-        "path": "@/components/ui/drawer",
         "props": []
       },
       {
-        "name": "Switch",
         "path": "@/components/sml/switch",
+        "name": "Switch",
         "props": [
           "checked",
           "onCheckedChange"
         ]
       },
       {
-        "name": "Dialog",
         "path": "@/components/ui/dialog",
+        "name": "Dialog",
         "props": [
           "onOpenChange"
         ]
       },
       {
-        "name": "DialogTrigger",
         "path": "@/components/ui/dialog",
+        "name": "DialogTrigger",
         "props": [
           "asChild"
         ]
       },
       {
-        "name": "DialogContent",
         "path": "@/components/ui/dialog",
+        "name": "DialogContent",
         "props": [
           "className"
         ]
       },
       {
+        "path": "@/components/ui/dialog",
         "name": "DialogTitle",
-        "path": "@/components/ui/dialog",
         "props": []
       },
       {
+        "path": "@/components/ui/dialog",
         "name": "DialogDescription",
-        "path": "@/components/ui/dialog",
         "props": []
       },
       {
-        "name": "RadioGroup",
         "path": "@/components/ui/radio-group",
+        "name": "RadioGroup",
         "props": [
           "aria-label",
           "value",
@@ -119,30 +121,31 @@
         ]
       },
       {
-        "name": "RadioGroupItem",
         "path": "@/components/ui/radio-group",
+        "name": "RadioGroupItem",
         "props": [
           "value"
         ]
       },
       {
-        "name": "DialogFooter",
         "path": "@/components/ui/dialog",
+        "name": "DialogFooter",
         "props": []
       },
       {
-        "name": "DialogClose",
         "path": "@/components/ui/dialog",
+        "name": "DialogClose",
         "props": [
           "asChild"
         ]
       },
       {
-        "name": "DrawerFooter",
         "path": "@/components/ui/drawer",
+        "name": "DrawerFooter",
         "props": []
       }
     ],
+    "implementation": "sml-switch",
     "api": [
       {
         "name": "Drawer",
@@ -257,31 +260,6 @@
           {
             "name": "title",
             "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

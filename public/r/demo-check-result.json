@@ -3,17 +3,15 @@
   "name": "demo-check-result",
   "title": "CheckResult",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/lab-feedback.json"
+    "https://smlee.info/r/sml-toast.json",
+    "https://smlee.info/r/sonner.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/check-result.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { RotateCcw } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { CheckResult } from \"@/components/ui/lab-feedback\"\n\nexport default function Example({\n  variant = \"ring\",\n}: { variant?: \"ring\" | \"pop\" } = {}) {\n  const [run, replay] = useState(0)\n  const [previous, setPrevious] = useState(variant)\n  // Stay still on mount, but show the new motion when the visitor selects it.\n  if (previous !== variant) {\n    setPrevious(variant)\n    replay(run + 1)\n  }\n  return (\n    <div className=\"grid justify-items-center gap-3 text-center\">\n      <div className={!run ? \"[&_*]:animate-none!\" : undefined}>\n        <CheckResult key={run} variant={variant} />\n      </div>\n      <strong className=\"text-sm font-semibold\">업로드를 마쳤어요</strong>\n      <Button\n        variant=\"ghost\"\n        size=\"sm\"\n        className=\"motion-reduce:hidden [[data-ui-motion=reduce]_&]:hidden\"\n        onClick={() => replay((n) => n + 1)}\n      >\n        <RotateCcw aria-hidden /> 모션 재생\n      </Button>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { SaveNotice } from \"@/components/sml/toast\"\n\nexport default function Example({\n  variant = \"ring\",\n  ...props\n}: Omit<NonNullable<React.ComponentProps<typeof SaveNotice>>, \"initial\"> = {}) {\n  return <SaveNotice {...props} variant={variant} initial=\"check\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/check-result.tsx"
     }
@@ -21,25 +19,65 @@
   "meta": {
     "usage": [
       {
-        "name": "CheckResult",
-        "path": "@/components/ui/lab-feedback",
+        "path": "@/components/sml/toast",
+        "name": "SaveNotice",
         "props": [
-          "key",
-          "variant"
+          "variant",
+          "initial"
         ]
       },
       {
-        "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/ui/lab-feedback",
+        "name": "CheckResult",
         "props": [
           "variant",
-          "size",
-          "className",
-          "onClick"
+          "key"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
+        "name": "Button",
+        "props": [
+          "variant",
+          "loading",
+          "onClick",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
         ]
       }
     ],
+    "implementation": "sml-toast",
     "api": [
+      {
+        "name": "SaveNotice",
+        "path": "@/components/sml/toast",
+        "fields": [
+          {
+            "name": "position",
+            "type": "\"bottom-center\" | \"top-center\"",
+            "optional": true,
+            "defaultValue": "\"bottom-center\""
+          },
+          {
+            "name": "variant",
+            "type": "\"pop\" | \"ring\"",
+            "optional": true,
+            "defaultValue": "\"ring\""
+          },
+          {
+            "name": "initial",
+            "type": "\"save\" | \"check\"",
+            "optional": true,
+            "defaultValue": "\"save\""
+          }
+        ]
+      },
       {
         "name": "CheckResult",
         "path": "@/components/ui/lab-feedback",
@@ -59,7 +97,7 @@
       },
       {
         "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/sml/button",
         "fields": [
           {
             "name": "variant",
@@ -86,18 +124,8 @@
             "defaultValue": "false"
           },
           {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
             "name": "style",
             "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
             "optional": true
           },
           {
@@ -156,8 +184,26 @@
             "optional": true
           }
         ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
       }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

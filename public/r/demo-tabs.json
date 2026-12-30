@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/tabs.tsx",
-      "content": "\"use client\"\n\nimport { Tabs, TabsContent, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\n\nexport default function Example({\n  variant = \"line\",\n  orientation = \"horizontal\",\n  selected = \"overview\",\n  onEdit,\n}: {\n  selected?: string\n  onEdit?: (next: { selected: string }) => void\n  variant?: \"default\" | \"line\"\n  orientation?: \"horizontal\" | \"vertical\"\n} = {}) {\n  return (\n    <Tabs\n      orientation={orientation}\n      value={onEdit ? selected : undefined}\n      defaultValue={selected}\n      onValueChange={(selected) => onEdit?.({ selected })}\n      className=\"w-full max-w-72\"\n    >\n      <TabsList variant={variant} aria-label=\"프로젝트 메뉴\">\n        <TabsTrigger value=\"overview\">홈</TabsTrigger>\n        <TabsTrigger value=\"activity\">최근 본 프로젝트</TabsTrigger>\n        <TabsTrigger value=\"people\">설정</TabsTrigger>\n      </TabsList>\n      <TabsContent\n        value=\"overview\"\n        className=\"min-h-10 px-2 text-sm text-muted-foreground\"\n      >\n        작업 중인 프로젝트를 모아봤어요.\n      </TabsContent>\n      <TabsContent\n        value=\"activity\"\n        className=\"min-h-10 px-2 text-sm text-muted-foreground\"\n      >\n        최근 일주일 동안 작업 7건을 완료했어요.\n      </TabsContent>\n      <TabsContent\n        value=\"people\"\n        className=\"min-h-10 px-2 text-sm text-muted-foreground\"\n      >\n        팀에 알림을 보낼 조건을 정해요.\n      </TabsContent>\n    </Tabs>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Tabs, TabsContent, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\n\nexport default function Example({\n  variant = \"line\",\n  orientation = \"horizontal\",\n  selected = \"overview\",\n  onEdit,\n}: {\n  selected?: string\n  onEdit?: (next: { selected: string }) => void\n  variant?: \"default\" | \"line\"\n  orientation?: \"horizontal\" | \"vertical\"\n} = {}) {\n  return (\n    <Tabs\n      orientation={orientation}\n      value={onEdit ? selected : undefined}\n      defaultValue={selected}\n      onValueChange={(selected) => onEdit?.({ selected })}\n      className=\"w-full max-w-72\"\n    >\n      <TabsList\n        variant={variant}\n        aria-label=\"프로젝트 메뉴\"\n        className=\"max-w-full [&_button]:min-h-11 [&_button]:text-[15px]\"\n      >\n        <TabsTrigger value=\"overview\">홈</TabsTrigger>\n        <TabsTrigger value=\"activity\">최근 본 프로젝트</TabsTrigger>\n        <TabsTrigger value=\"people\">설정</TabsTrigger>\n      </TabsList>\n      <TabsContent\n        value=\"overview\"\n        className=\"grid min-h-20 content-start gap-1 px-2 text-[15px]/6 text-muted-foreground\"\n      >\n        <strong className=\"text-lg text-foreground\">작업 중인 프로젝트</strong>\n        팀에서 함께 수정 중인 프로젝트를 모았어요.\n      </TabsContent>\n      <TabsContent\n        value=\"activity\"\n        className=\"grid min-h-20 content-start gap-1 px-2 text-[15px]/6 text-muted-foreground\"\n      >\n        <strong className=\"text-lg text-foreground\">이번 주에 마친 작업</strong>\n        최근 일주일 동안 작업 7건을 완료했어요.\n      </TabsContent>\n      <TabsContent\n        value=\"people\"\n        className=\"grid min-h-20 content-start gap-1 px-2 text-[15px]/6 text-muted-foreground\"\n      >\n        <strong className=\"text-lg text-foreground\">팀 알림</strong>팀에 알림을\n        보낼 조건을 정해요.\n      </TabsContent>\n    </Tabs>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/tabs.tsx"
     }
@@ -18,8 +18,8 @@
   "meta": {
     "usage": [
       {
-        "name": "Tabs",
         "path": "@/components/ui/tabs",
+        "name": "Tabs",
         "props": [
           "orientation",
           "value",
@@ -29,23 +29,24 @@
         ]
       },
       {
-        "name": "TabsList",
         "path": "@/components/ui/tabs",
+        "name": "TabsList",
         "props": [
           "variant",
-          "aria-label"
+          "aria-label",
+          "className"
         ]
       },
       {
-        "name": "TabsTrigger",
         "path": "@/components/ui/tabs",
+        "name": "TabsTrigger",
         "props": [
           "value"
         ]
       },
       {
-        "name": "TabsContent",
         "path": "@/components/ui/tabs",
+        "name": "TabsContent",
         "props": [
           "value",
           "className"

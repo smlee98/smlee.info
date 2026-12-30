@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, useRef, useState, type FormEvent } from "react"
-import { ArrowRight, Check, Eye, EyeOff, UsersRound } from "lucide-react"
+import { ArrowRight, Eye, EyeOff } from "lucide-react"
 
 import { useSingleRequest } from "@/hooks/use-single-request"
 import { useStepFocus } from "@/hooks/use-step-focus"
@@ -10,12 +10,22 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { FieldError } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 
-type SignUpValues = { email: string; password: string; acceptsUpdates: boolean }
+type SignUpValues = {
+  name: string
+  email: string
+  password: string
+  acceptsUpdates: boolean
+}
 type Props = { onSignUp?: (values: SignUpValues) => void | Promise<void> }
-type Issue = { field: "email" | "password" | "terms" | "form"; message: string }
+type Issue = {
+  field: "name" | "email" | "password" | "terms" | "form"
+  message: string
+}
 
 export default function Example({ onSignUp }: Props = {}) {
   const id = useId()
+  const [name, setName] = useState("")
+  const nameInput = useRef<HTMLInputElement>(null)
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [terms, setTerms] = useState(false)
@@ -28,7 +38,7 @@ export default function Example({ onSignUp }: Props = {}) {
   const passwordInput = useRef<HTMLInputElement>(null)
   const termsInput = useRef<HTMLButtonElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
-  useStepFocus(complete, complete ? heading : emailInput)
+  useStepFocus(complete, complete ? heading : nameInput)
 
   function edit(field: Issue["field"]) {
     if (error?.field === field || error?.field === "form") setError(undefined)
@@ -38,6 +48,12 @@ export default function Example({ onSignUp }: Props = {}) {
     event.preventDefault()
     if (pending) return
     const issues = [
+      {
+        field: "name" as const,
+        valid: Boolean(name.trim()),
+        input: nameInput,
+        message: "이름을 입력해 주세요.",
+      },
       {
         field: "email",
         valid: emailInput.current?.validity.valid,
@@ -67,6 +83,7 @@ export default function Example({ onSignUp }: Props = {}) {
     setError(undefined)
     const result = await run(() =>
       onSignUp?.({
+        name: name.trim(),
         email: email.trim(),
         password,
         acceptsUpdates: updates,
@@ -89,18 +106,8 @@ export default function Example({ onSignUp }: Props = {}) {
     <section
       data-block-preview="sign-up"
       aria-labelledby={id + "-title"}
-      className="studio-block studio-block-padded max-w-[26rem]"
+      className="mx-auto w-full max-w-[30rem] min-w-0 py-4 [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_form]:gap-4 [&_input:not([type=checkbox])]:min-h-11"
     >
-      <div className="mb-4 flex items-center gap-2.5">
-        <span className="studio-block-icon grid">
-          {complete ? (
-            <Check aria-hidden className="size-4.5" strokeWidth={2.5} />
-          ) : (
-            <UsersRound aria-hidden className="size-4.5" />
-          )}
-        </span>
-        <span className="text-sm font-semibold">Studio</span>
-      </div>
       <h3
         id={id + "-title"}
         tabIndex={complete ? -1 : undefined}
@@ -122,6 +129,7 @@ export default function Example({ onSignUp }: Props = {}) {
           variant="secondary"
           onClick={() => {
             setComplete(false)
+            setName("")
             setEmail("")
             setTerms(false)
             setUpdates(false)
@@ -141,6 +149,23 @@ export default function Example({ onSignUp }: Props = {}) {
               e.preventDefault()
           }}
         >
+          <div className="grid gap-2">
+            <label htmlFor={id + "-name"}>이름</label>
+            <Input
+              id={id + "-name"}
+              ref={nameInput}
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value)
+                edit("name")
+              }}
+              disabled={pending}
+              aria-invalid={error?.field === "name"}
+            />
+            {error?.field === "name" && (
+              <FieldError>{error.message}</FieldError>
+            )}
+          </div>
           <div className="grid gap-1.5">
             <label className="text-sm font-medium" htmlFor={id + "-email"}>
               이메일
@@ -213,7 +238,32 @@ export default function Example({ onSignUp }: Props = {}) {
           </div>
           <fieldset className="min-w-0 rounded-[14px] border border-border/65 bg-muted/30 px-3">
             <legend className="sr-only">동의 항목</legend>
-            <label className="flex min-h-10 cursor-pointer items-center gap-2.5 text-[13px] font-medium">
+            <details className="border-y border-border py-1">
+              <summary className="flex min-h-11 cursor-pointer items-center text-primary">
+                이용약관 읽기
+              </summary>
+              <div
+                className="max-h-44 overflow-y-auto py-2 text-sm/6"
+                tabIndex={0}
+              >
+                <h4 className="font-semibold">작업실 이용</h4>
+                <p>
+                  작업실에서 문서를 작성하고 팀원과 공유할 수 있어요. 초대받은
+                  사람에게만 문서가 보여요. 공유 권한은 문서마다 바꿀 수 있어요.
+                </p>
+                <h4 className="mt-3 font-semibold">계정 보호</h4>
+                <p>
+                  비밀번호는 다른 사람과 공유하지 마세요. 낯선 기기가 보이면
+                  로그인 기기에서 연결을 끊어 주세요.
+                </p>
+                <h4 className="mt-3 font-semibold">계정 삭제</h4>
+                <p>
+                  계정을 삭제하기 전에 필요한 문서를 내려받아 주세요. 함께 쓰는
+                  작업실은 다른 팀원에게 소유권을 넘길 수 있어요.
+                </p>
+              </div>
+            </details>
+            <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[13px] font-medium">
               <Checkbox
                 ref={termsInput}
                 checked={terms}

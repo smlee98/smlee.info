@@ -3,20 +3,14 @@
   "name": "demo-card",
   "title": "Card",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/card.json",
-    "https://smlee.info/r/dialog.json",
-    "https://smlee.info/r/dropdown-menu.json",
-    "https://smlee.info/r/toggle.json"
+    "https://smlee.info/r/sml-card.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/card.tsx",
-      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\nimport { Bookmark, ChevronDown, Ellipsis } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\"\nimport {\n  Dialog,\n  DialogContent,\n  DialogDescription,\n  DialogHeader,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport {\n  DropdownMenu,\n  DropdownMenuCheckboxItem,\n  DropdownMenuContent,\n  DropdownMenuTrigger,\n} from \"@/components/ui/dropdown-menu\"\nimport { Toggle } from \"@/components/ui/toggle\"\n\nexport default function Example({\n  size = \"sm\",\n}: { size?: \"sm\" | \"default\" } = {}) {\n  const [open, setOpen] = useState(false)\n  const [large, setLarge] = useState(false)\n  const preview = useId()\n  const textSize = large ? \"text-base leading-7\" : \"text-sm leading-6\"\n  return (\n    <Card size={size} className=\"w-full max-w-72\">\n      <CardHeader>\n        <CardTitle>\n          <Dialog>\n            <DialogTrigger\n              type=\"button\"\n              className=\"rounded-md py-0.5 text-left font-semibold underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring\"\n            >\n              컴포넌트 가이드\n            </DialogTrigger>\n            <DialogContent className=\"max-w-sm\">\n              <DialogHeader>\n                <DialogTitle>컴포넌트 가이드</DialogTitle>\n                <DialogDescription>12월 23일 수정</DialogDescription>\n              </DialogHeader>\n              <div className={textSize}>\n                <h3 className=\"font-semibold\">버튼</h3>\n                <p>\n                  ‘확인’보다 ‘초안 저장’처럼 누른 뒤 달라지는 점을 알려 주세요.\n                </p>\n                <h3 className=\"mt-4 font-semibold\">입력</h3>\n                <p>\n                  입력한 내용에 가려지지 않도록 항목 이름은 입력란 위에 적어\n                  주세요.\n                </p>\n              </div>\n            </DialogContent>\n          </Dialog>\n        </CardTitle>\n        <CardDescription className=\"text-xs\">12월 23일 수정</CardDescription>\n        <CardAction className=\"flex gap-1\">\n          <Toggle aria-label=\"저장\" size=\"sm\" className=\"rounded-full\">\n            <Bookmark />\n          </Toggle>\n          <DropdownMenu>\n            <DropdownMenuTrigger asChild>\n              <Button\n                type=\"button\"\n                aria-label=\"문서 메뉴\"\n                size=\"icon-sm\"\n                variant=\"ghost\"\n              >\n                <Ellipsis />\n              </Button>\n            </DropdownMenuTrigger>\n            <DropdownMenuContent align=\"end\">\n              <DropdownMenuCheckboxItem\n                checked={large}\n                onCheckedChange={(value) => setLarge(value === true)}\n              >\n                큰 글자로 보기\n              </DropdownMenuCheckboxItem>\n            </DropdownMenuContent>\n          </DropdownMenu>\n        </CardAction>\n      </CardHeader>\n      <CardFooter>\n        <Button\n          type=\"button\"\n          size=\"sm\"\n          variant=\"secondary\"\n          aria-expanded={open}\n          aria-controls={open ? preview : undefined}\n          onClick={() => setOpen(!open)}\n        >\n          {open ? \"미리보기 닫기\" : \"문서 미리보기\"}\n          <ChevronDown\n            aria-hidden\n            className={open ? \"rotate-180\" : undefined}\n          />\n        </Button>\n      </CardFooter>\n      {open && (\n        <CardContent\n          id={preview}\n          className={textSize + \" text-muted-foreground\"}\n        >\n          자주 쓰는 버튼과 입력 예제를 한곳에서 확인해요.\n        </CardContent>\n      )}\n    </Card>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Library } from \"@/components/sml/card\"\n\nexport default function Example({\n  size = \"sm\",\n  ...props\n}: Omit<NonNullable<React.ComponentProps<typeof Library>>, \"initial\"> = {}) {\n  return <Library {...props} size={size} />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/card.tsx"
     }
@@ -24,149 +18,192 @@
   "meta": {
     "usage": [
       {
-        "name": "Card",
-        "path": "@/components/ui/card",
+        "path": "@/components/sml/card",
+        "name": "Library",
         "props": [
+          "size"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
+        "name": "Button",
+        "props": [
+          "variant",
+          "aria-expanded",
+          "onClick",
           "size",
-          "className"
-        ]
-      },
-      {
-        "name": "CardHeader",
-        "path": "@/components/ui/card",
-        "props": []
-      },
-      {
-        "name": "CardTitle",
-        "path": "@/components/ui/card",
-        "props": []
-      },
-      {
-        "name": "Dialog",
-        "path": "@/components/ui/dialog",
-        "props": []
-      },
-      {
-        "name": "DialogTrigger",
-        "path": "@/components/ui/dialog",
-        "props": [
-          "type",
-          "className"
-        ]
-      },
-      {
-        "name": "DialogContent",
-        "path": "@/components/ui/dialog",
-        "props": [
-          "className"
-        ]
-      },
-      {
-        "name": "DialogHeader",
-        "path": "@/components/ui/dialog",
-        "props": []
-      },
-      {
-        "name": "DialogTitle",
-        "path": "@/components/ui/dialog",
-        "props": []
-      },
-      {
-        "name": "DialogDescription",
-        "path": "@/components/ui/dialog",
-        "props": []
-      },
-      {
-        "name": "CardDescription",
-        "path": "@/components/ui/card",
-        "props": [
-          "className"
-        ]
-      },
-      {
-        "name": "CardAction",
-        "path": "@/components/ui/card",
-        "props": [
-          "className"
-        ]
-      },
-      {
-        "name": "Toggle",
-        "path": "@/components/ui/toggle",
-        "props": [
           "aria-label",
-          "size",
+          "aria-pressed",
           "className"
         ]
       },
       {
-        "name": "DropdownMenu",
-        "path": "@/components/ui/dropdown-menu",
+        "path": "@/components/ui/dialog",
+        "name": "Dialog",
         "props": []
       },
       {
-        "name": "DropdownMenuTrigger",
+        "path": "@/components/ui/dialog",
+        "name": "DialogTrigger",
+        "props": [
+          "className",
+          "onClick"
+        ]
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "DialogContent",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "DialogHeader",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "DialogTitle",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "DialogDescription",
+        "props": []
+      },
+      {
         "path": "@/components/ui/dropdown-menu",
+        "name": "DropdownMenu",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/dropdown-menu",
+        "name": "DropdownMenuTrigger",
         "props": [
           "asChild"
         ]
       },
       {
-        "name": "Button",
-        "path": "@/components/ui/button",
-        "props": [
-          "type",
-          "aria-label",
-          "size",
-          "variant",
-          "aria-expanded",
-          "aria-controls",
-          "onClick"
-        ]
-      },
-      {
-        "name": "DropdownMenuContent",
         "path": "@/components/ui/dropdown-menu",
+        "name": "DropdownMenuContent",
         "props": [
           "align"
         ]
       },
       {
-        "name": "DropdownMenuCheckboxItem",
         "path": "@/components/ui/dropdown-menu",
+        "name": "DropdownMenuCheckboxItem",
         "props": [
           "checked",
           "onCheckedChange"
         ]
       },
       {
-        "name": "CardFooter",
-        "path": "@/components/ui/card",
-        "props": []
-      },
-      {
-        "name": "CardContent",
-        "path": "@/components/ui/card",
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
         "props": [
-          "id",
           "className"
         ]
       }
     ],
+    "implementation": "sml-card",
     "api": [
       {
-        "name": "Card",
-        "path": "@/components/ui/card",
+        "name": "Library",
+        "path": "@/components/sml/card",
         "fields": [
+          {
+            "name": "initial",
+            "type": "\"group\" | \"file\" | \"guide\"",
+            "optional": true,
+            "defaultValue": "\"guide\""
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"제주 여행 계획 및 일정표.pdf\""
+          },
           {
             "name": "size",
             "type": "\"default\" | \"sm\"",
             "optional": true,
+            "defaultValue": "\"sm\""
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/sml/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
             "defaultValue": "\"default\""
           },
           {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
             "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
             "optional": true
           },
           {
@@ -181,59 +218,7 @@
           },
           {
             "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "CardHeader",
-        "path": "@/components/ui/card",
-        "fields": [
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "CardTitle",
-        "path": "@/components/ui/card",
-        "fields": [
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
             "optional": true
           }
         ]
@@ -492,126 +477,6 @@
         ]
       },
       {
-        "name": "CardDescription",
-        "path": "@/components/ui/card",
-        "fields": [
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "CardAction",
-        "path": "@/components/ui/card",
-        "fields": [
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Toggle",
-        "path": "@/components/ui/toggle",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"default\" | \"outline\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"sm\" | \"lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "pressed",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "defaultPressed",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "onPressedChange",
-            "type": "((pressed: boolean) => void)",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
         "name": "DropdownMenu",
         "path": "@/components/ui/dropdown-menu",
         "fields": [
@@ -684,106 +549,6 @@
           {
             "name": "ref",
             "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Button",
-        "path": "@/components/ui/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
             "optional": true
           }
         ]
@@ -973,58 +738,18 @@
         ]
       },
       {
-        "name": "CardFooter",
-        "path": "@/components/ui/card",
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
         "fields": [
           {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
           },
           {
             "name": "className",
             "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "CardContent",
-        "path": "@/components/ui/card",
-        "fields": [
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
             "optional": true
           }
         ]

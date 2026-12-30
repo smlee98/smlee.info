@@ -28,7 +28,7 @@ try {
     await page.evaluate(() => document.fonts.ready)
     const cards = page.locator(".showcase-collection [data-demo]")
     const count = await cards.count()
-    assert.equal(count, 148)
+    assert.equal(count, 69)
     const pending = page.locator(".showcase-collection [data-preview-loading]")
     const deferred = await cards
       .filter({ has: page.locator("[data-preview-loading]") })
@@ -128,6 +128,7 @@ try {
           ),
           row: !!controls && rect(controls).height > 40,
           missing: !caption,
+          opening: !!n.closest("[data-opening]"),
           top: rect(n).top,
           captionTop: caption && rect(caption).top,
           background: surface.backgroundColor,
@@ -200,10 +201,18 @@ try {
     await page.close()
     assert.deepEqual(errors, [])
     assert.deepEqual(duplicates, [])
-    assert.equal(new Set(audit.map((card) => card.background)).size, 1)
+    const opening = audit.filter((card) => card.opening)
+    assert.deepEqual(
+      opening.map((card) => card.slug),
+      ["time-field", "switch", "bottom-tab"]
+    )
+    const regular = audit.filter((card) => !card.opening)
+    assert.equal(new Set(regular.map((card) => card.background)).size, 1)
+    assert.ok(regular.every((card) => card.background === "rgba(0, 0, 0, 0)"))
+    if (width === 1440) assert.ok(opening[0].height > opening[1].height)
     // Share tracks within a row, not a fixed height across the entire gallery.
     const rows = new Map()
-    for (const card of audit) {
+    for (const card of regular) {
       const first = rows.get(card.top)
       if (!first) {
         rows.set(card.top, card)

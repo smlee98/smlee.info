@@ -50,7 +50,9 @@ try {
       .filter((r) => r.initiatorType === "script").length,
   }))
   console.log("Local initial", initial)
-  assert.ok(initial.deferred > 100)
+  const count = await page.locator("[data-demo]").count()
+  assert.equal(count, 69)
+  assert.ok(initial.deferred > count / 2)
   async function tree() {
     const { nodes } = await cdp.send("Accessibility.getFullAXTree")
     return nodes
@@ -62,10 +64,15 @@ try {
     ["tablist", "전시 유형"],
     ["tablist", "컴포넌트 분류"],
     ["searchbox", "컴포넌트 검색"],
-    ["link", "디자인 기준"],
+    ["link", "디자인 기준 6 ↓"],
   ]) {
     assert.ok(
-      list.some(([r, n]) => r === role && n === name),
+      list.some(
+        ([r, n]) =>
+          r === role &&
+          (n === name ||
+            (name.startsWith("디자인 기준") && /^디자인 기준\s*6/.test(n)))
+      ),
       role + ":" + name
     )
   }
@@ -74,7 +81,9 @@ try {
     await caption.click()
     await page.locator("#component-heading").waitFor()
     const code = page.locator("pre[data-example]")
-    await page.getByRole("tab", { name: "button.tsx", exact: true }).waitFor()
+    await page
+      .getByRole("tab", { name: "button-examples.tsx", exact: true })
+      .waitFor()
     await code.scrollIntoViewIfNeeded()
     await code.locator(".source-line > span").first().waitFor()
     if (!round) {

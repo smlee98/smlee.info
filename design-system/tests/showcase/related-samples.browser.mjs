@@ -59,6 +59,12 @@ try {
         .first()
         .waitFor()
   }
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = async (text) => {
+      window.copiedText = text
+    }
+    navigator.clipboard.readText = async () => window.copiedText ?? ""
+  })
   const links = new Map()
   for (const [scenario, n] of [
     ["scenario-motion", 16],
@@ -155,48 +161,40 @@ try {
     "PASS 20 inline demos, lazy mount/unmount, matching source, registry and clipboard"
   )
   await page.setViewportSize({ width: 1280, height: 900 })
-  for (const [owner, slug, expectedValue] of [
-    ["number-roll", "number-stepper", "10"],
-    ["number-value", "number-field", "10000"],
+  for (const [slug, expectedValue] of [
+    ["number-stepper", "10"],
+    ["number-field", "10000"],
   ]) {
+    const owner = "number-field"
     const filter =
-      owner === "number-roll" ? "?q=NumberStepper" : "?q=NumberField"
-    await page.goto(
-      base + (owner === "number-roll" ? "/number-roll" : route(owner)) + filter,
-      { waitUntil: "domcontentloaded" }
-    )
-    const example = page.locator(".showcase-samples")
-    const toggle = example.locator('[data-numeric="' + slug + '"]')
-    await page.locator(".showcase-detail button").first().waitFor()
-    await toggle.click()
-    const field = example.getByRole("spinbutton")
-    await example.getByRole("button", { name: /늘리기/ }).click()
+      slug === "number-stepper" ? "?q=NumberStepper" : "?q=NumberField"
+    await page.goto(base + filter, { waitUntil: "domcontentloaded" })
+    const card = page.locator('[data-demo="number-field"] .showcase-caption')
+    await card.waitFor()
+    await card.press("Enter")
+    await page.waitForURL(base + route(slug) + filter)
+    const demo = page.locator('[data-ui-demo="' + slug + '"][data-detail=true]')
+    const field = demo.getByRole("spinbutton")
+    await demo.getByRole("button", { name: /늘리기/ }).click()
     assert.equal(await field.inputValue(), expectedValue)
-    await example.locator(".showcase-sample-preview a").click()
-    await page.locator('[data-ui-demo="' + slug + '"] input').waitFor()
     await page.getByRole("button", { name: "목록으로" }).click()
     await page.waitForURL(base + filter)
     assert.equal(
       await page.locator("[data-gallery-search]").inputValue(),
       filter.slice(3)
     )
-    // Focus can be lost when the navigation briefly hides the gallery.
-    await page.waitForLoadState("networkidle")
-    await page.waitForFunction(
-      (id) =>
-        document.activeElement?.matches(
-          '[data-demo="' + id + '"] .showcase-caption'
-        ),
-      owner
-    )
+    await card.and(page.locator(":focus")).waitFor()
     assert.equal(await page.locator("[data-demo]").count(), 1)
     await page.locator("[data-gallery-search]").clear()
     await page.waitForFunction(
-      () => document.querySelectorAll("[data-demo]").length === 148
+      () => document.querySelectorAll("[data-demo]").length === 69
     )
-    assert.equal(await page.locator('[data-demo="' + slug + '"]').count(), 0)
+    assert.equal(
+      await page.locator('[data-demo="' + slug + '"]').count(),
+      slug === owner ? 1 : 0
+    )
   }
-  console.log("PASS bundled numeric controls, legacy addresses and owner focus")
+  console.log("PASS numeric controls, direct detail addresses and owner focus")
   await visit("carousel")
   const control = page.getByRole("combobox", { name: "이동 방식" })
   await control.click()

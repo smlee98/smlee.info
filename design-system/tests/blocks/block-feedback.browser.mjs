@@ -39,7 +39,7 @@ async function run(width, colorScheme) {
     )
   }
   async function open(name) {
-    await p.goto(site + "/components/blocks?component=block-" + name, {
+    await p.goto(site + "/components/blocks/" + name, {
       waitUntil: "domcontentloaded",
       timeout: 40000,
     })
@@ -60,7 +60,6 @@ async function run(width, colorScheme) {
   const refresh = button(panel, "상태 새로고침")
   const history = button(panel, "복구 이력")
   await panel.getByText("지연", { exact: true }).waitFor()
-  await click(history)
   await panel.getByText("처리 용량 확대").waitFor()
   assert.equal(await panel.locator("ol > li").count(), 2)
   await fit(panel)
@@ -102,6 +101,10 @@ async function run(width, colorScheme) {
   await note.fill("지난달 자료도 바로 찾았어요.")
   await shot(feedback, "feedback-filled")
   await click(submit)
+  await feedback.getByText(/보내지 못했어요/).waitFor()
+  assert.equal(await note.inputValue(), "지난달 자료도 바로 찾았어요.")
+  assert.equal(await score(4).getAttribute("aria-checked"), "true")
+  await click(button(feedback, "다시 보내기"))
   const sent = feedback.getByRole("heading", { name: "의견 고마워요" })
   await sent.and(p.locator(":focus")).waitFor()
   await feedback.getByText(/실제로 전송되지 않았어요/).waitFor()
@@ -112,6 +115,7 @@ async function run(width, colorScheme) {
   assert.equal(await note.inputValue(), "")
   await click(score(1))
   await click(submit)
+  await click(button(feedback, "다시 보내기"))
   await sent.waitFor()
   await fit(feedback)
   assert.deepEqual(errors, [])

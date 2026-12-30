@@ -34,7 +34,7 @@ async function flow(width, colorScheme) {
       animations: "disabled",
     })
   async function open(name) {
-    await page.goto(site + "/components/blocks?component=block-" + name, {
+    await page.goto(site + "/components/blocks/" + name, {
       waitUntil: "domcontentloaded",
       timeout: 30000,
     })
@@ -130,7 +130,7 @@ async function flow(width, colorScheme) {
 
   const quick = await open("quick-command")
   const command = button(quick, "명령 찾기")
-  const dialog = page.getByRole("dialog", { name: "빠른 명령" })
+  const dialog = page.getByRole("dialog", { name: /빠른 명령/ })
   if (compact) await activate(command)
   else {
     await page.locator("body").press("Alt+k")
@@ -148,73 +148,56 @@ async function flow(width, colorScheme) {
   else await query.press("Enter")
   await dialog.waitFor({ state: "hidden" })
   await command.and(page.locator(":focus")).waitFor()
-  await quick
-    .getByRole("status")
-    .getByText("새 초안을 작성하는 화면이에요.")
-    .waitFor()
+  await quick.getByLabel("새 초안").waitFor()
+  await activate(command)
+  await dialog.getByText("최근 명령").waitFor()
+  await page.keyboard.press("Escape")
   await shot(quick, "command")
   await fit(quick)
 
   const crumbs = await open("breadcrumbs")
-  const route = crumbs.getByRole("navigation", { name: "폴더 경로" })
+  const route = crumbs.getByRole("navigation", { name: "자료 경로" })
   await shot(crumbs, "initial-path")
-  if (compact) {
-    await activate(button(route, "중간 경로 펼치기"))
-    const menu = page.getByRole("menu")
-    await shot(menu, "path-menu")
-    await activate(menu.getByRole("menuitem", { name: "프로젝트" }))
-    await crumbs
-      .getByRole("heading", { name: "프로젝트", exact: true })
-      .and(page.locator(":focus"))
-      .waitFor()
-  } else {
-    await activate(button(route, "프로젝트"))
-    await crumbs
-      .getByRole("heading", { name: "프로젝트", exact: true })
-      .and(page.locator(":focus"))
-      .waitFor()
-  }
-  await activate(
-    button(crumbs.getByRole("list", { name: "폴더 내용" }), "디자인 시스템")
-  )
-  await route.getByText("디자인 시스템", { exact: true }).waitFor()
-  await activate(button(route, "작업실"))
-  await crumbs.getByRole("heading", { name: "작업실", exact: true }).waitFor()
+  const file = button(crumbs, "검수 결과.md")
+  await activate(file)
+  await activate(button(crumbs, "검수 결과.md 작업"))
+  await activate(page.getByRole("menuitem", { name: "이름 바꾸기" }))
+  const rename = page.getByRole("dialog", { name: "이름 바꾸기" })
+  await rename.getByLabel("새 이름").fill("검토 기록.md")
+  await activate(button(rename, "이름 저장"))
+  await button(crumbs, "검토 기록.md 작업")
+    .and(page.locator(":focus"))
+    .waitFor()
+  await activate(button(route, "배포"))
+  await crumbs
+    .getByRole("status")
+    .getByText("선택한 자료 · 검토 기록.md")
+    .waitFor()
+  await activate(button(crumbs, "선택한 파일 · 검토 기록.md"))
+  await button(crumbs, "검토 기록.md")
+    .and(page.locator("[aria-pressed=true]"))
+    .waitFor()
+  await activate(button(route, "자료"))
   await shot(crumbs, "breadcrumbs")
   await fit(crumbs)
-
   const sections = await open("section-nav")
-  if (compact) await activate(button(sections, "알림 · 읽지 않은 알림 2개"))
+  const unread = sections.getByRole("tab", { name: /읽지 않음/ })
+  if (compact) await activate(unread)
   else {
-    await sections.getByRole("tab", { name: "개요", exact: true }).press("End")
-    await sections
-      .getByRole("tab", { name: "알림 · 읽지 않은 알림 2개" })
-      .and(page.locator(":focus"))
-      .waitFor()
+    await sections.getByRole("tab", { name: "전체", exact: true }).press("End")
+    await unread.and(page.locator(":focus")).waitFor()
   }
-  await sections.getByRole("heading", { name: "작업실 알림" }).waitFor()
   await shot(sections, "unread")
   const markRead = button(sections, "모두 읽기")
   if (compact) await markRead.tap()
   else await markRead.press("Enter")
-  await sections.getByRole("status").and(page.locator(":focus")).waitFor()
-  assert.equal(await markRead.isDisabled(), true)
-  if (compact)
-    assert.equal(
-      await button(sections, "알림").getAttribute("aria-current"),
-      "page"
-    )
-  else
-    assert.equal(
-      await sections
-        .getByRole("tab", { name: "알림", exact: true })
-        .getAttribute("aria-selected"),
-      "true"
-    )
-  await sections
-    .getByRole("status")
-    .getByText("알림을 모두 읽었어요.")
-    .waitFor()
+  await sections.getByRole("status").getByText("읽지 않은 알림 0개").waitFor()
+  assert.equal(await markRead.getAttribute("aria-disabled"), "true")
+  assert.equal(await unread.getAttribute("aria-selected"), "true")
+  await sections.getByText("읽지 않은 알림이 없어요.").waitFor()
+  await activate(button(sections, "되돌리기"))
+  await unread.and(page.locator(":focus")).waitFor()
+  await sections.getByRole("status").getByText("읽지 않은 알림 2개").waitFor()
   await shot(sections, "sections")
   await fit(sections)
   assert.deepEqual(errors, [])

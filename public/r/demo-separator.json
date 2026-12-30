@@ -5,13 +5,12 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/separator.json"
+    "https://smlee.info/r/sml-surface.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/separator.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Separator } from \"@/components/ui/separator\"\n\nexport default function Example() {\n  const [annual, setAnnual] = useState(false)\n  return (\n    <div className=\"w-full max-w-56 text-sm tabular-nums\">\n      <div\n        role=\"group\"\n        aria-label=\"이용권 선택\"\n        className=\"flex items-center gap-2\"\n      >\n        <Button\n          variant=\"ghost\"\n          size=\"sm\"\n          className=\"flex-1 px-1 text-muted-foreground aria-pressed:bg-muted aria-pressed:font-semibold aria-pressed:text-foreground\"\n          aria-pressed={!annual}\n          onClick={() => setAnnual(false)}\n        >\n          월간 이용권\n        </Button>\n        <Separator\n          orientation=\"vertical\"\n          className=\"h-4 data-vertical:self-center\"\n        />\n        <Button\n          variant=\"ghost\"\n          size=\"sm\"\n          className=\"flex-1 px-1 text-muted-foreground aria-pressed:bg-muted aria-pressed:font-semibold aria-pressed:text-foreground\"\n          aria-pressed={annual}\n          onClick={() => setAnnual(true)}\n        >\n          연간 이용권\n        </Button>\n      </div>\n      <Separator decorative={false} className=\"my-3\" />\n      <div className=\"flex h-8 items-center justify-between px-2 font-semibold\">\n        <span>합계</span>\n        <span role=\"status\">{annual ? \"99,000원\" : \"9,900원\"}</span>\n      </div>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Subscription } from \"@/components/sml/surface\"\n\nexport default function Example(\n  props: Omit<\n    NonNullable<React.ComponentProps<typeof Subscription>>,\n    \"initial\"\n  > = {}\n) {\n  return <Subscription {...props} initial=\"separator\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/separator.tsx"
     }
@@ -19,30 +18,56 @@
   "meta": {
     "usage": [
       {
-        "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/sml/surface",
+        "name": "Subscription",
         "props": [
-          "variant",
-          "size",
-          "className",
-          "aria-pressed",
-          "onClick"
+          "initial"
         ]
       },
       {
-        "name": "Separator",
+        "path": "@/components/sml/button",
+        "name": "Button",
+        "props": [
+          "aria-pressed",
+          "variant",
+          "onClick",
+          "className"
+        ]
+      },
+      {
         "path": "@/components/ui/separator",
+        "name": "Separator",
         "props": [
           "orientation",
           "className",
           "decorative"
         ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
+        ]
       }
     ],
+    "implementation": "sml-surface",
     "api": [
       {
+        "name": "Subscription",
+        "path": "@/components/sml/surface",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"separator\" | \"surface\"",
+            "optional": true,
+            "defaultValue": "\"surface\""
+          }
+        ]
+      },
+      {
         "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/sml/button",
         "fields": [
           {
             "name": "variant",
@@ -69,18 +94,8 @@
             "defaultValue": "false"
           },
           {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
             "name": "style",
             "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
             "optional": true
           },
           {
@@ -179,6 +194,23 @@
           {
             "name": "ref",
             "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
             "optional": true
           }
         ]

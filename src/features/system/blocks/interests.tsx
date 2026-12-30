@@ -23,7 +23,7 @@ const topics = [
   { id: "planning", label: "기획", icon: Layout },
   { id: "research", label: "리서치", icon: Lightbulb },
   { id: "writing", label: "글쓰기", icon: Pencil },
-  { id: "collaboration", label: "팀 협업과 커뮤니케이션", icon: Users },
+  { id: "collaboration", label: "협업·소통", icon: Users },
 ] as const
 type Topic = (typeof topics)[number]["id"]
 
@@ -56,16 +56,13 @@ export default function Example({
     <section
       aria-labelledby={id + "-title"}
       data-block-preview="interests"
-      className="studio-block studio-block-padded max-w-[26rem]"
+      className="mx-auto w-full max-w-[34rem] min-w-0 py-4 [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11"
     >
-      <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-        <Shapes aria-hidden className="size-3.5" /> 관심 주제
-      </span>
       <h2
         id={id + "-title"}
         tabIndex={-1}
         ref={heading}
-        className="text-xl/7 font-semibold tracking-tight outline-none"
+        className="text-[23px]/8 font-semibold tracking-tight outline-none"
       >
         {summary === null ? "어떤 일에 관심 있나요?" : "선택을 마쳤어요"}
       </h2>
@@ -79,7 +76,7 @@ export default function Example({
       {summary === null ? (
         <>
           <fieldset
-            className="mt-5 grid gap-1.5 @min-[14rem]:grid-cols-2"
+            className="mt-5 grid gap-2 @min-[18rem]:grid-cols-2"
             disabled={pending}
           >
             <legend className="sr-only">관심 주제 선택</legend>
@@ -89,9 +86,10 @@ export default function Example({
                 <label
                   key={key}
                   data-checked={checked}
-                  className="flex min-h-10 min-w-0 cursor-pointer items-center gap-1.5 rounded-xl border border-border/80 px-2 py-2 text-sm leading-5 hover:bg-muted/50 data-[checked=true]:border-(--ui-action,var(--primary))/45 data-[checked=true]:bg-(--ui-action,var(--primary))/8 motion-safe:transition-colors @min-[19rem]:gap-2.5 @min-[19rem]:px-3"
+                  className="flex min-h-14 min-w-0 cursor-pointer items-center gap-2 rounded-xl border border-border/65 px-3 py-2 text-[15px] leading-5 hover:bg-muted/50 data-[checked=true]:border-(--ui-action,var(--primary))/45 data-[checked=true]:bg-(--ui-action,var(--primary))/8 motion-safe:transition-colors @min-[19rem]:gap-2.5 @min-[19rem]:px-3"
                 >
                   <Checkbox
+                    className="order-last ms-auto size-5 shrink-0"
                     checked={checked}
                     aria-describedby={id + "-count"}
                     disabled={pending}
@@ -106,7 +104,7 @@ export default function Example({
                   />
                   <Icon
                     aria-hidden
-                    className="size-3.5 shrink-0 text-muted-foreground @max-[17rem]:hidden"
+                    className="size-5 shrink-0 text-muted-foreground"
                   />
                   <span className="min-w-0 wrap-anywhere break-keep">
                     {label}
@@ -136,7 +134,7 @@ export default function Example({
               disabled={pending}
               onClick={() => save([])}
             >
-              건너뛰기
+              {selected.length ? "선택 없이 시작" : "건너뛰기"}
             </Button>
             <Button
               type="button"
@@ -145,7 +143,10 @@ export default function Example({
               loading={pending}
               onClick={() => save(selected)}
             >
-              선택 완료 <ArrowRight aria-hidden />
+              {selected.length
+                ? selected.length + "개 주제로 시작"
+                : "주제를 골라 주세요"}{" "}
+              <ArrowRight aria-hidden />
             </Button>
           </div>
         </>

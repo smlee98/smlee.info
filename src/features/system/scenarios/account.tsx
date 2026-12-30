@@ -4,13 +4,6 @@ import { useId, useState } from "react"
 import { Check, Eye, EyeOff } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -23,16 +16,16 @@ export default function Example() {
   const id = useId()
   const signup = mode === "signup"
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle className="text-xl">
-          {done ? "입력을 확인했어요" : "내 작업실"}
-        </CardTitle>
-        <CardDescription>
-          예시 정보로만 연습해 보세요. 입력값을 저장하거나 보내지 않아요.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+    <div className="@container/account grid w-full max-w-2xl gap-x-10 gap-y-5 text-sm sm:grid-cols-[2fr_3fr]">
+      <header className="grid content-start gap-2">
+        <h3 className="text-[24px] font-semibold tracking-tight">
+          {done ? "입력을 확인했어요" : signup ? "처음 오셨나요?" : "내 작업실"}
+        </h3>
+        <p className="text-sm text-muted-foreground">
+          예시 정보로 실습해 보세요. 입력값은 저장하거나 보내지 않아요.
+        </p>
+      </header>
+      <div className="min-w-0">
         {done ? (
           <div role="status" className="grid gap-4">
             <Check className="size-7 text-emerald-600" />
@@ -151,7 +144,7 @@ export default function Example() {
             </form>
           </>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   )
 }

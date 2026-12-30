@@ -76,10 +76,10 @@ export default function Example() {
       ].map(([label, value]) => (
         <div
           key={label}
-          className="flex flex-wrap justify-between gap-x-2 last:mt-0.5 last:border-t last:pt-1.5 last:font-semibold"
+          className="flex flex-wrap justify-between gap-x-2 last:mt-0.5 last:border-t last:pt-1.5 last:font-semibold @max-[18rem]:grid @max-[18rem]:justify-items-start"
         >
           <dt className="text-muted-foreground">{label}</dt>
-          <dd className="ms-auto">{value}</dd>
+          <dd className="ms-auto @max-[18rem]:ms-0">{value}</dd>
         </div>
       ))}
     </dl>
@@ -88,7 +88,7 @@ export default function Example() {
     <section
       data-block-preview="plans"
       aria-labelledby={id}
-      className="studio-block studio-block-padded max-w-[26rem] text-sm"
+      className="mx-auto w-full max-w-[32rem] min-w-0 py-4 text-sm [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11"
     >
       <header className="flex items-center gap-2.5">
         <span className="studio-block-icon grid">
@@ -96,18 +96,35 @@ export default function Example() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-xs text-muted-foreground">Studio · 구독</p>
-          <h3 id={id} className="text-base/5 font-semibold tracking-tight">
+          <h3 id={id} className="text-xl/7 font-semibold tracking-tight">
             요금제 변경
           </h3>
         </div>
       </header>
-      <p className="mt-4 text-xs text-muted-foreground">
+      <div
+        className="mt-4 min-w-0 border-b border-border pb-4"
+        aria-live="polite"
+      >
+        <p className="text-xs text-muted-foreground">
+          {cycleLabel[draft.cycle]} 결제할 금액
+        </p>
+        <p className="mt-2 flex flex-wrap items-baseline justify-between gap-2 text-[32px]/10 font-semibold tracking-tight tabular-nums">
+          <span className="text-[15px] font-medium">2027년 1월 12일</span>
+          {won(picked[draft.cycle])}
+        </p>
+        {draft.cycle === "year" && (
+          <p className="mt-1 text-end text-sm text-muted-foreground">
+            한 번에 결제 · 월 {won(picked.year / 12)}씩
+          </p>
+        )}
+      </div>
+      <p className="mt-3 text-sm text-muted-foreground">
         현재 계약 · {active.name}{" "}
         <span className="font-medium text-foreground tabular-nums">
           {cycleLabel[current.cycle]} {won(active[current.cycle])}
         </span>
       </p>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <h4 className="font-semibold">결제 주기</h4>
         <ToggleGroup
           type="single"
@@ -119,7 +136,7 @@ export default function Example() {
           }}
           size="sm"
           spacing={0}
-          className="w-fit shrink-0 rounded-full bg-muted"
+          className="w-fit shrink-0 rounded-xl bg-muted"
         >
           <ToggleGroupItem value="month">월간</ToggleGroupItem>
           <ToggleGroupItem value="year">연간</ToggleGroupItem>
@@ -131,15 +148,16 @@ export default function Example() {
         onValueChange={(plan) => {
           if (plan === "basic" || plan === "team") setDraft({ ...draft, plan })
         }}
-        className="mt-3 gap-2"
+        className="mt-5 gap-2"
       >
         {plans.map((plan) => (
           <label
             key={plan.id}
             data-picked={draft.plan === plan.id}
-            className="flex cursor-pointer flex-wrap items-center gap-x-2.5 gap-y-1 rounded-xl border border-border/70 px-3 py-2.5 transition-colors data-[picked=true]:border-[var(--ui-action,var(--primary))]/45 data-[picked=true]:bg-[color-mix(in_oklab,var(--ui-action,var(--primary))_5%,var(--card))] motion-reduce:transition-none"
+            className="flex cursor-pointer flex-wrap items-center gap-x-2.5 gap-y-1 rounded-xl border border-border/70 px-3 py-4 transition-colors data-[picked=true]:border-[var(--ui-action,var(--primary))]/45 data-[picked=true]:bg-[color-mix(in_oklab,var(--ui-action,var(--primary))_5%,var(--card))] motion-reduce:transition-none"
           >
             <RadioGroupItem
+              className="size-5 shrink-0"
               ref={plan.id === draft.plan ? selectedRadio : undefined}
               value={plan.id}
               aria-label={plan.name}
@@ -172,15 +190,7 @@ export default function Example() {
           {breakdown}
         </div>
       )}
-      <div className="mt-4 flex flex-wrap items-end justify-between gap-2 border-t border-border/65 pt-3">
-        <div className="min-w-0" aria-live="polite">
-          <p className="text-xs text-muted-foreground">
-            {cycleLabel[draft.cycle]} 결제할 금액
-          </p>
-          <p className="mt-0.5 text-lg font-semibold tracking-tight tabular-nums">
-            {won(picked[draft.cycle])}
-          </p>
-        </div>
+      <div className="mt-4 grid gap-3">
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button type="button" size="sm" disabled={!changed}>

@@ -30,7 +30,7 @@ async function suite(width, colorScheme) {
   page.setDefaultTimeout(14000)
   const activate = (locator) => (mobile ? locator.tap() : locator.click())
   const open = async (slug) => {
-    await page.goto(site + "/components/blocks?component=block-" + slug, {
+    await page.goto(site + "/components/blocks/" + slug, {
       waitUntil: "domcontentloaded",
     })
     const panel = page.locator('[data-block-preview="' + slug + '"]')
@@ -92,9 +92,10 @@ async function suite(width, colorScheme) {
 
   const booking = await open("booking")
   assert.equal(await btn(booking, "시간 확정하기").isDisabled(), true)
-  await booking.locator('[data-day="2027-01-12"]').press("ArrowRight")
-  await booking.locator('[data-day="2027-01-13"]').press("Enter")
-  await booking.getByRole("heading", { name: /1월 13일/ }).waitFor()
+  await activate(booking.getByRole("button", { name: /날짜 변경/ }))
+  await page.locator('[data-day="2027-01-12"]').press("ArrowRight")
+  await page.locator('[data-day="2027-01-13"]').press("Enter")
+  await booking.getByRole("button", { name: /1월 13일/ }).waitFor()
   assert.equal(
     await booking.getByRole("radio", { name: "10:00 마감" }).isDisabled(),
     true
@@ -104,7 +105,10 @@ async function suite(width, colorScheme) {
   await activate(btn(booking, "시간 확정하기"))
   await focus(booking.getByRole("heading", { name: "예약 시간을 선택했어요" }))
   await activate(btn(booking, "다시 선택"))
-  await booking.getByRole("heading", { name: "팀 킥오프 예약" }).waitFor()
+  await booking
+    .getByRole("radio", { name: "11:30", exact: true })
+    .and(page.locator("[aria-checked=true]"))
+    .waitFor()
 
   const files = await open("file-submit")
   await files.locator('input[type="file"]').setInputFiles({
@@ -128,7 +132,7 @@ async function suite(width, colorScheme) {
   await activate(btn(files, "일정표.pdf 취소"))
   await files.getByText("제출 취소됨").waitFor()
   await activate(btn(files, "일정표.pdf 다시 제출"))
-  await files.getByText("2개 중 2개 완료").waitFor()
+  await files.getByText(/2개 중 2개 완료/).waitFor()
 
   const application = await open("application")
   await activate(btn(application, "다음"))

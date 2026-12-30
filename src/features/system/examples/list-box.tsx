@@ -14,19 +14,29 @@ const items = [
   { value: "experience", label: "사용자 경험 조사와 접근성 검토" },
 ]
 export default function Example() {
+  const [query, setQuery] = useState("")
   const [value, onValueChange] = useState(["design"])
   return (
-    <div className="grid w-full max-w-60 gap-2">
+    <div className="grid w-full max-w-64 gap-2 [&_[role=listbox]]:max-h-44 pointer-coarse:[&_[role=listbox]]:max-h-42 [&_[role=option]]:min-h-11">
       <div className="flex items-baseline justify-between px-2">
-        <p className="text-sm font-medium">관련 팀</p>
+        <p className="text-[15px] font-medium">관련 팀</p>
         <output className="text-xs text-muted-foreground tabular-nums">
           {value.length}개 선택
         </output>
       </div>
+      <input
+        type="search"
+        aria-label="팀 검색"
+        value={query}
+        onChange={(e) => setQuery(e.currentTarget.value)}
+        className="h-11 rounded-xl bg-muted px-3 text-[15px] focus-visible:outline-2 focus-visible:outline-ring"
+        placeholder="팀 검색"
+      />
       <ListBox
         multiple
         label="관련 팀"
-        items={items}
+        items={items.filter((item) => item.label.includes(query.trim()))}
+        highlight={query.trim()}
         value={value}
         onValueChange={onValueChange}
       />

@@ -3,8 +3,8 @@
 import { useLayoutEffect, useRef, useState } from "react"
 import { FilePlus, Search } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
-import { EmptyState, ItemCard } from "@/components/ui/display"
+import { ItemCard } from "@/components/ui/display"
+import { Button } from "@/components/sml/button"
 
 const docs = [
   { title: "디자인 가이드", description: "팀 자료실" },
@@ -16,65 +16,86 @@ export default function Example({
   const [documents, setDocuments] = useState(initialDocuments)
   const [filtered, setFiltered] = useState(true)
   const action = useRef<HTMLButtonElement>(null)
+  const search = useRef<HTMLInputElement>(null)
   const restore = useRef(false)
   useLayoutEffect(() => {
     if (restore.current) {
       restore.current = false
-      action.current?.focus({ preventScroll: true })
+      ;(action.current ?? search.current)?.focus({ preventScroll: true })
     }
   }, [filtered])
   function filter(value: boolean) {
     restore.current = true
     setFiltered(value)
   }
-  if (!documents.length)
-    return (
-      <EmptyState
-        icon={<FilePlus />}
-        title="아직 문서가 없어요"
-        description="첫 문서를 만들어 시작해 보세요."
-        action={
+  const [query, setQuery] = useState("회의록")
+  const matches = documents.filter(
+    (doc) => !filtered || doc.title.includes(query)
+  )
+  return (
+    <div className="grid w-full max-w-80 gap-4">
+      <div className="flex items-center justify-between gap-2">
+        <strong className="text-lg">내 문서</strong>
+        {documents.length > 0 && (
           <Button
-            size="sm"
+            variant="ghost"
             onClick={() => {
-              setDocuments([
-                { title: "제목 없는 문서", description: "내 문서" },
-              ])
-              filter(false)
+              setDocuments([])
+              setFiltered(false)
             }}
           >
-            문서 만들기
+            비우기
           </Button>
-        }
-      />
-    )
-  return filtered ? (
-    <EmptyState
-      icon={<Search />}
-      title="조건에 맞는 문서가 없어요"
-      description="필터를 지우면 모든 문서를 볼 수 있어요."
-      action={
-        <Button ref={action} size="sm" onClick={() => filter(false)}>
-          필터 지우기
-        </Button>
-      }
-    />
-  ) : (
-    <div className="grid w-full max-w-64 gap-2">
-      <p role="status" className="text-xs text-muted-foreground">
-        문서 {documents.length}개
-      </p>
-      {documents.map((doc) => (
-        <ItemCard key={doc.title} {...doc} />
-      ))}
-      <Button
-        ref={action}
-        variant="ghost"
-        size="sm"
-        onClick={() => filter(true)}
-      >
-        필터 다시 적용
-      </Button>
+        )}
+      </div>
+      {documents.length > 0 && (
+        <label className="flex min-h-11 items-center gap-2 rounded-xl bg-muted px-3">
+          <Search aria-hidden className="size-4" />
+          <input
+            ref={search}
+            aria-label="문서 검색"
+            className="min-w-0 flex-1 bg-transparent text-sm"
+            placeholder="문서 검색"
+            value={filtered ? query : ""}
+            onChange={(e) => {
+              setQuery(e.target.value)
+              setFiltered(!!e.target.value)
+            }}
+          />
+        </label>
+      )}
+      <div className="grid gap-2">
+        {matches.length ? (
+          matches.map((doc) => <ItemCard key={doc.title} {...doc} />)
+        ) : (
+          <div className="grid justify-items-start gap-2 py-3">
+            <p role="status" className="text-base font-semibold">
+              {documents.length
+                ? "조건에 맞는 문서가 없어요"
+                : "아직 문서가 없어요"}
+            </p>
+            <Button
+              ref={action}
+              onClick={() => {
+                if (!documents.length)
+                  setDocuments([
+                    { title: "제목 없는 문서", description: "내 문서" },
+                  ])
+                filter(false)
+              }}
+            >
+              {documents.length ? (
+                "필터 지우기"
+              ) : (
+                <>
+                  <FilePlus />
+                  문서 만들기
+                </>
+              )}
+            </Button>
+          </div>
+        )}
+      </div>
     </div>
   )
 }

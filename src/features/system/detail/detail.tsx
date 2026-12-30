@@ -1,9 +1,10 @@
-import { useState, type ReactNode } from "react"
+import { Fragment, useState, type ReactNode } from "react"
 import type { Route } from "next"
 import { ArrowLeft, RotateCcw } from "lucide-react"
 
 import { encodeDraft } from "@/features/playground/catalog"
 import { DetailPlayground, useSettings } from "@/features/playground/controls"
+import { collectionOf } from "@/features/system/data/collections"
 import { RelatedBlocks } from "@/features/system/detail/related-blocks"
 import { RelatedSamples } from "@/features/system/detail/related-samples"
 import { swatches, type PreviewProps } from "@/features/system/gallery/model"
@@ -39,8 +40,15 @@ export function Detail({
   href: (slug: string) => Route
 }) {
   const [revision, reset] = useState(0)
+  const family = collectionOf(item.slug)
+  const heading =
+    family && family.slug === item.slug
+      ? family.name
+      : item.block
+        ? item.title
+        : item.name
   const legacy = item.kind === "playground"
-  const samples = <RelatedSamples slug={item.slug} href={href} />
+  const samples = <RelatedSamples slug={item.slug} />
   const state = useSettings(legacy ? item.slug : "", shared)
   const query = new URLSearchParams()
   const settings = legacy
@@ -63,12 +71,21 @@ export function Detail({
         <h1
           data-slot={legacy ? "doc-title" : undefined}
           id="component-heading"
+          aria-label={heading}
           lang={item.block || !item.title ? undefined : "en"}
           tabIndex={-1}
           className="showcase-doc-title min-w-0 wrap-anywhere break-keep outline-none"
         >
-          {item.block ? item.title : item.name}
-          {item.block && <span lang="en">{item.name}</span>}
+          {item.block
+            ? heading
+            : (heading ?? item.name)
+                .split(/(?<=[a-z])(?=[A-Z])/)
+                .map((word, index) => (
+                  <Fragment key={index}>
+                    {index > 0 && <wbr />}
+                    {word}
+                  </Fragment>
+                ))}
         </h1>
         <div className="flex shrink-0 items-center gap-1 sm:gap-3">
           {(item.block || item.title) && (

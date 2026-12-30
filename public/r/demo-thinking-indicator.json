@@ -1,0 +1,296 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-thinking-indicator",
+  "title": "ThinkingIndicator",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/sml-streaming-text.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/thinking-indicator.tsx",
+      "content": "\"use client\"\n\nimport { Response } from \"@/components/sml/streaming-text\"\n\nexport default function Example({\n  label,\n  speed = \"1\",\n}: { label?: string; speed?: string } = {}) {\n  return <Response initial=\"thinking\" label={label} speed={Number(speed)} />\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/thinking-indicator.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "path": "@/components/sml/streaming-text",
+        "name": "Response",
+        "props": [
+          "initial",
+          "label",
+          "speed"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-text",
+        "name": "StreamingText",
+        "props": [
+          "text"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-format",
+        "name": "Loader",
+        "props": [
+          "variant",
+          "decorative"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-format",
+        "name": "TextShimmer",
+        "props": [
+          "active"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
+        "name": "Button",
+        "props": [
+          "type",
+          "ref",
+          "disabled",
+          "variant",
+          "onClick"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
+        ]
+      }
+    ],
+    "implementation": "sml-streaming-text",
+    "api": [
+      {
+        "name": "Response",
+        "path": "@/components/sml/streaming-text",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"stream\" | \"thinking\" | \"shimmer\"",
+            "optional": true,
+            "defaultValue": "\"stream\""
+          },
+          {
+            "name": "speed",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "1"
+          },
+          {
+            "name": "pace",
+            "type": "\"차분하게\" | \"빠르게\"",
+            "optional": true,
+            "defaultValue": "\"차분하게\""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "chunks",
+            "type": "string[]",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "StreamingText",
+        "path": "@/components/ui/lab-text",
+        "fields": [
+          {
+            "name": "text",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "initialSequence",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          }
+        ]
+      },
+      {
+        "name": "Loader",
+        "path": "@/components/ui/chat-format",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"search\" | \"ring\" | \"dots\" | \"pulse\" | \"skeleton\" | \"radial\"",
+            "optional": true,
+            "defaultValue": "\"ring\""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"불러오는 중…\""
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"lg\"",
+            "optional": true,
+            "defaultValue": "\"sm\""
+          },
+          {
+            "name": "decorative",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "active",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TextShimmer",
+        "path": "@/components/ui/chat-format",
+        "fields": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": false
+          },
+          {
+            "name": "active",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/sml/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

@@ -7,13 +7,13 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
+    "https://smlee.info/r/sml-button.json",
     "https://smlee.info/r/tooltip.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/tooltip.tsx",
-      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { CloudCheck } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Tooltip,\n  TooltipContent,\n  TooltipProvider,\n  TooltipTrigger,\n} from \"@/components/ui/tooltip\"\n\nexport default function Example({\n  side = \"top\",\n  delay = 0,\n}: { side?: \"top\" | \"right\" | \"bottom\" | \"left\"; delay?: 0 | 300 | 700 } = {}) {\n  const [open, setOpen] = useState(false)\n  const tap = useRef<boolean | null>(null)\n  return (\n    <div className=\"flex w-full max-w-56 items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card px-4 py-2\">\n      <div className=\"grid gap-1 text-left\">\n        <p className=\"text-sm font-medium\">주간 회의록</p>\n        <p className=\"text-xs text-muted-foreground\">저장됨</p>\n      </div>\n      <TooltipProvider delayDuration={delay}>\n        <Tooltip open={open} onOpenChange={setOpen}>\n          <TooltipTrigger asChild>\n            <Button\n              variant=\"tertiary\"\n              size=\"icon\"\n              aria-label=\"자동 저장\"\n              onPointerDown={(e) => {\n                tap.current = e.pointerType === \"touch\" ? !open : null\n              }}\n              onPointerCancel={() => {\n                tap.current = null\n              }}\n              onClick={(e) => {\n                if (tap.current === null || !e.detail) return\n                // Radix normally dismisses the tooltip on click. A touch has no preceding hover.\n                e.preventDefault()\n                setOpen(tap.current)\n                tap.current = null\n              }}\n            >\n              <CloudCheck className=\"size-5\" />\n            </Button>\n          </TooltipTrigger>\n          <TooltipContent side={side}>편집할 때마다 저장해요.</TooltipContent>\n        </Tooltip>\n      </TooltipProvider>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { CloudCheck } from \"lucide-react\"\n\nimport {\n  Tooltip,\n  TooltipContent,\n  TooltipProvider,\n  TooltipTrigger,\n} from \"@/components/ui/tooltip\"\nimport { Button } from \"@/components/sml/button\"\n\nexport default function Example({\n  side = \"top\",\n  delay = 0,\n}: { side?: \"top\" | \"right\" | \"bottom\" | \"left\"; delay?: 0 | 300 | 700 } = {}) {\n  const [open, setOpen] = useState(false)\n  const tap = useRef<boolean | null>(null)\n  return (\n    <div className=\"flex w-full max-w-72 items-center gap-3 border-b border-border/70 py-3\">\n      <div className=\"grid gap-1 text-left\">\n        <p className=\"text-lg font-semibold\">주간 회의록</p>\n        <p className=\"text-[13px] text-muted-foreground\">오후 2:30에 저장됨</p>\n      </div>\n      <TooltipProvider delayDuration={delay}>\n        <Tooltip open={open} onOpenChange={setOpen}>\n          <TooltipTrigger asChild>\n            <Button\n              variant=\"tertiary\"\n              size=\"icon-lg\"\n              className=\"ms-auto\"\n              aria-label=\"자동 저장\"\n              onPointerDown={(e) => {\n                tap.current = e.pointerType === \"touch\" ? !open : null\n              }}\n              onPointerCancel={() => {\n                tap.current = null\n              }}\n              onKeyDown={(event) => {\n                if (event.key === \"Enter\" || event.key === \" \") {\n                  event.preventDefault()\n                  setOpen(!open)\n                }\n              }}\n              onClick={(e) => {\n                if (tap.current === null || !e.detail) return\n                // Radix normally dismisses the tooltip on click. A touch has no preceding hover.\n                e.preventDefault()\n                setOpen(tap.current)\n                tap.current = null\n              }}\n            >\n              <CloudCheck className=\"size-5\" />\n            </Button>\n          </TooltipTrigger>\n          <TooltipContent side={side}>편집할 때마다 저장해요.</TooltipContent>\n        </Tooltip>\n      </TooltipProvider>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/tooltip.tsx"
     }
@@ -21,47 +21,57 @@
   "meta": {
     "usage": [
       {
-        "name": "TooltipProvider",
         "path": "@/components/ui/tooltip",
+        "name": "TooltipProvider",
         "props": [
           "delayDuration"
         ]
       },
       {
-        "name": "Tooltip",
         "path": "@/components/ui/tooltip",
+        "name": "Tooltip",
         "props": [
           "open",
           "onOpenChange"
         ]
       },
       {
-        "name": "TooltipTrigger",
         "path": "@/components/ui/tooltip",
+        "name": "TooltipTrigger",
         "props": [
           "asChild"
         ]
       },
       {
+        "path": "@/components/sml/button",
         "name": "Button",
-        "path": "@/components/ui/button",
         "props": [
           "variant",
           "size",
+          "className",
           "aria-label",
           "onPointerDown",
           "onPointerCancel",
+          "onKeyDown",
           "onClick"
         ]
       },
       {
-        "name": "TooltipContent",
         "path": "@/components/ui/tooltip",
+        "name": "TooltipContent",
         "props": [
           "side"
         ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
+        ]
       }
     ],
+    "implementation": "sml-button",
     "api": [
       {
         "name": "TooltipProvider",
@@ -169,7 +179,7 @@
       },
       {
         "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/sml/button",
         "fields": [
           {
             "name": "variant",
@@ -196,18 +206,8 @@
             "defaultValue": "false"
           },
           {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
             "name": "style",
             "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
             "optional": true
           },
           {
@@ -370,6 +370,23 @@
           {
             "name": "ref",
             "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
             "optional": true
           }
         ]

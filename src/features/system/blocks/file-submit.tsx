@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useId, useRef, useState } from "react"
-import { Check, FileText, RotateCcw, X } from "lucide-react"
+import { Check, RotateCcw, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { DropZone } from "@/components/ui/drop-zone"
@@ -149,46 +149,48 @@ export default function Example({
   return (
     <section
       aria-labelledby={id + "-title"}
-      className="studio-block studio-block-padded max-w-[42rem]"
+      className="mx-auto w-full max-w-[36rem] min-w-0 py-4 [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11"
       data-block-preview="file-submit"
     >
       <header className="mb-4 flex items-center justify-between gap-2">
         <div>
-          <p className="text-xs text-muted-foreground">제출 자료</p>
           <h2
             id={id + "-title"}
             ref={header}
             tabIndex={-1}
-            className="mt-1 text-base/5 font-semibold tracking-tight break-keep outline-none"
+            className="text-xl/7 font-semibold tracking-tight break-keep outline-none"
           >
             프로젝트 자료 제출
           </h2>
         </div>
-        <span className="studio-block-icon grid">
-          <FileText aria-hidden size={20} />
-        </span>
       </header>
-      <div className="[&>div]:max-w-none">
-        <DropZone
-          key={pickerVersion}
-          multiple
-          accept={[".pdf", ".png", ".jpg", ".jpeg"]}
-          maxSize={5_000_000}
-          onFiles={add}
-          description="PDF, PNG, JPEG · 최대 5MB"
-        />
-      </div>
-      {notice && (
-        <p role="status" className="mt-2 text-xs text-muted-foreground">
-          {notice}
-        </p>
-      )}
+      <div className="mb-3 grid gap-2">
+        <div className="flex items-baseline justify-between gap-2">
+          <strong className="text-3xl tracking-tight tabular-nums">
+            {done}
+            <span className="ms-1 text-base text-muted-foreground">
+              / {entries.length}개
+            </span>
+          </strong>
+          <span className="text-sm text-muted-foreground">
+            {entries.length ? "제출 완료" : "제출할 파일"}
+          </span>
+        </div>
+        {entries.length > 0 && (
+          <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full bg-primary duration-200 motion-safe:transition-[width]"
+              style={{ width: (done / entries.length) * 100 + "%" }}
+            />
+          </div>
+        )}
+      </div>{" "}
       {!entries.length && !onSubmitFile && (
         <Button
           type="button"
-          variant="ghost"
+          variant="secondary"
           size="sm"
-          className="mt-2"
+          className="min-h-11 w-full"
           onClick={() => {
             refreshPicker((version) => version + 1)
             add([
@@ -207,7 +209,7 @@ export default function Example({
         <ul
           aria-label="제출 파일"
           ref={list}
-          className="mt-4 divide-y divide-border/65 rounded-xl border border-border/65 px-3"
+          className="my-4 divide-y divide-border/65 border-y border-border/65"
         >
           {entries.map((entry) => {
             const { id, file, status, progress } = entry
@@ -227,7 +229,10 @@ export default function Example({
                 className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5 rounded-lg py-3 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
               >
                 <div className="min-w-0">
-                  <p title={file.name} className="truncate text-sm font-medium">
+                  <p
+                    title={file.name}
+                    className="truncate text-[15px] font-medium"
+                  >
                     {file.name}
                   </p>
                   <p
@@ -293,11 +298,11 @@ export default function Example({
                     <X aria-hidden />
                   </Button>
                 )}
-                {status === "sending" && (
+                {status !== "queued" && (
                   <Progress
                     value={progress}
                     aria-label={file.name + " 제출 진행률"}
-                    className="col-span-full"
+                    className="col-span-full h-1.5"
                   />
                 )}
               </li>
@@ -305,10 +310,29 @@ export default function Example({
           })}
         </ul>
       )}
+      <div className="mt-3 [&>div]:max-w-none">
+        <DropZone
+          key={pickerVersion}
+          multiple
+          accept={[".pdf", ".png", ".jpg", ".jpeg"]}
+          maxSize={5_000_000}
+          onFiles={add}
+          description="PDF, PNG, JPEG · 최대 5MB"
+        />
+      </div>
+      {notice && (
+        <p role="status" className="mt-2 text-xs text-muted-foreground">
+          {notice}
+        </p>
+      )}
       <footer className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/65 pt-4">
         <span className="text-xs text-muted-foreground">
           {entries.length
-            ? entries.length + "개 중 " + done + "개 완료"
+            ? entries.length +
+              "개 중 " +
+              done +
+              "개 완료" +
+              (done === entries.length ? " · 제출을 마쳤어요." : "")
             : onSubmitFile
               ? "제출할 파일을 골라 주세요."
               : "예시 파일은 실제로 전송하지 않아요."}
@@ -316,7 +340,7 @@ export default function Example({
         <Button
           type="button"
           size="sm"
-          className="@max-[18rem]:w-full"
+          className="w-full"
           disabled={!ready.length}
           onClick={() => {
             const first = entries.indexOf(ready[0])

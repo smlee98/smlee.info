@@ -7,12 +7,12 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "https://smlee.info/r/display.json"
+    "https://smlee.info/r/sml-button.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/carousel.tsx",
-      "content": "\"use client\"\n\nimport { Mountain, Trees, Waves } from \"lucide-react\"\n\nimport { Carousel } from \"@/components/ui/display\"\n\nconst slides = [\n  \"서울 · 산책하기\",\n  \"제주 · 바람 느끼기\",\n  \"속초 · 바다 보기\",\n].map((title, i) => {\n  const Icon = [Trees, Mountain, Waves][i]\n  const style = [\n    \"bg-blue-500/15 text-blue-800 dark:text-blue-200\",\n    \"bg-emerald-500/15 text-emerald-800 dark:text-emerald-200\",\n    \"bg-violet-500/15 text-violet-800 dark:text-violet-200\",\n  ][i]\n  const [place, action] = title.split(\" · \")\n  return {\n    id: title,\n    title,\n    thumbnail: (\n      <span className={`grid size-full place-items-center ${style}`}>\n        <Icon className=\"size-3.5\" aria-hidden />\n      </span>\n    ),\n    content: (\n      <div\n        className={`relative flex h-24 flex-col justify-center gap-1 overflow-hidden px-4 text-sm font-medium ${style}`}\n      >\n        <Icon\n          className=\"absolute -end-3 -bottom-4 size-24 rotate-12 opacity-15\"\n          strokeWidth={1.15}\n          aria-hidden\n        />\n        <span className=\"sr-only\">{title}</span>\n        <span aria-hidden className=\"text-xs\">\n          {place}\n        </span>\n        <strong aria-hidden className=\"text-lg font-semibold\">\n          {action}\n        </strong>\n      </div>\n    ),\n  }\n})\nexport default function Example({\n  pagination = \"thumbnail\",\n}: { pagination?: \"thumbnail\" | \"banner\" | \"card\" } = {}) {\n  const thumbnails = pagination === \"thumbnail\"\n  return (\n    <div className=\"w-full max-w-64\">\n      <Carousel\n        pagination={thumbnails ? undefined : pagination}\n        slides={\n          thumbnails\n            ? slides\n            : slides.map(({ id, title, content }) => ({ id, title, content }))\n        }\n        label=\"이번 주 추천 장소\"\n      />\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { ChevronLeft, ChevronRight, Mountain, Trees, Waves } from \"lucide-react\"\n\nimport { Button } from \"@/components/sml/button\"\n\nconst slides = [\n  \"서울 · 산책하기\",\n  \"제주 · 바람 느끼기\",\n  \"속초 · 바다 보기\",\n].map((title, i) => {\n  const Icon = [Trees, Mountain, Waves][i]\n  const style = [\n    \"bg-blue-500/15 text-blue-800 dark:text-blue-200\",\n    \"bg-emerald-500/15 text-emerald-800 dark:text-emerald-200\",\n    \"bg-violet-500/15 text-violet-800 dark:text-violet-200\",\n  ][i]\n  const [place, action] = title.split(\" · \")\n  return {\n    id: title,\n    title,\n    thumbnail: (\n      <span className={`grid size-full place-items-center ${style}`}>\n        <Icon className=\"size-3.5\" aria-hidden />\n      </span>\n    ),\n    content: (\n      <div\n        className={`relative flex h-32 flex-col justify-center gap-1 overflow-hidden px-4 text-sm font-medium ${style}`}\n      >\n        <Icon\n          className=\"absolute -end-3 -bottom-4 size-32 rotate-12 opacity-15\"\n          strokeWidth={1.15}\n          aria-hidden\n        />\n        <span className=\"sr-only\">{title}</span>\n        <span aria-hidden className=\"text-xs\">\n          {place}\n        </span>\n        <strong aria-hidden className=\"text-xl font-semibold\">\n          {action}\n        </strong>\n      </div>\n    ),\n  }\n})\nexport default function Example({\n  pagination = \"thumbnail\",\n}: { pagination?: \"thumbnail\" | \"banner\" | \"card\" } = {}) {\n  const [active, setActive] = useState(0)\n  const [distance, setDistance] = useState(0)\n  const [dragging, setDragging] = useState(false)\n  const start = useRef<{ id: number; x: number; time: number } | null>(null)\n  function go(index: number) {\n    setActive(Math.max(0, Math.min(slides.length - 1, index)))\n  }\n  return (\n    <section\n      aria-label=\"이번 주 추천 장소\"\n      className=\"grid w-full max-w-80 gap-3\"\n    >\n      <div className=\"relative overflow-hidden rounded-[20px]\">\n        <div\n          className=\"flex cursor-grab touch-pan-y gap-2 select-none active:cursor-grabbing motion-safe:transition-transform motion-safe:duration-250 motion-safe:ease-out\"\n          style={{\n            transform:\n              \"translateX(calc(\" +\n              -active * 100 +\n              \"% - \" +\n              active * 8 +\n              \"px + \" +\n              distance +\n              \"px))\",\n            transition: dragging ? \"none\" : undefined,\n          }}\n          onPointerDown={(e) => {\n            if (!e.isPrimary || e.button !== 0) return\n            e.currentTarget.setPointerCapture(e.pointerId)\n            setDragging(true)\n            start.current = { id: e.pointerId, x: e.clientX, time: e.timeStamp }\n          }}\n          onPointerMove={(e) => {\n            const origin = start.current\n            if (!origin || origin.id !== e.pointerId) return\n            const dx = e.clientX - origin.x\n            const edge =\n              (dx > 0 && active === 0) ||\n              (dx < 0 && active === slides.length - 1)\n            setDistance(\n              Math.max(\n                -e.currentTarget.clientWidth,\n                Math.min(e.currentTarget.clientWidth, dx * (edge ? 0.24 : 1))\n              )\n            )\n          }}\n          onPointerUp={(e) => {\n            const origin = start.current\n            if (!origin || origin.id !== e.pointerId) return\n            const dx = e.clientX - origin.x\n            if (\n              Math.abs(dx) > e.currentTarget.clientWidth / 3 ||\n              (Math.abs(dx) > 32 &&\n                Math.abs(dx) / (e.timeStamp - origin.time) > 0.56)\n            )\n              go(active + (dx > 0 ? -1 : 1))\n            setDragging(false)\n            start.current = null\n            setDistance(0)\n          }}\n          onLostPointerCapture={() => {\n            setDragging(false)\n            start.current = null\n            setDistance(0)\n          }}\n          data-dragging={dragging}\n        >\n          {slides.map(({ id, content }, i) => (\n            <div\n              key={id}\n              className=\"w-full shrink-0 overflow-hidden rounded-[20px]\"\n              aria-hidden={i !== active}\n            >\n              {content}\n            </div>\n          ))}\n        </div>\n      </div>\n      <div className=\"flex items-center justify-between gap-2\">\n        <Button\n          variant=\"secondary\"\n          size=\"icon-lg\"\n          aria-label=\"이전\"\n          disabled={!active}\n          onClick={() => go(active - 1)}\n        >\n          <ChevronLeft />\n        </Button>\n        <div className=\"flex flex-wrap items-center gap-1\">\n          {slides.map(({ id, thumbnail }, i) => (\n            <Button\n              key={id}\n              aria-label={id}\n              aria-pressed={active === i}\n              size=\"icon-lg\"\n              variant={active === i ? \"secondary\" : \"ghost\"}\n              onClick={() => go(i)}\n            >\n              {pagination === \"thumbnail\" ? (\n                thumbnail\n              ) : pagination === \"card\" ? (\n                i + 1\n              ) : (\n                <span className=\"h-1 w-5 rounded-full bg-current\" />\n              )}\n            </Button>\n          ))}\n        </div>\n        <Button\n          variant=\"secondary\"\n          size=\"icon-lg\"\n          aria-label=\"다음\"\n          disabled={active === slides.length - 1}\n          onClick={() => go(active + 1)}\n        >\n          <ChevronRight />\n        </Button>\n      </div>\n    </section>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/carousel.tsx"
     }
@@ -20,34 +20,131 @@
   "meta": {
     "usage": [
       {
-        "name": "Carousel",
-        "path": "@/components/ui/display",
+        "path": "@/components/sml/button",
+        "name": "Button",
         "props": [
-          "pagination",
-          "slides",
-          "label"
+          "variant",
+          "size",
+          "aria-label",
+          "disabled",
+          "onClick",
+          "key",
+          "aria-pressed"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
         ]
       }
     ],
+    "implementation": "sml-button",
     "api": [
       {
-        "name": "Carousel",
-        "path": "@/components/ui/display",
+        "name": "Button",
+        "path": "@/components/sml/button",
         "fields": [
           {
-            "name": "slides",
-            "type": "{ id: string; content: ReactNode; thumbnail?: ReactNode; title?: string; }[]",
-            "optional": false
-          },
-          {
-            "name": "label",
-            "type": "string",
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
             "optional": true,
-            "defaultValue": "\"캐러셀\""
+            "defaultValue": "\"default\""
           },
           {
-            "name": "pagination",
-            "type": "\"banner\" | \"card\"",
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
             "optional": true
           }
         ]

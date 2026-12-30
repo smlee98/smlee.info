@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sml-number-value",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/number-value.json",
+    "https://smlee.info/r/sml-button.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/sml/number-value.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Minus, Plus } from \"lucide-react\"\n\nimport { NumberValue } from \"@/components/ui/number-value\"\nimport { Button } from \"@/components/sml/button\"\n\nexport function Balance({\n  initial = \"currency\",\n  currency = \"KRW\",\n  count,\n  duration,\n  step = initial === \"roll\" ? 100 : 1000,\n  onCountChange,\n  initialValue = initial === \"roll\" ? 2499 : 99000,\n}: {\n  initial?: \"currency\" | \"roll\"\n  initialValue?: number\n  count?: number\n  step?: number\n  duration?: number\n  onCountChange?: (count: number) => void\n  currency?: \"KRW\" | \"USD\" | \"EUR\"\n} = {}) {\n  const [local, setLocal] = useState(initialValue)\n  const n = count ?? local\n  const setN = (fn: (value: number) => number) => {\n    if (onCountChange) onCountChange(Math.max(-999999, Math.min(999999, fn(n))))\n    else setLocal(fn)\n  }\n\n  const name =\n    initial === \"roll\" ? String(step) : currency === \"KRW\" ? \"천 원\" : \"1,000\"\n  return (\n    <div className=\"@container grid w-full max-w-80 gap-4 text-center\">\n      <span className=\"text-sm text-muted-foreground\">\n        {initial === \"roll\" ? \"보유 포인트\" : \"결제 금액\"}\n      </span>\n      <div className=\"flex items-baseline justify-center gap-1\">\n        <NumberValue\n          className=\"text-[clamp(1.5rem,9cqw,2.625rem)] font-semibold tracking-tight [&_[data-changing=true]>*]:[animation-duration:var(--digit-duration,300ms)]\"\n          value={n}\n          style={\n            {\n              \"--digit-duration\": duration ? duration + \"s\" : undefined,\n            } as React.CSSProperties\n          }\n          options={{\n            minimumFractionDigits:\n              currency === \"KRW\" || initial === \"roll\" ? 0 : 2,\n            maximumFractionDigits:\n              currency === \"KRW\" || initial === \"roll\" ? 0 : 2,\n          }}\n          aria-live=\"polite\"\n          aria-atomic=\"true\"\n        />\n        <span className=\"text-base\">\n          {initial === \"roll\" ? \"점\" : currency === \"KRW\" ? \"원\" : currency}\n        </span>\n      </div>\n      <div className=\"flex justify-center gap-3\">\n        <Button\n          aria-label={name + \" 빼기\"}\n          size=\"icon-lg\"\n          variant=\"secondary\"\n          onClick={() => setN((value) => value - step)}\n        >\n          <Minus />\n        </Button>\n        <Button\n          aria-label={name + \" 더하기\"}\n          size=\"icon-lg\"\n          variant=\"secondary\"\n          onClick={() => setN((value) => value + step)}\n        >\n          <Plus />\n        </Button>\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@components/sml/number-value.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

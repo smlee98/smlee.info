@@ -14,6 +14,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { Meter } from "@/components/ui/progress"
+import { Slider } from "@/components/sml/slider"
 
 const format = new Intl.NumberFormat("ko-KR")
 type Props = {
@@ -59,12 +60,12 @@ export default function Example({
   }
   return (
     <section
-      className="studio-block studio-block-padded max-w-[26rem] text-sm"
+      className="mx-auto w-full max-w-[32rem] min-w-0 py-4 text-sm [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11"
       data-block-preview="goal"
       aria-labelledby={id}
     >
       <header className="flex items-center justify-between gap-2">
-        <h3 id={id} className="text-base font-semibold tracking-tight">
+        <h3 id={id} className="text-xl font-semibold tracking-tight">
           월간 신규 가입
         </h3>
         <Popover
@@ -98,6 +99,9 @@ export default function Example({
             }}
           >
             <form onSubmit={save} noValidate className="grid min-w-0 gap-3">
+              <p className="text-xs text-muted-foreground tabular-nums">
+                현재 가입자 {format.format(current)}명
+              </p>
               <NumberField
                 ref={input}
                 label="한 달 가입 목표(명)"
@@ -128,7 +132,11 @@ export default function Example({
                   size="sm"
                   variant="ghost"
                   disabled={saving}
-                  onClick={() => setOpen(false)}
+                  onClick={() => {
+                    edit(String(goal))
+                    setError("")
+                    setOpen(false)
+                  }}
                 >
                   취소
                 </Button>
@@ -140,8 +148,38 @@ export default function Example({
           </PopoverContent>
         </Popover>
       </header>
-      <GoalProgress current={current} goal={goal} />
-      <div className="mt-6 rounded-2xl bg-muted/60 p-4">
+      <GoalProgress
+        current={current}
+        goal={Number(draft) > 0 ? Number(draft) : goal}
+      />
+      <div className="mt-5 grid gap-2">
+        <span className="text-sm font-medium">월간 목표 조절</span>
+        <Slider
+          min={1}
+          max={Math.max(2000, goal, current * 2)}
+          value={[Number(draft) || goal]}
+          disabled={saving}
+          labels={["월간 목표 조절"]}
+          onValueChange={([value]) => edit(String(value))}
+          formatValueText={(value) => format.format(value) + "명"}
+        />
+        {Number(draft) !== goal && (
+          <form onSubmit={save} className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={saving}
+              onClick={() => edit(String(goal))}
+            >
+              취소
+            </Button>
+            <Button type="submit" loading={saving}>
+              목표 저장
+            </Button>
+          </form>
+        )}
+      </div>
+      <div className="mt-5 border-t border-border pt-4">
         <p className="mb-3 text-[13px] font-semibold">주별 가입자</p>
         {weeks.length ? (
           <ol className="grid gap-2.5">
@@ -197,7 +235,7 @@ export function GoalProgress({
         <div className="flex flex-wrap items-baseline gap-1.5">
           <NumberValue
             value={current}
-            className="text-4xl font-semibold tracking-[-.05em]"
+            className="text-[42px] font-semibold tracking-[-.05em]"
           />
           <span className="text-[13px] text-muted-foreground">
             / {format.format(goal)}명
@@ -217,11 +255,11 @@ export function GoalProgress({
         min={0}
         max={goal}
         value={Math.max(0, Math.min(current, goal))}
-        className="mt-3 h-3 w-full"
+        className="mt-3 h-2 w-full"
       />
       <p
         role="status"
-        className="mt-3 flex items-center gap-1.5 text-[13px] font-medium break-keep"
+        className="mt-3 flex items-center gap-1.5 text-[15px] font-medium break-keep"
       >
         {remaining > 0 ? (
           <Flag

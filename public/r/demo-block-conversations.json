@@ -3,22 +3,16 @@
   "name": "demo-block-conversations",
   "title": "Conversation Search",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react",
-    "sonner"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/chat-input.json",
-    "https://smlee.info/r/dropdown-menu.json",
+    "https://smlee.info/r/sml-conversation-workspace.json",
     "https://smlee.info/r/sonner.json",
-    "https://smlee.info/r/studio-primitives.json",
-    "https://smlee.info/r/tabs.json"
+    "https://smlee.info/r/studio-primitives.json"
   ],
   "files": [
     {
       "path": "src/features/system/blocks/conversations.tsx",
-      "content": "\"use client\"\n\nimport { useId, useLayoutEffect, useRef, useState } from \"react\"\nimport {\n  Archive,\n  ArrowLeft,\n  Ellipsis,\n  MessagesSquare,\n  Pin,\n  PinOff,\n  Undo2,\n} from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { ChatListView, type ChatEntry } from \"@/components/ui/chat-input\"\nimport {\n  DropdownMenu,\n  DropdownMenuContent,\n  DropdownMenuItem,\n  DropdownMenuTrigger,\n} from \"@/components/ui/dropdown-menu\"\nimport { Tabs, TabsContent, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\n\nconst rows: ChatEntry[] = [\n  {\n    id: \"review\",\n    title: \"디자인 검토\",\n    excerpt: \"내일 리뷰할 시안을 정리했어요.\",\n    time: \"방금\",\n  },\n  {\n    id: \"launch\",\n    title: \"출시 준비\",\n    excerpt: \"체크리스트를 업데이트했어요.\",\n    time: \"어제\",\n  },\n  {\n    id: \"feedback\",\n    title: \"사용자 의견\",\n    excerpt: \"이번 주 상담에서 나온 내용이에요.\",\n    time: \"12.20\",\n  },\n  {\n    id: \"handoff\",\n    title: \"인수인계\",\n    excerpt: \"정리한 문서를 공유했어요.\",\n    time: \"12.19\",\n  },\n  {\n    id: \"access\",\n    title: \"접근성 검토\",\n    excerpt: \"키보드로 확인한 결과를 공유했어요.\",\n    time: \"12.18\",\n  },\n  {\n    id: \"workshop\",\n    title: \"워크숍\",\n    excerpt: \"참여 방법을 정리해서 공유했어요.\",\n    time: \"12.17\",\n  },\n  {\n    id: \"copy\",\n    title: \"안내 문구\",\n    excerpt: \"마지막 리뷰에서 정한 새 문장과 버튼 이름을 공유했어요.\",\n    time: \"12.16\",\n  },\n]\nexport default function Example({\n  onSelect,\n  onUpdate,\n}: {\n  onSelect?: (entry: ChatEntry) => void\n  onUpdate?: (state: {\n    pinned: readonly string[]\n    archived: readonly string[]\n  }) => void\n} = {}) {\n  const id = useId()\n  const [tab, setTab] = useState(\"active\")\n  const [active, pick] = useState(\"\")\n  const [pinned, pin] = useState<string[]>([])\n  const [archived, archive] = useState<string[]>([])\n  const [undo, setUndo] = useState(\"\")\n  const previous = useRef<{ row: HTMLButtonElement; scroll: number } | null>(\n    null\n  )\n  const detail = useRef<HTMLHeadingElement>(null)\n  const moved = useRef(false)\n  const lists = useRef<HTMLDivElement>(null)\n  const item = rows.find((x) => x.id === active)\n  const destination = useRef<\"open\" | \"back\" | \"undo\" | null>(null)\n  function update(nextPins: string[], nextArchive: string[], message: string) {\n    pin(nextPins)\n    archive(nextArchive)\n    onUpdate?.({ pinned: nextPins, archived: nextArchive })\n    toast.success(message)\n  }\n  function restore(row: ChatEntry) {\n    update(\n      pinned,\n      archived.filter((k) => k !== row.id),\n      row.title + \" 대화를 복구했어요.\"\n    )\n    if (undo === row.id) setUndo(\"\")\n    if (active === row.id) pick(\"\")\n  }\n  function back() {\n    destination.current = \"back\"\n    pick(\"\")\n  }\n  function focusList() {\n    lists.current\n      ?.querySelector<HTMLInputElement>(\"input[type=search]\")\n      ?.focus({ preventScroll: true })\n  }\n  useLayoutEffect(() => {\n    const next = destination.current\n    destination.current = null\n    if (!next) return\n    if (next === \"open\" || next === \"undo\") {\n      if (detail.current) detail.current.focus()\n      else focusList()\n      return\n    }\n    const saved = previous.current\n    if (!saved?.row.isConnected) {\n      focusList()\n      return\n    }\n    const list = saved.row.closest(\"ul\")\n    if (list) list.scrollTop = saved.scroll\n    saved.row.focus({ preventScroll: true })\n    if (list) {\n      const bounds = list.getBoundingClientRect(),\n        selected = saved.row.getBoundingClientRect()\n      if (selected.top < bounds.top || selected.bottom > bounds.bottom)\n        saved.row.scrollIntoView({ block: \"nearest\" })\n    }\n  }, [active, undo])\n  return (\n    <section\n      data-block-preview=\"conversations\"\n      aria-labelledby={id}\n      className=\"studio-block max-w-[26rem] p-4 @min-[21rem]:p-5\"\n    >\n      <header className=\"mb-3 flex items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <MessagesSquare aria-hidden size={17} />\n        </span>\n        <div>\n          <p className=\"text-xs/4 text-muted-foreground\">Studio · 메시지</p>\n          <h3 id={id} className=\"text-base/5 font-semibold tracking-tight\">\n            대화 찾기\n          </h3>\n        </div>\n      </header>\n      <Tabs\n        value={tab}\n        onValueChange={(next) => {\n          setTab(next)\n          pick(\"\")\n        }}\n      >\n        <TabsList\n          variant=\"line\"\n          className=\"mb-2 w-full rounded-none border-b border-border/65 bg-transparent\"\n        >\n          <TabsTrigger value=\"active\">받은 대화</TabsTrigger>\n          <TabsTrigger value=\"archived\">\n            보관함{\" \"}\n            <span className=\"ms-1 text-xs text-muted-foreground\">\n              {archived.length}\n            </span>\n          </TabsTrigger>\n        </TabsList>\n        <div ref={lists}>\n          {[\"active\", \"archived\"].map((group) => (\n            <TabsContent key={group} value={group} className=\"mt-0 min-h-40\">\n              <div hidden={!!item}>\n                <ChatListView\n                  showResultCount\n                  items={rows\n                    .filter(\n                      (r) => archived.includes(r.id) === (group === \"archived\")\n                    )\n                    .sort(\n                      (a, b) =>\n                        Number(pinned.includes(b.id)) -\n                        Number(pinned.includes(a.id))\n                    )\n                    .map((row) => ({\n                      ...row,\n                      title:\n                        (pinned.includes(row.id) ? \"고정 · \" : \"\") + row.title,\n                    }))}\n                  active={active}\n                  onSelect={(key) => {\n                    const found = rows.find((r) => r.id === key)\n                    const row = Array.from(\n                      lists.current?.querySelectorAll<HTMLButtonElement>(\n                        \"[data-chat-id]\"\n                      ) ?? []\n                    ).find((n) => n.dataset.chatId === key)\n                    previous.current = row\n                      ? { row, scroll: row.closest(\"ul\")?.scrollTop ?? 0 }\n                      : null\n                    destination.current = \"open\"\n                    pick(key)\n                    if (found) onSelect?.(found)\n                  }}\n                  className=\"@max-[16rem]:[&_button>span:last-child:not(:nth-child(2))]:hidden [&_ul]:max-h-[13.25rem]\"\n                />\n              </div>\n              {item && (\n                <section\n                  aria-label=\"선택한 대화\"\n                  onKeyDown={(event) => {\n                    if (\n                      event.key === \"Escape\" &&\n                      !event.defaultPrevented &&\n                      event.currentTarget.contains(event.target as Node)\n                    ) {\n                      event.preventDefault()\n                      back()\n                    }\n                  }}\n                  className=\"min-w-0 rounded-2xl bg-muted/40 p-3\"\n                >\n                  <div className=\"flex min-h-10 items-center gap-1.5\">\n                    <Button\n                      type=\"button\"\n                      variant=\"ghost\"\n                      size=\"icon-sm\"\n                      aria-label=\"대화 목록으로\"\n                      onClick={back}\n                    >\n                      <ArrowLeft aria-hidden />\n                    </Button>\n                    {pinned.includes(item.id) && (\n                      <Pin\n                        aria-hidden\n                        className=\"size-3.5 text-muted-foreground\"\n                      />\n                    )}\n                    <h4\n                      ref={detail}\n                      tabIndex={-1}\n                      className=\"min-w-0 flex-1 truncate rounded text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring\"\n                    >\n                      {pinned.includes(item.id) ? \"고정 · \" : \"\"}\n                      {item.title}\n                    </h4>\n                    <DropdownMenu>\n                      <DropdownMenuTrigger asChild>\n                        <Button\n                          type=\"button\"\n                          variant=\"ghost\"\n                          size=\"icon-sm\"\n                          aria-label={item.title + \" 관리\"}\n                        >\n                          <Ellipsis aria-hidden />\n                        </Button>\n                      </DropdownMenuTrigger>\n                      <DropdownMenuContent\n                        align=\"end\"\n                        onCloseAutoFocus={(e) => {\n                          if (moved.current) {\n                            e.preventDefault()\n                            moved.current = false\n                            focusList()\n                          }\n                        }}\n                      >\n                        {group === \"archived\" ? (\n                          <DropdownMenuItem\n                            onSelect={() => {\n                              moved.current = true\n                              restore(item)\n                            }}\n                          >\n                            <Undo2 aria-hidden />\n                            대화 복구\n                          </DropdownMenuItem>\n                        ) : (\n                          <>\n                            <DropdownMenuItem\n                              onSelect={() => {\n                                const old = pinned.includes(item.id)\n                                update(\n                                  old\n                                    ? pinned.filter((x) => x !== item.id)\n                                    : [...pinned, item.id],\n                                  archived,\n                                  old\n                                    ? \"고정을 해제했어요.\"\n                                    : \"대화를 목록 위에 고정했어요.\"\n                                )\n                              }}\n                            >\n                              {pinned.includes(item.id) ? (\n                                <>\n                                  <PinOff aria-hidden />\n                                  고정 해제\n                                </>\n                              ) : (\n                                <>\n                                  <Pin aria-hidden />\n                                  대화 고정\n                                </>\n                              )}\n                            </DropdownMenuItem>\n                            <DropdownMenuItem\n                              onSelect={() => {\n                                moved.current = true\n                                update(\n                                  pinned,\n                                  [...archived, item.id],\n                                  item.title + \" 대화를 보관했어요.\"\n                                )\n                                setUndo(item.id)\n                                pick(\"\")\n                              }}\n                            >\n                              <Archive aria-hidden />\n                              대화 보관\n                            </DropdownMenuItem>\n                          </>\n                        )}\n                      </DropdownMenuContent>\n                    </DropdownMenu>\n                  </div>\n                  <p className=\"my-3 w-fit rounded-2xl rounded-ss-md bg-card px-3 py-2 text-sm/6 wrap-anywhere\">\n                    {item.excerpt}\n                  </p>\n                  <p className=\"px-1 text-xs text-muted-foreground tabular-nums\">\n                    {item.time}\n                  </p>\n                </section>\n              )}\n            </TabsContent>\n          ))}\n        </div>\n      </Tabs>\n      <footer className=\"mt-3 flex min-h-9 flex-wrap items-center justify-between gap-1.5 border-t border-border/65 pt-2.5\">\n        <p role=\"status\" className=\"text-xs text-muted-foreground\">\n          {undo\n            ? rows.find((row) => row.id === undo)?.title + \" · 보관함\"\n            : tab === \"active\"\n              ? \"받은 대화 전체 \" + (rows.length - archived.length) + \"개\"\n              : \"보관한 대화 전체 \" + archived.length + \"개\"}\n        </p>\n        {undo && (\n          <Button\n            type=\"button\"\n            variant=\"ghost\"\n            size=\"xs\"\n            onClick={() => {\n              const row = rows.find((r) => r.id === undo)\n              if (row) {\n                destination.current = \"undo\"\n                restore(row)\n              }\n            }}\n          >\n            되돌리기\n          </Button>\n        )}\n      </footer>\n    </section>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { ConversationWorkspace } from \"@/components/sml/conversation-workspace\"\n\nexport default function Example(\n  props: Omit<\n    NonNullable<React.ComponentProps<typeof ConversationWorkspace>>,\n    \"initial\"\n  > = {}\n) {\n  return <ConversationWorkspace {...props} />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/block-conversations.tsx"
     }
@@ -26,31 +20,45 @@
   "meta": {
     "usage": [
       {
-        "name": "Tabs",
+        "path": "@/components/sml/button",
+        "name": "Button",
+        "props": [
+          "variant",
+          "onClick",
+          "type",
+          "size",
+          "aria-label",
+          "aria-expanded",
+          "className",
+          "disabled"
+        ]
+      },
+      {
         "path": "@/components/ui/tabs",
+        "name": "Tabs",
         "props": [
           "value",
           "onValueChange"
         ]
       },
       {
-        "name": "TabsList",
         "path": "@/components/ui/tabs",
+        "name": "TabsList",
         "props": [
           "variant",
           "className"
         ]
       },
       {
-        "name": "TabsTrigger",
         "path": "@/components/ui/tabs",
+        "name": "TabsTrigger",
         "props": [
           "value"
         ]
       },
       {
-        "name": "TabsContent",
         "path": "@/components/ui/tabs",
+        "name": "TabsContent",
         "props": [
           "key",
           "value",
@@ -58,9 +66,10 @@
         ]
       },
       {
-        "name": "ChatListView",
         "path": "@/components/ui/chat-input",
+        "name": "ChatListView",
         "props": [
+          "onRemove",
           "showResultCount",
           "items",
           "active",
@@ -69,45 +78,262 @@
         ]
       },
       {
-        "name": "Button",
-        "path": "@/components/ui/button",
-        "props": [
-          "type",
-          "variant",
-          "size",
-          "aria-label",
-          "onClick"
-        ]
-      },
-      {
-        "name": "DropdownMenu",
         "path": "@/components/ui/dropdown-menu",
+        "name": "DropdownMenu",
         "props": []
       },
       {
-        "name": "DropdownMenuTrigger",
         "path": "@/components/ui/dropdown-menu",
+        "name": "DropdownMenuTrigger",
         "props": [
           "asChild"
         ]
       },
       {
-        "name": "DropdownMenuContent",
         "path": "@/components/ui/dropdown-menu",
+        "name": "DropdownMenuContent",
         "props": [
           "align",
           "onCloseAutoFocus"
         ]
       },
       {
-        "name": "DropdownMenuItem",
         "path": "@/components/ui/dropdown-menu",
+        "name": "DropdownMenuItem",
         "props": [
           "onSelect"
         ]
+      },
+      {
+        "path": "@/components/ui/chat-format",
+        "name": "Markdown",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/chat-content",
+        "name": "ChatConversation",
+        "props": [
+          "label",
+          "onLoadEarlier",
+          "turnId",
+          "viewportClassName"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-content",
+        "name": "ChatMessage",
+        "props": [
+          "key",
+          "speaker",
+          "streaming"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-content",
+        "name": "ChatAttachment",
+        "props": [
+          "name",
+          "description",
+          "onRemove"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-content",
+        "name": "ChatTool",
+        "props": [
+          "key",
+          "name",
+          "status"
+        ]
+      },
+      {
+        "path": "@/components/ui/textarea",
+        "name": "Textarea",
+        "props": [
+          "aria-label",
+          "value",
+          "onChange",
+          "rows"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-content",
+        "name": "ChatMessageActions",
+        "props": [
+          "text",
+          "onCopySuccess",
+          "onRetry",
+          "feedback",
+          "onFeedback"
+        ]
+      },
+      {
+        "path": "@/components/ui/agent-progress",
+        "name": "ApprovalCard",
+        "props": [
+          "disabled",
+          "title",
+          "options",
+          "onDecision"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-input",
+        "name": "PromptInput",
+        "props": [
+          "value",
+          "onValueChange",
+          "onSend",
+          "streaming",
+          "onStop",
+          "onAttach",
+          "leadingTools",
+          "tools"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-input",
+        "name": "ModelSelector",
+        "props": [
+          "models",
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "path": "@/components/ui/voice-input",
+        "name": "SpeechInput",
+        "props": [
+          "className",
+          "adapter",
+          "disabled",
+          "onTranscript"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-input",
+        "name": "PromptSuggestion",
+        "props": [
+          "key",
+          "onClick"
+        ]
+      },
+      {
+        "path": "@/components/ui/popover",
+        "name": "Popover",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "path": "@/components/ui/popover",
+        "name": "PopoverTrigger",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "path": "@/components/ui/popover",
+        "name": "PopoverContent",
+        "props": [
+          "align",
+          "className"
+        ]
       }
     ],
+    "implementation": "sml-conversation-workspace",
     "api": [
+      {
+        "name": "Button",
+        "path": "@/components/sml/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "Tabs",
         "path": "@/components/ui/tabs",
@@ -337,106 +563,6 @@
           {
             "name": "className",
             "type": "string",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Button",
-        "path": "@/components/ui/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
             "optional": true
           }
         ]
@@ -689,6 +815,778 @@
           {
             "name": "disabled",
             "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Markdown",
+        "path": "@/components/ui/chat-format",
+        "fields": [
+          {
+            "name": "children",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onCopySuccess",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ChatConversation",
+        "path": "@/components/ui/chat-content",
+        "fields": [
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"대화\""
+          },
+          {
+            "name": "viewportClassName",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "turnId",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "onLoadEarlier",
+            "type": "(() => Promise<void> | void)",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ChatMessage",
+        "path": "@/components/ui/chat-content",
+        "fields": [
+          {
+            "name": "speaker",
+            "type": "\"assistant\" | \"user\"",
+            "optional": false
+          },
+          {
+            "name": "roleName",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "streaming",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "failed",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ChatAttachment",
+        "path": "@/components/ui/chat-content",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "progress",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onRemove",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "onRetry",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ChatTool",
+        "path": "@/components/ui/chat-content",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "status",
+            "type": "WorkStatus",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Textarea",
+        "path": "@/components/ui/textarea",
+        "fields": [
+          {
+            "name": "maxLength",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "rows",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "React.ChangeEventHandler<HTMLTextAreaElement, HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "onCompositionStart",
+            "type": "React.CompositionEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ChatMessageActions",
+        "path": "@/components/ui/chat-content",
+        "fields": [
+          {
+            "name": "text",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onCopySuccess",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "onRetry",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "feedback",
+            "type": "\"up\" | \"down\" | null",
+            "optional": true
+          },
+          {
+            "name": "onFeedback",
+            "type": "((value: \"up\" | \"down\" | null) => void)",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ApprovalCard",
+        "path": "@/components/ui/agent-progress",
+        "fields": [
+          {
+            "name": "title",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "options",
+            "type": "{ id: string; label: string; description?: string; }[]",
+            "optional": false
+          },
+          {
+            "name": "onDecision",
+            "type": "(value: string | null) => Promise<void> | void",
+            "optional": false
+          },
+          {
+            "name": "pendingMessage",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"처리 중…\""
+          },
+          {
+            "name": "approvedMessage",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"승인됨\""
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLFormElement>",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLFormElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "PromptInput",
+        "path": "@/components/ui/chat-input",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          },
+          {
+            "name": "onSend",
+            "type": "(value: string) => void | Promise<void>",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"무엇이든 물어보세요\""
+          },
+          {
+            "name": "onStop",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "onAttach",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "inputRef",
+            "type": "Ref<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "sendDisabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "streaming",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "leadingTools",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "tools",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ModelSelector",
+        "path": "@/components/ui/chat-input",
+        "fields": [
+          {
+            "name": "models",
+            "type": "ChatModel[]",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          }
+        ]
+      },
+      {
+        "name": "SpeechInput",
+        "path": "@/components/ui/voice-input",
+        "fields": [
+          {
+            "name": "adapter",
+            "type": "SpeechAdapter",
+            "optional": false
+          },
+          {
+            "name": "onTranscript",
+            "type": "(text: string) => void",
+            "optional": false
+          },
+          {
+            "name": "onActivityChange",
+            "type": "((active: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "PromptSuggestion",
+        "path": "@/components/ui/chat-input",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Popover",
+        "path": "@/components/ui/popover",
+        "fields": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "modal",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "PopoverTrigger",
+        "path": "@/components/ui/popover",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "PopoverContent",
+        "path": "@/components/ui/popover",
+        "fields": [
+          {
+            "name": "sideOffset",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "8"
+          },
+          {
+            "name": "align",
+            "type": "\"center\" | \"start\" | \"end\"",
+            "optional": true,
+            "defaultValue": "\"center\""
+          },
+          {
+            "name": "collisionPadding",
+            "type": "number | Partial<Record<\"top\" | \"right\" | \"bottom\" | \"left\", number>>",
+            "optional": true,
+            "defaultValue": "12"
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "side",
+            "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+            "optional": true
+          },
+          {
+            "name": "alignOffset",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "arrowPadding",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "avoidCollisions",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "collisionBoundary",
+            "type": "Boundary | Boundary[]",
+            "optional": true
+          },
+          {
+            "name": "sticky",
+            "type": "\"partial\" | \"always\"",
+            "optional": true
+          },
+          {
+            "name": "hideWhenDetached",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "updatePositionStrategy",
+            "type": "\"always\" | \"optimized\"",
+            "optional": true
+          },
+          {
+            "name": "onCloseAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "((event: PointerDownOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onFocusOutside",
+            "type": "((event: FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onInteractOutside",
+            "type": "((event: PointerDownOutsideEvent | FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "deferPointerDownOutside",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
             "optional": true
           },
           {

@@ -3,25 +3,16 @@
   "name": "demo-block-history",
   "title": "Version History",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react",
-    "sonner"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/avatar.json",
-    "https://smlee.info/r/badge.json",
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/display.json",
-    "https://smlee.info/r/select.json",
-    "https://smlee.info/r/sheet.json",
+    "https://smlee.info/r/sml-revision-workspace.json",
     "https://smlee.info/r/sonner.json",
-    "https://smlee.info/r/studio-primitives.json",
-    "https://smlee.info/r/use-single-request.json"
+    "https://smlee.info/r/studio-primitives.json"
   ],
   "files": [
     {
       "path": "src/features/system/blocks/history.tsx",
-      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport {\n  ArrowLeft,\n  ArrowRight,\n  Clock3,\n  History as HistoryIcon,\n  RotateCcw,\n} from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useSingleRequest } from \"@/hooks/use-single-request\"\nimport { Avatar, AvatarFallback } from \"@/components/ui/avatar\"\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport { Timeline } from \"@/components/ui/display\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\nimport {\n  Sheet,\n  SheetContent,\n  SheetDescription,\n  SheetHeader,\n  SheetTitle,\n} from \"@/components/ui/sheet\"\n\nexport type Revision = {\n  id: string\n  who: string\n  date: string\n  title: string\n  before: string\n  after: string\n}\nconst sample: Revision[] = [\n  {\n    id: \"r3\",\n    who: \"김서아\",\n    date: \"12.23 · 15:24\",\n    title: \"검토 일정 변경\",\n    before: \"금요일 오전에 검토할게요.\",\n    after: \"월요일 오전에 검토할게요.\",\n  },\n  {\n    id: \"r2\",\n    who: \"박하린\",\n    date: \"12.22 · 10:12\",\n    title: \"공유 범위 수정\",\n    before: \"작업실 멤버만 볼 수 있어요.\",\n    after: \"링크를 받은 팀원이 볼 수 있어요.\",\n  },\n  {\n    id: \"r1\",\n    who: \"김서아\",\n    date: \"12.21 · 17:40\",\n    title: \"문서 제목 수정\",\n    before: \"방문 데이터 정리\",\n    after: \"12월 활동 보고서\",\n  },\n]\n\nexport function RevisionLabel({\n  row,\n}: {\n  row: Pick<Revision, \"who\" | \"date\" | \"title\">\n}) {\n  return (\n    <>\n      <Avatar className=\"size-8 shrink-0 @max-[15rem]:hidden\">\n        <AvatarFallback className=\"bg-primary/10 text-xs text-(--ui-secondary-fg,var(--foreground))\">\n          {row.who.slice(-2)}\n        </AvatarFallback>\n      </Avatar>\n      <span className=\"min-w-0 flex-1 text-start\">\n        <span className=\"block font-semibold\">{row.title}</span>\n        <span className=\"block text-[13px]/5 font-normal text-muted-foreground\">\n          {row.who} · {row.date}\n        </span>\n      </span>\n    </>\n  )\n}\n\nexport default function Example({\n  revisions = sample,\n  onRestore,\n}: {\n  revisions?: readonly Revision[]\n  onRestore?: (revision: Revision) => void | Promise<void>\n} = {}) {\n  const id = useId()\n  const trigger = useRef<HTMLButtonElement>(null)\n  const { pending, run } = useSingleRequest()\n  const [author, setAuthor] = useState(\"\")\n  const [view, setView] = useState<Revision>()\n  const [confirm, setConfirm] = useState(false)\n  const [selectedId, select] = useState<string>()\n  const panelTitle = useRef<HTMLHeadingElement>(null)\n  const [error, setError] = useState(\"\")\n  const [restored, setRestored] = useState<string>()\n  const authors = Array.from(new Set(revisions.map((row) => row.who)))\n  const activeRevision = revisions.find((row) => row.id === restored)\n  const shown = revisions.filter((row) => !author || row.who === author)\n  const index = shown.findIndex((r) => r.id === view?.id)\n  function inspect(row: Revision) {\n    select(row.id)\n    setView(row)\n    setConfirm(false)\n    setError(\"\")\n    if (view) requestAnimationFrame(() => panelTitle.current?.focus())\n  }\n  function close() {\n    if (pending) return\n    setView(undefined)\n    setConfirm(false)\n    setError(\"\")\n  }\n  async function restore() {\n    if (!view || pending) return\n    setError(\"\")\n    const result = await run(() => onRestore?.(view))\n    if (!result) return\n    if (result.ok) {\n      setRestored(view.id)\n      toast.success(\"‘\" + view.title + \"’ 변경 전으로 되돌렸어요.\")\n      setView(undefined)\n      setConfirm(false)\n    } else setError(\"복원하지 못했어요. 다시 시도해 주세요.\")\n  }\n  return (\n    <section\n      data-block-preview=\"history\"\n      aria-labelledby={id}\n      className=\"studio-block studio-block-padded max-w-[26rem]\"\n    >\n      <div className=\"flex flex-wrap items-center justify-between gap-2\">\n        <div>\n          <span className=\"mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground\">\n            <HistoryIcon aria-hidden size={14} /> 문서 · 버전\n          </span>\n          <h2 id={id} className=\"text-base font-semibold tracking-tight\">\n            변경 이력\n          </h2>\n        </div>\n        <Select\n          value={author || \"_all\"}\n          onValueChange={(value) => setAuthor(value === \"_all\" ? \"\" : value)}\n        >\n          <SelectTrigger aria-label=\"수정한 사람\" className=\"w-auto\">\n            <SelectValue />\n          </SelectTrigger>\n          <SelectContent>\n            <SelectItem value=\"_all\">모든 멤버</SelectItem>\n            {authors.map((name) => (\n              <SelectItem key={name} value={name}>\n                {name}\n              </SelectItem>\n            ))}\n          </SelectContent>\n        </Select>\n      </div>\n      <ol className=\"mt-4 divide-y divide-border/65 border-y border-border/65\">\n        {shown.map((row) => (\n          <li key={row.id}>\n            <Button\n              type=\"button\"\n              variant=\"ghost\"\n              id={id + \"-\" + row.id}\n              aria-pressed={selectedId === row.id}\n              className=\"-mx-1 min-h-16 w-[calc(100%+0.5rem)] justify-start rounded-xl px-2 py-2 whitespace-normal aria-pressed:bg-muted [&>span]:w-full\"\n              onClick={(event) => {\n                trigger.current = event.currentTarget\n                inspect(row)\n              }}\n            >\n              <RevisionLabel row={row} />\n              {restored === row.id ? (\n                <Badge variant=\"secondary\">복원됨</Badge>\n              ) : (\n                <ArrowRight\n                  aria-hidden\n                  className=\"size-4 shrink-0 text-muted-foreground\"\n                />\n              )}\n            </Button>\n          </li>\n        ))}\n      </ol>\n      {!shown.length && (\n        <p className=\"py-2 text-sm text-muted-foreground\">기록이 없어요.</p>\n      )}\n      {activeRevision && (\n        <div className=\"mt-3 rounded-xl border border-border/70 bg-muted/40 px-3 py-2\">\n          <p className=\"text-xs text-muted-foreground\">복원한 내용</p>\n          <p className=\"mt-0.5 text-sm font-medium wrap-anywhere\">\n            {activeRevision.before}\n          </p>\n        </div>\n      )}\n      <p className=\"mt-3 flex items-start gap-1.5 text-xs/5 text-muted-foreground\">\n        <Clock3 aria-hidden className=\"mt-0.5 size-3.5 shrink-0\" />\n        변경 내역을 눌러 이전 버전과 비교해요.\n      </p>\n      <Sheet\n        open={!!view}\n        onOpenChange={(open) => {\n          if (!open) close()\n        }}\n      >\n        <SheetContent\n          className=\"w-[min(100%,28rem)] sm:max-w-md\"\n          showCloseButton={!pending}\n          onEscapeKeyDown={(event) => {\n            if (pending) event.preventDefault()\n          }}\n          onCloseAutoFocus={(event) => {\n            event.preventDefault()\n            const target =\n              document.getElementById(id + \"-\" + selectedId) ?? trigger.current\n            target?.focus()\n          }}\n        >\n          {view && (\n            <>\n              <SheetHeader className=\"pe-14\">\n                <SheetTitle ref={panelTitle} tabIndex={-1}>\n                  {view.title}\n                </SheetTitle>\n                <SheetDescription>\n                  {view.who} · {view.date}\n                </SheetDescription>\n              </SheetHeader>\n              <div className=\"mx-4 grid gap-5 pb-6\">\n                {shown.length > 1 && !confirm && (\n                  <nav\n                    aria-label=\"버전 이동\"\n                    className=\"flex items-center justify-between gap-2\"\n                  >\n                    <Button\n                      size=\"sm\"\n                      variant=\"ghost\"\n                      disabled={index < 1}\n                      onClick={() => inspect(shown[index - 1])}\n                    >\n                      <ArrowLeft aria-hidden />\n                      이전 항목\n                    </Button>\n                    <span className=\"text-xs text-muted-foreground tabular-nums\">\n                      {index + 1} / {shown.length}\n                    </span>\n                    <Button\n                      size=\"sm\"\n                      variant=\"ghost\"\n                      disabled={index < 0 || index === shown.length - 1}\n                      onClick={() => inspect(shown[index + 1])}\n                    >\n                      다음 항목\n                      <ArrowRight aria-hidden />\n                    </Button>\n                  </nav>\n                )}\n                <div className=\"ms-1 rounded-2xl bg-muted/45 py-4 ps-5 pe-3 wrap-anywhere\">\n                  <Timeline\n                    events={[\n                      { id: \"before\", time: \"변경 전\", label: view.before },\n                      { id: \"after\", time: \"변경 후\", label: view.after },\n                    ]}\n                  />\n                </div>\n                {confirm && (\n                  <p className=\"rounded-xl border border-border/75 px-3 py-2.5 text-sm\">\n                    이전 버전으로 바꿀까요? 원래 문구가 다시 적용돼요.\n                  </p>\n                )}\n                {error && (\n                  <p role=\"alert\" className=\"text-sm text-destructive\">\n                    {error}\n                  </p>\n                )}\n                <div className=\"flex flex-wrap justify-end gap-2\">\n                  {confirm && (\n                    <Button\n                      type=\"button\"\n                      variant=\"tertiary\"\n                      disabled={pending}\n                      onClick={() => {\n                        setConfirm(false)\n                        setError(\"\")\n                      }}\n                    >\n                      <ArrowLeft aria-hidden />\n                      비교로 돌아가기\n                    </Button>\n                  )}\n                  <Button\n                    type=\"button\"\n                    loading={pending}\n                    onClick={() =>\n                      confirm ? void restore() : setConfirm(true)\n                    }\n                  >\n                    <RotateCcw aria-hidden />\n                    {confirm ? \"복원 확정\" : \"이전 버전 복원\"}\n                  </Button>\n                </div>\n              </div>\n            </>\n          )}\n        </SheetContent>\n      </Sheet>\n    </section>\n  )\n}\n",
+      "content": "\"use client\"\n\nexport {\n  NoteHistory as default,\n  type Revision,\n  RevisionLabel,\n} from \"@/components/sml/revision-workspace\"\n",
       "type": "registry:component",
       "target": "@components/examples/block-history.tsx"
     }
@@ -29,86 +20,134 @@
   "meta": {
     "usage": [
       {
+        "path": "@/components/ui/toggle-group",
+        "name": "ToggleGroup",
+        "props": [
+          "type",
+          "value",
+          "onValueChange",
+          "aria-label",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/toggle-group",
+        "name": "ToggleGroupItem",
+        "props": [
+          "value",
+          "size",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/button",
+        "name": "Button",
+        "props": [
+          "type",
+          "size",
+          "variant",
+          "aria-expanded",
+          "aria-controls",
+          "onClick",
+          "className",
+          "disabled",
+          "loading",
+          "id",
+          "aria-pressed",
+          "ref"
+        ]
+      },
+      {
+        "path": "@/components/ui/rich-text-editor",
+        "name": "RichTextEditor",
+        "props": [
+          "value",
+          "onValueChange",
+          "label",
+          "readOnly"
+        ]
+      },
+      {
+        "path": "@/components/ui/textarea",
+        "name": "Textarea",
+        "props": [
+          "value",
+          "onChange",
+          "aria-label",
+          "aria-describedby",
+          "readOnly",
+          "className",
+          "ref",
+          "id",
+          "maxLength"
+        ]
+      },
+      {
+        "path": "@/components/ui/avatar",
         "name": "Avatar",
-        "path": "@/components/ui/avatar",
         "props": [
           "className"
         ]
       },
       {
+        "path": "@/components/ui/avatar",
         "name": "AvatarFallback",
-        "path": "@/components/ui/avatar",
         "props": [
           "className"
         ]
       },
       {
-        "name": "Select",
         "path": "@/components/ui/select",
+        "name": "Select",
         "props": [
           "value",
           "onValueChange"
         ]
       },
       {
-        "name": "SelectTrigger",
         "path": "@/components/ui/select",
+        "name": "SelectTrigger",
         "props": [
           "aria-label",
           "className"
         ]
       },
       {
+        "path": "@/components/ui/select",
         "name": "SelectValue",
-        "path": "@/components/ui/select",
         "props": []
       },
       {
+        "path": "@/components/ui/select",
         "name": "SelectContent",
-        "path": "@/components/ui/select",
         "props": []
       },
       {
-        "name": "SelectItem",
         "path": "@/components/ui/select",
+        "name": "SelectItem",
         "props": [
           "value",
           "key"
         ]
       },
       {
-        "name": "Button",
-        "path": "@/components/ui/button",
-        "props": [
-          "type",
-          "variant",
-          "id",
-          "aria-pressed",
-          "className",
-          "onClick",
-          "size",
-          "disabled",
-          "loading"
-        ]
-      },
-      {
-        "name": "Badge",
         "path": "@/components/ui/badge",
+        "name": "Badge",
         "props": [
           "variant"
         ]
       },
       {
-        "name": "Sheet",
         "path": "@/components/ui/sheet",
+        "name": "Sheet",
         "props": [
           "open",
           "onOpenChange"
         ]
       },
       {
-        "name": "SheetContent",
         "path": "@/components/ui/sheet",
+        "name": "SheetContent",
         "props": [
           "className",
           "showCloseButton",
@@ -117,34 +156,497 @@
         ]
       },
       {
-        "name": "SheetHeader",
         "path": "@/components/ui/sheet",
+        "name": "SheetHeader",
         "props": [
           "className"
         ]
       },
       {
-        "name": "SheetTitle",
         "path": "@/components/ui/sheet",
+        "name": "SheetTitle",
         "props": [
           "ref",
           "tabIndex"
         ]
       },
       {
-        "name": "SheetDescription",
         "path": "@/components/ui/sheet",
+        "name": "SheetDescription",
         "props": []
       },
       {
-        "name": "Timeline",
         "path": "@/components/ui/display",
+        "name": "Timeline",
         "props": [
           "events"
         ]
+      },
+      {
+        "path": "@/components/ui/alert",
+        "name": "Alert",
+        "props": [
+          "variant",
+          "role",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/alert",
+        "name": "AlertTitle",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/alert",
+        "name": "AlertDescription",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "Dialog",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "DialogTrigger",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "DialogContent",
+        "props": [
+          "className",
+          "showCloseButton",
+          "onEscapeKeyDown",
+          "onInteractOutside",
+          "onCloseAutoFocus"
+        ]
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "DialogTitle",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "DialogDescription",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/radio-group",
+        "name": "RadioGroup",
+        "props": [
+          "aria-label",
+          "value",
+          "onValueChange",
+          "disabled",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/radio-group",
+        "name": "RadioGroupItem",
+        "props": [
+          "value",
+          "aria-label",
+          "aria-describedby",
+          "disabled",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/dialog",
+        "name": "DialogClose",
+        "props": [
+          "asChild"
+        ]
       }
     ],
+    "implementation": "sml-revision-workspace",
     "api": [
+      {
+        "name": "ToggleGroup",
+        "path": "@/components/ui/toggle-group",
+        "fields": [
+          {
+            "name": "type",
+            "type": "\"single\" | \"multiple\"",
+            "optional": false
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true,
+            "defaultValue": "\"horizontal\""
+          },
+          {
+            "name": "spacing",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "0"
+          },
+          {
+            "name": "value",
+            "type": "string | string[]",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | string[]",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void) | ((value: string[]) => void)",
+            "optional": true
+          },
+          {
+            "name": "rovingFocus",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "variant",
+            "type": "\"default\" | \"outline\" | null",
+            "optional": true
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\" | null",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ToggleGroupItem",
+        "path": "@/components/ui/toggle-group",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "variant",
+            "type": "\"default\" | \"outline\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "RichTextEditor",
+        "path": "@/components/ui/rich-text-editor",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"본문\""
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"내용을 입력하세요.\""
+          },
+          {
+            "name": "onDocumentChange",
+            "type": "((value: RichTextDocument) => void)",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Textarea",
+        "path": "@/components/ui/textarea",
+        "fields": [
+          {
+            "name": "maxLength",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "rows",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "React.ChangeEventHandler<HTMLTextAreaElement, HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "onCompositionStart",
+            "type": "React.CompositionEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "Avatar",
         "path": "@/components/ui/avatar",
@@ -189,11 +691,6 @@
           {
             "name": "delayMs",
             "type": "number",
-            "optional": true
-          },
-          {
-            "name": "role",
-            "type": "AriaRole",
             "optional": true
           },
           {
@@ -543,106 +1040,6 @@
         ]
       },
       {
-        "name": "Button",
-        "path": "@/components/ui/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
         "name": "Badge",
         "path": "@/components/ui/badge",
         "fields": [
@@ -899,6 +1296,509 @@
             "type": "boolean",
             "optional": true,
             "defaultValue": "false"
+          }
+        ]
+      },
+      {
+        "name": "Alert",
+        "path": "@/components/ui/alert",
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "role",
+            "type": "React.AriaRole",
+            "optional": true
+          },
+          {
+            "name": "variant",
+            "type": "\"default\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | null",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AlertTitle",
+        "path": "@/components/ui/alert",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AlertDescription",
+        "path": "@/components/ui/alert",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Dialog",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "modal",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogTrigger",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogContent",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "showCloseButton",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "showOverlay",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onCloseAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "((event: PointerDownOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onFocusOutside",
+            "type": "((event: FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onInteractOutside",
+            "type": "((event: PointerDownOutsideEvent | FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "deferPointerDownOutside",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "overlayVariant",
+            "type": "\"opaque\" | \"blur\" | \"transparent\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogTitle",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLHeadingElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLHeadingElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogDescription",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLParagraphElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLParagraphElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "RadioGroup",
+        "path": "@/components/ui/radio-group",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "form",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | null",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "RadioGroupItem",
+        "path": "@/components/ui/radio-group",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DialogClose",
+        "path": "@/components/ui/dialog",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
           }
         ]
       }

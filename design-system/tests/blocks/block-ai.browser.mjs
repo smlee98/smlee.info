@@ -47,7 +47,7 @@ try {
         writes.push(r.url())
     })
     const visit = (slug) =>
-      page.goto(site + "/components/blocks?component=block-" + slug, {
+      page.goto(site + "/components/blocks/" + slug, {
         waitUntil: "domcontentloaded",
       })
     await visit("composer")
@@ -96,6 +96,10 @@ try {
       exact: true,
     })
     await agent.waitFor()
+    assert.equal(
+      await agent.getByText("배포 노트 초안", { exact: true }).count(),
+      0
+    )
     await assess(page, agent, "execution", width)
     await agent.getByRole("button", { name: "작업 시작", exact: true }).click()
     await agent.getByRole("button", { name: "작업 중단", exact: true }).click()
@@ -104,6 +108,7 @@ try {
     await agent
       .getByRole("radiogroup", { name: "어디까지 공유할까요?" })
       .waitFor()
+    await agent.getByText("배포 노트 초안", { exact: true }).waitFor()
     assert.ok(
       await agent
         .getByRole("button", { name: "계속", exact: true })

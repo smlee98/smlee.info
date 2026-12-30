@@ -3,20 +3,15 @@
   "name": "demo-form",
   "title": "Form",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "sonner"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/checkbox.json",
-    "https://smlee.info/r/dialog.json",
-    "https://smlee.info/r/input.json",
+    "https://smlee.info/r/sml-profile-flow.json",
     "https://smlee.info/r/sonner.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/form.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { toast } from \"sonner\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Checkbox } from \"@/components/ui/checkbox\"\nimport {\n  Dialog,\n  DialogClose,\n  DialogContent,\n  DialogDescription,\n  DialogFooter,\n  DialogHeader,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport { Input } from \"@/components/ui/input\"\n\nexport default function Example() {\n  const [profile, setProfile] = useState({ name: \"이승민\", visible: true })\n  const [open, setOpen] = useState(false)\n  return (\n    <Dialog open={open} onOpenChange={setOpen}>\n      <div className=\"grid justify-items-center gap-3\">\n        <div\n          className=\"grid size-12 place-items-center rounded-full bg-[color-mix(in_srgb,var(--ui-action,var(--primary))_10%,transparent)] text-lg font-semibold text-[var(--ui-secondary-fg,var(--foreground))]\"\n          aria-hidden\n        >\n          {Array.from(profile.name)[0]}\n        </div>\n        <output className=\"max-w-56 text-center text-sm font-medium wrap-anywhere\">\n          {profile.name} · {profile.visible ? \"전체 공개\" : \"나만 보기\"}\n        </output>\n        <DialogTrigger asChild>\n          <Button size=\"sm\" variant=\"outline\">\n            프로필 수정\n          </Button>\n        </DialogTrigger>\n      </div>\n      <DialogContent className=\"sm:max-w-sm\">\n        <DialogHeader>\n          <DialogTitle>프로필 수정</DialogTitle>\n          <DialogDescription>\n            이름과 공개 범위를 바꿀 수 있어요.\n          </DialogDescription>\n        </DialogHeader>\n        <form\n          className=\"grid gap-5\"\n          onSubmit={(event) => {\n            event.preventDefault()\n            const data = new FormData(event.currentTarget)\n            setProfile({\n              name: String(data.get(\"name\")).trim(),\n              visible: data.has(\"visible\"),\n            })\n            setOpen(false)\n            toast.success(\"프로필을 저장했어요.\")\n          }}\n        >\n          <label className=\"grid gap-2 text-sm font-medium\">\n            이름\n            <Input\n              autoComplete=\"name\"\n              name=\"name\"\n              defaultValue={profile.name}\n              required\n              maxLength={40}\n              pattern=\".*\\S.*\"\n              title=\"공백이 아닌 글자를 입력해 주세요\"\n              onKeyDown={(e) => {\n                if (e.key === \"Enter\" && e.nativeEvent.isComposing)\n                  e.preventDefault()\n              }}\n            />\n          </label>\n          <label className=\"flex items-center gap-2 text-sm\">\n            <Checkbox name=\"visible\" defaultChecked={profile.visible} />\n            모두에게 공개\n          </label>\n          <DialogFooter>\n            <Button type=\"reset\" variant=\"ghost\" className=\"sm:mr-auto\">\n              초기화\n            </Button>\n            <DialogClose asChild>\n              <Button type=\"button\" variant=\"secondary\">\n                취소\n              </Button>\n            </DialogClose>\n            <Button type=\"submit\">저장</Button>\n          </DialogFooter>\n        </form>\n      </DialogContent>\n    </Dialog>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport Flow from \"@/components/sml/profile-flow\"\n\nexport default function Example(props: Record<string, never> = {}) {\n  return <Flow {...props} entry=\"form\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/form.tsx"
     }
@@ -24,160 +19,86 @@
   "meta": {
     "usage": [
       {
-        "name": "Dialog",
-        "path": "@/components/ui/dialog",
-        "props": [
-          "open",
-          "onOpenChange"
-        ]
-      },
-      {
-        "name": "DialogTrigger",
-        "path": "@/components/ui/dialog",
-        "props": [
-          "asChild"
-        ]
-      },
-      {
-        "name": "Button",
         "path": "@/components/ui/button",
+        "name": "Button",
         "props": [
-          "size",
+          "key",
+          "aria-pressed",
           "variant",
+          "onClick",
           "type",
-          "className"
+          "size",
+          "disabled"
         ]
       },
       {
-        "name": "DialogContent",
-        "path": "@/components/ui/dialog",
+        "path": "@/components/sml/switch",
+        "name": "Switch",
         "props": [
-          "className"
+          "checked",
+          "onCheckedChange",
+          "disabled"
         ]
       },
       {
-        "name": "DialogHeader",
-        "path": "@/components/ui/dialog",
-        "props": []
-      },
-      {
-        "name": "DialogTitle",
-        "path": "@/components/ui/dialog",
-        "props": []
-      },
-      {
-        "name": "DialogDescription",
-        "path": "@/components/ui/dialog",
-        "props": []
-      },
-      {
-        "name": "Input",
         "path": "@/components/ui/input",
+        "name": "Input",
         "props": [
+          "id",
           "autoComplete",
-          "name",
-          "defaultValue",
-          "required",
+          "ref",
+          "value",
           "maxLength",
-          "pattern",
-          "title",
-          "onKeyDown"
+          "required",
+          "disabled",
+          "aria-invalid",
+          "aria-describedby",
+          "onChange"
         ]
       },
       {
-        "name": "Checkbox",
-        "path": "@/components/ui/checkbox",
+        "path": "@/components/ui/textarea",
+        "name": "Textarea",
         "props": [
-          "name",
-          "defaultChecked"
+          "id",
+          "aria-describedby",
+          "className",
+          "maxLength",
+          "value",
+          "disabled",
+          "onChange"
         ]
       },
       {
-        "name": "DialogFooter",
-        "path": "@/components/ui/dialog",
-        "props": []
+        "path": "@/components/sml/slider",
+        "name": "Slider",
+        "props": [
+          "ref",
+          "min",
+          "max",
+          "value",
+          "step",
+          "labels",
+          "formatValueText",
+          "disabled",
+          "onValueChange"
+        ]
       },
       {
-        "name": "DialogClose",
-        "path": "@/components/ui/dialog",
+        "path": "@/components/ui/drop-zone",
+        "name": "DropZone",
         "props": [
-          "asChild"
+          "inputRef",
+          "accept",
+          "maxSize",
+          "disabled",
+          "description",
+          "onFiles"
         ]
       }
     ],
+    "implementation": "sml-profile-flow",
     "api": [
-      {
-        "name": "Dialog",
-        "path": "@/components/ui/dialog",
-        "fields": [
-          {
-            "name": "open",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "defaultOpen",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "onOpenChange",
-            "type": "((open: boolean) => void)",
-            "optional": true
-          },
-          {
-            "name": "modal",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "DialogTrigger",
-        "path": "@/components/ui/dialog",
-        "fields": [
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
       {
         "name": "Button",
         "path": "@/components/ui/button",
@@ -222,31 +143,6 @@
             "optional": true
           },
           {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
             "name": "ref",
             "type": "React.Ref<HTMLButtonElement>",
             "optional": true
@@ -279,29 +175,48 @@
         ]
       },
       {
-        "name": "DialogContent",
-        "path": "@/components/ui/dialog",
+        "name": "Switch",
+        "path": "@/components/sml/switch",
         "fields": [
           {
-            "name": "showCloseButton",
-            "type": "boolean",
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\"",
             "optional": true,
-            "defaultValue": "true"
+            "defaultValue": "\"default\""
           },
           {
-            "name": "showOverlay",
+            "name": "checked",
             "type": "boolean",
-            "optional": true,
-            "defaultValue": "true"
-          },
-          {
-            "name": "forceMount",
-            "type": "true",
             "optional": true
           },
           {
-            "name": "style",
-            "type": "React.CSSProperties",
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onCheckedChange",
+            "type": "((checked: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "ChangeEventHandler<HTMLButtonElement, Element>",
             "optional": true
           },
           {
@@ -310,151 +225,43 @@
             "optional": true
           },
           {
-            "name": "onOpenAutoFocus",
-            "type": "((event: Event) => void)",
+            "name": "name",
+            "type": "string",
             "optional": true
           },
           {
-            "name": "onCloseAutoFocus",
-            "type": "((event: Event) => void)",
+            "name": "value",
+            "type": "string | number | readonly string[]",
             "optional": true
           },
           {
-            "name": "onEscapeKeyDown",
-            "type": "((event: KeyboardEvent) => void)",
+            "name": "className",
+            "type": "string",
             "optional": true
           },
           {
-            "name": "onPointerDownOutside",
-            "type": "((event: PointerDownOutsideEvent) => void)",
+            "name": "children",
+            "type": "ReactNode",
             "optional": true
           },
           {
-            "name": "onFocusOutside",
-            "type": "((event: FocusOutsideEvent) => void)",
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
-            "name": "onInteractOutside",
-            "type": "((event: PointerDownOutsideEvent | FocusOutsideEvent) => void)",
-            "optional": true
-          },
-          {
-            "name": "deferPointerDownOutside",
+            "name": "disabled",
             "type": "boolean",
             "optional": true
           },
           {
-            "name": "overlayVariant",
-            "type": "\"opaque\" | \"blur\" | \"transparent\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
             "optional": true
           },
           {
             "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "DialogHeader",
-        "path": "@/components/ui/dialog",
-        "fields": [
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "DialogTitle",
-        "path": "@/components/ui/dialog",
-        "fields": [
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLHeadingElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLHeadingElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "DialogDescription",
-        "path": "@/components/ui/dialog",
-        "fields": [
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLParagraphElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLParagraphElement>",
+            "type": "Ref<HTMLButtonElement>",
             "optional": true
           }
         ]
@@ -590,6 +397,11 @@
             "optional": true
           },
           {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
             "name": "onInput",
             "type": "React.InputEventHandler<HTMLInputElement>",
             "optional": true
@@ -632,42 +444,12 @@
         ]
       },
       {
-        "name": "Checkbox",
-        "path": "@/components/ui/checkbox",
+        "name": "Textarea",
+        "path": "@/components/ui/textarea",
         "fields": [
           {
-            "name": "checked",
-            "type": "CheckboxPrimitive.CheckedState",
-            "optional": true
-          },
-          {
-            "name": "defaultChecked",
-            "type": "CheckboxPrimitive.CheckedState",
-            "optional": true
-          },
-          {
-            "name": "required",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "onCheckedChange",
-            "type": "((checked: CheckboxPrimitive.CheckedState) => void)",
-            "optional": true
-          },
-          {
-            "name": "defaultValue",
-            "type": "string | number | readonly string[]",
-            "optional": true
-          },
-          {
-            "name": "onChange",
-            "type": "ChangeEventHandler<HTMLButtonElement, Element>",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
+            "name": "maxLength",
+            "type": "number",
             "optional": true
           },
           {
@@ -676,8 +458,193 @@
             "optional": true
           },
           {
+            "name": "placeholder",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "rows",
+            "type": "number",
+            "optional": true
+          },
+          {
             "name": "value",
             "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "React.ChangeEventHandler<HTMLTextAreaElement, HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "onCompositionStart",
+            "type": "React.CompositionEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Slider",
+        "path": "@/components/sml/slider",
+        "fields": [
+          {
+            "name": "min",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "0"
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "100"
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "1"
+          },
+          {
+            "name": "minStepsBetweenThumbs",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "0"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "number[]",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "number[]",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: number[]) => void)",
+            "optional": true
+          },
+          {
+            "name": "onValueCommit",
+            "type": "((value: number[]) => void)",
+            "optional": true
+          },
+          {
+            "name": "inverted",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "form",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "labels",
+            "type": "readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "formatValueText",
+            "type": "((value: number, index: number) => string)",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
             "optional": true
           },
           {
@@ -692,95 +659,61 @@
           },
           {
             "name": "onClick",
-            "type": "MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
+            "type": "MouseEventHandler<HTMLDivElement>",
             "optional": true
           },
           {
             "name": "ref",
-            "type": "Ref<HTMLButtonElement>",
+            "type": "Ref<HTMLSpanElement>",
             "optional": true
           }
         ]
       },
       {
-        "name": "DialogFooter",
-        "path": "@/components/ui/dialog",
+        "name": "DropZone",
+        "path": "@/components/ui/drop-zone",
         "fields": [
           {
-            "name": "showCloseButton",
+            "name": "onFiles",
+            "type": "(files: File[]) => void",
+            "optional": false
+          },
+          {
+            "name": "maxSize",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "10_000_000"
+          },
+          {
+            "name": "multiple",
             "type": "boolean",
             "optional": true,
             "defaultValue": "false"
           },
           {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "DialogClose",
-        "path": "@/components/ui/dialog",
-        "fields": [
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
             "name": "disabled",
             "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "onRejected",
+            "type": "((files: RejectedFile[]) => void)",
             "optional": true
           },
           {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
+            "name": "inputRef",
+            "type": "Ref<HTMLInputElement>",
             "optional": true
           },
           {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
+            "name": "accept",
+            "type": "readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "description",
+            "type": "string",
             "optional": true
           }
         ]

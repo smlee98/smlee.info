@@ -103,9 +103,9 @@ export default function Example({
     <section
       aria-labelledby={id}
       data-block-preview="integrations"
-      className="studio-block studio-block-padded max-w-[26rem] text-sm"
+      className="mx-auto w-full max-w-[36rem] min-w-0 py-4 text-sm [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11 [&_li>button]:col-start-2 [&_li>button]:justify-self-start @min-[26rem]:[&_li>button]:col-start-3"
     >
-      <h3 id={id} className="text-base/6 font-semibold tracking-tight">
+      <h3 id={id} className="text-xl/7 font-semibold tracking-tight">
         연동 서비스
       </h3>
       <p className="mt-1 text-[13px]/5 break-keep text-muted-foreground">
@@ -122,7 +122,10 @@ export default function Example({
           const disconnect = target === undefined ? linked : !target
           const { Icon, name, tone } = service
           return (
-            <li key={service.id} className="flex items-center gap-3 py-4">
+            <li
+              key={service.id}
+              className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 py-5 @min-[26rem]:grid-cols-[auto_minmax(0,1fr)_auto]"
+            >
               <div
                 className={
                   "grid size-9 shrink-0 place-items-center rounded-xl @max-[15rem]:size-8 " +
@@ -132,8 +135,12 @@ export default function Example({
                 <Icon aria-hidden size={20} />
               </div>
               <div className="min-w-0 flex-1 break-keep">
-                <p className="font-semibold">{name}</p>
-                <p className="mt-0.5 text-xs/5 wrap-anywhere whitespace-pre-line text-muted-foreground">
+                <p className="text-base font-semibold">{name}</p>
+                <p className="my-2 text-sm/5">
+                  {service.id === "chat" ? "쓰기" : "읽기"} ·{" "}
+                  {service.permission}
+                </p>
+                <p className="mt-0.5 text-sm/5 wrap-anywhere whitespace-pre-line text-muted-foreground">
                   {(linked ? detail : undefined) ?? service.action}
                 </p>
               </div>

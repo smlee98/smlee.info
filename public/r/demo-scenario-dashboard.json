@@ -5,17 +5,13 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/badge.json",
-    "https://smlee.info/r/card.json",
-    "https://smlee.info/r/chart.json",
-    "https://smlee.info/r/number-value.json",
-    "https://smlee.info/r/progress.json",
-    "https://smlee.info/r/select.json"
+    "https://smlee.info/r/sml-activity-report.json",
+    "https://smlee.info/r/sml-project-report.json"
   ],
   "files": [
     {
       "path": "src/features/system/scenarios/dashboard.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { Card, CardContent, CardHeader, CardTitle } from \"@/components/ui/card\"\nimport { AreaChart } from \"@/components/ui/chart\"\nimport { NumberValue, TrendChip } from \"@/components/ui/number-value\"\nimport { Progress } from \"@/components/ui/progress\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\n\nconst projects = [\n  {\n    name: \"디자인 시스템\",\n    target: 48,\n    previous: 24,\n    days: [5, 8, 17, 20, 24, 32, 36],\n  },\n  {\n    name: \"팀 블로그\",\n    target: 32,\n    previous: 18,\n    days: [2, 6, 11, 13, 14, 16, 17],\n  },\n]\nconst series = [{ key: \"done\", label: \"완료한 작업\", color: \"#2076ed\" }]\nexport default function Example() {\n  const [index, select] = useState(0)\n  return <ProjectReport index={index} select={select} />\n}\n\nexport function ProjectReport({\n  index,\n  select,\n}: {\n  index: number\n  select?: (index: number) => void\n}) {\n  const { name, target, previous, days } = projects[index]\n  const done = days[days.length - 1]\n  return (\n    <div className=\"@container grid w-full max-w-3xl gap-4\">\n      {select && (\n        <div className=\"flex flex-wrap items-center justify-between gap-2\">\n          <h3 className=\"text-xl font-semibold\">프로젝트 현황</h3>\n          <Select\n            value={String(index)}\n            onValueChange={(value) => select(Number(value))}\n          >\n            <SelectTrigger aria-label=\"프로젝트\">\n              <SelectValue />\n            </SelectTrigger>\n            <SelectContent position=\"popper\" align=\"end\">\n              {projects.map((p, i) => (\n                <SelectItem key={p.name} value={String(i)}>\n                  {p.name}\n                </SelectItem>\n              ))}\n            </SelectContent>\n          </Select>\n        </div>\n      )}\n      <div className=\"grid gap-3 @min-[34rem]:grid-cols-[2fr_3fr]\">\n        <Card className=\"min-w-0 justify-between\">\n          <CardHeader>\n            <CardTitle>{name}</CardTitle>\n            <Badge variant=\"info\">진행 중</Badge>\n          </CardHeader>\n          <CardContent className=\"space-y-4\">\n            <div className=\"flex items-baseline gap-2\" aria-live=\"polite\">\n              <NumberValue value={done} className=\"text-4xl font-semibold\" />\n              <span className=\"text-muted-foreground\">/ {target}건 완료</span>\n            </div>\n            <Progress aria-label=\"작업 완료율\" value={done} max={target} />\n            <div className=\"flex flex-wrap items-center gap-2 text-xs text-muted-foreground\">\n              지난주 대비\n              <TrendChip value={(done - previous) / previous} />\n            </div>\n          </CardContent>\n        </Card>\n        <AreaChart\n          title=\"요일별 누적 완료 건수\"\n          data={days.map((n, i) => ({ label: \"월화수목금토일\"[i], done: n }))}\n          series={series}\n          unit=\"건\"\n        />\n      </div>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\r\n\r\nimport { ActivityReport } from \"@/components/sml/activity-report\"\r\n\r\nexport { ProjectReport } from \"@/components/sml/project-report\"\r\nexport default function Example() {\r\n  return <ActivityReport initial=\"projects\" />\r\n}\r\n",
       "type": "registry:component",
       "target": "@components/examples/scenario-dashboard.tsx"
     }
@@ -23,108 +19,433 @@
   "meta": {
     "usage": [
       {
-        "name": "Select",
-        "path": "@/components/ui/select",
+        "path": "@/components/sml/activity-report",
+        "name": "ActivityReport",
         "props": [
+          "initial"
+        ]
+      },
+      {
+        "path": "@/components/sml/segment",
+        "name": "Segment",
+        "props": [
+          "className",
+          "type",
+          "aria-label",
           "value",
           "onValueChange"
         ]
       },
       {
-        "name": "SelectTrigger",
-        "path": "@/components/ui/select",
+        "path": "@/components/sml/segment",
+        "name": "SegmentItem",
         "props": [
-          "aria-label"
+          "className",
+          "key",
+          "value"
         ]
       },
       {
-        "name": "SelectValue",
-        "path": "@/components/ui/select",
-        "props": []
+        "path": "@/components/sml/period-comparison",
+        "name": "Comparison",
+        "props": [
+          "daily",
+          "initialRange",
+          "day",
+          "onDay"
+        ]
       },
       {
-        "name": "SelectContent",
+        "path": "@/components/sml/project-report",
+        "name": "ProjectReport",
+        "props": [
+          "index",
+          "select",
+          "day",
+          "onDay"
+        ]
+      },
+      {
+        "path": "@/components/sml/daily-work",
+        "name": "DailyWork",
+        "props": [
+          "load"
+        ]
+      },
+      {
         "path": "@/components/ui/select",
+        "name": "Select",
+        "props": [
+          "value",
+          "onValueChange",
+          "disabled"
+        ]
+      },
+      {
+        "path": "@/components/ui/select",
+        "name": "SelectTrigger",
+        "props": [
+          "aria-label",
+          "size",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/select",
+        "name": "SelectValue",
+        "props": [
+          "placeholder"
+        ]
+      },
+      {
+        "path": "@/components/ui/select",
+        "name": "SelectContent",
         "props": [
           "position",
           "align"
         ]
       },
       {
-        "name": "SelectItem",
         "path": "@/components/ui/select",
+        "name": "SelectItem",
         "props": [
           "key",
           "value"
         ]
       },
       {
-        "name": "Card",
-        "path": "@/components/ui/card",
-        "props": [
-          "className"
-        ]
-      },
-      {
-        "name": "CardHeader",
-        "path": "@/components/ui/card",
-        "props": []
-      },
-      {
-        "name": "CardTitle",
-        "path": "@/components/ui/card",
-        "props": []
-      },
-      {
-        "name": "Badge",
-        "path": "@/components/ui/badge",
-        "props": [
-          "variant"
-        ]
-      },
-      {
-        "name": "CardContent",
-        "path": "@/components/ui/card",
-        "props": [
-          "className"
-        ]
-      },
-      {
+        "path": "@/components/ui/number-value",
         "name": "NumberValue",
-        "path": "@/components/ui/number-value",
         "props": [
           "value",
           "className"
         ]
       },
       {
-        "name": "Progress",
-        "path": "@/components/ui/progress",
-        "props": [
-          "aria-label",
-          "value",
-          "max"
-        ]
-      },
-      {
-        "name": "TrendChip",
         "path": "@/components/ui/number-value",
+        "name": "TrendChip",
         "props": [
           "value"
         ]
       },
       {
-        "name": "AreaChart",
         "path": "@/components/ui/chart",
+        "name": "AreaChart",
         "props": [
+          "key",
           "title",
           "data",
+          "formatAxisLabel",
+          "selectedPoint",
+          "onPointSelect",
           "series",
-          "unit"
+          "unit",
+          "plotWidth",
+          "showLegend",
+          "tooltip",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
+        "name": "Button",
+        "props": [
+          "key",
+          "type",
+          "size",
+          "variant",
+          "aria-pressed",
+          "onClick",
+          "className",
+          "disabled",
+          "aria-label"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/display",
+        "name": "Widget",
+        "props": [
+          "title",
+          "keepContent",
+          "status",
+          "action"
+        ]
+      },
+      {
+        "path": "@/components/ui/date-picker",
+        "name": "DateRangePicker",
+        "props": [
+          "value",
+          "onValueChange",
+          "label"
+        ]
+      },
+      {
+        "path": "@/components/ui/chart",
+        "name": "LineChart",
+        "props": [
+          "key",
+          "data",
+          "series",
+          "title",
+          "formatAxisLabel",
+          "unit",
+          "showLegend",
+          "plotWidth",
+          "tooltip",
+          "selectedPoint",
+          "onPointSelect",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/badge",
+        "name": "Badge",
+        "props": [
+          "variant"
+        ]
+      },
+      {
+        "path": "@/components/ui/progress",
+        "name": "Progress",
+        "props": [
+          "aria-label",
+          "value",
+          "max"
         ]
       }
     ],
+    "implementation": "sml-activity-report",
     "api": [
+      {
+        "name": "ActivityReport",
+        "path": "@/components/sml/activity-report",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"work\" | \"analysis\" | \"comparison\" | \"projects\"",
+            "optional": true,
+            "defaultValue": "\"analysis\""
+          },
+          {
+            "name": "daily",
+            "type": "Readonly<Record<string, number | null>>",
+            "optional": true
+          },
+          {
+            "name": "initialRange",
+            "type": "Required<DateRange>",
+            "optional": true
+          },
+          {
+            "name": "load",
+            "type": "(() => Promise<Snapshot>)",
+            "optional": true
+          },
+          {
+            "name": "periods",
+            "type": "readonly AnalyticsPeriod[]",
+            "optional": true
+          },
+          {
+            "name": "cohort",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Segment",
+        "path": "@/components/sml/segment",
+        "fields": [
+          {
+            "name": "type",
+            "type": "\"single\"",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "rovingFocus",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SegmentItem",
+        "path": "@/components/sml/segment",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Comparison",
+        "path": "@/components/sml/period-comparison",
+        "fields": [
+          {
+            "name": "onDay",
+            "type": "(date: Date) => void",
+            "optional": false
+          },
+          {
+            "name": "day",
+            "type": "Date",
+            "optional": true
+          },
+          {
+            "name": "daily",
+            "type": "Readonly<Record<string, number | null>>",
+            "optional": true
+          },
+          {
+            "name": "initialRange",
+            "type": "Required<DateRange>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ProjectReport",
+        "path": "@/components/sml/project-report",
+        "fields": [
+          {
+            "name": "index",
+            "type": "number",
+            "optional": false
+          },
+          {
+            "name": "day",
+            "type": "Date",
+            "optional": true
+          },
+          {
+            "name": "onDay",
+            "type": "((date: Date) => void)",
+            "optional": true
+          },
+          {
+            "name": "select",
+            "type": "((index: number) => void)",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DailyWork",
+        "path": "@/components/sml/daily-work",
+        "fields": [
+          {
+            "name": "load",
+            "type": "(() => Promise<Snapshot>)",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "Select",
         "path": "@/components/ui/select",
@@ -445,157 +766,6 @@
         ]
       },
       {
-        "name": "Card",
-        "path": "@/components/ui/card",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"default\" | \"sm\"",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "CardHeader",
-        "path": "@/components/ui/card",
-        "fields": [
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "CardTitle",
-        "path": "@/components/ui/card",
-        "fields": [
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Badge",
-        "path": "@/components/ui/badge",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"default\" | \"secondary\" | \"outline\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"danger\" | null",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLSpanElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLSpanElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "CardContent",
-        "path": "@/components/ui/card",
-        "fields": [
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
         "name": "NumberValue",
         "path": "@/components/ui/number-value",
         "fields": [
@@ -609,6 +779,11 @@
             "type": "string",
             "optional": true,
             "defaultValue": "\"ko-KR\""
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "optional": true
           },
           {
             "name": "options",
@@ -633,52 +808,6 @@
           {
             "name": "onClick",
             "type": "MouseEventHandler<HTMLSpanElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Progress",
-        "path": "@/components/ui/progress",
-        "fields": [
-          {
-            "name": "style",
-            "type": "CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "value",
-            "type": "number | null",
-            "optional": true
-          },
-          {
-            "name": "max",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "indicatorClassName",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
             "optional": true
           }
         ]
@@ -828,6 +957,355 @@
           {
             "name": "className",
             "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/sml/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Widget",
+        "path": "@/components/ui/display",
+        "fields": [
+          {
+            "name": "title",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": false
+          },
+          {
+            "name": "status",
+            "type": "\"loading\" | \"error\" | \"ready\"",
+            "optional": true,
+            "defaultValue": "\"ready\""
+          },
+          {
+            "name": "keepContent",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "action",
+            "type": "ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DateRangePicker",
+        "path": "@/components/ui/date-picker",
+        "fields": [
+          {
+            "name": "value",
+            "type": "DateRange | undefined",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(range: DateRange | undefined) => void",
+            "optional": false
+          },
+          {
+            "name": "defaultMonth",
+            "type": "Date",
+            "optional": true
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LineChart",
+        "path": "@/components/ui/chart",
+        "fields": [
+          {
+            "name": "data",
+            "type": "readonly ChartDatum[]",
+            "optional": false
+          },
+          {
+            "name": "series",
+            "type": "readonly ChartSeries[]",
+            "optional": false
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultActive",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "tooltip",
+            "type": "ComponentType<ChartTooltipProps>",
+            "optional": true
+          },
+          {
+            "name": "showLegend",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "plotWidth",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "formatAxisLabel",
+            "type": "((label: string) => string)",
+            "optional": true
+          },
+          {
+            "name": "selectedPoint",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "onPointSelect",
+            "type": "((index: number) => void)",
+            "optional": true
+          },
+          {
+            "name": "stacked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "radarMax",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "innerRadius",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "interactiveLegend",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Badge",
+        "path": "@/components/ui/badge",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"default\" | \"secondary\" | \"outline\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"danger\" | null",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Progress",
+        "path": "@/components/ui/progress",
+        "fields": [
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "number | null",
+            "optional": true
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "indicatorClassName",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
             "optional": true
           }
         ]

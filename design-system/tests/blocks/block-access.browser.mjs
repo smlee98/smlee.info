@@ -31,9 +31,7 @@ try {
         writes.push(request.url())
     })
     const open = async (slug) => {
-      const response = await page.goto(
-        root + "/components/blocks?component=block-" + slug
-      )
+      const response = await page.goto(root + "/components/blocks/" + slug)
       assert.equal(response.status(), 200)
       const block = page.locator('[data-block-preview="' + slug + '"]')
       await block.waitFor()
@@ -100,7 +98,7 @@ try {
       name: "취소",
       exact: true,
     })
-    const status = notifications.getByRole("status")
+    const status = notifications.locator("footer").getByRole("status")
     assert.equal(await toggle.getAttribute("aria-checked"), "true")
     assert.ok(await save.isDisabled())
     await toggle.press("Space")

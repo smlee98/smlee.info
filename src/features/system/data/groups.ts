@@ -3,36 +3,32 @@ import {
   catalog as playground,
   type Entry,
 } from "@/features/playground/catalog"
-import { normalize, searchItems } from "@/features/system/search/search"
+import { normalize, searchMatches } from "@/features/system/search/search"
 
 import catalog from "./catalog.json"
-import { examplesOf, ownerOf } from "./example-groups"
-import { samples } from "./samples"
+import { components } from "./collections"
+import { examplesOf, sourceOf } from "./example-groups"
 
-export const groups = [
-  "버튼",
-  "폼",
-  "날짜와 시간",
-  "탐색",
-  "오버레이",
-  "컬렉션",
-  "컨트롤",
-  "피드백",
-  "레이아웃",
-  "미디어",
-  "선택",
-  "타이포그래피",
-  "데이터 표시",
-  "차트",
-  "AI",
-  "색상",
-  "유틸리티",
-  "음성",
-] as const
+export const groups = Array.from(new Set(components.map((x) => x.group)))
 
 // URLs stay stable when display labels change. Accept old, already decoded links too.
 const groupKeys = new Map(
   Object.entries({
+    ...{
+      "누르기와 선택": "press",
+      "입력과 편집": "editing",
+      "시간과 이동": "time-navigation",
+      "오버레이와 피드백": "surfaces",
+      "콘텐츠와 도구": "tools",
+      "숫자와 데이터": "numbers",
+      "대화와 미디어": "conversation",
+      "계정과 시작": "getting-started",
+      "프로필과 관리": "manage",
+      "일정과 제출": "submit",
+      "기록과 협업": "team",
+      "AI 작업": "assistant",
+      "요금과 지원": "support",
+    },
     버튼: "buttons",
     폼: "forms",
     "날짜와 시간": "date-time",
@@ -69,8 +65,40 @@ export function groupKey(group: string) {
 }
 
 export function resolveGroup(categories: readonly string[], value: string) {
+  const legacy: Record<string, string> = {
+    buttons: "press",
+    controls: "press",
+    selection: "press",
+    forms: "editing",
+    colors: "editing",
+    "date-time": "time-navigation",
+    navigation: "time-navigation",
+    overlays: "surfaces",
+    feedback: "surfaces",
+    collections: "tools",
+    layout: "tools",
+    typography: "tools",
+    utilities: "tools",
+    media: "conversation",
+    ai: "conversation",
+    voice: "conversation",
+    "data-display": "numbers",
+    charts: "numbers",
+    analytics: "team",
+    auth: "getting-started",
+    onboarding: "getting-started",
+    settings: "manage",
+    profile: "manage",
+    "data-management": "team",
+    input: "submit",
+    work: "team",
+    communication: "team",
+    billing: "support",
+  }
+  const key = groupKey(value) ?? value
   return (
-    categories.find((label) => label === value || groupKey(label) === value) ??
+    categories.find((label) => label === value || groupKey(label) === key) ??
+    categories.find((label) => groupKey(label) === legacy[key]) ??
     ""
   )
 }
@@ -196,18 +224,6 @@ export function extra({ title, slug }: Entry) {
 
 export { normalize } from "@/features/system/search/search"
 
-const searchAliases = new Map<string, string[]>()
-for (const { id, slug, label, alias } of samples) {
-  const terms = searchAliases.get(slug) ?? []
-  terms.push(normalize(id), normalize(label))
-  if (alias) terms.push(normalize(alias))
-  searchAliases.set(slug, terms)
-}
-
-const visibleCatalog = catalog
-  .filter((item) => !ownerOf(item.slug))
-  .map((item) => ({ ...item, kind: "system" as const }))
-
 export function groupComponents(
   entries: Entry[],
   filter: string,
@@ -215,23 +231,44 @@ export function groupComponents(
 ) {
   const query = normalize(search)
   // Prefer a direct slug match over an identically named sample.
-  const items = [...visibleCatalog, ...entries.map(extra)].sort(
-    (a, b) =>
-      (query
+  const pool = [
+    ...catalog.map((item) => ({ ...item, kind: "system" as const })),
+    ...entries.map(extra),
+  ]
+  const items = components
+    .flatMap((row) => {
+      const hit = pool.find((item) => item.slug === row.slug)
+      if (!hit) return []
+      return [
+        {
+          ...hit,
+          group: row.group,
+          name: row.name,
+          keywords: [
+            hit.name,
+            hit.group,
+            sourceOf(hit.slug).keywords,
+            hit.keywords,
+          ].join(" "),
+        },
+      ]
+    })
+    .sort((a, b) =>
+      query
         ? Number(normalize(b.slug) === query) -
           Number(normalize(a.slug) === query)
-        : 0) || a.name.localeCompare(b.name, "en")
-  )
-  const found = searchItems(
+        : 0
+    )
+  const found = searchMatches(
     items,
     query,
-    (item) => [
-      item.keywords,
-      item.group,
-      ...(searchAliases.get(item.slug) ?? []),
-    ],
+    (item) => [item.keywords, item.group],
     examplesOf
-  )
+  ).map(({ item, exampleName, exampleSlug }) => ({
+    ...item,
+    exampleName,
+    exampleSlug,
+  }))
   return groups
     .filter((g) => !filter || g === filter)
     .map((group) => ({
@@ -241,14 +278,7 @@ export function groupComponents(
     .filter((section) => section.items.length)
 }
 
-const opening = [
-  "button",
-  "switch",
-  "bottom-tab",
-  "number-roll",
-  "check-result",
-  "line-chart",
-]
+const opening = ["time-field", "switch", "bottom-tab"]
 
 // Only the unfiltered index is curated. Category and search results retain their own taxonomy.
 export function showcaseSections(

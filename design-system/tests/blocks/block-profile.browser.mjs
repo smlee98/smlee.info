@@ -30,9 +30,9 @@ try {
     })
     page.setDefaultTimeout(16000)
     async function open(slug) {
-      await page.goto(site + "/components/blocks?component=block-" + slug)
+      await page.goto(site + "/components/blocks/" + slug)
       const block = page.locator(
-        '.block-canvas [data-block-preview="' + slug + '"]'
+        '.showcase-detail [data-block-preview="' + slug + '"]'
       )
       await block.waitFor()
       return block
@@ -116,7 +116,17 @@ try {
       await publicProfile
         .getByRole("switch", { name: label, exact: true })
         .press("Space")
-    await publicProfile.getByText("이름과 작업실만 보여요.").waitFor()
+    await publicProfile.getByText("김서아", { exact: true }).waitFor()
+    assert.equal(
+      await publicProfile.getByText("서울", { exact: true }).count(),
+      0
+    )
+    assert.equal(
+      await publicProfile
+        .getByText("Studio에서 팀의 작업을 정리하고 있어요.")
+        .count(),
+      0
+    )
     const emailSwitch = publicProfile.getByRole("switch", {
       name: "이메일",
       exact: true,
@@ -124,6 +134,12 @@ try {
     await emailSwitch.click()
     await publicProfile.getByText("seoa@example.com", { exact: true }).waitFor()
     await capture(publicProfile, "public-profile")
+    const privacy = publicProfile.getByRole("switch", { name: "비공개 프로필" })
+    await privacy.click()
+    assert.equal(await publicProfile.getByText("seoa@example.com").count(), 0)
+    assert.equal(await publicProfile.getByText("김서아").count(), 0)
+    await privacy.click()
+    await publicProfile.getByText("seoa@example.com").waitFor()
     await emailSwitch.click()
     await publicProfile
       .getByText("seoa@example.com", { exact: true })

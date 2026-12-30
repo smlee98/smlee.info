@@ -41,7 +41,7 @@ async function run(width, colorScheme) {
     )
   }
   async function open(name) {
-    await p.goto(site + "/components/blocks?component=block-" + name, {
+    await p.goto(site + "/components/blocks/" + name, {
       waitUntil: "domcontentloaded",
       timeout: 40000,
     })
@@ -65,7 +65,9 @@ async function run(width, colorScheme) {
       : compare.getByRole("radio", { name: letter + " 선택" })
   const read = (letter) =>
     click(compare.getByRole("tab", { name: "답변 " + letter }))
+  assert.equal(await button(compare, "도움이 됨").count(), 0)
   await click(pick("A"))
+  await button(compare, "도움이 됨").first().waitFor()
   if (mobile) {
     await read("B")
     assert.equal(await pick("B").getAttribute("aria-pressed"), "false")
@@ -134,8 +136,20 @@ async function run(width, colorScheme) {
   await click(p.getByRole("option", { name: "헤드셋 마이크" }))
   assert.match(await device.innerText(), /헤드셋/)
   const question = voice.getByRole("textbox")
-  const send = button(voice, "질문 보내기")
+  const send = button(voice, "메시지 보내기")
   const start = button(voice, "녹음 시작")
+  const label = voice.getByText("예시 음성 시작", { exact: true })
+  await label.waitFor()
+  const bounds = await label.boundingBox()
+  const x = bounds.x + bounds.width / 2
+  const y = bounds.y + bounds.height / 2
+  assert.ok(
+    await start.evaluate(
+      (element, point) =>
+        element.contains(document.elementFromPoint(point.x, point.y)),
+      { x, y }
+    )
+  )
   assert.ok(await send.isDisabled())
   await question.fill("기획팀")
   await click(start)

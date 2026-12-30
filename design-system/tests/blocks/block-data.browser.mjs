@@ -36,11 +36,8 @@ try {
     const errors = []
     page.on("pageerror", (error) => errors.push(error.message))
 
-    await page.goto(site + "/components/blocks?component=block-analytics")
-    const analytics = page.getByRole("region", {
-      name: "활동 분석",
-      exact: true,
-    })
+    await page.goto(site + "/components/blocks/analytics")
+    const analytics = page.locator('[data-block-preview="analytics"]')
     await analytics.waitFor()
     await analytics.getByRole("button", { name: "방문 8,133" }).waitFor()
     const visits = analytics.getByRole("group", {
@@ -81,7 +78,7 @@ try {
       path: output + "/analytics-" + width + ".png",
     })
 
-    await page.goto(site + "/components/blocks?component=block-members")
+    await page.goto(site + "/components/blocks/members")
     const members = page.getByRole("region", { name: "팀 멤버", exact: true })
     await members.waitFor()
     const search = members.getByRole("searchbox", { name: "멤버 검색" })

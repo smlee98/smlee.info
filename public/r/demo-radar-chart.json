@@ -5,12 +5,14 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/chart.json"
+    "https://smlee.info/r/chart.json",
+    "https://smlee.info/r/sml-button.json",
+    "https://smlee.info/r/sml-chart-values.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/radar-chart.tsx",
-      "content": "\"use client\"\n\nimport { RadarChart } from \"@/components/ui/chart\"\n\nconst data = [\n  { label: \"사용성\", before: 72, after: 88 },\n  { label: \"속도\", before: 65, after: 90 },\n  { label: \"서비스 신뢰도\", before: 84, after: 86 },\n  { label: \"정보 가독성\", before: 80, after: 92 },\n  { label: \"화면 탐색 편의성\", before: 58, after: 82 },\n]\nconst series = [\n  {\n    key: \"before\",\n    label: \"개편 전\",\n  },\n  { key: \"after\", label: \"개편 후\" },\n]\n\nexport default function Example() {\n  return (\n    <RadarChart\n      data={data}\n      series={series}\n      title=\"사용 경험 비교 (100점 만점)\"\n      radarMax={100}\n      unit=\"점\"\n    />\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { RadarChart } from \"@/components/ui/chart\"\nimport { Button } from \"@/components/sml/button\"\nimport { ChartValues, chartValueSpace } from \"@/components/sml/chart-values\"\n\nconst data = [\n  { label: \"사용성\", before: 72, after: 88 },\n  { label: \"속도\", before: 65, after: 90 },\n  { label: \"서비스 신뢰도\", before: 84, after: 86 },\n  { label: \"정보 가독성\", before: 80, after: 92 },\n  { label: \"화면 탐색 편의성\", before: 58, after: 82 },\n]\nconst series = [\n  {\n    key: \"before\",\n    label: \"개편 전\",\n  },\n  { key: \"after\", label: \"개편 후\" },\n]\n\nexport default function Example() {\n  const [index, setIndex] = useState(0)\n  const selected = data[index]\n  return (\n    <div className=\"grid w-full max-w-[30rem] gap-3\">\n      <div className=\"grid gap-1\">\n        <span className=\"text-sm text-muted-foreground\">\n          {selected.label} · 100점 기준\n        </span>\n        <div className=\"flex items-baseline gap-2 tabular-nums\">\n          <span className=\"text-lg text-muted-foreground\">\n            {selected.before}점\n          </span>\n          <span aria-hidden>→</span>\n          <strong className=\"text-4xl font-semibold\">\n            {selected.after}\n            <span className=\"ms-1 text-base\">점</span>\n          </strong>\n          <span className=\"ms-auto font-medium text-primary\">\n            +{selected.after - selected.before}점\n          </span>\n        </div>\n      </div>\n      <RadarChart\n        selectedPoint={index}\n        onPointSelect={setIndex}\n        tooltip={ChartValues}\n        className={chartValueSpace}\n        data={data}\n        series={series}\n        title=\"사용 경험 비교 (100점 만점)\"\n        radarMax={100}\n        unit=\"점\"\n      />\n      <div className=\"grid gap-1\">\n        <div className=\"grid grid-cols-[1fr_3rem_3rem_3rem] items-center text-end text-[13px] text-muted-foreground\">\n          <span className=\"text-start\">항목</span>\n          <span>전</span>\n          <span>후</span>\n          <span>차이</span>\n        </div>\n        {data.map(({ label, before, after }, i) => (\n          <Button\n            key={label}\n            variant={selected.label === label ? \"secondary\" : \"ghost\"}\n            aria-pressed={index === i}\n            onClick={() => setIndex(i)}\n            className=\"h-auto min-h-11 justify-start px-1 text-end tabular-nums [&_[data-slot=button-label]]:grid [&_[data-slot=button-label]]:w-full [&_[data-slot=button-label]]:grid-cols-[1fr_3rem_3rem_3rem] [&_[data-slot=button-label]]:gap-0\"\n          >\n            <span className=\"text-start whitespace-normal\">{label}</span>\n            <span>{before}</span>\n            <span>{after}</span>\n            <strong>+{after - before}</strong>\n          </Button>\n        ))}\n      </div>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/radar-chart.tsx"
     }
@@ -18,17 +20,40 @@
   "meta": {
     "usage": [
       {
-        "name": "RadarChart",
         "path": "@/components/ui/chart",
+        "name": "RadarChart",
         "props": [
+          "selectedPoint",
+          "onPointSelect",
+          "tooltip",
+          "className",
           "data",
           "series",
           "title",
           "radarMax",
           "unit"
         ]
+      },
+      {
+        "path": "@/components/sml/button",
+        "name": "Button",
+        "props": [
+          "key",
+          "variant",
+          "aria-pressed",
+          "onClick",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
+        ]
       }
     ],
+    "implementation": "sml-button",
     "api": [
       {
         "name": "RadarChart",
@@ -123,6 +148,113 @@
             "name": "error",
             "type": "string",
             "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/sml/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
           },
           {
             "name": "className",

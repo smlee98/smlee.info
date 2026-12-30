@@ -5,13 +5,13 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/field.json",
-    "https://smlee.info/r/floating-field.json"
+    "https://smlee.info/r/sml-input-examples.json",
+    "https://smlee.info/r/sonner.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/text-field.tsx",
-      "content": "\"use client\"\n\nimport { useId } from \"react\"\n\nimport { Field, FieldDescription } from \"@/components/ui/field\"\nimport { FloatingField } from \"@/components/ui/floating-field\"\n\nexport default function Example() {\n  const id = useId()\n  return (\n    <Field className=\"w-full max-w-64 gap-1.5\">\n      <FloatingField\n        label=\"이메일\"\n        appearance=\"line\"\n        id={id}\n        type=\"email\"\n        autoComplete=\"email\"\n        defaultValue=\"hello@example.com\"\n        aria-describedby={id + \"-note\"}\n      />\n      <FieldDescription id={id + \"-note\"}>\n        초대장을 이 주소로 보내요.\n      </FieldDescription>\n    </Field>\n  )\n}\n",
+      "content": "\"use client\"\n\nexport { LineExample as default } from \"@/components/sml/input-examples\"\n",
       "type": "registry:component",
       "target": "@components/examples/text-field.tsx"
     }
@@ -19,66 +19,93 @@
   "meta": {
     "usage": [
       {
-        "name": "Field",
-        "path": "@/components/ui/field",
+        "path": "@/components/ui/floating-field",
+        "name": "FloatingField",
+        "props": [
+          "label",
+          "disabled",
+          "className",
+          "variant",
+          "aria-invalid",
+          "readOnly",
+          "autoComplete",
+          "value",
+          "onChange",
+          "appearance",
+          "id",
+          "type",
+          "aria-describedby"
+        ]
+      },
+      {
+        "path": "@/components/ui/input-group",
+        "name": "InputGroup",
         "props": [
           "className"
         ]
       },
       {
-        "name": "FloatingField",
-        "path": "@/components/ui/floating-field",
+        "path": "@/components/ui/input-group",
+        "name": "InputGroupInput",
         "props": [
-          "label",
-          "appearance",
-          "id",
-          "type",
-          "autoComplete",
-          "defaultValue",
-          "aria-describedby"
+          "aria-label",
+          "aria-describedby",
+          "value",
+          "onChange"
         ]
       },
       {
-        "name": "FieldDescription",
+        "path": "@/components/ui/input-group",
+        "name": "InputGroupAddon",
+        "props": [
+          "align",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/input-group",
+        "name": "InputGroupButton",
+        "props": [
+          "size",
+          "className",
+          "aria-label",
+          "onClick"
+        ]
+      },
+      {
         "path": "@/components/ui/field",
+        "name": "Field",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/field",
+        "name": "FieldDescription",
         "props": [
           "id"
         ]
+      },
+      {
+        "path": "@/components/ui/textarea",
+        "name": "Textarea",
+        "props": [
+          "value",
+          "disabled",
+          "aria-label",
+          "aria-describedby",
+          "onCompositionStart",
+          "onCompositionEnd",
+          "onChange",
+          "placeholder",
+          "rows",
+          "className",
+          "style"
+        ]
       }
     ],
+    "implementation": "sml-input-examples",
     "api": [
-      {
-        "name": "Field",
-        "path": "@/components/ui/field",
-        "fields": [
-          {
-            "name": "orientation",
-            "type": "\"horizontal\" | \"vertical\" | \"responsive\" | null",
-            "optional": true,
-            "defaultValue": "\"vertical\""
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
       {
         "name": "FloatingField",
         "path": "@/components/ui/floating-field",
@@ -146,8 +173,8 @@
             "optional": true
           },
           {
-            "name": "autoComplete",
-            "type": "HTMLInputAutoCompleteAttribute",
+            "name": "min",
+            "type": "string | number",
             "optional": true
           },
           {
@@ -156,8 +183,8 @@
             "optional": true
           },
           {
-            "name": "min",
-            "type": "string | number",
+            "name": "autoComplete",
+            "type": "HTMLInputAutoCompleteAttribute",
             "optional": true
           },
           {
@@ -208,6 +235,271 @@
         ]
       },
       {
+        "name": "InputGroup",
+        "path": "@/components/ui/input-group",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "InputGroupInput",
+        "path": "@/components/ui/input-group",
+        "fields": [
+          {
+            "name": "checked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "max",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "min",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "step",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "React.ChangeEventHandler<HTMLInputElement, HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "onCompositionStart",
+            "type": "React.CompositionEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "React.HTMLInputTypeAttribute",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLInputElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "InputGroupAddon",
+        "path": "@/components/ui/input-group",
+        "fields": [
+          {
+            "name": "align",
+            "type": "\"inline-start\" | \"inline-end\" | \"block-start\" | \"block-end\" | null",
+            "optional": true,
+            "defaultValue": "\"inline-start\""
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "InputGroupButton",
+        "path": "@/components/ui/input-group",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"ghost\""
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true,
+            "defaultValue": "\"button\""
+          },
+          {
+            "name": "size",
+            "type": "\"xs\" | \"sm\" | \"icon-xs\" | \"icon-sm\" | null",
+            "optional": true,
+            "defaultValue": "\"xs\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Field",
+        "path": "@/components/ui/field",
+        "fields": [
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\" | \"responsive\" | null",
+            "optional": true,
+            "defaultValue": "\"vertical\""
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
         "name": "FieldDescription",
         "path": "@/components/ui/field",
         "fields": [
@@ -237,8 +529,115 @@
             "optional": true
           }
         ]
+      },
+      {
+        "name": "Textarea",
+        "path": "@/components/ui/textarea",
+        "fields": [
+          {
+            "name": "maxLength",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "rows",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "React.ChangeEventHandler<HTMLTextAreaElement, HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "onCompositionStart",
+            "type": "React.CompositionEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          }
+        ]
       }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

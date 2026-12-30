@@ -3,18 +3,15 @@
   "name": "demo-code-block",
   "title": "CodeBlock",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "sonner"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/chat-format.json",
-    "https://smlee.info/r/sonner.json",
-    "https://smlee.info/r/use-toast-options.json"
+    "https://smlee.info/r/sml-markdown.json",
+    "https://smlee.info/r/sonner.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/code-block.tsx",
-      "content": "\"use client\"\n\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { CodeBlock } from \"@/components/ui/chat-format\"\n\nexport default function Example() {\n  const toastOptions = useToastOptions()\n  return (\n    <CodeBlock\n      onCopySuccess={() => toast.success(\"코드를 복사했어요.\", toastOptions())}\n      className=\"w-full max-w-md\"\n      language=\"typescript\"\n      code={\n        'function greet(name: string) {\\n  return `안녕하세요, ${name}님!`\\n}\\n\\nconst members = [\"프론트엔드\", \"디자인\", \"고객 지원\", \"서비스 운영\", \"플랫폼 개발\"]\\nconsole.log(members.map(greet))'\n      }\n    />\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Reading } from \"@/components/sml/markdown\"\n\nexport default function Example(\n  props: Omit<NonNullable<React.ComponentProps<typeof Reading>>, \"initial\"> = {}\n) {\n  return <Reading {...props} initial=\"code\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/code-block.tsx"
     }
@@ -22,17 +19,43 @@
   "meta": {
     "usage": [
       {
-        "name": "CodeBlock",
+        "path": "@/components/sml/markdown",
+        "name": "Reading",
+        "props": [
+          "initial"
+        ]
+      },
+      {
         "path": "@/components/ui/chat-format",
+        "name": "CodeBlock",
         "props": [
           "onCopySuccess",
-          "className",
           "language",
           "code"
         ]
+      },
+      {
+        "path": "@/components/ui/chat-format",
+        "name": "Markdown",
+        "props": [
+          "onCopySuccess"
+        ]
       }
     ],
+    "implementation": "sml-markdown",
     "api": [
+      {
+        "name": "Reading",
+        "path": "@/components/sml/markdown",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"code\" | \"text\"",
+            "optional": true,
+            "defaultValue": "\"text\""
+          }
+        ]
+      },
       {
         "name": "CodeBlock",
         "path": "@/components/ui/chat-format",
@@ -47,6 +70,27 @@
             "type": "string",
             "optional": true,
             "defaultValue": "\"text\""
+          },
+          {
+            "name": "onCopySuccess",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Markdown",
+        "path": "@/components/ui/chat-format",
+        "fields": [
+          {
+            "name": "children",
+            "type": "string",
+            "optional": false
           },
           {
             "name": "onCopySuccess",

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sml-calendar-examples",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "date-fns"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/calendar.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/sml/calendar-examples.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { differenceInCalendarDays, eachDayOfInterval } from \"date-fns\"\n\nimport { Calendar, type DateRange } from \"@/components/ui/calendar\"\n\nconst blocked = (date: Date) => date.getDay() === 0\nexport function CalendarExample() {\n  const [rangeMode, setMode] = useState(false)\n  const [date, select] = useState(new Date(2026, 11, 23))\n  return (\n    <div className=\"grid w-full justify-items-center gap-2\">\n      <div className=\"flex gap-1 rounded-xl bg-muted p-1\">\n        {[\"하루\", \"기간\"].map((name, i) => (\n          <button\n            key={name}\n            type=\"button\"\n            aria-pressed={rangeMode === Boolean(i)}\n            className=\"min-h-10 rounded-lg px-5 text-[15px] aria-pressed:bg-card aria-pressed:shadow-xs\"\n            onClick={() => setMode(Boolean(i))}\n          >\n            {name}\n          </button>\n        ))}\n      </div>\n      {rangeMode ? (\n        <RangeExample />\n      ) : (\n        <>\n          <Calendar selected={date} onSelect={select} disabled={blocked} />\n          <output className=\"text-[14px] text-muted-foreground tabular-nums\">\n            선택일{\" \"}\n            {date.toLocaleDateString(\"ko-KR\", {\n              year: \"numeric\",\n              month: \"long\",\n              day: \"numeric\",\n            })}\n          </output>\n        </>\n      )}\n    </div>\n  )\n}\n\nexport function RangeExample() {\n  const [preview, setPreview] = useState<Date>()\n  const [range, select] = useState<DateRange>({\n    from: new Date(2026, 11, 21),\n    to: new Date(2026, 11, 23),\n  })\n  const endpoint =\n    preview &&\n    range &&\n    !range.to &&\n    Math.abs(differenceInCalendarDays(preview, range.from)) < 7 &&\n    !eachDayOfInterval({ start: range.from, end: preview }).some(blocked)\n      ? preview\n      : undefined\n  return (\n    <div className=\"grid justify-items-center gap-1\">\n      <Calendar\n        mode=\"range\"\n        previewEnd={endpoint}\n        onDayPreview={setPreview}\n        disabled={blocked}\n        selected={range}\n        onSelect={select}\n      />\n      <output className=\"min-h-4 text-xs text-muted-foreground\">\n        {range?.to\n          ? `${differenceInCalendarDays(range.to, range.from) + 1}일 선택`\n          : \"마지막 날짜를 선택해 주세요.\"}\n      </output>\n    </div>\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@components/sml/calendar-examples.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

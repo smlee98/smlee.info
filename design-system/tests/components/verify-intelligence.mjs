@@ -6,7 +6,7 @@ import { expectToast } from "../shared/expect-toast.mjs"
 
 const browser = await launchBrowser(process.env.BROWSER_EXECUTABLE)
 const base = process.env.DESIGN_SYSTEM_URL || "http://127.0.0.1:3174"
-const out = ".omx/hero/intelligence-local"
+const out = process.env.SML_EVIDENCE || ".omx/hero/intelligence-local"
 await fs.mkdir(out, { recursive: true })
 const catalog = JSON.parse(
   await fs.readFile(
@@ -17,7 +17,13 @@ const catalog = JSON.parse(
 const errors = []
 let page
 async function visit(slug) {
-  const res = await page.goto(base + "/components?component=" + slug)
+  const res = await page.goto(
+    base +
+      (slug === "approval-card"
+        ? "/components?component="
+        : "/components/view/") +
+      slug
+  )
   assert.equal(res.status(), 200)
   const demo = page.locator("[data-ui-demo='" + slug + "']")
   // The gallery gates the example on a client intersection; wait past both placeholders.
@@ -99,10 +105,18 @@ try {
   await d.getByRole("button", { name: "오류 표시" }).click()
   await d.getByRole("list").getByText("· 오류", { exact: true }).waitFor()
   d = await visit("approval-card")
+  await d.getByText(/다음 단계에서 발송을 승인해요/).waitFor()
   assert.ok(await button("계속").isDisabled())
   await button("오류 재현").click()
   await page.getByRole("radio", { name: /요약만/ }).check()
   await button("계속").press("Enter")
+  const review = page.getByRole("alertdialog")
+  await review.getByText(/출시 일정과 담당자 요약만 보내요/).waitFor()
+  await review.getByRole("button", { name: "취소" }).click()
+  await button("계속").and(page.locator(":focus")).waitFor()
+  await button("계속").press("Enter")
+  const send = review.getByRole("button", { name: "승인하고 모의 발송" })
+  await send.press("Enter")
   const outcome = d.getByRole("status")
   await outcome
     .filter({ hasText: "처리 중" })
@@ -111,6 +125,7 @@ try {
   await outcome.filter({ hasText: "다시 시도" }).waitFor()
   await button("계속").and(page.locator(":focus")).waitFor()
   await button("계속").press("Enter")
+  await send.press("Enter")
   await outcome
     .filter({ hasText: "승인됨" })
     .and(page.locator(":focus"))
@@ -256,6 +271,11 @@ try {
   assert.doesNotMatch(await d.innerText(), /한글 문장/)
   await visit("prompt-suggestion")
   await button("제품 출시 체크리스트를 만들어 줘").click()
+  assert.equal(await prompt.inputValue(), "제품 출시 체크리스트를 만들어 줘")
+  await button("전송 설정").click()
+  await button("전송 오류 재현").click()
+  await button("메시지 보내기").click()
+  await d.getByRole("status").filter({ hasText: /다시/ }).waitFor()
   assert.equal(await prompt.inputValue(), "제품 출시 체크리스트를 만들어 줘")
   d = await visit("reasoning")
   await page.getByRole("button", { name: /작업 요약/ }).click()

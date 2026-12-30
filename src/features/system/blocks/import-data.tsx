@@ -187,13 +187,10 @@ export default function Example({
     <section
       data-block-preview="import-data"
       aria-labelledby={id}
-      className="studio-block max-w-[54rem]"
+      className="mx-auto w-full max-w-[48rem] min-w-0 [&_button]:min-h-11 [&_input]:min-h-11"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/65 p-[clamp(1rem,4cqw,1.5rem)]">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="studio-block-icon grid @max-[16rem]:hidden">
-            <FileSpreadsheet aria-hidden size={19} />
-          </span>
           <div className="min-w-0">
             <p className="text-xs text-muted-foreground">작업실 · CSV</p>
             <h2
@@ -223,7 +220,7 @@ export default function Example({
       </div>
       <div className="p-[clamp(1rem,4cqw,1.5rem)]">
         {done > 0 ? (
-          <div className="grid justify-items-start gap-2 rounded-2xl bg-muted/50 p-4">
+          <div className="grid justify-items-start gap-3 py-4">
             <Check
               aria-hidden
               className="size-6 text-emerald-700 dark:text-emerald-400"
@@ -282,7 +279,7 @@ export default function Example({
               <span className="min-w-0">{parsed.file}</span>
               <Badge variant="secondary">{rows.length}행</Badge>
             </p>
-            <div className="mb-4 grid gap-2 @min-[34rem]:grid-cols-2">
+            <div className="mb-5 grid gap-4 @min-[34rem]:grid-cols-2">
               {targets.map(({ key, label }) => (
                 <div
                   key={key}
@@ -337,108 +334,136 @@ export default function Example({
               ))}
             </div>
             {mappingReady ? (
-              <div className="rounded-xl border border-border/70">
-                <Table className="table-fixed @max-[24rem]:block">
-                  <TableHeader className="@max-[24rem]:sr-only">
-                    <TableRow className="bg-muted/45">
-                      <TableHead className="w-8">행</TableHead>
-                      <TableHead>작업 이름</TableHead>
-                      <TableHead className="w-[53%]">담당자 이메일</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody className="@max-[24rem]:block">
-                    {visible.map((row, offset) => {
-                      const index = page * singlePage + offset
-                      return (
-                        <TableRow
-                          key={index}
-                          className="@max-[24rem]:grid @max-[24rem]:gap-2 @max-[24rem]:p-2.5"
-                        >
-                          <TableCell className="text-xs text-muted-foreground tabular-nums @max-[24rem]:p-0">
-                            <span className="hidden font-medium @max-[24rem]:inline">
-                              행{" "}
-                            </span>
-                            {index + 1}
-                          </TableCell>
-                          {targets.map(({ key, label }) => {
-                            const invalidValue =
-                              key === "name"
-                                ? !row.name.trim()
-                                : !isEmail(row.assignee.trim())
-                            const firstIssue =
-                              invalidValue &&
-                              firstInvalid === index &&
-                              (key === "name" || !!row.name.trim())
-                            return (
-                              <TableCell
-                                key={key}
-                                className="min-w-0 px-1.5 @max-[24rem]:p-0"
-                              >
-                                <span
-                                  aria-hidden
-                                  className="mb-1 hidden text-xs text-muted-foreground @max-[24rem]:block"
+              <>
+                <div className="mb-4 grid gap-1 border-l-2 border-primary ps-3">
+                  <p className="text-sm text-muted-foreground">
+                    가져올 첫 작업
+                  </p>
+                  <p className="text-[17px] font-medium wrap-anywhere">
+                    {rows[0]?.name} · {rows[0]?.assignee}
+                  </p>
+                </div>
+                <div className="border-y border-border/70">
+                  <Table className="table-fixed @max-[24rem]:block">
+                    <TableHeader className="@max-[24rem]:sr-only">
+                      <TableRow className="bg-muted/45">
+                        <TableHead className="w-8">행</TableHead>
+                        <TableHead>작업 이름</TableHead>
+                        <TableHead className="w-[53%]">담당자 이메일</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody className="@max-[24rem]:block">
+                      {visible.map((row, offset) => {
+                        const index = page * singlePage + offset
+                        return (
+                          <TableRow
+                            key={index}
+                            className="@max-[24rem]:grid @max-[24rem]:gap-2 @max-[24rem]:p-2.5"
+                          >
+                            <TableCell className="text-xs text-muted-foreground tabular-nums @max-[24rem]:p-0">
+                              <span className="hidden font-medium @max-[24rem]:inline">
+                                행{" "}
+                              </span>
+                              {index + 1}
+                            </TableCell>
+                            {targets.map(({ key, label }) => {
+                              const invalidValue =
+                                key === "name"
+                                  ? !row.name.trim()
+                                  : !isEmail(row.assignee.trim())
+                              const firstIssue =
+                                invalidValue &&
+                                firstInvalid === index &&
+                                (key === "name" || !!row.name.trim())
+                              return (
+                                <TableCell
+                                  key={key}
+                                  className="min-w-0 px-1.5 @max-[24rem]:p-0"
                                 >
-                                  {label}
-                                </span>
-                                <Input
-                                  aria-label={index + 1 + "행 " + label}
-                                  ref={firstIssue ? issue : undefined}
-                                  aria-invalid={invalidValue}
-                                  type={key === "name" ? "text" : "email"}
-                                  title={
-                                    invalidValue
-                                      ? key === "name"
+                                  <span
+                                    aria-hidden
+                                    className="mb-1 hidden text-xs text-muted-foreground @max-[24rem]:block"
+                                  >
+                                    {label}
+                                  </span>
+                                  <Input
+                                    aria-label={index + 1 + "행 " + label}
+                                    aria-describedby={
+                                      invalidValue
+                                        ? id + "-" + index + "-" + key
+                                        : undefined
+                                    }
+                                    ref={firstIssue ? issue : undefined}
+                                    aria-invalid={invalidValue}
+                                    type={key === "name" ? "text" : "email"}
+                                    title={
+                                      invalidValue
+                                        ? key === "name"
+                                          ? "작업 이름을 입력해 주세요."
+                                          : "이메일 주소를 확인해 주세요."
+                                        : row[key]
+                                    }
+                                    className="h-8 px-1.5 text-[13px]"
+                                    maxLength={254}
+                                    readOnly={pending}
+                                    value={row[key]}
+                                    onChange={(event) => {
+                                      setFixes((previous) => ({
+                                        ...previous,
+                                        [index +
+                                        "-" +
+                                        key +
+                                        "-" +
+                                        mapping[key]]: event.target.value,
+                                      }))
+                                      setError("")
+                                    }}
+                                  />
+                                  {invalidValue && (
+                                    <p
+                                      id={id + "-" + index + "-" + key}
+                                      className="mt-1 text-xs/5 break-keep text-[var(--ui-error-text,var(--destructive))]"
+                                    >
+                                      {key === "name"
                                         ? "작업 이름을 입력해 주세요."
-                                        : "이메일 주소를 확인해 주세요."
-                                      : row[key]
-                                  }
-                                  className="h-8 px-1.5 text-[13px]"
-                                  maxLength={254}
-                                  readOnly={pending}
-                                  value={row[key]}
-                                  onChange={(event) => {
-                                    setFixes((previous) => ({
-                                      ...previous,
-                                      [index + "-" + key + "-" + mapping[key]]:
-                                        event.target.value,
-                                    }))
-                                    setError("")
-                                  }}
-                                />
-                              </TableCell>
-                            )
-                          })}
-                        </TableRow>
-                      )
-                    })}
-                  </TableBody>
-                </Table>
-                {maxPage > 0 && (
-                  <div className="flex flex-wrap justify-end gap-1 px-2 py-2">
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="ghost"
-                      disabled={page === 0}
-                      onClick={() => setPage(page - 1)}
-                    >
-                      이전
-                    </Button>
-                    <span className="min-w-10 py-1 text-center text-xs">
-                      {page + 1} / {maxPage + 1}
-                    </span>
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="ghost"
-                      disabled={page === maxPage}
-                      onClick={() => setPage(page + 1)}
-                    >
-                      다음
-                    </Button>
-                  </div>
-                )}
-              </div>
+                                        : "name@example.com처럼 입력해 주세요."}
+                                    </p>
+                                  )}
+                                </TableCell>
+                              )
+                            })}
+                          </TableRow>
+                        )
+                      })}
+                    </TableBody>
+                  </Table>
+                  {maxPage > 0 && (
+                    <div className="flex flex-wrap justify-end gap-1 px-2 py-2">
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant="ghost"
+                        disabled={page === 0}
+                        onClick={() => setPage(page - 1)}
+                      >
+                        이전
+                      </Button>
+                      <span className="min-w-10 py-1 text-center text-xs">
+                        {page + 1} / {maxPage + 1}
+                      </span>
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant="ghost"
+                        disabled={page === maxPage}
+                        onClick={() => setPage(page + 1)}
+                      >
+                        다음
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </>
             ) : (
               <p
                 id={id + "-mapping-issue"}
@@ -451,7 +476,7 @@ export default function Example({
                     "에 연결할 열을 선택해 주세요."}
               </p>
             )}
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
               <p role="status" className="text-xs text-muted-foreground">
                 {mappingReady
                   ? invalid

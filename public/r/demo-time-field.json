@@ -4,18 +4,20 @@
   "title": "TimeField",
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [
+    "lucide-react",
     "sonner"
   ],
   "registryDependencies": [
     "https://smlee.info/r/button.json",
     "https://smlee.info/r/date-picker.json",
+    "https://smlee.info/r/sml-daylight.json",
     "https://smlee.info/r/sonner.json",
     "https://smlee.info/r/use-toast-options.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/time-field.tsx",
-      "content": "\"use client\"\n\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\nimport { TimeField } from \"@/components/ui/date-picker\"\n\nexport default function Example() {\n  const toastOptions = useToastOptions()\n  return (\n    <form\n      className=\"grid w-full max-w-64 gap-3\"\n      onSubmit={(event) => {\n        event.preventDefault()\n        const time = new FormData(event.currentTarget).get(\"reminder\")\n        if (\n          typeof time !== \"string\" ||\n          !time ||\n          !event.currentTarget.checkValidity()\n        )\n          return\n        toast.success(`${time}에 알려드려요.`, toastOptions())\n      }}\n    >\n      <TimeField\n        label=\"알림 시간\"\n        name=\"reminder\"\n        defaultValue=\"09:30\"\n        required\n        min=\"08:00\"\n        max=\"22:00\"\n      />\n      <div className=\"flex items-center gap-2\">\n        <Button type=\"submit\" size=\"sm\">\n          적용\n        </Button>\n        <Button type=\"reset\" size=\"sm\" variant=\"ghost\">\n          초기화\n        </Button>\n      </div>\n    </form>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Bell, RotateCcw } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Button } from \"@/components/ui/button\"\nimport { TimeField } from \"@/components/ui/date-picker\"\nimport { Daylight } from \"@/components/sml/daylight\"\n\nconst initial = \"09:30\"\nconst clock = (n: number) => String(n).padStart(2, \"0\")\nconst minutes = Array.from(\n  { length: 14 * 60 + 1 },\n  (_, i) => clock(8 + Math.floor(i / 60)) + \":\" + clock(i % 60)\n)\n\nexport default function Example() {\n  const [time, setTime] = useState(initial)\n  const options = useToastOptions()\n  const index = minutes.indexOf(time)\n  return (\n    <form\n      className=\"@container grid w-full max-w-[37rem] gap-4\"\n      onReset={() => {\n        setTime(initial)\n        toast.dismiss(options().id)\n      }}\n      onSubmit={(e) => {\n        e.preventDefault()\n        if (index >= 0 && e.currentTarget.checkValidity())\n          toast.success(time + \"에 알려드려요.\", options())\n      }}\n    >\n      <Daylight\n        steps={minutes}\n        label=\"해를 밀어 알림 시간 조절\"\n        value={index < 0 ? null : index}\n        onChange={(i) => setTime(minutes[i])}\n      >\n        <span className=\"flex items-center gap-1.5 text-[15px] font-semibold\">\n          <Bell size={16} aria-hidden />\n          알림 시간\n        </span>\n      </Daylight>\n      <div className=\"flex min-w-0 flex-wrap items-end gap-2 px-1\">\n        <div className=\"min-w-28 flex-1 [&_label]:sr-only\">\n          <TimeField\n            name=\"reminder\"\n            label=\"알림 시간\"\n            value={time}\n            onChange={(e) => setTime(e.target.value)}\n            required\n            min=\"08:00\"\n            max=\"22:00\"\n          />\n        </div>\n        <Button\n          type=\"reset\"\n          variant=\"ghost\"\n          aria-label=\"초기화\"\n          className=\"size-11 p-0\"\n        >\n          <RotateCcw aria-hidden size={16} />\n        </Button>\n        <Button type=\"submit\" className=\"h-11 rounded-xl px-5\">\n          적용\n        </Button>\n      </div>\n    </form>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/time-field.tsx"
     }
@@ -23,28 +25,82 @@
   "meta": {
     "usage": [
       {
-        "name": "TimeField",
-        "path": "@/components/ui/date-picker",
+        "path": "@/components/sml/daylight",
+        "name": "Daylight",
         "props": [
+          "steps",
           "label",
+          "value",
+          "onChange"
+        ]
+      },
+      {
+        "path": "@/components/ui/date-picker",
+        "name": "TimeField",
+        "props": [
           "name",
-          "defaultValue",
+          "label",
+          "value",
+          "onChange",
           "required",
           "min",
           "max"
         ]
       },
       {
-        "name": "Button",
         "path": "@/components/ui/button",
+        "name": "Button",
         "props": [
           "type",
-          "size",
-          "variant"
+          "variant",
+          "aria-label",
+          "className"
         ]
       }
     ],
+    "implementation": "sml-daylight",
     "api": [
+      {
+        "name": "Daylight",
+        "path": "@/components/sml/daylight",
+        "fields": [
+          {
+            "name": "label",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "number | null",
+            "optional": false
+          },
+          {
+            "name": "steps",
+            "type": "readonly string[]",
+            "optional": false
+          },
+          {
+            "name": "onChange",
+            "type": "(index: number) => void",
+            "optional": false
+          },
+          {
+            "name": "blocked",
+            "type": "((index: number) => boolean)",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "TimeField",
         "path": "@/components/ui/date-picker",
@@ -212,31 +268,6 @@
           {
             "name": "title",
             "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

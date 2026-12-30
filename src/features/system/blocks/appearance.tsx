@@ -33,6 +33,7 @@ export default function Example({
   onChange?: (next: Appearance) => void
 } = {}) {
   const id = useId()
+  const [saved, setSaved] = useState(initialValue)
   const [settings, setSettings] = useState(initialValue)
   const { theme, color, reducedMotion } = settings
   const [checked, setChecked] = useState(true)
@@ -40,17 +41,16 @@ export default function Example({
   function change(patch: Partial<Appearance>) {
     const next = { ...settings, ...patch }
     setSettings(next)
-    onChange?.(next)
   }
   return (
     <section
       data-block-preview="appearance"
       aria-labelledby={id}
-      className="studio-block studio-block-padded max-w-[26rem] text-sm"
+      className="mx-auto w-full max-w-[30rem] min-w-0 py-4 text-sm [&_button]:min-h-11 [&_button]:motion-safe:transition-colors [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11"
     >
       <header className="mb-4 flex flex-wrap items-center justify-between gap-1">
-        <h3 id={id} className="text-base/6 font-semibold tracking-tight">
-          화면 설정
+        <h3 id={id} className="text-xl/7 font-semibold tracking-tight">
+          작업실 조명
         </h3>
         <Button
           type="button"
@@ -60,17 +60,39 @@ export default function Example({
             change(defaults)
             setChecked(true)
           }}
-          className="-me-2 text-muted-foreground"
+          className="text-muted-foreground"
         >
           <RotateCcw aria-hidden className="size-3.5" />
           기본값
         </Button>
       </header>
+      <ToggleGroup
+        type="single"
+        aria-label="화면 모드"
+        value={theme}
+        onValueChange={(value) => {
+          const choice = themes.find((t) => t.value === value)
+          if (choice) change({ theme: choice.value })
+        }}
+        spacing={1}
+        className="grid w-full grid-cols-3 gap-1 rounded-xl bg-muted/60 p-1"
+      >
+        {themes.map(({ value, label, Icon }) => (
+          <ToggleGroupItem
+            key={value}
+            value={value}
+            className="h-11 min-w-0 gap-1.5 rounded-[10px] bg-transparent px-1 text-sm text-muted-foreground hover:bg-transparent data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-sm"
+          >
+            <Icon aria-hidden className="size-3.5 @max-[16rem]:hidden" />
+            {label}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
       <div
         data-theme-preview={theme}
         data-ui-motion={reducedMotion ? "reduce" : undefined}
         className={
-          "mb-4 rounded-2xl border border-black/5 bg-[#f4f6fa] p-4 text-zinc-950 data-[theme-preview=dark]:border-white/10 data-[theme-preview=dark]:bg-[#22242c] data-[theme-preview=dark]:text-white [@media(prefers-color-scheme:dark)]:data-[theme-preview=system]:border-white/10 [@media(prefers-color-scheme:dark)]:data-[theme-preview=system]:bg-[#22242c] [@media(prefers-color-scheme:dark)]:data-[theme-preview=system]:text-white " +
+          "mt-3 rounded-[20px] bg-[#f4f6fa] p-5 text-zinc-950 data-[theme-preview=dark]:border-white/10 data-[theme-preview=dark]:bg-[#22242c] data-[theme-preview=dark]:text-white [@media(prefers-color-scheme:dark)]:data-[theme-preview=system]:border-white/10 [@media(prefers-color-scheme:dark)]:data-[theme-preview=system]:bg-[#22242c] [@media(prefers-color-scheme:dark)]:data-[theme-preview=system]:text-white " +
           (reducedMotion
             ? ""
             : "motion-safe:transition-colors motion-safe:duration-200")
@@ -82,7 +104,7 @@ export default function Example({
           aria-label="자료 정리 완료"
           aria-describedby={id + "-total"}
           onClick={() => setChecked((v) => !v)}
-          className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg text-start outline-offset-4 focus-visible:outline-2"
+          className="grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg text-start outline-offset-4 focus-visible:outline-2"
         >
           <span
             style={
@@ -99,9 +121,12 @@ export default function Example({
           </span>
           <span className="flex-1">
             <span className="block text-xs opacity-75">오늘 할 일</span>
-            <span className="block font-semibold">자료 정리</span>
+            <span className="block text-base font-semibold">자료 정리</span>
           </span>
-          <span id={id + "-total"} className="text-sm font-medium tabular-nums">
+          <span
+            id={id + "-total"}
+            className="text-2xl font-semibold tracking-tight tabular-nums"
+          >
             {count} / 6<span className="sr-only"> 완료</span>
           </span>
         </button>
@@ -120,29 +145,7 @@ export default function Example({
           ))}
         </div>
       </div>
-      <ToggleGroup
-        type="single"
-        aria-label="화면 모드"
-        value={theme}
-        onValueChange={(value) => {
-          const choice = themes.find((t) => t.value === value)
-          if (choice) change({ theme: choice.value })
-        }}
-        spacing={1}
-        className="grid w-full grid-cols-3 rounded-[14px] bg-muted p-1"
-      >
-        {themes.map(({ value, label, Icon }) => (
-          <ToggleGroupItem
-            key={value}
-            value={value}
-            className="h-9 min-w-0 gap-1.5 rounded-[10px] bg-transparent px-1 text-xs text-muted-foreground hover:bg-transparent data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-sm"
-          >
-            <Icon aria-hidden className="size-3.5 @max-[16rem]:hidden" />
-            {label}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 border-b border-border/60 py-3">
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-2 border-b border-border/60 py-4">
         <span className="font-medium">강조 색상</span>
         <ColorSwatchPicker
           size="sm"
@@ -165,6 +168,26 @@ export default function Example({
           checked={reducedMotion}
           onCheckedChange={(reducedMotion) => change({ reducedMotion })}
         />
+      </div>
+      <div className="mt-5 flex justify-end gap-2">
+        <Button
+          variant="ghost"
+          onClick={() => {
+            setSettings(saved)
+            setChecked(true)
+          }}
+        >
+          취소
+        </Button>
+        <Button
+          onClick={() => {
+            setSaved(settings)
+            onChange?.(settings)
+          }}
+          disabled={settings === saved}
+        >
+          적용하기
+        </Button>
       </div>
     </section>
   )

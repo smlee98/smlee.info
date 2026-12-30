@@ -31,6 +31,7 @@ export default function Example({
   const id = useId()
   const toastOptions = useToastOptions()
   const [choice, setChoice] = useState("")
+  const [sentences, setSentences] = useState<string[]>([])
   const [shown, show] = useState("A")
   const [ratings, rate] = useState<Record<string, "up" | "down" | null>>({})
   function choose(value: string) {
@@ -47,7 +48,7 @@ export default function Example({
         role="group"
         aria-label={"답변 " + answer.id + " 평가"}
         data-selected={selected}
-        className="flex h-full min-w-0 flex-col gap-3 rounded-2xl border border-border/80 p-4 transition-colors duration-200 data-[selected=true]:border-[var(--ui-action,var(--primary))]/50 data-[selected=true]:bg-[color-mix(in_oklab,var(--ui-action,var(--primary))_5%,var(--card))] motion-reduce:transition-none"
+        className="flex h-full min-w-0 flex-col gap-3 border-t border-border pt-3 transition-colors duration-200 data-[selected=true]:border-primary data-[selected=true]:bg-[color-mix(in_oklab,var(--ui-action,var(--primary))_5%,var(--card))] motion-reduce:transition-none"
       >
         <h4 className="text-sm font-semibold tracking-tight">{answer.title}</h4>
         <ChatMessage
@@ -60,8 +61,11 @@ export default function Example({
         <ChatMessageActions
           text={answer.text}
           feedback={ratings[answer.id] ?? null}
-          onFeedback={(value) =>
-            rate((previous) => ({ ...previous, [answer.id]: value }))
+          onFeedback={
+            choice
+              ? (value) =>
+                  rate((previous) => ({ ...previous, [answer.id]: value }))
+              : undefined
           }
           onCopySuccess={() =>
             toast.success("응답을 복사했어요.", toastOptions(answer.id))
@@ -98,13 +102,13 @@ export default function Example({
     <section
       data-block-preview="answer-comparison"
       aria-labelledby={id}
-      className="studio-block studio-block-padded max-w-[50rem] text-sm"
+      className="mx-auto w-full max-w-[46rem] min-w-0 py-4 text-sm [&_button]:min-h-11"
     >
       <header className="mb-4 flex items-center gap-2.5">
         <span className="studio-block-icon grid">
           <Columns2 className="size-4" aria-hidden />
         </span>
-        <h3 id={id} className="text-base/5 font-semibold tracking-tight">
+        <h3 id={id} className="text-xl/7 font-semibold tracking-tight">
           어떤 답변이 더 나은가요?
         </h3>
       </header>
@@ -115,6 +119,58 @@ export default function Example({
       <p className="mb-4 text-[13px]/5 break-keep text-muted-foreground">
         점검 시간과 송금 제한을 더 정확하게 전한 답변을 골라 보세요.
       </p>
+      <div className="mb-5 grid gap-4">
+        {[0, 1].map((index) => (
+          <div
+            key={index}
+            className="grid grid-cols-2 gap-3 border-b border-border pb-3"
+          >
+            {answers.map((answer) => {
+              const line = answer.text.split(". ")[index]
+              const selected = sentences.includes(line)
+              return (
+                <button
+                  key={answer.id}
+                  aria-pressed={selected}
+                  className="rounded-xl p-3 text-start text-[15px]/6 ring-ring focus-visible:ring-2 aria-pressed:bg-primary/10 aria-pressed:text-primary"
+                  onClick={() =>
+                    setSentences((old) =>
+                      selected
+                        ? old.filter((item) => item !== line)
+                        : [
+                            ...old.filter(
+                              (item) =>
+                                !answers.some(
+                                  (a) => a.text.split(". ")[index] === item
+                                )
+                            ),
+                            line,
+                          ]
+                    )
+                  }
+                >
+                  {line.replace(/\.$/, "")}.
+                </button>
+              )
+            })}
+          </div>
+        ))}
+      </div>
+      {sentences.length > 0 && (
+        <p
+          role="status"
+          className="mb-5 border-l-2 border-primary ps-3 text-[16px]/7"
+        >
+          {[0, 1]
+            .flatMap((index) =>
+              sentences.filter((line) =>
+                answers.some((a) => a.text.split(". ")[index] === line)
+              )
+            )
+            .map((line) => line.replace(/\.$/, "") + ".")
+            .join(" ")}
+        </p>
+      )}
       <RadioGroup
         aria-label="더 나은 답변"
         value={choice}

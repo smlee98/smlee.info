@@ -7,13 +7,13 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/display.json"
+    "https://smlee.info/r/display.json",
+    "https://smlee.info/r/sml-button.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/empty-state.tsx",
-      "content": "\"use client\"\n\nimport { useLayoutEffect, useRef, useState } from \"react\"\nimport { FilePlus, Search } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { EmptyState, ItemCard } from \"@/components/ui/display\"\n\nconst docs = [\n  { title: \"디자인 가이드\", description: \"팀 자료실\" },\n  { title: \"화면 점검 목록\", description: \"프로젝트 문서\" },\n]\nexport default function Example({\n  initialDocuments = docs,\n}: { initialDocuments?: typeof docs } = {}) {\n  const [documents, setDocuments] = useState(initialDocuments)\n  const [filtered, setFiltered] = useState(true)\n  const action = useRef<HTMLButtonElement>(null)\n  const restore = useRef(false)\n  useLayoutEffect(() => {\n    if (restore.current) {\n      restore.current = false\n      action.current?.focus({ preventScroll: true })\n    }\n  }, [filtered])\n  function filter(value: boolean) {\n    restore.current = true\n    setFiltered(value)\n  }\n  if (!documents.length)\n    return (\n      <EmptyState\n        icon={<FilePlus />}\n        title=\"아직 문서가 없어요\"\n        description=\"첫 문서를 만들어 시작해 보세요.\"\n        action={\n          <Button\n            size=\"sm\"\n            onClick={() => {\n              setDocuments([\n                { title: \"제목 없는 문서\", description: \"내 문서\" },\n              ])\n              filter(false)\n            }}\n          >\n            문서 만들기\n          </Button>\n        }\n      />\n    )\n  return filtered ? (\n    <EmptyState\n      icon={<Search />}\n      title=\"조건에 맞는 문서가 없어요\"\n      description=\"필터를 지우면 모든 문서를 볼 수 있어요.\"\n      action={\n        <Button ref={action} size=\"sm\" onClick={() => filter(false)}>\n          필터 지우기\n        </Button>\n      }\n    />\n  ) : (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <p role=\"status\" className=\"text-xs text-muted-foreground\">\n        문서 {documents.length}개\n      </p>\n      {documents.map((doc) => (\n        <ItemCard key={doc.title} {...doc} />\n      ))}\n      <Button\n        ref={action}\n        variant=\"ghost\"\n        size=\"sm\"\n        onClick={() => filter(true)}\n      >\n        필터 다시 적용\n      </Button>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useLayoutEffect, useRef, useState } from \"react\"\nimport { FilePlus, Search } from \"lucide-react\"\n\nimport { ItemCard } from \"@/components/ui/display\"\nimport { Button } from \"@/components/sml/button\"\n\nconst docs = [\n  { title: \"디자인 가이드\", description: \"팀 자료실\" },\n  { title: \"화면 점검 목록\", description: \"프로젝트 문서\" },\n]\nexport default function Example({\n  initialDocuments = docs,\n}: { initialDocuments?: typeof docs } = {}) {\n  const [documents, setDocuments] = useState(initialDocuments)\n  const [filtered, setFiltered] = useState(true)\n  const action = useRef<HTMLButtonElement>(null)\n  const search = useRef<HTMLInputElement>(null)\n  const restore = useRef(false)\n  useLayoutEffect(() => {\n    if (restore.current) {\n      restore.current = false\n      ;(action.current ?? search.current)?.focus({ preventScroll: true })\n    }\n  }, [filtered])\n  function filter(value: boolean) {\n    restore.current = true\n    setFiltered(value)\n  }\n  const [query, setQuery] = useState(\"회의록\")\n  const matches = documents.filter(\n    (doc) => !filtered || doc.title.includes(query)\n  )\n  return (\n    <div className=\"grid w-full max-w-80 gap-4\">\n      <div className=\"flex items-center justify-between gap-2\">\n        <strong className=\"text-lg\">내 문서</strong>\n        {documents.length > 0 && (\n          <Button\n            variant=\"ghost\"\n            onClick={() => {\n              setDocuments([])\n              setFiltered(false)\n            }}\n          >\n            비우기\n          </Button>\n        )}\n      </div>\n      {documents.length > 0 && (\n        <label className=\"flex min-h-11 items-center gap-2 rounded-xl bg-muted px-3\">\n          <Search aria-hidden className=\"size-4\" />\n          <input\n            ref={search}\n            aria-label=\"문서 검색\"\n            className=\"min-w-0 flex-1 bg-transparent text-sm\"\n            placeholder=\"문서 검색\"\n            value={filtered ? query : \"\"}\n            onChange={(e) => {\n              setQuery(e.target.value)\n              setFiltered(!!e.target.value)\n            }}\n          />\n        </label>\n      )}\n      <div className=\"grid gap-2\">\n        {matches.length ? (\n          matches.map((doc) => <ItemCard key={doc.title} {...doc} />)\n        ) : (\n          <div className=\"grid justify-items-start gap-2 py-3\">\n            <p role=\"status\" className=\"text-base font-semibold\">\n              {documents.length\n                ? \"조건에 맞는 문서가 없어요\"\n                : \"아직 문서가 없어요\"}\n            </p>\n            <Button\n              ref={action}\n              onClick={() => {\n                if (!documents.length)\n                  setDocuments([\n                    { title: \"제목 없는 문서\", description: \"내 문서\" },\n                  ])\n                filter(false)\n              }}\n            >\n              {documents.length ? (\n                \"필터 지우기\"\n              ) : (\n                <>\n                  <FilePlus />\n                  문서 만들기\n                </>\n              )}\n            </Button>\n          </div>\n        )}\n      </div>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/empty-state.tsx"
     }
@@ -21,63 +21,34 @@
   "meta": {
     "usage": [
       {
-        "name": "EmptyState",
-        "path": "@/components/ui/display",
-        "props": [
-          "icon",
-          "title",
-          "description",
-          "action"
-        ]
-      },
-      {
+        "path": "@/components/sml/button",
         "name": "Button",
-        "path": "@/components/ui/button",
         "props": [
-          "size",
+          "variant",
           "onClick",
-          "ref",
-          "variant"
+          "ref"
         ]
       },
       {
-        "name": "ItemCard",
         "path": "@/components/ui/display",
+        "name": "ItemCard",
         "props": [
           "key"
         ]
-      }
-    ],
-    "api": [
-      {
-        "name": "EmptyState",
-        "path": "@/components/ui/display",
-        "fields": [
-          {
-            "name": "title",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "description",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "action",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "icon",
-            "type": "ReactNode",
-            "optional": true
-          }
-        ]
       },
       {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
+        ]
+      }
+    ],
+    "implementation": "sml-button",
+    "api": [
+      {
         "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/sml/button",
         "fields": [
           {
             "name": "variant",
@@ -104,18 +75,8 @@
             "defaultValue": "false"
           },
           {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
             "name": "style",
             "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
             "optional": true
           },
           {
@@ -197,6 +158,23 @@
           {
             "name": "action",
             "type": "ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
             "optional": true
           }
         ]

@@ -1,35 +1,25 @@
-import { FloatingField } from "@/components/ui/floating-field"
+"use client"
+
+import { InputExample } from "@/components/sml/input-examples"
 
 export default function Example({
   variant = "default",
   invalid = false,
   readOnly = false,
-  disabled = false,
   size = "default",
+  disabled = false,
   clearable = true,
-}: {
-  variant?: "default" | "secondary"
-  invalid?: boolean
-  readOnly?: boolean
-  disabled?: boolean
-  size?: "default" | "sm" | "lg"
-  clearable?: boolean
-} = {}) {
+  ...props
+}: NonNullable<React.ComponentProps<typeof InputExample>> = {}) {
   return (
-    <div className="grid w-full max-w-64 gap-3">
-      <FloatingField
-        label="이름"
-        disabled={disabled}
-        className={[
-          size === "sm" ? "h-11!" : size === "lg" ? "h-14!" : "",
-          clearable ? "" : "[&>button]:hidden!",
-        ].join(" ")}
-        variant={variant}
-        aria-invalid={invalid}
-        readOnly={readOnly}
-        autoComplete="name"
-        defaultValue="이수현"
-      />
-    </div>
+    <InputExample
+      {...props}
+      variant={variant}
+      invalid={invalid}
+      readOnly={readOnly}
+      size={size}
+      disabled={disabled}
+      clearable={clearable}
+    />
   )
 }

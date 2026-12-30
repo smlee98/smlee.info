@@ -52,6 +52,7 @@ function WorkspaceDeletion({
   const title = useRef<HTMLHeadingElement>(null)
   const field = useRef<HTMLInputElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
+  const [reviewed, setReviewed] = useState(false)
   const [open, setOpen] = useState(false)
   const [text, setText] = useState("")
   const [status, setStatus] = useState<"idle" | "failed" | "deleted">("idle")
@@ -79,7 +80,7 @@ function WorkspaceDeletion({
     <section
       data-block-preview="delete-workspace"
       aria-labelledby={id}
-      className="studio-block studio-block-padded max-w-[42rem] text-sm"
+      className="mx-auto w-full max-w-[32rem] min-w-0 py-5 text-sm [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11"
     >
       {deleted ? (
         <div className="grid justify-items-start gap-3 py-3">
@@ -90,7 +91,7 @@ function WorkspaceDeletion({
             id={id}
             tabIndex={-1}
             ref={title}
-            className="text-base/6 font-semibold tracking-tight outline-none"
+            className="text-xl/7 font-semibold tracking-tight outline-none"
           >
             {onDelete ? "작업실을 삭제했어요" : "삭제 과정을 마쳤어요"}
           </h3>
@@ -122,13 +123,15 @@ function WorkspaceDeletion({
           <p className="mt-1 text-[13px]/5 break-keep text-muted-foreground">
             삭제하기 전에 영향을 받는 범위를 확인하세요.
           </p>
-          <div className="mt-5 grid items-center gap-5 @min-[34rem]:grid-cols-2 @min-[34rem]:gap-7">
-            <div className="rounded-2xl border border-border/70">
+          <div className="mt-6 grid gap-5">
+            <div className="border-y border-border py-3">
               <div className="flex items-center gap-2.5 border-b border-border/60 px-4 py-3">
                 <span className="grid size-8 shrink-0 place-items-center rounded-[10px] bg-muted">
                   <Layers3 size={16} aria-hidden />
                 </span>
-                <p className="font-semibold wrap-anywhere">{workspace.name}</p>
+                <p className="text-xl font-semibold wrap-anywhere">
+                  {workspace.name}
+                </p>
               </div>
               <dl className="grid grid-cols-2 divide-x divide-border/70 py-4">
                 <div className="px-4">
@@ -152,7 +155,21 @@ function WorkspaceDeletion({
               </dl>
             </div>
             <div>
-              <p className="mb-4 text-[13px]/5 break-keep">
+              <details
+                className="mb-5"
+                onToggle={(e) => {
+                  if (e.currentTarget.open) setReviewed(true)
+                }}
+              >
+                <summary className="min-h-11 cursor-pointer font-medium text-primary">
+                  삭제되는 범위 확인
+                </summary>
+                <p className="text-sm/6">
+                  작업실 문서 {workspace.documents}개와 공유 링크가 사라져요.
+                  멤버 {workspace.members}명의 작업실 접근 권한이 끝나요.
+                </p>
+              </details>
+              <p className="mb-4 text-[15px]/6 break-keep">
                 모든 멤버가 접근 권한을 잃어요. 삭제한 문서는{" "}
                 <strong>복구할 수 없어요.</strong>
               </p>
@@ -166,7 +183,7 @@ function WorkspaceDeletion({
                   }
                 }}
               >
-                <AlertDialogTrigger asChild>
+                <AlertDialogTrigger asChild disabled={!reviewed}>
                   <Button
                     type="button"
                     ref={trigger}
@@ -207,7 +224,7 @@ function WorkspaceDeletion({
                         event.preventDefault()
                     }}
                   >
-                    <label className="grid gap-2 text-sm">
+                    <label className="grid gap-2 border-y border-border py-5 text-sm">
                       <span className="wrap-anywhere">
                         아래 이름을 띄어쓰기까지 똑같이 입력해 주세요.{" "}
                         <strong id={id + "-name"}>{workspace.name}</strong>

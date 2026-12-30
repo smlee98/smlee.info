@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 
-import { ListView } from "@/components/ui/display"
 import { Input } from "@/components/ui/input"
+import { Button } from "@/components/sml/button"
 
 const items = [
   { id: "one", label: "김하늘", detail: "프로덕트 디자인" },
@@ -18,26 +18,58 @@ export default function Example() {
       .replaceAll(" ", "")
       .includes(query.trim().replaceAll(" ", ""))
   )
-  const selected = items.find((item) => item.id === value)
+  const [expanded, setExpanded] = useState(true)
   return (
-    <div className="grid w-full max-w-64 gap-2">
+    <div className="grid w-full max-w-80 gap-3">
       <Input
+        className="h-11 rounded-xl bg-muted/50"
         type="search"
         aria-label="팀원 검색"
         placeholder="이름이나 직무 검색"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
-      {visible.length ? (
-        <ListView items={visible} value={value} onValueChange={setValue} />
-      ) : (
-        <p className="px-2 py-5 text-center text-sm" role="status">
-          일치하는 팀원이 없어요.
-        </p>
+      <ul className="grid gap-1">
+        {items.map((item) => {
+          const selected = item.id === value
+          const shown = visible.includes(item)
+          return (
+            <li key={item.id} hidden={!shown && !selected}>
+              <Button
+                variant={selected ? "secondary" : "ghost"}
+                className="w-full justify-between"
+                aria-expanded={selected && expanded}
+                onClick={() => {
+                  setValue(item.id)
+                  setExpanded(!selected || !expanded)
+                }}
+              >
+                {item.label}
+                {!shown && (
+                  <span className="text-[13px] text-muted-foreground">
+                    선택한 팀원
+                  </span>
+                )}
+              </Button>
+              {selected && expanded && (
+                <p className="px-4 py-2 text-sm text-muted-foreground">
+                  {item.detail}
+                </p>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      {!visible.length && (
+        <div className="flex items-center justify-between gap-2">
+          <span role="status" className="text-sm">
+            검색 결과가 없어요.
+          </span>
+          <Button variant="ghost" onClick={() => setQuery("")}>
+            검색 지우기
+          </Button>
+        </div>
       )}
-      <output className="px-2 text-xs text-muted-foreground">
-        {selected?.label} 선택됨
-      </output>
     </div>
   )
 }

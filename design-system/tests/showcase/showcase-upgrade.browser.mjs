@@ -21,8 +21,16 @@ try {
     const role = (role, name) => page.getByRole(role, { name, exact: true })
     const button = (name) => role("button", name)
     const field = role("searchbox", "컴포넌트 검색")
+    await page.addInitScript(() => {
+      navigator.clipboard.writeText = async (text) => {
+        window.copiedText = text
+      }
+      navigator.clipboard.readText = async () => window.copiedText ?? ""
+    })
     const read = () => page.evaluate(() => navigator.clipboard.readText())
-    const code = page.locator("pre[data-example] code")
+    const code = page.locator(
+      ".showcase-doc-resources > .code-panel pre[data-example] code"
+    )
     const gallery = page.locator('[data-gallery-ready="true"]')
     const ready = () => gallery.waitFor()
     await page.goto(base, { waitUntil: "domcontentloaded" })
@@ -40,7 +48,7 @@ try {
     await buttonCaption.locator("mark").waitFor()
     await field.press("Escape")
     await field.fill("북마크")
-    const link = page.locator('[data-demo="bookmark-button"] .showcase-caption')
+    const link = page.locator('[data-demo="toggle-button"] .showcase-caption')
     await link.click()
     await page.waitForURL(
       (u) =>
@@ -48,15 +56,18 @@ try {
         u.searchParams.get("q") === "북마크"
     )
     await page.locator('[data-slot="doc-title"]').waitFor()
-    await role("region", "상세 문서").waitFor()
+    await role("region", "미리보기").waitFor()
     assert.equal(await button("즐겨찾기").count(), 0)
     await page
       .locator(".showcase-doc-stage")
       .getByRole("button", { name: "북마크" })
       .click()
-    await code.filter({ hasText: "useState(false)" }).waitFor()
+    await code.filter({ hasText: '"pressed": "false"' }).waitFor()
     await button("링크 복사").click()
-    await page.locator(".showcase-reset .lucide-check").waitFor()
+    await page
+      .getByRole("button", { name: "링크 복사" })
+      .locator(".lucide-check")
+      .waitFor()
     const share = new URL(await read())
     assert.equal(share.pathname, "/components/bookmark-button")
     assert.ok(share.searchParams.get("settings"))
@@ -65,9 +76,9 @@ try {
     await link.and(page.locator(":focus")).waitFor()
     assert.equal(await field.inputValue(), "북마크")
     await page.goto(share.href)
-    await code.filter({ hasText: "useState(false)" }).waitFor()
+    await code.filter({ hasText: '"pressed": "false"' }).waitFor()
     await button("예제 초기화").click()
-    await code.filter({ hasText: "useState(true)" }).waitFor()
+    await code.filter({ hasText: '"pressed": "true"' }).waitFor()
     await role("radio", "yarn").press("Space")
     await page.goto(base + "/copy-button")
     await ready()
@@ -75,11 +86,11 @@ try {
       .locator("code.showcase-doc-snippet")
       .filter({ hasText: "yarn dlx" })
       .waitFor()
-    const tab = role("tab", "use-copy-to-clipboard.ts")
+    const tab = role("tab", "copy-button.tsx")
     await tab.click()
     await code.locator(".source-line > span").first().waitFor()
     const raw = await code.textContent()
-    assert.match(raw, /useCopyToClipboard/)
+    assert.match(raw, /CopyExample as default/)
     await page
       .locator(".code-panel")
       .getByRole("button", { name: "코드 복사", exact: true })
@@ -104,7 +115,10 @@ try {
       .getByRole("textbox", { name: "복사할 문구" })
       .fill("private text /? ")
     await button("링크 복사").click()
-    await page.locator(".showcase-reset .lucide-check").waitFor()
+    await page
+      .getByRole("button", { name: "링크 복사" })
+      .locator(".lucide-check")
+      .waitFor()
     assert.equal(await read(), base + "/copy-button")
     await button("목록으로").click()
     await field.waitFor()
@@ -115,7 +129,8 @@ try {
       ]),
       [null, null]
     )
-    await link.click()
+    await field.clear()
+    await page.locator('[data-demo="button"] .showcase-caption').click()
     await page.locator("#component-heading").focus()
     const next = await page
       .locator('nav[aria-label="목록 순서로 이동"] a[rel=next]')

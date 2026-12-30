@@ -3,6 +3,7 @@
 import { useState } from "react"
 
 import { PointMap } from "@/components/ui/display"
+import { Button } from "@/components/sml/button"
 
 const points = [
   {
@@ -79,28 +80,113 @@ const sketch = (
       strokeWidth="3"
       className="stroke-white dark:stroke-zinc-600"
     />
-    <path
-      d="M75 48L85 56L105 51L121 57L132 65L159 71L174 67"
-      className="stroke-blue-600 dark:stroke-blue-400"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeDasharray="2 3"
-      fill="none"
-    />
   </svg>
 )
 export default function Example() {
   const [value, setValue] = useState("forest")
+  const [preview, setPreview] = useState<string>()
+  const highlighted = preview ?? value
+  const [mode, setMode] = useState<"walk" | "bike">("walk")
+  const location = points.findIndex((item) => item.id === highlighted)
+  const place = points[location]
+  const minutes = (mode === "walk" ? [8, 12, 26] : [3, 5, 10])[location]
+  const lengths = [0.6, 0.9, 1.95]
+  const routes = [
+    "M34 88 L44 60 L75 48",
+    "M34 88 L44 60 L75 48 L82 54",
+    "M34 88 L44 60 L75 48 L85 56 L105 51 L121 57 L132 65 L159 71 L174 67",
+  ]
   return (
-    <div className="w-full max-w-xl [&_[data-slot=map-view]]:aspect-[2/1] [&_[data-slot=map-view]]:h-auto">
-      <PointMap
-        points={points}
-        renderMap={() => sketch}
-        label="산책 장소 예시 지도"
-        value={value}
-        onValueChange={setValue}
-      />
+    <div className="grid w-full max-w-xl gap-4 [&_[data-slot=map-view]]:aspect-[2/1] [&_[data-slot=map-view]]:h-auto [&_[role=status]]:text-sm [&_ul_button]:min-h-11">
+      <div className="flex flex-wrap justify-between gap-3">
+        <div className="grid gap-1">
+          <span className="text-sm text-muted-foreground">
+            입구에서 {place.label}까지
+          </span>
+          <div className="flex items-baseline gap-2 tabular-nums">
+            <strong className="text-3xl font-semibold">
+              {minutes}
+              <span className="text-base">분</span>
+            </strong>
+            <span className="text-sm text-muted-foreground">
+              {lengths[location]}km
+            </span>
+          </div>
+        </div>
+        <div className="flex items-center gap-1">
+          <Button
+            variant={mode === "walk" ? "secondary" : "ghost"}
+            aria-pressed={mode === "walk"}
+            onClick={() => setMode("walk")}
+          >
+            도보
+          </Button>
+          <Button
+            variant={mode === "bike" ? "secondary" : "ghost"}
+            aria-pressed={mode === "bike"}
+            onClick={() => setMode("bike")}
+          >
+            자전거
+          </Button>
+        </div>
+      </div>
+      <div
+        onPointerMove={(event) => {
+          const pin = (event.target as Element).closest("button[aria-label]")
+          const place = points.find(
+            (item) => item.label === pin?.getAttribute("aria-label")
+          )
+          if (place) setPreview(place.id)
+        }}
+        onPointerLeave={() => setPreview(undefined)}
+      >
+        <PointMap
+          points={points}
+          renderMap={() => (
+            <>
+              {sketch}
+              <svg
+                aria-hidden
+                className="absolute inset-0 size-full"
+                viewBox="0 0 260 120"
+                preserveAspectRatio="none"
+              >
+                <path
+                  d={routes[location]}
+                  className="stroke-primary"
+                  fill="none"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle
+                  cx="34"
+                  cy="88"
+                  r="4"
+                  className="fill-background stroke-primary"
+                  strokeWidth="2"
+                />
+              </svg>
+            </>
+          )}
+          label="산책 장소 예시 지도"
+          value={highlighted}
+          onValueChange={(id) => {
+            setPreview(undefined)
+            setValue(id)
+          }}
+        />
+      </div>
+      <div className="flex items-center gap-2 text-sm">
+        <span className="shrink-0">입구</span>
+        <span className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+          <span
+            className="absolute inset-y-0 start-0 bg-primary"
+            style={{ width: (lengths[location] / lengths[2]) * 100 + "%" }}
+          />
+        </span>
+        <span>{place.label}</span>
+      </div>
     </div>
   )
 }

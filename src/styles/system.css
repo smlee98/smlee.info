@@ -162,10 +162,14 @@
   border-radius: var(--show-radius);
   padding: 20px 16px;
 }
+.featured-collection {
+  container-type: inline-size;
+}
 [data-ui-theme="featured"] .showcase-grid > li {
   align-self: start;
 }
 [data-ui-theme="featured"] .showcase-frame {
+  min-height: max(11.25rem, var(--show-height));
   /* The progress ring and the touch-sized slider share the reserved height. */
   padding-block: 12px;
   box-shadow: inset 0 0 0 1px var(--show-line);
@@ -189,12 +193,33 @@
   min-height: 330px;
 }
 .showcase-detail {
+  scroll-margin-block: calc(
+      var(--header-height) + var(--gallery-tab-height) + 12px
+    )
+    calc(82px + env(safe-area-inset-bottom));
   --ui-avatar-surface: var(--show-stage);
   background: var(--show-stage);
   min-height: 320px;
   padding: clamp(16px, 4vw, 36px);
   flex-direction: column;
 }
+@media (max-width: 480px) {
+  [data-slot="popover-content"][aria-label="색상 선택"]:has(
+      [data-slot="color-comparison"]
+    )
+    > div:first-child {
+    gap: 4px;
+    padding-block: 8px;
+  }
+
+  [data-slot="popover-content"][aria-label="기간 선택"]
+    [data-slot="date-field"]
+    input {
+    padding-inline: 4px;
+    letter-spacing: normal;
+  }
+}
+
 /* Keep chat composers compact in the gallery without limiting the full editor. */
 .showcase-frame [data-slot="prompt-input"] > textarea {
   resize: none;
@@ -202,6 +227,200 @@
   min-height: calc(2lh + 0.75rem);
   max-height: calc(5lh + 0.75rem);
 }
+
+/* Component index. The first interaction has room to move. Short controls share
+   its baseline, and the index below follows the size of the task. */
+.showcase-collection .showcase-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.35rem 1.75rem;
+}
+.showcase-collection .showcase-grid > li {
+  grid-column: auto;
+  min-width: 0;
+}
+.showcase-collection .showcase-grid:not([data-opening]) > li {
+  border-block-start: 1px solid var(--show-line);
+  padding-block-start: 5px;
+}
+.showcase-collection .showcase-grid:not([data-opening]) .showcase-caption {
+  padding-inline: 1px;
+}
+.showcase-collection .showcase-grid:not([data-opening]) .showcase-frame {
+  --ui-avatar-surface: var(--background);
+  background: transparent;
+  min-height: 10rem;
+  padding-inline: clamp(4px, 1cqw, 12px);
+}
+.showcase-collection
+  [data-size="small"]
+  > .showcase-frame:not([data-configurable="true"]) {
+  min-height: 8rem;
+  padding-block: 14px;
+}
+.showcase-collection .showcase-grid[data-opening] {
+  gap: 1rem clamp(1.5rem, 4.5cqw, 3.5rem);
+}
+.showcase-collection [data-opening] .showcase-frame {
+  background: var(--background);
+  border-radius: 0;
+  min-height: 9rem;
+  padding-inline: 0;
+  border-block-end: 1px solid var(--show-line);
+}
+.showcase-collection [data-opening] [data-demo="switch"] .showcase-frame {
+  padding-block: 30px;
+}
+.showcase-collection [data-opening] [data-demo="time-field"] .showcase-frame {
+  padding: 0 0 1.125rem;
+}
+.showcase-collection [data-opening] [data-demo="bottom-tab"] .showcase-frame {
+  background: var(--show-stage);
+  border-radius: var(--show-radius);
+  border: 0;
+  padding: 16px 6px;
+  min-height: 10rem;
+}
+.showcase-collection .showcase-caption {
+  justify-content: flex-start;
+  align-items: center;
+  padding-inline: 2px;
+  gap: 0.35rem;
+  font-size: 1rem;
+  font-weight: 620;
+}
+.showcase-collection .showcase-caption svg {
+  color: var(--muted-foreground);
+  transition: transform 180ms ease-out;
+}
+.showcase-collection .showcase-caption:hover svg {
+  transform: translate(2px, -2px);
+}
+.showcase-collection .showcase-heading {
+  margin-bottom: 1rem;
+  font-size: 1.35rem;
+}
+@container (min-width: 640px) {
+  .showcase-collection .showcase-grid:not([data-opening]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .showcase-collection
+    .showcase-grid:not([data-opening])
+    > [data-size="broad"] {
+    grid-column: span 2;
+  }
+  .showcase-collection .showcase-grid[data-opening] {
+    grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 1fr);
+    grid-template-rows: 1fr 1fr;
+  }
+  .showcase-collection .showcase-grid[data-opening] > li:first-child {
+    grid-row: span 2;
+  }
+}
+@container (min-width: 940px) {
+  .showcase-collection .showcase-grid:not([data-opening]) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .showcase-collection .showcase-grid:not([data-opening]) > li {
+    grid-column: span 2;
+  }
+  .showcase-collection
+    .showcase-grid:not([data-opening])
+    > [data-size="broad"] {
+    grid-column: span 3;
+  }
+  .showcase-collection
+    .showcase-grid:not([data-opening])
+    > [data-size="regular"]:has(+ [data-size="broad"]) {
+    grid-column: span 3;
+  }
+  .showcase-collection
+    .showcase-grid:not([data-opening])
+    > [data-size="broad"]:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+.example-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 4px 0 16px;
+}
+.example-switcher > a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  max-width: 100%;
+  padding: 6px 12px;
+  overflow-wrap: anywhere;
+  color: var(--muted-foreground);
+  font-weight: 550;
+  font-size: 0.9rem;
+  border-radius: 12px;
+}
+.example-switcher > a[aria-current],
+.example-switcher > a:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.example-switcher > a[aria-current] {
+  font-weight: 700;
+}
+.example-switcher > a:focus-visible,
+.directory-jump:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.surface-directory {
+  scroll-margin-top: var(--gallery-scroll-offset);
+  padding-block: clamp(2rem, 5vw, 4rem) 2rem;
+}
+.surface-directory h2 {
+  font-size: 1.3rem;
+  letter-spacing: -0.03em;
+  font-weight: 650;
+  margin-bottom: 1rem;
+}
+.surface-directory > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0 2rem;
+}
+.surface-directory a.showcase-caption {
+  align-items: center;
+  border-radius: 0;
+  border-top: 1px solid var(--show-line);
+  padding: 18px 0;
+  justify-content: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.surface-directory svg {
+  flex: none;
+}
+.surface-directory svg:last-child {
+  margin-inline-start: auto;
+  color: var(--muted-foreground);
+}
+.directory-jump {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 520;
+  color: var(--muted-foreground);
+  width: fit-content;
+  min-height: 36px;
+  margin: -12px 0 0 auto;
+}
+.directory-jump:hover {
+  color: var(--foreground);
+}
+@media (prefers-reduced-motion: reduce) {
+  .showcase-collection .showcase-caption:hover svg {
+    transform: none;
+  }
+}
+
 /* Reserve the shape of the scene, not a row of identical activity dots. */
 [data-preview-loading] {
   display: block;

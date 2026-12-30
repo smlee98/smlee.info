@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sml-daily-work",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/display.json",
+    "https://smlee.info/r/sml-button.json",
+    "https://smlee.info/r/studio-primitives.json",
+    "https://smlee.info/r/use-pending-focus.json",
+    "https://smlee.info/r/use-single-request.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/sml/daily-work.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { usePendingFocus } from \"@/hooks/use-pending-focus\"\nimport { useSingleRequest } from \"@/hooks/use-single-request\"\nimport { Widget } from \"@/components/ui/display\"\nimport { Button } from \"@/components/sml/button\"\n\nexport type Snapshot = { time: string; done: number; total: number }\n\nexport function DailyWork({ load }: { load?: () => Promise<Snapshot> } = {}) {\n  const [data, setData] = useState<Snapshot>({\n    time: \"09:40\",\n    done: 3,\n    total: 5,\n  })\n  const [failed, setFailed] = useState(false)\n  const { pending, run } = useSingleRequest()\n  const rememberFocus = usePendingFocus(pending)\n  async function refresh() {\n    const result = await run(async () => {\n      if (load) return load()\n      await new Promise((resolve) => setTimeout(resolve, 520))\n      if (!failed && data.done === 3) throw new Error(\"연결이 끊겼어요.\")\n      const [h, m] = data.time.split(\":\").map(Number)\n      const time = new Date(2000, 0, 1, h, m + 5)\n      return {\n        time:\n          String(time.getHours()).padStart(2, \"0\") +\n          \":\" +\n          String(time.getMinutes()).padStart(2, \"0\"),\n        done: Math.min(data.done + 1, data.total),\n        total: data.total,\n      }\n    })\n    if (!result) return\n    setFailed(!result.ok)\n    if (result.ok) setData(result.value)\n  }\n  return (\n    <div className=\"w-full max-w-80\">\n      <Widget\n        title=\"오늘의 작업\"\n        keepContent\n        status={pending ? \"loading\" : failed ? \"error\" : \"ready\"}\n        action={\n          <Button\n            variant=\"secondary\"\n            size=\"default\"\n            disabled={pending}\n            onClick={(e) => {\n              rememberFocus(e.currentTarget)\n              void refresh()\n            }}\n          >\n            {failed ? \"다시 시도\" : \"새로고침\"}\n          </Button>\n        }\n      >\n        <div className=\"grid gap-2 pb-2\">\n          <span className=\"text-xs text-muted-foreground tabular-nums\">\n            {data.time} 기준\n          </span>\n          <p className=\"text-sm\">\n            {data.total\n              ? \"할 일 \" +\n                data.total +\n                \"개 중 \" +\n                data.done +\n                \"개를 완료했어요.\"\n              : \"오늘은 할 일이 없어요.\"}\n          </p>\n          {data.total > 0 && (\n            <div className=\"flex gap-1\" aria-hidden>\n              {Array.from({ length: data.total }, (_, i) => (\n                <span\n                  key={i}\n                  className={\n                    i < data.done\n                      ? \"h-1.5 flex-1 rounded-full bg-[var(--ui-action,var(--primary))]\"\n                      : \"h-1.5 flex-1 rounded-full bg-muted\"\n                  }\n                />\n              ))}\n            </div>\n          )}\n        </div>\n      </Widget>\n    </div>\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@components/sml/daily-work.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

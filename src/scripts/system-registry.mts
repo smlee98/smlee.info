@@ -3,6 +3,8 @@ import { parse, type Container } from "postcss"
 import { registrySchema, type Registry } from "shadcn/schema"
 import ts from "typescript"
 
+import { usedComponents } from "../features/system/data/block-usage"
+import { docs } from "../features/system/data/documents"
 import { patterns } from "../features/system/data/showcase"
 import { getRegistryItemUrl, toasterSetup } from "../utils/registry"
 import { createPublicApi } from "./public-api.js"
@@ -10,7 +12,7 @@ import { createPublicApi } from "./public-api.js"
 // Extract only props actually used in the public example, not the entire UI API.
 // Keeping this in the build avoids shipping a TSX parser to the browser.
 function exampleUsage(source: ts.SourceFile) {
-  const modules = new Map<string, string>()
+  const modules = new Map<string, { path: string; name: string }>()
   for (const statement of source.statements) {
     if (
       !ts.isImportDeclaration(statement) ||
@@ -25,7 +27,11 @@ function exampleUsage(source: ts.SourceFile) {
       !ts.isNamedImports(names)
     )
       continue
-    for (const member of names.elements) modules.set(member.name.text, path)
+    for (const member of names.elements)
+      modules.set(member.name.text, {
+        path,
+        name: (member.propertyName ?? member.name).text,
+      })
   }
   const usage = new Map<string, Set<string>>()
   function collect(node: ts.Node) {
@@ -44,8 +50,7 @@ function exampleUsage(source: ts.SourceFile) {
   }
   collect(source)
   return Array.from(usage, ([name, props]) => ({
-    name,
-    path: modules.get(name)!,
+    ...modules.get(name)!,
     props: [...props],
   }))
 }
@@ -152,6 +157,10 @@ export function systemRegistry() {
       registryDependencies: [getRegistryItemUrl(primitives)],
       css: css(parse(read("src/styles/" + name + ".css"))),
     })
+  // A public route can be a narrow adapter for a shared SML implementation.
+  // Follow the same imports used for installation, including re-exports.
+  const usageByName = new Map<string, ReturnType<typeof exampleUsage>>()
+  const toasts = new Set<string>()
   function visit(
     name: string,
     path: string,
@@ -161,6 +170,8 @@ export function systemRegistry() {
     if (names.has(name)) return
     names.add(name)
     const source = ts.createSourceFile(path, read(path), ts.ScriptTarget.Latest)
+    const nested: ReturnType<typeof exampleUsage> = []
+    let implementation: string | undefined
     const packages = new Set<string>()
     const dependencies = new Set<string>()
     if (name.startsWith("demo-block-"))
@@ -208,6 +219,11 @@ export function systemRegistry() {
           base + (existsSync(base + ".tsx") ? ".tsx" : ".ts"),
           from.startsWith("@/hooks/") ? "registry:hook" : "registry:ui"
         )
+        if (from.startsWith("@/components/sml/")) {
+          implementation ??= dep
+          nested.push(...(usageByName.get(dep) ?? []))
+          if (toasts.has(dep)) toasts.add(name)
+        }
         dependencies.add(getRegistryItemUrl(dep))
       } else {
         if (from.startsWith(".") || from.startsWith("@/"))
@@ -221,7 +237,33 @@ export function systemRegistry() {
       }
     }
     // A hosted demo needs one layout-level receiver, not a Toaster per card.
-    const needsToaster = kind === "registry:block" && packages.has("sonner")
+    if (packages.has("sonner")) toasts.add(name)
+    const needsToaster = kind === "registry:block" && toasts.has(name)
+    const merged = new Map<string, ReturnType<typeof exampleUsage>[number]>()
+    for (const entry of [...exampleUsage(source), ...nested]) {
+      const key = entry.path + "#" + entry.name
+      const previous = merged.get(key)
+      merged.set(
+        key,
+        previous
+          ? {
+              ...entry,
+              props: [...new Set([...previous.props, ...entry.props])],
+            }
+          : entry
+      )
+    }
+    const all = [...merged.values()]
+    usageByName.set(name, all)
+    const roots = all.filter((component) => usedComponents([component]).length)
+    const usage = name.startsWith("demo-block-")
+      ? all.filter((entry) =>
+          roots.some(
+            (root) =>
+              root.path === entry.path && entry.name.startsWith(root.name)
+          )
+        )
+      : all
     if (needsToaster) {
       visit("sonner", "src/components/ui/sonner.tsx", "registry:ui")
       dependencies.add(getRegistryItemUrl("sonner"))
@@ -240,7 +282,7 @@ export function systemRegistry() {
       title,
       type: kind,
       ...(kind === "registry:block" && {
-        meta: { usage: exampleUsage(source) },
+        meta: { usage, implementation },
         ...(needsToaster && { docs: toasterSetup }),
       }),
       files: [{ path, type, target }],
@@ -248,7 +290,10 @@ export function systemRegistry() {
       registryDependencies: [...dependencies].sort(),
     })
   }
-  for (const { slug, name } of catalog)
+  for (const { slug, name } of [
+    ...catalog,
+    ...Object.entries(docs).map(([slug, name]) => ({ slug, name })),
+  ])
     visit(
       "demo-" + slug,
       "src/features/system/examples/" + slug + ".tsx",
@@ -278,6 +323,10 @@ export function systemRegistry() {
       "registry:block",
       block.name
     )
+  // Direct installs of these two public primitives predate the shared
+  // foundation examples. They no longer occur in the demo import graph.
+  for (const name of ["surface", "typography-text"])
+    visit(name, "src/components/ui/" + name + ".tsx", "registry:ui")
   // Legacy install names resolve the implementation without writing into @ui.
   for (const [name, target] of Object.entries({
     switch: "sml-switch",

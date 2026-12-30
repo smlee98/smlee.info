@@ -29,8 +29,8 @@ async function check(width, colorScheme) {
   p.setDefaultTimeout(10000)
   const click = (locator) => (compact ? locator.tap() : locator.click())
   async function open(slug) {
-    await p.goto(site + "/components/blocks?component=block-" + slug, {
-      waitUntil: "domcontentloaded",
+    await p.goto(site + "/components/blocks/" + slug, {
+      waitUntil: "domcontentloaded",timeout:40000,
     })
     const panel = p.locator('[data-block-preview="' + slug + '"]')
     await panel.waitFor()
@@ -99,6 +99,8 @@ async function check(width, colorScheme) {
   await click(button(dialog, "로그아웃"))
   await phone.waitFor({ state: "detached" })
   await devices.getByText("3대").waitFor()
+  await devices.getByText("로그아웃됨").waitFor()
+  await button(devices, "되돌리기").waitFor()
   await button(devices, "Windows PC 로그아웃")
     .and(p.locator(":focus"))
     .waitFor()
@@ -144,6 +146,8 @@ async function check(width, colorScheme) {
 
   const workspace = await open("delete-workspace")
   const trigger = button(workspace, "작업실 삭제하기")
+  assert.equal(await trigger.isDisabled(), true)
+  await click(workspace.getByText("삭제되는 범위 확인"))
   await click(trigger)
   const field = dialog.getByRole("textbox", { name: "삭제할 작업실 이름" })
   await field.and(p.locator(":focus")).waitFor()

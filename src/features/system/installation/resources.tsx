@@ -24,6 +24,7 @@ export function Resources({
   const [files, setFiles] = useState<SourceFile[]>([])
   const [usage, setUsage] = useState<Usage[]>([])
   const [api, setApi] = useState<PublicApi[]>([])
+  const [moduleName, setModuleName] = useState<string>()
   const implementation = usage.find((entry) =>
     entry.path.endsWith("/" + item.slug)
   )
@@ -37,12 +38,13 @@ export function Resources({
         return r.json() as Promise<{
           files: SourceFile[]
           docs?: string
-          meta?: { usage: Usage[]; api?: PublicApi[] }
+          meta?: { usage: Usage[]; api?: PublicApi[]; implementation?: string }
         }>
       })
       .then((data) => {
         const content = data.files[0]?.content
         if (!content) throw new Error("빈 예제")
+        setModuleName(data.meta?.implementation)
         setInstallNote(data.docs)
         setCode(content)
         setFiles(data.files.slice(1))
@@ -75,9 +77,10 @@ export function Resources({
       <ExamplePanel
         files={files}
         registry={
-          implementation?.path.startsWith("@/components/sml/")
+          moduleName ??
+          (implementation?.path.startsWith("@/components/sml/")
             ? "sml-" + item.slug
-            : implementation && item.slug
+            : implementation && item.slug)
         }
         code={code}
         retry={() => {

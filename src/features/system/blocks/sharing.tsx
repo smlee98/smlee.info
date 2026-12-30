@@ -36,6 +36,7 @@ export default function Example({
 } = {}) {
   const id = useId()
   const [grants, setGrants] = useState(initial)
+  const [before, setBefore] = useState<Grant[]>(initial)
   const [chosen, setChosen] = useState<string[]>([])
   const [lookup, setLookup] = useState("")
   const [role, setRole] = useState<Role>("viewer")
@@ -87,6 +88,7 @@ export default function Example({
     }
     returnToSearch.current = next.length !== grants.length
     if (next.length > grants.length) setChosen([])
+    setBefore(grants)
     setGrants(next)
     toast.success(message)
   }
@@ -111,12 +113,12 @@ export default function Example({
     <section
       aria-labelledby={id}
       data-block-preview="sharing"
-      className="studio-block max-w-[26rem] p-4 @min-[21rem]:p-5"
+      className="mx-auto w-full max-w-[34rem] min-w-0 py-4 [&_button]:min-h-11 [&_input]:min-h-11 [&_li]:flex-wrap"
     >
       <header className="flex items-start justify-between gap-1.5 border-b border-border/65 pb-3">
         <div>
           <p className="text-xs/4 text-muted-foreground">문서 · 배포 노트</p>
-          <h3 id={id} className="text-base/5 font-semibold tracking-tight">
+          <h3 id={id} className="text-xl/7 font-semibold tracking-tight">
             공유 대상 설정
           </h3>
         </div>
@@ -132,6 +134,22 @@ export default function Example({
           ))}
         </AvatarGroup>
       </header>
+      <div className="py-4 text-[15px]/6" aria-live="polite">
+        {grants.map((g) => (
+          <p key={g.person}>
+            {person(g.person)?.label}님은 배포 노트를{" "}
+            {g.role === "editor" ? "읽고 수정할" : "읽을"} 수 있어요.
+          </p>
+        ))}
+        {before !== grants && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            변경 전 ·{" "}
+            {before
+              .map((g) => person(g.person)?.label + " " + roleName[g.role])
+              .join(", ") || "소유자만"}
+          </p>
+        )}
+      </div>
       <form onSubmit={add} className="grid gap-2 py-3">
         <div ref={search} className="min-w-0 [&>div]:max-w-none">
           <Combobox
@@ -231,7 +249,7 @@ export default function Example({
                   {person(g.person)?.label.slice(-2)}
                 </AvatarFallback>
               </Avatar>
-              <span className="min-w-0 flex-1 basis-10 text-sm font-medium break-keep">
+              <span className="min-w-0 flex-1 basis-16 text-sm font-medium break-keep">
                 {person(g.person)?.label}
               </span>
               <div className="ms-auto flex items-center justify-end gap-1">
@@ -297,7 +315,7 @@ export default function Example({
       <footer className="mt-1 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/55 p-2.5">
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Lock aria-hidden size={13} />
-          초대한 사람만 열 수 있어요.
+          초대를 수락한 사람만 열 수 있어요.
         </span>
         <Button
           type="button"

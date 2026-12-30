@@ -173,7 +173,9 @@ export function useGalleryNavigation(
   const previous = useRef({ tab, detail })
   const returnTarget = useRef<HTMLElement | null>(null)
   const selectedTab = useRef<Exhibit | undefined>(undefined)
-  const openedFromList = useRef<string | undefined>(undefined)
+  const openedFromList = useRef<{ slug: string; tab: Exhibit } | undefined>(
+    undefined
+  )
   const pending = useRef<PendingFilter | null>(null)
   const params = new URLSearchParams()
   if (group) params.set("group", group)
@@ -208,7 +210,8 @@ export function useGalleryNavigation(
   useLayoutEffect(() => {
     // Only a route commit can invalidate the launch. A list's pending paint
     // may run after Enter captured the card and before the detail arrives.
-    if (openedFromList.current !== detail) openedFromList.current = undefined
+    if (openedFromList.current?.slug !== detail)
+      openedFromList.current = undefined
 
     // nuqs resolves (rather than rejects) cancelled writes on history traversal.
     // Browser Back must win over any destination waiting for a filter change.
@@ -227,9 +230,12 @@ export function useGalleryNavigation(
   }, [tab, detail])
 
   function remember(opened?: string) {
-    openedFromList.current = opened
+    openedFromList.current = opened ? { slug: opened, tab } : undefined
     if (!detail && gallery.current) {
-      positions.current.set(tab, capture(gallery.current, filters, opened))
+      positions.current.set(
+        tab,
+        capture(gallery.current, filters, opened && (ownerOf(opened) ?? opened))
+      )
     }
   }
 
@@ -261,7 +267,9 @@ export function useGalleryNavigation(
           ? "?" + new URLSearchParams({ q })
           : ""
         : filters
-    return (detailPath(destination, slug) + search) as Route
+    const base = detailPath(destination, slug)
+    return (base +
+      (base.includes("?") ? search.replace("?", "&") : search)) as Route
   }
 
   function open(
@@ -288,10 +296,12 @@ export function useGalleryNavigation(
   }
 
   function back() {
-    const saved = positions.current.get(tab)
+    // A component search can open a task whose detail lives on the blocks tab.
+    const launch = openedFromList.current
+    const saved = launch && positions.current.get(launch.tab)
     if (
-      openedFromList.current === detail &&
-      saved?.opened === detail &&
+      launch?.slug === detail &&
+      saved?.opened === (detail && (ownerOf(detail) ?? detail)) &&
       saved?.filters === filters
     ) {
       router.back()
@@ -353,9 +363,10 @@ export function useGalleryNavigation(
         saved?.filters === filters && (!returning || saved.opened === returning)
       cleanup = matching ? restore(root, saved) : undefined
       if (returning) {
-        const caption = cardFor(root, returning)?.querySelector<HTMLElement>(
-          ".showcase-caption"
-        )
+        const card = cardFor(root, returning)
+        const caption = card?.matches(".showcase-caption")
+          ? card
+          : card?.querySelector<HTMLElement>(".showcase-caption")
         if (caption) {
           if (!matching || saved.width !== root.clientWidth)
             caption.scrollIntoView({ block: "center", behavior: "instant" })

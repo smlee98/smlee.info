@@ -5,12 +5,12 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-slider.json"
+    "https://smlee.info/r/sml-slider-examples.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/slider.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Slider } from \"@/components/sml/slider\"\n\nexport default function Example({\n  step = 1,\n  disabled = false,\n}: { step?: 1 | 2 | 5 | 10; disabled?: boolean } = {}) {\n  const [selection, setValues] = useState([20, 68])\n  const lower = Math.min(100 - step, Math.round(selection[0] / step) * step)\n  const values = [\n    lower,\n    Math.max(lower + step, Math.round(selection[1] / step) * step),\n  ]\n  return (\n    <div className=\"grid w-full max-w-56 gap-7\">\n      <div className=\"flex justify-between text-sm\">\n        <span className=\"inline-flex items-center gap-2\">\n          밝기 범위\n          <span\n            aria-hidden\n            className=\"flex overflow-hidden rounded-full ring-1 ring-foreground/10\"\n          >\n            {values.map((light, index) => (\n              <span\n                key={index}\n                className=\"h-4 w-2\"\n                style={{ backgroundColor: \"hsl(213 90% \" + light + \"%)\" }}\n              />\n            ))}\n          </span>\n        </span>\n        <output className=\"font-semibold tabular-nums\">\n          {values.join(\"–\")}%\n        </output>\n      </div>\n      <Slider\n        step={step}\n        minStepsBetweenThumbs={1}\n        formatValueText={(value) => value + \"%\"}\n        disabled={disabled}\n        value={values}\n        onValueChange={setValues}\n        labels={[\"최소 밝기\", \"최대 밝기\"]}\n      />\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { SliderExample } from \"@/components/sml/slider-examples\"\n\nexport default function Example({\n  step = 1,\n  disabled = false,\n  ...props\n}: NonNullable<React.ComponentProps<typeof SliderExample>> = {}) {\n  return <SliderExample {...props} step={step} disabled={disabled} />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/slider.tsx"
     }
@@ -18,8 +18,16 @@
   "meta": {
     "usage": [
       {
-        "name": "Slider",
+        "path": "@/components/sml/slider-examples",
+        "name": "SliderExample",
+        "props": [
+          "step",
+          "disabled"
+        ]
+      },
+      {
         "path": "@/components/sml/slider",
+        "name": "Slider",
         "props": [
           "step",
           "minStepsBetweenThumbs",
@@ -27,11 +35,40 @@
           "disabled",
           "value",
           "onValueChange",
-          "labels"
+          "labels",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/table",
+        "name": "PropertyTable",
+        "props": [
+          "subject",
+          "property",
+          "rows"
         ]
       }
     ],
+    "implementation": "sml-slider-examples",
     "api": [
+      {
+        "name": "SliderExample",
+        "path": "@/components/sml/slider-examples",
+        "fields": [
+          {
+            "name": "step",
+            "type": "1 | 2 | 5 | 10",
+            "optional": true,
+            "defaultValue": "1"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          }
+        ]
+      },
       {
         "name": "Slider",
         "path": "@/components/sml/slider",
@@ -106,6 +143,11 @@
             "optional": true
           },
           {
+            "name": "style",
+            "type": "CSSProperties",
+            "optional": true
+          },
+          {
             "name": "asChild",
             "type": "boolean",
             "optional": true
@@ -144,6 +186,27 @@
             "name": "ref",
             "type": "Ref<HTMLSpanElement>",
             "optional": true
+          }
+        ]
+      },
+      {
+        "name": "PropertyTable",
+        "path": "@/components/ui/table",
+        "fields": [
+          {
+            "name": "subject",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "property",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "rows",
+            "type": "readonly { label: string; control: React.ReactNode; }[]",
+            "optional": false
           }
         ]
       }

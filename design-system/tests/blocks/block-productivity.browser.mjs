@@ -184,6 +184,8 @@ try {
     await click(button(explorer, "자료"))
     await button(explorer, "공유 문서").waitFor()
     const notes = await open("notes")
+    await notes.getByText(/첫 저장은 실패해요/).waitFor()
+    assert.equal(await notes.getByText(/다시 저장/).count(), 0)
     await click(notes.getByRole("radio", { name: "텍스트" }))
     const body = notes.getByRole("textbox", { name: "메모 본문" })
     await body.fill("**검토할 초안**\n\n내용을 유지해요.")
@@ -193,10 +195,19 @@ try {
       .getByText(/그대로예요/)
       .waitFor()
     assert.match(await body.inputValue(), /초안/)
+    await notes.getByRole("alert").getByText("저장하지 못했어요.").waitFor()
+    assert.equal(await button(notes, "다시 저장").count(), 1)
+    assert.equal(await notes.getByText(/첫 저장은 실패해요/).count(), 0)
     await shot(notes, "notes-error")
     await click(button(notes, "다시 저장"))
     await expectToast(notes, "메모를 저장했어요.")
     await notes.getByText("최신본", { exact: true }).waitFor()
+    assert.equal(
+      await notes
+        .getByText(/첫 저장은 실패해요|다시 저장해 주세요|저장하지 못했어요/)
+        .count(),
+      0
+    )
     await click(notes.getByRole("radio", { name: "서식 편집" }))
     await notes
       .getByRole("textbox", { name: "메모 본문" })

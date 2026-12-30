@@ -3,7 +3,6 @@
 import { useId, useState } from "react"
 import { ListFilter } from "lucide-react"
 
-import { BarChart } from "@/components/ui/chart"
 import {
   Select,
   SelectContent,
@@ -76,7 +75,7 @@ export default function Example({
     <section
       data-block-preview="funnel"
       aria-labelledby={id}
-      className="studio-block max-w-[54rem] text-sm"
+      className="mx-auto w-full max-w-[52rem] min-w-0 text-sm [&_button]:min-h-11"
     >
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 px-4 py-4 @min-[36rem]:px-6">
         <div>
@@ -85,7 +84,7 @@ export default function Example({
               {cohort}
             </p>
           )}
-          <h3 id={id} className="text-base font-semibold tracking-tight">
+          <h3 id={id} className="text-xl font-semibold tracking-tight">
             가입 전환 단계
           </h3>
         </div>
@@ -123,16 +122,39 @@ export default function Example({
               {num.format(stats.visits)}명 중 {num.format(stats.joined)}명
             </span>
           </div>
-          <BarChart
-            plotWidth={218}
-            key={stats.label}
-            data={data}
-            series={[{ key: "people", label: "인원" }]}
-            unit="명"
-            title="단계별 인원"
-            showLegend={false}
-            className="mx-auto max-w-[23rem] gap-0 border-0 bg-transparent p-0 [&_figcaption]:sr-only"
-          />
+          <div className="mt-6 grid gap-2">
+            {data.map((stage, index) => {
+              const total = Math.max(1, stats.visits)
+              const lost =
+                stage.people - (data[index + 1]?.people ?? stage.people)
+              return (
+                <div key={stage.label} className="grid gap-1">
+                  <div className="flex items-baseline justify-between">
+                    <span className="font-medium">
+                      {stage.label} {num.format(stage.people)}명
+                    </span>
+                    {lost > 0 && (
+                      <span className="text-xs text-muted-foreground">
+                        이탈 {num.format(lost)}명
+                      </span>
+                    )}
+                  </div>
+                  <div aria-hidden className="flex h-5 gap-0.5">
+                    <span
+                      className="rounded-sm bg-primary duration-200 motion-safe:transition-[width]"
+                      style={{
+                        width: ((stage.people - lost) / total) * 100 + "%",
+                      }}
+                    />
+                    <span
+                      className="rounded-sm bg-muted-foreground/25"
+                      style={{ width: (lost / total) * 100 + "%" }}
+                    />
+                  </div>
+                </div>
+              )
+            })}
+          </div>
         </div>
         <div className="min-w-0">
           <Table
@@ -169,6 +191,19 @@ export default function Example({
               })}
             </TableBody>
           </Table>
+          <div className="mt-5 grid gap-1.5">
+            {devices.map((d) => (
+              <button
+                key={d.label}
+                onClick={() => setDevice(d.label)}
+                aria-pressed={device === d.label}
+                className="flex justify-between gap-2 rounded-xl px-2 py-2 ring-ring focus-visible:ring-2 aria-pressed:bg-muted"
+              >
+                <span>{d.label}</span>
+                <span className="tabular-nums">{rate(d.joined, d.visits)}</span>
+              </button>
+            ))}
+          </div>
           <p className="mt-3 text-xs/5 break-keep text-muted-foreground">
             직전 단계와 비교한 값이에요.{" "}
             {data.some((d) => d.people === 0)

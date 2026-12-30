@@ -5,13 +5,12 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/display.json",
-    "https://smlee.info/r/toggle-group.json"
+    "https://smlee.info/r/sml-kpi.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/kpi-group.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { KPI, KPIGroup } from \"@/components/ui/display\"\nimport { ToggleGroup, ToggleGroupItem } from \"@/components/ui/toggle-group\"\n\nconst periods = {\n  month: [\n    {\n      label: \"방문\",\n      unit: \"회\",\n      series: [1890, 2260, 1910, 2180],\n      previous: 7331,\n    },\n    { label: \"저장\", unit: \"건\", series: [57, 63, 48, 65], previous: 239 },\n  ],\n  week: [\n    {\n      label: \"방문\",\n      unit: \"회\",\n      series: [305, 262, 388, 302, 271, 352, 300],\n      previous: 2080,\n    },\n    {\n      label: \"저장\",\n      unit: \"건\",\n      series: [10, 7, 8, 12, 13, 9, 6],\n      previous: 63,\n    },\n  ],\n}\nexport default function Example() {\n  const [period, setPeriod] = useState<keyof typeof periods>(\"month\")\n  const [active, setActive] = useState(0)\n  const month = period === \"month\",\n    metrics = periods[period],\n    metric = metrics[active]\n  const title =\n    metric.label +\n    \" · \" +\n    (month ? \"주별\" : \"일별\") +\n    \" 추이 (\" +\n    metric.unit +\n    \")\"\n  return (\n    <div className=\"grid w-full max-w-80 gap-3\">\n      <ToggleGroup\n        type=\"single\"\n        size=\"sm\"\n        value={period}\n        aria-label=\"지표 기간\"\n        onValueChange={(next) => {\n          if (next === \"week\" || next === \"month\") setPeriod(next)\n        }}\n      >\n        <ToggleGroupItem value=\"month\">이번 달</ToggleGroupItem>\n        <ToggleGroupItem value=\"week\">이번 주</ToggleGroupItem>\n      </ToggleGroup>\n      <KPIGroup role=\"group\" aria-label=\"추이 지표\">\n        {metrics.map((item, index) => (\n          <div\n            key={item.label}\n            className=\"relative grid rounded-[var(--ui-radius-surface)] has-aria-pressed:ring-2 has-aria-pressed:ring-[var(--ui-action,var(--primary))]\"\n          >\n            <KPI\n              label={item.label}\n              value={item.series.reduce((a, b) => a + b, 0)}\n              previous={item.previous}\n              unit={item.unit}\n              comparison={month ? \"전월\" : \"전주\"}\n            />\n            <button\n              type=\"button\"\n              aria-label={item.label + \" 추이\"}\n              onClick={() => setActive(index)}\n              data-slot=\"kpi-selector\"\n              aria-pressed={index === active}\n              className=\"absolute inset-0 rounded-[inherit] outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring\"\n            />\n          </div>\n        ))}\n      </KPIGroup>\n      <figure className=\"px-1 text-xs text-muted-foreground\">\n        <figcaption aria-live=\"polite\" className=\"mb-2\">\n          {title}\n        </figcaption>\n        <ol className=\"flex gap-2\">\n          {metric.series.map((v, index) => (\n            <li\n              key={index}\n              className=\"flex min-w-0 flex-1 flex-col items-center gap-1 tabular-nums\"\n            >\n              <span className=\"flex h-9 w-full items-end\">\n                <span\n                  aria-hidden\n                  className=\"w-full rounded-t-[4px] bg-[var(--ui-action,var(--primary))]/60\"\n                  style={{\n                    height: (v / Math.max(...metric.series)) * 100 + \"%\",\n                  }}\n                />\n              </span>\n              <span>{month ? index + 1 + \"주\" : \"월화수목금토일\"[index]}</span>\n              <span className=\"sr-only\">\n                {v}\n                {metric.unit}\n              </span>\n            </li>\n          ))}\n        </ol>\n      </figure>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Metrics } from \"@/components/sml/kpi\"\n\nexport default function Example(\n  props: Omit<NonNullable<React.ComponentProps<typeof Metrics>>, \"initial\"> = {}\n) {\n  return <Metrics {...props} initial=\"group\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/kpi-group.tsx"
     }
@@ -19,78 +18,80 @@
   "meta": {
     "usage": [
       {
-        "name": "ToggleGroup",
-        "path": "@/components/ui/toggle-group",
+        "path": "@/components/sml/kpi",
+        "name": "Metrics",
         "props": [
+          "initial"
+        ]
+      },
+      {
+        "path": "@/components/sml/segment",
+        "name": "Segment",
+        "props": [
+          "className",
           "type",
-          "size",
           "value",
           "aria-label",
           "onValueChange"
         ]
       },
       {
-        "name": "ToggleGroupItem",
-        "path": "@/components/ui/toggle-group",
+        "path": "@/components/sml/segment",
+        "name": "SegmentItem",
         "props": [
           "value"
         ]
       },
       {
-        "name": "KPIGroup",
-        "path": "@/components/ui/display",
+        "path": "@/components/ui/number-value",
+        "name": "TrendChip",
         "props": [
-          "role",
-          "aria-label"
-        ]
-      },
-      {
-        "name": "KPI",
-        "path": "@/components/ui/display",
-        "props": [
-          "label",
-          "value",
-          "previous",
-          "unit",
-          "comparison"
+          "value"
         ]
       }
     ],
+    "implementation": "sml-kpi",
     "api": [
       {
-        "name": "ToggleGroup",
-        "path": "@/components/ui/toggle-group",
+        "name": "Metrics",
+        "path": "@/components/sml/kpi",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"group\" | \"visit\" | \"trend\"",
+            "optional": true,
+            "defaultValue": "\"visit\""
+          },
+          {
+            "name": "baseline",
+            "type": "\"지난달\" | \"0회\"",
+            "optional": true,
+            "defaultValue": "\"지난달\""
+          }
+        ]
+      },
+      {
+        "name": "Segment",
+        "path": "@/components/sml/segment",
         "fields": [
           {
             "name": "type",
-            "type": "\"single\" | \"multiple\"",
+            "type": "\"single\"",
             "optional": false
           },
           {
-            "name": "orientation",
-            "type": "\"horizontal\" | \"vertical\"",
-            "optional": true,
-            "defaultValue": "\"horizontal\""
-          },
-          {
-            "name": "spacing",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "0"
-          },
-          {
             "name": "value",
-            "type": "string | string[]",
+            "type": "string",
             "optional": true
           },
           {
             "name": "defaultValue",
-            "type": "string | string[]",
+            "type": "string",
             "optional": true
           },
           {
             "name": "onValueChange",
-            "type": "((value: string) => void) | ((value: string[]) => void)",
+            "type": "((value: string) => void)",
             "optional": true
           },
           {
@@ -104,6 +105,11 @@
             "optional": true
           },
           {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true
+          },
+          {
             "name": "dir",
             "type": "Direction",
             "optional": true
@@ -114,112 +120,8 @@
             "optional": true
           },
           {
-            "name": "variant",
-            "type": "\"default\" | \"outline\" | null",
-            "optional": true
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"sm\" | \"lg\" | null",
-            "optional": true
-          },
-          {
             "name": "disabled",
             "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "ToggleGroupItem",
-        "path": "@/components/ui/toggle-group",
-        "fields": [
-          {
-            "name": "value",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "variant",
-            "type": "\"default\" | \"outline\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"sm\" | \"lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "KPIGroup",
-        "path": "@/components/ui/display",
-        "fields": [
-          {
-            "name": "role",
-            "type": "AriaRole",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLDivElement>",
             "optional": true
           },
           {
@@ -236,46 +138,104 @@
             "name": "onClick",
             "type": "MouseEventHandler<HTMLDivElement>",
             "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
           }
         ]
       },
       {
-        "name": "KPI",
-        "path": "@/components/ui/display",
+        "name": "SegmentItem",
+        "path": "@/components/sml/segment",
         "fields": [
           {
-            "name": "label",
+            "name": "value",
             "type": "string",
             "optional": false
           },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "TrendChip",
+        "path": "@/components/ui/number-value",
+        "fields": [
           {
             "name": "value",
             "type": "number",
             "optional": false
           },
           {
-            "name": "unit",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "trend",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "previous",
-            "type": "number | null",
-            "optional": true
-          },
-          {
-            "name": "comparison",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "loading",
+            "name": "inverted",
             "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"ko-KR\""
+          },
+          {
+            "name": "variant",
+            "type": "\"default\" | \"secondary\" | \"outline\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"danger\" | null",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
             "optional": true
           }
         ]

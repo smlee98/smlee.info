@@ -19,10 +19,10 @@ export function BlockSuggestions({
       {hits.map(({ block, examples }) => (
         <div key={block.slug} data-block-suggestion={block.slug}>
           <Link
-            href={navigation.href(block.slug)}
+            href={navigation.href(examples[0].slug)}
             prefetch={false}
             scroll={false}
-            onNavigate={(event) => navigation.open(event, block.slug)}
+            onNavigate={(event) => navigation.open(event, examples[0].slug)}
             className="showcase-caption items-center bg-muted/60 px-4 py-3"
           >
             <span className="min-w-0 wrap-anywhere break-keep">

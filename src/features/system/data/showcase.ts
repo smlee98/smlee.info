@@ -1,5 +1,7 @@
 import { detailPath } from "@/features/system/navigation/detail-path"
 
+import { collectionOf, workflows } from "./collections"
+
 export const exhibits = [
   { id: "components", title: "컴포넌트", path: "/components", ready: true },
   { id: "blocks", title: "블록", path: "/components/blocks", ready: true },
@@ -658,10 +660,28 @@ export const patterns = {
   ] as const,
 }
 
-export type Block = (typeof patterns.blocks)[number]
+type SourceBlock = (typeof patterns.blocks)[number]
+export type Block = Omit<SourceBlock, "title" | "group" | "keywords"> & {
+  title: string
+  group: string
+  keywords: string
+}
+export const featuredBlocks = workflows.map((row) => {
+  const item = patterns.blocks.find((candidate) => candidate.slug === row.slug)
+  if (!item) throw Error("Missing block " + row.slug)
+  return {
+    ...item,
+    title: row.name,
+    group: row.group,
+    keywords: [item.title, item.keywords, item.group].join(" "),
+  }
+})
 export const blockGroups = Array.from(
-  new Set(patterns.blocks.map((item) => item.group))
+  new Set(featuredBlocks.map((item) => item.group))
 )
+export function blockGroup(slug: string) {
+  return collectionOf(slug)?.group
+}
 export const archivedBlocks = new Set([
   "scenario-account",
   "scenario-save",
@@ -673,7 +693,7 @@ export const archivedBlocks = new Set([
 export function exhibitItems(id: Exhibit) {
   const section = exhibits.find((item) => item.id === id)!
   if (id === "components") return []
-  return patterns[id].map((item) => ({
+  return (id === "blocks" ? featuredBlocks : patterns[id]).map((item) => ({
     name: item.title,
     href:
       id === "blocks"

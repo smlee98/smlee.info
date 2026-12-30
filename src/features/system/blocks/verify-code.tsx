@@ -9,7 +9,7 @@ import {
   useState,
   type FormEvent,
 } from "react"
-import { ArrowRight, Clock3, MailCheck, ShieldCheck } from "lucide-react"
+import { ArrowRight, Clock3 } from "lucide-react"
 import { toast } from "sonner"
 
 import { useSingleRequest } from "@/hooks/use-single-request"
@@ -176,15 +176,8 @@ export default function Example({
     <section
       data-block-preview="verify-code"
       aria-labelledby={id + "-title"}
-      className="studio-block studio-block-padded grid max-w-[26rem] justify-items-center text-center"
+      className="mx-auto grid w-full max-w-[26rem] min-w-0 justify-items-center py-6 text-center [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_form]:gap-5 [&_input:not([type=checkbox])]:min-h-11"
     >
-      <div className="studio-block-icon mb-4 grid">
-        {complete ? (
-          <ShieldCheck className="size-5.5" aria-hidden />
-        ) : (
-          <MailCheck className="size-5.5" aria-hidden />
-        )}
-      </div>
       <h3
         id={id + "-title"}
         tabIndex={complete || expired ? -1 : undefined}
@@ -260,7 +253,7 @@ export default function Example({
               }
             }}
           />
-          <div className="min-h-5 text-xs leading-5">
+          <div className="min-h-12 text-sm leading-5">
             {expired ? (
               <p
                 id={id + "-remaining"}
@@ -275,12 +268,14 @@ export default function Example({
                 className="inline-flex items-center gap-1.5 text-muted-foreground"
               >
                 <Clock3 className="size-3.5" aria-hidden />
-                <span>남은 시간</span>
+                <span>코드 만료까지</span>
                 <span
                   role="timer"
                   className="font-semibold text-foreground tabular-nums"
                 >
-                  {minutes}:{seconds}
+                  <span className="text-3xl tracking-tight tabular-nums">
+                    {minutes}:{seconds}
+                  </span>
                 </span>
               </p>
             )}

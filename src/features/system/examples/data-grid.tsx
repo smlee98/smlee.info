@@ -44,13 +44,19 @@ export default function Example() {
   const [rows, setRows] = useState(tasks)
   const done = rows.filter((row) => row.status === "완료").length
   return (
-    <div className="grid w-full max-w-xl gap-2">
+    <div className="grid w-full max-w-xl gap-3 [&_[role=gridcell]]:focus-within:bg-muted [&_header>span]:sr-only">
       <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 px-1">
-        <strong className="text-sm font-semibold tracking-tight">
+        <strong className="text-lg font-semibold tracking-tight">
           출시 전 점검
         </strong>
-        <span className="text-xs font-medium text-muted-foreground tabular-nums">
-          남은 항목 {rows.length - done}개
+        <span className="text-[13px] font-medium text-muted-foreground tabular-nums">
+          전체 {rows.length}개 · 남은 항목 {rows.length - done}개
+        </span>
+      </div>
+      <div className="grid gap-1 rounded-xl bg-muted/60 px-3 py-2 text-sm">
+        <span>방향키로 이동하고 Enter로 이름을 수정해요.</span>
+        <span className="text-[13px] text-muted-foreground">
+          Enter로 저장하고 Esc로 취소해요.
         </span>
       </div>
       <DataGrid
@@ -78,9 +84,6 @@ export default function Example() {
           )
         }
       />
-      <p className="text-xs text-muted-foreground">
-        이름을 눌러 수정하고 Esc로 취소해요.
-      </p>
     </div>
   )
 }

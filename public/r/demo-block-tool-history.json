@@ -3,24 +3,16 @@
   "name": "demo-block-tool-history",
   "title": "Tool History",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react",
-    "sonner"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/badge.json",
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/chat-content.json",
-    "https://smlee.info/r/chat-format.json",
+    "https://smlee.info/r/sml-execution-flow.json",
     "https://smlee.info/r/sonner.json",
-    "https://smlee.info/r/studio-primitives.json",
-    "https://smlee.info/r/tabs.json",
-    "https://smlee.info/r/use-toast-options.json"
+    "https://smlee.info/r/studio-primitives.json"
   ],
   "files": [
     {
       "path": "src/features/system/blocks/tool-history.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useId, useRef, useState } from \"react\"\nimport { CircleHelp, LockKeyhole, RotateCcw, Wrench } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport { ChatTool } from \"@/components/ui/chat-content\"\nimport { CodeBlock } from \"@/components/ui/chat-format\"\nimport { Tabs, TabsContent, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\n\nconst operations = [\n  {\n    id: \"drafts\",\n    title: \"변경 내역 찾기\",\n    tool: \"find_changes\",\n    filter: \"ready\",\n  },\n  {\n    id: \"schedule\",\n    title: \"배포 일정 확인\",\n    tool: \"find_schedule\",\n    filter: \"next_release\",\n  },\n] as const\ntype Operation = (typeof operations)[number][\"id\"]\ntype Lookup = (\n  operation: Operation,\n  signal: AbortSignal\n) => Promise<{ count: number }>\ntype Result =\n  { state: \"complete\"; count: number } | { state: \"running\" | \"error\" }\nconst initial: Record<Operation, Result> = {\n  drafts: { state: \"complete\", count: 3 },\n  schedule: { state: \"error\" },\n}\n\nfunction localLookup(_: Operation, signal: AbortSignal) {\n  return new Promise<{ count: number }>((resolve, reject) => {\n    const timer = setTimeout(() => {\n      signal.removeEventListener(\"abort\", cancel)\n      resolve({ count: 1 })\n    }, 480)\n    function cancel() {\n      clearTimeout(timer)\n      reject(signal.reason)\n    }\n    signal.addEventListener(\"abort\", cancel, { once: true })\n  })\n}\n\nexport function OperationSummary({\n  index,\n  title,\n  state,\n}: {\n  index: number\n  title: string\n  state: Result[\"state\"]\n}) {\n  return (\n    <>\n      <span className=\"text-xs text-muted-foreground tabular-nums\">\n        {String(index + 1).padStart(2, \"0\")}\n      </span>\n      <span className=\"min-w-0 flex-1 text-start\">{title}</span>\n      <Badge\n        variant={state === \"error\" ? \"outline\" : \"secondary\"}\n        className={\n          state === \"error\"\n            ? \"border-red-500/30 text-red-700 dark:text-red-300\"\n            : \"\"\n        }\n      >\n        {state === \"complete\"\n          ? \"완료\"\n          : state === \"running\"\n            ? \"확인 중\"\n            : \"실패\"}\n      </Badge>\n    </>\n  )\n}\n\nexport default function Example({\n  lookup = localLookup,\n}: { lookup?: Lookup } = {}) {\n  const id = useId()\n  const toastOptions = useToastOptions()\n  const [operation, choose] = useState<Operation>(\"schedule\")\n  const [part, switchPart] = useState(\"response\")\n  const [failedOnly, filterFailed] = useState(false)\n  const [expanded, expand] = useState(false)\n  const [results, setResults] = useState(initial)\n  const request = useRef<AbortController>(null)\n  const retryButton = useRef<HTMLButtonElement>(null)\n  const feedback = useRef<HTMLParagraphElement>(null)\n  useEffect(() => () => request.current?.abort(), [])\n  const selected = operations.find(({ id }) => id === operation)!\n  const result = results[operation]\n  const busy = result.state === \"running\"\n  const complete = result.state === \"complete\"\n  // Use explicit output fields. Never hand raw tool payloads or errors to CodeBlock.\n  const input = JSON.stringify(\n    { tool: selected.tool, filter: selected.filter, access_token: \"[가림]\" },\n    null,\n    2\n  )\n  const diagnostic = lookup === localLookup && expanded && !complete && !busy\n  const output = JSON.stringify(\n    complete\n      ? { status: \"ok\", matched: result.count }\n      : {\n          status: \"unavailable\",\n          retryable: true,\n          ...(diagnostic && {\n            operation: selected.tool,\n            reason:\n              \"다음 배포 일정이 있는 팀 캘린더에서 제시간에 응답을 받지 못했어요. 다른 작업은 다시 실행하지 않아도 돼요.\",\n            retry: { filter: selected.filter, scope: \"selected_operation\" },\n          }),\n        },\n    null,\n    2\n  )\n  const message = busy\n    ? \"배포 일정을 다시 확인하고 있어요.\"\n    : complete\n      ? `관련 기록 ${result.count}건을 찾았어요.`\n      : diagnostic\n        ? \"팀 캘린더의 응답이 늦어요. 일정만 다시 확인해 주세요.\"\n        : \"일정을 불러오지 못했어요. 다시 시도해 보세요.\"\n  async function retry() {\n    if (request.current || result.state !== \"error\") return\n    const controller = new AbortController()\n    request.current = controller\n    setResults((previous) => ({\n      ...previous,\n      [operation]: { state: \"running\" },\n    }))\n    try {\n      const payload = await lookup(operation, controller.signal)\n      if (!Number.isSafeInteger(payload.count) || payload.count < 0)\n        throw new Error(\"Invalid lookup result\")\n      if (!controller.signal.aborted) {\n        const restoreFocus = document.activeElement === retryButton.current\n        filterFailed(false)\n        expand(false)\n        setResults((previous) => ({\n          ...previous,\n          [operation]: { state: \"complete\", count: payload.count },\n        }))\n        if (restoreFocus)\n          requestAnimationFrame(() => {\n            if (document.activeElement === document.body)\n              feedback.current?.focus({ preventScroll: true })\n          })\n      }\n    } catch {\n      if (!controller.signal.aborted)\n        setResults((previous) => ({\n          ...previous,\n          [operation]: { state: \"error\" },\n        }))\n    } finally {\n      if (request.current === controller) request.current = null\n    }\n  }\n  return (\n    <section\n      aria-labelledby={id + \"-title\"}\n      data-block-preview=\"tool-history\"\n      className=\"studio-block max-w-[50rem]\"\n    >\n      <header className=\"flex items-center gap-2.5 border-b border-border/65 px-4 py-4 @min-[33rem]:px-5\">\n        <span className=\"studio-block-icon grid\">\n          <Wrench className=\"size-4\" aria-hidden />\n        </span>\n        <div className=\"min-w-0 flex-1\">\n          <h3\n            id={id + \"-title\"}\n            className=\"text-base/5 font-semibold tracking-tight\"\n          >\n            도구 호출 내역\n          </h3>\n          <p className=\"mt-0.5 text-xs/4 text-muted-foreground\">\n            배포 노트 자동화 · Studio\n          </p>\n        </div>\n        <Badge variant=\"secondary\">{operations.length}회</Badge>\n      </header>\n      <div className=\"grid min-w-0 @min-[38rem]:grid-cols-[.85fr_1.35fr]\">\n        <div className=\"min-w-0 px-4 py-5 @min-[33rem]:px-5\">\n          <div className=\"mb-2 flex flex-wrap items-center justify-between gap-1\">\n            <p className=\"text-xs font-medium text-muted-foreground\">\n              도구 호출 순서\n            </p>\n            <Button\n              type=\"button\"\n              size=\"xs\"\n              aria-pressed={failedOnly}\n              variant={failedOnly ? \"secondary\" : \"ghost\"}\n              disabled={results.schedule.state !== \"error\"}\n              onClick={() => {\n                if (!failedOnly) {\n                  choose(\"schedule\")\n                  switchPart(\"response\")\n                }\n                filterFailed(!failedOnly)\n              }}\n            >\n              실패만\n            </Button>\n          </div>\n          <ol className=\"space-y-2\">\n            {operations.map(({ id: key, title }, index) =>\n              failedOnly && results[key].state === \"complete\" ? null : (\n                <li key={key}>\n                  <Button\n                    type=\"button\"\n                    aria-controls={id + \"-detail\"}\n                    aria-pressed={operation === key}\n                    variant=\"ghost\"\n                    className=\"min-h-10 w-full min-w-0 justify-start gap-2 rounded-xl border border-transparent px-2.5 text-[13px] aria-pressed:border-border aria-pressed:bg-muted/60 [&_[data-slot=button-label]]:w-full\"\n                    onClick={() => {\n                      expand(false)\n                      choose(key)\n                      switchPart(\"response\")\n                    }}\n                  >\n                    <OperationSummary\n                      index={index}\n                      title={title}\n                      state={results[key].state}\n                    />\n                  </Button>\n                </li>\n              )\n            )}\n          </ol>\n          <div className=\"mt-3\">\n            <ChatTool name=\"도구 사용 범위\">\n              변경 내역과 배포 일정만 읽어요. 문서를 수정하거나 공유하지 않아요.\n            </ChatTool>\n          </div>\n        </div>\n        <section\n          id={id + \"-detail\"}\n          aria-label=\"호출 상세\"\n          className=\"min-w-0 rounded-b-[22px] border-t border-border/65 bg-muted/30 px-4 py-5 @min-[33rem]:px-5 @min-[38rem]:rounded-bl-none @min-[38rem]:border-s @min-[38rem]:border-t-0\"\n        >\n          <Tabs\n            value={part}\n            onValueChange={switchPart}\n            className=\"min-w-0 gap-2.5\"\n          >\n            <div className=\"flex flex-wrap items-center justify-between gap-2\">\n              <TabsList aria-label=\"호출 데이터\" className=\"h-8\">\n                <TabsTrigger value=\"request\">입력</TabsTrigger>\n                <TabsTrigger value=\"response\">출력</TabsTrigger>\n              </TabsList>\n              <span className=\"inline-flex items-center gap-1.5 text-xs text-muted-foreground\">\n                <LockKeyhole className=\"size-3\" aria-hidden />\n                민감값 가림\n              </span>\n            </div>\n            <TabsContent value=\"request\" className=\"min-w-0\">\n              <CodeBlock\n                key={operation}\n                onCopySuccess={() =>\n                  toast.success(\"코드를 복사했어요.\", toastOptions(\"request\"))\n                }\n                language=\"JSON\"\n                code={input}\n                className=\"bg-card\"\n              />\n            </TabsContent>\n            <TabsContent value=\"response\" className=\"min-w-0\">\n              {busy ? (\n                <div\n                  aria-hidden\n                  className=\"grid min-h-[7.5rem] place-items-center rounded-[var(--ui-radius-control)] border border-border/70 bg-card text-sm text-muted-foreground\"\n                >\n                  응답을 기다리고 있어요.\n                </div>\n              ) : (\n                <CodeBlock\n                  key={operation}\n                  onCopySuccess={() =>\n                    toast.success(\n                      \"코드를 복사했어요.\",\n                      toastOptions(\"response\")\n                    )\n                  }\n                  language=\"JSON\"\n                  code={output}\n                  className=\"bg-card\"\n                />\n              )}\n            </TabsContent>\n          </Tabs>\n          {lookup === localLookup &&\n            !busy &&\n            !complete &&\n            part === \"response\" && (\n              <Button\n                type=\"button\"\n                className=\"mt-1\"\n                size=\"xs\"\n                variant=\"ghost\"\n                aria-expanded={expanded}\n                onClick={() => expand(!expanded)}\n              >\n                {expanded ? \"오류 상세 접기\" : \"오류 상세 보기\"}\n              </Button>\n            )}\n          <div className=\"mt-3 flex flex-wrap items-center justify-between gap-2\">\n            <p\n              role=\"status\"\n              tabIndex={-1}\n              ref={feedback}\n              className=\"flex min-w-0 items-start gap-1.5 text-xs/5 break-keep text-muted-foreground\"\n            >\n              {result.state === \"error\" && (\n                <CircleHelp\n                  className=\"mt-0.5 size-3.5 shrink-0 text-red-700 dark:text-red-300\"\n                  aria-hidden\n                />\n              )}\n              {message}\n            </p>\n            {operation === \"schedule\" && !complete && (\n              <Button\n                type=\"button\"\n                variant=\"secondary\"\n                ref={retryButton}\n                size=\"sm\"\n                aria-disabled={result.state !== \"error\"}\n                onClick={retry}\n              >\n                <RotateCcw className=\"size-3.5\" aria-hidden />\n                일정 다시 불러오기\n              </Button>\n            )}\n          </div>\n        </section>\n      </div>\n    </section>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport Flow from \"@/components/sml/execution-flow\"\nimport type { Lookup } from \"@/components/sml/execution-flow\"\n\nexport { OperationSummary } from \"@/components/sml/execution-flow\"\nexport default function Example(props: { lookup?: Lookup } = {}) {\n  return <Flow {...props} entry=\"tool-history\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/block-tool-history.tsx"
     }
@@ -28,40 +20,63 @@
   "meta": {
     "usage": [
       {
-        "name": "Badge",
         "path": "@/components/ui/badge",
+        "name": "Badge",
         "props": [
           "variant",
           "className"
         ]
       },
       {
-        "name": "Button",
         "path": "@/components/ui/button",
+        "name": "Button",
         "props": [
-          "type",
-          "size",
-          "aria-pressed",
           "variant",
-          "disabled",
           "onClick",
+          "aria-expanded",
+          "size",
+          "type",
+          "loading",
+          "disabled",
+          "aria-pressed",
           "aria-controls",
           "className",
-          "aria-expanded",
           "ref",
           "aria-disabled"
         ]
       },
       {
-        "name": "ChatTool",
+        "path": "@/components/ui/agent-progress",
+        "name": "AgentProgress",
+        "props": [
+          "className",
+          "label",
+          "open",
+          "onOpenChange",
+          "status",
+          "steps"
+        ]
+      },
+      {
+        "path": "@/components/ui/agent-progress",
+        "name": "ApprovalCard",
+        "props": [
+          "className",
+          "title",
+          "options",
+          "onDecision"
+        ]
+      },
+      {
         "path": "@/components/ui/chat-content",
+        "name": "ChatTool",
         "props": [
           "name"
         ]
       },
       {
-        "name": "Tabs",
         "path": "@/components/ui/tabs",
+        "name": "Tabs",
         "props": [
           "value",
           "onValueChange",
@@ -69,31 +84,31 @@
         ]
       },
       {
-        "name": "TabsList",
         "path": "@/components/ui/tabs",
+        "name": "TabsList",
         "props": [
           "aria-label",
           "className"
         ]
       },
       {
-        "name": "TabsTrigger",
         "path": "@/components/ui/tabs",
+        "name": "TabsTrigger",
         "props": [
           "value"
         ]
       },
       {
-        "name": "TabsContent",
         "path": "@/components/ui/tabs",
+        "name": "TabsContent",
         "props": [
           "value",
           "className"
         ]
       },
       {
-        "name": "CodeBlock",
         "path": "@/components/ui/chat-format",
+        "name": "CodeBlock",
         "props": [
           "key",
           "onCopySuccess",
@@ -103,6 +118,7 @@
         ]
       }
     ],
+    "implementation": "sml-execution-flow",
     "api": [
       {
         "name": "Badge",
@@ -184,31 +200,6 @@
             "optional": true
           },
           {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
             "name": "ref",
             "type": "React.Ref<HTMLButtonElement>",
             "optional": true
@@ -236,6 +227,141 @@
           {
             "name": "onClick",
             "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AgentProgress",
+        "path": "@/components/ui/agent-progress",
+        "fields": [
+          {
+            "name": "label",
+            "type": "ReactNode",
+            "optional": false
+          },
+          {
+            "name": "status",
+            "type": "WorkStatus",
+            "optional": false
+          },
+          {
+            "name": "steps",
+            "type": "WorkStep[]",
+            "optional": false
+          },
+          {
+            "name": "foldCompleted",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "showStatus",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onCancel",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ApprovalCard",
+        "path": "@/components/ui/agent-progress",
+        "fields": [
+          {
+            "name": "title",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "options",
+            "type": "{ id: string; label: string; description?: string; }[]",
+            "optional": false
+          },
+          {
+            "name": "onDecision",
+            "type": "(value: string | null) => Promise<void> | void",
+            "optional": false
+          },
+          {
+            "name": "pendingMessage",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"처리 중…\""
+          },
+          {
+            "name": "approvedMessage",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"승인됨\""
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLFormElement>",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLFormElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
             "optional": true
           }
         ]

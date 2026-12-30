@@ -53,9 +53,10 @@ const guides = [
 const size = 3
 const last = Math.ceil(guides.length / size)
 function pageNumbers(current: number) {
-  if (current <= 3) return [1, 2, 3, null, last]
-  if (current >= last - 2) return [1, null, last - 2, last - 1, last]
-  return [1, null, current, null, last]
+  if (current <= 3) return [1, 2, 3, 4, 5, null, last]
+  if (current >= last - 2)
+    return [1, null, last - 4, last - 3, last - 2, last - 1, last]
+  return [1, null, current - 1, current, current + 1, null, last]
 }
 export default function Example() {
   const id = useId()
@@ -68,10 +69,19 @@ export default function Example() {
     },
   })
   return (
-    <div className="flex w-full max-w-72 flex-col items-center gap-3 tabular-nums">
-      <ul id={id} className="grid w-full gap-2.5 px-2 text-sm">
+    <div className="flex w-full max-w-80 flex-col items-center gap-3 tabular-nums">
+      <div className="flex w-full items-center gap-2">
+        <strong className="text-lg">사용 가이드</strong>
+        <span className="h-1 flex-1 rounded-full bg-muted">
+          <span
+            className="block h-full rounded-full bg-(--ui-action,var(--primary))"
+            style={{ width: (page / last) * 100 + "%" }}
+          />
+        </span>
+      </div>
+      <ul id={id} className="grid w-full gap-0 px-2 text-[15px]">
         {guides.slice((page - 1) * size, page * size).map((item, i) => (
-          <li key={item} className="flex items-center gap-3">
+          <li key={item} className="flex items-center gap-3 border-b py-2">
             <span className="text-xs text-muted-foreground tabular-nums">
               {String((page - 1) * size + i + 1).padStart(2, "0")}
             </span>
@@ -80,7 +90,7 @@ export default function Example() {
         ))}
       </ul>
       <Pagination>
-        <PaginationContent className="grid w-full grid-cols-7 gap-0.5 [&_a]:h-10 [&_a]:w-full [&_a]:p-0 [&_a]:text-[13px]">
+        <PaginationContent className="grid w-full grid-cols-9 gap-0 [&_a]:h-11 [&_a]:w-full [&_a]:p-0 [&_a]:text-[13px] [&_a]:focus-visible:-outline-offset-2">
           <PaginationItem>
             <PaginationPrevious
               {...link(page - 1)}
@@ -108,7 +118,7 @@ export default function Example() {
           </PaginationItem>
         </PaginationContent>
       </Pagination>
-      <span className="text-xs text-muted-foreground" role="status">
+      <span className="text-[13px] text-muted-foreground" role="status">
         {page} / {last} 페이지
       </span>
     </div>

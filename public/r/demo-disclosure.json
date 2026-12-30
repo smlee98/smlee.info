@@ -3,17 +3,14 @@
   "name": "demo-disclosure",
   "title": "Disclosure",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/collapsible.json"
+    "https://smlee.info/r/sml-accordion-examples.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/disclosure.tsx",
-      "content": "\"use client\"\n\nimport { ChevronDown } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n} from \"@/components/ui/collapsible\"\n\nexport default function Example() {\n  return (\n    <Collapsible className=\"w-full max-w-56 text-sm tabular-nums\">\n      <div className=\"flex justify-between text-base font-semibold\">\n        <span>결제 금액</span>15,500원\n      </div>\n      <CollapsibleTrigger asChild>\n        <Button\n          variant=\"ghost\"\n          size=\"sm\"\n          className=\"group -ms-2 mt-2 text-muted-foreground\"\n        >\n          수수료 내역\n          <ChevronDown className=\"transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none\" />\n        </Button>\n      </CollapsibleTrigger>\n      <CollapsibleContent>\n        <dl className=\"grid grid-cols-[1fr_auto] gap-2 border-t pt-3 text-muted-foreground\">\n          <dt>이용료</dt>\n          <dd>15,000원</dd>\n          <dt>수수료</dt>\n          <dd className=\"text-end\">500원</dd>\n        </dl>\n      </CollapsibleContent>\n    </Collapsible>\n  )\n}\n",
+      "content": "\"use client\"\n\nexport { DisclosureExample as default } from \"@/components/sml/accordion-examples\"\n",
       "type": "registry:component",
       "target": "@components/examples/disclosure.tsx"
     }
@@ -21,22 +18,50 @@
   "meta": {
     "usage": [
       {
-        "name": "Collapsible",
+        "path": "@/components/ui/accordion",
+        "name": "Accordion",
+        "props": [
+          "type",
+          "collapsible",
+          "className",
+          "defaultValue"
+        ]
+      },
+      {
+        "path": "@/components/ui/accordion",
+        "name": "AccordionItem",
+        "props": [
+          "appearance",
+          "value"
+        ]
+      },
+      {
+        "path": "@/components/ui/accordion",
+        "name": "AccordionTrigger",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/accordion",
+        "name": "AccordionContent",
+        "props": []
+      },
+      {
         "path": "@/components/ui/collapsible",
+        "name": "Collapsible",
         "props": [
           "className"
         ]
       },
       {
-        "name": "CollapsibleTrigger",
         "path": "@/components/ui/collapsible",
+        "name": "CollapsibleTrigger",
         "props": [
           "asChild"
         ]
       },
       {
-        "name": "Button",
         "path": "@/components/ui/button",
+        "name": "Button",
         "props": [
           "variant",
           "size",
@@ -44,12 +69,209 @@
         ]
       },
       {
-        "name": "CollapsibleContent",
         "path": "@/components/ui/collapsible",
+        "name": "CollapsibleContent",
         "props": []
       }
     ],
+    "implementation": "sml-accordion-examples",
     "api": [
+      {
+        "name": "Accordion",
+        "path": "@/components/ui/accordion",
+        "fields": [
+          {
+            "name": "type",
+            "type": "\"single\" | \"multiple\"",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "string | string[]",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | string[]",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void) | ((value: string[]) => void)",
+            "optional": true
+          },
+          {
+            "name": "collapsible",
+            "type": "boolean",
+            "optional": true,
+            "conditional": true
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AccordionItem",
+        "path": "@/components/ui/accordion",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "appearance",
+            "type": "\"list\" | \"box\"",
+            "optional": true,
+            "defaultValue": "\"list\""
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AccordionTrigger",
+        "path": "@/components/ui/accordion",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AccordionContent",
+        "path": "@/components/ui/accordion",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "Collapsible",
         "path": "@/components/ui/collapsible",
@@ -188,31 +410,6 @@
           {
             "name": "title",
             "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

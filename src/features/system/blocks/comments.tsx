@@ -44,7 +44,7 @@ export function CommentBody({
         <strong className="font-semibold">{row.name}</strong>
         <span className="text-xs/4 text-muted-foreground">{row.time}</span>
       </div>
-      <p className="mt-0.5 text-xs/5 wrap-anywhere break-keep whitespace-pre-wrap">
+      <p className="mt-0.5 text-[15px]/6 wrap-anywhere break-keep whitespace-pre-wrap">
         {row.body}
       </p>
     </>
@@ -61,6 +61,8 @@ export default function Example({
   const id = useId()
   const seq = useRef(3)
   const [rows, setRows] = useState(start)
+  const [folded, setFolded] = useState(false)
+  const cursor = useRef(0)
   const [draft, setDraft] = useState("")
   const [editing, edit] = useState<number>()
   const [parent, reply] = useState<number>()
@@ -146,14 +148,14 @@ export default function Example({
     <section
       aria-labelledby={id}
       data-block-preview="comments"
-      className="studio-block flex max-w-[26rem] flex-col p-4 @min-[21rem]:p-5"
+      className="mx-auto flex w-full max-w-[34rem] min-w-0 flex-col py-4 [&_button]:min-h-11"
     >
       <header className="flex items-center gap-2.5 border-b border-border/65 pb-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-violet-500/10 text-violet-700 dark:text-violet-300">
           <MessageSquareText aria-hidden size={17} />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 id={id} className="text-base/5 font-semibold tracking-tight">
+          <h3 id={id} className="text-xl/7 font-semibold tracking-tight">
             배포 전 체크리스트
           </h3>
           <p className="text-xs/4 text-muted-foreground">
@@ -161,9 +163,26 @@ export default function Example({
           </p>
         </div>
       </header>
+      <Button
+        className="self-start"
+        variant="ghost"
+        aria-expanded={!folded}
+        onClick={() => {
+          if (!folded) cursor.current = input.current?.selectionStart ?? 0
+          setFolded(!folded)
+          if (folded)
+            requestAnimationFrame(() => {
+              input.current?.focus()
+              input.current?.setSelectionRange(cursor.current, cursor.current)
+            })
+        }}
+      >
+        {folded ? "대화 펼치기" : "대화 접기"}
+      </Button>
       <ol
+        data-folded={folded}
         ref={thread}
-        className="flex max-h-[21rem] flex-1 flex-col gap-3 overflow-auto py-3 pe-1"
+        className="flex max-h-[21rem] flex-1 flex-col gap-3 overflow-auto py-3 pe-1 data-[folded=true]:hidden"
         aria-label="댓글과 답글"
       >
         {sorted.map((row) => (
@@ -176,7 +195,17 @@ export default function Example({
                 : undefined
             }
           >
-            <article className="flex items-start gap-2">
+            <article
+              className="flex items-start gap-2"
+              style={
+                row.parent
+                  ? {
+                      borderLeft: "2px solid var(--primary)",
+                      paddingLeft: "1rem",
+                    }
+                  : undefined
+              }
+            >
               <Avatar
                 size="sm"
                 aria-hidden
@@ -303,7 +332,7 @@ export default function Example({
             setDraft(e.currentTarget.value)
             setError("")
           }}
-          className="max-h-36 min-h-12 resize-y text-sm"
+          className="max-h-36 min-h-16 resize-y text-[15px]"
         />
         {error && (
           <p

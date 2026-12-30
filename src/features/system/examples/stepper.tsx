@@ -22,15 +22,11 @@ export default function Example() {
   const index = Number(step)
   const done = index === steps.length - 1
   return (
-    <div className="grid w-full max-w-68 gap-3 rounded-2xl border border-border/70 bg-popover p-3">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">팀 만들기</h3>
-        <span className="text-xs text-muted-foreground tabular-nums">
-          {index + 1} / {steps.length}
-        </span>
-      </div>
+    <div className="grid w-full max-w-68 gap-3">
+      <h3 className="text-lg font-semibold">팀 만들기</h3>
       <Stepper
         aria-label="등록 단계"
+        className="[&_li:has(svg)]:after:bg-(--ui-action,var(--primary)) [&_li:not(:last-child)]:after:absolute [&_li:not(:last-child)]:after:top-5 [&_li:not(:last-child)]:after:left-[calc(50%+19px)] [&_li:not(:last-child)]:after:h-0.5 [&_li:not(:last-child)]:after:w-[calc(100%-32px)] [&_li:not(:last-child)]:after:bg-border"
         value={step}
         onValueChange={setStep}
         steps={steps.map(({ label }, i) => ({
@@ -41,7 +37,7 @@ export default function Example() {
         }))}
       />
       {index === 0 ? (
-        <div className="grid gap-2 text-xs font-medium">
+        <div className="grid gap-2 text-[14px] font-medium [&_input]:h-11">
           <label className="grid gap-1">
             팀 이름
             <Input
@@ -65,13 +61,23 @@ export default function Example() {
         </div>
       ) : (
         <div className="grid gap-1 rounded-xl bg-muted/55 p-3 wrap-anywhere">
-          <strong className="text-sm font-semibold">{name.trim()}</strong>
+          <div className="flex items-center gap-2">
+            <span className="grid size-10 place-items-center rounded-xl bg-(--ui-action,var(--primary)) text-(--ui-action-fg,var(--primary-foreground))">
+              {name.trim().slice(0, 1)}
+            </span>
+            <strong className="text-lg font-semibold">{name.trim()}</strong>
+          </div>
           <span className="text-xs text-muted-foreground">/{address}</span>
         </div>
       )}
+      {done && (
+        <p className="text-[15px] font-semibold">
+          {name.trim()} 팀을 만들었어요.
+        </p>
+      )}
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-2">
         <p
-          className="min-w-20 flex-1 text-xs leading-5 text-muted-foreground"
+          className="min-w-20 flex-1 text-[13px] leading-5 text-muted-foreground"
           role="status"
         >
           {!name.trim()
@@ -82,7 +88,7 @@ export default function Example() {
         </p>
         <Button
           variant="secondary"
-          size="xs"
+          size="default"
           disabled={!valid}
           onClick={() => setStep(done ? "0" : String(index + 1))}
         >

@@ -3,17 +3,14 @@
   "name": "demo-date-range-picker",
   "title": "DateRangePicker",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "date-fns"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/calendar.json",
-    "https://smlee.info/r/date-picker.json"
+    "https://smlee.info/r/sml-date-picker-examples.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/date-range-picker.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { differenceInCalendarDays } from \"date-fns\"\n\nimport type { DateRange } from \"@/components/ui/calendar\"\nimport { DateRangePicker } from \"@/components/ui/date-picker\"\n\nexport default function Example() {\n  const [range, select] = useState<DateRange>()\n  return (\n    <div className=\"grid justify-items-center gap-2\">\n      <DateRangePicker value={range} onValueChange={select} />\n      <output className=\"min-h-4 text-xs text-muted-foreground\">\n        {range?.to\n          ? `총 ${differenceInCalendarDays(range.to, range.from) + 1}일`\n          : range\n            ? \"종료일을 골라 주세요.\"\n            : \"시작일과 종료일을 고르세요.\"}\n      </output>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nexport { PeriodExample as default } from \"@/components/sml/date-picker-examples\"\n",
       "type": "registry:component",
       "target": "@components/examples/date-range-picker.tsx"
     }
@@ -21,15 +18,225 @@
   "meta": {
     "usage": [
       {
-        "name": "DateRangePicker",
         "path": "@/components/ui/date-picker",
+        "name": "DatePicker",
+        "props": [
+          "label",
+          "value",
+          "onValueChange",
+          "min",
+          "max"
+        ]
+      },
+      {
+        "path": "@/components/ui/date-picker",
+        "name": "DateField",
+        "props": [
+          "label",
+          "value",
+          "onChange",
+          "aria-describedby"
+        ]
+      },
+      {
+        "path": "@/components/ui/date-picker",
+        "name": "DateRangePicker",
         "props": [
           "value",
           "onValueChange"
         ]
       }
     ],
+    "implementation": "sml-date-picker-examples",
     "api": [
+      {
+        "name": "DatePicker",
+        "path": "@/components/ui/date-picker",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"날짜\""
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "min",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "max",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "timeZone",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DateField",
+        "path": "@/components/ui/date-picker",
+        "fields": [
+          {
+            "name": "label",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "max",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "min",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "step",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "ChangeEventHandler<HTMLInputElement, HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "picker",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "timeZone",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "HTMLInputTypeAttribute",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLInputElement>",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "DateRangePicker",
         "path": "@/components/ui/date-picker",

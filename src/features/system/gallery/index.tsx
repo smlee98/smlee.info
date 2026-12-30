@@ -37,8 +37,10 @@ import {
   showcaseSections,
 } from "@/features/system/data/groups"
 import {
+  blockGroup,
   blockGroups,
   exhibits,
+  featuredBlocks,
   patterns,
 } from "@/features/system/data/showcase"
 import { Detail } from "@/features/system/detail/detail"
@@ -50,12 +52,13 @@ import {
 } from "@/features/system/navigation/use-gallery-navigation"
 import { StandaloneExample } from "@/features/system/preview/example"
 import { observeHints } from "@/features/system/preview/preview-motion"
-import { searchItems } from "@/features/system/search/search"
+import { searchMatches } from "@/features/system/search/search"
 import { useSearchShortcuts } from "@/features/system/search/use-search-shortcuts"
 
 import { BlockSuggestions } from "./block-suggestions"
 import { CategoryTabs } from "./category-tabs"
 import { ComponentGrid } from "./component-grid"
+import { Directory, directoryRows } from "./directory"
 import { ExhibitTabs } from "./exhibit-tabs"
 import { swatches, type Edits } from "./model"
 import { decodeSettings, type Values } from "./options"
@@ -111,9 +114,10 @@ export function SystemGallery({
   )
 
   // Legacy ?component= links keep working alongside the public detail paths.
+  const documentSlug = slug || component
   const documentEntry =
-    routeTab === "components" && slug
-      ? entries.find((entry) => entry.slug === slug)
+    routeTab === "components" && documentSlug
+      ? entries.find((entry) => entry.slug === documentSlug)
       : undefined
   const current = documentEntry
     ? extra(documentEntry)
@@ -121,7 +125,8 @@ export function SystemGallery({
         routeTab,
         slug ? (routeTab === "blocks" ? "block-" + slug : slug) : component
       )
-  const parentBlock = current && owningBlock(current.slug)
+  const parentBlock =
+    routeTab !== "templates" && current ? owningBlock(current.slug) : undefined
   const tab = parentBlock ? "blocks" : routeTab
   const owner = current && ownerOf(current.slug)
   // The static list metadata cannot see the legacy component query parameter.
@@ -169,7 +174,7 @@ export function SystemGallery({
   const requested = resolveGroup(categories, requestedGroup)
   // Old links can specify the former category of a moved example.
   const ownerGroup =
-    parentBlock?.group ??
+    (parentBlock && blockGroup(parentBlock.slug)) ??
     (owner &&
       inventory.find((section) =>
         section.items.some((item) => item.slug === owner)
@@ -193,13 +198,25 @@ export function SystemGallery({
     () => (isComponentList ? showcaseSections(found, group, query) : []),
     [found, group, query, isComponentList]
   )
-  const patternItems = tab === "components" ? null : patterns[tab]
+  const directory = useMemo(
+    () =>
+      tab === "templates" || group
+        ? []
+        : directoryRows(tab === "blocks", query),
+    [group, query, tab]
+  )
+  const patternItems =
+    tab === "components"
+      ? null
+      : tab === "blocks"
+        ? featuredBlocks
+        : patterns.templates
   const results = useMemo(
     () =>
       !patternItems
         ? []
-        : searchItems<
-            | (typeof patterns.blocks)[number]
+        : searchMatches<
+            | (typeof featuredBlocks)[number]
             | (typeof patterns.templates)[number]
           >(
             patternItems,
@@ -209,7 +226,11 @@ export function SystemGallery({
                 ? [item.description, item.group, item.keywords]
                 : [item.description],
             examplesOf
-          ),
+          ).map(({ item, exampleSlug, exampleName }) => ({
+            ...item,
+            exampleSlug,
+            exampleName,
+          })),
     [patternItems, query]
   )
   const matches = useMemo(
@@ -357,7 +378,7 @@ export function SystemGallery({
             (sum, section) => sum + section.items.length,
             0
           ),
-          blocks: patterns.blocks.length,
+          blocks: featuredBlocks.length,
           templates: patterns.templates.length,
         }}
       >
@@ -393,7 +414,7 @@ export function SystemGallery({
               key={current.slug}
               item={current}
               back={
-                !slug && component && !owner
+                !slug && component && (!parentBlock || routeTab === "blocks")
                   ? () => void set({ component: null })
                   : navigation.back
               }
@@ -431,7 +452,9 @@ export function SystemGallery({
                 <span>
                   {exhibit.title} 검색 결과{" "}
                   <strong className="font-semibold text-foreground tabular-nums">
-                    {count}개
+                    {count +
+                      (query ? directory.length + suggestions.length : 0)}
+                    개
                   </strong>
                 </span>
                 {query && count > 0 && (
@@ -448,7 +471,13 @@ export function SystemGallery({
                   이 화면을 찾지 못했어요. 목록에서 다시 선택해 주세요.
                 </p>
               )}
-              {suggestions.length > 0 && (
+              {!query && !group && directory.length > 0 && (
+                <a href="#related-collections" className="directory-jump">
+                  {isComponentList ? "디자인 기준" : "연결 화면"}{" "}
+                  <span>{directory.length}</span> ↓
+                </a>
+              )}
+              {suggestions.length > 0 && !count && (
                 <BlockSuggestions
                   hits={suggestions}
                   query={query}
@@ -483,7 +512,19 @@ export function SystemGallery({
                   filtered={Boolean(group)}
                 />
               )}
-              {!count && !suggestions.length && (
+              {count > 0 && suggestions.length > 0 && (
+                <BlockSuggestions
+                  hits={suggestions}
+                  query={query}
+                  navigation={navigation}
+                />
+              )}
+              <Directory
+                rows={directory}
+                navigation={navigation}
+                blocks={tab === "blocks"}
+              />
+              {!count && !suggestions.length && !directory.length && (
                 <div className="grid justify-items-center gap-4 py-16 text-sm">
                   <p className="text-base font-semibold">
                     조건에 맞는 {exhibit.title}

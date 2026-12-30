@@ -38,7 +38,7 @@ async function run(width, colorScheme) {
       )
     )
   const open = async (slug) => {
-    await page.goto(site + "/components/blocks?component=block-" + slug, {
+    await page.goto(site + "/components/blocks/" + slug, {
       waitUntil: "domcontentloaded",
       timeout: 40000,
     })
@@ -61,7 +61,19 @@ async function run(width, colorScheme) {
     .getByRole("status")
     .getByText("45,000원", { exact: true })
     .waitFor()
+  const totals = invoices.getByRole("status")
+  const completed = totals.getByText("결제 완료", { exact: true }).locator("..")
+  const upcoming = totals.getByText("결제 예정", { exact: true }).locator("..")
+  await completed.getByText("3건", { exact: true }).waitFor()
+  await completed.getByText("45,000원", { exact: true }).waitFor()
+  await upcoming.getByText("1건", { exact: true }).waitFor()
+  await upcoming.getByText("9,000원", { exact: true }).waitFor()
   await shot(invoices, "invoices")
+  await select(invoices, "결제 상태", "결제 예정")
+  await completed.getByText("0원", { exact: true }).waitFor()
+  await upcoming.getByText("9,000원", { exact: true }).waitFor()
+  assert.equal(await named(invoices, "button", "영수증 보기").count(), 0)
+  await select(invoices, "결제 상태", "전체 상태")
   await select(invoices, "청구 기간", "2026년 12월")
   await invoices.getByText("1건", { exact: true }).waitFor()
   await invoices.getByRole("status").getByText("0원", { exact: true }).waitFor()
@@ -70,7 +82,8 @@ async function run(width, colorScheme) {
   await select(invoices, "청구 기간", "전체 기간")
   await invoices.getByText("3건", { exact: true }).waitFor()
   await select(invoices, "청구 기간", "2026년 11월")
-  if (mobile) await click(invoices.getByRole("button", { name: /11월/ }))
+  await click(invoices.getByRole("button", { name: /11월/ }))
+  await invoices.getByText("추가 저장 공간").waitFor()
   const receipt = named(invoices, "button", "영수증 보기")
   await click(receipt)
   const dialog = named(page, "dialog", "예시 영수증")
@@ -92,7 +105,21 @@ async function run(width, colorScheme) {
   await usage.getByText("알림을 껐어요.", { exact: true }).waitFor()
   assert.equal(await slider.getAttribute("data-disabled"), "")
   await click(named(usage, "radio", "초과 예시"))
-  await usage.getByText("한도를 11 GB 넘었어요.").waitFor()
+  const overage = usage.getByText("한도를 11 GB 넘었어요.")
+  await overage.waitFor()
+  const total = usage.getByText("111%", { exact: true })
+  const warning = await overage.boundingBox()
+  const fraction = await total.boundingBox()
+  assert.ok(warning.y + warning.height <= fraction.y)
+  assert.ok(
+    await overage.evaluate((el) => {
+      const percentage = el.nextElementSibling.lastElementChild
+      return (
+        parseFloat(getComputedStyle(el).fontSize) >
+        parseFloat(getComputedStyle(percentage).fontSize)
+      )
+    })
+  )
   assert.equal(
     await usage.getByRole("progressbar").getAttribute("aria-valuenow"),
     "100"
@@ -102,6 +129,7 @@ async function run(width, colorScheme) {
   await shot(usage, "usage-over")
   await click(named(usage, "radio", "현재"))
   await usage.getByText("22 GB 더 사용할 수 있어요.").waitFor()
+  assert.equal(await overage.count(), 0)
   await fits(usage)
   assert.deepEqual(errors, [])
   console.log(

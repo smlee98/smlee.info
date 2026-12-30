@@ -15,7 +15,7 @@
   "files": [
     {
       "path": "src/features/system/blocks/file-submit.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useId, useRef, useState } from \"react\"\nimport { Check, FileText, RotateCcw, X } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { DropZone } from \"@/components/ui/drop-zone\"\nimport { Progress } from \"@/components/ui/progress\"\n\ntype Status = \"queued\" | \"sending\" | \"done\" | \"failed\" | \"cancelled\"\ntype Entry = {\n  id: number\n  file: File\n  status: Status\n  progress: number\n  attempt: number\n}\ntype Transfer = (\n  file: File,\n  report: (percent: number) => void,\n  signal: AbortSignal\n) => Promise<void>\nfunction demoTransfer(\n  report: (n: number) => void,\n  signal: AbortSignal,\n  fail: boolean\n) {\n  return new Promise<void>((resolve, reject) => {\n    let progress = 0\n    function stop() {\n      clearInterval(timer)\n      signal.removeEventListener(\"abort\", abort)\n    }\n    function abort() {\n      stop()\n      reject(new DOMException(\"Cancelled\", \"AbortError\"))\n    }\n    const timer = setInterval(() => {\n      progress = Math.min(100, progress + 14)\n      report(progress)\n      if (fail && progress >= 56) {\n        stop()\n        reject(new Error(\"Demo retry\"))\n      } else if (progress === 100) {\n        stop()\n        resolve()\n      }\n    }, 180)\n    signal.addEventListener(\"abort\", abort, { once: true })\n  })\n}\nexport default function Example({\n  onSubmitFile,\n}: { onSubmitFile?: Transfer } = {}) {\n  const id = useId()\n  const [entries, setEntries] = useState<Entry[]>([])\n  const [notice, setNotice] = useState(\"\")\n  const seq = useRef(0)\n  const header = useRef<HTMLHeadingElement>(null)\n  const list = useRef<HTMLUListElement>(null)\n  const [pickerVersion, refreshPicker] = useState(0)\n  const operations = useRef(new Map<number, AbortController>())\n  useEffect(() => {\n    const current = operations.current\n    return () => {\n      current.forEach((c) => c.abort())\n      current.clear()\n    }\n  }, [])\n  function patch(id: number, change: Partial<Entry>) {\n    if (change.status === \"failed\" || change.status === \"done\") {\n      const row = list.current?.querySelector<HTMLElement>(\n        '[data-transfer=\"' + id + '\"]'\n      )\n      if (row?.contains(document.activeElement)) row.focus()\n    }\n    setEntries((list) =>\n      list.map((e) => (e.id === id ? { ...e, ...change } : e))\n    )\n  }\n  function add(files: File[]) {\n    const known = new Set(entries.map((e) => e.file.name + \":\" + e.file.size))\n    const distinct = files.filter((f) => {\n      const key = f.name + \":\" + f.size\n      if (known.has(key)) return false\n      known.add(key)\n      return true\n    })\n    const next = distinct.slice(0, 8 - entries.length).map((file) => ({\n      id: seq.current++,\n      file,\n      status: \"queued\" as const,\n      progress: 0,\n      attempt: 0,\n    }))\n    setNotice(\n      !distinct.length\n        ? \"이미 선택한 파일이에요.\"\n        : next.length < distinct.length\n          ? \"최대 8개까지 선택할 수 있어요.\"\n          : \"\"\n    )\n    setEntries((previous) => [...previous, ...next])\n  }\n  async function send(entry: Entry) {\n    if (\n      operations.current.has(entry.id) ||\n      entry.status === \"done\" ||\n      entry.status === \"sending\"\n    )\n      return\n    const controller = new AbortController()\n    operations.current.set(entry.id, controller)\n    patch(entry.id, {\n      status: \"sending\",\n      progress: 0,\n      attempt: entry.attempt + 1,\n    })\n    const report = (percent: number) => {\n      if (\n        operations.current.get(entry.id) === controller &&\n        !controller.signal.aborted &&\n        Number.isFinite(percent)\n      )\n        patch(entry.id, {\n          progress: Math.round(Math.min(99, Math.max(0, percent))),\n        })\n    }\n    try {\n      if (onSubmitFile)\n        await onSubmitFile(entry.file, report, controller.signal)\n      else\n        await demoTransfer(\n          report,\n          controller.signal,\n          entry.id % 2 === 1 && entry.attempt === 0\n        )\n      if (!controller.signal.aborted)\n        patch(entry.id, { status: \"done\", progress: 100 })\n    } catch {\n      if (!controller.signal.aborted) patch(entry.id, { status: \"failed\" })\n    } finally {\n      if (operations.current.get(entry.id) === controller)\n        operations.current.delete(entry.id)\n    }\n  }\n  const ready = entries.filter((e) => e.status === \"queued\")\n  const done = entries.filter((e) => e.status === \"done\").length\n  return (\n    <section\n      aria-labelledby={id + \"-title\"}\n      className=\"studio-block studio-block-padded max-w-[42rem]\"\n      data-block-preview=\"file-submit\"\n    >\n      <header className=\"mb-4 flex items-center justify-between gap-2\">\n        <div>\n          <p className=\"text-xs text-muted-foreground\">제출 자료</p>\n          <h2\n            id={id + \"-title\"}\n            ref={header}\n            tabIndex={-1}\n            className=\"mt-1 text-base/5 font-semibold tracking-tight break-keep outline-none\"\n          >\n            프로젝트 자료 제출\n          </h2>\n        </div>\n        <span className=\"studio-block-icon grid\">\n          <FileText aria-hidden size={20} />\n        </span>\n      </header>\n      <div className=\"[&>div]:max-w-none\">\n        <DropZone\n          key={pickerVersion}\n          multiple\n          accept={[\".pdf\", \".png\", \".jpg\", \".jpeg\"]}\n          maxSize={5_000_000}\n          onFiles={add}\n          description=\"PDF, PNG, JPEG · 최대 5MB\"\n        />\n      </div>\n      {notice && (\n        <p role=\"status\" className=\"mt-2 text-xs text-muted-foreground\">\n          {notice}\n        </p>\n      )}\n      {!entries.length && !onSubmitFile && (\n        <Button\n          type=\"button\"\n          variant=\"ghost\"\n          size=\"sm\"\n          className=\"mt-2\"\n          onClick={() => {\n            refreshPicker((version) => version + 1)\n            add([\n              new File([\"demo\"], \"프로젝트 요약.pdf\", {\n                type: \"application/pdf\",\n              }),\n              new File([\"demo\"], \"일정표.pdf\", { type: \"application/pdf\" }),\n            ])\n            header.current?.focus({ preventScroll: true })\n          }}\n        >\n          예시 파일 추가\n        </Button>\n      )}\n      {entries.length > 0 && (\n        <ul\n          aria-label=\"제출 파일\"\n          ref={list}\n          className=\"mt-4 divide-y divide-border/65 rounded-xl border border-border/65 px-3\"\n        >\n          {entries.map((entry) => {\n            const { id, file, status, progress } = entry\n            const text = {\n              queued: \"제출 대기\",\n              sending: \"제출 중 \" + progress + \"%\",\n              failed: \"제출하지 못했어요\",\n              done: \"제출 완료\",\n              cancelled: \"제출 취소됨\",\n            }[status]\n            return (\n              <li\n                key={id}\n                tabIndex={-1}\n                data-transfer={id}\n                aria-label={file.name}\n                className=\"grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5 rounded-lg py-3 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring\"\n              >\n                <div className=\"min-w-0\">\n                  <p title={file.name} className=\"truncate text-sm font-medium\">\n                    {file.name}\n                  </p>\n                  <p\n                    role={status !== \"sending\" ? \"status\" : undefined}\n                    className={\n                      \"mt-0.5 flex items-center gap-1 text-xs \" +\n                      (status === \"failed\"\n                        ? \"text-destructive\"\n                        : \"text-muted-foreground\")\n                    }\n                  >\n                    {status === \"done\" && <Check aria-hidden size={13} />}\n                    {text}\n                  </p>\n                  {status === \"failed\" && (\n                    <p className=\"mt-1 text-xs/5 break-keep text-muted-foreground\">\n                      {onSubmitFile\n                        ? \"전송을 마치지 못했어요.\"\n                        : \"예시 연결이 \" + progress + \"%에서 끊겼어요.\"}{\" \"}\n                      이 파일만 다시 제출해 주세요.\n                    </p>\n                  )}\n                </div>\n                {(status === \"failed\" || status === \"cancelled\") && (\n                  <Button\n                    type=\"button\"\n                    size=\"sm\"\n                    variant=\"outline\"\n                    onClick={(event) => {\n                      event.currentTarget.closest(\"li\")?.focus()\n                      void send(entry)\n                    }}\n                    aria-label={file.name + \" 다시 제출\"}\n                  >\n                    <RotateCcw aria-hidden className=\"size-3.5\" />\n                    재시도\n                  </Button>\n                )}\n                {(status === \"sending\" || status === \"queued\") && (\n                  <Button\n                    type=\"button\"\n                    variant=\"ghost\"\n                    size=\"icon-sm\"\n                    aria-label={\n                      file.name + (status === \"sending\" ? \" 취소\" : \" 제거\")\n                    }\n                    onClick={(event) => {\n                      const row = event.currentTarget.closest(\"li\")\n                      if (status === \"sending\") {\n                        row?.focus()\n                        operations.current.get(id)?.abort()\n                        operations.current.delete(id)\n                        patch(id, { status: \"cancelled\" })\n                      } else {\n                        const target =\n                          row?.nextElementSibling ?? row?.previousElementSibling\n                        if (target instanceof HTMLElement) target.focus()\n                        else header.current?.focus()\n                        setEntries((list) => list.filter((x) => x.id !== id))\n                      }\n                    }}\n                  >\n                    <X aria-hidden />\n                  </Button>\n                )}\n                {status === \"sending\" && (\n                  <Progress\n                    value={progress}\n                    aria-label={file.name + \" 제출 진행률\"}\n                    className=\"col-span-full\"\n                  />\n                )}\n              </li>\n            )\n          })}\n        </ul>\n      )}\n      <footer className=\"mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/65 pt-4\">\n        <span className=\"text-xs text-muted-foreground\">\n          {entries.length\n            ? entries.length + \"개 중 \" + done + \"개 완료\"\n            : onSubmitFile\n              ? \"제출할 파일을 골라 주세요.\"\n              : \"예시 파일은 실제로 전송하지 않아요.\"}\n        </span>\n        <Button\n          type=\"button\"\n          size=\"sm\"\n          className=\"@max-[18rem]:w-full\"\n          disabled={!ready.length}\n          onClick={() => {\n            const first = entries.indexOf(ready[0])\n            const target = list.current?.children[first]\n            if (target instanceof HTMLElement) target.focus()\n            ready.forEach((e) => void send(e))\n          }}\n        >\n          제출하기\n        </Button>\n      </footer>\n    </section>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useEffect, useId, useRef, useState } from \"react\"\nimport { Check, RotateCcw, X } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { DropZone } from \"@/components/ui/drop-zone\"\nimport { Progress } from \"@/components/ui/progress\"\n\ntype Status = \"queued\" | \"sending\" | \"done\" | \"failed\" | \"cancelled\"\ntype Entry = {\n  id: number\n  file: File\n  status: Status\n  progress: number\n  attempt: number\n}\ntype Transfer = (\n  file: File,\n  report: (percent: number) => void,\n  signal: AbortSignal\n) => Promise<void>\nfunction demoTransfer(\n  report: (n: number) => void,\n  signal: AbortSignal,\n  fail: boolean\n) {\n  return new Promise<void>((resolve, reject) => {\n    let progress = 0\n    function stop() {\n      clearInterval(timer)\n      signal.removeEventListener(\"abort\", abort)\n    }\n    function abort() {\n      stop()\n      reject(new DOMException(\"Cancelled\", \"AbortError\"))\n    }\n    const timer = setInterval(() => {\n      progress = Math.min(100, progress + 14)\n      report(progress)\n      if (fail && progress >= 56) {\n        stop()\n        reject(new Error(\"Demo retry\"))\n      } else if (progress === 100) {\n        stop()\n        resolve()\n      }\n    }, 180)\n    signal.addEventListener(\"abort\", abort, { once: true })\n  })\n}\nexport default function Example({\n  onSubmitFile,\n}: { onSubmitFile?: Transfer } = {}) {\n  const id = useId()\n  const [entries, setEntries] = useState<Entry[]>([])\n  const [notice, setNotice] = useState(\"\")\n  const seq = useRef(0)\n  const header = useRef<HTMLHeadingElement>(null)\n  const list = useRef<HTMLUListElement>(null)\n  const [pickerVersion, refreshPicker] = useState(0)\n  const operations = useRef(new Map<number, AbortController>())\n  useEffect(() => {\n    const current = operations.current\n    return () => {\n      current.forEach((c) => c.abort())\n      current.clear()\n    }\n  }, [])\n  function patch(id: number, change: Partial<Entry>) {\n    if (change.status === \"failed\" || change.status === \"done\") {\n      const row = list.current?.querySelector<HTMLElement>(\n        '[data-transfer=\"' + id + '\"]'\n      )\n      if (row?.contains(document.activeElement)) row.focus()\n    }\n    setEntries((list) =>\n      list.map((e) => (e.id === id ? { ...e, ...change } : e))\n    )\n  }\n  function add(files: File[]) {\n    const known = new Set(entries.map((e) => e.file.name + \":\" + e.file.size))\n    const distinct = files.filter((f) => {\n      const key = f.name + \":\" + f.size\n      if (known.has(key)) return false\n      known.add(key)\n      return true\n    })\n    const next = distinct.slice(0, 8 - entries.length).map((file) => ({\n      id: seq.current++,\n      file,\n      status: \"queued\" as const,\n      progress: 0,\n      attempt: 0,\n    }))\n    setNotice(\n      !distinct.length\n        ? \"이미 선택한 파일이에요.\"\n        : next.length < distinct.length\n          ? \"최대 8개까지 선택할 수 있어요.\"\n          : \"\"\n    )\n    setEntries((previous) => [...previous, ...next])\n  }\n  async function send(entry: Entry) {\n    if (\n      operations.current.has(entry.id) ||\n      entry.status === \"done\" ||\n      entry.status === \"sending\"\n    )\n      return\n    const controller = new AbortController()\n    operations.current.set(entry.id, controller)\n    patch(entry.id, {\n      status: \"sending\",\n      progress: 0,\n      attempt: entry.attempt + 1,\n    })\n    const report = (percent: number) => {\n      if (\n        operations.current.get(entry.id) === controller &&\n        !controller.signal.aborted &&\n        Number.isFinite(percent)\n      )\n        patch(entry.id, {\n          progress: Math.round(Math.min(99, Math.max(0, percent))),\n        })\n    }\n    try {\n      if (onSubmitFile)\n        await onSubmitFile(entry.file, report, controller.signal)\n      else\n        await demoTransfer(\n          report,\n          controller.signal,\n          entry.id % 2 === 1 && entry.attempt === 0\n        )\n      if (!controller.signal.aborted)\n        patch(entry.id, { status: \"done\", progress: 100 })\n    } catch {\n      if (!controller.signal.aborted) patch(entry.id, { status: \"failed\" })\n    } finally {\n      if (operations.current.get(entry.id) === controller)\n        operations.current.delete(entry.id)\n    }\n  }\n  const ready = entries.filter((e) => e.status === \"queued\")\n  const done = entries.filter((e) => e.status === \"done\").length\n  return (\n    <section\n      aria-labelledby={id + \"-title\"}\n      className=\"mx-auto w-full max-w-[36rem] min-w-0 py-4 [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11\"\n      data-block-preview=\"file-submit\"\n    >\n      <header className=\"mb-4 flex items-center justify-between gap-2\">\n        <div>\n          <h2\n            id={id + \"-title\"}\n            ref={header}\n            tabIndex={-1}\n            className=\"text-xl/7 font-semibold tracking-tight break-keep outline-none\"\n          >\n            프로젝트 자료 제출\n          </h2>\n        </div>\n      </header>\n      <div className=\"mb-3 grid gap-2\">\n        <div className=\"flex items-baseline justify-between gap-2\">\n          <strong className=\"text-3xl tracking-tight tabular-nums\">\n            {done}\n            <span className=\"ms-1 text-base text-muted-foreground\">\n              / {entries.length}개\n            </span>\n          </strong>\n          <span className=\"text-sm text-muted-foreground\">\n            {entries.length ? \"제출 완료\" : \"제출할 파일\"}\n          </span>\n        </div>\n        {entries.length > 0 && (\n          <div className=\"h-1.5 overflow-hidden rounded-full bg-muted\">\n            <div\n              className=\"h-full bg-primary duration-200 motion-safe:transition-[width]\"\n              style={{ width: (done / entries.length) * 100 + \"%\" }}\n            />\n          </div>\n        )}\n      </div>{\" \"}\n      {!entries.length && !onSubmitFile && (\n        <Button\n          type=\"button\"\n          variant=\"secondary\"\n          size=\"sm\"\n          className=\"min-h-11 w-full\"\n          onClick={() => {\n            refreshPicker((version) => version + 1)\n            add([\n              new File([\"demo\"], \"프로젝트 요약.pdf\", {\n                type: \"application/pdf\",\n              }),\n              new File([\"demo\"], \"일정표.pdf\", { type: \"application/pdf\" }),\n            ])\n            header.current?.focus({ preventScroll: true })\n          }}\n        >\n          예시 파일 추가\n        </Button>\n      )}\n      {entries.length > 0 && (\n        <ul\n          aria-label=\"제출 파일\"\n          ref={list}\n          className=\"my-4 divide-y divide-border/65 border-y border-border/65\"\n        >\n          {entries.map((entry) => {\n            const { id, file, status, progress } = entry\n            const text = {\n              queued: \"제출 대기\",\n              sending: \"제출 중 \" + progress + \"%\",\n              failed: \"제출하지 못했어요\",\n              done: \"제출 완료\",\n              cancelled: \"제출 취소됨\",\n            }[status]\n            return (\n              <li\n                key={id}\n                tabIndex={-1}\n                data-transfer={id}\n                aria-label={file.name}\n                className=\"grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5 rounded-lg py-3 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring\"\n              >\n                <div className=\"min-w-0\">\n                  <p\n                    title={file.name}\n                    className=\"truncate text-[15px] font-medium\"\n                  >\n                    {file.name}\n                  </p>\n                  <p\n                    role={status !== \"sending\" ? \"status\" : undefined}\n                    className={\n                      \"mt-0.5 flex items-center gap-1 text-xs \" +\n                      (status === \"failed\"\n                        ? \"text-destructive\"\n                        : \"text-muted-foreground\")\n                    }\n                  >\n                    {status === \"done\" && <Check aria-hidden size={13} />}\n                    {text}\n                  </p>\n                  {status === \"failed\" && (\n                    <p className=\"mt-1 text-xs/5 break-keep text-muted-foreground\">\n                      {onSubmitFile\n                        ? \"전송을 마치지 못했어요.\"\n                        : \"예시 연결이 \" + progress + \"%에서 끊겼어요.\"}{\" \"}\n                      이 파일만 다시 제출해 주세요.\n                    </p>\n                  )}\n                </div>\n                {(status === \"failed\" || status === \"cancelled\") && (\n                  <Button\n                    type=\"button\"\n                    size=\"sm\"\n                    variant=\"outline\"\n                    onClick={(event) => {\n                      event.currentTarget.closest(\"li\")?.focus()\n                      void send(entry)\n                    }}\n                    aria-label={file.name + \" 다시 제출\"}\n                  >\n                    <RotateCcw aria-hidden className=\"size-3.5\" />\n                    재시도\n                  </Button>\n                )}\n                {(status === \"sending\" || status === \"queued\") && (\n                  <Button\n                    type=\"button\"\n                    variant=\"ghost\"\n                    size=\"icon-sm\"\n                    aria-label={\n                      file.name + (status === \"sending\" ? \" 취소\" : \" 제거\")\n                    }\n                    onClick={(event) => {\n                      const row = event.currentTarget.closest(\"li\")\n                      if (status === \"sending\") {\n                        row?.focus()\n                        operations.current.get(id)?.abort()\n                        operations.current.delete(id)\n                        patch(id, { status: \"cancelled\" })\n                      } else {\n                        const target =\n                          row?.nextElementSibling ?? row?.previousElementSibling\n                        if (target instanceof HTMLElement) target.focus()\n                        else header.current?.focus()\n                        setEntries((list) => list.filter((x) => x.id !== id))\n                      }\n                    }}\n                  >\n                    <X aria-hidden />\n                  </Button>\n                )}\n                {status !== \"queued\" && (\n                  <Progress\n                    value={progress}\n                    aria-label={file.name + \" 제출 진행률\"}\n                    className=\"col-span-full h-1.5\"\n                  />\n                )}\n              </li>\n            )\n          })}\n        </ul>\n      )}\n      <div className=\"mt-3 [&>div]:max-w-none\">\n        <DropZone\n          key={pickerVersion}\n          multiple\n          accept={[\".pdf\", \".png\", \".jpg\", \".jpeg\"]}\n          maxSize={5_000_000}\n          onFiles={add}\n          description=\"PDF, PNG, JPEG · 최대 5MB\"\n        />\n      </div>\n      {notice && (\n        <p role=\"status\" className=\"mt-2 text-xs text-muted-foreground\">\n          {notice}\n        </p>\n      )}\n      <footer className=\"mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/65 pt-4\">\n        <span className=\"text-xs text-muted-foreground\">\n          {entries.length\n            ? entries.length +\n              \"개 중 \" +\n              done +\n              \"개 완료\" +\n              (done === entries.length ? \" · 제출을 마쳤어요.\" : \"\")\n            : onSubmitFile\n              ? \"제출할 파일을 골라 주세요.\"\n              : \"예시 파일은 실제로 전송하지 않아요.\"}\n        </span>\n        <Button\n          type=\"button\"\n          size=\"sm\"\n          className=\"w-full\"\n          disabled={!ready.length}\n          onClick={() => {\n            const first = entries.indexOf(ready[0])\n            const target = list.current?.children[first]\n            if (target instanceof HTMLElement) target.focus()\n            ready.forEach((e) => void send(e))\n          }}\n        >\n          제출하기\n        </Button>\n      </footer>\n    </section>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/block-file-submit.tsx"
     }
@@ -23,20 +23,8 @@
   "meta": {
     "usage": [
       {
-        "name": "DropZone",
-        "path": "@/components/ui/drop-zone",
-        "props": [
-          "key",
-          "multiple",
-          "accept",
-          "maxSize",
-          "onFiles",
-          "description"
-        ]
-      },
-      {
-        "name": "Button",
         "path": "@/components/ui/button",
+        "name": "Button",
         "props": [
           "type",
           "variant",
@@ -48,65 +36,28 @@
         ]
       },
       {
-        "name": "Progress",
         "path": "@/components/ui/progress",
+        "name": "Progress",
         "props": [
           "value",
           "aria-label",
           "className"
         ]
+      },
+      {
+        "path": "@/components/ui/drop-zone",
+        "name": "DropZone",
+        "props": [
+          "key",
+          "multiple",
+          "accept",
+          "maxSize",
+          "onFiles",
+          "description"
+        ]
       }
     ],
     "api": [
-      {
-        "name": "DropZone",
-        "path": "@/components/ui/drop-zone",
-        "fields": [
-          {
-            "name": "onFiles",
-            "type": "(files: File[]) => void",
-            "optional": false
-          },
-          {
-            "name": "maxSize",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "10_000_000"
-          },
-          {
-            "name": "multiple",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "onRejected",
-            "type": "((files: RejectedFile[]) => void)",
-            "optional": true
-          },
-          {
-            "name": "inputRef",
-            "type": "Ref<HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "accept",
-            "type": "readonly string[]",
-            "optional": true
-          },
-          {
-            "name": "description",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      },
       {
         "name": "Button",
         "path": "@/components/ui/button",
@@ -148,31 +99,6 @@
           {
             "name": "title",
             "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
@@ -249,6 +175,55 @@
           {
             "name": "onClick",
             "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "DropZone",
+        "path": "@/components/ui/drop-zone",
+        "fields": [
+          {
+            "name": "onFiles",
+            "type": "(files: File[]) => void",
+            "optional": false
+          },
+          {
+            "name": "maxSize",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "10_000_000"
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "onRejected",
+            "type": "((files: RejectedFile[]) => void)",
+            "optional": true
+          },
+          {
+            "name": "inputRef",
+            "type": "Ref<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "accept",
+            "type": "readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "description",
+            "type": "string",
             "optional": true
           }
         ]

@@ -91,20 +91,27 @@ export default function Example() {
 
   return (
     <form
-      className="@container/save grid w-full max-w-sm min-w-0 grid-cols-1 gap-3 rounded-[22px] border border-border/70 bg-card px-4 py-5 text-sm sm:px-5"
+      className="@container/save grid w-full max-w-md min-w-0 grid-cols-1 gap-4 text-sm"
       onSubmit={(event) => {
         event.preventDefault()
         save((event.nativeEvent as SubmitEvent).submitter)
       }}
     >
-      <div>
-        <h3 className="text-base leading-6 font-semibold tracking-tight">
-          알림 설정
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          채널마다 받고 싶은 소식을 골라요.
-        </p>
-      </div>
+      <header className="flex items-center justify-between gap-4">
+        <div>
+          <h3 className="text-xl font-semibold tracking-tight">알림 설정</h3>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            {channels.find((c) => c.value === channel)?.label}로 받을 소식
+          </p>
+        </div>
+        <output className="text-[30px] font-semibold tabular-nums">
+          {preferences[channel].filter(Boolean).length}
+          <span className="text-base font-normal text-muted-foreground">
+            {" "}
+            / {rows.length}
+          </span>
+        </output>
+      </header>
       <Tabs value={channel} onValueChange={(value) => select(value as Channel)}>
         <TabsList
           variant="line"
@@ -157,16 +164,19 @@ export default function Example() {
           </label>
         ))}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          type="submit"
-          aria-busy={pending}
-          disabled={pending}
-          loading={showLoader}
-          className="min-w-30 flex-1"
-        >
-          저장하기
-        </Button>
+      <Button
+        type="submit"
+        aria-busy={pending}
+        disabled={pending}
+        loading={showLoader}
+        className="w-full"
+      >
+        저장하기
+      </Button>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3">
+        <span className="text-xs text-muted-foreground">
+          시연 설정 · 응답 방식
+        </span>
         <Select
           value={mode}
           onValueChange={(value) => setMode(value as Mode)}

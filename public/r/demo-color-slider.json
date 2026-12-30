@@ -5,13 +5,12 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/color-picker.json",
-    "https://smlee.info/r/sml-color-readout.json"
+    "https://smlee.info/r/sml-color-picker-examples.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/color-slider.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { blue, ColorSlider } from \"@/components/ui/color-picker\"\nimport { ColorReadout } from \"@/components/sml/color-readout\"\n\nexport default function Example() {\n  const [value, select] = useState(blue)\n  return (\n    <div className=\"w-full max-w-56\">\n      <div className=\"grid gap-3\">\n        <ColorSlider value={value} onValueChange={select} />\n        <ColorSlider channel=\"a\" value={value} onValueChange={select} />\n      </div>\n      <ColorReadout value={value} />\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nexport { ChannelsExample as default } from \"@/components/sml/color-picker-examples\"\n",
       "type": "registry:component",
       "target": "@components/examples/color-slider.tsx"
     }
@@ -19,8 +18,65 @@
   "meta": {
     "usage": [
       {
-        "name": "ColorSlider",
         "path": "@/components/ui/color-picker",
+        "name": "ColorPicker",
+        "props": [
+          "commitMode",
+          "value",
+          "onValueChange",
+          "label"
+        ]
+      },
+      {
+        "path": "@/components/ui/button",
+        "name": "Button",
+        "props": [
+          "key",
+          "aria-label",
+          "variant",
+          "size",
+          "onClick",
+          "disabled",
+          "type",
+          "data-preview-color",
+          "style"
+        ]
+      },
+      {
+        "path": "@/components/ui/color-picker",
+        "name": "ColorSwatch",
+        "props": [
+          "value",
+          "className",
+          "label"
+        ]
+      },
+      {
+        "path": "@/components/ui/color-picker",
+        "name": "ColorArea",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "path": "@/components/sml/color-readout",
+        "name": "ColorReadout",
+        "props": [
+          "value"
+        ]
+      },
+      {
+        "path": "@/components/ui/color-picker",
+        "name": "ColorField",
+        "props": [
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "path": "@/components/ui/color-picker",
+        "name": "ColorSlider",
         "props": [
           "value",
           "onValueChange",
@@ -28,14 +84,211 @@
         ]
       },
       {
-        "name": "ColorReadout",
-        "path": "@/components/sml/color-readout",
+        "path": "@/components/ui/color-picker",
+        "name": "ColorSwatchPicker",
         "props": [
-          "value"
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "path": "@/components/ui/popover",
+        "name": "Popover",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/popover",
+        "name": "PopoverTrigger",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "path": "@/components/ui/popover",
+        "name": "PopoverContent",
+        "props": [
+          "aria-label",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/table",
+        "name": "PropertyTable",
+        "props": [
+          "subject",
+          "property",
+          "rows"
         ]
       }
     ],
+    "implementation": "sml-color-picker-examples",
     "api": [
+      {
+        "name": "ColorPicker",
+        "path": "@/components/ui/color-picker",
+        "fields": [
+          {
+            "name": "value",
+            "type": "Color",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: Color) => void",
+            "optional": false
+          },
+          {
+            "name": "commitMode",
+            "type": "\"immediate\" | \"confirm\"",
+            "optional": true,
+            "defaultValue": "\"immediate\""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ColorSwatch",
+        "path": "@/components/ui/color-picker",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ColorArea",
+        "path": "@/components/ui/color-picker",
+        "fields": [
+          {
+            "name": "value",
+            "type": "Color",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: Color) => void",
+            "optional": false
+          }
+        ]
+      },
+      {
+        "name": "ColorReadout",
+        "path": "@/components/sml/color-readout",
+        "fields": [
+          {
+            "name": "value",
+            "type": "Color",
+            "optional": false
+          }
+        ]
+      },
+      {
+        "name": "ColorField",
+        "path": "@/components/ui/color-picker",
+        "fields": [
+          {
+            "name": "value",
+            "type": "Color",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: Color) => void",
+            "optional": false
+          }
+        ]
+      },
       {
         "name": "ColorSlider",
         "path": "@/components/ui/color-picker",
@@ -59,12 +312,261 @@
         ]
       },
       {
-        "name": "ColorReadout",
-        "path": "@/components/sml/color-readout",
+        "name": "ColorSwatchPicker",
+        "path": "@/components/ui/color-picker",
         "fields": [
           {
             "name": "value",
-            "type": "Color",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onValueChange",
+            "type": "(value: string) => void",
+            "optional": false
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"색상\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "colors",
+            "type": "readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "labels",
+            "type": "Readonly<Record<string, string>>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Popover",
+        "path": "@/components/ui/popover",
+        "fields": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "modal",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "PopoverTrigger",
+        "path": "@/components/ui/popover",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "PopoverContent",
+        "path": "@/components/ui/popover",
+        "fields": [
+          {
+            "name": "sideOffset",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "8"
+          },
+          {
+            "name": "align",
+            "type": "\"center\" | \"start\" | \"end\"",
+            "optional": true,
+            "defaultValue": "\"center\""
+          },
+          {
+            "name": "collisionPadding",
+            "type": "number | Partial<Record<\"top\" | \"right\" | \"bottom\" | \"left\", number>>",
+            "optional": true,
+            "defaultValue": "12"
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "side",
+            "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+            "optional": true
+          },
+          {
+            "name": "alignOffset",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "arrowPadding",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "avoidCollisions",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "collisionBoundary",
+            "type": "Boundary | Boundary[]",
+            "optional": true
+          },
+          {
+            "name": "sticky",
+            "type": "\"partial\" | \"always\"",
+            "optional": true
+          },
+          {
+            "name": "hideWhenDetached",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "updatePositionStrategy",
+            "type": "\"always\" | \"optimized\"",
+            "optional": true
+          },
+          {
+            "name": "onCloseAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "((event: PointerDownOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onFocusOutside",
+            "type": "((event: FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onInteractOutside",
+            "type": "((event: PointerDownOutsideEvent | FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "deferPointerDownOutside",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "PropertyTable",
+        "path": "@/components/ui/table",
+        "fields": [
+          {
+            "name": "subject",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "property",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "rows",
+            "type": "readonly { label: string; control: React.ReactNode; }[]",
             "optional": false
           }
         ]

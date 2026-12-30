@@ -40,7 +40,7 @@ async function run(width, colorScheme) {
     )
   }
   async function open(name) {
-    await p.goto(site + "/components/blocks?component=block-" + name, {
+    await p.goto(site + "/components/blocks/" + name, {
       waitUntil: "domcontentloaded",
       timeout: 40000,
     })
@@ -59,7 +59,7 @@ async function run(width, colorScheme) {
     })
   const first = await open("first-record")
   const dialog = p.getByRole("dialog")
-  const list = first.getByRole("list", { name: "작업실 자료" })
+  const list = first.getByRole("table")
   const add = button(first, "새 자료 만들기")
   await first.getByText("아직 자료가 없어요", { exact: true }).waitFor()
   await shot(first, "first-record-empty")
@@ -78,13 +78,15 @@ async function run(width, colorScheme) {
   await click(button(dialog, "만들기"))
   await list.getByText(record).waitFor()
   await first
-    .getByRole("heading", { name: "내 자료" })
+    .getByRole("heading", { name: /내 자료/ })
     .and(p.locator(":focus"))
     .waitFor()
+  if (!(await button(list, record + " 삭제").isVisible()))
+    await click(button(list, record + " 상세"))
   await click(button(list, record + " 삭제"))
   await first.getByText("아직 자료가 없어요", { exact: true }).waitFor()
   await click(button(first, "예제 불러오기"))
-  assert.equal(await list.getByRole("listitem").count(), 2)
+  assert.equal(await list.getByRole("button", { name: /상세$/ }).count(), 2)
   await click(first.getByText("파일에서 가져오기", { exact: true }))
   const file = first.locator('input[type="file"]')
   await file.setInputFiles({
@@ -93,7 +95,7 @@ async function run(width, colorScheme) {
     buffer: Buffer.from("title"),
   })
   await first.getByText(/지원하지 않는 파일 형식/).waitFor()
-  assert.equal(await list.getByRole("listitem").count(), 2)
+  assert.equal(await list.getByRole("button", { name: /상세$/ }).count(), 2)
   await file.setInputFiles({
     name: "업무-기록.md",
     mimeType: "text/markdown",
@@ -128,6 +130,7 @@ async function run(width, colorScheme) {
   await click(save)
   await dialog.getByRole("alert").getByText("저장하지 못했어요").waitFor()
   assert.equal(await local.getAttribute("aria-checked"), "true")
+  await dialog.getByText("내 초안을 남기고 팀의 최신본을 교체해요.").waitFor()
   await click(button(dialog, "다시 저장"))
   await expectToast(conflict, "내 초안을 저장했어요.")
   await conflict.getByText("저장한 내용 · 내 초안").waitFor()
@@ -139,6 +142,7 @@ async function run(width, colorScheme) {
   await click(latest)
   await click(save)
   await dialog.getByRole("alert").waitFor()
+  await dialog.getByText("팀의 최신본을 남기고 내 초안을 교체해요.").waitFor()
   await click(button(dialog, "다시 저장"))
   await expectToast(conflict, "최신본을 가져왔어요.")
   await conflict.getByText("저장한 내용 · 최신본").waitFor()

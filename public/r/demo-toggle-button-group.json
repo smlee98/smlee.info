@@ -3,16 +3,14 @@
   "name": "demo-toggle-button-group",
   "title": "ToggleButtonGroup",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/toggle-group.json"
+    "https://smlee.info/r/sml-toggle-button-examples.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/toggle-button-group.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { AlignCenter, AlignLeft, AlignRight } from \"lucide-react\"\n\nimport { ToggleGroup, ToggleGroupItem } from \"@/components/ui/toggle-group\"\n\nexport default function Example() {\n  const [align, setAlign] = useState<\"left\" | \"center\" | \"right\">(\"left\")\n  return (\n    <div className=\"grid justify-items-center gap-3\">\n      <ToggleGroup\n        type=\"single\"\n        aria-label=\"문단 정렬\"\n        value={align}\n        onValueChange={(value) => {\n          if (value) setAlign(value as typeof align)\n        }}\n      >\n        <ToggleGroupItem value=\"left\" aria-label=\"왼쪽\">\n          <AlignLeft />\n        </ToggleGroupItem>\n        <ToggleGroupItem value=\"center\" aria-label=\"가운데\">\n          <AlignCenter />\n        </ToggleGroupItem>\n        <ToggleGroupItem value=\"right\" aria-label=\"오른쪽\">\n          <AlignRight />\n        </ToggleGroupItem>\n      </ToggleGroup>\n      <p\n        className=\"w-52 max-w-full rounded-xl border bg-card px-3 py-2.5 text-[13px] leading-5 break-keep text-foreground\"\n        style={{ textAlign: align }}\n      >\n        팀 문서를 한곳에서 정리해요.\n      </p>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nexport { AlignmentExample as default } from \"@/components/sml/toggle-button-examples\"\n",
       "type": "registry:component",
       "target": "@components/examples/toggle-button-group.tsx"
     }
@@ -20,25 +18,108 @@
   "meta": {
     "usage": [
       {
-        "name": "ToggleGroup",
+        "path": "@/components/ui/toggle",
+        "name": "Toggle",
+        "props": [
+          "size",
+          "disabled",
+          "pressed",
+          "defaultPressed",
+          "onPressedChange",
+          "variant",
+          "className"
+        ]
+      },
+      {
         "path": "@/components/ui/toggle-group",
+        "name": "ToggleGroup",
         "props": [
           "type",
           "aria-label",
           "value",
-          "onValueChange"
+          "onValueChange",
+          "className"
         ]
       },
       {
-        "name": "ToggleGroupItem",
         "path": "@/components/ui/toggle-group",
+        "name": "ToggleGroupItem",
         "props": [
           "value",
           "aria-label"
         ]
       }
     ],
+    "implementation": "sml-toggle-button-examples",
     "api": [
+      {
+        "name": "Toggle",
+        "path": "@/components/ui/toggle",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"default\" | \"outline\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\" | \"lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "pressed",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultPressed",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onPressedChange",
+            "type": "((pressed: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "ToggleGroup",
         "path": "@/components/ui/toggle-group",

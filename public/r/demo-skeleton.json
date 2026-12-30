@@ -5,14 +5,12 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/sml-skeleton.json",
-    "https://smlee.info/r/use-pending-focus.json"
+    "https://smlee.info/r/sml-loading.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/skeleton.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\n\nimport { usePendingFocus } from \"@/hooks/use-pending-focus\"\nimport { Button } from \"@/components/ui/button\"\nimport { Skeleton } from \"@/components/sml/skeleton\"\n\nexport default function Example({ delay = 1250 }: { delay?: number } = {}) {\n  const [busy, setBusy] = useState(false)\n  const [show, setShow] = useState(false)\n  const rememberFocus = usePendingFocus(busy)\n  useEffect(() => {\n    if (!busy) return\n    const reveal = setTimeout(() => setShow(true), 160)\n    const done = setTimeout(() => {\n      setShow(false)\n      setBusy(false)\n    }, delay)\n    return () => {\n      clearTimeout(reveal)\n      clearTimeout(done)\n    }\n  }, [busy, delay])\n  return (\n    <div className=\"grid w-52 gap-4 [--lab-skeleton-repetitions:1]\">\n      <div className=\"flex h-10 items-center gap-3\" aria-busy={busy}>\n        {show ? (\n          <>\n            <Skeleton className=\"size-10 rounded-full\" />\n            <div className=\"grid gap-2\">\n              <Skeleton className=\"h-3 w-28\" />\n              <Skeleton className=\"h-3 w-20\" />\n            </div>\n          </>\n        ) : (\n          <>\n            <span className=\"grid size-10 place-items-center rounded-full bg-muted text-foreground\">\n              민\n            </span>\n            <div className=\"text-sm\">\n              이승민\n              <p className=\"text-xs text-muted-foreground\">프론트엔드 개발자</p>\n            </div>\n          </>\n        )}\n      </div>\n      <Button\n        variant=\"outline\"\n        size=\"sm\"\n        disabled={busy}\n        onClick={(event) => {\n          rememberFocus(event.currentTarget)\n          setBusy(true)\n        }}\n      >\n        {show ? \"불러오는 중…\" : \"다시 불러오기\"}\n      </Button>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Waiting } from \"@/components/sml/loading\"\n\nexport default function Example(\n  props: Omit<NonNullable<React.ComponentProps<typeof Waiting>>, \"initial\"> = {}\n) {\n  return <Waiting {...props} />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/skeleton.tsx"
     }
@@ -20,24 +18,69 @@
   "meta": {
     "usage": [
       {
-        "name": "Skeleton",
+        "path": "@/components/sml/loading",
+        "name": "Waiting",
+        "props": []
+      },
+      {
         "path": "@/components/sml/skeleton",
+        "name": "Skeleton",
         "props": [
           "className"
         ]
       },
       {
+        "path": "@/components/ui/spinner",
+        "name": "Spinner",
+        "props": [
+          "aria-hidden"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-format",
+        "name": "Loader",
+        "props": [
+          "active",
+          "variant",
+          "label"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
         "name": "Button",
-        "path": "@/components/ui/button",
         "props": [
           "variant",
-          "size",
-          "disabled",
+          "data-preview-playing",
           "onClick"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
         ]
       }
     ],
+    "implementation": "sml-loading",
     "api": [
+      {
+        "name": "Waiting",
+        "path": "@/components/sml/loading",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"article\" | \"style\" | \"short\" | \"answer\"",
+            "optional": true,
+            "defaultValue": "\"article\""
+          },
+          {
+            "name": "delay",
+            "type": "number",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "Skeleton",
         "path": "@/components/sml/skeleton",
@@ -65,8 +108,86 @@
         ]
       },
       {
+        "name": "Spinner",
+        "path": "@/components/ui/spinner",
+        "fields": [
+          {
+            "name": "strokeWidth",
+            "type": "string | number",
+            "optional": true,
+            "defaultValue": "2.75"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<SVGSVGElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<SVGSVGElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Loader",
+        "path": "@/components/ui/chat-format",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"search\" | \"ring\" | \"dots\" | \"pulse\" | \"skeleton\" | \"radial\"",
+            "optional": true,
+            "defaultValue": "\"ring\""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"불러오는 중…\""
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"lg\"",
+            "optional": true,
+            "defaultValue": "\"sm\""
+          },
+          {
+            "name": "decorative",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "active",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
         "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/sml/button",
         "fields": [
           {
             "name": "variant",
@@ -93,18 +214,8 @@
             "defaultValue": "false"
           },
           {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
             "name": "style",
             "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
             "optional": true
           },
           {
@@ -160,6 +271,23 @@
           {
             "name": "onClick",
             "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
             "optional": true
           }
         ]

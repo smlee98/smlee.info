@@ -1,0 +1,188 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-chevrons-up-down-icon",
+  "title": "ChevronsUpDownIcon",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/sml-chevrons-up-down-icon.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/chevrons-up-down-icon.tsx",
+      "content": "\"use client\"\n\nimport { IconState } from \"@/components/sml/chevrons-up-down-icon\"\n\nexport default function Example({ duration }: { duration?: string } = {}) {\n  return <IconState duration={duration} />\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/chevrons-up-down-icon.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "path": "@/components/sml/chevrons-up-down-icon",
+        "name": "IconState",
+        "props": [
+          "duration"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
+        "name": "Button",
+        "props": [
+          "variant",
+          "className",
+          "aria-expanded",
+          "aria-label",
+          "onClick",
+          "key",
+          "aria-pressed"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
+        ]
+      }
+    ],
+    "implementation": "sml-chevrons-up-down-icon",
+    "api": [
+      {
+        "name": "IconState",
+        "path": "@/components/sml/chevrons-up-down-icon",
+        "fields": [
+          {
+            "name": "duration",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"0.2\""
+          },
+          {
+            "name": "initial",
+            "type": "\"arrow\" | \"mode\"",
+            "optional": true,
+            "defaultValue": "\"arrow\""
+          },
+          {
+            "name": "icon",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onIconChange",
+            "type": "((icon: string) => void)",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/sml/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

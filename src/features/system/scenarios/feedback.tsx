@@ -24,7 +24,7 @@ function LabCard({ name, children }: { name: string; children: ReactNode }) {
     <section
       data-lab={name}
       aria-label={name}
-      className="grid min-h-48 place-items-center content-between gap-4 rounded-2xl border bg-card p-4"
+      className="grid min-h-44 min-w-0 place-items-center content-between gap-3 border-t py-4"
     >
       <h4 className="justify-self-start text-sm font-medium">
         {name.replace(/([a-z])([A-Z])/g, "$1 $2")}
@@ -238,12 +238,14 @@ function Numbers({
 
 export default function Example({ sample, renderLink }: SampleOptions = {}) {
   const cards: Record<string, ReactNode> = {
+    ButtonLoader: <ButtonLoader />,
+    ProgressBar: <ProgressDemo />,
+    CheckRing: <CheckDemo ring />,
     DotLoader: (
       <Loader name="DotLoader">
         <LoadingDots size="display" />
       </Loader>
     ),
-    ButtonLoader: <ButtonLoader />,
     RadialDotLoader: (
       <Loader name="RadialDotLoader">
         <OrbitLoader />
@@ -268,13 +270,11 @@ export default function Example({ sample, renderLink }: SampleOptions = {}) {
         </span>
       </Loader>
     ),
-    ProgressBar: <ProgressDemo />,
     ProgressOval: <ProgressDemo circle />,
     BookmarkClick: <ReactionDemo name="BookmarkClick" kind="bookmark" />,
     LikeClick: <ReactionDemo name="LikeClick" kind="like" />,
     GoodClick: <ReactionDemo name="GoodClick" kind="good" />,
     ClickCountUp: <ReactionDemo name="ClickCountUp" kind="like" count />,
-    CheckRing: <CheckDemo ring />,
     CheckPop: <CheckDemo />,
     NumberCountUp: <Numbers mode="NumberCountUp" />,
     NumberRoll: <Numbers mode="NumberRoll" />,
@@ -285,7 +285,7 @@ export default function Example({ sample, renderLink }: SampleOptions = {}) {
       cards={cards}
       sample={sample}
       renderLink={renderLink}
-      className="grid w-full max-w-4xl min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+      className="grid w-full max-w-4xl min-w-0 gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3"
     />
   )
 }

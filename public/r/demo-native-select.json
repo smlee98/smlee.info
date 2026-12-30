@@ -5,12 +5,12 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/native-select.json"
+    "https://smlee.info/r/sml-select-examples.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/native-select.tsx",
-      "content": "import { NativeSelect, NativeSelectOption } from \"@/components/ui/native-select\"\n\nexport default function Example() {\n  return (\n    <form className=\"w-full max-w-60 min-w-0\">\n      <label className=\"grid gap-1.5 text-sm font-medium\">\n        배포 환경\n        <NativeSelect\n          className=\"w-full font-normal\"\n          defaultValue=\"preview\"\n          name=\"env\"\n        >\n          <NativeSelectOption value=\"preview\">미리보기</NativeSelectOption>\n          <NativeSelectOption value=\"staging\">\n            출시 전 검토 · 팀 전용\n          </NativeSelectOption>\n          <NativeSelectOption value=\"production\">운영</NativeSelectOption>\n        </NativeSelect>\n      </label>\n    </form>\n  )\n}\n",
+      "content": "\"use client\"\n\nexport { NativeExample as default } from \"@/components/sml/select-examples\"\n",
       "type": "registry:component",
       "target": "@components/examples/native-select.tsx"
     }
@@ -18,23 +18,469 @@
   "meta": {
     "usage": [
       {
-        "name": "NativeSelect",
+        "path": "@/components/ui/select",
+        "name": "Select",
+        "props": [
+          "value",
+          "onValueChange",
+          "name",
+          "defaultValue"
+        ]
+      },
+      {
+        "path": "@/components/ui/select",
+        "name": "SelectTrigger",
+        "props": [
+          "aria-label",
+          "className",
+          "size"
+        ]
+      },
+      {
+        "path": "@/components/ui/select",
+        "name": "SelectValue",
+        "props": [
+          "placeholder"
+        ]
+      },
+      {
+        "path": "@/components/ui/select",
+        "name": "SelectContent",
+        "props": [
+          "position",
+          "className",
+          "collisionPadding"
+        ]
+      },
+      {
+        "path": "@/components/ui/select",
+        "name": "SelectGroup",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/select",
+        "name": "SelectLabel",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/select",
+        "name": "SelectItem",
+        "props": [
+          "value",
+          "disabled",
+          "key"
+        ]
+      },
+      {
         "path": "@/components/ui/native-select",
+        "name": "NativeSelect",
         "props": [
           "className",
-          "defaultValue",
+          "value",
+          "onChange",
           "name"
         ]
       },
       {
-        "name": "NativeSelectOption",
         "path": "@/components/ui/native-select",
+        "name": "NativeSelectOption",
         "props": [
           "value"
         ]
+      },
+      {
+        "path": "@/components/ui/table",
+        "name": "PropertyTable",
+        "props": [
+          "subject",
+          "property",
+          "rows"
+        ]
       }
     ],
+    "implementation": "sml-select-examples",
     "api": [
+      {
+        "name": "Select",
+        "path": "@/components/ui/select",
+        "fields": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "autoComplete",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "form",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SelectTrigger",
+        "path": "@/components/ui/select",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"default\" | \"sm\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SelectValue",
+        "path": "@/components/ui/select",
+        "fields": [
+          {
+            "name": "placeholder",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SelectContent",
+        "path": "@/components/ui/select",
+        "fields": [
+          {
+            "name": "position",
+            "type": "\"item-aligned\" | \"popper\"",
+            "optional": true,
+            "defaultValue": "\"item-aligned\""
+          },
+          {
+            "name": "sideOffset",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "5"
+          },
+          {
+            "name": "align",
+            "type": "\"center\" | \"start\" | \"end\"",
+            "optional": true,
+            "defaultValue": "\"center\""
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "onCloseAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "((event: PointerDownOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "side",
+            "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+            "optional": true
+          },
+          {
+            "name": "alignOffset",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "arrowPadding",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "avoidCollisions",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "collisionBoundary",
+            "type": "Boundary | Boundary[]",
+            "optional": true
+          },
+          {
+            "name": "collisionPadding",
+            "type": "number | Partial<Record<\"top\" | \"right\" | \"bottom\" | \"left\", number>>",
+            "optional": true
+          },
+          {
+            "name": "sticky",
+            "type": "\"partial\" | \"always\"",
+            "optional": true
+          },
+          {
+            "name": "hideWhenDetached",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "updatePositionStrategy",
+            "type": "\"always\" | \"optimized\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SelectGroup",
+        "path": "@/components/ui/select",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SelectLabel",
+        "path": "@/components/ui/select",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SelectItem",
+        "path": "@/components/ui/select",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "textValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "NativeSelect",
         "path": "@/components/ui/native-select",
@@ -139,6 +585,27 @@
             "name": "onClick",
             "type": "MouseEventHandler<HTMLOptionElement>",
             "optional": true
+          }
+        ]
+      },
+      {
+        "name": "PropertyTable",
+        "path": "@/components/ui/table",
+        "fields": [
+          {
+            "name": "subject",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "property",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "rows",
+            "type": "readonly { label: string; control: React.ReactNode; }[]",
+            "optional": false
           }
         ]
       }

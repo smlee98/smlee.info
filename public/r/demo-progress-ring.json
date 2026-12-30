@@ -1,0 +1,479 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-progress-ring",
+  "title": "ProgressRing",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/sml-progress-bar.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/system/examples/progress-ring.tsx",
+      "content": "\"use client\"\n\nimport { FileProgress } from \"@/components/sml/progress-bar\"\n\nexport default function Example({\n  percent = \"72\",\n  size = \"88\",\n  color,\n  update,\n}: {\n  percent?: string\n  size?: string\n  color?: string\n  update?: (key: string, value: string) => void\n} = {}) {\n  return (\n    <FileProgress\n      initial=\"ring\"\n      percent={Number(percent)}\n      size={Number(size)}\n      color={color}\n      onEdit={\n        update\n          ? (next) =>\n              update(\"percent\", String(next.indeterminate ? 0 : next.start))\n          : undefined\n      }\n    />\n  )\n}\n",
+      "type": "registry:component",
+      "target": "@components/examples/progress-ring.tsx"
+    }
+  ],
+  "meta": {
+    "usage": [
+      {
+        "path": "@/components/sml/progress-bar",
+        "name": "FileProgress",
+        "props": [
+          "initial",
+          "percent",
+          "size",
+          "color",
+          "onEdit"
+        ]
+      },
+      {
+        "path": "@/components/ui/progress",
+        "name": "ProgressCircle",
+        "props": [
+          "value",
+          "size",
+          "strokeWidth",
+          "aria-label",
+          "aria-valuenow",
+          "indicatorClassName"
+        ]
+      },
+      {
+        "path": "@/components/ui/progress",
+        "name": "Progress",
+        "props": [
+          "style",
+          "value",
+          "aria-label",
+          "aria-valuenow",
+          "indicatorClassName"
+        ]
+      },
+      {
+        "path": "@/components/sml/segment",
+        "name": "Segment",
+        "props": [
+          "className",
+          "aria-label",
+          "type",
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "path": "@/components/sml/segment",
+        "name": "SegmentItem",
+        "props": [
+          "value"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
+        "name": "Button",
+        "props": [
+          "variant",
+          "onClick",
+          "disabled",
+          "loading"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
+        ]
+      }
+    ],
+    "implementation": "sml-progress-bar",
+    "api": [
+      {
+        "name": "FileProgress",
+        "path": "@/components/sml/progress-bar",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"circle\" | \"line\" | \"ring\"",
+            "optional": true,
+            "defaultValue": "\"line\""
+          },
+          {
+            "name": "weight",
+            "type": "2 | 4 | 6",
+            "optional": true,
+            "defaultValue": "4"
+          },
+          {
+            "name": "start",
+            "type": "0 | 60 | 20 | 40 | 80 | 100",
+            "optional": true,
+            "defaultValue": "60"
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "8"
+          },
+          {
+            "name": "indeterminate",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "percent",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "color",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onTransfer",
+            "type": "((next: number) => Promise<void>)",
+            "optional": true
+          },
+          {
+            "name": "onEdit",
+            "type": "((next: { start: number; indeterminate: boolean; }) => void)",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ProgressCircle",
+        "path": "@/components/ui/progress",
+        "fields": [
+          {
+            "name": "size",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "40"
+          },
+          {
+            "name": "strokeWidth",
+            "type": "number",
+            "optional": true,
+            "defaultValue": "3"
+          },
+          {
+            "name": "value",
+            "type": "number | null",
+            "optional": true
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "indicatorClassName",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Progress",
+        "path": "@/components/ui/progress",
+        "fields": [
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "number | null",
+            "optional": true
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "indicatorClassName",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Segment",
+        "path": "@/components/sml/segment",
+        "fields": [
+          {
+            "name": "type",
+            "type": "\"single\"",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "rovingFocus",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SegmentItem",
+        "path": "@/components/sml/segment",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/sml/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      }
+    ]
+  },
+  "type": "registry:block"
+}

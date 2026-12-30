@@ -221,6 +221,7 @@ export function DetailPlayground({
   accent: string
 }) {
   const { slug, revision, update } = state
+  const [showBase, setShowBase] = useState(false)
   const values = { ...state.values, color: accent }
   return (
     <>
@@ -250,23 +251,49 @@ export function DetailPlayground({
         <InstallPanel
           note={slug === "copy-button" ? toasterSetup : undefined}
           command={
-            "npx shadcn@latest add " +
-            getRegistryItemUrl(slug) +
-            (slug === "progress-ring"
-              ? " " + getRegistryItemUrl("slider")
-              : "") +
-            (slug === "copy-button"
-              ? " " +
-                getRegistryItemUrl("sonner") +
-                " " +
-                getRegistryItemUrl("use-toast-options")
-              : "")
+            "npx shadcn@latest add " + getRegistryItemUrl("demo-" + slug)
           }
         />
         <ExamplePanel
-          registry={slug}
-          code={primaryCode(slug, values) ?? secondaryCode(slug, values)}
+          registry={"demo-" + slug}
+          code={`import Example from "@/components/examples/${slug}"
+
+export default function Preview() {
+  return <Example {...${JSON.stringify(values, null, 2)}} />
+}`}
         />
+        <details
+          className="mt-4"
+          onToggle={(event) => setShowBase(event.currentTarget.open)}
+        >
+          <summary className="cursor-pointer py-3 text-sm font-medium">
+            기본 컴포넌트만 설치하기
+          </summary>
+          {showBase && (
+            <>
+              <InstallPanel
+                note={slug === "copy-button" ? toasterSetup : undefined}
+                command={
+                  "npx shadcn@latest add " +
+                  getRegistryItemUrl(slug) +
+                  (slug === "progress-ring"
+                    ? " " + getRegistryItemUrl("slider")
+                    : "") +
+                  (slug === "copy-button"
+                    ? " " +
+                      getRegistryItemUrl("sonner") +
+                      " " +
+                      getRegistryItemUrl("use-toast-options")
+                    : "")
+                }
+              />
+              <ExamplePanel
+                registry={slug}
+                code={primaryCode(slug, values) ?? secondaryCode(slug, values)}
+              />
+            </>
+          )}
+        </details>
       </div>
     </>
   )

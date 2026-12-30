@@ -5,12 +5,13 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/chat-content.json"
+    "https://smlee.info/r/sml-chat-message.json",
+    "https://smlee.info/r/sonner.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/chat-source.tsx",
-      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\n\nimport { ChatSource } from \"@/components/ui/chat-content\"\n\nconst sources = [\n  {\n    name: \"React API\",\n    domain: \"react.dev\",\n    description: \"React 공식 문서\",\n    note: \"컴포넌트의 메모리는 상태로 관리해요.\",\n  },\n  {\n    name: \"Radix Primitives\",\n    domain: \"radix-ui.com\",\n    description: \"접근 가능한 UI 프리미티브\",\n    note: \"기본 프리미티브가 키보드와 초점 이동을 관리해요.\",\n  },\n]\n\nexport default function Example() {\n  const id = useId()\n  const [selected, select] = useState<number>()\n  const [active, activate] = useState<number>()\n  function source(index: number, inline = false) {\n    const { name, domain, description } = sources[index]\n    return (\n      <ChatSource\n        name={name}\n        href={\"#\" + id + \"-\" + index}\n        domain={domain}\n        citation={inline ? index + 1 : undefined}\n        onOpenChange={(open) =>\n          activate((current) =>\n            open ? index : current === index ? undefined : current\n          )\n        }\n      >\n        {description}\n      </ChatSource>\n    )\n  }\n  return (\n    <div\n      className=\"grid w-full max-w-72 min-w-0 gap-3\"\n      onClick={(event) => {\n        if (!(event.target instanceof Element)) return\n        const href = event.target.closest(\"a\")?.getAttribute(\"href\")\n        const index = sources.findIndex((_, i) => href === \"#\" + id + \"-\" + i)\n        if (index < 0) return\n        event.preventDefault()\n        select(index)\n      }}\n    >\n      <p className=\"text-sm leading-6 break-keep\">\n        선택한 항목은 React 상태에 저장해요.{source(0, true)} 키보드 초점 이동은\n        Radix에 맡겨요.{source(1, true)}\n      </p>\n      <ol className=\"grid gap-1\" aria-label=\"인용한 자료\">\n        {sources.map(({ name, domain }, i) => (\n          <li\n            key={name}\n            data-active={active === i}\n            className=\"flex items-start gap-1 rounded-xl px-2 py-1.5 text-xs data-[active=true]:bg-[var(--ui-action,var(--primary))]/10\"\n          >\n            <span className=\"grid size-7 place-items-center text-muted-foreground tabular-nums\">\n              {i + 1}\n            </span>\n            <div className=\"grid justify-items-start gap-0.5\">\n              {source(i)}\n              <span className=\"px-2 text-muted-foreground\">{domain}</span>\n            </div>\n          </li>\n        ))}\n      </ol>\n      {sources.map(({ name, note }, i) => (\n        <p\n          key={name}\n          id={id + \"-\" + i}\n          hidden={selected !== i}\n          role=\"status\"\n          className=\"max-w-60 border-s-2 border-border ps-2.5 text-[13px] leading-5 text-muted-foreground\"\n        >\n          {note}\n        </p>\n      ))}\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Answer } from \"@/components/sml/chat-message\"\n\nexport default function Example(\n  props: Omit<NonNullable<React.ComponentProps<typeof Answer>>, \"initial\"> = {}\n) {\n  return <Answer {...props} initial=\"source\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/chat-source.tsx"
     }
@@ -18,20 +19,219 @@
   "meta": {
     "usage": [
       {
-        "name": "ChatSource",
+        "path": "@/components/sml/chat-message",
+        "name": "Answer",
+        "props": [
+          "initial"
+        ]
+      },
+      {
         "path": "@/components/ui/chat-content",
+        "name": "ChatMessage",
+        "props": [
+          "speaker"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
+        "name": "Button",
+        "props": [
+          "key",
+          "variant",
+          "aria-expanded",
+          "onClick",
+          "size",
+          "aria-pressed"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-content",
+        "name": "ChatTool",
         "props": [
           "name",
-          "href",
-          "domain",
-          "citation",
-          "onOpenChange"
+          "status"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-format",
+        "name": "CodeBlock",
+        "props": [
+          "onCopySuccess",
+          "language",
+          "code"
+        ]
+      },
+      {
+        "path": "@/components/ui/chat-content",
+        "name": "ChatMessageActions",
+        "props": [
+          "text",
+          "onCopySuccess",
+          "onRetry",
+          "feedback",
+          "onFeedback"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
         ]
       }
     ],
+    "implementation": "sml-chat-message",
     "api": [
       {
-        "name": "ChatSource",
+        "name": "Answer",
+        "path": "@/components/sml/chat-message",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"source\" | \"actions\" | \"message\" | \"tool\"",
+            "optional": true,
+            "defaultValue": "\"message\""
+          }
+        ]
+      },
+      {
+        "name": "ChatMessage",
+        "path": "@/components/ui/chat-content",
+        "fields": [
+          {
+            "name": "speaker",
+            "type": "\"assistant\" | \"user\"",
+            "optional": false
+          },
+          {
+            "name": "roleName",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "streaming",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "failed",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/sml/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ChatTool",
         "path": "@/components/ui/chat-content",
         "fields": [
           {
@@ -40,23 +240,8 @@
             "optional": false
           },
           {
-            "name": "href",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "citation",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "domain",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onOpenChange",
-            "type": "((open: boolean) => void)",
+            "name": "status",
+            "type": "WorkStatus",
             "optional": true
           },
           {
@@ -65,8 +250,84 @@
             "optional": true
           }
         ]
+      },
+      {
+        "name": "CodeBlock",
+        "path": "@/components/ui/chat-format",
+        "fields": [
+          {
+            "name": "code",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "language",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"text\""
+          },
+          {
+            "name": "onCopySuccess",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "ChatMessageActions",
+        "path": "@/components/ui/chat-content",
+        "fields": [
+          {
+            "name": "text",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "onCopySuccess",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "onRetry",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "feedback",
+            "type": "\"up\" | \"down\" | null",
+            "optional": true
+          },
+          {
+            "name": "onFeedback",
+            "type": "((value: \"up\" | \"down\" | null) => void)",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
       }
     ]
   },
+  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
   "type": "registry:block"
 }

@@ -5,12 +5,12 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/number-field.json"
+    "https://smlee.info/r/sml-number-field-examples.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/number-field.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { NumberField } from \"@/components/ui/number-field\"\n\nexport default function Example() {\n  const [amount, setAmount] = useState(\"9900\")\n  return (\n    <div className=\"grid w-full max-w-56 gap-2\">\n      <NumberField\n        label=\"예산\"\n        name=\"budget\"\n        min={0}\n        step={100}\n        max={10_000_000}\n        value={amount}\n        onChange={(event) => setAmount(event.currentTarget.value)}\n      />\n      <output className=\"text-right text-xs text-muted-foreground tabular-nums\">\n        {amount\n          ? Number(amount).toLocaleString(\"ko-KR\") + \"원\"\n          : \"예산 금액을 입력해 주세요.\"}\n      </output>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nexport { NumberExample as default } from \"@/components/sml/number-field-examples\"\n",
       "type": "registry:component",
       "target": "@components/examples/number-field.tsx"
     }
@@ -18,19 +18,33 @@
   "meta": {
     "usage": [
       {
-        "name": "NumberField",
         "path": "@/components/ui/number-field",
+        "name": "NumberField",
         "props": [
           "label",
+          "onFocus",
+          "repeat",
+          "className",
           "name",
           "min",
           "step",
           "max",
           "value",
-          "onChange"
+          "onChange",
+          "onBlur"
+        ]
+      },
+      {
+        "path": "@/components/ui/number-value",
+        "name": "NumberValue",
+        "props": [
+          "value",
+          "aria-hidden",
+          "className"
         ]
       }
     ],
+    "implementation": "sml-number-field-examples",
     "api": [
       {
         "name": "NumberField",
@@ -74,6 +88,16 @@
             "optional": true
           },
           {
+            "name": "onFocus",
+            "type": "FocusEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "FocusEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
             "name": "onChange",
             "type": "ChangeEventHandler<HTMLInputElement, HTMLInputElement>",
             "optional": true
@@ -99,8 +123,8 @@
             "optional": true
           },
           {
-            "name": "placeholder",
-            "type": "string",
+            "name": "min",
+            "type": "string | number",
             "optional": true
           },
           {
@@ -109,8 +133,8 @@
             "optional": true
           },
           {
-            "name": "min",
-            "type": "string | number",
+            "name": "placeholder",
+            "type": "string",
             "optional": true
           },
           {
@@ -146,6 +170,53 @@
           {
             "name": "disabled",
             "type": "boolean",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "NumberValue",
+        "path": "@/components/ui/number-value",
+        "fields": [
+          {
+            "name": "value",
+            "type": "number",
+            "optional": false
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"ko-KR\""
+          },
+          {
+            "name": "style",
+            "type": "CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "options",
+            "type": "Intl.NumberFormatOptions",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLSpanElement>",
             "optional": true
           }
         ]

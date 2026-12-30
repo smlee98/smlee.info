@@ -63,9 +63,8 @@ export default function Example({
 }: Props = {}) {
   const id = useId()
   const title = useRef<HTMLHeadingElement>(null)
-  const [devices, setDevices] = useState(() =>
-    others.filter((d) => d.id !== current.id)
-  )
+  const [devices] = useState(() => others.filter((d) => d.id !== current.id))
+  const [revoked, setRevoked] = useState<string[]>([])
   const [target, setTarget] = useState<Session>()
   const { pending, run } = useSingleRequest()
   const list = useRef<HTMLUListElement>(null)
@@ -86,7 +85,7 @@ export default function Example({
       list.current?.querySelectorAll<HTMLButtonElement>("li > button")
     nextFocus.current =
       actions?.[index + 1] ?? actions?.[index - 1] ?? title.current
-    setDevices((previous) => previous.filter((d) => d.id !== device.id))
+    setRevoked((previous) => [...previous, device.id])
     setTarget(undefined)
     toast.success(device.name + "에서 로그아웃했어요.")
   }
@@ -94,7 +93,7 @@ export default function Example({
     <section
       data-block-preview="devices"
       aria-labelledby={id}
-      className="studio-block studio-block-padded max-w-[26rem] text-sm"
+      className="mx-auto w-full max-w-[34rem] min-w-0 py-5 text-sm [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11"
     >
       <header className="mb-4 flex items-center justify-between gap-2">
         <h3
@@ -106,17 +105,17 @@ export default function Example({
           로그인한 기기
         </h3>
         <span className="text-[13px] font-medium text-muted-foreground tabular-nums">
-          {devices.length + 1}대
+          {devices.length + 1 - revoked.length}대
         </span>
       </header>
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-muted/70 p-3.5">
+      <div className="flex flex-wrap items-center gap-3 border-b-2 border-primary pb-4">
         <Here
           aria-hidden
           className="size-6 text-(--ui-secondary-fg,var(--foreground)) @max-[16rem]:hidden"
         />
         <div className="min-w-0 flex-1 basis-24 wrap-anywhere">
-          <p className="font-semibold">{current.name}</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="text-xl font-semibold">{current.name}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">
             {current.activity}
           </p>
         </div>
@@ -128,7 +127,10 @@ export default function Example({
         {devices.map((device) => {
           const Icon = icons[device.kind]
           return (
-            <li key={device.id} className="flex items-center gap-2.5 py-3.5">
+            <li
+              key={device.id}
+              className="flex flex-wrap items-center gap-2.5 py-4"
+            >
               <Icon
                 aria-hidden
                 className="mx-1.5 size-5 shrink-0 text-muted-foreground @max-[15rem]:hidden"
@@ -139,68 +141,90 @@ export default function Example({
                   {device.activity}
                 </p>
               </div>
-              <AlertDialog
-                open={target?.id === device.id}
-                onOpenChange={(open) => {
-                  if (!pending) {
-                    setTarget(open ? device : undefined)
-                    setFailed(false)
-                  }
-                }}
-              >
-                <AlertDialogTrigger asChild>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="tertiary"
-                    aria-label={device.name + " 로그아웃"}
-                  >
-                    로그아웃
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent
-                  onCloseAutoFocus={(event) => {
-                    const neighbor = nextFocus.current
-                    if (!neighbor) return
-                    event.preventDefault()
-                    nextFocus.current = null
-                    neighbor.focus({ preventScroll: true })
-                  }}
-                  onEscapeKeyDown={(e) => {
-                    if (pending) e.preventDefault()
+              {revoked.includes(device.id) ? (
+                <div className="grid justify-items-end gap-1">
+                  <span role="status" className="text-muted-foreground">
+                    로그아웃됨
+                  </span>
+                  {!onRevoke ? (
+                    <Button
+                      variant="ghost"
+                      onClick={() =>
+                        setRevoked((previous) =>
+                          previous.filter((id) => id !== device.id)
+                        )
+                      }
+                    >
+                      되돌리기
+                    </Button>
+                  ) : (
+                    <span className="text-xs">기기에서 다시 로그인하세요.</span>
+                  )}
+                </div>
+              ) : (
+                <AlertDialog
+                  open={target?.id === device.id}
+                  onOpenChange={(open) => {
+                    if (!pending) {
+                      setTarget(open ? device : undefined)
+                      setFailed(false)
+                    }
                   }}
                 >
-                  <AlertDialogHeader>
-                    <AlertDialogTitle className="wrap-anywhere">
-                      {device.name}에서 로그아웃할까요?
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                      <span className="mb-2 block font-medium text-foreground">
-                        {device.activity}
-                      </span>
-                      해당 기기에서만 다시 로그인해야 해요. 지금 쓰는 기기에는
-                      영향을 주지 않아요.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  {failed && (
-                    <p role="alert" className="text-sm text-destructive">
-                      로그아웃하지 못했어요. 다시 시도해 주세요.
-                    </p>
-                  )}
-                  <AlertDialogFooter>
-                    <AlertDialogCancel disabled={pending}>
-                      취소
-                    </AlertDialogCancel>
+                  <AlertDialogTrigger asChild>
                     <Button
                       type="button"
-                      loading={pending}
-                      onClick={() => revoke(device)}
+                      size="sm"
+                      variant="tertiary"
+                      aria-label={device.name + " 로그아웃"}
                     >
-                      {failed ? "다시 시도" : "로그아웃"}
+                      로그아웃
                     </Button>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent
+                    onCloseAutoFocus={(event) => {
+                      const neighbor = nextFocus.current
+                      if (!neighbor) return
+                      event.preventDefault()
+                      nextFocus.current = null
+                      neighbor.focus({ preventScroll: true })
+                    }}
+                    onEscapeKeyDown={(e) => {
+                      if (pending) e.preventDefault()
+                    }}
+                  >
+                    <AlertDialogHeader>
+                      <AlertDialogTitle className="wrap-anywhere">
+                        {device.name}에서 로그아웃할까요?
+                      </AlertDialogTitle>
+                      <AlertDialogDescription>
+                        <span className="mb-2 block font-medium text-foreground">
+                          {device.activity}
+                        </span>
+                        해당 기기에서만 다시 로그인해야 해요. 지금 쓰는 기기에는
+                        영향을 주지 않아요.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    {failed && (
+                      <p role="alert" className="text-sm text-destructive">
+                        로그아웃하지 못했어요. 다시 시도해 주세요.
+                      </p>
+                    )}
+                    <AlertDialogFooter>
+                      <AlertDialogCancel disabled={pending}>
+                        취소
+                      </AlertDialogCancel>
+                      <Button
+                        type="button"
+                        loading={pending}
+                        onClick={() => revoke(device)}
+                      >
+                        {failed ? "다시 시도" : "로그아웃"}
+                      </Button>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              )}
             </li>
           )
         })}

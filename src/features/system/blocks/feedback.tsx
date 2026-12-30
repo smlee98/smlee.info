@@ -27,6 +27,7 @@ export default function Example({
   }) => void | Promise<void>
 } = {}) {
   const id = useId()
+  const attempted = useRef(false)
   const [score, setScore] = useState(0)
   const [comment, setComment] = useState("")
   const [state, setState] = useState<"idle" | "error" | "sent">("idle")
@@ -52,7 +53,14 @@ export default function Example({
     const response = await run(() =>
       onSubmit
         ? onSubmit({ score, comment: comment.trim() })
-        : new Promise<void>((resolve) => window.setTimeout(resolve, 400))
+        : new Promise<void>((resolve, reject) =>
+            window.setTimeout(() => {
+              if (!attempted.current) {
+                attempted.current = true
+                reject()
+              } else resolve()
+            }, 400)
+          )
     )
     if (!response) return
     focusResult.current =
@@ -62,6 +70,7 @@ export default function Example({
   }
   function reset() {
     restart.current = true
+    attempted.current = false
     setScore(0)
     setComment("")
     setState("idle")
@@ -70,7 +79,7 @@ export default function Example({
     <section
       data-block-preview="feedback"
       aria-labelledby={id}
-      className="studio-block studio-block-padded max-w-[26rem] text-sm"
+      className="mx-auto w-full max-w-[30rem] min-w-0 py-4 text-sm [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11"
     >
       <header className="flex items-center gap-2.5">
         <span className="studio-block-icon grid">
@@ -78,7 +87,7 @@ export default function Example({
         </span>
         <div>
           <p className="text-xs text-muted-foreground">Studio · 사용 경험</p>
-          <h3 id={id} className="text-base/5 font-semibold tracking-tight">
+          <h3 id={id} className="text-xl/7 font-semibold tracking-tight">
             의견 보내기
           </h3>
         </div>
@@ -110,8 +119,8 @@ export default function Example({
         </div>
       ) : (
         <form ref={form} onSubmit={send} aria-busy={pending} className="mt-5">
-          <div className="grid justify-items-center gap-1 rounded-2xl bg-muted/50 px-1 py-4 text-center break-keep">
-            <h4 id={id + "-score"} className="mb-1 font-semibold">
+          <div className="grid justify-items-center gap-2 px-1 py-4 text-center break-keep">
+            <h4 id={id + "-score"} className="mb-2 text-lg font-semibold">
               자료 찾기는 편했나요?
             </h4>
             <Rating
@@ -121,7 +130,7 @@ export default function Example({
               value={score}
               disabled={pending}
               onValueChange={setScore}
-              className="[&_button]:size-8 @min-[16rem]:[&_button]:size-10 [&_svg]:size-6 @min-[16rem]:[&_svg]:size-7"
+              className="[&_button]:size-11 [&_svg]:size-6 @min-[16rem]:[&_svg]:size-7"
             />
             <output
               id={id + "-meaning"}
@@ -132,9 +141,15 @@ export default function Example({
           </div>
           <label
             htmlFor={id + "-comment"}
-            className="mt-4 mb-2 flex flex-wrap items-center justify-between gap-1 text-[13px] font-medium"
+            className="mt-4 mb-2 flex flex-wrap items-center justify-between gap-1 text-[15px] font-medium"
           >
-            추가 의견{" "}
+            {score === 0
+              ? "추가 의견"
+              : score <= 2
+                ? "자료를 찾을 때 어디서 막혔나요?"
+                : score === 3
+                  ? "어떤 점이 더 편해지면 좋을까요?"
+                  : "어떤 기능이 가장 도움이 됐나요?"}{" "}
             <span className="text-xs font-normal text-muted-foreground">
               선택
             </span>
@@ -144,7 +159,7 @@ export default function Example({
             maxLength={300}
             rows={3}
             placeholder="좋았거나 아쉬웠던 점을 들려주세요."
-            className="max-h-40 min-h-20 resize-y rounded-xl"
+            className="max-h-40 min-h-24 resize-y rounded-xl text-[15px]"
             value={comment}
             readOnly={pending}
             onChange={(e) => setComment(e.target.value)}

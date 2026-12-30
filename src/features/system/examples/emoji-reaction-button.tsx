@@ -1,13 +1,3 @@
 "use client"
 
-import { EmojiReactionButton } from "@/components/ui/emoji-reaction-button"
-
-export default function Example() {
-  return (
-    <div className="flex flex-wrap justify-center gap-1.5">
-      <EmojiReactionButton emoji="❤️" count={11} defaultPressed />
-      <EmojiReactionButton emoji="👏" count={9} />
-      <EmojiReactionButton emoji="🔥" count={2} />
-    </div>
-  )
-}
+export { ReactionExample as default } from "@/components/sml/emoji-reaction-button-examples"

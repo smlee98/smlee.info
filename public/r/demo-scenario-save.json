@@ -17,7 +17,7 @@
   "files": [
     {
       "path": "src/features/system/scenarios/save.tsx",
-      "content": "\"use client\"\n\nimport { useId, useLayoutEffect, useRef, useState } from \"react\"\nimport { toast } from \"sonner\"\n\nimport { usePendingFocus } from \"@/hooks/use-pending-focus\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\nimport { Tabs, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\nimport { Switch } from \"@/components/sml/switch\"\n\nconst channels = [\n  { value: \"push\", label: \"앱 푸시\" },\n  { value: \"email\", label: \"이메일\" },\n  { value: \"sms\", label: \"문자 메시지\" },\n] as const\nconst rows = [\n  { title: \"새 댓글\", description: \"내 작업에 댓글이 달릴 때 알려드려요.\" },\n  {\n    title: \"새로운 팔로워\",\n    description: \"누군가 나를 팔로우할 때 알려드려요.\",\n  },\n  { title: \"주간 활동 요약\", description: \"한 주의 작업을 모아 보여 드려요.\" },\n]\ntype Channel = (typeof channels)[number][\"value\"]\ntype Mode = \"fast\" | \"slow\" | \"fail\"\ntype Result = \"idle\" | \"saving\" | \"dirty\" | \"error\"\n\nexport default function Example() {\n  const id = useId()\n  const [channel, select] = useState<Channel>(\"push\")\n  const [preferences, setPreferences] = useState({\n    push: [true, false, true],\n    email: [false, false, true],\n    sms: [false, false, false],\n  })\n  const [mode, setMode] = useState<Mode>(\"slow\")\n  const [result, setResult] = useState<Result>(\"idle\")\n  const [showLoader, setShowLoader] = useState(false)\n  const request = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)\n  const reveal = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)\n  const pending = result === \"saving\"\n  const rememberFocus = usePendingFocus(pending)\n  const latest = useRef(preferences)\n\n  useLayoutEffect(() => {\n    latest.current = preferences\n  }, [preferences])\n  useLayoutEffect(\n    () => () => {\n      clearTimeout(request.current)\n      clearTimeout(reveal.current)\n    },\n    []\n  )\n\n  function save(submitter: HTMLElement | null) {\n    if (request.current !== undefined) return\n    if (submitter instanceof HTMLButtonElement) rememberFocus(submitter)\n    const snapshot = JSON.stringify(preferences)\n    setResult(\"saving\")\n    reveal.current = setTimeout(() => setShowLoader(true), 150)\n    request.current = setTimeout(\n      () => {\n        request.current = undefined\n        clearTimeout(reveal.current)\n        setShowLoader(false)\n        try {\n          if (mode === \"fail\") throw new Error(\"Demo rejection\")\n          sessionStorage.setItem(\"ui:example:notifications\", snapshot)\n        } catch {\n          setResult(\"error\")\n          return\n        }\n        if (JSON.stringify(latest.current) !== snapshot) {\n          setResult(\"dirty\")\n          return\n        }\n        setResult(\"idle\")\n        toast.success(\"알림 설정을 저장했어요.\")\n      },\n      mode === \"fast\" ? 40 : 1000\n    )\n  }\n\n  return (\n    <form\n      className=\"@container/save grid w-full max-w-sm min-w-0 grid-cols-1 gap-3 rounded-[22px] border border-border/70 bg-card px-4 py-5 text-sm sm:px-5\"\n      onSubmit={(event) => {\n        event.preventDefault()\n        save((event.nativeEvent as SubmitEvent).submitter)\n      }}\n    >\n      <div>\n        <h3 className=\"text-base leading-6 font-semibold tracking-tight\">\n          알림 설정\n        </h3>\n        <p className=\"text-xs text-muted-foreground\">\n          채널마다 받고 싶은 소식을 골라요.\n        </p>\n      </div>\n      <Tabs value={channel} onValueChange={(value) => select(value as Channel)}>\n        <TabsList\n          variant=\"line\"\n          aria-label=\"알림 채널\"\n          className=\"@max-[16rem]/save:gap-1.5\"\n        >\n          {channels.map(({ value, label }) => (\n            <TabsTrigger\n              className=\"@max-[16rem]/save:px-2!\"\n              key={value}\n              value={value}\n              id={id + \"-channel-\" + value}\n              aria-controls={id + \"-rows\"}\n            >\n              {label}\n            </TabsTrigger>\n          ))}\n        </TabsList>\n      </Tabs>\n      <div\n        role=\"tabpanel\"\n        id={id + \"-rows\"}\n        aria-labelledby={id + \"-channel-\" + channel}\n        className=\"divide-y divide-border/70\"\n      >\n        {rows.map(({ title, description }, index) => (\n          <label\n            key={title}\n            className=\"flex min-h-13 cursor-pointer items-center justify-between gap-3 py-2\"\n          >\n            <span className=\"min-w-0\">\n              <span className=\"block text-sm font-medium\">{title}</span>\n              <span className=\"block text-xs leading-4 text-muted-foreground\">\n                {description}\n              </span>\n            </span>\n            <Switch\n              aria-label={title}\n              checked={preferences[channel][index]}\n              onCheckedChange={(checked) => {\n                setPreferences((before) => ({\n                  ...before,\n                  [channel]: before[channel].map((state, i) =>\n                    i === index ? checked : state\n                  ),\n                }))\n                setResult((before) => (before === \"saving\" ? before : \"idle\"))\n              }}\n            />\n          </label>\n        ))}\n      </div>\n      <div className=\"flex flex-wrap items-center gap-2\">\n        <Button\n          type=\"submit\"\n          aria-busy={pending}\n          disabled={pending}\n          loading={showLoader}\n          className=\"min-w-30 flex-1\"\n        >\n          저장하기\n        </Button>\n        <Select\n          value={mode}\n          onValueChange={(value) => setMode(value as Mode)}\n          disabled={pending}\n        >\n          <SelectTrigger size=\"sm\" className=\"w-28\" aria-label=\"예제 응답\">\n            <SelectValue />\n          </SelectTrigger>\n          <SelectContent position=\"popper\" align=\"end\">\n            <SelectItem value=\"fast\">즉시 응답</SelectItem>\n            <SelectItem value=\"slow\">1초 대기</SelectItem>\n            <SelectItem value=\"fail\">저장 실패</SelectItem>\n          </SelectContent>\n        </Select>\n      </div>\n      <p\n        role=\"status\"\n        className=\"min-h-5 text-xs leading-5 text-muted-foreground\"\n      >\n        {result === \"dirty\" &&\n          \"저장 중에 바꾼 설정이 있어요. 한 번 더 저장해 주세요.\"}\n        {result === \"error\" && (\n          <span className=\"text-destructive\">\n            저장하지 못했어요. 다시 시도해 주세요.\n          </span>\n        )}\n        {(result === \"idle\" || pending) &&\n          \"예제 설정은 이 브라우저 탭에만 저장돼요.\"}\n      </p>\n    </form>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId, useLayoutEffect, useRef, useState } from \"react\"\nimport { toast } from \"sonner\"\n\nimport { usePendingFocus } from \"@/hooks/use-pending-focus\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\nimport { Tabs, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\nimport { Switch } from \"@/components/sml/switch\"\n\nconst channels = [\n  { value: \"push\", label: \"앱 푸시\" },\n  { value: \"email\", label: \"이메일\" },\n  { value: \"sms\", label: \"문자 메시지\" },\n] as const\nconst rows = [\n  { title: \"새 댓글\", description: \"내 작업에 댓글이 달릴 때 알려드려요.\" },\n  {\n    title: \"새로운 팔로워\",\n    description: \"누군가 나를 팔로우할 때 알려드려요.\",\n  },\n  { title: \"주간 활동 요약\", description: \"한 주의 작업을 모아 보여 드려요.\" },\n]\ntype Channel = (typeof channels)[number][\"value\"]\ntype Mode = \"fast\" | \"slow\" | \"fail\"\ntype Result = \"idle\" | \"saving\" | \"dirty\" | \"error\"\n\nexport default function Example() {\n  const id = useId()\n  const [channel, select] = useState<Channel>(\"push\")\n  const [preferences, setPreferences] = useState({\n    push: [true, false, true],\n    email: [false, false, true],\n    sms: [false, false, false],\n  })\n  const [mode, setMode] = useState<Mode>(\"slow\")\n  const [result, setResult] = useState<Result>(\"idle\")\n  const [showLoader, setShowLoader] = useState(false)\n  const request = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)\n  const reveal = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)\n  const pending = result === \"saving\"\n  const rememberFocus = usePendingFocus(pending)\n  const latest = useRef(preferences)\n\n  useLayoutEffect(() => {\n    latest.current = preferences\n  }, [preferences])\n  useLayoutEffect(\n    () => () => {\n      clearTimeout(request.current)\n      clearTimeout(reveal.current)\n    },\n    []\n  )\n\n  function save(submitter: HTMLElement | null) {\n    if (request.current !== undefined) return\n    if (submitter instanceof HTMLButtonElement) rememberFocus(submitter)\n    const snapshot = JSON.stringify(preferences)\n    setResult(\"saving\")\n    reveal.current = setTimeout(() => setShowLoader(true), 150)\n    request.current = setTimeout(\n      () => {\n        request.current = undefined\n        clearTimeout(reveal.current)\n        setShowLoader(false)\n        try {\n          if (mode === \"fail\") throw new Error(\"Demo rejection\")\n          sessionStorage.setItem(\"ui:example:notifications\", snapshot)\n        } catch {\n          setResult(\"error\")\n          return\n        }\n        if (JSON.stringify(latest.current) !== snapshot) {\n          setResult(\"dirty\")\n          return\n        }\n        setResult(\"idle\")\n        toast.success(\"알림 설정을 저장했어요.\")\n      },\n      mode === \"fast\" ? 40 : 1000\n    )\n  }\n\n  return (\n    <form\n      className=\"@container/save grid w-full max-w-md min-w-0 grid-cols-1 gap-4 text-sm\"\n      onSubmit={(event) => {\n        event.preventDefault()\n        save((event.nativeEvent as SubmitEvent).submitter)\n      }}\n    >\n      <header className=\"flex items-center justify-between gap-4\">\n        <div>\n          <h3 className=\"text-xl font-semibold tracking-tight\">알림 설정</h3>\n          <p className=\"mt-1 text-[13px] text-muted-foreground\">\n            {channels.find((c) => c.value === channel)?.label}로 받을 소식\n          </p>\n        </div>\n        <output className=\"text-[30px] font-semibold tabular-nums\">\n          {preferences[channel].filter(Boolean).length}\n          <span className=\"text-base font-normal text-muted-foreground\">\n            {\" \"}\n            / {rows.length}\n          </span>\n        </output>\n      </header>\n      <Tabs value={channel} onValueChange={(value) => select(value as Channel)}>\n        <TabsList\n          variant=\"line\"\n          aria-label=\"알림 채널\"\n          className=\"@max-[16rem]/save:gap-1.5\"\n        >\n          {channels.map(({ value, label }) => (\n            <TabsTrigger\n              className=\"@max-[16rem]/save:px-2!\"\n              key={value}\n              value={value}\n              id={id + \"-channel-\" + value}\n              aria-controls={id + \"-rows\"}\n            >\n              {label}\n            </TabsTrigger>\n          ))}\n        </TabsList>\n      </Tabs>\n      <div\n        role=\"tabpanel\"\n        id={id + \"-rows\"}\n        aria-labelledby={id + \"-channel-\" + channel}\n        className=\"divide-y divide-border/70\"\n      >\n        {rows.map(({ title, description }, index) => (\n          <label\n            key={title}\n            className=\"flex min-h-13 cursor-pointer items-center justify-between gap-3 py-2\"\n          >\n            <span className=\"min-w-0\">\n              <span className=\"block text-sm font-medium\">{title}</span>\n              <span className=\"block text-xs leading-4 text-muted-foreground\">\n                {description}\n              </span>\n            </span>\n            <Switch\n              aria-label={title}\n              checked={preferences[channel][index]}\n              onCheckedChange={(checked) => {\n                setPreferences((before) => ({\n                  ...before,\n                  [channel]: before[channel].map((state, i) =>\n                    i === index ? checked : state\n                  ),\n                }))\n                setResult((before) => (before === \"saving\" ? before : \"idle\"))\n              }}\n            />\n          </label>\n        ))}\n      </div>\n      <Button\n        type=\"submit\"\n        aria-busy={pending}\n        disabled={pending}\n        loading={showLoader}\n        className=\"w-full\"\n      >\n        저장하기\n      </Button>\n      <div className=\"flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3\">\n        <span className=\"text-xs text-muted-foreground\">\n          시연 설정 · 응답 방식\n        </span>\n        <Select\n          value={mode}\n          onValueChange={(value) => setMode(value as Mode)}\n          disabled={pending}\n        >\n          <SelectTrigger size=\"sm\" className=\"w-28\" aria-label=\"예제 응답\">\n            <SelectValue />\n          </SelectTrigger>\n          <SelectContent position=\"popper\" align=\"end\">\n            <SelectItem value=\"fast\">즉시 응답</SelectItem>\n            <SelectItem value=\"slow\">1초 대기</SelectItem>\n            <SelectItem value=\"fail\">저장 실패</SelectItem>\n          </SelectContent>\n        </Select>\n      </div>\n      <p\n        role=\"status\"\n        className=\"min-h-5 text-xs leading-5 text-muted-foreground\"\n      >\n        {result === \"dirty\" &&\n          \"저장 중에 바꾼 설정이 있어요. 한 번 더 저장해 주세요.\"}\n        {result === \"error\" && (\n          <span className=\"text-destructive\">\n            저장하지 못했어요. 다시 시도해 주세요.\n          </span>\n        )}\n        {(result === \"idle\" || pending) &&\n          \"예제 설정은 이 브라우저 탭에만 저장돼요.\"}\n      </p>\n    </form>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/scenario-save.tsx"
     }
@@ -25,16 +25,16 @@
   "meta": {
     "usage": [
       {
-        "name": "Tabs",
         "path": "@/components/ui/tabs",
+        "name": "Tabs",
         "props": [
           "value",
           "onValueChange"
         ]
       },
       {
-        "name": "TabsList",
         "path": "@/components/ui/tabs",
+        "name": "TabsList",
         "props": [
           "variant",
           "aria-label",
@@ -42,8 +42,8 @@
         ]
       },
       {
-        "name": "TabsTrigger",
         "path": "@/components/ui/tabs",
+        "name": "TabsTrigger",
         "props": [
           "className",
           "key",
@@ -53,8 +53,8 @@
         ]
       },
       {
-        "name": "Switch",
         "path": "@/components/sml/switch",
+        "name": "Switch",
         "props": [
           "aria-label",
           "checked",
@@ -62,8 +62,8 @@
         ]
       },
       {
-        "name": "Button",
         "path": "@/components/ui/button",
+        "name": "Button",
         "props": [
           "type",
           "aria-busy",
@@ -73,8 +73,8 @@
         ]
       },
       {
-        "name": "Select",
         "path": "@/components/ui/select",
+        "name": "Select",
         "props": [
           "value",
           "onValueChange",
@@ -82,8 +82,8 @@
         ]
       },
       {
-        "name": "SelectTrigger",
         "path": "@/components/ui/select",
+        "name": "SelectTrigger",
         "props": [
           "size",
           "className",
@@ -91,26 +91,27 @@
         ]
       },
       {
-        "name": "SelectValue",
         "path": "@/components/ui/select",
+        "name": "SelectValue",
         "props": []
       },
       {
-        "name": "SelectContent",
         "path": "@/components/ui/select",
+        "name": "SelectContent",
         "props": [
           "position",
           "align"
         ]
       },
       {
-        "name": "SelectItem",
         "path": "@/components/ui/select",
+        "name": "SelectItem",
         "props": [
           "value"
         ]
       }
     ],
+    "implementation": "sml-switch",
     "api": [
       {
         "name": "Tabs",
@@ -400,31 +401,6 @@
           {
             "name": "title",
             "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {

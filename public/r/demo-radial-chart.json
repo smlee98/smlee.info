@@ -5,12 +5,12 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/chart.json"
+    "https://smlee.info/r/sml-pie-chart.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/radial-chart.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { RadialChart } from \"@/components/ui/chart\"\n\nconst data = [\n  { label: \"문서\", data: 100 },\n  { label: \"검색\", data: 62 },\n  { label: \"대화\", data: 38 },\n]\nconst series = [\n  {\n    key: \"data\",\n    label: \"달성률\",\n  },\n]\n\nexport default function Example() {\n  const [selected, select] = useState<number>()\n  return (\n    <RadialChart\n      data={data}\n      series={series}\n      selectedSlice={selected}\n      onSliceSelect={select}\n      title=\"기능별 목표 달성률\"\n      unit=\"%\"\n    />\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Share } from \"@/components/sml/pie-chart\"\n\nexport default function Example(\n  props: Omit<NonNullable<React.ComponentProps<typeof Share>>, \"initial\"> = {}\n) {\n  return <Share {...props} initial=\"radial\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/radial-chart.tsx"
     }
@@ -18,9 +18,36 @@
   "meta": {
     "usage": [
       {
-        "name": "RadialChart",
-        "path": "@/components/ui/chart",
+        "path": "@/components/sml/pie-chart",
+        "name": "Share",
         "props": [
+          "initial"
+        ]
+      },
+      {
+        "path": "@/components/sml/segment",
+        "name": "Segment",
+        "props": [
+          "className",
+          "type",
+          "aria-label",
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "path": "@/components/sml/segment",
+        "name": "SegmentItem",
+        "props": [
+          "value"
+        ]
+      },
+      {
+        "path": "@/components/ui/chart",
+        "name": "RadialChart",
+        "props": [
+          "tooltip",
+          "className",
           "data",
           "series",
           "selectedSlice",
@@ -28,11 +55,274 @@
           "title",
           "unit"
         ]
+      },
+      {
+        "path": "@/components/ui/chart",
+        "name": "PieChart",
+        "props": [
+          "tooltip",
+          "key",
+          "className",
+          "data",
+          "innerRadius",
+          "series",
+          "title",
+          "unit",
+          "selectedSlice",
+          "onSliceSelect",
+          "showLegend"
+        ]
       }
     ],
+    "implementation": "sml-pie-chart",
     "api": [
       {
+        "name": "Share",
+        "path": "@/components/sml/pie-chart",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"radial\" | \"pie\"",
+            "optional": true,
+            "defaultValue": "\"pie\""
+          }
+        ]
+      },
+      {
+        "name": "Segment",
+        "path": "@/components/sml/segment",
+        "fields": [
+          {
+            "name": "type",
+            "type": "\"single\"",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "rovingFocus",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SegmentItem",
+        "path": "@/components/sml/segment",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
         "name": "RadialChart",
+        "path": "@/components/ui/chart",
+        "fields": [
+          {
+            "name": "data",
+            "type": "readonly ChartDatum[]",
+            "optional": false
+          },
+          {
+            "name": "series",
+            "type": "readonly ChartSeries[]",
+            "optional": false
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "unit",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultActive",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "tooltip",
+            "type": "ComponentType<ChartTooltipProps>",
+            "optional": true
+          },
+          {
+            "name": "showLegend",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "plotWidth",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "formatAxisLabel",
+            "type": "((label: string) => string)",
+            "optional": true
+          },
+          {
+            "name": "selectedPoint",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "onPointSelect",
+            "type": "((index: number) => void)",
+            "optional": true
+          },
+          {
+            "name": "stacked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "radarMax",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "innerRadius",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "interactiveLegend",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "selectedSlice",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "onSliceSelect",
+            "type": "((index: number) => void)",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "PieChart",
         "path": "@/components/ui/chart",
         "fields": [
           {

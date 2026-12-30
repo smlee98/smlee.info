@@ -1,12 +1,12 @@
 // Run against the existing local dev server; optional arguments select slugs.
 // DETAIL_WIDTH overrides the default 320px; DETAIL_CAPTURE=1 captures every stage.
 import assert from "node:assert/strict"
-import { mkdir, readFile, writeFile } from "node:fs/promises"
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises"
 
 import { launchBrowser } from "../shared/browser.mjs"
 
 const site = process.env.SITE_URL ?? "http://127.0.0.1:3174"
-const out = ".omx/detail-sweep"
+const out = process.env.SML_REVIEW_DIR ?? ".omx/detail-sweep"
 const width = Number(process.env.DETAIL_WIDTH ?? 320)
 const mobile = width < 600
 const theme = mobile ? "dark" : "light"
@@ -46,7 +46,7 @@ try {
         .find((data) => data["@type"] === "CollectionPage")
         .mainEntity.itemListElement.map((entry) => entry.url)
     )
-  assert.equal(items.length, 148)
+  assert.equal(items.length, 69)
   assert.equal(new Set(items).size, items.length)
   const inventory = items.map((href) => {
     const { pathname, search } = new URL(href)
@@ -56,7 +56,7 @@ try {
       legacy: !pathname.startsWith("/components/view/"),
     }
   })
-  assert.equal(inventory.filter(({ legacy }) => legacy).length, 12)
+  assert.equal(inventory.filter(({ legacy }) => legacy).length, 1)
   // The public collection excludes variants. Keep testing the original
   // detail routes and install commands, including explicitly requested slugs.
   const catalog = JSON.parse(
@@ -74,7 +74,17 @@ try {
       inventory.push({ slug, url: "/components/view/" + slug, legacy: false })
     }
   }
+  const documents = await readdir(
+    new URL("../../../src/features/doc/content/components/", import.meta.url)
+  )
+  for (const file of documents.filter((file) => file.endsWith(".mdx"))) {
+    const slug = file.slice(0, -4)
+    if (!published.has(slug))
+      inventory.push({ slug, url: "/components/" + slug, legacy: true })
+  }
   assert.equal(inventory.length, 169)
+  assert.equal(new Set(inventory.map((item) => item.slug)).size, 169)
+  assert.equal(inventory.filter(({ legacy }) => legacy).length, 12)
   assert.ok(
     wanted.every((slug) => inventory.some((entry) => entry.slug === slug))
   )
@@ -110,29 +120,30 @@ try {
         .first()
         .waitFor({ state: "attached" })
       if (!(await copy.isEnabled())) issues.push("Code copy disabled")
-      const registryName = legacy ? slug : "demo-" + slug
+      const registryName = "demo-" + slug
       const registryPath = "/r/" + registryName + ".json"
-      if (legacy) {
-        const command = page
-          .getByRole("tabpanel")
-          .locator('code[data-language="bash"]')
-          .filter({ hasText: "@smlee/" + slug })
+      const command = (
+        await resources
+          .locator("code.showcase-doc-snippet")
           .first()
-        await command.waitFor()
-        assert.ok(
-          await page
-            .getByRole("button", { name: "설치 명령어 복사" })
-            .first()
-            .isEnabled()
-        )
-      } else {
-        const command = (
-          await doc.locator("code.showcase-doc-snippet").textContent()
+          .textContent()
+      )
+        .trim()
+        .split(" ")
+        .at(-1)
+      assert.equal(new URL(command).pathname, registryPath)
+      if (legacy) {
+        const basic = doc
+          .locator("details")
+          .filter({ hasText: "기본 컴포넌트만 설치하기" })
+        await basic.locator("summary").click()
+        const url = (
+          await basic.locator("code.showcase-doc-snippet").textContent()
         )
           .trim()
           .split(" ")
           .at(-1)
-        assert.equal(new URL(command).pathname, registryPath)
+        assert.equal(new URL(url).pathname, "/r/" + slug + ".json")
       }
       // Local dev HMR can reset a reused connection; do not retry HTTP failures.
       const item = await page.request.get(site + registryPath, {

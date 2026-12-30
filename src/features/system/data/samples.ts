@@ -63,9 +63,3 @@ export const promoted = new Set([
   "flip-card",
   "check-result",
 ])
-
-// Keep both direct URLs and registry blocks, without a second pair of cards.
-export const numberExamples = [
-  { slug: "number-field", owner: "number-value", label: "예산 입력" },
-  { slug: "number-stepper", owner: "number-roll", label: "수량 변경" },
-]

@@ -5,13 +5,12 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-switch.json",
-    "https://smlee.info/r/table.json"
+    "https://smlee.info/r/sml-switch-examples.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/cell-switch.tsx",
-      "content": "\"use client\"\n\nimport { PropertyTable } from \"@/components/ui/table\"\nimport { Switch } from \"@/components/sml/switch\"\n\nexport default function Example() {\n  return (\n    <PropertyTable\n      subject=\"문서\"\n      property=\"공개 상태\"\n      rows={[\"프로젝트 소개\", \"디자인 원칙\"].map((label, i) => ({\n        label,\n        control: (\n          <label className=\"flex min-h-11 w-fit cursor-pointer items-center pe-3\">\n            <Switch\n              aria-label={label + \" 공개 상태\"}\n              defaultChecked={i === 0}\n            />\n          </label>\n        ),\n      }))}\n    />\n  )\n}\n",
+      "content": "\"use client\"\n\nexport { CellSwitchExample as default } from \"@/components/sml/switch-examples\"\n",
       "type": "registry:component",
       "target": "@components/examples/cell-switch.tsx"
     }
@@ -19,45 +18,29 @@
   "meta": {
     "usage": [
       {
-        "name": "PropertyTable",
+        "path": "@/components/sml/switch",
+        "name": "Switch",
+        "props": [
+          "aria-label",
+          "size",
+          "disabled",
+          "checked",
+          "onCheckedChange",
+          "defaultChecked"
+        ]
+      },
+      {
         "path": "@/components/ui/table",
+        "name": "PropertyTable",
         "props": [
           "subject",
           "property",
           "rows"
         ]
-      },
-      {
-        "name": "Switch",
-        "path": "@/components/sml/switch",
-        "props": [
-          "aria-label",
-          "defaultChecked"
-        ]
       }
     ],
+    "implementation": "sml-switch-examples",
     "api": [
-      {
-        "name": "PropertyTable",
-        "path": "@/components/ui/table",
-        "fields": [
-          {
-            "name": "subject",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "property",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "rows",
-            "type": "readonly { label: string; control: React.ReactNode; }[]",
-            "optional": false
-          }
-        ]
-      },
       {
         "name": "Switch",
         "path": "@/components/sml/switch",
@@ -147,6 +130,27 @@
             "name": "ref",
             "type": "Ref<HTMLButtonElement>",
             "optional": true
+          }
+        ]
+      },
+      {
+        "name": "PropertyTable",
+        "path": "@/components/ui/table",
+        "fields": [
+          {
+            "name": "subject",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "property",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "rows",
+            "type": "readonly { label: string; control: React.ReactNode; }[]",
+            "optional": false
           }
         ]
       }

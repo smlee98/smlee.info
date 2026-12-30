@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useRef, useState, type FormEvent } from "react"
+import { useId, useLayoutEffect, useRef, useState, type FormEvent } from "react"
 import { ArrowRight, Check, ClipboardList, Pencil } from "lucide-react"
 
 import { useSingleRequest } from "@/hooks/use-single-request"
@@ -26,10 +26,21 @@ export default function Example({
     message: string
   }>()
   const { pending: busy, run } = useSingleRequest()
+  const returnRow = useRef<number | null>(null)
   const [reviewing, setReviewing] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const form = useRef<HTMLFormElement>(null)
   useStepFocus(step, heading)
+  useLayoutEffect(() => {
+    if (step === 2 && returnRow.current !== null) {
+      form.current
+        ?.querySelector<HTMLButtonElement>(
+          '[data-review-row="' + returnRow.current + '"]'
+        )
+        ?.focus()
+      returnRow.current = null
+    }
+  }, [step])
 
   function go(index: number) {
     setStep(index)
@@ -91,7 +102,7 @@ export default function Example({
     <section
       aria-labelledby={id + "-title"}
       data-block-preview="application"
-      className="studio-block studio-block-padded max-w-[26rem]"
+      className="mx-auto w-full max-w-[34rem] min-w-0 py-4 [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11"
     >
       <header className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
         <span className="inline-flex items-center gap-2">
@@ -105,18 +116,18 @@ export default function Example({
           Studio 워크숍
         </span>
         {step < 3 && (
-          <span className="tabular-nums">
+          <span className={reviewing ? undefined : "@min-[19rem]:hidden"}>
             {reviewing
               ? "신청서 수정 중"
               : step === 2
                 ? "마지막 단계"
-                : step + 1 + " / 3 · " + (2 - step) + "단계 남음"}
+                : "다음 · " + stages[step + 1]}
           </span>
         )}
       </header>
       {step < 3 && (
         <>
-          <div className="mb-4 rounded-2xl bg-muted/55 px-2 py-3 @max-[19rem]:hidden">
+          <div className="mb-5 border-b border-border py-2 @max-[19rem]:hidden">
             <Stepper
               aria-label="신청 단계"
               value={String(step)}
@@ -182,7 +193,7 @@ export default function Example({
           onSubmit={next}
           aria-describedby={error ? id + "-error" : undefined}
           noValidate
-          className="mt-4 grid gap-3"
+          className="mt-6 grid gap-4"
         >
           {step === 0 && (
             <>
@@ -240,7 +251,7 @@ export default function Example({
             </label>
           )}
           {step === 2 && (
-            <dl className="divide-y divide-border/65 rounded-xl bg-muted/60 px-3 text-sm">
+            <dl className="divide-y divide-border/65 text-base">
               {(
                 [
                   [0, "기본 정보", details.name + " · " + details.email],
@@ -249,7 +260,7 @@ export default function Example({
               ).map(([index, label, value]) => (
                 <div
                   key={label}
-                  className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 py-3"
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-1 py-4"
                 >
                   <dt className="col-span-full flex items-center justify-between gap-2 font-semibold">
                     {label}
@@ -258,8 +269,10 @@ export default function Example({
                       variant="ghost"
                       size="icon-sm"
                       disabled={busy}
+                      data-review-row={index}
                       aria-label={label + " 수정"}
                       onClick={() => {
+                        returnRow.current = index
                         setReviewing(true)
                         go(index)
                       }}
@@ -267,7 +280,7 @@ export default function Example({
                       <Pencil aria-hidden />
                     </Button>
                   </dt>
-                  <dd className="col-span-full wrap-anywhere whitespace-pre-wrap text-muted-foreground">
+                  <dd className="col-span-full text-[15px]/6 wrap-anywhere whitespace-pre-wrap text-foreground">
                     {value}
                   </dd>
                 </div>

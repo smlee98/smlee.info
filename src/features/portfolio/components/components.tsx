@@ -3,7 +3,9 @@ import { ArrowRightIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { getComponentCollection } from "@/features/system/data/collection"
+import { extra } from "@/features/system/data/groups"
 import { ComponentCaption } from "@/features/system/gallery/component-caption"
+import { detailPath } from "@/features/system/navigation/detail-path"
 import { FeaturedPreview } from "@/features/system/preview/featured-preview"
 import { PreviewCollection } from "@/features/system/preview/preview-frame"
 
@@ -21,8 +23,16 @@ const featured = [
 ]
 
 export function Components() {
-  const { items } = getComponentCollection()
+  const { items, entries } = getComponentCollection()
+  // The home selection includes document variants with their own public links.
   const bySlug = new Map(items.map((item) => [item.slug, item]))
+  for (const entry of entries) {
+    if (!bySlug.has(entry.slug))
+      bySlug.set(entry.slug, {
+        ...extra(entry),
+        href: detailPath("components", entry.slug),
+      })
+  }
 
   return (
     <Panel id={ID}>
@@ -34,7 +44,7 @@ export function Components() {
         </PanelTitle>
       </PanelHeader>
       <div className="px-4 py-5" data-ui-theme="featured">
-        <PreviewCollection inventory={featured}>
+        <PreviewCollection className="featured-collection" inventory={featured}>
           <ul className="showcase-grid">
             {featured.map((slug) => {
               const item = bySlug.get(slug)

@@ -5,12 +5,12 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/chart.json"
+    "https://smlee.info/r/sml-line-chart.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/composed-chart.tsx",
-      "content": "\"use client\"\n\nimport { ComposedChart } from \"@/components/ui/chart\"\n\nconst data = [\n  { label: \"월\", received: 41, resolved: 18 },\n  { label: \"화\", received: 58, resolved: 26 },\n  { label: \"수\", received: 54, resolved: 30 },\n  { label: \"목\", received: 76, resolved: 48 },\n  { label: \"금\", received: 91, resolved: 52 },\n]\nconst series = [\n  {\n    key: \"received\",\n    label: \"접수\",\n    kind: \"bar\" as const,\n  },\n  { key: \"resolved\", label: \"해결\", kind: \"line\" as const },\n]\n\nexport default function Example() {\n  return (\n    <ComposedChart\n      data={data}\n      series={series}\n      unit=\"건\"\n      title=\"문의 접수와 해결\"\n    />\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { Trend } from \"@/components/sml/line-chart\"\n\nexport default function Example(\n  props: Omit<NonNullable<React.ComponentProps<typeof Trend>>, \"initial\"> = {}\n) {\n  return <Trend {...props} initial=\"mixed\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/composed-chart.tsx"
     }
@@ -18,114 +18,175 @@
   "meta": {
     "usage": [
       {
-        "name": "ComposedChart",
-        "path": "@/components/ui/chart",
+        "path": "@/components/sml/line-chart",
+        "name": "Trend",
         "props": [
-          "data",
-          "series",
-          "unit",
-          "title"
+          "initial"
+        ]
+      },
+      {
+        "path": "@/components/sml/segment",
+        "name": "Segment",
+        "props": [
+          "className",
+          "type",
+          "aria-label",
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "path": "@/components/sml/segment",
+        "name": "SegmentItem",
+        "props": [
+          "value"
         ]
       }
     ],
+    "implementation": "sml-line-chart",
     "api": [
       {
-        "name": "ComposedChart",
-        "path": "@/components/ui/chart",
+        "name": "Trend",
+        "path": "@/components/sml/line-chart",
         "fields": [
           {
-            "name": "data",
-            "type": "readonly ChartDatum[]",
-            "optional": false
-          },
-          {
-            "name": "series",
-            "type": "readonly ChartSeries[]",
-            "optional": false
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "unit",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "locale",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "defaultActive",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "tooltip",
-            "type": "ComponentType<ChartTooltipProps>",
-            "optional": true
-          },
-          {
-            "name": "showLegend",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "plotWidth",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "formatAxisLabel",
-            "type": "((label: string) => string)",
-            "optional": true
-          },
-          {
-            "name": "selectedPoint",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "onPointSelect",
-            "type": "((index: number) => void)",
-            "optional": true
+            "name": "initial",
+            "type": "\"area\" | \"line\" | \"tooltip\" | \"mixed\"",
+            "optional": true,
+            "defaultValue": "\"line\""
           },
           {
             "name": "stacked",
             "type": "boolean",
-            "optional": true
+            "optional": true,
+            "defaultValue": "false"
           },
           {
-            "name": "radarMax",
-            "type": "number",
-            "optional": true
+            "name": "dataset",
+            "type": "\"기본\" | \"0과 누락\" | \"빈 데이터\" | \"불러오는 중\" | \"최근 3일\"",
+            "optional": true,
+            "defaultValue": "\"기본\""
+          }
+        ]
+      },
+      {
+        "name": "Segment",
+        "path": "@/components/sml/segment",
+        "fields": [
+          {
+            "name": "type",
+            "type": "\"single\"",
+            "optional": false
           },
           {
-            "name": "innerRadius",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "interactiveLegend",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "loading",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "error",
+            "name": "value",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "rovingFocus",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
             "optional": true
           },
           {
             "name": "className",
             "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SegmentItem",
+        "path": "@/components/sml/segment",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
             "optional": true
           }
         ]

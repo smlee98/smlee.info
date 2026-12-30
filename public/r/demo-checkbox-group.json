@@ -5,12 +5,12 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/checkbox.json"
+    "https://smlee.info/r/sml-checkbox-examples.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/checkbox-group.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Checkbox } from \"@/components/ui/checkbox\"\n\nexport default function Example() {\n  const [options, setOptions] = useState([\"email\"])\n  return (\n    <fieldset className=\"grid w-full max-w-48 gap-1\">\n      <legend className=\"mb-2 text-sm font-semibold\">받을 소식</legend>\n      <label className=\"flex min-h-9 cursor-pointer items-center gap-2.5 border-b border-border/70 pb-1 text-sm font-medium pointer-coarse:min-h-11\">\n        <Checkbox\n          checked={\n            options.length === 2\n              ? true\n              : options.length\n                ? \"indeterminate\"\n                : false\n          }\n          onCheckedChange={(checked) =>\n            setOptions(checked ? [\"email\", \"app\"] : [])\n          }\n        />\n        전체 선택\n      </label>\n      {[\"email\", \"app\"].map((name, index) => (\n        <label\n          key={name}\n          className=\"flex min-h-8 cursor-pointer items-center gap-2.5 text-sm pointer-coarse:min-h-11\"\n        >\n          <Checkbox\n            name=\"channels\"\n            value={name}\n            checked={options.includes(name)}\n            onCheckedChange={(v) =>\n              setOptions((prior) =>\n                v === true ? [...prior, name] : prior.filter((x) => x !== name)\n              )\n            }\n          />\n          {[\"이메일\", \"앱 알림\"][index]}\n        </label>\n      ))}\n      <output className=\"mt-1 text-xs text-muted-foreground\">\n        {options.length\n          ? options.length + \"개 채널 선택\"\n          : \"한 채널 이상 선택해 주세요.\"}\n      </output>\n    </fieldset>\n  )\n}\n",
+      "content": "\"use client\"\n\nexport { ChannelExample as default } from \"@/components/sml/checkbox-examples\"\n",
       "type": "registry:component",
       "target": "@components/examples/checkbox-group.tsx"
     }
@@ -18,16 +18,20 @@
   "meta": {
     "usage": [
       {
-        "name": "Checkbox",
         "path": "@/components/ui/checkbox",
+        "name": "Checkbox",
         "props": [
+          "className",
           "checked",
           "onCheckedChange",
           "name",
-          "value"
+          "value",
+          "key",
+          "asChild"
         ]
       }
     ],
+    "implementation": "sml-checkbox-examples",
     "api": [
       {
         "name": "Checkbox",

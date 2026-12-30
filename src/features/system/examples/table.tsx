@@ -4,10 +4,10 @@ import { useState } from "react"
 import { format, parseISO, startOfDay } from "date-fns"
 
 import { useCalendarDay } from "@/hooks/use-calendar-day"
-import { Button } from "@/components/ui/button"
 import type { DateRange } from "@/components/ui/calendar"
 import { DataTable } from "@/components/ui/data-table"
 import { DateRangePicker } from "@/components/ui/date-picker"
+import { Button } from "@/components/sml/button"
 
 export default function Example({
   metric = "금액",
@@ -25,6 +25,7 @@ export default function Example({
   const [range, setRange] = useState<DateRange>()
   const [selected, setSelected] = useState<string[]>([])
   const [page, setPage] = useState(1)
+  const [onlySelected, setOnlySelected] = useState(false)
   const [paging, setPaging] = useState({ pagination, pageSize })
   if (paging.pagination !== pagination || paging.pageSize !== pageSize) {
     setPage(1)
@@ -49,14 +50,21 @@ export default function Example({
         (r.date >= startOfDay(range.from) &&
           (!range.to || r.date <= startOfDay(range.to)))
     )
-  const total = Math.max(1, Math.ceil(rows.length / pageSize))
+  const filtered = rows.filter((row) => selected.includes(row.name))
+  const visible = onlySelected && filtered.length ? filtered : rows
+  const summary = selection && filtered.length ? filtered : rows
+  const value = summary.reduce(
+    (sum, item) => sum + (metric === "금액" ? item.amount : item.changes),
+    0
+  )
+  const total = Math.max(1, Math.ceil(visible.length / pageSize))
   const current = Math.min(page, total)
   const limit = current * pageSize
   const manual = pagination === "manual"
   return (
     <div
       className={[
-        "grid w-full max-w-lg min-w-0 gap-3",
+        "grid w-full max-w-lg min-w-0 gap-4 [&_td]:text-sm [&_td]:whitespace-nowrap [&_td]:tabular-nums [&_th]:text-[13px] [&_th]:whitespace-nowrap [&_thead]:bg-muted",
         density === "compact"
           ? "[&_td]:py-1"
           : density === "relaxed"
@@ -64,28 +72,72 @@ export default function Example({
             : "",
       ].join(" ")}
     >
-      <div className="flex flex-wrap items-center justify-between gap-1">
-        <DateRangePicker
-          value={range}
-          onValueChange={(next) => {
-            setRange(next)
-            setPage(1)
-          }}
-        />
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => {
-            setRange(undefined)
-            setSelected([])
-            setPage(1)
-          }}
-        >
-          초기화
-        </Button>
+      <div className="grid gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="grid gap-1">
+            <span className="text-sm text-muted-foreground">
+              {filtered.length
+                ? filtered.length + "건 선택"
+                : "전체 " + rows.length + "건"}{" "}
+              · {metric}
+            </span>
+            <output className="text-3xl font-semibold tabular-nums">
+              {value.toLocaleString("ko-KR")}
+              <span className="ms-1 text-base">
+                {metric === "금액" ? "원" : "건"}
+              </span>
+            </output>
+          </div>
+          <DateRangePicker
+            value={range}
+            onValueChange={(next) => {
+              setRange(next)
+              setPage(1)
+              setOnlySelected(false)
+            }}
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {filtered.length > 0 && (
+            <>
+              <Button
+                variant="secondary"
+                aria-pressed={onlySelected}
+                onClick={() => {
+                  setOnlySelected(!onlySelected)
+                  setPage(1)
+                }}
+              >
+                {onlySelected ? "모두 보기" : "선택만 보기"}
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setSelected([])
+                  setOnlySelected(false)
+                }}
+              >
+                선택 해제
+              </Button>
+            </>
+          )}
+          {range && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setRange(undefined)
+                setSelected([])
+                setOnlySelected(false)
+                setPage(1)
+              }}
+            >
+              초기화
+            </Button>
+          )}
+        </div>
       </div>
       <DataTable
-        rows={day ? rows : []}
+        rows={day ? visible : []}
         loading={!day}
         page={{
           offset: manual ? limit - pageSize : 0,
@@ -96,15 +148,15 @@ export default function Example({
         columns={[
           {
             id: "name",
-            label: "작업",
-            width: 58,
+            label: "화면",
+            width: 76,
             render: (r) => r.name,
             compare: (a, b) => a.name.localeCompare(b.name, "ko"),
           },
           {
             id: "date",
             label: "수정일",
-            width: 70,
+            width: 72,
             render: (r) => (
               <time
                 dateTime={format(r.date, "yyyy-MM-dd")}
@@ -117,19 +169,26 @@ export default function Example({
           },
           {
             id: "metric",
-            label: metric,
-            width: 76,
+            label: metric === "금액" ? "금액 (원)" : "변경 수 (건)",
+            width: 104,
             align: "end",
             render: (row) =>
               metric === "금액"
-                ? row.amount.toLocaleString("ko-KR") + "원"
-                : row.changes + "건",
+                ? row.amount.toLocaleString("ko-KR")
+                : row.changes,
             compare: (a, b) =>
               metric === "금액" ? a.amount - b.amount : a.changes - b.changes,
           },
         ]}
         selected={selection ? selected : undefined}
-        onSelectionChange={selection ? setSelected : undefined}
+        onSelectionChange={
+          selection
+            ? (next) => {
+                setSelected(next)
+                if (!next.length) setOnlySelected(false)
+              }
+            : undefined
+        }
         onLoadMore={
           !manual && current < total ? () => setPage(current + 1) : undefined
         }
@@ -160,13 +219,6 @@ export default function Example({
           </Button>
         </nav>
       )}
-      <output className="text-xs text-muted-foreground">
-        {rows.length}건
-        {selection &&
-          " 중 " +
-            rows.filter((r) => selected.includes(r.name)).length +
-            "건 선택"}
-      </output>
     </div>
   )
 }

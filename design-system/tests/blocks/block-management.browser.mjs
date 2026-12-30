@@ -36,10 +36,9 @@ try {
     const click = (locator) => (mobile ? locator.tap() : locator.click())
     p.setDefaultTimeout(12000)
     async function open(slug) {
-      const response = await p.goto(
-        site + "/components/blocks?component=block-" + slug,
-        { waitUntil: "domcontentloaded" }
-      )
+      const response = await p.goto(site + "/components/blocks/" + slug, {
+        waitUntil: "domcontentloaded",
+      })
       if (response) assert.equal(response.status(), 200)
       const panel = p.locator('[data-block-preview="' + slug + '"]')
       await panel.waitFor()
@@ -73,6 +72,23 @@ try {
       })
     }
     const records = await open("records")
+    const create = button(records, "새 자료 만들기")
+    await click(create)
+    const prompt = p.getByRole("dialog", { name: "새 자료 만들기" })
+    await click(button(prompt, "만들기"))
+    await prompt.getByText("자료 이름을 입력해 주세요.").waitFor()
+    await prompt.getByRole("textbox").fill("주간 새 자료")
+    await click(button(prompt, "만들기"))
+    const search = records.getByRole("searchbox", { name: "자료 이름 검색" })
+    await search.fill("찾을 수 없는 자료")
+    await records.getByText("0건", { exact: true }).waitFor()
+    await search.fill("주간 새 자료")
+    await records.getByText("1건", { exact: true }).waitFor()
+    if (!(await button(records, "주간 새 자료 삭제").isVisible()))
+      await click(button(records, "주간 새 자료 상세"))
+    await click(button(records, "주간 새 자료 삭제"))
+    await records.getByText("0건", { exact: true }).waitFor()
+    await search.fill("")
     await click(button(records, "다음 페이지"))
     await records.getByText("사용자 인터뷰", { exact: true }).waitFor()
     await click(button(records, "사용자 인터뷰 상세"))
@@ -93,7 +109,7 @@ try {
     await last.fill("2026-12-31")
     await last.press("Tab")
     await p.keyboard.press("Escape")
-    await records.getByText("총 5건", { exact: true }).waitFor()
+    await records.getByText("5건", { exact: true }).waitFor()
     await fit(records)
     await shot(records, "records")
     await click(button(records, "기간 지우기"))
@@ -105,7 +121,7 @@ try {
       .getByText("이 기간에는 작업이 없어요.", { exact: true })
       .waitFor()
     await click(button(records, "전체 내역 보기"))
-    await records.getByText("총 8건", { exact: true }).waitFor()
+    await records.getByText("8건", { exact: true }).waitFor()
 
     const filters = await open("saved-filters")
     await click(button(filters, "조건 편집"))
@@ -157,6 +173,14 @@ try {
     )
     await click(p.getByRole("option", { name: "이메일", exact: true }))
     await click(button(input, "확인할 값으로 이동"))
+    const emailIssue = input.getByRole("textbox", { name: "2행 담당자 이메일" })
+    assert.equal(await emailIssue.getAttribute("aria-invalid"), "true")
+    const hint = input.getByText("name@example.com처럼 입력해 주세요.")
+    await hint.waitFor()
+    assert.equal(
+      await emailIssue.getAttribute("aria-describedby"),
+      await hint.getAttribute("id")
+    )
     await input
       .getByRole("textbox", { name: "2행 담당자 이메일" })
       .and(p.locator(":focus"))
@@ -166,6 +190,8 @@ try {
     await input
       .getByRole("textbox", { name: "2행 담당자 이메일" })
       .fill("harin@example.com")
+    await hint.waitFor({ state: "hidden" })
+    assert.equal(await emailIssue.getAttribute("aria-invalid"), "false")
     await click(button(input, "3개 가져오기"))
     await input.getByText("3개 작업을 가져왔어요.", { exact: true }).waitFor()
     await click(button(input, "다시 체험하기"))

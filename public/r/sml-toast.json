@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sml-toast",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [
+    "sonner"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/lab-feedback.json",
+    "https://smlee.info/r/sml-button.json",
+    "https://smlee.info/r/use-toast-options.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/sml/toast.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { CheckResult } from \"@/components/ui/lab-feedback\"\nimport { Button } from \"@/components/sml/button\"\n\nexport function SaveNotice({\n  position = \"bottom-center\",\n  variant = \"ring\",\n  initial = \"save\",\n}: {\n  position?: \"bottom-center\" | \"top-center\"\n  variant?: \"ring\" | \"pop\"\n  initial?: \"save\" | \"check\"\n} = {}) {\n  const [saved, setSaved] = useState(initial === \"check\")\n  const [busy, setBusy] = useState(false)\n  const [replay, setReplay] = useState(0)\n  const options = useToastOptions()\n  const notice = useRef<string | number>(undefined)\n  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)\n  useEffect(\n    () => () => {\n      clearTimeout(timer.current)\n      if (notice.current !== undefined) toast.dismiss(notice.current)\n    },\n    []\n  )\n  function restore() {\n    setSaved(false)\n    if (notice.current !== undefined) toast.dismiss(notice.current)\n    toast.success(\"보관을 취소했어요.\", { ...options(\"undo\"), position })\n  }\n  function save() {\n    if (busy) return\n    setBusy(true)\n    const config = { ...options(\"save\"), position }\n    notice.current = toast.loading(\"여행 계획을 저장하고 있어요.\", config)\n    timer.current = setTimeout(() => {\n      setBusy(false)\n      setSaved(true)\n      toast.success(\"여행 계획을 보관했어요.\", {\n        ...config,\n        icon: (\n          <span className=\"grid size-5 place-items-center [&_svg]:size-5\">\n            <CheckResult variant={variant} />\n          </span>\n        ),\n        duration: 6500,\n        action: { label: \"되돌리기\", onClick: () => restore() },\n      })\n    }, 800)\n  }\n  return (\n    <div className=\"grid w-full max-w-72 gap-4\">\n      <div className=\"flex items-center justify-between gap-2\">\n        <div className=\"grid gap-1\">\n          <strong className=\"text-lg\">여행 계획</strong>\n          <span className=\"text-[13px] text-muted-foreground\">\n            {saved ? \"보관함\" : \"내 문서\"}\n          </span>\n        </div>\n        {initial === \"check\" && saved && (\n          <div className={replay ? undefined : \"[&_*]:animate-none!\"}>\n            <CheckResult key={replay} variant={variant} />\n          </div>\n        )}\n      </div>\n      <div className=\"flex flex-wrap gap-2\">\n        <Button\n          variant={saved ? \"secondary\" : \"default\"}\n          loading={busy}\n          onClick={saved ? restore : save}\n        >\n          {saved ? \"되돌리기\" : \"저장하고 보관\"}\n        </Button>\n        {initial === \"check\" && saved && (\n          <Button\n            variant=\"ghost\"\n            onClick={() => setReplay((n) => n + 1)}\n            className=\"motion-reduce:hidden [[data-ui-motion=reduce]_&]:hidden\"\n          >\n            모션 재생\n          </Button>\n        )}\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@components/sml/toast.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

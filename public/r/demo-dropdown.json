@@ -3,20 +3,15 @@
   "name": "demo-dropdown",
   "title": "Dropdown",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react",
-    "sonner"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/dropdown-menu.json",
-    "https://smlee.info/r/sml-button.json",
-    "https://smlee.info/r/sonner.json",
-    "https://smlee.info/r/use-toast-options.json"
+    "https://smlee.info/r/sml-dropdown.json",
+    "https://smlee.info/r/sonner.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/dropdown.tsx",
-      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { Archive, Copy, Ellipsis, Star, Trash2, Undo2 } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport {\n  DropdownMenu,\n  DropdownMenuCheckboxItem,\n  DropdownMenuContent,\n  DropdownMenuItem,\n  DropdownMenuRadioGroup,\n  DropdownMenuRadioItem,\n  DropdownMenuSeparator,\n  DropdownMenuSub,\n  DropdownMenuSubContent,\n  DropdownMenuSubTrigger,\n  DropdownMenuTrigger,\n} from \"@/components/ui/dropdown-menu\"\nimport { Button } from \"@/components/sml/button\"\n\ntype DocumentRow = {\n  id: number\n  title: string\n  pin: boolean\n  favorite: boolean\n  folder: \"보관함\" | \"휴지통\" | \"공유 문서\" | null\n  previous?: \"공유 문서\" | null\n}\n\nexport default function Example() {\n  const toastOptions = useToastOptions()\n  const nextId = useRef(3)\n  const [documents, setDocuments] = useState<DocumentRow[]>([\n    {\n      id: 2,\n      title: \"프로젝트 회의록\",\n      pin: false,\n      favorite: false,\n      folder: null,\n    },\n    { id: 1, title: \"다음 주 일정\", pin: false, favorite: false, folder: null },\n  ])\n  const [active, setActive] = useState(2)\n  const [order, setOrder] = useState(\"latest\")\n  const selected = documents.find((doc) => doc.id === active)!\n  const { pin, favorite, folder } = selected\n  const update = (changes: Partial<DocumentRow>) => {\n    setDocuments((rows) =>\n      rows.map((row) => (row.id === active ? { ...row, ...changes } : row))\n    )\n  }\n  const restore = () => {\n    update({ folder: selected.previous ?? null })\n    toast.success(\"원래 위치로 돌려놨어요.\", toastOptions(\"restore\"))\n  }\n  return (\n    <div className=\"grid w-full max-w-64 justify-items-start gap-3 rounded-2xl border border-border/70 bg-card p-4\">\n      <div\n        className=\"grid max-h-36 w-full min-w-0 gap-1 overflow-auto\"\n        role=\"group\"\n        aria-label=\"정리할 문서\"\n      >\n        {[...documents]\n          .sort(\n            (a, b) =>\n              Number(b.pin) - Number(a.pin) ||\n              (order === \"latest\" ? b.id - a.id : a.id - b.id)\n          )\n          .map((doc) => (\n            <button\n              key={doc.id}\n              type=\"button\"\n              aria-pressed={doc.id === active}\n              onClick={() => setActive(doc.id)}\n              className=\"flex min-h-10 flex-wrap items-center gap-x-1.5 rounded-lg px-2 py-1.5 text-start text-sm aria-pressed:bg-muted aria-pressed:font-semibold\"\n            >\n              {doc.favorite && (\n                <Star\n                  aria-label=\"즐겨찾기\"\n                  className=\"size-3.5 fill-current text-amber-500\"\n                />\n              )}\n              {doc.title}\n              <span className=\"ms-auto text-xs font-normal text-muted-foreground\">\n                {[doc.pin && \"고정\", doc.folder].filter(Boolean).join(\" · \")}\n              </span>\n            </button>\n          ))}\n      </div>\n      <div className=\"flex flex-wrap items-center gap-2\">\n        <DropdownMenu>\n          <DropdownMenuTrigger asChild>\n            <Button variant=\"outline\" size=\"sm\">\n              항목 정리\n              <Ellipsis />\n            </Button>\n          </DropdownMenuTrigger>\n          <DropdownMenuContent className=\"min-w-48\">\n            {folder === \"보관함\" || folder === \"휴지통\" ? (\n              <DropdownMenuItem onSelect={restore}>\n                <Undo2 />\n                원래 위치로 복원\n              </DropdownMenuItem>\n            ) : (\n              <>\n                <DropdownMenuItem\n                  onSelect={() => {\n                    update({ favorite: !favorite })\n                    toast.success(\n                      favorite\n                        ? \"즐겨찾기에서 뺐어요.\"\n                        : \"즐겨찾기에 추가했어요.\",\n                      toastOptions(\"favorite\")\n                    )\n                  }}\n                >\n                  <Star />\n                  {favorite ? \"즐겨찾기에서 빼기\" : \"즐겨찾기에 추가\"}\n                </DropdownMenuItem>\n                <DropdownMenuItem\n                  onSelect={() => {\n                    const copy = {\n                      ...selected,\n                      id: nextId.current++,\n                      title: selected.title + \" 사본\",\n                      pin: false,\n                    }\n                    setDocuments((rows) => [copy, ...rows])\n                    toast.success(\"사본을 만들었어요.\", toastOptions(\"copy\"))\n                  }}\n                >\n                  <Copy />\n                  복제\n                </DropdownMenuItem>\n                <DropdownMenuSeparator />\n                <DropdownMenuCheckboxItem\n                  checked={pin}\n                  onCheckedChange={(pin) => update({ pin })}\n                >\n                  상단에 고정\n                </DropdownMenuCheckboxItem>\n                <DropdownMenuSub>\n                  <DropdownMenuSubTrigger>정렬</DropdownMenuSubTrigger>\n                  <DropdownMenuSubContent>\n                    <DropdownMenuRadioGroup\n                      value={order}\n                      onValueChange={setOrder}\n                    >\n                      <DropdownMenuRadioItem value=\"latest\">\n                        최신순\n                      </DropdownMenuRadioItem>\n                      <DropdownMenuRadioItem value=\"oldest\">\n                        오래된순\n                      </DropdownMenuRadioItem>\n                    </DropdownMenuRadioGroup>\n                  </DropdownMenuSubContent>\n                </DropdownMenuSub>\n                <DropdownMenuSub>\n                  <DropdownMenuSubTrigger>이동</DropdownMenuSubTrigger>\n                  <DropdownMenuSubContent>\n                    <DropdownMenuItem\n                      onSelect={() =>\n                        update({ folder: folder ? null : \"공유 문서\" })\n                      }\n                    >\n                      {folder ? \"내 문서\" : \"공유 문서\"}\n                    </DropdownMenuItem>\n                  </DropdownMenuSubContent>\n                </DropdownMenuSub>\n                <DropdownMenuSeparator />\n                <DropdownMenuItem\n                  onSelect={() => {\n                    update({ previous: folder, folder: \"보관함\" })\n                    toast.success(\n                      \"보관함으로 옮겼어요.\",\n                      toastOptions(\"archive\")\n                    )\n                  }}\n                >\n                  <Archive />\n                  보관\n                </DropdownMenuItem>\n                <DropdownMenuItem\n                  variant=\"destructive\"\n                  onSelect={() => {\n                    update({ previous: folder, folder: \"휴지통\" })\n                    toast.success(\"휴지통으로 옮겼어요.\", toastOptions(\"trash\"))\n                  }}\n                >\n                  <Trash2 />\n                  휴지통으로 이동\n                </DropdownMenuItem>\n              </>\n            )}\n          </DropdownMenuContent>\n        </DropdownMenu>\n        {folder === \"휴지통\" && (\n          <Button variant=\"ghost\" size=\"sm\" onClick={restore}>\n            <Undo2 />\n            삭제 취소\n          </Button>\n        )}\n      </div>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { DocumentMenu } from \"@/components/sml/dropdown\"\n\nexport default function Example(\n  props: Omit<\n    NonNullable<React.ComponentProps<typeof DocumentMenu>>,\n    \"initial\"\n  > = {}\n) {\n  return <DocumentMenu {...props} />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/dropdown.tsx"
     }
@@ -24,86 +19,92 @@
   "meta": {
     "usage": [
       {
-        "name": "DropdownMenu",
-        "path": "@/components/ui/dropdown-menu",
+        "path": "@/components/sml/dropdown",
+        "name": "DocumentMenu",
         "props": []
       },
       {
-        "name": "DropdownMenuTrigger",
         "path": "@/components/ui/dropdown-menu",
+        "name": "DropdownMenu",
+        "props": [
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "path": "@/components/ui/dropdown-menu",
+        "name": "DropdownMenuTrigger",
         "props": [
           "asChild"
         ]
       },
       {
-        "name": "Button",
         "path": "@/components/sml/button",
+        "name": "Button",
         "props": [
           "variant",
+          "aria-label",
           "size",
           "onClick"
         ]
       },
       {
-        "name": "DropdownMenuContent",
         "path": "@/components/ui/dropdown-menu",
+        "name": "DropdownMenuContent",
         "props": [
+          "align",
+          "collisionPadding",
           "className"
         ]
       },
       {
-        "name": "DropdownMenuItem",
-        "path": "@/components/ui/dropdown-menu",
+        "path": "@/components/ui/context-menu",
+        "name": "ContextMenu",
         "props": [
-          "onSelect",
-          "variant"
+          "onOpenChange"
         ]
       },
       {
-        "name": "DropdownMenuSeparator",
-        "path": "@/components/ui/dropdown-menu",
-        "props": []
-      },
-      {
-        "name": "DropdownMenuCheckboxItem",
-        "path": "@/components/ui/dropdown-menu",
+        "path": "@/components/ui/context-menu",
+        "name": "ContextMenuTrigger",
         "props": [
-          "checked",
-          "onCheckedChange"
+          "className",
+          "aria-label",
+          "onContextMenuCapture",
+          "onKeyDown"
         ]
       },
       {
-        "name": "DropdownMenuSub",
-        "path": "@/components/ui/dropdown-menu",
-        "props": []
-      },
-      {
-        "name": "DropdownMenuSubTrigger",
-        "path": "@/components/ui/dropdown-menu",
-        "props": []
-      },
-      {
-        "name": "DropdownMenuSubContent",
-        "path": "@/components/ui/dropdown-menu",
-        "props": []
-      },
-      {
-        "name": "DropdownMenuRadioGroup",
-        "path": "@/components/ui/dropdown-menu",
+        "path": "@/components/ui/context-menu",
+        "name": "ContextMenuContent",
         "props": [
-          "value",
-          "onValueChange"
+          "collisionPadding",
+          "className",
+          "onCloseAutoFocus"
         ]
       },
       {
-        "name": "DropdownMenuRadioItem",
-        "path": "@/components/ui/dropdown-menu",
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
         "props": [
-          "value"
+          "className"
         ]
       }
     ],
+    "implementation": "sml-dropdown",
     "api": [
+      {
+        "name": "DocumentMenu",
+        "path": "@/components/sml/dropdown",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"button\" | \"pointer\"",
+            "optional": true,
+            "defaultValue": "\"button\""
+          }
+        ]
+      },
       {
         "name": "DropdownMenu",
         "path": "@/components/ui/dropdown-menu",
@@ -212,6 +213,31 @@
           {
             "name": "style",
             "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
             "optional": true
           },
           {
@@ -370,165 +396,11 @@
         ]
       },
       {
-        "name": "DropdownMenuItem",
-        "path": "@/components/ui/dropdown-menu",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"default\" | \"destructive\"",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "onSelect",
-            "type": "((event: Event) => void)",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "textValue",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "inset",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "DropdownMenuSeparator",
-        "path": "@/components/ui/dropdown-menu",
-        "fields": [
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "DropdownMenuCheckboxItem",
-        "path": "@/components/ui/dropdown-menu",
-        "fields": [
-          {
-            "name": "onSelect",
-            "type": "((event: Event) => void)",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "textValue",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "checked",
-            "type": "CheckedState",
-            "optional": true
-          },
-          {
-            "name": "onCheckedChange",
-            "type": "((checked: boolean) => void)",
-            "optional": true
-          },
-          {
-            "name": "inset",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "DropdownMenuSub",
-        "path": "@/components/ui/dropdown-menu",
+        "name": "ContextMenu",
+        "path": "@/components/ui/context-menu",
         "fields": [
           {
             "name": "open",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "defaultOpen",
             "type": "boolean",
             "optional": true
           },
@@ -538,6 +410,16 @@
             "optional": true
           },
           {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "modal",
+            "type": "boolean",
+            "optional": true
+          },
+          {
             "name": "children",
             "type": "React.ReactNode",
             "optional": true
@@ -545,21 +427,26 @@
         ]
       },
       {
-        "name": "DropdownMenuSubTrigger",
-        "path": "@/components/ui/dropdown-menu",
+        "name": "ContextMenuTrigger",
+        "path": "@/components/ui/context-menu",
         "fields": [
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLSpanElement>",
+            "optional": true
+          },
+          {
+            "name": "onContextMenuCapture",
+            "type": "React.MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          },
           {
             "name": "asChild",
             "type": "boolean",
             "optional": true
           },
           {
-            "name": "textValue",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "inset",
+            "name": "disabled",
             "type": "boolean",
             "optional": true
           },
@@ -575,38 +462,23 @@
           },
           {
             "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
+            "type": "React.MouseEventHandler<HTMLSpanElement>",
             "optional": true
           },
           {
             "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
+            "type": "React.Ref<HTMLSpanElement>",
             "optional": true
           }
         ]
       },
       {
-        "name": "DropdownMenuSubContent",
-        "path": "@/components/ui/dropdown-menu",
+        "name": "ContextMenuContent",
+        "path": "@/components/ui/context-menu",
         "fields": [
           {
             "name": "asChild",
             "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "sideOffset",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "align",
-            "type": "AlignSubContent",
             "optional": true
           },
           {
@@ -650,6 +522,11 @@
             "optional": true
           },
           {
+            "name": "onCloseAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
             "name": "loop",
             "type": "boolean",
             "optional": true
@@ -680,44 +557,8 @@
             "optional": true
           },
           {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "DropdownMenuRadioGroup",
-        "path": "@/components/ui/dropdown-menu",
-        "fields": [
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "value",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onValueChange",
-            "type": "((value: string) => void)",
+            "name": "side",
+            "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
             "optional": true
           },
           {
@@ -743,57 +584,18 @@
         ]
       },
       {
-        "name": "DropdownMenuRadioItem",
-        "path": "@/components/ui/dropdown-menu",
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
         "fields": [
           {
-            "name": "value",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "onSelect",
-            "type": "((event: Event) => void)",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "textValue",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "inset",
-            "type": "boolean",
-            "optional": true
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
           },
           {
             "name": "className",
             "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
             "optional": true
           }
         ]

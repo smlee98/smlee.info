@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from "react"
+import { useId, type Dispatch, type SetStateAction } from "react"
 import Link from "next/link"
 
 import { PlaygroundCard } from "@/features/playground/gallery"
@@ -11,6 +11,52 @@ import { previewMode } from "@/features/system/preview/preview-motion"
 
 import { ComponentCaption } from "./component-caption"
 import type { Edits } from "./model"
+
+const broad = new Set([
+  "color-picker",
+  "list-view",
+  "data-grid",
+  "table",
+  "line-chart",
+  "bar-chart",
+  "pie-chart",
+  "radar-chart",
+  "github-contributions",
+  "rich-text-editor",
+  "resizable",
+  "chat-message",
+  "markdown",
+  "audio-player",
+  "map",
+  "calendar",
+])
+const compact = new Set([
+  "button",
+  "toggle-button",
+  "switch",
+  "progress-bar",
+  "meter",
+  "spinner",
+  "badge",
+  "avatar",
+  "tooltip",
+  "popover",
+  "toast",
+  "number-value",
+  "skeleton",
+  "link",
+  "dropdown",
+  "modal",
+  "sheet",
+  "pagination",
+  "breadcrumbs",
+  "input-otp",
+])
+function scale(slug: string, frame: string) {
+  if (broad.has(slug) || frame === "wide") return "broad"
+  if (compact.has(slug)) return "small"
+  return "regular"
+}
 
 export function ComponentGrid({
   query,
@@ -31,6 +77,7 @@ export function ComponentGrid({
   navigation: Pick<ReturnType<typeof useGalleryNavigation>, "href" | "open">
   filtered: boolean
 }) {
+  const hintId = useId()
   return (
     <PreviewCollection inventory={sections} connect={connect}>
       {sections.map(({ group, items }, sectionIndex) => (
@@ -44,11 +91,15 @@ export function ComponentGrid({
           >
             {group}
           </h2>
-          <ul className="showcase-grid">
+          <ul
+            className="showcase-grid"
+            data-opening={group === "주요 컴포넌트" || undefined}
+          >
             {items.map((item, index) => (
               <li
-                className="group/card row-span-2 grid min-w-0 grid-cols-1 grid-rows-subgrid gap-y-0"
+                className="group/card flex min-w-0 flex-col"
                 data-frame={item.frame}
+                data-size={scale(item.slug, item.frame)}
                 data-behavior={item.behavior}
                 data-playback={item.playback}
                 data-preview-mode={previewMode(item.slug, item.playback)}
@@ -69,17 +120,33 @@ export function ComponentGrid({
                     update={update}
                   />
                 )}
-                <Link
-                  href={navigation.href(item.slug)}
-                  prefetch={false}
-                  scroll={false}
-                  data-show-code={item.kind === "system" ? "" : undefined}
-                  aria-description="컴포넌트 상세 보기"
-                  className="showcase-caption"
-                  onNavigate={(event) => navigation.open(event, item.slug)}
-                >
-                  <ComponentCaption name={item.name} query={query} />
-                </Link>
+                <div className="min-w-0">
+                  <Link
+                    href={navigation.href(item.exampleSlug ?? item.slug)}
+                    prefetch={false}
+                    scroll={false}
+                    data-show-code={item.kind === "system" ? "" : undefined}
+                    aria-description="컴포넌트 상세 보기"
+                    aria-describedby={
+                      item.exampleName ? hintId + item.slug : undefined
+                    }
+                    className="showcase-caption"
+                    onNavigate={(event) =>
+                      navigation.open(event, item.exampleSlug ?? item.slug)
+                    }
+                  >
+                    <ComponentCaption name={item.name} query={query} />
+                  </Link>
+                  {item.exampleName && (
+                    <p
+                      id={hintId + item.slug}
+                      data-example-match=""
+                      className="px-[5px] text-xs leading-5 wrap-anywhere text-muted-foreground"
+                    >
+                      <span lang="en">{item.exampleName}</span> 예제 포함
+                    </p>
+                  )}
+                </div>
               </li>
             ))}
           </ul>

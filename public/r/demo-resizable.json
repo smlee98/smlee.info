@@ -10,7 +10,7 @@
   "files": [
     {
       "path": "src/features/system/examples/resizable.tsx",
-      "content": "\"use client\"\n\nimport { useId } from \"react\"\n\nimport {\n  ResizableHandle,\n  ResizablePanel,\n  ResizablePanelGroup,\n} from \"@/components/ui/resizable\"\n\nexport default function Example() {\n  const id = useId()\n  return (\n    <ResizablePanelGroup\n      orientation=\"horizontal\"\n      resizeTargetMinimumSize={{ coarse: 40, fine: 24 }}\n      className=\"min-h-28 max-w-64 overflow-hidden rounded-2xl border bg-background\"\n    >\n      <ResizablePanel id={id + \"-left\"} defaultSize=\"52%\" minSize=\"25%\">\n        <div className=\"grid size-full place-items-center text-xs\">\n          미리보기\n        </div>\n      </ResizablePanel>\n      <ResizableHandle\n        withHandle\n        aria-label=\"패널 너비 조절\"\n        title=\"두 번 눌러 처음 너비로 돌리기\"\n      />\n      <ResizablePanel id={id + \"-right\"} defaultSize=\"48%\" minSize=\"25%\">\n        <div className=\"grid size-full place-items-center bg-muted text-xs\">\n          설정\n        </div>\n      </ResizablePanel>\n    </ResizablePanelGroup>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useId } from \"react\"\n\nimport {\n  ResizableHandle,\n  ResizablePanel,\n  ResizablePanelGroup,\n} from \"@/components/ui/resizable\"\n\nexport default function Example() {\n  const id = useId()\n  return (\n    <ResizablePanelGroup\n      orientation=\"horizontal\"\n      resizeTargetMinimumSize={{ coarse: 40, fine: 24 }}\n      className=\"min-h-40 max-w-80 overflow-hidden rounded-[20px] bg-muted/50\"\n    >\n      <ResizablePanel id={id + \"-left\"} defaultSize=\"52%\" minSize=\"30%\">\n        <div className=\"grid size-full place-items-center px-2 text-sm font-semibold\">\n          <div className=\"grid w-full gap-2\">\n            <span>미리보기</span>\n            <span className=\"h-2 w-full rounded-full bg-foreground/10\" />\n            <span className=\"h-2 w-2/3 rounded-full bg-foreground/10\" />\n          </div>\n        </div>\n      </ResizablePanel>\n      <ResizableHandle\n        className=\"bg-foreground/20 after:w-11 focus-visible:after:w-1 focus-visible:after:bg-primary active:after:w-1 active:after:bg-primary data-[separator=active]:after:w-1 data-[separator=active]:after:bg-primary\"\n        aria-label=\"패널 너비 조절\"\n        title=\"두 번 눌러 처음 너비로 돌리기\"\n      />\n      <ResizablePanel id={id + \"-right\"} defaultSize=\"48%\" minSize=\"30%\">\n        <div className=\"grid size-full place-items-center bg-muted px-2 text-sm font-semibold\">\n          <div className=\"grid w-full gap-2\">\n            <span>설정</span>\n            <span className=\"rounded-lg bg-background px-2 py-1 text-[13px]\">\n              여백\n            </span>\n          </div>\n        </div>\n      </ResizablePanel>\n    </ResizablePanelGroup>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/resizable.tsx"
     }
@@ -18,8 +18,8 @@
   "meta": {
     "usage": [
       {
-        "name": "ResizablePanelGroup",
         "path": "@/components/ui/resizable",
+        "name": "ResizablePanelGroup",
         "props": [
           "orientation",
           "resizeTargetMinimumSize",
@@ -27,8 +27,8 @@
         ]
       },
       {
-        "name": "ResizablePanel",
         "path": "@/components/ui/resizable",
+        "name": "ResizablePanel",
         "props": [
           "id",
           "defaultSize",
@@ -36,10 +36,10 @@
         ]
       },
       {
-        "name": "ResizableHandle",
         "path": "@/components/ui/resizable",
+        "name": "ResizableHandle",
         "props": [
-          "withHandle",
+          "className",
           "aria-label",
           "title"
         ]

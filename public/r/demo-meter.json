@@ -5,13 +5,13 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/progress.json"
+    "https://smlee.info/r/progress.json",
+    "https://smlee.info/r/sml-button.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/meter.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Meter } from \"@/components/ui/progress\"\n\nexport default function Example() {\n  const [used, setUsed] = useState(6)\n  const remaining = 10 - used\n  const balance =\n    remaining < 0\n      ? -remaining + \"GB 초과\"\n      : remaining === 0\n        ? \"한도 도달\"\n        : remaining + \"GB 남음\"\n  return (\n    <div className=\"grid w-full max-w-56 gap-2 text-sm\">\n      <span className=\"flex justify-between\">\n        저장 공간\n        <span className=\"text-muted-foreground tabular-nums\">\n          {used}GB / 10GB\n        </span>\n      </span>\n      <Meter\n        min={0}\n        max={10}\n        low={7}\n        high={9}\n        optimum={1}\n        value={Math.min(10, used)}\n        className=\"h-2\"\n        aria-label=\"저장 공간\"\n        aria-valuetext={`10GB 중 ${used}GB 사용, ${balance}`}\n      />\n      <div className=\"mt-1 flex items-center justify-between gap-2\">\n        <span\n          className={\n            remaining <= 0\n              ? \"text-xs font-medium text-[var(--ui-error-text,var(--destructive))]\"\n              : remaining <= 2\n                ? \"text-xs font-medium text-amber-800 dark:text-amber-300\"\n                : \"text-xs text-muted-foreground\"\n          }\n        >\n          {balance}\n        </span>\n        <Button\n          size=\"sm\"\n          variant=\"secondary\"\n\n          onClick={() => setUsed(used > 10 ? 6 : used + 2)}\n        >\n          {used > 10 ? \"초기화\" : \"2GB 추가\"}\n        </Button>\n      </div>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Meter } from \"@/components/ui/progress\"\nimport { Button } from \"@/components/sml/button\"\n\nexport default function Example() {\n  const [used, setUsed] = useState(6)\n  const remaining = 10 - used\n  const balance =\n    remaining < 0\n      ? -remaining + \"GB 초과\"\n      : remaining === 0\n        ? \"한도 도달\"\n        : remaining + \"GB 남음\"\n  return (\n    <div className=\"grid w-full max-w-72 gap-3 text-sm\">\n      <span className=\"flex justify-between\">\n        <strong className=\"text-lg\">저장 공간</strong>\n        <span className=\"text-muted-foreground tabular-nums\">\n          <strong className=\"text-3xl text-foreground\">{used}</strong> / 10GB\n        </span>\n      </span>\n      <div className=\"relative grid gap-1\">\n        <Meter\n          min={0}\n          max={10}\n          low={7}\n          high={9}\n          optimum={1}\n          value={Math.min(10, used)}\n          className=\"h-3\"\n          aria-label=\"저장 공간\"\n          aria-valuetext={`10GB 중 ${used}GB 사용, ${balance}`}\n        />\n        <div className=\"flex justify-between text-[13px] text-muted-foreground\">\n          <span>0GB</span>\n          <span>한도 10GB</span>\n        </div>\n      </div>\n      <div className=\"mt-1 flex items-center justify-between gap-2\">\n        <span\n          className={\n            remaining <= 0\n              ? \"text-[13px] font-medium text-[var(--ui-error-text,var(--destructive))]\"\n              : remaining <= 2\n                ? \"text-[13px] font-medium text-amber-800 dark:text-amber-300\"\n                : \"text-xs text-muted-foreground\"\n          }\n        >\n          {balance}\n        </span>\n        <Button\n          variant=\"secondary\"\n\n          onClick={() => setUsed(used > 10 ? 6 : used + 2)}\n        >\n          {used > 10 ? \"초기화\" : \"2GB 추가\"}\n        </Button>\n      </div>\n    </div>\n  )\n}\n",
       "type": "registry:component",
       "target": "@components/examples/meter.tsx"
     }
@@ -19,8 +19,8 @@
   "meta": {
     "usage": [
       {
-        "name": "Meter",
         "path": "@/components/ui/progress",
+        "name": "Meter",
         "props": [
           "min",
           "max",
@@ -34,15 +34,22 @@
         ]
       },
       {
+        "path": "@/components/sml/button",
         "name": "Button",
-        "path": "@/components/ui/button",
         "props": [
-          "size",
           "variant",
           "onClick"
         ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
+        ]
       }
     ],
+    "implementation": "sml-button",
     "api": [
       {
         "name": "Meter",
@@ -117,7 +124,7 @@
       },
       {
         "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/sml/button",
         "fields": [
           {
             "name": "variant",
@@ -144,18 +151,8 @@
             "defaultValue": "false"
           },
           {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
             "name": "style",
             "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
             "optional": true
           },
           {
@@ -211,6 +208,23 @@
           {
             "name": "onClick",
             "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
             "optional": true
           }
         ]

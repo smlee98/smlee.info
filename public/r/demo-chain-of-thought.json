@@ -5,12 +5,12 @@
   "author": "smlee98 <https://smlee.info>",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/agent-progress.json"
+    "https://smlee.info/r/sml-agent-progress.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/chain-of-thought.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\n\nimport { WorkDisclosure } from \"@/components/ui/agent-progress\"\n\nconst activity = [\n  {\n    title: \"요청을 받았어요.\",\n    detail: \"요청 범위는 공개된 릴리스 노트와 변경 기록이에요.\",\n  },\n  {\n    title: \"공개 문서를 찾았어요.\",\n    detail: \"12월 배포 기록 2개와 업데이트 공지 1개를 확인했어요.\",\n  },\n  {\n    title: \"검색 결과에 출처를 표시했어요.\",\n    detail: \"각 변경 사항 아래에 관련 문서의 제목을 덧붙였어요.\",\n  },\n]\nexport default function Example() {\n  const [opened, setOpened] = useState(false)\n  const [ready, setReady] = useState(false)\n  useEffect(() => {\n    if (!opened || ready) return\n    const t = setTimeout(() => setReady(true), 980)\n    return () => clearTimeout(t)\n  }, [opened, ready])\n  return (\n    <div className=\"w-full max-w-sm\">\n      <p className=\"px-2 pb-1 text-sm font-medium\">\n        {ready\n          ? \"관련 자료 3개를 찾았어요.\"\n          : opened\n            ? \"자료에 출처를 연결하고 있어요.\"\n            : \"이번 배포에 쓴 자료를 확인해요.\"}\n      </p>\n      <WorkDisclosure\n        label=\"공개 작업 단계\"\n        status={ready ? \"complete\" : opened ? \"running\" : \"pending\"}\n        onOpenChange={(v) => {\n          if (v) setOpened(true)\n        }}\n      >\n        <ol className=\"grid gap-1 p-1\">\n          {activity.slice(0, ready ? 3 : 2).map((item) => (\n            <li key={item.title}>\n              <details>\n                <summary className=\"cursor-pointer rounded py-1.5 pe-1 text-[13px] text-foreground outline-offset-1 focus-visible:outline-2 focus-visible:outline-ring\">\n                  {item.title}\n                </summary>\n                <p className=\"ps-3.5 pb-2 text-xs leading-5\">{item.detail}</p>\n              </details>\n            </li>\n          ))}\n        </ol>\n      </WorkDisclosure>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { WorkLog } from \"@/components/sml/agent-progress\"\n\nexport default function Example(\n  props: Omit<NonNullable<React.ComponentProps<typeof WorkLog>>, \"initial\"> = {}\n) {\n  return <WorkLog {...props} initial=\"steps\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/chain-of-thought.tsx"
     }
@@ -18,16 +18,73 @@
   "meta": {
     "usage": [
       {
-        "name": "WorkDisclosure",
+        "path": "@/components/sml/agent-progress",
+        "name": "WorkLog",
+        "props": [
+          "initial"
+        ]
+      },
+      {
         "path": "@/components/ui/agent-progress",
+        "name": "WorkDisclosure",
+        "props": [
+          "label",
+          "status"
+        ]
+      },
+      {
+        "path": "@/components/ui/agent-progress",
+        "name": "Reasoning",
         "props": [
           "label",
           "status",
-          "onOpenChange"
+          "summary"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
+        "name": "Button",
+        "props": [
+          "variant",
+          "onClick",
+          "ref",
+          "type",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/agent-progress",
+        "name": "AgentProgress",
+        "props": [
+          "foldCompleted",
+          "label",
+          "status",
+          "onCancel",
+          "steps"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
         ]
       }
     ],
+    "implementation": "sml-agent-progress",
     "api": [
+      {
+        "name": "WorkLog",
+        "path": "@/components/sml/agent-progress",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"summary\" | \"work\" | \"steps\"",
+            "optional": true,
+            "defaultValue": "\"work\""
+          }
+        ]
+      },
       {
         "name": "WorkDisclosure",
         "path": "@/components/ui/agent-progress",
@@ -91,6 +148,256 @@
           {
             "name": "ref",
             "type": "Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Reasoning",
+        "path": "@/components/ui/agent-progress",
+        "fields": [
+          {
+            "name": "label",
+            "type": "ReactNode",
+            "optional": false
+          },
+          {
+            "name": "summary",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "status",
+            "type": "WorkStatus",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "showStatus",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Button",
+        "path": "@/components/sml/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onFocus",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerDown",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "onPointerCancel",
+            "type": "React.PointerEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "AgentProgress",
+        "path": "@/components/ui/agent-progress",
+        "fields": [
+          {
+            "name": "label",
+            "type": "ReactNode",
+            "optional": false
+          },
+          {
+            "name": "status",
+            "type": "WorkStatus",
+            "optional": false
+          },
+          {
+            "name": "steps",
+            "type": "WorkStep[]",
+            "optional": false
+          },
+          {
+            "name": "foldCompleted",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "showStatus",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onCancel",
+            "type": "(() => void)",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
             "optional": true
           }
         ]

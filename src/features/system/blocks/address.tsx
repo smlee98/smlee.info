@@ -8,7 +8,7 @@ import {
   useState,
   type FormEvent,
 } from "react"
-import { ArrowRight, Building2, Check, MapPin } from "lucide-react"
+import { ArrowRight, Building2, Check } from "lucide-react"
 
 import { useSingleRequest } from "@/hooks/use-single-request"
 import { Combobox } from "@/components/ui/autocomplete"
@@ -34,6 +34,7 @@ export default function Example({
   ) => Promise<readonly AddressCandidate[]>
 } = {}) {
   const id = useId()
+  const [query, setQuery] = useState("")
   const [picked, setPicked] = useState<string[]>([])
   const [manual, setManual] = useState(false)
   const [postal, setPostal] = useState("")
@@ -54,6 +55,7 @@ export default function Example({
     setLoading(false)
   }
   async function lookup(query: string) {
+    setQuery(query)
     cancelSearch()
     setError(undefined)
     setPicked([])
@@ -150,32 +152,26 @@ export default function Example({
   }
   return (
     <section
-      className="studio-block studio-block-padded max-w-[26rem]"
+      className="mx-auto w-full max-w-[30rem] min-w-0 py-4 [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11"
       data-block-preview="address"
       aria-labelledby={id + "-title"}
     >
-      <div className="mb-4 flex items-center gap-2.5 text-xs font-medium text-muted-foreground">
-        <span className="studio-block-icon grid">
-          <MapPin aria-hidden size={18} />
-        </span>
-        배송 정보
-      </div>
       <h2
         ref={recap}
         tabIndex={-1}
         id={id + "-title"}
-        className="text-xl/7 font-semibold tracking-tight break-keep outline-none"
+        className="text-[24px]/8 font-semibold tracking-tight break-keep outline-none"
       >
         {saved ? "주소를 확인했어요" : "어디로 보내 드릴까요?"}
       </h2>
-      <p className="mt-1 text-sm break-keep text-muted-foreground">
+      <p className="mt-2 text-sm break-keep text-muted-foreground">
         {saved
           ? "입력한 배송지를 확인해 주세요."
           : "도로명과 건물 번호로 찾아보세요."}
       </p>
       {saved ? (
         <div className="mt-5 grid gap-4">
-          <div className="flex items-start gap-3 rounded-2xl bg-muted/60 p-4 text-sm">
+          <div className="flex items-start gap-3 border-y border-border py-4 text-base">
             <Check
               aria-hidden
               className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400"
@@ -200,14 +196,17 @@ export default function Example({
         </div>
       ) : (
         <form
-          className="mt-5 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3"
+          className="mt-5 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2"
           ref={form}
           onSubmit={submit}
           noValidate
         >
+          {query && (
+            <p className="text-sm text-muted-foreground">검색어 · {query}</p>
+          )}
           {manual ? (
             <div className="grid gap-3">
-              <label className="grid gap-1.5 text-sm">
+              <label className="grid gap-2 text-[15px]">
                 우편번호
                 <Input
                   name="postal"
@@ -225,7 +224,7 @@ export default function Example({
                   }}
                 />
               </label>
-              <label className="grid gap-1.5 text-sm">
+              <label className="grid gap-2 text-[15px]">
                 도로명 주소
                 <Input
                   name="street"
@@ -243,42 +242,52 @@ export default function Example({
                 />
               </label>
             </div>
-          ) : (
-            <div className="min-w-0 [&>div]:max-w-none">
-              <Combobox
-                label="주소"
-                disabled={pending}
-                items={candidates}
-                loading={loading}
-                aria-invalid={error?.field === "search"}
-                aria-describedby={
-                  error?.field === "search" ? id + "-error" : undefined
-                }
-                filterMode={findAddresses ? "remote" : "local"}
-                onQueryChange={lookup}
-                onQueryCompositionStart={
-                  findAddresses ? () => void lookup("") : undefined
-                }
-                value={picked}
-                multiple={false}
-                onValueChange={(value) => {
-                  if (pending) return
-                  cancelSearch()
-                  setPicked(value)
-                  setError(undefined)
-                  if (value.length)
-                    requestAnimationFrame(() =>
-                      form.current
-                        ?.querySelector<HTMLInputElement>('[name="detail"]')
-                        ?.focus()
-                    )
-                  else if (findAddresses) setCandidates([])
-                }}
-              />
-            </div>
-          )}
+          ) : null}
+          <div hidden={manual} className="min-w-0 [&>div]:max-w-none">
+            <Combobox
+              label="주소"
+              disabled={pending}
+              items={candidates}
+              loading={loading}
+              aria-invalid={error?.field === "search"}
+              aria-describedby={
+                error?.field === "search" ? id + "-error" : undefined
+              }
+              filterMode={findAddresses ? "remote" : "local"}
+              onQueryChange={lookup}
+              onQueryCompositionStart={
+                findAddresses ? () => void lookup("") : undefined
+              }
+              value={picked}
+              multiple={false}
+              onValueChange={(value) => {
+                if (pending) return
+                cancelSearch()
+                setPicked(value)
+                setError(undefined)
+                if (value.length)
+                  requestAnimationFrame(() =>
+                    form.current
+                      ?.querySelector<HTMLInputElement>('[name="detail"]')
+                      ?.focus()
+                  )
+                else if (findAddresses) setCandidates([])
+              }}
+            />
+          </div>
+          <Button
+            ref={changeMode}
+            type="button"
+            variant="link"
+            size="sm"
+            className="justify-self-start px-1 text-primary underline underline-offset-4"
+            disabled={pending}
+            onClick={switchMode}
+          >
+            {manual ? "주소 검색으로 돌아가기" : "주소 직접 입력"}
+          </Button>
           {!manual && item && (
-            <div className="flex min-w-0 items-center gap-2.5 rounded-xl bg-muted/65 p-3 text-sm">
+            <div className="flex min-w-0 items-center gap-2.5 border-b-2 border-primary pb-3 text-lg font-semibold">
               <Building2
                 aria-hidden
                 className="size-4 shrink-0 text-muted-foreground"
@@ -291,17 +300,6 @@ export default function Example({
               </p>
             </div>
           )}
-          <Button
-            ref={changeMode}
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="justify-self-start text-muted-foreground"
-            disabled={pending}
-            onClick={switchMode}
-          >
-            {manual ? "주소 검색으로 돌아가기" : "주소 직접 입력"}
-          </Button>
           <label className="grid gap-1.5 text-sm">
             상세 주소
             <Input
@@ -325,7 +323,7 @@ export default function Example({
               {error.message}
             </FieldError>
           )}
-          <Button type="submit" className="mt-1 w-full" loading={pending}>
+          <Button type="submit" className="mt-3 w-full" loading={pending}>
             배송지 확인
             <ArrowRight aria-hidden />
           </Button>

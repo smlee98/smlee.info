@@ -243,10 +243,15 @@ Object.assign(tests, {
     assert.equal(await input.inputValue(), "김지연")
   },
   checkbox: async (d) => {
-    const mixed = d.getByRole("checkbox", { name: "모든 작업 완료" })
+    const mixed = d.getByRole("checkbox", {
+      name: /모두 완료로 표시|전체 해제/,
+    })
+    assert.equal(await d.getByText("모두 완료로 표시").count(), 1)
+    const progress = d.getByRole("progressbar", { name: "출시 준비 진행률" })
+    assert.equal(await progress.getAttribute("aria-valuenow"), "1")
     const parent = await mixed.boundingBox()
     const line = await d
-      .locator("fieldset > div")
+      .locator("fieldset > div:has([role=checkbox])")
       .evaluate(
         (el) =>
           el.getBoundingClientRect().x +
@@ -256,6 +261,12 @@ Object.assign(tests, {
     assert.equal(await mixed.getAttribute("aria-checked"), "mixed")
     await mixed.press("Space")
     assert.equal(await mixed.getAttribute("aria-checked"), "true")
+    assert.equal(await progress.getAttribute("aria-valuenow"), "3")
+    assert.equal(await d.getByText("전체 해제").count(), 1)
+    await mixed.press("Space")
+    assert.equal(await mixed.getAttribute("aria-checked"), "false")
+    assert.equal(await progress.getAttribute("aria-valuenow"), "0")
+    assert.equal(await d.getByText("모두 완료로 표시").count(), 1)
   },
   switch: async (d) => {
     const toggle = d.getByRole("switch", { name: "이메일 요약" })
@@ -652,6 +663,16 @@ for (const timezoneId of [
     assert.equal(await clock.inputValue(), "09:30")
     await clock.fill("23:59")
     assert.equal(await clock.inputValue(), "23:59")
+    const field = time.locator("[data-ui-demo=time-field]")
+    await clock.fill("18:45")
+    await field.getByRole("button", { name: "적용", exact: true }).click()
+    const notice = time
+      .locator("[data-sonner-toast]")
+      .filter({ hasText: "18:45에 알려드려요." })
+    await notice.waitFor()
+    await field.getByRole("button", { name: "초기화", exact: true }).click()
+    assert.equal(await clock.inputValue(), "09:30")
+    await notice.waitFor({ state: "hidden" })
     console.log("passed date-field time-field", timezoneId)
   } catch (e) {
     console.log("timezone failed", timezoneId, e.message.slice(0, 240))

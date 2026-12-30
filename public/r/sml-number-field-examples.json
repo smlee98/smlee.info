@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sml-number-field-examples",
+  "author": "smlee98 <https://smlee.info>",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/number-field.json",
+    "https://smlee.info/r/number-value.json",
+    "https://smlee.info/r/studio-primitives.json"
+  ],
+  "files": [
+    {
+      "path": "src/components/sml/number-field-examples.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { NumberField } from \"@/components/ui/number-field\"\nimport { NumberValue } from \"@/components/ui/number-value\"\n\nfunction normalize(input: HTMLInputElement) {\n  if (!input.value) return \"\"\n  const step = Number(input.step)\n  const snapped = Math.round(input.valueAsNumber / step) * step\n  return String(\n    Math.max(Number(input.min), Math.min(Number(input.max), snapped))\n  )\n}\nexport function NumberExample() {\n  const [amount, setAmount] = useState(\"9900\")\n  const [editing, setEditing] = useState(false)\n  return (\n    <div className=\"relative grid w-full max-w-64 gap-2\">\n      <NumberField\n        label=\"예산\"\n        onFocus={() => setEditing(true)}\n        repeat\n        className=\"[&_button]:size-11 [&_input]:h-11 [&_input]:text-lg [&_input:not(:focus)]:text-transparent\"\n        name=\"budget\"\n        min={0}\n        step={100}\n        max={10_000_000}\n        value={amount}\n        onChange={(event) => setAmount(event.currentTarget.value)}\n        onBlur={(event) => {\n          setEditing(false)\n          setAmount(normalize(event.currentTarget))\n        }}\n      />\n      {!editing && amount && (\n        <span\n          aria-hidden\n          className=\"pointer-events-none absolute inset-x-12 bottom-7 grid h-11 place-items-center text-[16px] font-semibold tabular-nums\"\n        >\n          {Number(amount).toLocaleString(\"ko-KR\")}원\n        </span>\n      )}\n      <output className=\"h-5 text-center text-[14px] text-muted-foreground\">\n        {amount ? \"100원씩\" : \"예산 금액을 입력해 주세요.\"}\n      </output>\n    </div>\n  )\n}\n\nexport function QuantityExample() {\n  const [quantity, setQuantity] = useState(\"9\")\n  return (\n    <div className=\"group/quantity relative w-full max-w-56\">\n      <NumberField\n        className=\"w-full [&_button]:size-11 [&_input]:h-11 [&_input:not(:focus)]:text-transparent\"\n        label=\"수량\"\n        min={0}\n        max={99}\n        repeat\n        value={quantity}\n        onChange={(event) => setQuantity(event.currentTarget.value)}\n        onBlur={(event) => setQuantity(normalize(event.currentTarget))}\n      />\n      {quantity && (\n        <NumberValue\n          value={Number(quantity)}\n          aria-hidden\n          className=\"pointer-events-none absolute inset-x-11 bottom-5 flex h-11 items-center justify-center text-lg font-semibold group-has-[input:focus]/quantity:invisible\"\n        />\n      )}\n      <div className=\"mt-3 flex gap-1\" aria-label=\"최대 99개\">\n        {Array.from({ length: 10 }, (_, i) => (\n          <span\n            key={i}\n            className=\"h-2 flex-1 rounded-full\"\n            style={{\n              backgroundColor:\n                i < Math.ceil(Number(quantity) / 10)\n                  ? \"var(--ui-action,var(--primary))\"\n                  : \"var(--muted)\",\n            }}\n          />\n        ))}\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:ui",
+      "target": "@components/sml/number-field-examples.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

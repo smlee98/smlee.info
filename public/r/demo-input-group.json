@@ -3,19 +3,15 @@
   "name": "demo-input-group",
   "title": "InputGroup",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react",
-    "sonner"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/input-group.json",
-    "https://smlee.info/r/sonner.json",
-    "https://smlee.info/r/use-toast-options.json"
+    "https://smlee.info/r/sml-input-examples.json",
+    "https://smlee.info/r/sonner.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/input-group.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useId, useRef, useState } from \"react\"\nimport { Copy } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport {\n  InputGroup,\n  InputGroupAddon,\n  InputGroupButton,\n  InputGroupInput,\n} from \"@/components/ui/input-group\"\n\nexport default function Example() {\n  const [path, edit] = useState(\"projects\")\n  const id = useId()\n  const toastOptions = useToastOptions()\n  const [failed, setFailed] = useState(false)\n  const request = useRef<symbol | null>(null)\n  useEffect(\n    () => () => {\n      request.current = null\n    },\n    []\n  )\n  return (\n    <div className=\"relative w-full max-w-64\">\n      <InputGroup className=\"h-10\">\n        <InputGroupInput\n          aria-label=\"주소 경로\"\n          aria-describedby={failed ? id : undefined}\n          value={path}\n          onChange={(event) => {\n            const value = event.target.value\n            // A pasted link and a path share the same non-editable origin.\n            edit(\n              value.replace(\n                /^(?:(?:https?:\\/\\/)?(?:www\\.)?smlee\\.info(?:\\/|$)|\\/)+/i,\n                \"\"\n              )\n            )\n            request.current = null\n            setFailed(false)\n          }}\n        />\n        <InputGroupAddon>smlee.info/</InputGroupAddon>\n        <InputGroupAddon align=\"inline-end\">\n          <InputGroupButton\n            size=\"icon-sm\"\n            aria-label=\"주소 복사\"\n            onClick={async () => {\n              if (request.current) return\n              const task = Symbol()\n              request.current = task\n              try {\n                await navigator.clipboard.writeText(\n                  \"https://smlee.info/\" + path\n                )\n                if (request.current !== task) return\n                setFailed(false)\n                toast.success(\"주소를 복사했어요.\", toastOptions())\n              } catch {\n                if (request.current === task) setFailed(true)\n              } finally {\n                if (request.current === task) request.current = null\n              }\n            }}\n          >\n            <Copy />\n          </InputGroupButton>\n        </InputGroupAddon>\n      </InputGroup>\n      {failed && (\n        <span\n          id={id}\n          className=\"absolute top-full mt-2 text-xs text-muted-foreground\"\n          role=\"status\"\n        >\n          주소를 직접 복사해 주세요.\n        </span>\n      )}\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nexport { PathExample as default } from \"@/components/sml/input-examples\"\n",
       "type": "registry:component",
       "target": "@components/examples/input-group.tsx"
     }
@@ -23,15 +19,34 @@
   "meta": {
     "usage": [
       {
-        "name": "InputGroup",
+        "path": "@/components/ui/floating-field",
+        "name": "FloatingField",
+        "props": [
+          "label",
+          "disabled",
+          "className",
+          "variant",
+          "aria-invalid",
+          "readOnly",
+          "autoComplete",
+          "value",
+          "onChange",
+          "appearance",
+          "id",
+          "type",
+          "aria-describedby"
+        ]
+      },
+      {
         "path": "@/components/ui/input-group",
+        "name": "InputGroup",
         "props": [
           "className"
         ]
       },
       {
-        "name": "InputGroupInput",
         "path": "@/components/ui/input-group",
+        "name": "InputGroupInput",
         "props": [
           "aria-label",
           "aria-describedby",
@@ -40,23 +55,185 @@
         ]
       },
       {
-        "name": "InputGroupAddon",
         "path": "@/components/ui/input-group",
+        "name": "InputGroupAddon",
         "props": [
-          "align"
+          "align",
+          "className"
         ]
       },
       {
-        "name": "InputGroupButton",
         "path": "@/components/ui/input-group",
+        "name": "InputGroupButton",
         "props": [
           "size",
+          "className",
           "aria-label",
           "onClick"
         ]
+      },
+      {
+        "path": "@/components/ui/field",
+        "name": "Field",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/field",
+        "name": "FieldDescription",
+        "props": [
+          "id"
+        ]
+      },
+      {
+        "path": "@/components/ui/textarea",
+        "name": "Textarea",
+        "props": [
+          "value",
+          "disabled",
+          "aria-label",
+          "aria-describedby",
+          "onCompositionStart",
+          "onCompositionEnd",
+          "onChange",
+          "placeholder",
+          "rows",
+          "className",
+          "style"
+        ]
       }
     ],
+    "implementation": "sml-input-examples",
     "api": [
+      {
+        "name": "FloatingField",
+        "path": "@/components/ui/floating-field",
+        "fields": [
+          {
+            "name": "label",
+            "type": "ReactNode",
+            "optional": false
+          },
+          {
+            "name": "variant",
+            "type": "\"default\" | \"secondary\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "appearance",
+            "type": "\"line\" | \"box\"",
+            "optional": true,
+            "defaultValue": "\"box\""
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "ChangeEventHandler<HTMLInputElement, HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "min",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "max",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "autoComplete",
+            "type": "HTMLInputAutoCompleteAttribute",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "step",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "HTMLInputTypeAttribute",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "InputGroup",
         "path": "@/components/ui/input-group",
@@ -286,6 +463,175 @@
           {
             "name": "disabled",
             "type": "boolean",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Field",
+        "path": "@/components/ui/field",
+        "fields": [
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\" | \"responsive\" | null",
+            "optional": true,
+            "defaultValue": "\"vertical\""
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "FieldDescription",
+        "path": "@/components/ui/field",
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLParagraphElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLParagraphElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Textarea",
+        "path": "@/components/ui/textarea",
+        "fields": [
+          {
+            "name": "maxLength",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "rows",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "React.ChangeEventHandler<HTMLTextAreaElement, HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "onCompositionStart",
+            "type": "React.CompositionEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLTextAreaElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLTextAreaElement>",
             "optional": true
           }
         ]

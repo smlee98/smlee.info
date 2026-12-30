@@ -3,18 +3,14 @@
   "name": "demo-marquee",
   "title": "Marquee",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react",
-    "motion"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/lab-motion.json"
+    "https://smlee.info/r/sml-text-flip.json"
   ],
   "files": [
     {
       "path": "src/features/system/examples/marquee.tsx",
-      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport {\n  BookOpen,\n  Layers,\n  Pause,\n  Play,\n  Search,\n  WandSparkles,\n} from \"lucide-react\"\nimport { useInView, usePageInView } from \"motion/react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Marquee } from \"@/components/ui/lab-motion\"\n\nconst topics = [\n  { name: \"탐색\", Icon: Search },\n  { name: \"컴포넌트\", Icon: Layers },\n  { name: \"모션\", Icon: WandSparkles },\n  { name: \"문서\", Icon: BookOpen },\n]\nconst trail = [topics[2], topics[3], topics[0], topics[1]]\n\nfunction tags(items: typeof topics) {\n  return items.map(({ name, Icon }) => (\n    <span\n      key={name}\n      className=\"inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-popover px-3 py-1.5 text-xs font-medium whitespace-nowrap\"\n    >\n      <Icon\n        aria-hidden\n        className=\"size-3.5 text-[color:var(--ui-action,var(--primary))]\"\n      />\n      {name}\n    </span>\n  ))\n}\n\nexport default function Example({\n  direction = \"forward\",\n}: { direction?: \"forward\" | \"reverse\" | \"cross\" } = {}) {\n  const [playing, setPlaying] = useState(false)\n  const region = useRef<HTMLDivElement>(null)\n  const inView = useInView(region)\n  const pageInView = usePageInView()\n  const moving = playing && inView && pageInView\n  return (\n    <div ref={region} className=\"grid w-full max-w-72 min-w-0 gap-3\">\n      <div\n        className=\"grid min-w-0 gap-2 [mask-image:linear-gradient(to_right,transparent,black_7%,black_93%,transparent)]\"\n        data-slot=\"marquee-lines\"\n        role=\"group\"\n        aria-label=\"문서 주제\"\n      >\n        <Marquee paused={!moving} reverse={direction === \"reverse\"}>\n          {tags(topics)}\n        </Marquee>\n        {direction === \"cross\" && (\n          <Marquee paused={!moving} reverse>\n            {tags(trail)}\n          </Marquee>\n        )}\n      </div>\n      <Button\n        variant=\"ghost\"\n        data-preview-playing={moving ? \"\" : undefined}\n        size=\"sm\"\n        className=\"justify-self-center motion-reduce:hidden [[data-ui-motion=reduce]_&]:hidden\"\n        onClick={() => setPlaying((previous) => !previous)}\n      >\n        {playing ? <Pause aria-hidden /> : <Play aria-hidden />}\n        {playing ? \"일시 정지\" : \"흐름 재생\"}\n      </Button>\n    </div>\n  )\n}\n",
+      "content": "\"use client\"\n\nimport { MovingText } from \"@/components/sml/text-flip\"\n\nexport default function Example({\n  direction = \"forward\",\n  ...props\n}: Omit<NonNullable<React.ComponentProps<typeof MovingText>>, \"initial\"> = {}) {\n  return <MovingText {...props} direction={direction} initial=\"marquee\" />\n}\n",
       "type": "registry:component",
       "target": "@components/examples/marquee.tsx"
     }
@@ -22,26 +18,234 @@
   "meta": {
     "usage": [
       {
-        "name": "Marquee",
+        "path": "@/components/sml/text-flip",
+        "name": "MovingText",
+        "props": [
+          "direction",
+          "initial"
+        ]
+      },
+      {
+        "path": "@/components/sml/segment",
+        "name": "Segment",
+        "props": [
+          "className",
+          "type",
+          "aria-label",
+          "value",
+          "onValueChange"
+        ]
+      },
+      {
+        "path": "@/components/sml/segment",
+        "name": "SegmentItem",
+        "props": [
+          "key",
+          "value"
+        ]
+      },
+      {
         "path": "@/components/ui/lab-motion",
+        "name": "Marquee",
         "props": [
           "paused",
           "reverse"
         ]
       },
       {
+        "path": "@/components/ui/lab-text",
+        "name": "TextTyping",
+        "props": [
+          "key",
+          "text",
+          "active",
+          "paused",
+          "onComplete"
+        ]
+      },
+      {
+        "path": "@/components/sml/button",
         "name": "Button",
-        "path": "@/components/ui/button",
         "props": [
           "variant",
           "data-preview-playing",
-          "size",
-          "className",
-          "onClick"
+          "onClick",
+          "aria-expanded"
+        ]
+      },
+      {
+        "path": "@/components/ui/lab-feedback",
+        "name": "LoadingDots",
+        "props": [
+          "className"
         ]
       }
     ],
+    "implementation": "sml-text-flip",
     "api": [
+      {
+        "name": "MovingText",
+        "path": "@/components/sml/text-flip",
+        "fields": [
+          {
+            "name": "initial",
+            "type": "\"marquee\" | \"reveal\" | \"flip\" | \"typing\"",
+            "optional": true,
+            "defaultValue": "\"flip\""
+          },
+          {
+            "name": "interval",
+            "type": "string",
+            "optional": true,
+            "defaultValue": "\"0.65\""
+          },
+          {
+            "name": "message",
+            "type": "\"한 줄 알림\" | \"두 줄 안내\"",
+            "optional": true,
+            "defaultValue": "\"한 줄 알림\""
+          },
+          {
+            "name": "unit",
+            "type": "\"line\" | \"character\"",
+            "optional": true,
+            "defaultValue": "\"line\""
+          },
+          {
+            "name": "direction",
+            "type": "\"reverse\" | \"forward\" | \"cross\"",
+            "optional": true,
+            "defaultValue": "\"forward\""
+          },
+          {
+            "name": "words",
+            "type": "string",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Segment",
+        "path": "@/components/sml/segment",
+        "fields": [
+          {
+            "name": "type",
+            "type": "\"single\"",
+            "optional": false
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "onValueChange",
+            "type": "((value: string) => void)",
+            "optional": true
+          },
+          {
+            "name": "rovingFocus",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "loop",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "orientation",
+            "type": "\"horizontal\" | \"vertical\"",
+            "optional": true
+          },
+          {
+            "name": "dir",
+            "type": "Direction",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SegmentItem",
+        "path": "@/components/sml/segment",
+        "fields": [
+          {
+            "name": "value",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "Marquee",
         "path": "@/components/ui/lab-motion",
@@ -66,8 +270,35 @@
         ]
       },
       {
+        "name": "TextTyping",
+        "path": "@/components/ui/lab-text",
+        "fields": [
+          {
+            "name": "text",
+            "type": "string",
+            "optional": false
+          },
+          {
+            "name": "active",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "paused",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onComplete",
+            "type": "(() => void)",
+            "optional": true
+          }
+        ]
+      },
+      {
         "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/sml/button",
         "fields": [
           {
             "name": "variant",
@@ -94,18 +325,8 @@
             "defaultValue": "false"
           },
           {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
             "name": "style",
             "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
             "optional": true
           },
           {
@@ -161,6 +382,23 @@
           {
             "name": "onClick",
             "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "LoadingDots",
+        "path": "@/components/ui/lab-feedback",
+        "fields": [
+          {
+            "name": "size",
+            "type": "\"inline\" | \"display\"",
+            "optional": true,
+            "defaultValue": "\"inline\""
+          },
+          {
+            "name": "className",
+            "type": "string",
             "optional": true
           }
         ]

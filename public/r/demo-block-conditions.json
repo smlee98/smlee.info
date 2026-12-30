@@ -3,23 +3,16 @@
   "name": "demo-block-conditions",
   "title": "Condition Builder",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react",
-    "sonner"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/badge.json",
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/number-field.json",
-    "https://smlee.info/r/select.json",
+    "https://smlee.info/r/sml-filter-flow.json",
     "https://smlee.info/r/sonner.json",
-    "https://smlee.info/r/studio-primitives.json",
-    "https://smlee.info/r/use-single-request.json"
+    "https://smlee.info/r/studio-primitives.json"
   ],
   "files": [
     {
       "path": "src/features/system/blocks/conditions.tsx",
-      "content": "\"use client\"\n\nimport { useId, useRef, useState, type FormEvent } from \"react\"\nimport { Filter, Plus, RotateCcw, X } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useSingleRequest } from \"@/hooks/use-single-request\"\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport { NumberField } from \"@/components/ui/number-field\"\nimport {\n  Select,\n  SelectContent,\n  SelectItem,\n  SelectTrigger,\n  SelectValue,\n} from \"@/components/ui/select\"\n\nconst fields = {\n  visits: \"페이지 조회\",\n  members: \"가입자\",\n  leads: \"문의\",\n} as const\nconst operators = { gte: \"이상\", lte: \"이하\", eq: \"같음\" } as const\ntype Field = keyof typeof fields\ntype Operator = keyof typeof operators\ntype Rule = { id: number; field: Field; operator: Operator; value: string }\ntype Condition = { field: Field; operator: Operator; value: number }\nconst first: Rule = { id: 0, field: \"visits\", operator: \"gte\", value: \"100\" }\nconst sampleRecords: readonly Record<Field, number>[] = [\n  { visits: 71, members: 4, leads: 1 },\n  { visits: 96, members: 12, leads: 5 },\n  { visits: 130, members: 9, leads: 3 },\n  { visits: 164, members: 15, leads: 5 },\n  { visits: 225, members: 24, leads: 8 },\n  { visits: 302, members: 29, leads: 16 },\n]\nfunction matches(\n  record: Record<Field, number>,\n  conditions: readonly Condition[]\n) {\n  return conditions.every(({ field, operator, value }) => {\n    if (operator === \"gte\") return record[field] >= value\n    if (operator === \"lte\") return record[field] <= value\n    return record[field] === value\n  })\n}\nexport default function Example({\n  onApply,\n  records = onApply ? undefined : sampleRecords,\n}: {\n  onApply?: (conditions: Condition[]) => void | Promise<void>\n  records?: readonly Record<Field, number>[]\n} = {}) {\n  const id = useId()\n  const [rows, setRows] = useState<Rule[]>([first])\n  const [applied, setApplied] = useState<Condition[]>()\n  const [errors, setErrors] = useState<number[]>([])\n  const [problem, setProblem] = useState(\"\")\n  const { pending, run } = useSingleRequest()\n  const seq = useRef(1)\n  const addButton = useRef<HTMLButtonElement>(null)\n  const form = useRef<HTMLFormElement>(null)\n  const getInput = (key: number) =>\n    form.current?.querySelector<HTMLInputElement>(\n      '[id=\"' + id + \"-\" + key + '\"]'\n    )\n  function change(key: number, draft: Partial<Rule>) {\n    setRows(rows.map((row) => (row.id === key ? { ...row, ...draft } : row)))\n    setErrors((list) => list.filter((n) => n !== key))\n    setProblem(\"\")\n  }\n  const invalid = rows.filter(\n    ({ value }) => !/^\\d+$/.test(value) || Number(value) > 100000\n  )\n  const values = rows.map(({ field, operator, value }) => ({\n    field,\n    operator,\n    value: Number(value),\n  }))\n  const previewCount = invalid.length\n    ? undefined\n    : records?.filter((row) => matches(row, values)).length\n  const appliedCount =\n    applied && records?.filter((row) => matches(row, applied)).length\n  async function apply(event: FormEvent) {\n    event.preventDefault()\n    if (pending) return\n    if (invalid.length) {\n      setErrors(invalid.map((row) => row.id))\n      getInput(invalid[0].id)?.focus()\n      return\n    }\n    setErrors([])\n    setProblem(\"\")\n    const result = await run(() => onApply?.(values))\n    if (!result) return\n    if (!result.ok) {\n      setProblem(\"조건을 적용하지 못했어요. 다시 시도해 주세요.\")\n      return\n    }\n    setApplied(values)\n    toast.success(values.length ? \"조건을 적용했어요.\" : \"필터를 해제했어요.\")\n  }\n  return (\n    <section\n      aria-labelledby={id + \"-title\"}\n      data-block-preview=\"conditions\"\n      className=\"studio-block studio-block-padded max-w-[50rem]\"\n    >\n      <header className=\"mb-4 flex flex-wrap items-center gap-3\">\n        <span className=\"studio-block-icon grid\">\n          <Filter aria-hidden size={19} />\n        </span>\n        <div className=\"min-w-0\">\n          <h2\n            id={id + \"-title\"}\n            className=\"text-base/5 font-semibold tracking-tight break-keep\"\n          >\n            활동 필터 편집\n          </h2>\n          <p className=\"mt-1 text-sm break-keep text-muted-foreground\">\n            조건을 모두 만족하는 기록만 남겨요.\n          </p>\n        </div>\n      </header>\n      <form\n        ref={form}\n        onSubmit={apply}\n        noValidate\n        className=\"grid min-w-0 gap-3\"\n      >\n        <div className=\"grid min-w-0 gap-2\">\n          {rows.map((row, i) => (\n            <div\n              key={row.id}\n              className=\"relative grid min-w-0 grid-cols-1 items-start gap-2 rounded-[14px] border border-border/65 bg-muted/35 p-2.5 @min-[20rem]:grid-cols-[minmax(0,1fr)_auto]\"\n            >\n              <div className=\"grid min-w-0 grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-2 @min-[37rem]:grid-cols-[minmax(0,1fr)_minmax(5rem,0.6fr)_minmax(9rem,0.8fr)] @min-[37rem]:items-end\">\n                <label className=\"grid min-w-0 gap-1 text-xs font-medium text-muted-foreground\">\n                  지표\n                  <Select\n                    value={row.field}\n                    disabled={pending}\n                    onValueChange={(field) =>\n                      change(row.id, { field: field as Field })\n                    }\n                  >\n                    <SelectTrigger\n                      className=\"w-full min-w-0 bg-card @max-[20rem]:gap-1 @max-[20rem]:px-1.5 @max-[20rem]:text-[12px] @max-[20rem]:[&_svg]:size-3\"\n                      aria-label={\"조건 \" + (i + 1) + \" 지표\"}\n                    >\n                      <SelectValue />\n                    </SelectTrigger>\n                    <SelectContent>\n                      {Object.entries(fields).map(([key, label]) => (\n                        <SelectItem value={key} key={key}>\n                          {label}\n                        </SelectItem>\n                      ))}\n                    </SelectContent>\n                  </Select>\n                </label>\n                <label className=\"grid min-w-0 gap-1 text-xs font-medium text-muted-foreground\">\n                  비교\n                  <Select\n                    value={row.operator}\n                    disabled={pending}\n                    onValueChange={(operator) =>\n                      change(row.id, { operator: operator as Operator })\n                    }\n                  >\n                    <SelectTrigger\n                      className=\"w-full min-w-0 bg-card @max-[20rem]:gap-1 @max-[20rem]:px-1.5 @max-[20rem]:text-[12px] @max-[20rem]:[&_svg]:size-3\"\n                      aria-label={\"조건 \" + (i + 1) + \" 비교\"}\n                    >\n                      <SelectValue />\n                    </SelectTrigger>\n                    <SelectContent>\n                      {Object.entries(operators).map(([key, label]) => (\n                        <SelectItem value={key} key={key}>\n                          {label}\n                        </SelectItem>\n                      ))}\n                    </SelectContent>\n                  </Select>\n                </label>\n                <NumberField\n                  id={id + \"-\" + row.id}\n                  min={0}\n                  max={100000}\n                  label=\"값\"\n                  aria-label={\"조건 \" + (i + 1) + \" 값\"}\n                  className=\"col-span-full min-w-0 @min-[37rem]:col-span-1\"\n                  value={row.value}\n                  readOnly={pending}\n                  aria-invalid={errors.includes(row.id)}\n                  aria-describedby={\n                    errors.includes(row.id)\n                      ? id + \"-error-\" + row.id\n                      : undefined\n                  }\n                  onChange={(e) =>\n                    change(row.id, { value: e.currentTarget.value })\n                  }\n                />\n              </div>\n              <Button\n                type=\"button\"\n                variant=\"ghost\"\n                size=\"icon-sm\"\n                aria-label={i + 1 + \"번 조건 삭제\"}\n                disabled={pending}\n                className=\"self-end @max-[20rem]:absolute @max-[20rem]:end-0.5 @max-[20rem]:top-0 @max-[20rem]:size-7\"\n                onClick={() => {\n                  setRows(rows.filter((r) => r.id !== row.id))\n                  setProblem(\"\")\n                  setErrors(errors.filter((n) => n !== row.id))\n                  requestAnimationFrame(() => {\n                    const target = rows[i + 1] ?? rows[i - 1]\n                    if (target) getInput(target.id)?.focus()\n                    else addButton.current?.focus({ preventScroll: true })\n                  })\n                }}\n              >\n                <X aria-hidden />\n              </Button>\n              {errors.includes(row.id) && (\n                <p\n                  id={id + \"-error-\" + row.id}\n                  role=\"alert\"\n                  className=\"col-span-full text-xs text-destructive\"\n                >\n                  0부터 100,000 사이의 정수를 입력해 주세요.\n                </p>\n              )}\n            </div>\n          ))}\n        </div>\n        <div className=\"flex flex-wrap items-center gap-2\">\n          <Button\n            type=\"button\"\n            variant=\"outline\"\n            size=\"sm\"\n            disabled={pending || rows.length >= 4}\n            ref={addButton}\n            onClick={() => {\n              const next = seq.current++\n              setRows([...rows, { ...first, id: next, value: \"\" }])\n              requestAnimationFrame(() => getInput(next)?.focus())\n            }}\n          >\n            <Plus aria-hidden />\n            조건 추가\n          </Button>\n          <span className=\"text-xs text-muted-foreground tabular-nums @max-[15rem]:hidden\">\n            {rows.length} / 4개\n          </span>\n          <Button\n            type=\"button\"\n            variant=\"ghost\"\n            size=\"sm\"\n            className=\"ms-auto @max-[18rem]:gap-1 @max-[18rem]:px-1.5 @max-[18rem]:[&_svg]:size-3\"\n            disabled={pending}\n            onClick={() => {\n              setRows([first])\n              setErrors([])\n              setProblem(\"\")\n            }}\n          >\n            <RotateCcw aria-hidden />\n            입력 초기화\n          </Button>\n        </div>\n        {records && (\n          <p\n            role=\"status\"\n            className=\"flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/55 px-3 py-2.5 text-sm tabular-nums\"\n          >\n            <span className=\"text-muted-foreground\">미리보기</span>\n            <span className=\"font-semibold\">\n              {previewCount == null\n                ? \"값을 입력해 주세요\"\n                : previewCount + \"건 / 전체 \" + records.length + \"건\"}\n            </span>\n          </p>\n        )}\n        {problem && (\n          <p className=\"text-sm text-destructive\" role=\"alert\">\n            {problem}\n          </p>\n        )}\n        <footer className=\"flex flex-wrap items-center justify-between gap-2.5 border-t border-border/65 pt-4\">\n          <div\n            role=\"status\"\n            className=\"flex min-w-0 flex-1 basis-40 flex-wrap items-center gap-1.5 text-xs text-muted-foreground\"\n          >\n            {appliedCount !== undefined && (\n              <span className=\"font-medium tabular-nums\">\n                적용 중 {appliedCount}건\n              </span>\n            )}\n            {!applied\n              ? records\n                ? \"현재 적용 · 전체 \" + records.length + \"건\"\n                : \"적용한 조건이 없어요.\"\n              : !applied.length\n                ? \"전체 기록을 표시해요.\"\n                : applied.map(({ field, operator, value }, i) => (\n                    <Badge key={i} variant=\"secondary\">\n                      {fields[field]} {value.toLocaleString(\"ko-KR\")}{\" \"}\n                      {operators[operator]}\n                    </Badge>\n                  ))}\n          </div>\n          <Button\n            className=\"@max-[18rem]:w-full\"\n            type=\"submit\"\n            size=\"sm\"\n            loading={pending}\n          >\n            {rows.length ? \"조건 적용\" : \"필터 해제\"}\n          </Button>\n        </footer>\n      </form>\n    </section>\n  )\n}\n",
+      "content": "\"use client\"\nexport { default } from \"@/components/sml/filter-flow\"\n",
       "type": "registry:component",
       "target": "@components/examples/block-conditions.tsx"
     }
@@ -27,8 +20,25 @@
   "meta": {
     "usage": [
       {
-        "name": "Select",
+        "path": "@/components/ui/button",
+        "name": "Button",
+        "props": [
+          "key",
+          "variant",
+          "aria-pressed",
+          "disabled",
+          "onClick",
+          "type",
+          "size",
+          "aria-label",
+          "className",
+          "ref",
+          "loading"
+        ]
+      },
+      {
         "path": "@/components/ui/select",
+        "name": "Select",
         "props": [
           "value",
           "disabled",
@@ -36,34 +46,34 @@
         ]
       },
       {
-        "name": "SelectTrigger",
         "path": "@/components/ui/select",
+        "name": "SelectTrigger",
         "props": [
           "className",
           "aria-label"
         ]
       },
       {
+        "path": "@/components/ui/select",
         "name": "SelectValue",
-        "path": "@/components/ui/select",
         "props": []
       },
       {
+        "path": "@/components/ui/select",
         "name": "SelectContent",
-        "path": "@/components/ui/select",
         "props": []
       },
       {
-        "name": "SelectItem",
         "path": "@/components/ui/select",
+        "name": "SelectItem",
         "props": [
           "value",
           "key"
         ]
       },
       {
-        "name": "NumberField",
         "path": "@/components/ui/number-field",
+        "name": "NumberField",
         "props": [
           "id",
           "min",
@@ -79,30 +89,153 @@
         ]
       },
       {
-        "name": "Button",
-        "path": "@/components/ui/button",
+        "path": "@/components/ui/badge",
+        "name": "Badge",
         "props": [
-          "type",
+          "key",
           "variant",
-          "size",
-          "aria-label",
-          "disabled",
-          "className",
-          "onClick",
-          "ref",
-          "loading"
+          "className"
         ]
       },
       {
-        "name": "Badge",
-        "path": "@/components/ui/badge",
+        "path": "@/components/ui/sheet",
+        "name": "Sheet",
         "props": [
-          "key",
-          "variant"
+          "open",
+          "onOpenChange"
+        ]
+      },
+      {
+        "path": "@/components/ui/sheet",
+        "name": "SheetTrigger",
+        "props": [
+          "asChild"
+        ]
+      },
+      {
+        "path": "@/components/ui/sheet",
+        "name": "SheetContent",
+        "props": [
+          "side",
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/sheet",
+        "name": "SheetHeader",
+        "props": [
+          "className"
+        ]
+      },
+      {
+        "path": "@/components/ui/sheet",
+        "name": "SheetTitle",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/sheet",
+        "name": "SheetDescription",
+        "props": []
+      },
+      {
+        "path": "@/components/ui/checkbox",
+        "name": "Checkbox",
+        "props": [
+          "checked",
+          "onCheckedChange"
+        ]
+      },
+      {
+        "path": "@/components/ui/input",
+        "name": "Input",
+        "props": [
+          "aria-describedby",
+          "id",
+          "maxLength",
+          "ref",
+          "value",
+          "onChange",
+          "placeholder"
         ]
       }
     ],
+    "implementation": "sml-filter-flow",
     "api": [
+      {
+        "name": "Button",
+        "path": "@/components/ui/button",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "size",
+            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | null",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "false"
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "style",
+            "type": "React.CSSProperties",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
       {
         "name": "Select",
         "path": "@/components/ui/select",
@@ -464,6 +597,16 @@
             "optional": true
           },
           {
+            "name": "onFocus",
+            "type": "FocusEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "FocusEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
             "name": "onChange",
             "type": "ChangeEventHandler<HTMLInputElement, HTMLInputElement>",
             "optional": true
@@ -489,8 +632,8 @@
             "optional": true
           },
           {
-            "name": "placeholder",
-            "type": "string",
+            "name": "min",
+            "type": "string | number",
             "optional": true
           },
           {
@@ -499,8 +642,8 @@
             "optional": true
           },
           {
-            "name": "min",
-            "type": "string | number",
+            "name": "placeholder",
+            "type": "string",
             "optional": true
           },
           {
@@ -541,106 +684,6 @@
         ]
       },
       {
-        "name": "Button",
-        "path": "@/components/ui/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
         "name": "Badge",
         "path": "@/components/ui/badge",
         "fields": [
@@ -672,6 +715,512 @@
           {
             "name": "onClick",
             "type": "MouseEventHandler<HTMLSpanElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Sheet",
+        "path": "@/components/ui/sheet",
+        "fields": [
+          {
+            "name": "open",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultOpen",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenChange",
+            "type": "((open: boolean) => void)",
+            "optional": true
+          },
+          {
+            "name": "modal",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SheetTrigger",
+        "path": "@/components/ui/sheet",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SheetContent",
+        "path": "@/components/ui/sheet",
+        "fields": [
+          {
+            "name": "side",
+            "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
+            "optional": true,
+            "defaultValue": "\"right\""
+          },
+          {
+            "name": "showCloseButton",
+            "type": "boolean",
+            "optional": true,
+            "defaultValue": "true"
+          },
+          {
+            "name": "forceMount",
+            "type": "true",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onOpenAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onCloseAutoFocus",
+            "type": "((event: Event) => void)",
+            "optional": true
+          },
+          {
+            "name": "onEscapeKeyDown",
+            "type": "((event: KeyboardEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onPointerDownOutside",
+            "type": "((event: PointerDownOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onFocusOutside",
+            "type": "((event: FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "onInteractOutside",
+            "type": "((event: PointerDownOutsideEvent | FocusOutsideEvent) => void)",
+            "optional": true
+          },
+          {
+            "name": "deferPointerDownOutside",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SheetHeader",
+        "path": "@/components/ui/sheet",
+        "fields": [
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLDivElement>",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLDivElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SheetTitle",
+        "path": "@/components/ui/sheet",
+        "fields": [
+          {
+            "name": "tabIndex",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLHeadingElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLHeadingElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "SheetDescription",
+        "path": "@/components/ui/sheet",
+        "fields": [
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLParagraphElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLParagraphElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Checkbox",
+        "path": "@/components/ui/checkbox",
+        "fields": [
+          {
+            "name": "checked",
+            "type": "CheckboxPrimitive.CheckedState",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "CheckboxPrimitive.CheckedState",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "onCheckedChange",
+            "type": "((checked: CheckboxPrimitive.CheckedState) => void)",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "ChangeEventHandler<HTMLButtonElement, Element>",
+            "optional": true
+          },
+          {
+            "name": "asChild",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "MouseEventHandler<HTMLButtonElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "\"button\" | \"submit\" | \"reset\"",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "Ref<HTMLButtonElement>",
+            "optional": true
+          }
+        ]
+      },
+      {
+        "name": "Input",
+        "path": "@/components/ui/input",
+        "fields": [
+          {
+            "name": "variant",
+            "type": "\"default\" | \"secondary\"",
+            "optional": true,
+            "defaultValue": "\"default\""
+          },
+          {
+            "name": "autoComplete",
+            "type": "React.HTMLInputAutoCompleteAttribute",
+            "optional": true
+          },
+          {
+            "name": "checked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "max",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "maxLength",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "min",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "minLength",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "pattern",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "readOnly",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "size",
+            "type": "number",
+            "optional": true
+          },
+          {
+            "name": "step",
+            "type": "string | number",
+            "optional": true
+          },
+          {
+            "name": "value",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "onChange",
+            "type": "React.ChangeEventHandler<HTMLInputElement, HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "defaultChecked",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "defaultValue",
+            "type": "string | number | readonly string[]",
+            "optional": true
+          },
+          {
+            "name": "autoCapitalize",
+            "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
+            "optional": true
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "spellCheck",
+            "type": "Booleanish",
+            "optional": true
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "inputMode",
+            "type": "\"search\" | \"text\" | \"none\" | \"tel\" | \"url\" | \"email\" | \"numeric\" | \"decimal\"",
+            "optional": true
+          },
+          {
+            "name": "onCompositionEnd",
+            "type": "React.CompositionEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "onBlur",
+            "type": "React.FocusEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "onInput",
+            "type": "React.InputEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "onKeyDown",
+            "type": "React.KeyboardEventHandler<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "ref",
+            "type": "React.Ref<HTMLInputElement>",
+            "optional": true
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "optional": true
+          },
+          {
+            "name": "type",
+            "type": "React.HTMLInputTypeAttribute",
+            "optional": true
+          },
+          {
+            "name": "className",
+            "type": "string",
+            "optional": true
+          },
+          {
+            "name": "children",
+            "type": "React.ReactNode",
+            "optional": true
+          },
+          {
+            "name": "onClick",
+            "type": "React.MouseEventHandler<HTMLInputElement>",
             "optional": true
           }
         ]
