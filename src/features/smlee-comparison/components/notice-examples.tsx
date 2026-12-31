@@ -73,7 +73,7 @@ export function AlertPreview() {
 
 const results = [
   ["success", "성공", "저장했어요.", "success"],
-  ["error", "오류", "저장하지 못했어요.", "danger"],
+  ["danger", "위험", "저장하지 못했어요.", "danger"],
   ["info", "안내", "임시 저장 중이에요.", "dark"],
 ] as const
 
@@ -228,7 +228,7 @@ export function ToastExamples() {
       <section>
         <h2 id="example">작업 결과</h2>
         <p>
-          성공, 오류, 안내를 여러 번 눌러 보세요. 새 알림이 아래에 쌓이고, 위에
+          버튼을 여러 번 눌러 보세요. 새 알림이 아래에 쌓이고, 알림 위에
           포인터를 올리면 펼쳐져요.
         </p>
         <ResultExample />
@@ -253,7 +253,7 @@ export function ToastExamples() {
 }
 
 const notices = [
-  ["info", "정보", "예약 안내", "방문 10분 전부터 입장할 수 있어요."],
+  ["info", "안내", "예약 안내", "방문 10분 전부터 입장할 수 있어요."],
   ["success", "성공", "예약 완료", "예약 내역에서 시간을 확인해요."],
   [
     "warning",
@@ -262,8 +262,8 @@ const notices = [
     "방문 전에 변경된 시간을 확인해 주세요.",
   ],
   [
-    "error",
-    "오류",
+    "danger",
+    "위험",
     "예약 실패",
     "남은 자리가 없어요. 다른 시간을 골라 주세요.",
   ],
@@ -331,7 +331,7 @@ function RecoveryExample() {
   return (
     <PreviewSurface>
       <div className={styles.stage}>
-        <Alert variant={changed ? "success" : "error"}>
+        <Alert variant={changed ? "success" : "danger"}>
           <AlertTitle>{changed ? "예약 완료" : "오전 10시 예약 마감"}</AlertTitle>
           <AlertDescription>
             {changed ? "오전 11시에 방문해 주세요." : "오전 11시는 예약할 수 있어요."}
@@ -349,7 +349,7 @@ function RecoveryExample() {
   return (
     <Specimen source={code}>
       <div className={styles.stage}>
-        <Alert variant={changed ? "success" : "error"}>
+        <Alert variant={changed ? "success" : "danger"}>
           <AlertTitle>
             {changed ? "예약 완료" : "오전 10시 예약 마감"}
           </AlertTitle>

@@ -14,6 +14,7 @@ import { X } from "lucide-react"
 import { createPortal } from "react-dom"
 import { Toaster as Sonner, toast, type ToasterProps } from "sonner"
 
+import { siteColorStyle } from "../color-tokens"
 import { noticeIcons, type NoticeTone } from "./alert"
 import { Button } from "./button"
 import styles from "./notices.module.css"
@@ -70,6 +71,7 @@ function Message({
       data-slot="toast"
       data-tone={tone}
       className={styles.toast}
+      style={siteColorStyle}
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           event.preventDefault()

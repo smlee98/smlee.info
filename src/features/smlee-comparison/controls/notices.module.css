@@ -21,17 +21,17 @@
   margin-top: 2px;
 }
 
-.info {
-  --tone: light-dark(#0056b3, #97ceff);
+.alert[data-tone="info"] {
+  --tone: var(--guide-link);
 }
-.success {
-  --tone: light-dark(#087950, #70e0b1);
+:is(.alert, .toast)[data-tone="success"] {
+  --tone: var(--success-text);
 }
-.warning {
-  --tone: light-dark(#985800, #ffc878);
+:is(.alert, .toast)[data-tone="warning"] {
+  --tone: var(--warning-text);
 }
-.error {
-  --tone: var(--error);
+:is(.alert, .toast)[data-tone="danger"] {
+  --tone: var(--danger-text);
 }
 
 .content {
@@ -81,7 +81,7 @@
 }
 
 .toast {
-  --tone: light-dark(#495363, #d3d9e2);
+  --tone: var(--toast-neutral);
   background: color-mix(in srgb, var(--tone) 12%, var(--paper));
   color: var(--tone);
   display: flex;
@@ -99,12 +99,6 @@
 
 .message > svg {
   flex: none;
-}
-.toast[data-tone="success"] {
-  --tone: light-dark(#087950, #70e0b1);
-}
-.toast[data-tone="error"] {
-  --tone: light-dark(#b52235, #ffabb5);
 }
 
 .message {
@@ -193,16 +187,10 @@
   width: min(380px, calc(100% - 32px));
   pointer-events: none;
   color-scheme: light;
-  --ink: #3b4453;
-  --paper: #fff;
-  --soft: #f1f3f7;
   font-family: var(--font-wanted-sans), sans-serif;
 }
 :global(.dark) .viewport {
   color-scheme: dark;
-  --ink: #f1f3f7;
-  --paper: #1c222b;
-  --soft: #2f3742;
 }
 .viewport .toaster[data-sonner-toaster][data-sonner-toaster] {
   position: relative;

@@ -1,27 +1,14 @@
 import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
 import { CircleCheck, CircleX, Info, TriangleAlert } from "lucide-react"
 
 import styles from "./notices.module.css"
 import { cn } from "./utils"
 
-const alertVariants = cva(styles.alert, {
-  variants: {
-    variant: {
-      info: styles.info,
-      success: styles.success,
-      warning: styles.warning,
-      error: styles.error,
-    },
-  },
-  defaultVariants: { variant: "info" },
-})
-
 export const noticeIcons = {
   info: Info,
   success: CircleCheck,
   warning: TriangleAlert,
-  error: CircleX,
+  danger: CircleX,
 }
 
 export type NoticeTone = keyof typeof noticeIcons
@@ -31,13 +18,14 @@ function Alert({
   variant = "info",
   children,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
-  const Icon = noticeIcons[variant ?? "info"]
+}: React.ComponentProps<"div"> & { variant?: NoticeTone }) {
+  const Icon = noticeIcons[variant]
   return (
     <div
       data-slot="alert"
-      role={variant === "error" ? "alert" : "status"}
-      className={cn(alertVariants({ variant }), className)}
+      data-tone={variant}
+      role={variant === "danger" ? "alert" : "status"}
+      className={cn(styles.alert, className)}
       {...props}
     >
       <Icon size={20} aria-hidden />
