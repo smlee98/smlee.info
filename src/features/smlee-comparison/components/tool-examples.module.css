@@ -1,0 +1,97 @@
+.editor,
+.split {
+  width: min(100%, 26rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.editor {
+  gap: 6px;
+}
+.lines,
+.songs,
+.song {
+  width: 100%;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.lines button,
+.songs button {
+  padding-inline: 8px;
+  font-size: 1rem;
+  color: var(--ink);
+}
+.lines button[aria-pressed="true"],
+.songs button[aria-pressed="true"] {
+  color: var(--guide-link);
+  background: color-mix(in srgb, var(--primary) 12%, var(--paper));
+}
+.lines button span[data-bold="true"] {
+  font-weight: 750;
+}
+.lines button span[data-italic="true"] {
+  font-style: italic;
+}
+.lines button span[data-underline="true"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.paragraph {
+  width: 100%;
+  padding: 14px;
+  line-height: 1.65;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 12px;
+}
+.paragraph[data-align="left"] {
+  text-align: left;
+}
+.paragraph[data-align="center"] {
+  text-align: center;
+}
+.paragraph[data-align="right"] {
+  text-align: right;
+}
+.paragraph:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.split {
+  width: min(100%, 32rem);
+  gap: 8px;
+}
+.song span {
+  font-size: 0.875rem;
+  color: color-mix(in srgb, var(--muted) 75%, var(--ink));
+  font-weight: 500;
+}
+.songs {
+  padding: 8px;
+}
+.song {
+  padding: 6px;
+}
+@container (max-height: 160px) and (min-width: 12rem) {
+  .songs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: 0;
+  }
+  .song {
+    gap: 2px;
+    padding-block: 0;
+  }
+}
+@container (max-height: 6rem) and (max-width: 11rem) {
+  .songs,
+  .song {
+    padding-block: 0;
+  }
+  .songs button {
+    padding-block: 0;
+    line-height: 1.35;
+  }
+}
