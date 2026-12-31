@@ -1,0 +1,73 @@
+.group {
+  display: grid;
+  gap: 10px;
+}
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 10px;
+  font-weight: 550;
+  font-size: 0.9375rem;
+}
+.readout strong {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width: 16rem) {
+  .group {
+    gap: 4px;
+  }
+  .readout {
+    font-size: 0.875rem;
+  }
+}
+.track {
+  width: 100%;
+  height: 10px;
+  overflow: clip;
+  border-radius: 32px;
+  background: light-dark(#d3d9e2, #495363);
+}
+
+.fill {
+  width: 100%;
+  height: 100%;
+  background: var(--primary);
+  border-radius: inherit;
+}
+
+.track[data-state="indeterminate"] .fill {
+  width: 35%;
+  animation: travel 1.3s ease-in-out infinite alternate;
+}
+
+@keyframes travel {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(186%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+  .track[data-state="indeterminate"] .fill {
+    animation: none;
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .track {
+    border: 1px solid CanvasText;
+  }
+  .fill {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}

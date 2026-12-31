@@ -1,0 +1,55 @@
+.track {
+  composes: danger from "./tones.module.css";
+  position: relative;
+  height: 12px;
+  width: 100%;
+  border-radius: 4px;
+  overflow: clip;
+  background: light-dark(#d3d9e2, #495363);
+  --bar: var(--primary);
+}
+
+.track[data-state="full"],
+.track[data-state="warning"] {
+  --bar: light-dark(#ffb800, #ffc533);
+}
+
+.track[data-state="over"] {
+  --bar: var(--danger-fill);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: var(--bar);
+  transition:
+    width 300ms ease-out,
+    background-color 160ms ease;
+}
+
+.threshold {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .track {
+    border: 1px solid CanvasText;
+  }
+  .fill {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  .threshold {
+    background: Canvas;
+  }
+}
