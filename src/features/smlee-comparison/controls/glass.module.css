@@ -1,0 +1,156 @@
+.lens {
+  --lens-zoom-x: 1;
+  --lens-zoom-y: 0.78;
+  --glow: var(--primary);
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  inline-size: calc(100% * var(--lens-x, 1));
+  block-size: calc(100% * var(--lens-y, 1));
+  translate: -50% -50%;
+  pointer-events: none;
+  border-radius: inherit;
+  overflow: hidden;
+  z-index: 1;
+  opacity: 0;
+  background-color: color-mix(in srgb, var(--paper) 90%, transparent);
+  backdrop-filter: blur(0.4px) saturate(1.8) brightness(1.06);
+  box-shadow:
+    0 6px 18px color-mix(in srgb, var(--glow) 16%, transparent),
+    0 1px 3px rgb(0 0 0 / 9%);
+  transition: opacity 140ms ease;
+}
+
+/* Keep the moving edge clear of the value and label at either end. */
+[data-slot="slider"] .lens {
+  max-inline-size: calc(
+    52px + 2 *
+      min(-1 * var(--lens-offset), var(--lens-width) + var(--lens-offset))
+  );
+}
+
+/* Reconstruct the current rail and fill around the thumb center. */
+[data-slot="switch"] .lens {
+  --lens-zoom-x: 0.93;
+  --glow: var(--muted);
+}
+
+[data-slot="switch"][data-state="checked"] .lens {
+  --glow: var(--primary);
+}
+
+.lens > [data-lens-track] {
+  position: absolute;
+  left: calc(50% + var(--lens-offset) * var(--lens-zoom-x));
+  top: 50%;
+  inline-size: calc(var(--lens-width) * var(--lens-zoom-x));
+  block-size: calc(var(--lens-height) * var(--lens-zoom-y));
+  translate: 0 -50%;
+  border-radius: 100px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.lens > [data-lens-track]::before {
+  content: "";
+  display: block;
+  block-size: 100%;
+  inline-size: calc(var(--lens-fill) * var(--lens-zoom-x));
+  background: var(--range);
+  border-radius: inherit;
+}
+
+[data-slot="switch"] .lens > [data-lens-track] {
+  background: var(--fill);
+  transition: background-color var(--color) ease;
+}
+
+[data-slot="switch"][data-state="checked"] .lens > [data-lens-track] {
+  background: var(--active);
+}
+
+[data-slot="switch"] .lens > [data-lens-track]::before {
+  content: none;
+}
+
+.lens::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      ellipse 82% 60% at 40% 0%,
+      rgb(255 255 255 / 22%),
+      transparent 90%
+    ),
+    radial-gradient(
+      ellipse at 50% 45%,
+      transparent 47%,
+      rgb(255 255 255 / 8%) 72%,
+      rgb(255 255 255 / 34%) 96%
+    );
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 95%),
+    inset 0 -1px 1px rgb(255 255 255 / 85%),
+    inset 0 2px 4px rgb(40 55 80 / 20%),
+    inset 0 0 0 1px color-mix(in srgb, var(--glow) 46%, transparent);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    @media not all and (prefers-reduced-transparency: reduce) {
+      :where([data-direction="1"][data-reduced="false"]):not(
+          [data-contrast="true"] *
+        )
+        .lens {
+        display: block;
+      }
+
+      :where([data-direction="1"][data-reduced="false"]):not(
+          [data-contrast="true"] *
+        )
+        .lens[data-lens-active="true"]:not([data-lens-fading]) {
+        opacity: 1;
+      }
+
+      :where([data-direction="1"][data-reduced="false"]):not(
+          [data-contrast="true"] *
+        )
+        [data-slot="slider-thumb"]:focus-visible:has(.lens[data-lens-active]) {
+        outline-offset: 9px;
+      }
+
+      :where([data-direction="1"][data-reduced="false"]):not(
+          [data-contrast="true"] *
+        )
+        [data-pointer-drag]
+        [data-slot="slider-thumb"]:focus-visible:has(.lens[data-lens-active]) {
+        outline: none;
+      }
+
+      :where([data-direction="1"][data-reduced="false"]):not(
+          [data-contrast="true"] *
+        )
+        [data-slot][data-sample]
+        :is([data-slot="switch-thumb"][data-state], [data-slot="slider-thumb"])
+        > :has(> .lens[data-lens-active="true"]) {
+        transform: none;
+        inset: 0;
+        transition:
+          background-color 140ms ease,
+          box-shadow 140ms ease;
+      }
+
+      :where([data-direction="1"][data-reduced="false"]):not(
+          [data-contrast="true"] *
+        )
+        :is([data-slot="switch-thumb"], [data-slot="slider-thumb"])
+        > :has(> .lens[data-lens-active="true"]:not([data-lens-fading])) {
+        background-color: transparent;
+        box-shadow: none;
+      }
+    }
+  }
+}
