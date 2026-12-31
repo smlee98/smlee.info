@@ -1,0 +1,141 @@
+.matrix {
+  width: 100%;
+  max-width: 600px;
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: 3em repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(2, auto);
+  gap: 16px 12px;
+  place-items: center;
+}
+
+.matrix > button {
+  min-width: 0;
+  width: min(100%, 7rem);
+}
+
+.matrix > span {
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.matrix::before,
+.matrix::after {
+  content: "";
+  position: absolute;
+  inset: -10px -6px;
+  grid-column: 6;
+  grid-row: 1 / -1;
+  border-radius: 18px;
+  background: #004a9f;
+  z-index: -1;
+}
+
+.matrix::after {
+  content: none;
+}
+
+@container (max-width: 39rem) {
+  .matrix {
+    max-width: 360px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(6, auto);
+    grid-auto-flow: column;
+    gap: 14px 12px;
+  }
+
+  .matrix::before {
+    inset: -8px -10px;
+    grid-column: 1 / -1;
+    grid-row: 6;
+  }
+}
+
+@container (max-width: 16rem) {
+  .matrix {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(12, auto);
+    grid-auto-flow: row;
+  }
+
+  .matrix::after {
+    content: "";
+    inset: -8px -10px;
+    grid-column: 1;
+    grid-row: 12;
+  }
+}
+.sizes {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 28px 10px;
+}
+
+.hint {
+  min-block-size: 1.7em;
+}
+
+@container (max-width: 36rem) {
+  .hint {
+    min-block-size: 3.4em;
+  }
+}
+
+.sizes {
+  max-width: 480px;
+}
+
+.example {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.example > span {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted);
+  text-align: center;
+}
+
+.choice {
+  text-align: center;
+}
+
+.choice p {
+  color: var(--guide-title);
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+
+.choice > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+@container (max-width: 27rem) {
+  .sizes {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+
+  .sizes .example {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+  }
+}
+
+@container (max-width: 16rem) {
+  .sizes .example {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

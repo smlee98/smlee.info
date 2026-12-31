@@ -1,0 +1,46 @@
+.jump {
+  width: min(100%, 380px);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.jump {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.jump h3 {
+  scroll-margin-block: 96px;
+  font-weight: 650;
+}
+
+.jump h3 + a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.jump h3:not(:first-child) {
+  padding-top: 18px;
+  width: 100%;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.jump h3:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+}
+
+.jump p a {
+  display: inline;
+  padding-block: 8px;
+}

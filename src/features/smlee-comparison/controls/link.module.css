@@ -1,0 +1,52 @@
+.link {
+  color: light-dark(#0056b3, #97ceff);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  font-weight: 550;
+  text-decoration-skip-ink: auto;
+  overflow-wrap: anywhere;
+  scroll-margin-block: 96px;
+  transition: color 160ms ease;
+}
+
+.link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.link:active {
+  color: var(--ink);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.link svg {
+  display: inline-block;
+  vertical-align: -0.15em;
+  margin-inline-start: 0.2em;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .link {
+    color: LinkText;
+  }
+}
