@@ -1,4 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority"
+import { SearchX } from "lucide-react"
 
 import styles from "./loading.module.css"
 import { cn } from "./utils"
@@ -73,6 +74,20 @@ function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
       className={cn(styles.content, className)}
       {...props}
     />
+  )
+}
+
+export function SearchEmpty({ description }: { description?: string }) {
+  return (
+    <Empty className={styles.searchEmpty} role="status">
+      <EmptyHeader>
+        <EmptyMedia>
+          <SearchX size={22} aria-hidden />
+        </EmptyMedia>
+        <EmptyTitle>검색 결과가 없어요</EmptyTitle>
+        {description && <EmptyDescription>{description}</EmptyDescription>}
+      </EmptyHeader>
+    </Empty>
   )
 }
 

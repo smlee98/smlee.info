@@ -21,11 +21,11 @@
 .tree[data-compact="true"] {
   width: min(100%, 14rem);
 }
-.people {
+.items {
   display: grid;
   gap: 4px;
 }
-.person {
+.item {
   display: flex;
   align-items: center;
   min-height: 48px;
@@ -36,11 +36,11 @@
     box-shadow 160ms ease,
     background-color 160ms ease;
 }
-.person[data-selected="true"] {
+.item[data-selected="true"] {
   background: color-mix(in srgb, var(--primary) 12%, var(--paper));
   box-shadow: inset 0 0 0 2px var(--primary);
 }
-.person label {
+.item label {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -51,7 +51,7 @@
   -webkit-user-select: none;
   touch-action: pan-y;
 }
-.role,
+.description,
 .count,
 .summary,
 .path,
@@ -296,7 +296,7 @@ button.heading {
   }
 }
 @container (max-width: 17rem) {
-  .list:not([data-compact="true"]) .person label {
+  .list:not([data-compact="true"]) .item label {
     flex-direction: column;
     align-items: flex-start;
     gap: 0;
@@ -341,7 +341,7 @@ button.heading {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .person,
+  .item,
   .arrow,
   .heading svg {
     transition: none;
@@ -351,7 +351,7 @@ button.heading {
   }
 }
 @media (forced-colors: active) {
-  .person[data-selected="true"] {
+  .item[data-selected="true"] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }

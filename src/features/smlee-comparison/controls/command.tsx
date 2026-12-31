@@ -7,6 +7,7 @@ import { CornerDownLeft, Search, X } from "lucide-react"
 import { Button } from "./button"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "./dialog"
 import styles from "./disclosure.module.css"
+import { SearchEmpty } from "./empty-state"
 import { cn } from "./utils"
 
 export function CommandDialog({
@@ -119,6 +120,7 @@ function CommandList({
 
 function CommandEmpty({
   className,
+  children,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Empty>) {
   return (
@@ -126,7 +128,9 @@ function CommandEmpty({
       data-slot="command-empty"
       className={cn(styles.empty, className)}
       {...props}
-    />
+    >
+      {children ?? <SearchEmpty description="다른 명령을 검색해 보세요." />}
+    </CommandPrimitive.Empty>
   )
 }
 

@@ -5,6 +5,7 @@ import { Check, SmilePlus } from "lucide-react"
 import { Toggle as TogglePrimitive } from "radix-ui"
 
 import { Button } from "./button"
+import { SearchEmpty } from "./empty-state"
 import { Input } from "./input"
 import { Popover, PopoverContent, PopoverTrigger } from "./popover"
 import styles from "./reactions.module.css"
@@ -180,7 +181,7 @@ function ReactionBar({
               })}
             </div>
             {!matches.length && (
-              <span role="status">일치하는 반응이 없어요.</span>
+              <SearchEmpty description="다른 반응을 검색해 보세요." />
             )}
             <Button
               type="button"

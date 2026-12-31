@@ -23,14 +23,14 @@ ${body}
 }`
 }
 
-const people = [
-  { id: "1", name: "김여울", role: "통역" },
-  { id: "2", name: "이한솔", role: "통역" },
-  { id: "3", name: "이한솔", role: "기획" },
-  { id: "4", name: "박서준", role: "촬영" },
+const tracks = [
+  { id: "1", name: "여름밤", description: "한여울" },
+  { id: "2", name: "파도", description: "윤하늘" },
+  { id: "3", name: "여름밤", description: "윤하늘" },
+  { id: "4", name: "산책", description: "이바다" },
 ]
 
-function People({
+function Tracks({
   compact = false,
   multiple = false,
   search = false,
@@ -41,8 +41,8 @@ function People({
 }) {
   const [selected, setSelected] = useState<string[]>(multiple ? [] : ["1"])
   const [query, setQuery] = useState("")
-  const items = compact ? people.slice(0, 2) : people
-  const label = multiple ? "참석자" : "담당자"
+  const items = compact ? tracks.slice(0, 2) : tracks
+  const label = multiple ? "재생목록에 담을 곡" : "대표곡"
   const preview = (
     <ListView
       items={items}
@@ -59,7 +59,7 @@ function People({
   const source = copySource(
     "ListView",
     "list-view",
-    `  const items = ${JSON.stringify(people, null, 2)}
+    `  const items = ${JSON.stringify(tracks, null, 2)}
   const [selected, setSelected] = useState<string[]>(${JSON.stringify(selected)})
   ${search ? `const [query, setQuery] = useState(${JSON.stringify(query)})` : ""}
   return <PreviewSurface>
@@ -71,31 +71,33 @@ function People({
 }
 
 export function ListViewPreview() {
-  return <People compact />
+  return <Tracks compact />
 }
 export function ListViewExamples() {
   return (
     <>
       <section>
-        <h2 id="example">한 명 선택</h2>
-        <p>담당자를 바꿔 보세요. 이름이 같아도 역할을 보고 구분할 수 있어요.</p>
-        <People />
+        <h2 id="example">한 항목 선택</h2>
+        <p>
+          대표곡을 골라 보세요. 제목이 같아도 가수 이름으로 구분할 수 있어요.
+        </p>
+        <Tracks />
       </section>
       <section>
-        <h2 id="usage">여러 명 선택</h2>
+        <h2 id="usage">여러 항목 선택</h2>
         <p>
-          참석자를 여러 명 골라요. 이름이나 체크 표시를 다시 누르면 선택이
+          재생목록에 담을 곡을 골라요. 제목이나 체크 표시를 다시 누르면 선택이
           풀려요.
         </p>
-        <People multiple />
+        <Tracks multiple />
       </section>
       <section>
         <h2 id="navigation">검색과 선택 유지</h2>
         <p>
-          ‘통역’을 검색해 두 명을 고른 뒤 검색어를 지우고 기획 담당자를 추가해
+          ‘윤하늘’을 검색해 두 곡을 고른 뒤 검색어를 지우고 다른 곡을 추가해
           보세요.
         </p>
-        <People multiple search />
+        <Tracks multiple search />
       </section>
     </>
   )

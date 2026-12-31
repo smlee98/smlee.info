@@ -75,6 +75,24 @@
   gap: 10px;
 }
 
+.searchEmpty {
+  padding-block: 16px;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+.searchEmpty .media {
+  margin-bottom: 4px;
+}
+
+.searchEmpty .title {
+  font-size: 0.9375rem;
+}
+
+.searchEmpty .description {
+  color: color-mix(in srgb, var(--muted) 70%, var(--ink));
+}
+
 @media (forced-colors: active) {
   .skeleton {
     border: 1px solid CanvasText;
