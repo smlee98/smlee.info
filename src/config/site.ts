@@ -19,7 +19,7 @@ export const LICENSE = {
 
 export const META_THEME_COLORS = {
   light: "#ffffff",
-  dark: "#09090b",
+  dark: "#1c222b",
 }
 
 export const MAIN_NAV: NavItem<Route>[] = [
@@ -29,7 +29,7 @@ export const MAIN_NAV: NavItem<Route>[] = [
   },
   {
     title: "디자인 기준",
-    href: "/foundations",
+    href: "/foundation",
   },
   {
     title: "블로그",

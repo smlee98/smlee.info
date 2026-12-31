@@ -28,6 +28,16 @@ const nextConfig: NextConfig = {
           },
         }
       : undefined,
+  async redirects() {
+    return [
+      { source: "/foundations", destination: "/foundation", permanent: true },
+      {
+        source: "/foundations/compare/guide/:topic*",
+        destination: "/foundation/:topic*",
+        permanent: true,
+      },
+    ]
+  },
   async rewrites() {
     return [
       { source: "/favicon.ico", destination: "/favicon.svg" },
@@ -56,6 +66,10 @@ const nextConfig: NextConfig = {
       },
     ]
   },
+}
+
+if (process.env.NEXT_DEV_DISK_CACHE === "0") {
+  nextConfig.experimental = { turbopackFileSystemCacheForDev: false }
 }
 
 export default nextConfig

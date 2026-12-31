@@ -1,0 +1,120 @@
+.article {
+  container-type: inline-size;
+  --sample-ink: var(--primary);
+  --sample-fg: var(--on-primary);
+  --scale: 0.96;
+  --switch-curve: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --switch-ms: 400ms;
+  --switch-color-ms: 300ms;
+  --press-ms: 200ms;
+  --release-ms: 200ms;
+  --curve: ease;
+  color: var(--guide-text);
+}
+
+.article code {
+  font-family: inherit;
+  font-weight: 550;
+  letter-spacing: 0;
+}
+
+.article h3 {
+  font-size: 1.125rem;
+  line-height: 1.5;
+  font-weight: 650;
+  color: var(--guide-title);
+}
+
+.article section > * + * {
+  margin-top: 18px;
+}
+
+.demo {
+  min-width: 0;
+  padding: clamp(16px, 5cqi, 36px);
+  border: 1px solid var(--rail);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.options {
+  gap: 6px;
+}
+
+.options > button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.options > button[aria-pressed="true"],
+.options > button:hover {
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.options > button[aria-pressed="true"] {
+  font-weight: 650;
+}
+
+.rules > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  align-items: baseline;
+  gap: 12px;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--rail);
+}
+
+.rules dt {
+  font-weight: 600;
+}
+
+.rules dd,
+.note {
+  color: var(--muted);
+}
+
+.note {
+  font-size: 0.875rem;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--guide-link);
+  font-weight: 550;
+  font-size: 0.9375rem;
+  min-height: 44px;
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@container (max-width: 28rem) {
+  .rules > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+
+@media (forced-colors: active) {
+  .options > button[aria-pressed="true"] {
+    outline: 1px solid Highlight;
+  }
+}

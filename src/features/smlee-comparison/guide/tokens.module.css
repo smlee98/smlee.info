@@ -1,0 +1,255 @@
+.mapping,
+.example {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rail);
+  border-radius: 20px;
+  padding: clamp(16px, 5cqi, 36px);
+  margin-bottom: 18px;
+}
+.mapping > div {
+  display: grid;
+  gap: 6px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.mapping > div > span,
+.example dd,
+.count,
+.row dd > code {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 450;
+}
+.mapping strong,
+.example dl > div,
+.search,
+.row button,
+.link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mapping strong,
+.mapping code {
+  font-weight: 600;
+}
+.mapping .swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+.swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--guide-text) 16%, transparent);
+  flex: none;
+}
+.mapping svg,
+.row svg,
+.search svg {
+  color: var(--muted);
+  flex: none;
+}
+.example {
+  justify-content: flex-start;
+  gap: clamp(24px, 7cqi, 56px);
+  margin-top: 18px;
+}
+.example dl {
+  flex: 1;
+  min-width: 0;
+}
+.example dl > div {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 8px 0;
+}
+.example dt {
+  font-weight: 600;
+}
+.example dd span {
+  font-weight: 550;
+  color: var(--ink);
+  margin-left: 8px;
+}
+.link {
+  color: var(--guide-link);
+  font-weight: 550;
+  font-size: 0.9375rem;
+  width: fit-content;
+  min-height: 44px;
+  margin-top: 8px;
+}
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.search {
+  padding-inline: 14px;
+  margin-top: 20px;
+  border: 1px solid var(--rail);
+  border-radius: 12px;
+  min-height: 48px;
+}
+.search:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  background: transparent;
+  outline: none;
+}
+.search input::placeholder {
+  color: var(--muted);
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+.search button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  margin-inline-end: -12px;
+}
+.count {
+  margin-block: 12px;
+}
+.labels,
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 0 18px;
+  border-bottom: 1px solid var(--rail);
+}
+.row {
+  padding: 14px 0;
+}
+.labels,
+.order {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.labels {
+  padding: 8px 0;
+}
+.labels span:last-child {
+  text-align: right;
+}
+.order {
+  display: none;
+}
+.row dt {
+  font-weight: 500;
+  line-height: 1.5;
+}
+.row dd:not(.notice) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+.row button {
+  min-height: 44px;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  padding: 6px 10px;
+  text-align: left;
+  max-width: 100%;
+  user-select: text;
+}
+.row dt button,
+.row dd:first-of-type button {
+  margin-left: -10px;
+  color: var(--muted);
+}
+.row dd:first-of-type {
+  justify-content: flex-start;
+}
+.row dd button code {
+  min-width: 0;
+}
+.row button:hover {
+  background-color: var(--soft);
+}
+.row button svg {
+  order: 1;
+}
+.notice {
+  grid-column: 1/-1;
+  color: var(--guide-link);
+  font-size: 0.875rem;
+}
+@container (max-width: 32rem) {
+  .labels {
+    display: none;
+  }
+  .order {
+    display: block;
+  }
+  .row .curve {
+    grid-column: 1/-1;
+  }
+  .row .curve button {
+    margin-left: -10px;
+  }
+  .mapping,
+  .example {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .mapping > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .mapping svg {
+    transform: rotate(90deg);
+    margin-left: 12px;
+  }
+  .example > div {
+    align-self: center;
+  }
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .row dt {
+    grid-column: 1/-1;
+  }
+  .row dd:not(.notice) {
+    justify-content: flex-start;
+  }
+}
+@container (max-width: 20rem) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .row dd button {
+    margin-left: -10px;
+  }
+}
+@media (forced-colors: active) {
+  .swatch {
+    forced-color-adjust: none;
+    outline: 1px solid CanvasText;
+  }
+  .search {
+    border-color: CanvasText;
+  }
+}
