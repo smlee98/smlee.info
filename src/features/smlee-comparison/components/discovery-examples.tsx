@@ -1,6 +1,6 @@
 "use client"
 
-import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react"
+import { useState, type KeyboardEvent } from "react"
 import {
   ArrowDown,
   ArrowUp,
@@ -41,49 +41,11 @@ const imports = `import { PreviewSurface } from "${path}/components/specimen"
 import styles from "${path}/components/discovery-examples.module.css"`
 
 export function AccordionPreview() {
-  const root = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(2)
-
-  useLayoutEffect(() => {
-    const node = root.current
-    if (!node) return
-    const triggers = Array.from(
-      node.querySelectorAll<HTMLButtonElement>(
-        '[data-slot="accordion-trigger"]'
-      )
-    )
-    function measure() {
-      if (!node) return
-      const edge = node.getBoundingClientRect().bottom
-      const count = triggers.filter(
-        (trigger) => trigger.getBoundingClientRect().bottom <= edge + 0.5
-      ).length
-      const focused = triggers.indexOf(
-        document.activeElement as HTMLButtonElement
-      )
-      if (focused >= count) triggers[count - 1]?.focus({ preventScroll: true })
-      setVisible(count)
-    }
-    const observer = new ResizeObserver(measure)
-    observer.observe(node)
-    node
-      .querySelectorAll('[data-slot="accordion-item"]')
-      .forEach((item) => observer.observe(item))
-    measure()
-    return () => observer.disconnect()
-  }, [])
-
   return (
-    <Accordion ref={root} className={styles.compact} type="single" collapsible>
-      {[
-        ["배송 기간", "2~3일 걸려요."],
-        ["배송비", "3만 원 이상 무료예요."],
-      ].map(([title, body], index) => (
+    <Accordion className={styles.compact} type="single" collapsible>
+      {["배송 기간", "배송비"].map((title) => (
         <AccordionItem key={title} value={title}>
-          <AccordionTrigger disabled={index >= visible}>
-            {title}
-          </AccordionTrigger>
-          <AccordionContent>{body}</AccordionContent>
+          <AccordionTrigger>{title}</AccordionTrigger>
         </AccordionItem>
       ))}
     </Accordion>
@@ -264,7 +226,7 @@ function ReadingPalette() {
             onClear={query ? () => setQuery("") : undefined}
           />
           <CommandList>
-            <CommandEmpty>검색 결과가 없어요.</CommandEmpty>
+            <CommandEmpty />
             <CommandGroup heading="글 목록" data-action="view">
               {views.map((name, index) => (
                 <CommandItem
@@ -330,9 +292,6 @@ function ReadingPalette() {
 }
 
 export function CommandPreview() {
-  const [query, setQuery] = useState("")
-  const [starred, setStarred] = useState(false)
-  const [pinned, setPinned] = useState(false)
   return (
     <Command
       label="글 명령"
@@ -340,33 +299,15 @@ export function CommandPreview() {
       filter={matching}
       vimBindings={false}
     >
-      <CommandInput
-        placeholder="명령 검색"
-        value={query}
-        onValueChange={setQuery}
-        onClear={query ? () => setQuery("") : undefined}
-      />
+      <CommandInput placeholder="명령 검색" />
       <CommandList>
-        <CommandEmpty>결과가 없어요.</CommandEmpty>
-        <CommandItem
-          value="별표"
-          keywords={["즐겨찾기"]}
-          onSelect={() => setStarred(!starred)}
-        >
-          <Star
-            size={16}
-            aria-hidden
-            fill={starred ? "currentColor" : "none"}
-          />
-          {starred ? "별표 해제" : "별표 추가"}
+        <CommandItem value="별표">
+          <Star size={16} aria-hidden />
+          별표 추가
         </CommandItem>
-        <CommandItem
-          value="고정"
-          keywords={["핀"]}
-          onSelect={() => setPinned(!pinned)}
-        >
-          <Pin size={16} aria-hidden fill={pinned ? "currentColor" : "none"} />
-          {pinned ? "고정 해제" : "상단 고정"}
+        <CommandItem value="고정">
+          <Pin size={16} aria-hidden />
+          상단 고정
         </CommandItem>
       </CommandList>
     </Command>
@@ -434,7 +375,7 @@ export function NoteCommands({ mode }: { mode: CommandMode }) {
           onClear={query ? () => setQuery("") : undefined}
         />
         <CommandList>
-          <CommandEmpty>검색 결과가 없어요.</CommandEmpty>
+          <CommandEmpty />
           <CommandGroup heading="노트 편집">
             {actions.map(({ key, Icon, enabled, update, keywords }) => (
               <CommandItem
@@ -496,7 +437,7 @@ export function NoteCommands() {
             <CommandInput value={query} onValueChange={setQuery}
               placeholder="명령 검색" onClear={query ? () => setQuery("") : undefined} />
             <CommandList>
-              <CommandEmpty>검색 결과가 없어요.</CommandEmpty>
+              <CommandEmpty />
               <CommandGroup heading="노트 편집">
                 {actions.map(({ key, Icon, enabled, update, keywords }) => (
                   <CommandItem key={key} value={key} keywords={keywords}
@@ -631,7 +572,7 @@ function ReadingPalette() {
             onClear={query ? () => setQuery("") : undefined}
           />
           <CommandList>
-            <CommandEmpty>검색 결과가 없어요.</CommandEmpty>
+            <CommandEmpty />
             <CommandGroup heading="글 목록" data-action="view">
               {views.map((name, index) => (
                 <CommandItem

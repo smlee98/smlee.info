@@ -6,6 +6,12 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+.compact:has(> [data-stage], > [data-slot="drop-zone"]) {
+  height: 100%;
+  align-content: stretch;
+  grid-template-rows: 1fr;
+}
+
 .compact [data-slot="slider"] {
   width: 100%;
 }
@@ -39,7 +45,6 @@
   align-items: center;
   min-height: 44px;
   margin-left: -4px;
-  cursor: pointer;
   -webkit-user-select: none;
   user-select: none;
 }

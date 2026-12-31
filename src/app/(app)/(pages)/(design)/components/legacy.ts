@@ -7,6 +7,7 @@ const retired = new Set([
   "/components/blocks",
   "/components/interactions",
   "/components/templates",
+  "/components/cell-color-picker",
   ...entries.map(({ path }) => path),
 ])
 
@@ -56,6 +57,25 @@ export function redirectLegacy(path: string): never {
           : tools[1] === "action-bar"
             ? "navigation"
             : "usage"
+      redirect(`${catalog[owner].href}#${section}`)
+    }
+  }
+  if (/^\/components\/(?:view\/)?list-box$/.test(path)) {
+    redirect(`${catalog["list-view"].href}#example`)
+  }
+  const form = path.match(
+    /^\/components\/(?:view\/)?(description|field-error|label|error-message|number-stepper|autocomplete|color-area|color-field|color-slider|color-swatch|color-swatch-picker)$/
+  )
+  if (form) {
+    const owner = entries.find(({ slug }) => slug === form[1])?.owner
+    if (owner && isComponentId(owner)) {
+      const section = ["number-stepper", "autocomplete", "color-area"].includes(
+        form[1]
+      )
+        ? "example"
+        : form[1] === "color-slider"
+          ? "navigation"
+          : "usage"
       redirect(`${catalog[owner].href}#${section}`)
     }
   }

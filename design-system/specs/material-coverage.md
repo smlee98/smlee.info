@@ -25,7 +25,9 @@
 
 하단 탭은 [음악 메뉴 예제](../../src/features/smlee/examples/bottom-tab.tsx)에서 확인할 수 있어요. 블록이나 조합 화면에서 직접 쓰는 곳은 없어요. 화면 설정의 [색상 조절](../../src/features/smlee/components/color-picker/source.tsx)과 [오디오 재생 위치](../../src/features/smlee/components/audio-player/source.tsx)는 각자 범위 입력을 사용해요. 음량 슬라이더의 효과를 그대로 옮기기 전에 색과 시간 표시가 가려지는지 검토해야 해요.
 
-## 컴포넌트 69개
+## 컴포넌트 69개와 상세 화면 68개
+
+목록 선택은 List View에서 함께 확인해요.
 
 각 이름을 누르면 현재 예제 파일이 열려요. 오른쪽은 기본형을 바탕으로 검토할 제안이에요.
 
@@ -44,20 +46,19 @@
 
 ### 입력과 편집
 
-| 컴포넌트                                                                   | 제안                                                                             |
-| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| [fieldset](../../src/features/smlee/examples/fieldset.tsx)                 | 그룹 이름과 오류 안내가 입력란 사이에서 잘 읽히도록 해요.                        |
-| [input](../../src/features/smlee/examples/input.tsx)                       | 입력면을 단정하게 유지하고 초점과 오류를 선으로 구분해요.                        |
-| [search-field](../../src/features/smlee/examples/search-field.tsx)         | 목록 안에서는 기본 입력면을 써요. 떠 있는 검색 도구는 배치에 따라 별도 검토해요. |
-| [number-field](../../src/features/smlee/examples/number-field.tsx)         | 수치와 단위를 또렷하게 유지하고 증감 버튼에는 기본형 눌림을 써요.                |
-| [input-otp](../../src/features/smlee/examples/input-otp.tsx)               | 입력한 자리와 수정할 자리를 구분할 수 있게 해요.                                 |
-| [select](../../src/features/smlee/examples/select.tsx)                     | 현재 값과 열린 목록의 선택 표시를 분명하게 유지해요.                             |
-| [list-box](../../src/features/smlee/examples/list-box.tsx)                 | 여러 항목의 선택 상태를 행과 기호로 구별해요.                                    |
-| [combo-box](../../src/features/smlee/examples/combo-box.tsx)               | 입력 중인 글자와 후보 목록의 강조 표시를 구분해요.                               |
-| [tag-group](../../src/features/smlee/examples/tag-group.tsx)               | 태그 이름과 삭제 기호를 선명하게 보여줘요.                                       |
-| [drop-zone](../../src/features/smlee/examples/drop-zone.tsx)               | 파일을 놓을 영역은 테두리와 안내 문구로 표시해요.                                |
-| [rich-text-editor](../../src/features/smlee/examples/rich-text-editor.tsx) | 편집면은 평평하게 유지하고 서식 도구의 배치만 별도 검토해요.                     |
-| [color-picker](../../src/features/smlee/examples/color-picker.tsx)         | 색상과 투명도를 그대로 읽을 수 있게 해요. 색 조절 손잡이는 별도로 검토해요.      |
+| 컴포넌트                                                                   | 제안                                                                            |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| [fieldset](../../src/features/smlee/examples/fieldset.tsx)                 | 그룹 제목 아래 도움말을 두고 오류는 해당 입력란 아래에 표시해요.                |
+| [input](../../src/features/smlee/examples/input.tsx)                       | 입력면을 단정하게 유지하고 초점과 오류를 선으로 구분해요.                       |
+| [search-field](../../src/features/smlee/examples/search-field.tsx)         | 검색어를 지울 때도 입력 폭을 유지하고 결과 수를 알려줘요.                       |
+| [number-field](../../src/features/smlee/examples/number-field.tsx)         | 숫자는 오른쪽으로 정렬하고 단위의 위치는 유지해요. 끝값에서 해당 버튼을 잠가요. |
+| [input-otp](../../src/features/smlee/examples/input-otp.tsx)               | 입력한 자리와 수정할 자리를 구분할 수 있게 해요.                                |
+| [select](../../src/features/smlee/examples/select.tsx)                     | 현재 값과 열린 목록의 선택 표시를 분명하게 유지해요.                            |
+| [combo-box](../../src/features/smlee/examples/combo-box.tsx)               | 입력 중인 글자와 후보 목록의 강조 표시를 구분해요.                              |
+| [tag-group](../../src/features/smlee/examples/tag-group.tsx)               | 태그 이름을 수정하고 삭제할 수 있어요.                                          |
+| [drop-zone](../../src/features/smlee/examples/drop-zone.tsx)               | 점선 안에 허용 조건과 파일 선택 버튼을 두고 파일별 검사 결과를 보여줘요.        |
+| [rich-text-editor](../../src/features/smlee/examples/rich-text-editor.tsx) | 편집면은 평평하게 유지하고 서식 도구의 배치만 별도 검토해요.                    |
+| [color-picker](../../src/features/smlee/examples/color-picker.tsx)         | 색상 영역과 색조, 불투명도를 조절하고 색상 코드로 현재 색을 확인해요.           |
 
 ### 시간과 이동
 

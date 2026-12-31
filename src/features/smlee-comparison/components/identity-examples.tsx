@@ -178,7 +178,7 @@ export function AvatarPreview({ compact = true }: { compact?: boolean }) {
   const [open, setOpen] = useState(false)
   return (
     <div className={styles.members} data-compact={compact}>
-      <span>독서 모임 · {people.length}명</span>
+      {!compact && <span>독서 모임 · {people.length}명</span>}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button type="button" aria-label={`참여자 ${people.length}명 보기`}>
@@ -455,11 +455,16 @@ import { Bell } from "lucide-react"`,
       </div>
     </div>
   )
-  return initial === 3 ? preview : <Specimen source={code}>{preview}</Specimen>
+  return <Specimen source={code}>{preview}</Specimen>
 }
 
 export function BadgePreview() {
-  return <Notifications initial={3} />
+  return (
+    <div className={styles.notification}>
+      <Bell size={28} aria-hidden />
+      <Badge count={3} tone="danger" aria-hidden />
+    </div>
+  )
 }
 
 export function BadgeExamples() {

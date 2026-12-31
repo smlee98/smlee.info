@@ -23,6 +23,7 @@ import {
   ModalTitle,
   ModalTrigger,
 } from "../controls/modal"
+import surface from "../controls/panels.module.css"
 import {
   Sheet,
   SheetClose,
@@ -51,7 +52,7 @@ ${content}
 }`
 }
 
-export function ModalPreview() {
+function ConfirmModal() {
   return (
     <Modal>
       <ModalTrigger asChild>
@@ -344,7 +345,7 @@ export function ModalExamples() {
           돌아가요.
         </p>
         <Specimen source={confirmCode}>
-          <ModalPreview />
+          <ConfirmModal />
         </Specimen>
       </section>
       <section>
@@ -494,8 +495,33 @@ ${rows.map((row) => "    " + JSON.stringify(row) + ",").join("\n")}
   )
 }
 
+export function ModalPreview() {
+  return (
+    <div className={styles.stage} data-stage="modal" inert>
+      <div className={surface.panel}>
+        <div className={surface.title}>기록을 저장했어요</div>
+        <div className={surface.description}>내 서재에서 볼 수 있어요.</div>
+        <Button variant="fill" size="md" type="button">
+          확인
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 export function SheetPreview() {
-  return <SheetExample kind="visit" />
+  return (
+    <div className={styles.stage} data-stage="sheet" data-sheet inert>
+      <div className={surface.panel}>
+        <span className={styles.handle} />
+        <div className={surface.title}>이용 시간</div>
+        <div className={surface.description}>평일 오전 9시 – 오후 8시</div>
+        <Button variant="weak" size="md" type="button">
+          닫기
+        </Button>
+      </div>
+    </div>
+  )
 }
 
 export function SheetExamples() {
@@ -505,7 +531,7 @@ export function SheetExamples() {
         <h2 id="example">하단 시트</h2>
         <p>방문 시간을 확인한 뒤 손잡이를 아래로 끌거나 닫기 버튼을 눌러요.</p>
         <Specimen source={sheetCode("visit")}>
-          <SheetPreview />
+          <SheetExample kind="visit" />
         </Specimen>
       </section>
       <section>

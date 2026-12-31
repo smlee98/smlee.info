@@ -41,8 +41,8 @@ const lines = [
   "창문을 조금 열어요.",
   "커튼이 가볍게 흔들려요.",
 ]
-function Formatting({ compact = false }: { compact?: boolean }) {
-  const [selected, setSelected] = useState<number[]>(compact ? [0] : [0, 1])
+function Formatting() {
+  const [selected, setSelected] = useState<number[]>([0, 1])
   const [formats, setFormats] = useState<string[][]>([["bold"], [], []])
   const editor = useRef<HTMLButtonElement>(null)
   const items = textTools.map((tool) => {
@@ -81,7 +81,7 @@ function Formatting({ compact = false }: { compact?: boolean }) {
         onEscape={() => editor.current?.focus()}
       />
       <div className={styles.lines}>
-        {(compact ? lines.slice(0, 1) : lines).map((text, index) => (
+        {lines.map((text, index) => (
           <Button
             key={text}
             type="button"
@@ -107,7 +107,6 @@ function Formatting({ compact = false }: { compact?: boolean }) {
       </div>
     </div>
   )
-  if (compact) return content
   const source = code(
     "TextFormat",
     `import { Bold, Italic, Underline } from "lucide-react"
@@ -270,7 +269,14 @@ import { ActionBar } from "${root}/controls/toolbar"`,
 }
 
 export function ToolbarPreview() {
-  return <Formatting compact />
+  return (
+    <Toolbar
+      label="글자 서식"
+      items={textTools.map((tool) => ({ ...tool, active: tool.id === "bold" }))}
+      onAction={() => {}}
+      onEscape={() => {}}
+    />
+  )
 }
 export function ToolbarExamples() {
   return (

@@ -21,11 +21,9 @@
   word-break: keep-all;
 }
 
-.compact button {
-  margin-top: 6px;
-}
-
 .reading {
+  display: flex;
+  align-items: center;
   width: min(100%, 13rem);
   container-type: inline-size;
   padding: 0;
@@ -47,29 +45,6 @@
 
 .reading .lines {
   grid-template-rows: 1.25rem 1.125rem;
-}
-
-@container (max-width: 6rem) {
-  .reading .lines span {
-    font-size: 0.75rem;
-  }
-}
-
-.reading .lines span {
-  white-space: nowrap;
-}
-
-.reading .lines .shortDate {
-  display: none;
-}
-
-@container (max-width: 5.5rem) {
-  .reading .lines .shortDate {
-    display: block;
-  }
-  .reading .lines .date {
-    display: none;
-  }
 }
 
 .rows,

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useId, useState } from "react"
+import { useId } from "react"
 
 import type { ComponentId } from "@/config/component-menu"
 
@@ -12,8 +12,6 @@ import {
   RadioGroup,
   RadioGroupItem,
   Select,
-  SelectContent,
-  SelectItem,
   SelectTrigger,
   SelectValue,
   Slider,
@@ -21,7 +19,6 @@ import {
   Textarea,
 } from "../controls"
 import { Segment } from "../segment/toggle-group"
-import { saveDelay } from "../state"
 import { CarouselPreview } from "./carousel-examples"
 import {
   FileTreePreview,
@@ -31,14 +28,25 @@ import {
 import styles from "./demo.module.css"
 import { AccordionPreview, CommandPreview } from "./discovery-examples"
 import {
+  ColorPickerPreview,
+  DropZonePreview,
+  RichTextEditorPreview,
+} from "./editing-examples"
+import {
   DropdownPreview,
   PopoverPreview,
   TooltipPreview,
 } from "./floating-examples"
+import {
+  FieldsetPreview,
+  NumberFieldPreview,
+  SearchFieldPreview,
+} from "./form-examples"
 import { MeterPreview, ProgressBarPreview } from "./gauge-examples"
 import { AvatarPreview, BadgePreview, CardPreview } from "./identity-examples"
 import { EmptyStatePreview, SkeletonPreview } from "./loading-examples"
 import { AlertPreview, ToastPreview } from "./notice-examples"
+import { ComboBoxPreview, TagGroupPreview } from "./option-examples"
 import { ModalPreview, SheetPreview } from "./panel-examples"
 import { BreadcrumbsPreview, PaginationPreview } from "./path-examples"
 import { RatingPreview } from "./rating-examples"
@@ -50,37 +58,6 @@ import { PreviewSurface } from "./specimen"
 import { StepperPreview } from "./stepper-examples"
 import { BottomTabPreview, TabsPreview } from "./tab-examples"
 import { ResizablePreview, ToolbarPreview } from "./tool-examples"
-
-function SaveButton() {
-  const [status, setStatus] = useState<"idle" | "saving" | "success">("idle")
-
-  useEffect(() => {
-    if (status !== "saving") return
-    const timer = window.setTimeout(() => setStatus("success"), saveDelay)
-    return () => window.clearTimeout(timer)
-  }, [status])
-
-  return (
-    <>
-      <Button
-        type="button"
-        direction="1"
-        variant="short"
-        status={status}
-        onClick={() => setStatus("saving")}
-      >
-        저장
-      </Button>
-      <span className="sr-only" role="status">
-        {status === "saving"
-          ? "저장 중이에요."
-          : status === "success"
-            ? "저장했어요."
-            : ""}
-      </span>
-    </>
-  )
-}
 
 function CheckboxPreview() {
   const id = useId()
@@ -111,45 +88,36 @@ function RadioPreview() {
 }
 
 function SegmentPreview() {
-  const [period, setPeriod] = useState("일")
   return (
     <div className={styles.segment}>
       <Segment
         label="조회 기간"
         options={["일", "주", "월"]}
-        value={period}
-        onChange={setPeriod}
+        value="일"
+        onChange={() => {}}
       />
     </div>
   )
 }
 
 function Preview({ id }: { id: ComponentId }) {
-  const [enabled, setEnabled] = useState(true)
-  const [volume, setVolume] = useState(60)
-
   switch (id) {
     case "button":
-      return <SaveButton />
-    case "switch":
       return (
-        <Switch
-          aria-label="알림음"
-          direction="1"
-          sample
-          checked={enabled}
-          onCheckedChange={setEnabled}
-        />
+        <Button type="button" variant="short" direction="1">
+          저장
+        </Button>
       )
+    case "switch":
+      return <Switch aria-label="알림음" direction="1" sample defaultChecked />
     case "slider":
       return (
         <Slider
           aria-label="음량"
-          aria-valuetext={volume + "%"}
+          aria-valuetext="60%"
           direction="1"
           sample
-          value={[volume]}
-          onValueChange={([value]) => setVolume(value)}
+          defaultValue={[60]}
           step={5}
         />
       )
@@ -181,13 +149,8 @@ function Preview({ id }: { id: ComponentId }) {
       return (
         <Select defaultValue="latest">
           <SelectTrigger className={styles.field} aria-label="정렬 기준">
-            <SelectValue />
+            <SelectValue>최신순</SelectValue>
           </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="latest">최신순</SelectItem>
-            <SelectItem value="popular">인기순</SelectItem>
-            <SelectItem value="oldest">오래된 순</SelectItem>
-          </SelectContent>
         </Select>
       )
     case "input-otp":
@@ -259,6 +222,22 @@ function Preview({ id }: { id: ComponentId }) {
       return <ToolbarPreview />
     case "resizable":
       return <ResizablePreview />
+    case "fieldset":
+      return <FieldsetPreview />
+    case "search-field":
+      return <SearchFieldPreview />
+    case "number-field":
+      return <NumberFieldPreview />
+    case "combo-box":
+      return <ComboBoxPreview />
+    case "tag-group":
+      return <TagGroupPreview />
+    case "drop-zone":
+      return <DropZonePreview />
+    case "color-picker":
+      return <ColorPickerPreview />
+    case "rich-text-editor":
+      return <RichTextEditorPreview />
   }
 }
 

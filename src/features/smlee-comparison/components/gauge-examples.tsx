@@ -16,11 +16,7 @@ import { Button } from "${base}/controls/button"
 import { PreviewSurface } from "${base}/components/specimen"
 import styles from "${base}/components/gauge-examples.module.css"`
 
-function ProgressExample({
-  mode,
-}: {
-  mode: "compact" | "step" | "unknown" | "finish"
-}) {
+function ProgressExample({ mode }: { mode: "step" | "unknown" | "finish" }) {
   const [value, setValue] = useState<number | null>(
     mode === "unknown" ? null : mode === "finish" ? 80 : 50
   )
@@ -57,7 +53,6 @@ function ProgressExample({
       </Button>
     </div>
   )
-  if (mode === "compact") return progress
   const source = `${imports}
 import { ProgressBar } from "${base}/controls/progress-bar"
 
@@ -81,7 +76,11 @@ export function Transfer() {
 }
 
 export function ProgressBarPreview() {
-  return <ProgressExample mode="compact" />
+  return (
+    <div className={styles.progress}>
+      <ProgressBar label="파일 전송" value={50} />
+    </div>
+  )
 }
 
 export function ProgressBarExamples() {
@@ -116,7 +115,6 @@ export function ProgressBarExamples() {
 }
 
 const meters = {
-  compact: { title: "저장 공간", unit: "GB", max: 100, initial: 85, step: 5 },
   space: { title: "저장 공간", unit: "GB", max: 100, initial: 40, step: 10 },
   limit: { title: "이번 달 데이터", unit: "GB", max: 20, initial: 14, step: 2 },
   budget: { title: "여행 예산", unit: "만 원", max: 50, initial: 55, step: 5 },
@@ -130,18 +128,13 @@ function MeterExample({ mode }: { mode: keyof typeof meters }) {
   const reset = value >= max + step
   const hint = over
     ? "초과"
-    : mode === "compact"
-      ? "남음"
-      : value === max
-        ? "남음 · 한도 도달"
-        : value >= max * 0.8
-          ? "남음 · 한도 임박"
-          : "남음"
+    : value === max
+      ? "남음 · 한도 도달"
+      : value >= max * 0.8
+        ? "남음 · 한도 임박"
+        : "남음"
   const meter = (
-    <div
-      className={styles.meter}
-      data-compact={mode === "compact" || undefined}
-    >
+    <div className={styles.meter}>
       <div className={styles.row}>
         <span>{title}</span>
         <strong>
@@ -180,7 +173,6 @@ function MeterExample({ mode }: { mode: keyof typeof meters }) {
       </div>
     </div>
   )
-  if (mode === "compact") return meter
   const source = `${imports}
 import { Meter } from "${base}/controls/meter"
 
@@ -214,7 +206,15 @@ export function Usage() {
 }
 
 export function MeterPreview() {
-  return <MeterExample mode="compact" />
+  return (
+    <div className={styles.meter}>
+      <div className={styles.row}>
+        <span>저장 공간</span>
+        <strong>85 / 100GB</strong>
+      </div>
+      <Meter aria-label="저장 공간" value={85} max={100} unit="GB" />
+    </div>
+  )
 }
 
 export function MeterExamples() {

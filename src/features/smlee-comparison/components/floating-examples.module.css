@@ -50,3 +50,33 @@
   gap: 12px;
   max-width: 100%;
 }
+.preview,
+.menuPreview {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.preview > div,
+.menuPreview > div {
+  animation: none;
+}
+.menuPreview > div:last-child {
+  width: min(100%, 11rem);
+  padding: 4px;
+}
+.preview > div:first-of-type:not(:only-child) {
+  position: relative;
+}
+.preview > button + div {
+  width: min(100%, 15rem);
+  padding: 12px 14px;
+}
+.preview > div:first-child::after {
+  position: absolute;
+  content: "";
+  top: 100%;
+  left: calc(50% - 5px);
+  border: 5px solid transparent;
+  border-top-color: var(--ink);
+}

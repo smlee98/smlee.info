@@ -12,6 +12,7 @@ import {
   type ComponentId,
 } from "@/config/component-menu"
 
+import { SearchEmpty } from "../controls/empty-state"
 import shared from "../guide/article.module.css"
 import { DocumentShell } from "../guide/guide"
 import { documents } from "../guide/topics"
@@ -30,6 +31,11 @@ import {
 import { Demo } from "./demo"
 import { AccordionExamples, CommandExamples } from "./discovery-examples"
 import {
+  ColorPickerExamples,
+  DropZoneExamples,
+  RichTextEditorExamples,
+} from "./editing-examples"
+import {
   InputExamples,
   OTPExamples,
   SelectExamples,
@@ -40,6 +46,11 @@ import {
   PopoverExamples,
   TooltipExamples,
 } from "./floating-examples"
+import {
+  FieldsetExamples,
+  NumberFieldExamples,
+  SearchFieldExamples,
+} from "./form-examples"
 import { MeterExamples, ProgressBarExamples } from "./gauge-examples"
 import {
   AvatarExamples,
@@ -48,6 +59,7 @@ import {
 } from "./identity-examples"
 import { EmptyStateExamples, SkeletonExamples } from "./loading-examples"
 import { AlertExamples, ToastExamples } from "./notice-examples"
+import { ComboBoxExamples, TagGroupExamples } from "./option-examples"
 import styles from "./page.module.css"
 import { ModalExamples, SheetExamples } from "./panel-examples"
 import { BreadcrumbsExamples, PaginationExamples } from "./path-examples"
@@ -65,7 +77,7 @@ const root = {
   title: "컴포넌트",
   href: "/components",
   label: "전체",
-  lead: "미리보기에서 직접 조작해 보세요. 이름을 누르면 사용법과 예제 코드를 볼 수 있어요.",
+  lead: "카드를 눌러 사용법과 예제 코드를 확인해 보세요.",
 } as const
 
 const inputSection = { id: "input", title: "키보드와 터치" }
@@ -259,8 +271,8 @@ const sections = {
     inputSection,
   ],
   "list-view": [
-    { id: "example", title: "한 명 선택" },
-    { id: "usage", title: "여러 명 선택" },
+    { id: "example", title: "한 항목 선택" },
+    { id: "usage", title: "여러 항목 선택" },
     { id: "navigation", title: "검색과 선택 유지" },
     inputSection,
   ],
@@ -311,6 +323,54 @@ const sections = {
     { id: "navigation", title: "기본 크기로 복원" },
     inputSection,
   ],
+  fieldset: [
+    { id: "example", title: "입력 항목 묶기" },
+    { id: "usage", title: "도움말과 오류" },
+    { id: "navigation", title: "그룹 비활성화" },
+    inputSection,
+  ],
+  "search-field": [
+    { id: "example", title: "입력하며 검색하기" },
+    { id: "usage", title: "검색어 지우기" },
+    { id: "navigation", title: "검색 결과가 없을 때" },
+    inputSection,
+  ],
+  "number-field": [
+    { id: "example", title: "수량 조절" },
+    { id: "usage", title: "숫자 직접 입력" },
+    { id: "navigation", title: "소수점 단위" },
+    inputSection,
+  ],
+  "combo-box": [
+    { id: "example", title: "검색과 선택" },
+    { id: "usage", title: "검색 결과가 없을 때" },
+    { id: "navigation", title: "여러 악기 추가" },
+    inputSection,
+  ],
+  "tag-group": [
+    { id: "example", title: "태그 추가" },
+    { id: "usage", title: "중복과 개수 제한" },
+    { id: "navigation", title: "태그 수정과 삭제" },
+    inputSection,
+  ],
+  "drop-zone": [
+    { id: "example", title: "파일 선택" },
+    { id: "usage", title: "여러 파일 추가" },
+    { id: "navigation", title: "허용 조건과 오류" },
+    inputSection,
+  ],
+  "color-picker": [
+    { id: "example", title: "색상 선택" },
+    { id: "usage", title: "색상 코드와 표본" },
+    { id: "navigation", title: "불투명도와 적용" },
+    inputSection,
+  ],
+  "rich-text-editor": [
+    { id: "example", title: "마크다운 작성" },
+    { id: "usage", title: "미리보기와 실행 취소" },
+    { id: "navigation", title: "읽기 전용" },
+    inputSection,
+  ],
 }
 
 const feedbackIds = new Set<ComponentId>(
@@ -322,6 +382,10 @@ const informationIds = new Set<ComponentId>(
 
 const toolIds = new Set<ComponentId>(
   componentGroups.find(({ title }) => title === "도구와 반응")?.ids
+)
+
+const formIds = new Set<ComponentId>(
+  componentGroups.find(({ title }) => title === "폼과 편집")?.ids
 )
 
 const groups = componentGroups.map(({ title, ids }) => ({
@@ -522,7 +586,7 @@ const usage = {
   "list-view": {
     Examples: ListViewExamples,
     input:
-      "항목을 누르거나 키보드로 선택해요. 검색으로 목록이 좁아져도 선택한 사람은 유지돼요.",
+      "항목을 누르거나 키보드로 선택해요. 검색으로 목록이 좁아져도 선택한 항목은 유지돼요.",
     guide: documents.accessibility,
   },
   timeline: {
@@ -571,6 +635,54 @@ const usage = {
     Examples: ResizableExamples,
     input:
       "경계선을 끌거나 방향키를 눌러 크기를 바꿔요. 끌다가 Esc를 누르면 원래 크기로 돌아가요.",
+    guide: documents.accessibility,
+  },
+  fieldset: {
+    Examples: FieldsetExamples,
+    input:
+      "Tab으로 입력 항목 사이를 이동해요. 이름을 눌러 입력 칸에 초점을 맞추거나 선택을 바꿔요.",
+    guide: documents.accessibility,
+  },
+  "search-field": {
+    Examples: SearchFieldExamples,
+    input:
+      "Enter로 검색하고 Esc나 지우기 버튼으로 검색어를 비워요. 한글 조합이 끝나면 검색해요.",
+    guide: documents.accessibility,
+  },
+  "number-field": {
+    Examples: NumberFieldExamples,
+    input:
+      "위아래 방향키나 버튼으로 값을 조절해요. Enter로 확정하고 Esc로 마지막으로 확정한 값으로 돌아가요.",
+    guide: documents.accessibility,
+  },
+  "combo-box": {
+    Examples: ComboBoxExamples,
+    input:
+      "검색어를 입력하고 방향키로 후보를 이동해요. Enter로 선택하고 Esc로 목록을 닫아요.",
+    guide: documents.accessibility,
+  },
+  "tag-group": {
+    Examples: TagGroupExamples,
+    input:
+      "방향키로 태그를 이동하고 Enter로 편집해요. 이름을 입력한 뒤 Enter로 저장하고 Esc로 취소해요. ×에서 Enter를 누른 뒤 삭제를 확인해요.",
+    guide: documents.accessibility,
+  },
+  "drop-zone": {
+    Examples: DropZoneExamples,
+    input:
+      "Enter로 파일 선택 창을 열거나 파일을 끌어 놓아요. 제거 버튼을 누르면 확인 창이 열려요. Esc로 취소하거나 삭제를 선택해요.",
+    guide: documents.accessibility,
+  },
+  "color-picker": {
+    Examples: ColorPickerExamples,
+    input:
+      "현재 색을 눌러 선택기를 열어요. 방향키로 채도와 밝기를 조절하고, Tab으로 색조와 코드 입력으로 이동해요.",
+    guide: documents.accessibility,
+  },
+  "rich-text-editor": {
+    Examples: RichTextEditorExamples,
+    input:
+      "문장을 선택한 뒤 서식 버튼을 눌러요. Ctrl 또는 Command와 Z를 함께 누르면 실행을 취소해요. Shift를 함께 누르면 다시 실행해요.",
     guide: documents.accessibility,
   },
 }
@@ -625,20 +737,24 @@ function Gallery({ query = "" }: { query?: string }) {
           </button>
         )}
       </div>
-      <p className={styles.count} role="status">
-        {term &&
-          (visible.length
-            ? `${visible.length}개를 찾았어요.`
-            : "검색 결과가 없어요.")}
-      </p>
+      {visible.length ? (
+        <p className={styles.count} role="status">
+          {term && `${visible.length}개를 찾았어요.`}
+        </p>
+      ) : (
+        <SearchEmpty description="다른 컴포넌트 이름이나 검색어로 찾아보세요." />
+      )}
       <ul className={styles.cards}>
         {visible.map((id) => (
           <li key={id}>
             <div
               className={styles.preview}
+              inert
+              aria-hidden="true"
               data-feedback={feedbackIds.has(id) || undefined}
               data-information={informationIds.has(id) || undefined}
               data-tools={toolIds.has(id) || undefined}
+              data-forms={formIds.has(id) || undefined}
             >
               <Demo id={id} />
             </div>

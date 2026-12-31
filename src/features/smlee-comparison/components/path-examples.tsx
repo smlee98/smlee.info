@@ -33,25 +33,13 @@ const trails = {
 }
 
 export function BreadcrumbsPreview() {
-  const [current, setCurrent] = useState(1)
   return (
     <div className={styles.preview}>
       <BreadcrumbTrail
         items={["홈", "사진"]}
-        current={current}
-        onNavigate={setCurrent}
+        current={1}
+        onNavigate={() => {}}
       />
-      {current === 0 && (
-        <Button
-          type="button"
-          variant="weak"
-          size="sm"
-          direction="1"
-          onClick={() => setCurrent(1)}
-        >
-          사진 열기 <ChevronRight size={16} aria-hidden />
-        </Button>
-      )}
     </div>
   )
 }
@@ -206,15 +194,9 @@ const lists = {
 }
 
 export function PaginationPreview() {
-  const [page, setPage] = useState(2)
   return (
     <div className={styles.preview}>
-      <PageNavigation
-        compact
-        page={page}
-        totalPages={3}
-        onPageChange={setPage}
-      />
+      <PageNavigation compact page={2} totalPages={3} onPageChange={() => {}} />
     </div>
   )
 }

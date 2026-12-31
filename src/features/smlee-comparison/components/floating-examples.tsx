@@ -34,6 +34,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../controls/dropdown"
+import surface from "../controls/floating.module.css"
 import {
   HoverCard,
   HoverCardContent,
@@ -293,7 +294,24 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuRad
 }
 
 export function DropdownPreview() {
-  return <FileMenu compact />
+  return (
+    <div className={styles.menuPreview} inert>
+      <div className={styles.name}>
+        <FileText size={18} />
+        영수증.pdf <Ellipsis size={18} />
+      </div>
+      <div className={surface.menu}>
+        <div className={surface.item}>
+          <Pin size={18} />
+          상단 고정
+        </div>
+        <div className={surface.item}>
+          <Archive size={18} />
+          보관
+        </div>
+      </div>
+    </div>
+  )
 }
 export function DropdownExamples() {
   return (
@@ -473,7 +491,20 @@ import { PopoverTitle, PopoverDescription } from "${root}/controls/popover"`,
 }
 
 export function PopoverPreview() {
-  return <InfoPanel compact />
+  return (
+    <div className={styles.preview} inert>
+      <Button type="button" size="md" variant="weak">
+        <Info aria-hidden />
+        배송 안내
+      </Button>
+      <div className={surface.panel}>
+        <div className={surface.heading}>오늘 출발</div>
+        <div className={surface.description}>
+          오후 2시까지 주문하면 오늘 발송해요.
+        </div>
+      </div>
+    </div>
+  )
 }
 export function PopoverExamples() {
   return (
@@ -583,10 +614,19 @@ import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from "${root
 
 export function TooltipPreview() {
   return (
-    <div className={styles.row}>
-      <Hint compact kind="bookmark" />
-      <Hint compact kind="bell" />
-      <Hint compact kind="repeat" />
+    <div className={styles.preview} inert>
+      <div className={surface.tooltip}>북마크</div>
+      <div className={styles.row}>
+        <span className={surface.tipTrigger}>
+          <Bell size={20} />
+        </span>
+        <span className={surface.tipTrigger}>
+          <Bookmark size={20} />
+        </span>
+        <span className={surface.tipTrigger}>
+          <Repeat size={20} />
+        </span>
+      </div>
     </div>
   )
 }

@@ -71,37 +71,14 @@ function ArticleRows({
 }
 
 export function SkeletonPreview() {
-  const [loading, setLoading] = useState(true)
   return (
-    <Button
-      className={styles.reading}
-      type="button"
-      aria-label={loading ? "내용 보기" : "다시 불러오기"}
-      onClick={() => setLoading(!loading)}
-    >
-      {loading ? (
-        <>
-          <Skeleton asSpan className={styles.thumbnail} />
-          <span className={styles.lines}>
-            <Skeleton asSpan />
-            <Skeleton asSpan />
-          </span>
-        </>
-      ) : (
-        <>
-          <svg aria-hidden viewBox="0 0 64 64" className={styles.thumbnail}>
-            <rect width="64" height="64" fill="#c1d9f0" />
-            <circle cx="44" cy="18" r="7" fill="#fff8e2" />
-            <path d="M0 43 17 23 41 48 51 35 64 49V64H0Z" fill="#527a79" />
-          </svg>
-          <span className={styles.lines}>
-            <strong>산책</strong>
-            <span className={styles.date}>12월 1일</span>
-            <span className={styles.shortDate}>12.01</span>
-          </span>
-        </>
-      )}
-    </Button>
+    <div className={styles.reading}>
+      <Skeleton asSpan className={styles.thumbnail} />
+      <span className={styles.lines}>
+        <Skeleton asSpan />
+        <Skeleton asSpan />
+      </span>
+    </div>
   )
 }
 
@@ -215,27 +192,12 @@ export function SkeletonExamples() {
 }
 
 export function EmptyStatePreview() {
-  const [saved, setSaved] = useState(false)
   return (
     <Empty className={styles.compact}>
       <EmptyMedia>
-        <Bookmark
-          size={22}
-          fill={saved ? "currentColor" : "none"}
-          aria-hidden
-        />
+        <Bookmark size={22} aria-hidden />
       </EmptyMedia>
-      <EmptyTitle role="status">
-        {saved ? "겨울 산책" : "저장한 글이 없어요"}
-      </EmptyTitle>
-      <Button
-        type="button"
-        size="sm"
-        variant="weak"
-        onClick={() => setSaved(!saved)}
-      >
-        {saved ? "저장 취소" : "첫 글 저장"}
-      </Button>
+      <EmptyTitle>저장한 글이 없어요</EmptyTitle>
     </Empty>
   )
 }
