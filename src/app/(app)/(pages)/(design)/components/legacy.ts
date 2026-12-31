@@ -26,6 +26,21 @@ export function redirectLegacy(path: string): never {
       redirect(`${catalog[owner].href}#navigation`)
     }
   }
+  const information = path.match(
+    /^\/components\/(?:view\/)?(avatar-group|chip|item-card|item-card-group)$/
+  )
+  if (information) {
+    const owner = entries.find(({ slug }) => slug === information[1])?.owner
+    if (owner && isComponentId(owner)) {
+      const section =
+        information[1] === "chip"
+          ? "example"
+          : information[1] === "item-card"
+            ? "usage"
+            : "navigation"
+      redirect(`${catalog[owner].href}#${section}`)
+    }
+  }
   if (!retired.has(path)) notFound()
   redirect("/components")
 }

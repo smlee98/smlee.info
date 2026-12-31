@@ -22,6 +22,12 @@ import {
 } from "../controls"
 import { Segment } from "../segment/toggle-group"
 import { saveDelay } from "../state"
+import { CarouselPreview } from "./carousel-examples"
+import {
+  FileTreePreview,
+  ListViewPreview,
+  TimelinePreview,
+} from "./collection-examples"
 import styles from "./demo.module.css"
 import { AccordionPreview, CommandPreview } from "./discovery-examples"
 import {
@@ -30,6 +36,7 @@ import {
   TooltipPreview,
 } from "./floating-examples"
 import { MeterPreview, ProgressBarPreview } from "./gauge-examples"
+import { AvatarPreview, BadgePreview, CardPreview } from "./identity-examples"
 import { EmptyStatePreview, SkeletonPreview } from "./loading-examples"
 import { AlertPreview, ToastPreview } from "./notice-examples"
 import { ModalPreview, SheetPreview } from "./panel-examples"
@@ -222,6 +229,20 @@ function Preview({ id }: { id: ComponentId }) {
       return <PopoverPreview />
     case "tooltip":
       return <TooltipPreview />
+    case "avatar":
+      return <AvatarPreview />
+    case "badge":
+      return <BadgePreview />
+    case "card":
+      return <CardPreview />
+    case "list-view":
+      return <ListViewPreview />
+    case "timeline":
+      return <TimelinePreview />
+    case "carousel":
+      return <CarouselPreview />
+    case "file-tree":
+      return <FileTreePreview />
   }
 }
 

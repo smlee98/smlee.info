@@ -16,11 +16,17 @@ import shared from "../guide/article.module.css"
 import { DocumentShell } from "../guide/guide"
 import { documents } from "../guide/topics"
 import { ButtonExamples } from "./button-examples"
+import { CarouselExamples } from "./carousel-examples"
 import {
   CheckboxExamples,
   RadioExamples,
   SegmentExamples,
 } from "./choice-examples"
+import {
+  FileTreeExamples,
+  ListViewExamples,
+  TimelineExamples,
+} from "./collection-examples"
 import { Demo } from "./demo"
 import { AccordionExamples, CommandExamples } from "./discovery-examples"
 import {
@@ -35,6 +41,11 @@ import {
   TooltipExamples,
 } from "./floating-examples"
 import { MeterExamples, ProgressBarExamples } from "./gauge-examples"
+import {
+  AvatarExamples,
+  BadgeExamples,
+  CardExamples,
+} from "./identity-examples"
 import { EmptyStateExamples, SkeletonExamples } from "./loading-examples"
 import { AlertExamples, ToastExamples } from "./notice-examples"
 import styles from "./page.module.css"
@@ -223,10 +234,55 @@ const sections = {
     { id: "usage", title: "표시 위치" },
     inputSection,
   ],
+  avatar: [
+    { id: "example", title: "프로필 이미지" },
+    { id: "usage", title: "이미지가 없을 때" },
+    { id: "navigation", title: "참여자 모음" },
+    inputSection,
+  ],
+  badge: [
+    { id: "example", title: "상태 표시" },
+    { id: "usage", title: "알림 개수" },
+    { id: "navigation", title: "표시 한도" },
+    inputSection,
+  ],
+  card: [
+    { id: "example", title: "기본 카드" },
+    { id: "usage", title: "문서 미리보기" },
+    { id: "navigation", title: "카드 선택" },
+    inputSection,
+  ],
+  "list-view": [
+    { id: "example", title: "한 명 선택" },
+    { id: "usage", title: "여러 명 선택" },
+    { id: "navigation", title: "검색과 선택 유지" },
+    inputSection,
+  ],
+  timeline: [
+    { id: "example", title: "시간 순서" },
+    { id: "usage", title: "세부 기록" },
+    { id: "navigation", title: "진행 상태" },
+    inputSection,
+  ],
+  carousel: [
+    { id: "example", title: "풍경 넘기기" },
+    { id: "usage", title: "미리보기로 이동" },
+    { id: "navigation", title: "글로 읽기" },
+    inputSection,
+  ],
+  "file-tree": [
+    { id: "example", title: "폴더 탐색" },
+    { id: "usage", title: "파일 선택" },
+    { id: "navigation", title: "빈 폴더와 접근 제한" },
+    inputSection,
+  ],
 }
 
 const feedbackIds = new Set<ComponentId>(
   componentGroups.find(({ title }) => title === "피드백")?.ids
+)
+const informationIds = new Set<ComponentId>(
+  componentGroups.find(({ title }) => title === "정보 표현")?.ids
 )
 
 const groups = componentGroups.map(({ title, ids }) => ({
@@ -406,6 +462,48 @@ const usage = {
       "아이콘에 포인터를 올리거나 Tab으로 초점을 옮겨 설명을 읽어요. 터치 화면에서는 길게 눌러요. Esc로 닫아요.",
     guide: documents.accessibility,
   },
+  avatar: {
+    Examples: AvatarExamples,
+    input:
+      "프로필 이미지나 이름을 누르면 참여자 정보를 볼 수 있어요. Tab으로 이동한 뒤 Enter로 열어요.",
+    guide: documents.state,
+  },
+  badge: {
+    Examples: BadgeExamples,
+    input:
+      "알림 수는 버튼을 누를 때 바뀌어요. Tab으로 ‘모두 읽음’에 초점을 맞추고 Enter를 눌러 보세요.",
+    guide: documents.state,
+  },
+  card: {
+    Examples: CardExamples,
+    input:
+      "Tab으로 카드 안의 버튼에 초점을 옮긴 뒤 Enter나 Space로 실행해요. 터치로는 원하는 항목을 눌러요.",
+    guide: documents.accessibility,
+  },
+  "list-view": {
+    Examples: ListViewExamples,
+    input:
+      "항목을 누르거나 키보드로 선택해요. 검색으로 목록이 좁아져도 선택한 사람은 유지돼요.",
+    guide: documents.accessibility,
+  },
+  timeline: {
+    Examples: TimelineExamples,
+    input:
+      "기록을 누르거나 Tab으로 이동해 Enter를 누르면 상세 내용을 살펴볼 수 있어요.",
+    guide: documents.state,
+  },
+  carousel: {
+    Examples: CarouselExamples,
+    input:
+      "좌우로 밀거나 방향키를 눌러 한 장씩 넘겨요. Home과 End는 처음과 마지막으로 이동하고, 끌다가 Esc를 누르면 제자리에 돌아와요.",
+    guide: documents.motion,
+  },
+  "file-tree": {
+    Examples: FileTreeExamples,
+    input:
+      "위아래 방향키로 항목을 이동하고 좌우 방향키로 폴더를 접거나 펼쳐요. Enter로 파일을 선택해요.",
+    guide: documents.accessibility,
+  },
 }
 
 function normalize(text: string) {
@@ -470,6 +568,7 @@ function Gallery({ query = "" }: { query?: string }) {
             <div
               className={styles.preview}
               data-feedback={feedbackIds.has(id) || undefined}
+              data-information={informationIds.has(id) || undefined}
             >
               <Demo id={id} />
             </div>

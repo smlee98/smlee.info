@@ -88,6 +88,29 @@
   background: light-dark(#edf0f4, #2f3742);
 }
 
+.preview:has([data-slot="carousel"]) {
+  padding: 0;
+}
+
+.preview:has(
+  [data-slot="badge"],
+  [data-slot="card"],
+  [data-slot="list-view"],
+  [data-slot="timeline"],
+  [data-slot="file-tree"]
+) {
+  padding-block: 8px;
+}
+
+.preview:has([data-slot="card"]) {
+  min-height: max(134px, 7.5rem + 16px);
+  padding-inline: clamp(6px, (100% - 10rem - 40px) / 2, 18px);
+}
+
+.preview:has([data-slot="timeline"]) {
+  min-height: max(134px, 3.75rem + 74px);
+}
+
 .preview[data-feedback] {
   min-height: max(120px, 6.5rem + 36px);
 }
@@ -153,6 +176,11 @@
 @container (min-width: 25rem) {
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .preview[data-information] {
+    --preview-height: max(136px, 7.5rem + 16px);
+    min-height: var(--preview-height);
   }
 }
 

@@ -22,6 +22,18 @@ export const componentGroups = [
     title: "오버레이",
     ids: ["modal", "sheet", "dropdown", "popover", "tooltip"],
   },
+  {
+    title: "정보 표현",
+    ids: [
+      "avatar",
+      "badge",
+      "card",
+      "list-view",
+      "timeline",
+      "carousel",
+      "file-tree",
+    ],
+  },
 ] as const
 
 export type ComponentId = (typeof componentGroups)[number]["ids"][number]
@@ -298,6 +310,84 @@ export const catalog = {
     description: "아이콘이나 버튼의 기능을 짧게 설명할 때 써요.",
     href: "/components/view/tooltip",
     keywords: ["도구 설명", "아이콘 설명", "tool tip"],
+  },
+  avatar: {
+    title: "Avatar",
+    name: "아바타",
+    caption: "참여자를 구별해요.",
+    description: "프로필 이미지나 이름으로 참여자를 구별할 때 써요.",
+    href: "/components/view/avatar",
+    keywords: [
+      "프로필",
+      "프로필 이미지",
+      "참여자",
+      "avatar-group",
+      "AvatarGroup",
+    ],
+  },
+  badge: {
+    title: "Badge",
+    name: "배지",
+    caption: "상태와 개수를 알려줘요.",
+    description: "새 소식 개수나 처리 상태를 짧게 표시할 때 써요.",
+    href: "/components/view/badge",
+    keywords: ["뱃지", "상태", "개수", "chip", "칩"],
+  },
+  card: {
+    title: "Card",
+    name: "카드",
+    caption: "한 항목의 내용을 요약해요.",
+    description: "문서나 자료에서 중요한 내용과 관련 동작을 묶을 때 써요.",
+    href: "/components/view/card",
+    keywords: [
+      "문서 카드",
+      "item-card",
+      "ItemCard",
+      "item-card-group",
+      "ItemCardGroup",
+    ],
+  },
+  "list-view": {
+    title: "List View",
+    name: "목록",
+    caption: "목록에서 사람을 골라요.",
+    description: "여러 사람을 검색하고 한 명 또는 여러 명을 선택할 때 써요.",
+    href: "/components/view/list-view",
+    keywords: [
+      "리스트",
+      "목록 선택",
+      "ListView",
+      "list-view",
+      "담당자",
+      "참석자",
+    ],
+  },
+  timeline: {
+    title: "Timeline",
+    name: "타임라인",
+    caption: "변경 이력을 순서대로 봐요.",
+    description:
+      "시간 순서대로 사건을 살펴보고 변경 이유와 진행 상태를 확인할 때 써요.",
+    href: "/components/view/timeline",
+    keywords: ["이력", "진행 상태", "시간 순서"],
+  },
+  carousel: {
+    title: "Carousel",
+    name: "캐러셀",
+    caption: "그림이나 글을 넘겨 봐요.",
+    description:
+      "그림이나 글을 한 장씩 넘기며 현재 순서와 제목을 확인할 때 써요.",
+    href: "/components/view/carousel",
+    keywords: ["슬라이드", "풍경 넘기기", "일러스트", "미리보기", "갤러리"],
+  },
+  "file-tree": {
+    title: "File Tree",
+    name: "파일 트리",
+    caption: "폴더에서 파일을 찾아요.",
+    description:
+      "폴더의 구조를 따라 문서를 찾거나 필요한 파일을 선택할 때 써요.",
+    href: "/components/view/file-tree",
+    keywords: ["파일", "폴더", "문서", "FileTree", "file-tree", "트리"],
   },
 } as const
 

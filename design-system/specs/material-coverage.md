@@ -99,9 +99,9 @@
 | [card](../../src/features/smlee/examples/card.tsx)           | 자료 요약과 보관 버튼의 경계를 분명하게 유지해요.                                       |
 | [resizable](../../src/features/smlee/examples/resizable.tsx) | 영역을 나누는 선과 끌 수 있는 위치를 명확히 표시해요.                                   |
 | [toolbar](../../src/features/smlee/examples/toolbar.tsx)     | 본문에 붙은 도구는 기본형을 써요. 콘텐츠 위에 떠 있는 도구 묶음은 배경을 별도 검토해요. |
-| [avatar](../../src/features/smlee/examples/avatar.tsx)       | 사진과 이름의 윤곽을 유지해 참여자를 구별해요.                                          |
+| [avatar](../../src/features/smlee/examples/avatar.tsx)       | 프로필 이미지와 이름의 윤곽을 유지해 참여자를 구별해요.                                 |
 | [badge](../../src/features/smlee/examples/badge.tsx)         | 작은 숫자와 상태 문구가 읽히도록 단색 면을 써요.                                        |
-| [carousel](../../src/features/smlee/examples/carousel.tsx)   | 장면과 현재 위치 표시를 구별하고 사진 위 버튼은 대비를 확인해요.                        |
+| [carousel](../../src/features/smlee/examples/carousel.tsx)   | 그림 위에 단색 버튼을 놓고 현재 순서는 숫자와 미리보기 아래 선으로 표시해요.            |
 | [list-view](../../src/features/smlee/examples/list-view.tsx) | 선택한 행을 구분하면서 이름과 부가 정보의 정렬을 유지해요.                              |
 | [file-tree](../../src/features/smlee/examples/file-tree.tsx) | 들여쓰기와 펼침 기호로 폴더의 깊이를 보여줘요.                                          |
 | [map](../../src/features/smlee/examples/map.tsx)             | 지도 위의 조작 버튼은 위치와 배경 대비를 따로 검토해요.                                 |
