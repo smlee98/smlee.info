@@ -1,0 +1,80 @@
+.smlee-block-reauth {
+  display: grid;
+  gap: var(--smlee-space-inset);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--smlee-text-primary);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.smlee-block-reauth :where(h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+.smlee-block-reauth :where(h2) {
+  font-size: var(--smlee-type-title-size);
+  line-height: var(--smlee-type-title-line);
+  letter-spacing: var(--smlee-type-title-tracking);
+  font-weight: var(--smlee-type-title-weight);
+}
+.smlee-block-reauth :where(h3) {
+  font-size: var(--smlee-type-body-size);
+  font-weight: 700;
+}
+:where(.smlee-block-reauth) :where(button, input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+}
+.smlee-block-reauth :where(button:not([role="checkbox"], [role="radio"])) {
+  cursor: pointer;
+  min-height: var(--smlee-size-target);
+}
+:where(.smlee-block-reauth) :where(button:disabled) {
+  cursor: not-allowed;
+  opacity: var(--smlee-alpha-disabled);
+}
+.smlee-block-reauth
+  :where(
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible
+  ) {
+  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);
+  outline-offset: 3px;
+}
+
+.smlee-block-reauth {
+  max-width: 420px;
+  margin: auto;
+  padding: var(--smlee-space-related);
+  border-radius: var(--smlee-radius-panel);
+  background: var(--smlee-surface-base);
+  box-shadow: var(--smlee-shadow-dialog);
+}
+.smlee-block-reauth-name {
+  display: flex;
+  align-items: center;
+  gap: var(--smlee-space-inline);
+}
+.smlee-block-reauth-name svg {
+  color: var(--smlee-action-primary);
+  flex-shrink: 0;
+}
+.smlee-block-reauth-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--smlee-space-inline);
+}
+.smlee-block-reauth-controls button {
+  min-height: var(--smlee-size-primary);
+}
+@container (width < 480px) {
+  .smlee-block-reauth {
+    padding: var(--smlee-space-inset);
+  }
+  .smlee-block-reauth-controls {
+    grid-template-columns: 1fr;
+  }
+}

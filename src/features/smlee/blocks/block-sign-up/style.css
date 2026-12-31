@@ -1,0 +1,265 @@
+.smlee-block-sign-up {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 438px;
+  margin: auto;
+  padding: clamp(20px, 5.8cqw, 32px);
+  gap: 20px;
+  background: var(--smlee-surface-base);
+  color: var(--smlee-text-primary);
+  border-radius: var(--smlee-radius-panel);
+  box-shadow:
+    0 1px 0 var(--smlee-border-divide),
+    0 8px 30px color-mix(in srgb, var(--smlee-overlay-scrim) 6%, transparent);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.smlee-block-sign-up :where(h2, h3, p, fieldset, legend) {
+  margin: 0;
+}
+.smlee-block-sign-up h2 {
+  font-size: 24px;
+  font-weight: 770;
+  line-height: 1.34;
+  letter-spacing: -0.035em;
+}
+.smlee-block-sign-up h3 {
+  font-size: 17px;
+  font-weight: 720;
+  line-height: 1.5;
+}
+.smlee-block-sign-up :where(button, input, textarea) {
+  font: inherit;
+  min-width: 0;
+}
+.smlee-block-sign-up :where(button:not([role="checkbox"], [role="radio"])) {
+  cursor: pointer;
+  min-height: 48px;
+}
+.smlee-block-sign-up :where(button:disabled) {
+  cursor: not-allowed;
+}
+.smlee-block-sign-up
+  :where(button:focus-visible, input:focus-visible, textarea:focus-visible) {
+  outline: 3px solid var(--smlee-border-focus);
+  outline-offset: 3px;
+}
+.smlee-block-sign-up :where(.smlee-input-field, .smlee-stack) {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.smlee-block-sign-up .smlee-input-field {
+  gap: 6px;
+}
+.smlee-block-sign-up .smlee-input-field label,
+.smlee-block-sign-up .smlee-label {
+  font-size: 15px;
+  font-weight: 670;
+  line-height: 22px;
+}
+.smlee-block-sign-up .smlee-input-wrap,
+.smlee-block-sign-up input.smlee-input {
+  min-height: 48px;
+  border: 1px solid var(--smlee-border-divide);
+  background: var(--smlee-surface-canvas);
+  border-radius: 12px;
+  padding-inline: 14px;
+  font-size: 16px;
+}
+.smlee-block-sign-up .smlee-input-wrap:has(:focus-visible),
+.smlee-block-sign-up input.smlee-input:focus-visible {
+  outline: 2px solid var(--smlee-border-focus);
+  outline-offset: 0;
+  background: var(--smlee-surface-base);
+}
+.smlee-block-sign-up .smlee-input-wrap:has([aria-invalid="true"]) {
+  border-color: var(--smlee-status-error);
+}
+.smlee-block-sign-up .smlee-input-wrap :is(input, textarea):focus-visible {
+  outline: none;
+}
+.smlee-block-sign-up
+  .smlee-input-hint:has(output:empty):not(:has(small, span)) {
+  display: none;
+}
+.smlee-block-sign-up :is(.smlee-action, .smlee-button-main) {
+  min-height: 52px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 720;
+}
+.smlee-block-sign-up :is(.smlee-action, .smlee-button-main):disabled {
+  background: var(--smlee-surface-quiet);
+  color: var(--smlee-text-secondary);
+  opacity: 1;
+}
+.smlee-block-sign-up .smlee-secondary {
+  background: var(--smlee-surface-canvas);
+  font-size: 15px;
+  min-height: 48px;
+  border-radius: 12px;
+}
+.smlee-block-sign-up .smlee-error {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.smlee-block-sign-up .smlee-muted {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.smlee-block-sign-up-example {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: auto;
+}
+.smlee-block-sign-up-example > p {
+  max-width: 438px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--smlee-text-secondary);
+}
+@container (width < 390px) {
+  .smlee-block-sign-up {
+    padding: 18px;
+    gap: 16px;
+    border-radius: 18px;
+  }
+  .smlee-block-sign-up h2 {
+    font-size: 21px;
+  }
+  .smlee-block-sign-up .smlee-input-wrap,
+  .smlee-block-sign-up input.smlee-input {
+    padding-inline: 12px;
+  }
+}
+
+.smlee-block-sign-up header p {
+  margin-top: 5px;
+}
+.smlee-block-sign-up form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.smlee-block-sign-up form > .smlee-stack {
+  gap: 14px;
+}
+.smlee-block-sign-up-field {
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 670;
+  line-height: 22px;
+}
+.smlee-block-sign-up-field input {
+  font-weight: 500;
+}
+.smlee-block-sign-up-field input::placeholder {
+  color: var(--smlee-text-secondary);
+  font-size: 15px;
+}
+.smlee-block-sign-up-valid {
+  font-size: 13px;
+  color: var(--smlee-status-success);
+}
+.smlee-block-sign-up-terms {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.smlee-block-sign-up-terms > .smlee-checkbox {
+  border-block: 1px solid var(--smlee-border-divide);
+  font-size: 16px;
+  font-weight: 720;
+}
+.smlee-block-sign-up-terms fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.smlee-block-sign-up-terms legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.smlee-block-sign-up-terms .smlee-checkbox {
+  min-height: 48px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 15px;
+}
+.smlee-block-sign-up-terms .smlee-checkbox-box {
+  margin-top: 0;
+}
+.smlee-block-sign-up-term {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+}
+.smlee-block-sign-up-term > button {
+  width: 44px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  color: var(--smlee-text-secondary);
+  padding: 0;
+}
+.smlee-block-sign-up-term > button:hover {
+  color: var(--smlee-action-primary);
+}
+.smlee-block-sign-up-example aside {
+  max-width: 438px;
+  padding: 20px;
+  background: var(--smlee-surface-base);
+  border-radius: 16px;
+}
+@container (width < 390px) {
+  .smlee-block-sign-up form {
+    gap: 16px;
+  }
+  .smlee-block-sign-up-terms .smlee-checkbox {
+    font-size: 14px;
+    gap: 8px;
+  }
+  .smlee-block-sign-up-term > button {
+    width: 32px;
+  }
+  .smlee-block-sign-up-field input::placeholder {
+    font-size: 14px;
+  }
+}
+
+.smlee-block-sign-up-secret {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.smlee-block-sign-up-secret input.smlee-input {
+  padding-right: 50px;
+}
+.smlee-block-sign-up-secret button {
+  position: absolute;
+  inset-inline-end: 0;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  color: var(--smlee-text-secondary);
+}
+.smlee-block-sign-up-secret button:hover {
+  color: var(--smlee-action-primary);
+}

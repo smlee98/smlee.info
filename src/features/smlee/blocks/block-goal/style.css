@@ -1,0 +1,89 @@
+.smlee-block-goal {
+  display: grid;
+  gap: var(--smlee-space-inset);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--smlee-text-primary);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.smlee-block-goal :where(h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+.smlee-block-goal :where(h2) {
+  font-size: var(--smlee-type-title-size);
+  line-height: var(--smlee-type-title-line);
+  letter-spacing: var(--smlee-type-title-tracking);
+  font-weight: var(--smlee-type-title-weight);
+}
+.smlee-block-goal :where(h3) {
+  font-size: var(--smlee-type-body-size);
+  font-weight: 700;
+}
+:where(.smlee-block-goal) :where(button, input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+}
+.smlee-block-goal :where(button:not([role="checkbox"], [role="radio"])) {
+  cursor: pointer;
+  min-height: var(--smlee-size-target);
+}
+:where(.smlee-block-goal) :where(button:disabled) {
+  cursor: not-allowed;
+  opacity: var(--smlee-alpha-disabled);
+}
+.smlee-block-goal
+  :where(
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible
+  ) {
+  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);
+  outline-offset: 3px;
+}
+
+.smlee-block-goal {
+  max-width: 560px;
+  margin: auto;
+  gap: var(--smlee-space-related);
+}
+.smlee-block-goal-overview {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--smlee-space-inline);
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+.smlee-block-goal-overview strong {
+  display: block;
+  font-size: var(--smlee-type-heading-size);
+}
+.smlee-block-goal-rate {
+  color: var(--smlee-action-primary);
+  font-size: var(--smlee-type-display-size);
+  font-weight: var(--smlee-type-display-weight);
+  line-height: var(--smlee-type-display-line);
+}
+.smlee-block-goal > .smlee-row {
+  justify-content: flex-end;
+}
+@container (width < 480px) {
+  .smlee-block-goal-rate {
+    font-size: var(--smlee-type-heading-size);
+  }
+}
+.smlee-block-goal {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+}
+.smlee-block-goal .smlee-number-field {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.smlee-block-goal .smlee-number-field input {
+  width: 100%;
+}

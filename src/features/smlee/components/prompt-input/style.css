@@ -1,0 +1,25 @@
+.smlee-prompt-input {
+  display: grid;
+  gap: 14px;
+}
+.smlee-prompt-input textarea {
+  width: 100%;
+  min-height: 96px;
+  max-height: 220px;
+  resize: vertical;
+  background: var(--smlee-surface-canvas);
+  border: 1px solid var(--smlee-border-input);
+  color: var(--smlee-text-primary);
+  padding: 14px;
+  border-radius: 14px;
+}
+.smlee-prompt-input span {
+  overflow-wrap: anywhere;
+}
+.smlee-prompt-input select {
+  min-width: 0;
+  max-width: 100%;
+}
+.smlee-prompt-input button {
+  min-height: 48px;
+}

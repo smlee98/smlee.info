@@ -1,0 +1,80 @@
+.smlee-block-sharing {
+  display: grid;
+  gap: var(--smlee-space-inset);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--smlee-text-primary);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.smlee-block-sharing :where(h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+.smlee-block-sharing :where(h2) {
+  font-size: var(--smlee-type-title-size);
+  line-height: var(--smlee-type-title-line);
+  letter-spacing: var(--smlee-type-title-tracking);
+  font-weight: var(--smlee-type-title-weight);
+}
+.smlee-block-sharing :where(h3) {
+  font-size: var(--smlee-type-body-size);
+  font-weight: 700;
+}
+:where(.smlee-block-sharing) :where(button, input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+}
+.smlee-block-sharing :where(button:not([role="checkbox"], [role="radio"])) {
+  cursor: pointer;
+  min-height: var(--smlee-size-target);
+}
+:where(.smlee-block-sharing) :where(button:disabled) {
+  cursor: not-allowed;
+  opacity: var(--smlee-alpha-disabled);
+}
+.smlee-block-sharing
+  :where(
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible
+  ) {
+  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);
+  outline-offset: 3px;
+}
+
+.smlee-block-sharing-picker {
+  display: grid;
+  gap: var(--smlee-space-inset);
+}
+.smlee-block-sharing-person {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: center;
+  min-height: var(--smlee-row-base);
+  border-bottom: 1px solid var(--smlee-border-divide);
+  gap: var(--smlee-space-inline);
+}
+.smlee-block-sharing-person button {
+  border: none;
+  background: transparent;
+  color: var(--smlee-action-primary);
+}
+.smlee-block-sharing-link {
+  display: flex;
+  gap: var(--smlee-space-inset);
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: var(--smlee-space-inset);
+  background: var(--smlee-surface-canvas);
+  border-radius: var(--smlee-radius-control);
+}
+@container (width >= 790px) {
+  .smlee-block-sharing-picker {
+    grid-template-columns: minmax(0, 1fr) 180px auto;
+    align-items: end;
+  }
+}

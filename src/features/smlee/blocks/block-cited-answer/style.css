@@ -1,0 +1,71 @@
+.smlee-block-cited-answer {
+  display: grid;
+  gap: var(--smlee-space-inset);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--smlee-text-primary);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.smlee-block-cited-answer :where(h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+.smlee-block-cited-answer :where(h2) {
+  font-size: var(--smlee-type-title-size);
+  line-height: var(--smlee-type-title-line);
+  letter-spacing: var(--smlee-type-title-tracking);
+  font-weight: var(--smlee-type-title-weight);
+}
+.smlee-block-cited-answer :where(h3) {
+  font-size: var(--smlee-type-body-size);
+  font-weight: 700;
+}
+:where(.smlee-block-cited-answer) :where(button, input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+}
+.smlee-block-cited-answer
+  :where(button:not([role="checkbox"], [role="radio"])) {
+  cursor: pointer;
+  min-height: var(--smlee-size-target);
+}
+:where(.smlee-block-cited-answer) :where(button:disabled) {
+  cursor: not-allowed;
+  opacity: var(--smlee-alpha-disabled);
+}
+.smlee-block-cited-answer
+  :where(
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible
+  ) {
+  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);
+  outline-offset: 3px;
+}
+
+.smlee-block-cited-answer-text {
+  line-height: 1.85;
+}
+.smlee-block-cited-answer-text button {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  width: var(--smlee-size-target);
+  border: 0;
+  background: transparent;
+  color: var(--smlee-action-primary);
+  font-weight: 700;
+}
+.smlee-block-cited-answer-text button[aria-expanded="true"] {
+  background: var(--smlee-action-selected);
+  border-radius: var(--smlee-radius-small);
+}
+@container (width >= 790px) {
+  .smlee-block-cited-answer {
+    grid-template-columns: 1fr 360px;
+    gap: var(--smlee-space-group);
+  }
+}

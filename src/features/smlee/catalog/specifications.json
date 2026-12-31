@@ -1,0 +1,6946 @@
+{
+  "button": {
+    "anatomy": [
+      "기능 기호",
+      "행동 이름",
+      "진행 표시"
+    ],
+    "variants": "주요 행동은 채움형, 복사와 닫기는 기호형, 형식 변경은 분할형이에요.",
+    "sizes": "도구 36px, 기본 46px, 완료 54px, 터치 영역 48×48px 이상이에요.",
+    "states": "처리 중 폭을 유지하고 진행 표시를 넣어요. 실패하면 재시도 이유를 남겨요.",
+    "tokens": [
+      "size.primary",
+      "size.target",
+      "radius.control",
+      "action.primary",
+      "action.pressed",
+      "duration.press",
+      "state.loading"
+    ],
+    "interaction": "안에서 놓으면 실행해요. 밖으로 끌어 취소하거나 분할 메뉴에서 형식만 바꿔요.",
+    "motion": "95ms 동안 누른 면을 어둡게 하고 놓으면 복원해요.",
+    "accessibility": "기호에 행동 이름을 부여해요. Enter와 Space를 지원하고 처리 중 aria-busy를 알려요.",
+    "responsive": "좁으면 완료 버튼이 한 줄을 채워요. 넓으면 보조 동작을 오른쪽에 둬요.",
+    "direction": "진행 표시는 왼쪽 기호 자리를 써서 동사의 중심을 지켜요.",
+    "showcase": "사진 8장을 한 장으로 저장해요. 화살표를 눌러 파일 형식을 바꿔 보세요.",
+    "acceptance": "형식만 고르면 전송은 0회예요. 연속 입력에도 전송과 완료 알림은 한 번이고 폭이 유지돼요.",
+    "related": [
+      "dropdown",
+      "toast"
+    ],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "onPress",
+        "type": "() => void | Promise<void>",
+        "description": "행동 실행",
+        "fallback": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "description": "조작 제한",
+        "fallback": "false"
+      },
+      {
+        "name": "icon",
+        "type": "ReactNode",
+        "description": "행동 기호",
+        "fallback": "없음"
+      },
+      {
+        "name": "options",
+        "type": "{label: string, onSelect: () => void}[]",
+        "description": "분할 메뉴의 추가 행동",
+        "fallback": "빈 목록"
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "description": "오류 문구",
+        "fallback": "없음"
+      }
+    ]
+  },
+  "toggle-button": {
+    "anatomy": [
+      "대상 기호",
+      "이름",
+      "선택 표시"
+    ],
+    "variants": "단독형은 즐겨찾기에, 묶음형은 정렬 방식처럼 하나를 고를 때 써요.",
+    "sizes": "기호 21px, 표시 면 36px, 터치 영역 48px이에요.",
+    "states": "선택한 기호는 채우고 해제하면 윤곽만 남겨요. 저장 실패 시 직전 상태를 복원해요.",
+    "tokens": [
+      "icon.control",
+      "action.selected",
+      "action.primary",
+      "state.pressed",
+      "duration.change"
+    ],
+    "interaction": "다시 눌러 해제해요. 단일 선택 묶음에서는 새 항목을 고르면 이전 선택을 풀어요.",
+    "motion": "210ms 동안 기호 안쪽부터 채워요. 다시 누르면 중간부터 반대로 움직여요.",
+    "accessibility": "aria-pressed로 상태를 알려요. 묶음은 방향키로 이동하고 Space로 선택해요.",
+    "responsive": "좁은 도구 모음은 기호만 보여요. 넓으면 이름과 단축키를 덧붙여요.",
+    "direction": "선택 전후에 기호 외곽과 라벨 위치가 그대로 남아요.",
+    "showcase": "악보 보기에서 한 줄 보기를 두 줄 보기로 전환한 뒤 악보를 보관해요.",
+    "acceptance": "보기 방식은 항상 하나만 선택돼요. 보관을 취소해도 줄 수와 스크롤 위치는 유지돼요.",
+    "related": [
+      "toolbar",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "pressed",
+        "type": "boolean",
+        "description": "눌림 상태",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(pressed: boolean) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "description": "조작 제한",
+        "fallback": "false"
+      },
+      {
+        "name": "icon",
+        "type": "ReactNode",
+        "description": "행동 기호",
+        "fallback": "없음"
+      }
+    ]
+  },
+  "emoji-reaction-button": {
+    "anatomy": [
+      "반응 기호",
+      "참여 인원",
+      "반응 추가"
+    ],
+    "variants": "이미 있는 반응은 바로 누르고 새 반응은 검색창에서 찾아요.",
+    "sizes": "기호 21px, 반응 줄 48px, 검색 목록 62px이에요.",
+    "states": "내 반응은 체크와 배경으로 구별해요. 실패하면 수와 선택을 함께 되돌려요.",
+    "tokens": [
+      "icon.control",
+      "row.base",
+      "action.selected",
+      "duration.change",
+      "status.error"
+    ],
+    "interaction": "반응을 누르면 인원이 한 명 늘어요. 다시 누르면 줄고 0명이 되면 항목을 접어요.",
+    "motion": "210ms 동안 바뀐 숫자 자리만 증감 방향으로 이동해요. 검색 결과는 즉시 바꿔요.",
+    "accessibility": "기호 이름과 인원, 내 선택을 읽어요. Esc로 닫고 추가 버튼으로 돌아와요.",
+    "responsive": "좁으면 반응을 다음 줄로 넘겨요. 넓으면 글 옆에 선택 목록을 펼쳐요.",
+    "direction": "기호와 인원 사이를 8px 띄워 한 묶음으로 읽히게 해요.",
+    "showcase": "동료의 첫 공연 소식에 박수를 검색해 기존 3명에 합류하고 취소해요.",
+    "acceptance": "인원은 3명에서 4명으로 바뀌었다가 3명으로 돌아와요. 다시 열면 박수의 이름을 읽을 수 있어요.",
+    "related": [
+      "popover",
+      "search-field"
+    ],
+    "props": [
+      {
+        "name": "reactions",
+        "type": "{emoji: string, count: number, mine: boolean}[]",
+        "description": "반응별 수와 선택 여부",
+        "fallback": ""
+      },
+      {
+        "name": "onToggle",
+        "type": "(emoji: string) => void",
+        "description": "전환 요청",
+        "fallback": ""
+      },
+      {
+        "name": "onSearch",
+        "type": "(query: string) => void",
+        "description": "검색 실행",
+        "fallback": "호출 없음"
+      }
+    ]
+  },
+  "checkbox": {
+    "anatomy": [
+      "선택 상자",
+      "항목 이름",
+      "보조 설명"
+    ],
+    "variants": "동의에는 상자형, 여러 날짜에는 버튼형, 전체 선택에는 부분 표시를 써요.",
+    "sizes": "상자 21px, 행 62px, 터치 영역 48px 이상이에요.",
+    "states": "일부 선택은 가로선, 전체 선택은 체크로 표시해요. 잠긴 항목은 변경에서 제외해요.",
+    "tokens": [
+      "icon.control",
+      "row.base",
+      "action.selected",
+      "state.selected",
+      "duration.change",
+      "duration.press"
+    ],
+    "interaction": "이름을 눌러도 선택돼요. 일부 상태에서 전체를 누르면 변경 가능한 항목을 모두 선택해요.",
+    "motion": "체크를 95ms에 그린 뒤 완료한 작업에만 210ms 안에 취소선을 이어요.",
+    "accessibility": "부분 선택은 aria-checked의 mixed 값으로 알리고 Space로 전환해요.",
+    "responsive": "좁으면 설명을 이름 아래로 내려요. 넓으면 수량을 오른쪽에 맞춰요.",
+    "direction": "하위 상자는 전체 상자보다 22px 안쪽에 두고 선택 개수를 범례에 붙여요.",
+    "showcase": "공연 준비물 4개 중 악보와 보면대를 고르고 전체 선택 후 악보만 빼요.",
+    "acceptance": "전체 표시가 가로선으로 돌아오고 3개가 남아요. 이름이 두 줄이어도 첫 줄에 상자가 맞아요.",
+    "related": [
+      "fieldset",
+      "toggle-button"
+    ],
+    "props": [
+      {
+        "name": "checked",
+        "type": "boolean",
+        "description": "선택 여부",
+        "fallback": ""
+      },
+      {
+        "name": "mixed",
+        "type": "boolean",
+        "description": "일부 선택 여부",
+        "fallback": "false"
+      },
+      {
+        "name": "onChange",
+        "type": "(checked: boolean) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "description": "조작 제한",
+        "fallback": "false"
+      },
+      {
+        "name": "completed",
+        "type": "boolean",
+        "description": "완료 여부",
+        "fallback": "false"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "description": "보충 설명",
+        "fallback": "없음"
+      },
+      {
+        "name": "requirement",
+        "type": "'required' | 'optional'",
+        "description": "약관 제목 앞에 필수 또는 선택을 표시해요.",
+        "fallback": "표시 안 함"
+      }
+    ]
+  },
+  "radio-group": {
+    "anatomy": [
+      "질문",
+      "선택 항목",
+      "선택 결과"
+    ],
+    "variants": "설명이 긴 조건은 세로형, 짧은 기간 비교는 가로 버튼형이에요.",
+    "sizes": "표시 지름 21px, 설명 포함 행 78px, 단순 행 62px이에요.",
+    "states": "선택한 항목에 안쪽 점과 굵은 이름을 써요. 품절 조건에는 이유를 붙여 잠가요.",
+    "tokens": [
+      "row.roomy",
+      "action.primary",
+      "text.secondary",
+      "state.disabled",
+      "duration.change"
+    ],
+    "interaction": "다른 항목을 고르면 기존 표시를 해제하고 계산 결과를 함께 갱신해요.",
+    "motion": "점은 즉시 바뀌고 결과의 변경된 수치만 210ms 동안 정착해요.",
+    "accessibility": "그룹 이름을 읽고 방향키로 활성 항목만 순회해요. Tab 한 번으로 그룹을 벗어나요.",
+    "responsive": "좁으면 한 열로 쌓고 넓으면 선택지를 한 줄에 놓아요.",
+    "direction": "가격과 기간을 같은 기준선에 맞추고 상세 설명을 바로 아래에 둬요.",
+    "showcase": "연습실 1시간권과 4시간권을 바꾸면서 시간당 비용과 결제 금액을 비교해요.",
+    "acceptance": "선택 점은 하나만 보여요. 4시간권이 32,000원이면 시간당 8,000원이 함께 표시돼요.",
+    "related": [
+      "fieldset",
+      "number-value"
+    ],
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "description": "현재 값",
+        "fallback": ""
+      },
+      {
+        "name": "options",
+        "type": "{id: string, label: string, note?: string, disabled?: boolean}[]",
+        "description": "선택지",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(id: string) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "layout",
+        "type": "'default' | 'trailing'",
+        "description": "선택 표시를 항목 앞이나 뒤에 배치해요.",
+        "fallback": "default"
+      },
+      {
+        "name": "hideLabel",
+        "type": "boolean",
+        "description": "화면에서 제목을 숨겨도 보조 기기에는 그룹 이름을 전달해요.",
+        "fallback": "false"
+      }
+    ]
+  },
+  "switch": {
+    "anatomy": [
+      "기능 이름",
+      "현재 상태",
+      "손잡이"
+    ],
+    "variants": "설정 행에는 설명을 붙이고 표에서는 열 제목과 행 이름으로 대상을 식별해요.",
+    "sizes": "트랙 46×26px, 손잡이 20px, 터치 영역 48×48px이에요.",
+    "states": "켜짐은 오른쪽과 켜짐 문구로 보여요. 저장 중 재입력을 막고 실패하면 복구해요.",
+    "tokens": [
+      "size.target",
+      "radius.control",
+      "action.primary",
+      "state.loading",
+      "duration.change"
+    ],
+    "interaction": "누르거나 반대쪽으로 끌어 전환해요. 중간에 취소하면 원래 위치로 돌아와요.",
+    "motion": "손잡이가 손끝을 따라가고 놓으면 210ms 안에 선택한 끝에 정착해요.",
+    "accessibility": "switch 역할과 켜짐 상태를 읽어요. Space로 전환하고 실패 뒤에도 초점을 유지해요.",
+    "responsive": "좁으면 설명이 두 줄로 감겨도 손잡이 폭을 보존해요. 넓으면 같은 열에 정렬해요.",
+    "direction": "손잡이 양쪽에 3px 여백을 두고 트랙 안쪽의 짧은 선으로 켜짐을 구별해요.",
+    "showcase": "도서관 좌석표에서 창가 7번의 예약 허용만 끄고 네트워크 실패를 재현해요.",
+    "acceptance": "7번만 원래 상태로 돌아와요. 다른 좌석의 상태와 표의 행 높이는 유지돼요.",
+    "related": [
+      "table",
+      "toast"
+    ],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "checked",
+        "type": "boolean",
+        "description": "선택 여부",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(checked: boolean) => Promise<void>",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "description": "조작 제한",
+        "fallback": "false"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "description": "보충 설명",
+        "fallback": "없음"
+      }
+    ]
+  },
+  "slider": {
+    "anatomy": [
+      "항목 이름",
+      "현재 수치",
+      "눈금",
+      "손잡이"
+    ],
+    "variants": "연속 조절은 양 끝만 표시하고 단계형은 고를 수 있는 위치에 눈금을 둬요.",
+    "sizes": "트랙 4px, 손잡이 22px, 터치 높이 48px이에요.",
+    "states": "조절 중 수치를 손잡이 위에 보여요. 취소하면 직전 값으로 돌아와요.",
+    "tokens": [
+      "size.target",
+      "stroke.active",
+      "action.primary",
+      "border.focus",
+      "state.dragging",
+      "duration.change"
+    ],
+    "interaction": "트랙을 누르거나 끌어요. 놓으면 가장 가까운 단계로 확정하고 Esc로 취소해요.",
+    "motion": "끌 때는 지연 없이 따라가고 놓은 뒤 남은 거리만 210ms 안에 좁혀요.",
+    "accessibility": "방향키로 한 단계씩 이동해요. Home과 End로 양 끝을 고르고 단위까지 읽어요.",
+    "responsive": "좁으면 수치를 이름 옆에 고정해요. 넓으면 눈금 옆에 결과 표본을 둬요.",
+    "direction": "선택 구간은 선의 굵기와 채움으로, 현재 위치는 손잡이 중앙선으로 보여요.",
+    "showcase": "지도 축척을 50%에서 150%까지 25%씩 바꾸면 같은 길의 표시 폭이 변해요.",
+    "acceptance": "끝까지 끌면 150%와 오른쪽 끝이 일치해요. 중간에 취소하면 확대율도 돌아와요.",
+    "related": [
+      "number-field",
+      "map"
+    ],
+    "props": [
+      {
+        "name": "value",
+        "type": "number",
+        "description": "현재 값",
+        "fallback": ""
+      },
+      {
+        "name": "min",
+        "type": "number",
+        "description": "허용 최솟값",
+        "fallback": ""
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "description": "허용 최댓값",
+        "fallback": ""
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "description": "조절 간격",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(value: number) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "onCommit",
+        "type": "(value: number) => void",
+        "description": "편집을 마친 값 확정",
+        "fallback": "호출 없음"
+      },
+      {
+        "name": "format",
+        "type": "(value: number) => string",
+        "description": "값의 표시 형식",
+        "fallback": "기본 숫자 표기"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      }
+    ]
+  },
+  "rating": {
+    "anatomy": [
+      "평가 질문",
+      "점수 기호",
+      "점수 설명"
+    ],
+    "variants": "입력형은 기호마다 선택할 수 있고 요약형은 평균과 평가 수를 보여줘요.",
+    "sizes": "입력 기호 26px, 대상 48px, 요약 기호 16px이에요.",
+    "states": "가리킨 점수는 윤곽으로, 확정한 점수는 채움과 숫자로 표시해요.포인터를 벗기면 미리보기 윤곽을 지워요.",
+    "tokens": [
+      "icon.large",
+      "icon.inline",
+      "state.readOnly",
+      "action.primary",
+      "duration.press"
+    ],
+    "interaction": "원하는 점수를 누르면 확정해요. 선택 전에 포인터를 벗기면 기존 점수가 남아요.",
+    "motion": "95ms에 해당 범위의 윤곽만 바꾸고 확정 순간에는 채움을 바로 표시해요.",
+    "accessibility": "라디오 그룹으로 점수와 최대값을 읽어요. 방향키로 이동하고 읽기 전용에서는 평균만 읽어요.",
+    "responsive": "좁으면 설명이 기호 아래에 놓여요. 넓으면 오른쪽에 평가 이유를 붙여요.",
+    "direction": "별의 중심을 같은 높이에 맞추고 확정 점수의 이름을 마지막 별 옆에 둬요.",
+    "showcase": "온라인 강의의 소리 품질을 3점으로 두고 5점을 가리킨 뒤 4점을 눌러요.",
+    "acceptance": "가리키는 동안 저장값은 3점이에요. 확정한 뒤 네 개만 채워지고 4점 설명이 남아요.",
+    "related": [
+      "radio-group",
+      "number-value"
+    ],
+    "props": [
+      {
+        "name": "value",
+        "type": "number",
+        "description": "현재 값",
+        "fallback": ""
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "description": "허용 최댓값",
+        "fallback": "5"
+      },
+      {
+        "name": "onChange",
+        "type": "(value: number) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "labels",
+        "type": "string[]",
+        "description": "항목별 이름",
+        "fallback": "빈 목록"
+      },
+      {
+        "name": "readOnly",
+        "type": "boolean",
+        "description": "읽기 전용 여부",
+        "fallback": "false"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "count",
+        "type": "number",
+        "description": "항목 수",
+        "fallback": "없음"
+      }
+    ]
+  },
+  "fieldset": {
+    "anatomy": [
+      "범례",
+      "입력 항목",
+      "도움말",
+      "오류"
+    ],
+    "variants": "여러 선택지는 범례를 쓰고 단일 입력은 연결된 라벨을 써요.",
+    "sizes": "범례 23px, 입력 간격 14px, 보조 문구 13px이에요.",
+    "states": "필수 여부는 글로 표시해요. 그룹을 잠그면 사유와 기존 값을 유지해요.",
+    "tokens": [
+      "type.title",
+      "type.caption",
+      "space.inset",
+      "status.error",
+      "state.disabled",
+      "duration.press"
+    ],
+    "interaction": "라벨을 누르면 연결된 입력에 초점을 둬요. 수정한 항목의 오류만 지워요.",
+    "motion": "오류는 즉시 나타나고 복구 시 95ms 동안 입력 윤곽을 되돌려요.",
+    "accessibility": "fieldset과 legend를 연결하고 도움말과 오류를 aria-describedby로 읽어요.",
+    "responsive": "좁으면 설명 아래 입력을 쌓고 넓으면 범례와 입력을 두 열로 나눠요.",
+    "direction": "오류와 도움말의 시작선을 입력 글자와 맞춰요.",
+    "showcase": "작품 등록에서 제목과 제작 연도를 비워 제출한 뒤 제목만 채워요.",
+    "acceptance": "제목 오류만 사라져요. 제작 연도에 초점을 두면 남은 오류를 읽어요.",
+    "related": [
+      "input",
+      "checkbox"
+    ],
+    "props": [
+      {
+        "name": "legend",
+        "type": "ReactNode",
+        "description": "입력 묶음의 제목",
+        "fallback": ""
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "description": "내부에 표시할 내용",
+        "fallback": ""
+      },
+      {
+        "name": "help",
+        "type": "string",
+        "description": "도움말",
+        "fallback": "없음"
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "description": "오류 문구",
+        "fallback": "없음"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "description": "조작 제한",
+        "fallback": "false"
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "description": "필수 입력 여부",
+        "fallback": "false"
+      }
+    ]
+  },
+  "input": {
+    "anatomy": [
+      "라벨",
+      "접두어",
+      "편집 영역",
+      "보조 행동",
+      "글자 수"
+    ],
+    "variants": "단일 행, 여러 줄, 고정 접두어와 복사 버튼을 조합한 입력을 지원해요.",
+    "sizes": "기본 높이 46px, 여러 줄 최소 78px, 좌우 14px이에요.",
+    "states": "읽기 전용은 복사를 허용해요. 글자 제한에 닿으면 남은 수와 수정 방법을 알려요.",
+    "tokens": [
+      "size.base",
+      "space.inset",
+      "type.body",
+      "border.focus",
+      "state.readOnly"
+    ],
+    "interaction": "한글 조합이 끝난 뒤 길이를 검사해요. 붙여넣기와 실행 취소를 지원해요.",
+    "motion": "초점은 즉시 표시해요. 값이 있는 동안 라벨은 위에 고정해요.",
+    "accessibility": "라벨과 입력을 연결하고 글자 수는 조합이 끝난 뒤 읽어요.",
+    "responsive": "좁으면 복사 동작을 다음 줄에 두고 넓으면 접두어와 입력을 한 줄에 놓아요.",
+    "direction": "접두어는 보조 색으로 낮추고 편집할 영역의 첫 글자를 분명히 보여요.",
+    "showcase": "독립 출판물의 주소에 고정 도메인 뒤로 봄호를 입력하고 전체 주소를 복사해요.",
+    "acceptance": "도메인은 편집되지 않아요. 한글을 완성한 뒤 초점이 떠나도 라벨과 값이 겹치지 않아요.",
+    "related": [
+      "fieldset",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "description": "현재 값",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(text: string) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "multiline",
+        "type": "boolean",
+        "description": "여러 줄 입력 허용",
+        "fallback": "false"
+      },
+      {
+        "name": "prefix",
+        "type": "string",
+        "description": "입력 앞 고정 문구",
+        "fallback": "없음"
+      },
+      {
+        "name": "maxLength",
+        "type": "number",
+        "description": "최대 글자 수",
+        "fallback": "제한 없음"
+      },
+      {
+        "name": "readOnly",
+        "type": "boolean",
+        "description": "읽기 전용 여부",
+        "fallback": "false"
+      },
+      {
+        "name": "copyable",
+        "type": "boolean",
+        "description": "복사 동작 제공",
+        "fallback": "false"
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "description": "오류 문구",
+        "fallback": "없음"
+      }
+    ]
+  },
+  "search-field": {
+    "anatomy": [
+      "검색 이름",
+      "입력",
+      "지우기",
+      "결과 수"
+    ],
+    "variants": "즉시 필터형은 짧은 목록에, 제출형은 외부 검색에 써요.",
+    "sizes": "입력 46px, 지우기 영역 48px, 결과 안내 15px이에요.",
+    "states": "검색 중에는 이전 결과를 유지해요. 결과가 없으면 검색어를 다시 확인할 방법을 알려요.",
+    "tokens": [
+      "size.base",
+      "size.target",
+      "text.secondary",
+      "duration.press",
+      "state.loading"
+    ],
+    "interaction": "한글 조합 중 검색을 미뤄요. 지우기를 누르면 원본 목록과 입력 초점을 되돌려요.",
+    "motion": "지우기는 95ms 안에 나타나고 결과는 도착 즉시 교체해요.",
+    "accessibility": "검색 필드의 이름을 제공하고 결과 수를 한 번만 알려요. Enter는 검색을 실행해요.",
+    "responsive": "좁으면 검색을 한 줄로 펼치고 넓으면 결과 수를 오른쪽에 놓아요.",
+    "direction": "지우기 공간을 비워 두어 입력 폭이 결과와 함께 변하지 않아요.",
+    "showcase": "소장 음반 42장 중 재즈를 입력해 6장으로 줄이고 모두 지워요.",
+    "acceptance": "늦게 온 응답이 최신 목록을 덮지 않아요. 지운 뒤 42장이 보이고 커서가 남아요.",
+    "related": [
+      "list-view",
+      "combo-box"
+    ],
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "description": "현재 값",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(query: string) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "onSearch",
+        "type": "(query: string) => void",
+        "description": "검색 실행",
+        "fallback": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "count",
+        "type": "number",
+        "description": "항목 수",
+        "fallback": "없음"
+      },
+      {
+        "name": "pending",
+        "type": "boolean",
+        "description": "응답 대기 여부",
+        "fallback": "false"
+      },
+      {
+        "name": "submitOnly",
+        "type": "boolean",
+        "description": "제출할 때만 검색",
+        "fallback": "false"
+      }
+    ]
+  },
+  "number-field": {
+    "anatomy": [
+      "항목 이름",
+      "감소",
+      "숫자",
+      "단위",
+      "증가"
+    ],
+    "variants": "금액은 단위가 고정된 입력으로, 수량은 증감 버튼과 함께 써요.",
+    "sizes": "입력 46px, 증감 영역 48px, 단위 간격 8px이에요.",
+    "states": "범위 밖 값은 오류로 남겨 수정할 수 있어요. 끝값에 닿으면 해당 방향을 잠가요.",
+    "tokens": [
+      "font.numeric",
+      "size.base",
+      "status.error",
+      "space.inline",
+      "duration.change"
+    ],
+    "interaction": "편집 중에는 원문을 두고 확정할 때 천 단위로 구분해요. Esc로 직전 값을 복원해요.",
+    "motion": "증감 버튼은 210ms 동안 달라진 자리만 위아래로 움직여요. 직접 입력은 즉시 반영해요.",
+    "accessibility": "최소와 최대, 현재 값과 단위를 읽어요. 위아래 방향키로 한 단계씩 바꿔요.",
+    "responsive": "좁으면 단위를 입력 오른쪽에 고정하고 넓으면 합계를 별도 열에 맞춰요.",
+    "direction": "숫자를 오른쪽에 맞추고 단위의 시작 위치를 고정해요.",
+    "showcase": "인쇄 수량을 99부에서 100부로 늘리고 1,200부를 직접 입력해요.",
+    "acceptance": "99에서 100으로 바뀌어도 단위가 움직이지 않아요. 상한 1,200부에서 증가 버튼이 잠겨요.",
+    "related": [
+      "slider",
+      "number-value"
+    ],
+    "props": [
+      {
+        "name": "value",
+        "type": "number",
+        "description": "현재 값",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(value: number) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "min",
+        "type": "number",
+        "description": "허용 최솟값",
+        "fallback": "하한 없음"
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "description": "허용 최댓값",
+        "fallback": "상한 없음"
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "description": "조절 간격",
+        "fallback": "1"
+      },
+      {
+        "name": "unit",
+        "type": "string",
+        "description": "수치 단위",
+        "fallback": "없음"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "showStepper",
+        "type": "boolean",
+        "description": "증감 버튼 표시",
+        "fallback": "false"
+      }
+    ]
+  },
+  "input-otp": {
+    "anatomy": [
+      "안내",
+      "코드 입력",
+      "자리 표시",
+      "오류"
+    ],
+    "variants": "짧은 숫자 코드는 연속 칸, 긴 코드는 세 자리 단위로 묶어요.",
+    "sizes": "칸 높이 54px, 간격 8px, 입력 영역 높이 54px이에요.",
+    "states": "빈 칸은 짧은 밑줄로, 현재 칸은 초점선으로 보여요. 실패하면 번호를 유지해요.",
+    "tokens": [
+      "size.primary",
+      "space.inline",
+      "border.focus",
+      "status.error",
+      "font.numeric"
+    ],
+    "interaction": "붙여넣은 숫자에서 공백을 제거해요. 삭제하면 이전 자리를 편집하고 완성할 때 한 번 전달해요.",
+    "motion": "입력한 자리와 커서는 즉시 이동해요. 오류는 흔들림 없이 문장으로 표시해요.",
+    "accessibility": "하나의 입력으로 읽고 자동 완성을 허용해요. 방향키로 자리를 옮기고 선택한 숫자를 덮어써요.",
+    "responsive": "좁으면 칸 너비를 줄여 한 줄을 유지하고 넓으면 묶음 간격을 14px로 늘려요.",
+    "direction": "숫자 높이와 밑줄을 맞추고 입력 위치만 3px 외곽선으로 강조해요.",
+    "showcase": "공방 출입 코드 031 672를 붙여넣고 마지막 숫자를 8로 고쳐요.",
+    "acceptance": "맨 앞 0이 남아요. 삭제 중에는 인증 요청이 없고 여섯 자리가 다시 채워질 때 한 번 전달돼요.",
+    "related": [
+      "input",
+      "fieldset"
+    ],
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "description": "현재 값",
+        "fallback": ""
+      },
+      {
+        "name": "length",
+        "type": "number",
+        "description": "코드 자릿수",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(code: string) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "onComplete",
+        "type": "(code: string) => void",
+        "description": "코드 입력 완료",
+        "fallback": ""
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "description": "오류 문구",
+        "fallback": "없음"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "description": "조작 제한",
+        "fallback": "false"
+      }
+    ]
+  },
+  "select": {
+    "anatomy": [
+      "이름",
+      "선택값",
+      "펼침 기호",
+      "선택 목록",
+      "확정"
+    ],
+    "variants": "기기 기본형, 문장 속 선택형, 표 셀에서 확정하는 목록형을 제공해요.",
+    "sizes": "기본 46px, 목록 행 62px, 셀의 터치 영역 48px이에요.",
+    "states": "열린 목록에는 확정값의 체크와 탐색 중인 항목의 초점선을 구별해요.",
+    "tokens": [
+      "size.base",
+      "row.base",
+      "action.selected",
+      "border.focus",
+      "shadow.floating",
+      "duration.change"
+    ],
+    "interaction": "값을 탐색한 뒤 확인하면 반영해요. Esc나 바깥 누르기로 닫으면 기존 값을 유지해요.",
+    "motion": "목록은 210ms 동안 트리거에서 아래로 펼치고 닫을 때 즉시 초점을 돌려요.",
+    "accessibility": "기본 선택창은 기기 키 조작을 따르고 목록형은 방향키와 Enter를 지원해요.",
+    "responsive": "좁으면 하단에서 전체 이름을 보여요. 넓으면 선택칸에 맞춰 아래에 열어요.",
+    "direction": "선택한 문장 조각에만 밑줄을 두고 나머지 문장의 기준선을 맞춰요.",
+    "showcase": "매주 목요일 수거 문장에서 토요일을 탐색한 뒤 취소하고 금요일을 확정해요.",
+    "acceptance": "취소 뒤 목요일이 남아요. 금요일을 확정해도 앞뒤 문장과 다른 행은 유지돼요.",
+    "related": [
+      "list-box",
+      "sheet"
+    ],
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "description": "현재 값",
+        "fallback": ""
+      },
+      {
+        "name": "options",
+        "type": "{id: string, label: string, disabled?: boolean}[]",
+        "description": "선택지",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(id: string) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "native",
+        "type": "boolean",
+        "description": "기기의 기본 선택창 사용",
+        "fallback": "false"
+      },
+      {
+        "name": "inline",
+        "type": "boolean",
+        "description": "문장 안에 배치",
+        "fallback": "false"
+      },
+      {
+        "name": "confirm",
+        "type": "boolean",
+        "description": "선택 후 확인 단계 사용",
+        "fallback": "false"
+      }
+    ]
+  },
+  "list-box": {
+    "anatomy": [
+      "목록 이름",
+      "항목",
+      "선택 기호",
+      "선택 수"
+    ],
+    "variants": "단일형은 하나를 교체하고 다중형은 기존 선택을 유지해요.",
+    "sizes": "기본 행 62px, 조밀한 행 44px, 터치 행 최소 48px이에요.",
+    "states": "탐색 중인 항목은 초점선, 확정한 항목은 체크로 표시해요. 빈 목록에는 이유를 보여요.",
+    "tokens": [
+      "row.base",
+      "row.compact",
+      "state.selected",
+      "border.focus",
+      "icon.control",
+      "duration.press"
+    ],
+    "interaction": "행을 눌러 선택하고 다중형은 다시 눌러 해제해요. 비활성 항목은 건너뛰어요.",
+    "motion": "체크는 즉시 나타나고 선택 면은 95ms 동안 바뀌어요.",
+    "accessibility": "listbox와 option 역할을 쓰고 방향키는 탐색, Space와 Enter는 선택에 써요.",
+    "responsive": "좁으면 설명을 행 아래로 감고 넓으면 분류와 숫자를 별도 열에 둬요.",
+    "direction": "체크 위치를 오른쪽에 고정해 이름 길이가 달라도 선택을 훑을 수 있어요.",
+    "showcase": "전시 출품작 목록에서 봄과 여름을 고르고 가을로 초점만 옮겨요.",
+    "acceptance": "가을을 탐색해도 선택 수는 2개예요. 가을을 확정하면 체크 3개가 보여요.",
+    "related": [
+      "select",
+      "checkbox"
+    ],
+    "props": [
+      {
+        "name": "items",
+        "type": "{id: string, label: string, disabled?: boolean}[]",
+        "description": "표시할 항목",
+        "fallback": ""
+      },
+      {
+        "name": "selected",
+        "type": "string[]",
+        "description": "현재 선택",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(ids: string[]) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "description": "여러 항목 허용",
+        "fallback": "false"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      }
+    ]
+  },
+  "combo-box": {
+    "anatomy": [
+      "검색어",
+      "추천 목록",
+      "직접 추가",
+      "선택값"
+    ],
+    "variants": "추천 전용은 기존 항목만 고르고 직접 입력형은 새 이름을 추가해요.",
+    "sizes": "입력 46px, 결과 행 62px, 목록 최대 높이 310px이에요.",
+    "states": "찾는 중에는 진행 문구를 표시해요. 후보가 없을 때는 허용된 경우에만 추가 동작을 보여요.",
+    "tokens": [
+      "size.base",
+      "row.base",
+      "action.selected",
+      "shadow.floating",
+      "state.loading",
+      "duration.change"
+    ],
+    "interaction": "목록을 닫아도 입력어는 남아요. 선택한 값은 중복 추가하지 않고 기존 값을 보존해요.",
+    "motion": "추천 목록은 210ms 안에 펼쳐요. 검색어가 바뀌면 이전 요청의 결과를 버려요.",
+    "accessibility": "combobox의 펼침 상태와 활성 후보를 알려요. 조합 중 Enter는 한글 입력을 마쳐요.",
+    "responsive": "좁으면 선택값을 입력 아래에 쌓고 넓으면 같은 줄에서 태그로 보여요.",
+    "direction": "검색어에 맞는 글자는 굵게 표시하고 직접 추가하는 이름은 마지막 행에 놓아요.",
+    "showcase": "합주 인원에 피아노를 둔 채 첼로를 검색해 추가하고 새 악기 이름을 입력해요.",
+    "acceptance": "목록만 닫으면 입력어가 남아요. 첼로를 다시 선택해도 한 번만 표시돼요.",
+    "related": [
+      "search-field",
+      "tag-group"
+    ],
+    "props": [
+      {
+        "name": "query",
+        "type": "string",
+        "description": "검색어",
+        "fallback": ""
+      },
+      {
+        "name": "onQueryChange",
+        "type": "(text: string) => void",
+        "description": "입력한 검색어 전달",
+        "fallback": ""
+      },
+      {
+        "name": "options",
+        "type": "string[]",
+        "description": "선택지",
+        "fallback": ""
+      },
+      {
+        "name": "values",
+        "type": "string[]",
+        "description": "선택한 값 목록",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(values: string[]) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "allowCreate",
+        "type": "boolean",
+        "description": "새 값 직접 추가 허용",
+        "fallback": "false"
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "description": "여러 항목 허용",
+        "fallback": "false"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "pending",
+        "type": "boolean",
+        "description": "응답 대기 여부",
+        "fallback": "false"
+      }
+    ]
+  },
+  "tag-group": {
+    "anatomy": [
+      "그룹 이름",
+      "태그",
+      "삭제 기호",
+      "추가"
+    ],
+    "variants": "분류용은 읽기 전용, 편집용은 삭제와 순서 변경을 지원해요.",
+    "sizes": "태그 36px, 조작 영역 48px, 줄 간격 8px이에요.",
+    "states": "삭제한 태그는 즉시 빠져요. 삭제 실패 시 같은 위치에 복원해요.",
+    "tokens": [
+      "size.small",
+      "size.target",
+      "space.inline",
+      "radius.small",
+      "duration.change"
+    ],
+    "interaction": "삭제하면 다음 항목으로 이동해요. 마지막 태그라면 이전 항목이나 추가 버튼으로 돌아가요.",
+    "motion": "남은 태그가 210ms 동안 빈자리로 이동해요. 연속 삭제는 현재 위치에서 이어져요.",
+    "accessibility": "삭제 버튼마다 태그 이름을 읽어요. 방향키로 이동하고 Delete로 제거해요.",
+    "responsive": "좁으면 다음 줄로 감고 넓으면 전체 목록을 한 줄부터 채워요.",
+    "direction": "삭제 위치를 태그 끝에 맞추고 이름이 길면 두 줄까지 늘려요.",
+    "showcase": "독서 목록의 소설, 과학, 시 중 과학을 삭제하고 시를 앞으로 옮겨요.",
+    "acceptance": "삭제 직후 시에 초점이 남아요. 순서를 바꿔도 태그별 삭제 이름이 맞아요.",
+    "related": [
+      "combo-box",
+      "toolbar"
+    ],
+    "props": [
+      {
+        "name": "tags",
+        "type": "{id: string, label: string}[]",
+        "description": "태그 목록",
+        "fallback": ""
+      },
+      {
+        "name": "onRemove",
+        "type": "(id: string) => void",
+        "description": "항목 제거",
+        "fallback": "호출 없음"
+      },
+      {
+        "name": "onReorder",
+        "type": "(ids: string[]) => void",
+        "description": "순서 변경",
+        "fallback": "호출 없음"
+      },
+      {
+        "name": "onAdd",
+        "type": "() => void",
+        "description": "새 항목 추가",
+        "fallback": "호출 없음"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "readOnly",
+        "type": "boolean",
+        "description": "읽기 전용 여부",
+        "fallback": "false"
+      }
+    ]
+  },
+  "drop-zone": {
+    "anatomy": [
+      "허용 조건",
+      "파일 선택",
+      "추가 목록",
+      "개별 오류"
+    ],
+    "variants": "단일 파일 교체형과 여러 파일을 모으는 목록형을 지원해요.",
+    "sizes": "놓기 영역 최소 144px, 파일 행 62px, 제거 영역 48px이에요.",
+    "states": "끌어오면 경계를 강조해요. 형식이나 용량 오류는 해당 이름 옆에 남겨요.",
+    "tokens": [
+      "border.input",
+      "state.dragging",
+      "status.error",
+      "size.target",
+      "row.base",
+      "duration.press"
+    ],
+    "interaction": "끌어 놓거나 선택창을 열어요. 취소하면 기존 파일이 남고 유효한 파일만 추가해요.",
+    "motion": "진입 시 95ms에 경계를 바꾸고 영역에서 나가면 즉시 원상 복구해요.",
+    "accessibility": "파일 선택에 키보드로 접근해요. 추가 수와 거절 이유를 읽고 제거 후 이웃 행으로 이동해요.",
+    "responsive": "좁으면 파일 크기와 오류를 아래로 내리고 넓으면 이름 옆에 맞춰요.",
+    "direction": "파일명 끝의 확장자를 보존하고 용량은 고정폭 숫자로 맞춰요.",
+    "showcase": "사진 공모전에 JPG 두 장과 허용되지 않는 동영상 한 개를 함께 놓아요.",
+    "acceptance": "두 사진은 남아요. 동영상에만 형식 오류가 붙고 다시 고를 때 사진이 중복되지 않아요.",
+    "related": [
+      "button",
+      "alert"
+    ],
+    "props": [
+      {
+        "name": "files",
+        "type": "File[]",
+        "description": "현재 파일 목록",
+        "fallback": ""
+      },
+      {
+        "name": "accept",
+        "type": "string[]",
+        "description": "허용할 파일 형식",
+        "fallback": ""
+      },
+      {
+        "name": "maxBytes",
+        "type": "number",
+        "description": "허용 용량(바이트)",
+        "fallback": ""
+      },
+      {
+        "name": "onAdd",
+        "type": "(files: File[]) => void",
+        "description": "새 항목 추가",
+        "fallback": ""
+      },
+      {
+        "name": "onRemove",
+        "type": "(file: File) => void",
+        "description": "항목 제거",
+        "fallback": ""
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "description": "여러 항목 허용",
+        "fallback": "false"
+      }
+    ]
+  },
+  "rich-text-editor": {
+    "anatomy": [
+      "편집 도구",
+      "문서",
+      "원문 전환",
+      "저장 상태"
+    ],
+    "variants": "서식 편집과 원문 보기를 전환해요. 읽기 전용은 문서 탐색에 써요.",
+    "sizes": "도구 높이 36px, 터치 영역 48px, 본문 행간 27px이에요.",
+    "states": "선택한 문자의 서식을 도구에 반영해요. 저장 실패 시 편집 내용과 취소 기록을 보존해요.",
+    "tokens": [
+      "type.body",
+      "size.small",
+      "size.target",
+      "state.readOnly",
+      "action.selected",
+      "duration.press"
+    ],
+    "interaction": "범위를 선택해 서식을 적용하고 실행 취소해요. 원문으로 전환해도 선택 위치를 보존해요.",
+    "motion": "문자 변화는 즉시 적용하고 도구의 선택 면만 95ms 동안 바꿔요.",
+    "accessibility": "편집 영역에 이름을 붙여요. Ctrl+B로 굵게, Ctrl+Z로 취소하고 Esc로 도구를 떠나요.",
+    "responsive": "좁으면 추가 도구를 메뉴로 옮기고 넓으면 원문을 옆에 열어요.",
+    "direction": "문단 안의 선택 범위와 도구 상태를 연결하고 본문 폭을 68ch로 제한해요.",
+    "showcase": "공연 안내의 날짜만 굵게 바꾸고 원문에서 확인한 뒤 실행 취소해요.",
+    "acceptance": "날짜만 강조돼요. 취소하면 원문과 커서 위치가 돌아오고 한글 조합이 끊기지 않아요.",
+    "related": [
+      "toolbar",
+      "markdown"
+    ],
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "description": "현재 값",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(markdown: string) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "readOnly",
+        "type": "boolean",
+        "description": "읽기 전용 여부",
+        "fallback": "false"
+      },
+      {
+        "name": "onSave",
+        "type": "(markdown: string) => Promise<void>",
+        "description": "저장 요청",
+        "fallback": "호출 없음"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      }
+    ]
+  },
+  "color-picker": {
+    "anatomy": [
+      "기존 표본",
+      "색상 영역",
+      "채널",
+      "색상 코드",
+      "적용"
+    ],
+    "variants": "표본형은 지정 색을 고르고 직접 편집형은 채도와 밝기, 색상과 불투명도를 조절해요.",
+    "sizes": "색상 영역 240×160px, 표본 36px, 조작 영역 48px이에요.",
+    "states": "편집 중 두 표본을 보여요. 미완성 코드는 남겨 두고 적용을 잠가요.",
+    "tokens": [
+      "size.target",
+      "border.focus",
+      "state.dragging",
+      "status.error",
+      "shadow.floating",
+      "duration.press"
+    ],
+    "interaction": "색상 영역에서 끌거나 HEX를 입력해요. 취소하면 기존 색을 유지하고 적용하면 해당 셀만 바꿔요.",
+    "motion": "선택점과 표본은 즉시 따라가고 적용 시 체크가 95ms 안에 이동해요.",
+    "accessibility": "각 채널을 방향키로 조절하고 값과 단위를 읽어요. 닫으면 원래 셀로 돌아와요.",
+    "responsive": "좁으면 채널을 표본 아래에 두고 넓으면 코드 입력을 오른쪽에 놓아요.",
+    "direction": "투명도는 두 표본에 같은 격자를 깔아 비교하고 선택점은 이중 윤곽으로 표시해요.",
+    "showcase": "지도에서 산책로 색을 고르고 불투명도를 50%로 낮춘 뒤 취소해요.",
+    "acceptance": "취소 후 기존 색이 남아요. 다시 적용하면 산책로만 변하고 다른 경로의 색은 유지돼요.",
+    "related": [
+      "slider",
+      "input",
+      "popover"
+    ],
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "description": "현재 값",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(hex: string) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "swatches",
+        "type": "string[]",
+        "description": "색상 견본",
+        "fallback": "빈 목록"
+      },
+      {
+        "name": "alpha",
+        "type": "boolean",
+        "description": "투명도 편집 허용",
+        "fallback": "false"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      }
+    ]
+  },
+  "calendar": {
+    "anatomy": [
+      "월 이동",
+      "요일",
+      "날짜",
+      "선택 기간"
+    ],
+    "variants": "하루 선택은 한 셀을 강조하고 기간 선택은 시작과 끝 사이를 연결해요.",
+    "sizes": "날짜 셀 48px, 날짜 표시 36px, 월 제목 23px이에요.",
+    "states": "오늘은 밑줄, 선택일은 채움, 탐색일은 초점선으로 구별해요. 제한일은 사유를 읽어요.",
+    "tokens": [
+      "size.target",
+      "type.title",
+      "action.selected",
+      "border.focus",
+      "duration.change"
+    ],
+    "interaction": "시작일을 고르고 끝을 탐색해요. 이전 날짜를 누르면 새 시작일을 정해요.",
+    "motion": "월 이동은 210ms 동안 방향을 따라 움직여요. 선택 범위는 즉시 표시해요.",
+    "accessibility": "날짜 격자에서 방향키로 하루나 한 주씩 이동하고 Enter로 확정해요.",
+    "responsive": "가용 폭 336px 미만은 날짜를 주 단위 목록으로 바꿔요. 그 이상은 한 달을, 두 달이 함께 들어가는 넓은 화면은 두 달을 나란히 보여줘요.",
+    "direction": "같은 주의 중간 날짜를 연결하고 다음 줄 시작에서 연결을 이어가요.",
+    "showcase": "대관 기간을 4월 29일부터 5월 2일까지 선택해요.",
+    "acceptance": "두 달에 걸쳐 4일이 표시돼요. 오늘과 선택일이 겹쳐도 두 표시를 읽을 수 있어요.",
+    "related": [
+      "date-picker",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "month",
+        "type": "Date",
+        "description": "표시할 월",
+        "fallback": ""
+      },
+      {
+        "name": "onMonthChange",
+        "type": "(month: Date) => void",
+        "description": "월 이동 요청",
+        "fallback": ""
+      },
+      {
+        "name": "start",
+        "type": "Date",
+        "description": "첫 날짜",
+        "fallback": "없음"
+      },
+      {
+        "name": "end",
+        "type": "Date",
+        "description": "마지막 날짜",
+        "fallback": "없음"
+      },
+      {
+        "name": "range",
+        "type": "boolean",
+        "description": "기간 선택 허용",
+        "fallback": "false"
+      },
+      {
+        "name": "onSelect",
+        "type": "(start: Date, end?: Date) => void",
+        "description": "선택 결과 전달",
+        "fallback": ""
+      },
+      {
+        "name": "disabled",
+        "type": "(date: Date) => boolean",
+        "description": "선택 제한 날짜 판별",
+        "fallback": "모든 날짜 허용"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "disabledReason",
+        "type": "(date: Date) => string",
+        "description": "날짜별 제한 사유",
+        "fallback": "없음"
+      }
+    ]
+  },
+  "date-picker": {
+    "anatomy": [
+      "필드 이름",
+      "날짜 구간",
+      "달력 열기",
+      "기간 요약",
+      "확인"
+    ],
+    "variants": "단일 날짜는 입력과 달력을 함께 쓰고 기간형은 시작일과 종료일을 나눠요.",
+    "sizes": "입력 46px, 열기 영역 48px, 달력 폭 336px이에요.",
+    "states": "잘못된 날짜는 해당 구간에 오류를 표시해요. 탐색 중인 기간과 확정한 기간을 구분해요.",
+    "tokens": [
+      "size.base",
+      "size.target",
+      "status.error",
+      "shadow.floating",
+      "duration.change"
+    ],
+    "interaction": "연월일 중 하나를 바꾸거나 달력에서 골라요. 취소하면 두 날짜를 모두 복원해요.",
+    "motion": "달력은 210ms 동안 입력 아래로 펼쳐요. 오류와 기간 계산은 즉시 갱신해요.",
+    "accessibility": "각 구간의 이름을 읽고 방향키로 값을 바꿔요. Esc로 닫으면 열기 버튼으로 돌아와요.",
+    "responsive": "시작과 끝은 좁을 때 세로로, 넓을 때 한 줄에 둬요. 달력 자리가 336px보다 좁으면 주 단위 날짜 목록을 열어요.",
+    "direction": "순서대로 읽히는 날짜 구간 사이를 얇은 선으로 구분하고 기간을 오른쪽에 표시해요.",
+    "showcase": "사진 검색에서 2028년 2월 29일을 2027년으로 바꿨다가 28일로 고쳐요.",
+    "acceptance": "잘못된 날은 확정되지 않아요. 수정 후 달력을 열면 28일에 초점이 놓여요.",
+    "related": [
+      "calendar",
+      "fieldset"
+    ],
+    "props": [
+      {
+        "name": "start",
+        "type": "Date",
+        "description": "첫 날짜",
+        "fallback": ""
+      },
+      {
+        "name": "end",
+        "type": "Date",
+        "description": "마지막 날짜",
+        "fallback": "없음"
+      },
+      {
+        "name": "onChange",
+        "type": "(start: Date, end?: Date) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "range",
+        "type": "boolean",
+        "description": "기간 선택 허용",
+        "fallback": "false"
+      },
+      {
+        "name": "min",
+        "type": "Date",
+        "description": "허용 최솟값",
+        "fallback": "하한 없음"
+      },
+      {
+        "name": "max",
+        "type": "Date",
+        "description": "허용 최댓값",
+        "fallback": "상한 없음"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      }
+    ]
+  },
+  "time-field": {
+    "anatomy": [
+      "이름",
+      "시",
+      "분",
+      "허용 범위",
+      "적용"
+    ],
+    "variants": "24시간 표기를 기본으로 쓰고 오전과 오후가 필요한 경우 별도 선택을 제공해요.",
+    "sizes": "시간 입력 46px, 구간 너비 48px, 적용 버튼 54px이에요.",
+    "states": "범위를 벗어나면 해당 값과 허용 범위를 함께 보여요. 초기화하면 직전 확정값으로 돌아가요.",
+    "tokens": [
+      "font.numeric",
+      "size.base",
+      "size.primary",
+      "status.error",
+      "border.focus",
+      "duration.press"
+    ],
+    "interaction": "숫자를 입력하거나 방향키로 구간을 조절해요. 적용할 때만 전달하고 초기화는 편집을 취소해요.",
+    "motion": "시와 분은 즉시 갱신하고 유효한 값을 적용하면 95ms 동안 버튼 면이 바뀌어요.",
+    "accessibility": "시와 분을 따로 읽고 좌우로 이동해요. 범위 오류는 해당 구간에 연결해요.",
+    "responsive": "좁으면 범위를 입력 아래에 두고 넓으면 적용 버튼과 같은 줄에 놓아요.",
+    "direction": "두 자리 숫자의 폭을 고정하고 구분 기호는 편집 대상에서 제외해요.",
+    "showcase": "공방 입실 가능 시간을 오전 9시부터 오후 6시로 두고 18시 15분과 17시 45분을 시험해요.",
+    "acceptance": "18시 15분은 차단돼요. 17시 45분은 한 번만 전달되고 초기화해도 알림이 추가되지 않아요.",
+    "related": [
+      "number-field",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "value",
+        "type": "string",
+        "description": "현재 값",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(time: string) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "min",
+        "type": "string",
+        "description": "허용 최솟값",
+        "fallback": ""
+      },
+      {
+        "name": "max",
+        "type": "string",
+        "description": "허용 최댓값",
+        "fallback": ""
+      },
+      {
+        "name": "minuteStep",
+        "type": "number",
+        "description": "분 단위 간격",
+        "fallback": "1"
+      },
+      {
+        "name": "onReset",
+        "type": "() => void",
+        "description": "초기화",
+        "fallback": "호출 없음"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "hourCycle",
+        "type": "12 | 24",
+        "description": "시각 표기 기준",
+        "fallback": "24"
+      }
+    ]
+  },
+  "bottom-tab": {
+    "anatomy": [
+      "화면 기호",
+      "이름",
+      "선택 표시",
+      "미확인 수"
+    ],
+    "variants": "기본형은 화면 이름을 표시하고 새 항목이 있으면 미확인 수를 덧붙여요.",
+    "sizes": "행 62px, 기호 21px, 항목 너비 최소 48px이에요.",
+    "states": "현재 화면은 굵은 이름과 밑줄로 표시해요. 끌기 취소 시 원래 위치를 유지해요.",
+    "tokens": [
+      "row.base",
+      "icon.control",
+      "action.primary",
+      "stroke.active",
+      "state.dragging",
+      "duration.change"
+    ],
+    "interaction": "누르거나 가로로 끌어 이동해요. 놓은 위치의 항목만 한 번 열어요.",
+    "motion": "표시선은 손끝에 맞춰 이동하고 놓으면 210ms 안에 항목 중앙에 정착해요.",
+    "accessibility": "주요 탐색 영역에서 현재 페이지를 읽어요. Tab으로 이동하고 Enter로 열어요.",
+    "responsive": "좁으면 하단 안전 영역 위에 두고 넓으면 왼쪽에 이름을 세로로 정렬해요.",
+    "direction": "기호 아래 이름을 유지하고 읽지 않은 수는 기호의 오른쪽 위에 붙여요.",
+    "showcase": "음악 앱의 보관함에서 공연 일정까지 끌다가 취소한 뒤 다시 선택해요.",
+    "acceptance": "취소 시 보관함이 남아요. 놓을 때 공연 일정이 한 번만 열리고 이전 목록 위치를 복원할 수 있어요.",
+    "related": [
+      "badge",
+      "link"
+    ],
+    "props": [
+      {
+        "name": "items",
+        "type": "{id: string, label: string, icon: ReactNode, count?: number}[]",
+        "description": "표시할 항목",
+        "fallback": ""
+      },
+      {
+        "name": "active",
+        "type": "string",
+        "description": "현재 활성 항목",
+        "fallback": ""
+      },
+      {
+        "name": "onNavigate",
+        "type": "(id: string) => void",
+        "description": "목적지 이동",
+        "fallback": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      }
+    ]
+  },
+  "segment": {
+    "anatomy": [
+      "기준 이름",
+      "선택지",
+      "현재 범위"
+    ],
+    "variants": "짧은 기준은 균등 폭, 길이가 다른 이름은 내용에 맞춘 폭을 사용해요.",
+    "sizes": "표시 높이 46px, 터치 영역 48px, 안쪽 여백 4px이에요.",
+    "states": "현재 항목은 배경과 굵은 글자로 표시해요. 결과 대기 중에는 마지막 선택을 유지해요.",
+    "tokens": [
+      "size.base",
+      "action.selected",
+      "radius.control",
+      "duration.change",
+      "ease.out"
+    ],
+    "interaction": "항목을 누르면 같은 자료의 묶음 기준이 바뀌어요. 연속 입력은 마지막 선택만 반영해요.",
+    "motion": "선택 면은 현재 위치에서 210ms 동안 감속하며 이동해요. 반전 시 중간부터 돌아와요.",
+    "accessibility": "그룹 이름과 선택 순서를 읽어요. 방향키로 이전과 다음 기준을 골라요.",
+    "responsive": "좁으면 전체 폭을 균등하게 쓰고 넓으면 차트 제목 오른쪽에 둬요.",
+    "direction": "항목 사이 구분선을 생략하고 선택 면 양쪽에 4px의 간격을 남겨요.",
+    "showcase": "도서 대출량을 하루, 한 주, 한 달 순서로 빠르게 바꿔요.",
+    "acceptance": "마지막 선택은 한 달이에요. 느린 이전 응답이 와도 요약의 기간과 선택 면이 일치해요.",
+    "related": [
+      "line-chart",
+      "radio-group"
+    ],
+    "props": [
+      {
+        "name": "options",
+        "type": "{id: string, label: string}[]",
+        "description": "선택지",
+        "fallback": ""
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "description": "현재 값",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(id: string) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "equalWidth",
+        "type": "boolean",
+        "description": "같은 너비로 배치",
+        "fallback": "false"
+      }
+    ]
+  },
+  "tabs": {
+    "anatomy": [
+      "탭 이름",
+      "선택선",
+      "내용 영역"
+    ],
+    "variants": "가로형은 주제 전환에, 세로형은 긴 이름을 가진 문서에 써요.",
+    "sizes": "탭 높이 48px, 간격 22px, 선택선 2px이에요.",
+    "states": "활성 탭은 글자와 밑줄로 보여요. 로딩 중에는 선택 위치와 대기 문구를 유지해요.",
+    "tokens": [
+      "size.target",
+      "stroke.active",
+      "action.primary",
+      "duration.change",
+      "ease.out"
+    ],
+    "interaction": "탭을 고르면 연결된 내용만 교체해요. 다시 방문하면 스크롤과 편집 중인 값을 복원해요.",
+    "motion": "선택선은 210ms 동안 진행 방향의 끝이 먼저 이동하고 반대쪽 끝이 따라와요.",
+    "accessibility": "tablist와 tabpanel을 연결해요. 방향키로 탐색하고 Enter로 선택해요.",
+    "responsive": "좁으면 활성 탭을 보이는 범위로 이동하고 넓으면 모든 이름을 한 줄에 둬요.",
+    "direction": "선택선의 길이는 탭 글자 너비에 맞추고 내용의 시작점을 고정해요.",
+    "showcase": "전시 안내에서 관람 시간과 찾아오는 길을 오가며 긴 탭 이름을 선택해요.",
+    "acceptance": "선택선이 이름을 벗어나지 않아요. 이전 탭으로 돌아가면 읽던 위치가 유지돼요.",
+    "related": [
+      "segment",
+      "progress-bar"
+    ],
+    "props": [
+      {
+        "name": "items",
+        "type": "{id: string, label: string, content: ReactNode}[]",
+        "description": "표시할 항목",
+        "fallback": ""
+      },
+      {
+        "name": "active",
+        "type": "string",
+        "description": "현재 활성 항목",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(id: string) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "vertical",
+        "type": "boolean",
+        "description": "세로 배치 여부",
+        "fallback": "false"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      }
+    ]
+  },
+  "breadcrumbs": {
+    "anatomy": [
+      "최상위 경로",
+      "중간 경로",
+      "현재 위치"
+    ],
+    "variants": "짧은 경로는 모두 보여주고 긴 경로는 중간 항목을 메뉴에 모아요.",
+    "sizes": "경로 높이 48px, 구분 기호 16px, 항목 간격 8px이에요.",
+    "states": "현재 위치는 굵게 표시해요. 중간 메뉴를 닫아도 현재 위치를 유지해요.",
+    "tokens": [
+      "size.target",
+      "icon.inline",
+      "type.label",
+      "text.secondary",
+      "shadow.floating",
+      "duration.change"
+    ],
+    "interaction": "중간 경로를 열고 원하는 상위 폴더를 선택해요. Esc로 닫으면 펼침 버튼으로 돌아와요.",
+    "motion": "목록은 210ms 동안 펼침 위치에서 열고 경로 이동은 즉시 적용해요.",
+    "accessibility": "탐색 이름과 현재 페이지를 읽어요. 구분 기호는 읽기 순서에서 빼요.",
+    "responsive": "좁으면 루트와 현재 위치를 남기고 넓으면 전체 경로를 표시해요.",
+    "direction": "현재 위치를 마지막에 고정하고 긴 폴더 이름에는 원문을 확인할 방법을 둬요.",
+    "showcase": "자료실의 공연, 봄, 리허설, 녹음 경로에서 봄 폴더로 돌아가요.",
+    "acceptance": "중간 메뉴의 항목은 실제 경로 순서로 표시돼요. 봄을 열면 현재 위치가 갱신돼요.",
+    "related": [
+      "link",
+      "dropdown"
+    ],
+    "props": [
+      {
+        "name": "items",
+        "type": "{label: string, href: string}[]",
+        "description": "표시할 항목",
+        "fallback": ""
+      },
+      {
+        "name": "current",
+        "type": "string",
+        "description": "현재 위치",
+        "fallback": ""
+      },
+      {
+        "name": "maxVisible",
+        "type": "number",
+        "description": "노출할 경로 수",
+        "fallback": "4"
+      }
+    ]
+  },
+  "pagination": {
+    "anatomy": [
+      "이전",
+      "페이지 번호",
+      "다음",
+      "전체 범위"
+    ],
+    "variants": "번호형은 임의 이동에, 이전과 다음만 있는 형태는 순차 탐색에 써요.",
+    "sizes": "번호 영역 48px, 기호 21px, 간격 8px이에요.",
+    "states": "현재 번호를 굵게 표시해요. 첫 페이지의 이전과 마지막 페이지의 다음을 잠가요.",
+    "tokens": [
+      "size.target",
+      "icon.control",
+      "action.selected",
+      "state.disabled",
+      "duration.press"
+    ],
+    "interaction": "번호를 고르거나 한 페이지씩 이동해요. 요청 실패 시 이전 목록과 번호를 복원해요.",
+    "motion": "눌림은 95ms 동안 표시하고 번호와 목록은 응답 시 함께 바꿔요.",
+    "accessibility": "페이지 탐색 이름과 현재 페이지를 읽어요. 링크는 Enter로 열고 새 목록의 제목으로 초점을 옮겨요.",
+    "responsive": "좁으면 현재 번호와 전체 수만 남기고 넓으면 인접 번호와 양 끝을 보여요.",
+    "direction": "번호 폭을 고정하고 생략 부호와 이동 가능한 번호를 구분해요.",
+    "showcase": "36편의 인터뷰를 세 편씩 보다가 9쪽에서 10쪽과 12쪽으로 이동해요.",
+    "acceptance": "두 자리 번호가 나타나도 다음 버튼이 밀리지 않아요. 마지막에는 다음이 비활성화돼요.",
+    "related": [
+      "list-view",
+      "link"
+    ],
+    "props": [
+      {
+        "name": "page",
+        "type": "number",
+        "description": "현재 페이지",
+        "fallback": ""
+      },
+      {
+        "name": "pageCount",
+        "type": "number",
+        "description": "전체 페이지 수",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(page: number) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "pending",
+        "type": "boolean",
+        "description": "응답 대기 여부",
+        "fallback": "false"
+      },
+      {
+        "name": "hrefFor",
+        "type": "(page: number) => string",
+        "description": "페이지별 주소 생성",
+        "fallback": "주소 변경 없음"
+      },
+      {
+        "name": "compact",
+        "type": "boolean",
+        "description": "축약 표시 여부",
+        "fallback": "false"
+      }
+    ]
+  },
+  "stepper": {
+    "anatomy": [
+      "단계 이름",
+      "진행 표시",
+      "현재 입력",
+      "이동",
+      "검토"
+    ],
+    "variants": "짧은 절차는 가로형, 단계 설명이 긴 절차는 세로형을 써요.",
+    "sizes": "단계 행 62px, 연결선 2px, 이동 버튼 54px이에요.",
+    "states": "완료 단계는 체크, 현재 단계는 이름, 미완료 단계는 번호로 표시해요. 오류는 수정할 항목에 남겨요.",
+    "tokens": [
+      "row.base",
+      "stroke.active",
+      "size.primary",
+      "status.error",
+      "duration.change"
+    ],
+    "interaction": "이전 단계로 돌아가 수정해요. 유효한 단계만 지나갈 수 있고 검토에서 다시 편집할 수 있어요.",
+    "motion": "진행선이 210ms 동안 다음 지점까지 이어져요. 이전으로 가면 같은 경로를 되짚어요.",
+    "accessibility": "현재 단계를 aria-current로 읽고 이동 후 제목에 초점을 둬요. 오류가 있으면 첫 입력으로 이동해요.",
+    "responsive": "좁으면 현재 단계와 전체 수를 보여요. 넓으면 단계별 제목과 완료 상태를 펼쳐요.",
+    "direction": "진행선은 완료 항목과 현재 항목 사이만 채우고 이동 버튼은 입력 아래에 둬요.",
+    "showcase": "공연 신청에서 인원과 좌석을 확인한 뒤 인원을 2명에서 3명으로 고쳐요.",
+    "acceptance": "수정한 인원이 최종 검토에 남아요. 좌석이 부족하면 해당 단계만 다시 확인하도록 표시해요.",
+    "related": [
+      "fieldset",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "steps",
+        "type": "{id: string, label: string, valid: boolean}[]",
+        "description": "단계 목록",
+        "fallback": ""
+      },
+      {
+        "name": "current",
+        "type": "string",
+        "description": "현재 위치",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(id: string) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "onFinish",
+        "type": "() => void",
+        "description": "마지막 단계 완료",
+        "fallback": ""
+      },
+      {
+        "name": "pending",
+        "type": "boolean",
+        "description": "응답 대기 여부",
+        "fallback": "false"
+      },
+      {
+        "name": "vertical",
+        "type": "boolean",
+        "description": "세로 배치 여부",
+        "fallback": "false"
+      },
+      {
+        "name": "readOnly",
+        "type": "boolean",
+        "description": "진행 단계만 보여 줘요. 이때 onChange와 onFinish는 전달하지 않아요.",
+        "fallback": "false"
+      }
+    ]
+  },
+  "accordion": {
+    "anatomy": [
+      "제목",
+      "펼침 기호",
+      "세부 내용",
+      "다음 항목"
+    ],
+    "variants": "단일 설명은 독립형, 긴 도움말은 한 항목씩 또는 여러 항목을 여는 그룹형이에요.",
+    "sizes": "제목 행 62px, 기호 21px, 내용 여백 22px이에요.",
+    "states": "열린 항목은 방향 기호와 분리선으로 표시해요. 다른 항목은 설정에 따라 유지해요.",
+    "tokens": [
+      "row.base",
+      "icon.control",
+      "space.related",
+      "border.divide",
+      "duration.change"
+    ],
+    "interaction": "제목을 눌러 열거나 닫아요. 복수형은 다른 항목의 펼침을 보존해요.",
+    "motion": "기호와 본문이 210ms 동안 함께 움직여요. 다시 누르면 현재 펼침 위치에서 접어요.",
+    "accessibility": "제목 안에 버튼을 두고 펼침 상태를 읽어요. Enter와 Space로 열며 닫힌 내용은 탐색에서 제외해요.",
+    "responsive": "좁으면 본문을 제목 아래에 두고 넓으면 제목 시작점에 맞춰 들여써요.",
+    "direction": "총액처럼 계속 읽어야 하는 값은 접힘 영역 밖에 둬요.",
+    "showcase": "공연 티켓의 환불 규정과 입장 조건을 함께 열고 환불 규정만 닫아요.",
+    "acceptance": "입장 조건은 열린 채 남아요. 닫힌 항목 안 링크로 초점이 이동하지 않아요.",
+    "related": [
+      "button",
+      "link"
+    ],
+    "props": [
+      {
+        "name": "items",
+        "type": "{id: string, title: string, content: ReactNode}[]",
+        "description": "표시할 항목",
+        "fallback": ""
+      },
+      {
+        "name": "open",
+        "type": "string[]",
+        "description": "열림 여부",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(ids: string[]) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "description": "여러 항목 허용",
+        "fallback": "false"
+      }
+    ]
+  },
+  "link": {
+    "anatomy": [
+      "링크 문구",
+      "이동 대상 표시",
+      "도착 제목"
+    ],
+    "variants": "문장 속 링크는 밑줄을 쓰고 독립 링크는 행 전체를 이동 영역으로 써요.",
+    "sizes": "본문 17px, 밑줄 간격 4px, 독립 행 48px이에요.",
+    "states": "방문한 링크는 밑줄을 이중선으로 표시해요. 새 창은 열기 전에 글로 알려요.",
+    "tokens": [
+      "type.body",
+      "space.optical",
+      "size.target",
+      "border.focus",
+      "action.primary",
+      "duration.press"
+    ],
+    "interaction": "누르면 해당 주소로 이동해요. 뒤로 돌아오면 읽던 위치와 링크 초점을 복원해요.",
+    "motion": "초점은 즉시 표시하고 가리킬 때만 95ms 동안 밑줄을 강조해요.",
+    "accessibility": "링크 이름에 목적지를 포함해요. Enter와 기본 브라우저 단축키를 지원해요.",
+    "responsive": "좁으면 긴 주소를 단어 단위로 감고 넓으면 문장 안에 이어 써요.",
+    "direction": "밑줄을 받침 아래에 두고 긴 문장이 감겨도 링크의 범위가 보여요.",
+    "showcase": "전시 소개에서 작품 해설로 이동한 뒤 이전 문장으로 돌아와요.",
+    "acceptance": "해설 제목이 가려지지 않아요. 돌아오면 같은 문장의 링크에 초점이 있어요.",
+    "related": [
+      "breadcrumbs",
+      "tooltip"
+    ],
+    "props": [
+      {
+        "name": "href",
+        "type": "string",
+        "description": "목적지 주소",
+        "fallback": ""
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "description": "내부에 표시할 내용",
+        "fallback": ""
+      },
+      {
+        "name": "newWindow",
+        "type": "boolean",
+        "description": "새 창에서 열기",
+        "fallback": "false"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "description": "보충 설명",
+        "fallback": "없음"
+      }
+    ]
+  },
+  "command": {
+    "anatomy": [
+      "검색 입력",
+      "결과 그룹",
+      "명령",
+      "단축키",
+      "실행"
+    ],
+    "variants": "빠른 이동은 페이지를 열고 실행형은 현재 화면의 기능을 호출해요.",
+    "sizes": "검색 54px, 결과 행 62px, 최대 폭 560px이에요.",
+    "states": "활성 결과는 배경과 선택 기호로 구별해요. 빈 검색은 최근 항목을 보여요.",
+    "tokens": [
+      "size.primary",
+      "row.base",
+      "shadow.dialog",
+      "action.selected",
+      "duration.change"
+    ],
+    "interaction": "검색 후 Enter로 실행하고 Esc로 닫아요. 비활성 명령은 실행을 차단해요.",
+    "motion": "창은 210ms 동안 검색 위치에 정착하고 결과 탐색은 즉시 반영해요.",
+    "accessibility": "대화상자 안에서 검색과 목록을 연결해요. 방향키로 이동하고 취소하면 이전 초점을 복원해요.",
+    "responsive": "좁으면 화면 너비를 채우고 키보드 위에 결과를 둬요. 넓으면 중앙에 단축키를 표시해요.",
+    "direction": "일치한 단어를 굵게 표시하고 키 조합을 결과 오른쪽에 맞춰요.",
+    "showcase": "음원 편집기에서 구간을 검색해 반복 구간 설정을 키보드로 열어요.",
+    "acceptance": "한글을 조합하는 Enter는 실행하지 않아요. 확정 후 Enter를 누르면 선택한 명령만 한 번 실행돼요.",
+    "related": [
+      "search-field",
+      "modal"
+    ],
+    "props": [
+      {
+        "name": "items",
+        "type": "{id: string, label: string, shortcut?: string, disabled?: boolean}[]",
+        "description": "표시할 항목",
+        "fallback": ""
+      },
+      {
+        "name": "onRun",
+        "type": "(id: string) => void",
+        "description": "명령 실행",
+        "fallback": ""
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "description": "열림 여부",
+        "fallback": ""
+      },
+      {
+        "name": "onClose",
+        "type": "() => void",
+        "description": "닫기 요청",
+        "fallback": ""
+      },
+      {
+        "name": "query",
+        "type": "string",
+        "description": "검색어",
+        "fallback": ""
+      },
+      {
+        "name": "onQueryChange",
+        "type": "(text: string) => void",
+        "description": "입력한 검색어 전달",
+        "fallback": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "recentIds",
+        "type": "string[]",
+        "description": "최근 항목 식별자",
+        "fallback": "빈 목록"
+      }
+    ]
+  },
+  "dropdown": {
+    "anatomy": [
+      "호출점",
+      "대상",
+      "명령",
+      "복원"
+    ],
+    "variants": "정렬 버튼과 우클릭 메뉴를 지원해요.",
+    "sizes": "폭 224px, 행 44px, 터치 48px",
+    "states": "고정은 체크로, 보관 뒤에는 복원으로 표현해요.",
+    "tokens": [
+      "shadow.floating",
+      "radius.control",
+      "action.selected",
+      "row.compact",
+      "border.focus",
+      "duration.press",
+      "duration.change"
+    ],
+    "interaction": "더보기와 우클릭은 같은 목록을 열어요. 바깥을 누르면 닫아요.",
+    "motion": "210ms에 펼치고 95ms에 닫아요.",
+    "accessibility": "메뉴 키로 열고 방향키로 이동해요. Esc로 호출점에 돌아가요.",
+    "responsive": "좁으면 아래에서 펼치고 넓으면 빈 공간 쪽으로 뒤집어요.",
+    "direction": "대상 이름을 상단에 두고 삭제를 구분선 아래로 보내요.",
+    "showcase": "영수증만 고정하고 보관한 뒤 복원해요.",
+    "acceptance": "정렬 후에도 영수증만 고정돼요. 하단 모서리에서 명령이 잘리지 않아요.",
+    "related": [
+      "button",
+      "sheet"
+    ],
+    "props": [
+      {
+        "name": "items",
+        "type": "{ id: string, label: string, checked?: boolean }[]",
+        "description": "표시할 항목",
+        "fallback": ""
+      },
+      {
+        "name": "onChoose",
+        "type": "(id: string) => void",
+        "description": "명령 선택",
+        "fallback": ""
+      },
+      {
+        "name": "anchor",
+        "type": "{ x: number, y: number }",
+        "description": "메뉴를 열 좌표",
+        "fallback": "호출한 위치"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "disabledIds",
+        "type": "string[]",
+        "description": "비활성 항목 식별자",
+        "fallback": "빈 목록"
+      }
+    ]
+  },
+  "modal": {
+    "anatomy": [
+      "제목",
+      "내용",
+      "취소",
+      "확인"
+    ],
+    "variants": "편집형에는 입력을, 삭제형에는 결과 설명을 담아요.",
+    "sizes": "폭 420px 또는 560px, 행동 높이 54px, 터치 영역 48px",
+    "states": "저장 실패 시 원문과 오류를 남겨요.",
+    "tokens": [
+      "text.primary",
+      "surface.base",
+      "space.inset",
+      "shadow.dialog",
+      "overlay.scrim",
+      "radius.panel",
+      "duration.press",
+      "duration.change"
+    ],
+    "interaction": "중복 요청을 막고 취소하면 이전 값으로 돌아가요.",
+    "motion": "가림막과 창을 210ms에 열고 95ms에 닫아요.",
+    "accessibility": "초점을 내부에 가두고 삭제는 취소부터 초점을 둬요.",
+    "responsive": "480px 미만은 좌우 14px 여백에 행동을 세로로 쌓아요.",
+    "direction": "긴 내용만 스크롤하고 하단 행동을 고정해요.",
+    "showcase": "소개에서 별명을 고친 뒤 닫고 초안 삭제를 취소해요.",
+    "acceptance": "이전 별명이 복구돼요. 취소 후 호출 버튼에 초점이 돌아와요.",
+    "related": [
+      "input",
+      "button",
+      "alert"
+    ],
+    "props": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "description": "열림 여부",
+        "fallback": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "description": "제목",
+        "fallback": ""
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "description": "내부에 표시할 내용",
+        "fallback": ""
+      },
+      {
+        "name": "destructive",
+        "type": "boolean",
+        "description": "되돌리기 어려운 작업 여부",
+        "fallback": "false"
+      },
+      {
+        "name": "onConfirm",
+        "type": "() => Promise<void>",
+        "description": "최종 확인",
+        "fallback": ""
+      },
+      {
+        "name": "onClose",
+        "type": "() => void",
+        "description": "닫기 요청",
+        "fallback": ""
+      }
+    ]
+  },
+  "sheet": {
+    "anatomy": [
+      "손잡이",
+      "제목",
+      "본문",
+      "행동"
+    ],
+    "variants": "하단은 장소 선택, 오른쪽은 상세 검토에 써요.",
+    "sizes": "높이 40% 또는 85%, 측면 폭 400px, 손잡이 영역 48px",
+    "states": "접혀도 제목을 남기고 중첩 안내를 닫으면 원래 높이를 유지해요.",
+    "tokens": [
+      "text.primary",
+      "surface.base",
+      "space.inset",
+      "duration.travel",
+      "radius.panel",
+      "row.base"
+    ],
+    "interaction": "본문 맨 위에서만 아래로 당겨요. 취소 시 직전 높이로 돌아가요.",
+    "motion": "끌 때 1대1로 따라오고 놓으면 390ms 안에 정착해요.",
+    "accessibility": "높이 버튼과 Esc를 지원하고 최상단 창에만 초점을 가둬요.",
+    "responsive": "작은 폭은 하단형, 790px부터 측면형을 허용해요.",
+    "direction": "손잡이 아래 제목과 본문 밖 행동을 고정해요.",
+    "showcase": "도서관 목록에서 열람 규칙을 닫고 반납 시간까지 내려요.",
+    "acceptance": "규칙을 닫아도 목록 위치가 유지돼요. 본문 중간을 끌면 높이가 바뀌지 않아요.",
+    "related": [
+      "modal",
+      "list-view"
+    ],
+    "props": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "description": "열림 여부",
+        "fallback": ""
+      },
+      {
+        "name": "edge",
+        "type": "'bottom' | 'right'",
+        "description": "열리는 쪽",
+        "fallback": ""
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "description": "현재 높이",
+        "fallback": ""
+      },
+      {
+        "name": "onHeight",
+        "type": "(value: number) => void",
+        "description": "높이 변경",
+        "fallback": ""
+      },
+      {
+        "name": "onClose",
+        "type": "() => void",
+        "description": "닫기 요청",
+        "fallback": ""
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "description": "내부에 표시할 내용",
+        "fallback": ""
+      }
+    ]
+  },
+  "popover": {
+    "anatomy": [
+      "기준 버튼",
+      "제목",
+      "내용",
+      "닫기"
+    ],
+    "variants": "선택형은 정렬을 바꾸고 미리보기형은 작성자를 소개해요.",
+    "sizes": "폭 264px, 행 62px, 간격 8px, 터치 영역 48px",
+    "states": "현재 선택에 체크를 붙이고 조회 실패 시 재시도를 보여 줘요.",
+    "tokens": [
+      "text.primary",
+      "surface.base",
+      "space.inset",
+      "shadow.floating",
+      "action.selected",
+      "radius.control",
+      "duration.change"
+    ],
+    "interaction": "호출점에서 설명으로 이동해도 유지해요. 선택하면 버튼 문구를 갱신해요.",
+    "motion": "210ms 감속으로 기준점에서 나타나고 다시 누르면 역방향으로 닫혀요.",
+    "accessibility": "펼침을 알리고 Esc로 호출점에 복귀해요. 링크에 Tab으로 들어가요.",
+    "responsive": "좁으면 화면 가장자리 14px 안에 맞춰요.",
+    "direction": "선택값을 첫 행에 두고 인물 설명에는 이름 옆에 사진을 놓아요.",
+    "showcase": "발표자 약력을 읽고 자료를 최신순으로 바꿔요.",
+    "acceptance": "포인터가 간격을 지나도 닫히지 않아요. 최신순이 버튼에 남아요.",
+    "related": [
+      "avatar",
+      "radio-group"
+    ],
+    "props": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "description": "열림 여부",
+        "fallback": ""
+      },
+      {
+        "name": "onOpen",
+        "type": "(value: boolean) => void",
+        "description": "열기 또는 열림 상태 변경",
+        "fallback": ""
+      },
+      {
+        "name": "trigger",
+        "type": "ReactNode",
+        "description": "열기 기준 요소",
+        "fallback": ""
+      },
+      {
+        "name": "content",
+        "type": "ReactNode",
+        "description": "펼칠 내용",
+        "fallback": ""
+      },
+      {
+        "name": "mode",
+        "type": "'choice' | 'preview'",
+        "description": "사용 방식",
+        "fallback": ""
+      },
+      {
+        "name": "onSelect",
+        "type": "(id: string) => void",
+        "description": "선택 결과 전달",
+        "fallback": "호출 없음"
+      }
+    ]
+  },
+  "tooltip": {
+    "anatomy": [
+      "아이콘",
+      "기능 이름",
+      "단축키"
+    ],
+    "variants": "동작명 단독 또는 단축키 병기형을 써요.",
+    "sizes": "최대 240px, 안쪽 8px, 아이콘 영역 48px",
+    "states": "초점과 가리킴에서 열리고 실행하거나 Esc를 누르면 사라져요.",
+    "tokens": [
+      "text.primary",
+      "surface.base",
+      "space.inset",
+      "shadow.floating",
+      "type.caption",
+      "space.inline",
+      "duration.change"
+    ],
+    "interaction": "포인터가 도움말로 이동해도 유지해요. 긴 설명은 별도 창에서 열어요.",
+    "motion": "마우스는 210ms 뒤 표시하고 키보드는 즉시 보여 줘요.",
+    "accessibility": "설명 관계를 연결하고 아이콘에 독립적인 이름을 줘요.",
+    "responsive": "터치 화면에서는 기능 이름을 버튼에 직접 표시해요.",
+    "direction": "기능명과 키 조합을 한 줄에 놓고 좁으면 두 줄로 나눠요.",
+    "showcase": "악보의 반복 재생 아이콘에 초점을 두고 단축키를 읽어요.",
+    "acceptance": "Esc는 재생을 시작하지 않아요. 상단에서 설명이 아래로 옮겨져요.",
+    "related": [
+      "button",
+      "toolbar"
+    ],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "shortcut",
+        "type": "string",
+        "description": "단축키",
+        "fallback": "없음"
+      },
+      {
+        "name": "side",
+        "type": "'top' | 'bottom'",
+        "description": "표시할 방향",
+        "fallback": "top"
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "description": "내부에 표시할 내용",
+        "fallback": ""
+      }
+    ]
+  },
+  "toast": {
+    "anatomy": [
+      "기호",
+      "대상과 결과",
+      "되돌리기",
+      "닫기"
+    ],
+    "variants": "완료 안내와 복구 가능 작업을 구분해요.",
+    "sizes": "최대 420px, 행 62px, 행동 영역 48px",
+    "states": "동일 작업은 한 번만 알려요. 복구 실패는 원래 항목 옆에 남겨요.",
+    "tokens": [
+      "text.primary",
+      "surface.base",
+      "space.inset",
+      "status.success",
+      "shadow.floating",
+      "duration.change",
+      "duration.press"
+    ],
+    "interaction": "초점이 있으면 시간을 멈춰요. 되돌리기는 해당 ID에만 적용해요.",
+    "motion": "210ms에 진입하고 95ms에 사라져요. 완료 기호는 한 번만 그려요.",
+    "accessibility": "상태 영역에서 한 번 읽고 초점을 가져오지 않아요. 목록에서도 복원할 수 있어요.",
+    "responsive": "휴대폰은 안전 여백 위, 넓으면 오른쪽 아래에 정렬해요.",
+    "direction": "파일명을 먼저 두고 복원을 끝에 붙여요.",
+    "showcase": "회의록 두 개를 연속 보관하고 첫 번째만 되돌려요.",
+    "acceptance": "첫 문서만 복원돼요. 키보드로 읽는 동안 안내가 유지돼요.",
+    "related": [
+      "button",
+      "alert"
+    ],
+    "props": [
+      {
+        "name": "id",
+        "type": "string",
+        "description": "고유 식별자",
+        "fallback": ""
+      },
+      {
+        "name": "message",
+        "type": "string",
+        "description": "알릴 내용",
+        "fallback": ""
+      },
+      {
+        "name": "onUndo",
+        "type": "() => Promise<void>",
+        "description": "직전 작업 취소",
+        "fallback": "호출 없음"
+      },
+      {
+        "name": "onDismiss",
+        "type": "() => void",
+        "description": "안내 닫기",
+        "fallback": ""
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "description": "표시 시간(ms)",
+        "fallback": "4,000ms"
+      },
+      {
+        "name": "variant",
+        "type": "'check' | 'result'",
+        "description": "표시 형태",
+        "fallback": "check"
+      }
+    ]
+  },
+  "alert": {
+    "anatomy": [
+      "기호",
+      "문제",
+      "복구 안내",
+      "재시도"
+    ],
+    "variants": "정보는 안내 문장으로, 오류는 복구 행동과 함께 남겨요.",
+    "sizes": "기호 21px, 여백 14px, 행동 높이 46px, 터치 영역 48px",
+    "states": "재시도 중 진행 문구를 보이고 실패하면 이유를 남겨요.",
+    "tokens": [
+      "text.primary",
+      "surface.base",
+      "space.inset",
+      "status.error",
+      "status.warning",
+      "type.body",
+      "duration.press",
+      "duration.change"
+    ],
+    "interaction": "문제가 해결될 때만 안내를 걷어요. 입력한 값은 보존해요.",
+    "motion": "재시도 상태는 95ms에 바뀌고 해결 시 210ms에 공간을 돌려줘요.",
+    "accessibility": "긴급 오류만 즉시 읽고 일반 안내는 문서 순서로 읽어요.",
+    "responsive": "좁으면 행동을 문장 아래에 놓고 넓으면 오른쪽에 정렬해요.",
+    "direction": "색과 기호를 제목 옆에만 쓰고 복구 조건을 아래에 둬요.",
+    "showcase": "연결이 끊긴 녹음 파일의 전송을 다시 시도해요.",
+    "acceptance": "실패 후 파일명이 남아요. 복구된 뒤 중복 전송이 없어요.",
+    "related": [
+      "toast",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "tone",
+        "type": "'info' | 'warning' | 'error'",
+        "description": "의미에 따른 색",
+        "fallback": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "description": "제목",
+        "fallback": ""
+      },
+      {
+        "name": "detail",
+        "type": "string",
+        "description": "상세 안내",
+        "fallback": ""
+      },
+      {
+        "name": "onRetry",
+        "type": "() => Promise<void>",
+        "description": "실패한 작업 재시도",
+        "fallback": "호출 없음"
+      }
+    ]
+  },
+  "progress-bar": {
+    "anatomy": [
+      "작업 이름",
+      "진행량",
+      "목표",
+      "진행선"
+    ],
+    "variants": "선형은 전송, 원형은 단일 목표에 써요.",
+    "sizes": "막대 8px, 원형 지름 96px, 숫자 17px",
+    "states": "일시정지 시 값을 유지하고 목표가 없으면 대기 문구를 보여 줘요.",
+    "tokens": [
+      "text.primary",
+      "surface.base",
+      "space.inset",
+      "action.primary",
+      "duration.change",
+      "surface.quiet"
+    ],
+    "interaction": "목표량을 바꾸면 비율을 다시 계산해요. 완료 후 100%에 멈춰요.",
+    "motion": "선과 숫자가 210ms에 함께 도착해요. 원은 12시부터 채워요.",
+    "accessibility": "진행 역할에 이름과 현재값, 최대값을 연결해요. 완료를 한 번 알려요.",
+    "responsive": "좁으면 수치를 이름 아래에 놓고 넓으면 오른쪽에 맞춰요.",
+    "direction": "선 위에 실측량을 두고 원형은 중앙에 비율을 놓아요.",
+    "showcase": "사진 15장 중 6장을 전송한 뒤 목표를 20장으로 늘려요.",
+    "acceptance": "40%가 30%로 바뀌어요. 0장 목표에서 잘못된 비율이 나오지 않아요.",
+    "related": [
+      "meter",
+      "number-value"
+    ],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "description": "현재 값",
+        "fallback": ""
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "description": "허용 최댓값",
+        "fallback": ""
+      },
+      {
+        "name": "variant",
+        "type": "'bar' | 'ring'",
+        "description": "표시 형태",
+        "fallback": "bar"
+      },
+      {
+        "name": "paused",
+        "type": "boolean",
+        "description": "일시 정지 여부",
+        "fallback": "false"
+      },
+      {
+        "name": "unit",
+        "type": "string",
+        "description": "수치 단위",
+        "fallback": "없음"
+      },
+      {
+        "name": "showLabel",
+        "type": "boolean",
+        "description": "진행 항목의 이름을 보여 줘요.",
+        "fallback": "true"
+      },
+      {
+        "name": "showValue",
+        "type": "boolean",
+        "description": "백분율을 함께 보여 줘요.",
+        "fallback": "true"
+      }
+    ]
+  },
+  "meter": {
+    "anatomy": [
+      "항목",
+      "사용량",
+      "한도선",
+      "남은 양"
+    ],
+    "variants": "기본은 용량, 임계값 포함형은 사용 경고에 써요.",
+    "sizes": "눈금 높이 12px, 기준선 2px, 수치 23px",
+    "states": "한도 직전에는 주의를, 초과하면 넘은 양과 오류 기호를 보여 줘요.",
+    "tokens": [
+      "text.primary",
+      "surface.base",
+      "space.inset",
+      "status.warning",
+      "status.error",
+      "stroke.active",
+      "duration.change"
+    ],
+    "interaction": "외부 입력에 따라 남은 양을 다시 계산하고 초기화하면 0으로 돌아와요.",
+    "motion": "210ms 동안 사용량만 이동하고 한도선은 고정해요.",
+    "accessibility": "측정값과 한도를 단위까지 읽어요. 초과분은 설명으로 알려요.",
+    "responsive": "좁으면 한도와 사용량을 두 줄로 나누고 넓으면 양끝에 둬요.",
+    "direction": "기준선 오른쪽에 초과분을 위한 공간을 남겨요.",
+    "showcase": "녹음 한도 60분에 52분을 쓰고 12분을 추가해요.",
+    "acceptance": "초과 4분이 보여요. 한도가 0이면 비율 계산을 멈춰요.",
+    "related": [
+      "progress-bar",
+      "number-value"
+    ],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "description": "현재 값",
+        "fallback": ""
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "description": "표시 상한",
+        "fallback": ""
+      },
+      {
+        "name": "unit",
+        "type": "string",
+        "description": "수치 단위",
+        "fallback": ""
+      },
+      {
+        "name": "warningAt",
+        "type": "number",
+        "description": "경고 시작값",
+        "fallback": "경고 없음"
+      }
+    ]
+  },
+  "skeleton": {
+    "anatomy": [
+      "대기 문구",
+      "윤곽",
+      "본문 자리"
+    ],
+    "variants": "목록은 윤곽, 갱신은 회전, 긴 대기는 방사형, 답변은 점으로 구분해요.",
+    "sizes": "행 78px, 사진 48px, 지시기 26px",
+    "states": "대기 중에만 표시하고 실패하면 원래 위치에 재시도를 제시해요.",
+    "tokens": [
+      "text.primary",
+      "surface.base",
+      "space.inset",
+      "surface.quiet",
+      "duration.travel",
+      "motion.reduce"
+    ],
+    "interaction": "재요청할 때 직전 결과를 유지하고 새 내용이 도착하면 교체해요.",
+    "motion": "윤곽을 390ms에 한 번 훑고 회전과 점은 완료 즉시 멈춰요.",
+    "accessibility": "윤곽은 숨기고 영역의 처리 상태만 읽어요.",
+    "responsive": "본문과 같은 열 수로 줄이고 작은 화면에서도 사진 크기를 유지해요.",
+    "direction": "두 줄의 끝을 다르게 맞춰 제목과 보조문 위치를 알려요.",
+    "showcase": "공연 목록 갱신과 문의 답변 대기를 번갈아 확인해요.",
+    "acceptance": "첫 줄 위치가 교체 전후 같아요. 완료 후 반복 동작이 남지 않아요.",
+    "related": [
+      "progress-bar",
+      "alert"
+    ],
+    "props": [
+      {
+        "name": "busy",
+        "type": "boolean",
+        "description": "처리 중 여부",
+        "fallback": ""
+      },
+      {
+        "name": "variant",
+        "type": "'rows' | 'spin' | 'rays' | 'reply'",
+        "description": "표시 형태",
+        "fallback": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "description": "내부에 표시할 내용",
+        "fallback": ""
+      }
+    ]
+  },
+  "empty-state": {
+    "anatomy": [
+      "빈 결과 제목",
+      "이유",
+      "해결 행동"
+    ],
+    "variants": "첫 방문에는 만들기, 검색 결과가 없으면 조건 해제를 제안해요.",
+    "sizes": "본문 폭 360px, 행동 54px, 간격 22px, 터치 영역 48px",
+    "states": "필터가 남으면 조건을 표시하고 초기 상태에는 첫 항목을 만들 수 있어요.",
+    "tokens": [
+      "text.primary",
+      "surface.base",
+      "space.inset",
+      "text.secondary",
+      "size.primary",
+      "space.related",
+      "duration.change"
+    ],
+    "interaction": "조건을 해제하면 이전 목록과 정렬을 복원해요. 취소하면 검색어를 유지해요.",
+    "motion": "복원 시 목록을 210ms에 나타내고 제목 위치는 고정해요.",
+    "accessibility": "결과 수를 한 번 읽고 행동 후 목록 제목에 초점을 옮겨요.",
+    "responsive": "작은 화면은 왼쪽 정렬, 넓으면 목록의 첫 열에 맞춰요.",
+    "direction": "사라진 목록의 제목을 남기고 검색 조건을 문장 안에 넣어요.",
+    "showcase": "지난주 강의 중 야간만 골라 0건이 되면 시간 조건을 풀어요.",
+    "acceptance": "강의 8개가 복원돼요. 날짜와 정렬은 바뀌지 않아요.",
+    "related": [
+      "search-field",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "reason",
+        "type": "'first' | 'filtered' | 'cleared'",
+        "description": "비어 있는 이유",
+        "fallback": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "description": "제목",
+        "fallback": ""
+      },
+      {
+        "name": "detail",
+        "type": "string",
+        "description": "상세 안내",
+        "fallback": ""
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "description": "행동 이름",
+        "fallback": ""
+      },
+      {
+        "name": "onAction",
+        "type": "() => void",
+        "description": "선택한 작업 실행",
+        "fallback": ""
+      },
+      {
+        "name": "filterLabel",
+        "type": "string",
+        "description": "해제할 조건 이름",
+        "fallback": "없음"
+      }
+    ]
+  },
+  "card": {
+    "anatomy": [
+      "제목",
+      "미리보기",
+      "저장 상태",
+      "더보기"
+    ],
+    "variants": "문서형은 글자 크기를 조절하고 묶음형은 단일 선택을 지원해요.",
+    "sizes": "최소 폭 240px, 안쪽 22px, 행동 영역 48px",
+    "states": "선택 경계와 저장 기호를 구분하고 오프라인 실패를 알려요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "action.selected",
+      "stroke.active",
+      "radius.panel",
+      "space.related",
+      "duration.press",
+      "duration.change"
+    ],
+    "interaction": "제목으로 열고 별도 버튼으로 저장해요. 취소하면 원래 상태를 유지해요.",
+    "motion": "선택선은 95ms, 미리보기는 210ms에 펼쳐요.",
+    "accessibility": "제목 링크와 행동을 분리하고 선택 여부를 읽어요.",
+    "responsive": "좁으면 한 열로, 넓으면 같은 높이의 세 열로 배치해요.",
+    "direction": "파일명 끝과 확장자를 보존하고 제목 아래에 발췌를 놓아요.",
+    "showcase": "지도 파일 세 개 중 하나를 고르고 다른 파일을 오프라인에 저장해요.",
+    "acceptance": "선택은 하나만 남아요. 저장을 눌러도 문서가 열리지 않아요.",
+    "related": [
+      "dropdown",
+      "toggle-button"
+    ],
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "description": "제목",
+        "fallback": ""
+      },
+      {
+        "name": "excerpt",
+        "type": "string",
+        "description": "요약문",
+        "fallback": ""
+      },
+      {
+        "name": "saved",
+        "type": "boolean",
+        "description": "저장 상태",
+        "fallback": ""
+      },
+      {
+        "name": "onOpen",
+        "type": "() => void",
+        "description": "열기 또는 열림 상태 변경",
+        "fallback": ""
+      },
+      {
+        "name": "onSave",
+        "type": "(saved: boolean) => void",
+        "description": "저장 요청",
+        "fallback": ""
+      },
+      {
+        "name": "selected",
+        "type": "boolean",
+        "description": "현재 선택",
+        "fallback": "false"
+      },
+      {
+        "name": "onOffline",
+        "type": "() => void",
+        "description": "오프라인 저장 요청",
+        "fallback": "호출 없음"
+      },
+      {
+        "name": "textSize",
+        "type": "number",
+        "description": "본문 크기(px)",
+        "fallback": "17px"
+      },
+      {
+        "name": "onTextSize",
+        "type": "(size: number) => void",
+        "description": "글자 크기 변경",
+        "fallback": "호출 없음"
+      },
+      {
+        "name": "onSelect",
+        "type": "() => void",
+        "description": "선택 결과 전달",
+        "fallback": "호출 없음"
+      }
+    ]
+  },
+  "resizable": {
+    "anatomy": [
+      "첫 영역",
+      "분할선",
+      "둘째 영역"
+    ],
+    "variants": "가로는 목록과 상세, 세로는 편집기와 결과에 써요.",
+    "sizes": "선 2px, 조작 영역 48px, 최소 폭 240px",
+    "states": "최소점에서 한계 표시를 남기고 중단하면 직전 비율을 복원해요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "border.input",
+      "stroke.active",
+      "state.dragging",
+      "state.cancelled",
+      "duration.change"
+    ],
+    "interaction": "포인터를 잡고 이동해요. 두 번 누르면 균등 분할해요.",
+    "motion": "끌 때 지연 없이 따라오고 복귀는 210ms에 정착해요.",
+    "accessibility": "분할선에 방향과 비율을 알리고 방향키와 Home으로 조절해요.",
+    "responsive": "480px 미만은 세로로 쌓아 각각 읽어요.",
+    "direction": "선 중앙의 짧은 획이 움직이는 방향을 보여 줘요.",
+    "showcase": "악보 목록을 좁혀 긴 곡명을 읽고 다시 반으로 나눠요.",
+    "acceptance": "최소 폭에서 더 줄어들지 않아요. 취소해도 선택한 곡이 유지돼요.",
+    "related": [
+      "slider",
+      "list-view"
+    ],
+    "props": [
+      {
+        "name": "ratio",
+        "type": "number",
+        "description": "분할 비율",
+        "fallback": ""
+      },
+      {
+        "name": "minFirst",
+        "type": "number",
+        "description": "첫 영역 최소 크기",
+        "fallback": ""
+      },
+      {
+        "name": "minSecond",
+        "type": "number",
+        "description": "둘째 영역 최소 크기",
+        "fallback": ""
+      },
+      {
+        "name": "onResize",
+        "type": "(ratio: number) => void",
+        "description": "크기 변경",
+        "fallback": ""
+      },
+      {
+        "name": "axis",
+        "type": "'x' | 'y'",
+        "description": "분할 방향",
+        "fallback": ""
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "description": "내부에 표시할 내용",
+        "fallback": ""
+      }
+    ]
+  },
+  "toolbar": {
+    "anatomy": [
+      "선택 수",
+      "서식",
+      "정렬",
+      "추가 행동"
+    ],
+    "variants": "편집 도구와 다중 선택 작업을 구분해요.",
+    "sizes": "도구 높이 36px, 터치 48px, 간격 8px",
+    "states": "혼합 서식은 중간 표시를 쓰고 선택이 없으면 일괄 행동을 잠가요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "icon.control",
+      "size.small",
+      "action.selected",
+      "state.pressed",
+      "duration.press"
+    ],
+    "interaction": "서식을 바꾸고 보관을 취소하면 같은 범위를 복원해요.",
+    "motion": "눌린 기호는 95ms에 바뀌고 선택 수는 즉시 갱신해요.",
+    "accessibility": "도구 모음 내부를 방향키로 이동하고 Esc로 편집기 복귀해요.",
+    "responsive": "좁으면 낮은 빈도의 명령을 더보기에 모아요.",
+    "direction": "서식과 정렬 사이에만 구분선을 두고 선택 수를 앞에 놓아요.",
+    "showcase": "시 두 연을 선택하고 굵게 바꾼 뒤 가운데 정렬해요.",
+    "acceptance": "선택 밖 문장은 그대로예요. 선택 해제 뒤 일괄 보관이 잠겨요.",
+    "related": [
+      "rich-text-editor",
+      "dropdown",
+      "toast"
+    ],
+    "props": [
+      {
+        "name": "items",
+        "type": "{ id: string, label: string, active?: boolean }[]",
+        "description": "표시할 항목",
+        "fallback": ""
+      },
+      {
+        "name": "onAction",
+        "type": "(id: string) => void",
+        "description": "선택한 작업 실행",
+        "fallback": ""
+      },
+      {
+        "name": "count",
+        "type": "number",
+        "description": "항목 수",
+        "fallback": "없음"
+      },
+      {
+        "name": "onClear",
+        "type": "() => void",
+        "description": "선택 해제",
+        "fallback": "호출 없음"
+      }
+    ]
+  },
+  "avatar": {
+    "anatomy": [
+      "인물 사진",
+      "이름",
+      "추가 인원",
+      "명단"
+    ],
+    "variants": "개인은 프로필용, 묶음은 참여자 확인용이에요.",
+    "sizes": "지름 32px 또는 48px, 겹침 8px, 터치 영역 48px",
+    "states": "이미지가 실패하면 이름 첫 글자를 보여 주고 초과 인원은 숫자로 표시해요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "size.target",
+      "radius.panel",
+      "type.label",
+      "border.divide",
+      "duration.change"
+    ],
+    "interaction": "추가 인원을 누르면 전체 명단을 열고 닫을 때 위치를 복원해요.",
+    "motion": "이미지를 210ms에 교체하고 원형 윤곽은 유지해요.",
+    "accessibility": "이름을 읽고 묶음 버튼에 전체 인원을 알려요.",
+    "responsive": "작은 폭은 세 명까지만, 넓으면 다섯 명까지 보여 줘요.",
+    "direction": "사진과 글자 모두 둥근 안쪽에 맞추고 겹침에 얇은 여백을 둬요.",
+    "showcase": "합창단 8명 중 사진이 깨진 한 명의 이름을 찾고 명단을 열어요.",
+    "acceptance": "대체 글자가 원 안에 들어가요. 세 명을 보여 주면 추가 5명이 표시돼요.",
+    "related": [
+      "popover",
+      "list-view"
+    ],
+    "props": [
+      {
+        "name": "people",
+        "type": "{ name: string, src?: string }[]",
+        "description": "표시할 사람",
+        "fallback": ""
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "description": "최대 노출 인원",
+        "fallback": "4"
+      },
+      {
+        "name": "onOpen",
+        "type": "() => void",
+        "description": "열기 또는 열림 상태 변경",
+        "fallback": "호출 없음"
+      }
+    ]
+  },
+  "badge": {
+    "anatomy": [
+      "대상",
+      "상태 기호",
+      "값"
+    ],
+    "variants": "숫자는 알림 수, 문구는 작업 상태에 써요.",
+    "sizes": "높이 20px 또는 26px, 내부 여백 8px, 터치 영역 48px",
+    "states": "0건은 숨기고 상한 초과는 더하기 기호를 붙여요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "type.caption",
+      "status.success",
+      "status.warning",
+      "space.inline",
+      "duration.press"
+    ],
+    "interaction": "읽음 처리에 따라 수를 줄이고 복원하면 원래 값을 보여 줘요.",
+    "motion": "숫자 변화는 95ms에 반영하고 기준점은 고정해요.",
+    "accessibility": "전체 개수를 읽고 상태 기호에 문구를 함께 제공해요.",
+    "responsive": "좁으면 수를 줄여 표시하고 넓으면 상태명을 모두 보여 줘요.",
+    "direction": "숫자가 늘면 종 오른쪽으로만 폭이 늘어나요.",
+    "showcase": "대기 중인 대여 신청 9건에 새 요청을 받고 완료 상태를 확인해요.",
+    "acceptance": "10건으로 바뀌어도 종이 움직이지 않아요. 0건이면 표시가 사라져요.",
+    "related": [
+      "button",
+      "avatar"
+    ],
+    "props": [
+      {
+        "name": "value",
+        "type": "string | number",
+        "description": "현재 값",
+        "fallback": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "tone",
+        "type": "'neutral' | 'success' | 'warning'",
+        "description": "의미에 따른 색",
+        "fallback": "neutral"
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "description": "표시 상한",
+        "fallback": "99"
+      }
+    ]
+  },
+  "carousel": {
+    "anatomy": [
+      "현재 장면",
+      "위치",
+      "이동 버튼",
+      "미리보기"
+    ],
+    "variants": "사진은 미리보기형, 긴 글은 순서 표시형으로 써요.",
+    "sizes": "장면 폭 280px 이상, 이동 영역 48px",
+    "states": "양끝에 이동을 잠그고 누락된 사진은 제목으로 대체해요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "duration.travel",
+      "ease.inOut",
+      "size.target",
+      "border.focus",
+      "state.dragging"
+    ],
+    "interaction": "밀거나 미리보기를 눌러 이동해요. 취소하면 현재 장면에 머물러요.",
+    "motion": "손끝을 따라가고 놓은 뒤 390ms 안에 정렬해요.",
+    "accessibility": "이전과 다음 버튼을 제공하고 현재 순서를 읽어요.",
+    "responsive": "좁으면 한 장, 790px 이상은 이웃 장면 일부도 보여 줘요.",
+    "direction": "선택한 미리보기 아래에 짧은 선을 표시해요.",
+    "showcase": "도예 과정 네 장 중 초벌 사진을 고르고 한 장 앞으로 밀어요.",
+    "acceptance": "현재 순서와 제목이 일치해요. 마지막에서 첫 장으로 넘어가지 않아요.",
+    "related": [
+      "button",
+      "pagination"
+    ],
+    "props": [
+      {
+        "name": "slides",
+        "type": "{ id: string, title: string, content: ReactNode }[]",
+        "description": "넘겨볼 내용",
+        "fallback": ""
+      },
+      {
+        "name": "index",
+        "type": "number",
+        "description": "현재 순번",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(index: number) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "thumbnails",
+        "type": "boolean",
+        "description": "작은 미리보기 표시",
+        "fallback": "false"
+      }
+    ]
+  },
+  "list-view": {
+    "anatomy": [
+      "검색",
+      "결과 수",
+      "목록",
+      "선택 요약"
+    ],
+    "variants": "단일 담당자와 복수 참석자 선택을 지원해요.",
+    "sizes": "기본 행 62px, 보조 설명 포함 78px, 터치 영역 48px",
+    "states": "검색 결과가 없어도 선택 인원을 유지하고 제외된 항목을 알려요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "row.base",
+      "row.roomy",
+      "action.selected",
+      "type.label",
+      "duration.press"
+    ],
+    "interaction": "이름과 역할을 검색하고 조건을 지워도 ID별 선택을 유지해요.",
+    "motion": "검색 결과는 즉시 바꾸고 선택 기호는 95ms에 나타나요.",
+    "accessibility": "선택 가능한 목록으로 읽고 방향키와 Space를 지원해요.",
+    "responsive": "작은 폭은 역할을 이름 아래에 놓고 넓으면 옆 열에 맞춰요.",
+    "direction": "이름과 역할을 한 덩어리로 두고 선택 표시를 끝에 둬요.",
+    "showcase": "통역 담당 두 명을 찾고 검색을 지운 뒤 한 명을 추가해요.",
+    "acceptance": "선택 수는 3명이에요. 이름이 같은 사람도 별개로 선택돼요.",
+    "related": [
+      "search-field",
+      "checkbox"
+    ],
+    "props": [
+      {
+        "name": "items",
+        "type": "{ id: string, name: string, role: string }[]",
+        "description": "표시할 항목",
+        "fallback": ""
+      },
+      {
+        "name": "selected",
+        "type": "string[]",
+        "description": "현재 선택",
+        "fallback": ""
+      },
+      {
+        "name": "onSelect",
+        "type": "(ids: string[]) => void",
+        "description": "선택 결과 전달",
+        "fallback": ""
+      },
+      {
+        "name": "query",
+        "type": "string",
+        "description": "검색어",
+        "fallback": ""
+      },
+      {
+        "name": "onQuery",
+        "type": "(value: string) => void",
+        "description": "검색어 변경",
+        "fallback": ""
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "description": "여러 항목 허용",
+        "fallback": "false"
+      }
+    ]
+  },
+  "file-tree": {
+    "anatomy": [
+      "폴더",
+      "하위 항목",
+      "선택 문서",
+      "경로"
+    ],
+    "variants": "탐색형은 파일을 열고 선택형은 경로만 반환해요.",
+    "sizes": "들여쓰기 14px, 행 44px, 터치 48px",
+    "states": "빈 폴더는 비어 있음을 표시하고 접근 제한은 잠금으로 알려요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "row.compact",
+      "space.inset",
+      "stroke.line",
+      "action.selected",
+      "duration.change"
+    ],
+    "interaction": "폴더를 접어도 선택한 문서와 경로를 보존해요.",
+    "motion": "펼침 기호를 210ms에 돌리고 하위 항목을 즉시 보여 줘요.",
+    "accessibility": "트리의 깊이와 펼침을 읽고 좌우 방향키로 부모와 자식을 오가요.",
+    "responsive": "좁으면 경로를 줄바꿈하고 넓으면 전체 경로를 한 줄로 보여 줘요.",
+    "direction": "들여쓰기마다 짧은 연결선을 두고 파일 확장자는 끝에 남겨요.",
+    "showcase": "공연 자료에서 음향 폴더의 최종 악보를 골라 상위 폴더를 접어요.",
+    "acceptance": "접은 뒤에도 경로가 남아요. 다시 열면 같은 문서가 선택돼요.",
+    "related": [
+      "breadcrumbs",
+      "accordion"
+    ],
+    "props": [
+      {
+        "name": "nodes",
+        "type": "{ id: string, parent: string | null, name: string }[]",
+        "description": "트리 안의 항목",
+        "fallback": ""
+      },
+      {
+        "name": "expanded",
+        "type": "string[]",
+        "description": "펼친 항목",
+        "fallback": ""
+      },
+      {
+        "name": "selected",
+        "type": "string",
+        "description": "현재 선택",
+        "fallback": "없음"
+      },
+      {
+        "name": "onExpand",
+        "type": "(ids: string[]) => void",
+        "description": "펼침 상태 변경",
+        "fallback": ""
+      },
+      {
+        "name": "onSelect",
+        "type": "(id: string) => void",
+        "description": "선택 결과 전달",
+        "fallback": ""
+      },
+      {
+        "name": "mode",
+        "type": "'open' | 'choose'",
+        "description": "사용 방식",
+        "fallback": "open"
+      }
+    ]
+  },
+  "map": {
+    "anatomy": [
+      "지역 선택",
+      "지도",
+      "장소 목록",
+      "상세"
+    ],
+    "variants": "지역 탐색형과 선택 지점 중심형을 써요.",
+    "sizes": "지도 높이 320px, 표식 터치 48px",
+    "states": "선택 장소에 이름을 붙이고 결과가 없으면 지역 변경을 안내해요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "size.target",
+      "action.selected",
+      "border.focus",
+      "duration.travel",
+      "ease.out"
+    ],
+    "interaction": "목록과 표식을 양방향으로 선택하고 이동을 취소하면 기존 중심을 복원해요.",
+    "motion": "지도 중심은 390ms에 이동하고 선택 표식은 즉시 바뀌어요.",
+    "accessibility": "장소 목록으로 같은 기능을 제공하고 확대와 축소 버튼을 둬요.",
+    "responsive": "좁으면 지도 아래 목록, 넓으면 오른쪽 목록을 써요.",
+    "direction": "인접 표식은 개수로 묶고 활성 이름만 지도 위에 남겨요.",
+    "showcase": "북쪽 산책로의 쉼터를 고르고 목록에서 식수대를 선택해요.",
+    "acceptance": "목록과 지도에서 한 곳만 선택돼요. 빈 지역에서 이전 표식이 사라져요.",
+    "related": [
+      "list-view",
+      "select"
+    ],
+    "props": [
+      {
+        "name": "places",
+        "type": "{ id: string, name: string, x: number, y: number }[]",
+        "description": "지도에 표시할 장소",
+        "fallback": ""
+      },
+      {
+        "name": "region",
+        "type": "string",
+        "description": "현재 지역",
+        "fallback": ""
+      },
+      {
+        "name": "selected",
+        "type": "string",
+        "description": "현재 선택",
+        "fallback": "없음"
+      },
+      {
+        "name": "onSelect",
+        "type": "(id: string) => void",
+        "description": "선택 결과 전달",
+        "fallback": ""
+      },
+      {
+        "name": "onRegion",
+        "type": "(id: string) => void",
+        "description": "지역 전환",
+        "fallback": ""
+      },
+      {
+        "name": "regions",
+        "type": "string[]",
+        "description": "선택 가능한 지역",
+        "fallback": ""
+      }
+    ]
+  },
+  "timeline": {
+    "anatomy": [
+      "날짜",
+      "사건 제목",
+      "상세",
+      "다음 사건"
+    ],
+    "variants": "시간순 이력과 역순 활동 기록을 지원해요.",
+    "sizes": "날짜 열 120px, 연결선 2px, 기본 행 62px, 터치 영역 48px",
+    "states": "펼친 사건은 요약 아래 내용을 보이고 미완료는 문구로 구별해요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "stroke.active",
+      "row.base",
+      "text.secondary",
+      "status.success",
+      "duration.change"
+    ],
+    "interaction": "제목을 눌러 세부 기록을 읽고 다시 누르면 접어요.",
+    "motion": "210ms 동안 본문만 펼치고 사건 표식은 제자리에 둬요.",
+    "accessibility": "순서 목록에 날짜를 읽고 제목 버튼의 펼침 상태를 알려요.",
+    "responsive": "작은 폭은 날짜를 제목 위에 놓고 넓으면 별도 열에 맞춰요.",
+    "direction": "연결선은 첫 사건과 마지막 사건의 중심에서 끝나요.",
+    "showcase": "수선 의뢰의 접수와 부품 교체 사이에 검토 메모를 펼쳐요.",
+    "acceptance": "다음 사건의 점과 제목이 정렬돼요. 접으면 원래 날짜 순서가 유지돼요.",
+    "related": [
+      "accordion",
+      "badge"
+    ],
+    "props": [
+      {
+        "name": "events",
+        "type": "{ id: string, date: string, title: string, detail: string }[]",
+        "description": "일정 또는 사건 목록",
+        "fallback": ""
+      },
+      {
+        "name": "expanded",
+        "type": "string[]",
+        "description": "펼친 항목",
+        "fallback": ""
+      },
+      {
+        "name": "onToggle",
+        "type": "(id: string) => void",
+        "description": "전환 요청",
+        "fallback": ""
+      }
+    ]
+  },
+  "number-value": {
+    "anatomy": [
+      "항목",
+      "수치",
+      "단위",
+      "변화량"
+    ],
+    "variants": "고정 수치와 증감 방향을 보여 주는 숫자 전환을 지원해요.",
+    "sizes": "본문 17px, 대표 수치 48px, 단위 15px",
+    "states": "음수는 부호, 누락은 값 없음으로 표시해요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "font.numeric",
+      "type.display",
+      "type.label",
+      "duration.change",
+      "ease.out"
+    ],
+    "interaction": "외부 변경을 받으면 통화별 소수 자리를 적용하고 연속 입력은 최신값을 우선해요.",
+    "motion": "바뀐 자리만 210ms에 증감 방향으로 움직여요.",
+    "accessibility": "최종값 전체를 단위와 함께 읽고 중간 숫자는 숨겨요.",
+    "responsive": "좁으면 단위를 별도 줄에 놓고 넓으면 소수점을 맞춰요.",
+    "direction": "천 단위 구분 기호와 고정폭 숫자로 자릿수 변화를 드러내요.",
+    "showcase": "정산금 999원에 1원을 더하고 소수 둘째 자리까지 표시해요.",
+    "acceptance": "1,000.00원이 돼요. 단위가 바뀌어도 마지막 값이 잘리지 않아요.",
+    "related": [
+      "kpi",
+      "number-field"
+    ],
+    "props": [
+      {
+        "name": "value",
+        "type": "number",
+        "description": "현재 값",
+        "fallback": ""
+      },
+      {
+        "name": "unit",
+        "type": "string",
+        "description": "수치 단위",
+        "fallback": ""
+      },
+      {
+        "name": "digits",
+        "type": "number",
+        "description": "소수 자릿수",
+        "fallback": "0"
+      },
+      {
+        "name": "currency",
+        "type": "string",
+        "description": "통화 코드",
+        "fallback": "없음"
+      },
+      {
+        "name": "animated",
+        "type": "boolean",
+        "description": "값 전환 애니메이션",
+        "fallback": "false"
+      }
+    ]
+  },
+  "kpi": {
+    "anatomy": [
+      "지표",
+      "현재값",
+      "비교 기간",
+      "증감"
+    ],
+    "variants": "단일 지표는 변화에, 묶음은 여러 지표의 비교에 써요.",
+    "sizes": "수치 32px, 비교 문구 15px, 간격 14px",
+    "states": "기준이 0이면 절대 차이를 보여 주고 변화 없음은 글자로 표시해요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "type.heading",
+      "type.label",
+      "status.error",
+      "status.success",
+      "duration.change"
+    ],
+    "interaction": "기간을 바꾸면 현재와 기준 수치를 동시에 갱신해요.",
+    "motion": "210ms에 숫자를 갱신하고 방향 기호는 값과 동시에 정착해요.",
+    "accessibility": "증가와 감소에 개선 여부와 단위를 함께 읽어요.",
+    "responsive": "좁으면 한 열, 790px 이상은 지표를 세 열로 정렬해요.",
+    "direction": "비교 기간을 수치 바로 아래에 놓고 부호와 방향을 구분해요.",
+    "showcase": "평균 대기 시간이 4분에서 6분으로 늘어난 주를 선택해요.",
+    "acceptance": "2분 증가와 악화가 표시돼요. 기준 0에서 무한대가 나오지 않아요.",
+    "related": [
+      "number-value",
+      "badge"
+    ],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "description": "접근 가능한 이름",
+        "fallback": ""
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "description": "현재 값",
+        "fallback": ""
+      },
+      {
+        "name": "previous",
+        "type": "number",
+        "description": "비교할 이전 값",
+        "fallback": ""
+      },
+      {
+        "name": "unit",
+        "type": "string",
+        "description": "수치 단위",
+        "fallback": ""
+      },
+      {
+        "name": "better",
+        "type": "'up' | 'down'",
+        "description": "개선으로 볼 방향",
+        "fallback": ""
+      },
+      {
+        "name": "period",
+        "type": "string",
+        "description": "조회 기간",
+        "fallback": ""
+      }
+    ]
+  },
+  "table": {
+    "anatomy": [
+      "기간",
+      "열 제목",
+      "행 선택",
+      "합계"
+    ],
+    "variants": "읽기형과 선택형을 구분해요.",
+    "sizes": "행 44px 또는 62px, 열 여백 14px, 터치 영역 48px",
+    "states": "정렬 방향은 화살표로 표시하고 빈 기간에는 조건 변경을 제안해요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "row.compact",
+      "row.base",
+      "text.secondary",
+      "action.selected",
+      "duration.press"
+    ],
+    "interaction": "제목을 눌러 순서를 반전하고 선택한 ID는 유지해요.",
+    "motion": "행의 순서는 즉시 바꾸고 방향 기호는 95ms에 회전해요.",
+    "accessibility": "표 머리글과 행을 연결하고 정렬 방향과 선택 여부를 읽어요.",
+    "responsive": "좁으면 날짜와 금액을 남기고 보조 정보는 펼쳐요.",
+    "direction": "금액은 오른쪽, 날짜는 왼쪽에 맞추고 선택 열은 고정해요.",
+    "showcase": "도서 구매 내역에서 두 영수증을 고르고 금액순으로 뒤집어요.",
+    "acceptance": "같은 두 건이 선택돼요. 9,000원은 12,000원보다 먼저 와요.",
+    "related": [
+      "checkbox",
+      "number-value"
+    ],
+    "props": [
+      {
+        "name": "rows",
+        "type": "{ id: string, date: string, amount: number }[]",
+        "description": "표의 행",
+        "fallback": ""
+      },
+      {
+        "name": "sort",
+        "type": "'date' | 'amount'",
+        "description": "정렬 기준",
+        "fallback": ""
+      },
+      {
+        "name": "selected",
+        "type": "string[]",
+        "description": "현재 선택",
+        "fallback": ""
+      },
+      {
+        "name": "onSort",
+        "type": "(key: string) => void",
+        "description": "정렬 기준 변경",
+        "fallback": ""
+      },
+      {
+        "name": "onSelect",
+        "type": "(ids: string[]) => void",
+        "description": "선택 결과 전달",
+        "fallback": ""
+      },
+      {
+        "name": "period",
+        "type": "string",
+        "description": "조회 기간",
+        "fallback": ""
+      },
+      {
+        "name": "onPeriod",
+        "type": "(period: string) => void",
+        "description": "조회 기간 변경",
+        "fallback": ""
+      },
+      {
+        "name": "selectable",
+        "type": "boolean",
+        "description": "행 선택 허용",
+        "fallback": "false"
+      }
+    ]
+  },
+  "data-grid": {
+    "anatomy": [
+      "열 제목",
+      "행 선택",
+      "편집 셀",
+      "오류"
+    ],
+    "variants": "읽기 전용 열과 편집 가능한 열을 함께 둬요.",
+    "sizes": "행 44px, 편집 높이 36px, 터치 48px",
+    "states": "수정 중에는 입력 경계를, 실패 시에는 셀 아래 원인을 보여 줘요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "row.compact",
+      "size.small",
+      "border.input",
+      "status.error",
+      "duration.press"
+    ],
+    "interaction": "셀을 눌러 수정하고 Enter로 확정하거나 Esc로 원래 값을 복원해요.",
+    "motion": "편집 전환은 즉시, 저장 표시만 95ms에 바뀌어요.",
+    "accessibility": "격자 좌표를 읽고 방향키로 이동해요. 편집 중에는 문자 이동을 우선해요.",
+    "responsive": "좁으면 첫 열을 고정하고 나머지는 내부에서 가로 탐색해요.",
+    "direction": "열 제목과 선택한 셀을 연결하는 얇은 강조선을 둬요.",
+    "showcase": "장비명 두 개를 수정하다 하나를 취소하고 상태순으로 정렬해요.",
+    "acceptance": "취소한 이름만 복구돼요. 정렬 후에도 대상 ID가 유지돼요.",
+    "related": [
+      "table",
+      "input",
+      "select"
+    ],
+    "props": [
+      {
+        "name": "rows",
+        "type": "{ id: string, name: string, status: string }[]",
+        "description": "표의 행",
+        "fallback": ""
+      },
+      {
+        "name": "selected",
+        "type": "string[]",
+        "description": "현재 선택",
+        "fallback": ""
+      },
+      {
+        "name": "onSelect",
+        "type": "(ids: string[]) => void",
+        "description": "선택 결과 전달",
+        "fallback": ""
+      },
+      {
+        "name": "onCommit",
+        "type": "(id: string, field: string, value: string) => void",
+        "description": "편집을 마친 값 확정",
+        "fallback": ""
+      },
+      {
+        "name": "onSort",
+        "type": "(field: string) => void",
+        "description": "정렬 기준 변경",
+        "fallback": ""
+      },
+      {
+        "name": "editable",
+        "type": "string[]",
+        "description": "수정할 수 있는 열의 이름을 지정해요.",
+        "fallback": "['name']"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "description": "표 내용을 설명하는 이름이에요.",
+        "fallback": "장비 관리"
+      },
+      {
+        "name": "nameLabel",
+        "type": "string",
+        "description": "첫 번째 데이터 열의 제목과 편집 필드 이름에 사용해요.",
+        "fallback": "장비명"
+      }
+    ]
+  },
+  "line-chart": {
+    "anatomy": [
+      "기간",
+      "범례",
+      "축",
+      "값",
+      "상세"
+    ],
+    "variants": "선은 추이, 면은 규모, 누적은 합계, 혼합은 건수와 변화에 써요.",
+    "sizes": "높이 240px, 선 2px, 포인트 영역 48px",
+    "states": "0은 기준선에 표시하고 누락은 선을 끊고 값 없음으로 알려요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "stroke.active",
+      "action.primary",
+      "text.secondary",
+      "duration.change",
+      "border.focus"
+    ],
+    "interaction": "날짜를 가리키거나 고르면 같은 날의 모든 계열을 보여 줘요.",
+    "motion": "선택 기준선은 즉시 움직이고 범례 변경은 210ms에 반영해요.",
+    "accessibility": "키보드로 날짜를 옮기고 표로 각 수치와 단위를 읽어요.",
+    "responsive": "좁으면 축 라벨을 줄이고 모든 날짜는 탐색으로 유지해요.",
+    "direction": "선 종류와 이름을 함께 표시하고 값 설명은 빈 공간에 놓아요.",
+    "showcase": "도서관 방문과 대출을 비교하고 휴관일과 미집계일을 골라요.",
+    "acceptance": "0명과 값 없음이 구별돼요. 누락 구간을 가로지르는 선이 없어요.",
+    "related": [
+      "tooltip",
+      "table"
+    ],
+    "props": [
+      {
+        "name": "series",
+        "type": "{ label: string, values: (number | null)[] }[]",
+        "description": "비교할 자료 묶음",
+        "fallback": ""
+      },
+      {
+        "name": "labels",
+        "type": "string[]",
+        "description": "항목별 이름",
+        "fallback": ""
+      },
+      {
+        "name": "mode",
+        "type": "'line' | 'area' | 'stack' | 'mixed'",
+        "description": "사용 방식",
+        "fallback": ""
+      },
+      {
+        "name": "onInspect",
+        "type": "(index: number) => void",
+        "description": "가리킨 자료 확인",
+        "fallback": ""
+      }
+    ]
+  },
+  "bar-chart": {
+    "anatomy": [
+      "제목",
+      "기준선",
+      "막대",
+      "값"
+    ],
+    "variants": "긴 이름은 가로형, 시계열은 세로형으로 보여 줘요.",
+    "sizes": "막대 폭 22px, 간격 14px, 높이 240px, 터치 영역 48px",
+    "states": "양수와 음수는 반대쪽으로 뻗고 누락에는 빈 자리를 남겨요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "space.inset",
+      "action.primary",
+      "stroke.active",
+      "status.error",
+      "duration.change"
+    ],
+    "interaction": "막대를 선택하면 원래 값과 증감 단위를 보여 줘요.",
+    "motion": "210ms 동안 기준선에서 끝점까지 이동하고 부호가 바뀌면 0을 지나가요.",
+    "accessibility": "값과 부호를 읽고 방향키로 각 항목을 탐색해요.",
+    "responsive": "좁으면 가로형으로 바꾸고 이름을 줄바꿈해요.",
+    "direction": "영점은 굵게 표시하고 막대 끝에 실제 수치를 붙여요.",
+    "showcase": "서점 재고가 8권 늘고 3권 줄어든 지점을 비교해요.",
+    "acceptance": "두 막대가 영점을 기준으로 나뉘어요. 0권과 미집계가 구분돼요.",
+    "related": [
+      "number-value",
+      "table"
+    ],
+    "props": [
+      {
+        "name": "items",
+        "type": "{ label: string, value: number | null }[]",
+        "description": "표시할 항목",
+        "fallback": ""
+      },
+      {
+        "name": "orientation",
+        "type": "'horizontal' | 'vertical'",
+        "description": "표시 방향",
+        "fallback": ""
+      },
+      {
+        "name": "onPick",
+        "type": "(index: number) => void",
+        "description": "항목 선택",
+        "fallback": ""
+      }
+    ]
+  },
+  "pie-chart": {
+    "anatomy": [
+      "전체",
+      "조각 또는 링",
+      "범례",
+      "선택값"
+    ],
+    "variants": "구성비는 한 원, 독립 목표는 여러 링으로 표시해요.",
+    "sizes": "지름 220px, 링 14px, 범례 행 44px, 터치 영역 48px",
+    "states": "선택값을 중앙에 표시하고 합계가 0이면 빈 원을 보여 줘요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "space.inset",
+      "stroke.active",
+      "action.primary",
+      "type.title",
+      "duration.change"
+    ],
+    "interaction": "범례와 조각을 연동하고 재선택하면 전체로 돌아가요.",
+    "motion": "210ms에 선택 조각의 외곽을 강조하고 원의 중심은 고정해요.",
+    "accessibility": "범례 버튼에 이름과 건수, 비율을 읽고 키보드로 선택해요.",
+    "responsive": "좁으면 범례를 아래에 쌓고 넓으면 오른쪽에 둬요.",
+    "direction": "선택한 항목에만 외곽선과 이름을 붙여요.",
+    "showcase": "기부 80건 중 정기 기부 20건을 골라 비중을 읽어요.",
+    "acceptance": "20건과 25%가 표시돼요. 전체 80건이 바뀌지 않아요.",
+    "related": [
+      "meter",
+      "number-value"
+    ],
+    "props": [
+      {
+        "name": "items",
+        "type": "{ label: string, value: number, target?: number }[]",
+        "description": "표시할 항목",
+        "fallback": ""
+      },
+      {
+        "name": "mode",
+        "type": "'share' | 'targets'",
+        "description": "사용 방식",
+        "fallback": ""
+      },
+      {
+        "name": "onSelect",
+        "type": "(index: number) => void",
+        "description": "선택 결과 전달",
+        "fallback": ""
+      },
+      {
+        "name": "selectedIndex",
+        "type": "number",
+        "description": "강조할 항목의 순서예요. 전체를 표시하려면 -1을 전달해요.",
+        "fallback": "내부 선택 상태"
+      },
+      {
+        "name": "summary",
+        "type": "(index: number, percent: number) => ReactNode",
+        "description": "차트 중앙에 표시할 내용을 정해요. 전체를 표시하면 순서로 -1을 받아요.",
+        "fallback": "합계와 선택 비율"
+      },
+      {
+        "name": "legend",
+        "type": "(index: number, percent: number) => ReactNode",
+        "description": "범례에 표시할 항목 이름과 비율을 구성해요.",
+        "fallback": "이름과 비율"
+      }
+    ]
+  },
+  "radar-chart": {
+    "anatomy": [
+      "평가 기준",
+      "눈금",
+      "계열",
+      "항목별 점수"
+    ],
+    "variants": "한 계열은 진단, 두 계열은 전후 비교에 써요.",
+    "sizes": "지름 280px, 선 2px, 축 이름 15px, 터치 영역 48px",
+    "states": "선택한 축만 강조하고 범위 밖 점수는 수정을 요청해요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "stroke.active",
+      "action.primary",
+      "type.label",
+      "border.focus",
+      "duration.change"
+    ],
+    "interaction": "축 이름을 누르면 각 계열의 같은 항목을 나란히 보여 줘요.",
+    "motion": "210ms에 꼭짓점이 축을 따라 이동하고 축 순서는 유지해요.",
+    "accessibility": "비교표와 축 이름을 제공하고 방향키로 기준을 이동해요.",
+    "responsive": "좁으면 긴 축 이름은 번호와 대응하는 목록에 풀어 써요.",
+    "direction": "실선과 점선을 구별하고 겹친 면은 얇은 윤곽으로 남겨요.",
+    "showcase": "기타 연습 전후의 리듬과 음정 등 다섯 점수를 비교해요.",
+    "acceptance": "동일 점수는 같은 눈금에 놓여요. 5점 만점에서 6점 입력은 오류로 표시해요.",
+    "related": [
+      "table",
+      "tooltip"
+    ],
+    "props": [
+      {
+        "name": "axes",
+        "type": "string[]",
+        "description": "비교 축 목록",
+        "fallback": ""
+      },
+      {
+        "name": "series",
+        "type": "{ name: string, scores: number[] }[]",
+        "description": "비교할 자료 묶음",
+        "fallback": ""
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "description": "허용 최댓값",
+        "fallback": ""
+      },
+      {
+        "name": "onInspect",
+        "type": "(axis: number) => void",
+        "description": "가리킨 자료 확인",
+        "fallback": ""
+      }
+    ]
+  },
+  "github-contributions": {
+    "anatomy": [
+      "연간 합계",
+      "월",
+      "날짜 격자",
+      "범례",
+      "상세"
+    ],
+    "variants": "연간 분포와 월별 확대를 지원해요.",
+    "sizes": "셀 12px, 간격 4px, 날짜 버튼 48px",
+    "states": "0건은 빈 셀, 미집계는 빗금으로 나타내고 조회 실패는 다시 시도해요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "space.optical",
+      "action.selected",
+      "text.secondary",
+      "border.focus",
+      "duration.change"
+    ],
+    "interaction": "날짜를 선택하면 기여 횟수를 읽고 월을 바꿔도 연간 합계를 유지해요.",
+    "motion": "날짜의 외곽선은 즉시 표시하고 월 변경은 210ms에 정착해요.",
+    "accessibility": "날짜와 횟수를 읽고 방향키로 일과 주를 오가요.",
+    "responsive": "작은 화면은 월별 확대를 기본으로 하고 넓으면 일 년을 보여 줘요.",
+    "direction": "주 단위 열과 월 이름을 맞추고 농도마다 건수 범위를 적어요.",
+    "showcase": "윤년 2월 29일의 7건을 확인하고 3월로 이동해요.",
+    "acceptance": "윤일이 한 번만 집계돼요. 누락 날짜를 0건으로 읽지 않아요.",
+    "related": [
+      "calendar",
+      "tooltip"
+    ],
+    "props": [
+      {
+        "name": "days",
+        "type": "{ date: string, count: number | null }[]",
+        "description": "날짜별 활동",
+        "fallback": ""
+      },
+      {
+        "name": "end",
+        "type": "string",
+        "description": "기록의 기준 종료일",
+        "fallback": ""
+      },
+      {
+        "name": "onDay",
+        "type": "(date: string) => void",
+        "description": "날짜 선택",
+        "fallback": ""
+      },
+      {
+        "name": "month",
+        "type": "string",
+        "description": "표시할 월",
+        "fallback": "종료일의 월"
+      },
+      {
+        "name": "onMonth",
+        "type": "(month: string) => void",
+        "description": "표시 월 변경",
+        "fallback": "호출 없음"
+      }
+    ]
+  },
+  "agent-progress": {
+    "anatomy": [
+      "작업 이름",
+      "공개 단계",
+      "결과",
+      "중단 또는 재시도"
+    ],
+    "variants": "간단한 진행 목록과 자료 범위를 포함한 실행 기록을 지원해요.",
+    "sizes": "단계 행 62px, 기호 21px, 행동 46px, 터치 영역 48px",
+    "states": "진행 중에는 중단, 실패하면 해당 단계 재시도, 완료하면 검토를 제시해요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "row.base",
+      "icon.control",
+      "size.base",
+      "status.success",
+      "duration.change"
+    ],
+    "interaction": "공개 결과와 제외 자료를 펼쳐요. 중단 후 완료한 단계는 보존해요.",
+    "motion": "단계 연결선은 완료 시 210ms에 채워지고 중단 즉시 멈춰요.",
+    "accessibility": "현재 단계와 오류만 알려요. 각 요약의 펼침 상태를 읽어요.",
+    "responsive": "좁으면 현재와 다음 단계만 보이고 넓으면 전체 흐름을 펼쳐요.",
+    "direction": "완료한 단계는 체크, 진행 중인 단계는 이름 옆에 동작을 배치해요.",
+    "showcase": "독서 기록의 월간 요약을 만들다 자료 수집에서 중단하고 재시도해요.",
+    "acceptance": "이미 읽은 자료는 다시 요청하지 않아요. 검토 전에는 완료로 표시하지 않아요.",
+    "related": [
+      "timeline",
+      "progress-bar"
+    ],
+    "props": [
+      {
+        "name": "steps",
+        "type": "{ id: string, title: string, status: string, summary?: string }[]",
+        "description": "단계 목록",
+        "fallback": ""
+      },
+      {
+        "name": "onStop",
+        "type": "() => void",
+        "description": "실행 중단",
+        "fallback": ""
+      },
+      {
+        "name": "onRetry",
+        "type": "(id: string) => void",
+        "description": "실패한 작업 재시도",
+        "fallback": ""
+      },
+      {
+        "name": "onReview",
+        "type": "() => void",
+        "description": "검토 결과 처리",
+        "fallback": ""
+      },
+      {
+        "name": "phase",
+        "type": "'running' | 'stopped' | 'review' | 'done'",
+        "description": "진행 단계",
+        "fallback": ""
+      }
+    ]
+  },
+  "chat-message": {
+    "anatomy": [
+      "발화자",
+      "본문",
+      "인용",
+      "도구 결과",
+      "행동"
+    ],
+    "variants": "질문은 짧게, 답변은 출처와 도구 내역을 포함해요.",
+    "sizes": "읽기 폭 680px, 문단 간격 14px, 행동 영역 48px, 터치 영역 48px",
+    "states": "도구 실패는 결과 위치에 남기고 평가는 답변별로 유지해요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "space.inset",
+      "text.secondary",
+      "type.body",
+      "duration.change",
+      "duration.press"
+    ],
+    "interaction": "인용을 열고 닫거나 메시지별로 복사와 재생성을 요청해요.",
+    "motion": "발췌는 210ms에 펼치고 복사 표시는 95ms에 바뀌어요.",
+    "accessibility": "발화자를 먼저 읽고 출처를 닫으면 인용 번호에 초점을 돌려요.",
+    "responsive": "좁으면 긴 주소와 코드를 독립적으로 펼치고 행동을 줄바꿈해요.",
+    "direction": "질문은 짧은 면에, 답변은 넓은 본문과 작은 인용 번호로 보여 줘요.",
+    "showcase": "두 답변 중 도서관 휴관 안내의 근거를 열고 해당 답변만 평가해요.",
+    "acceptance": "다른 답변의 평가는 그대로예요. 실패한 조회에 결과 열기가 나타나지 않아요.",
+    "related": [
+      "markdown",
+      "popover",
+      "toolbar"
+    ],
+    "props": [
+      {
+        "name": "id",
+        "type": "string",
+        "description": "고유 식별자",
+        "fallback": ""
+      },
+      {
+        "name": "role",
+        "type": "'user' | 'assistant'",
+        "description": "작성자 역할",
+        "fallback": ""
+      },
+      {
+        "name": "body",
+        "type": "string",
+        "description": "메시지 본문",
+        "fallback": ""
+      },
+      {
+        "name": "sources",
+        "type": "{ title: string, excerpt: string }[]",
+        "description": "참고 자료",
+        "fallback": "빈 목록"
+      },
+      {
+        "name": "toolStatus",
+        "type": "string",
+        "description": "도구 실행 상태",
+        "fallback": "없음"
+      },
+      {
+        "name": "onAction",
+        "type": "(id: string, action: string) => void",
+        "description": "선택한 작업 실행",
+        "fallback": ""
+      },
+      {
+        "name": "rating",
+        "type": "'up' | 'down'",
+        "description": "응답에 대한 평가",
+        "fallback": "없음"
+      },
+      {
+        "name": "toolResult",
+        "type": "ReactNode",
+        "description": "도구 실행 결과",
+        "fallback": "없음"
+      }
+    ]
+  },
+  "markdown": {
+    "anatomy": [
+      "제목",
+      "본문",
+      "인용과 표",
+      "코드",
+      "복사"
+    ],
+    "variants": "문서형은 중첩 목록과 표를, 코드형은 복사를 지원해요.",
+    "sizes": "본문 17px, 행간 27px, 코드 안쪽 14px, 터치 영역 48px",
+    "states": "요약이 없으면 행동을 숨기고 복사 실패는 코드 옆에 알려요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "type.body",
+      "space.inset",
+      "border.divide",
+      "status.error",
+      "duration.change"
+    ],
+    "interaction": "요약을 펼치고 긴 줄을 가로로 읽어요. 복사하면 원문 들여쓰기를 유지해요.",
+    "motion": "요약은 210ms에 펼치고 복사 확인은 즉시 보여 줘요.",
+    "accessibility": "제목 단계와 표 머리글을 지키고 코드 영역은 키보드로 탐색해요.",
+    "responsive": "작은 폭에서는 표와 코드만 내부 스크롤을 허용해요.",
+    "direction": "인용선은 한쪽에만 두고 목록 깊이는 들여쓰기로 표현해요.",
+    "showcase": "강의 자료의 중첩 실습 목록을 읽고 긴 명령문을 복사해요.",
+    "acceptance": "복사본의 공백과 줄 수가 같아요. 표가 본문을 밀어내지 않아요.",
+    "related": [
+      "button",
+      "accordion"
+    ],
+    "props": [
+      {
+        "name": "source",
+        "type": "string",
+        "description": "원문",
+        "fallback": ""
+      },
+      {
+        "name": "summary",
+        "type": "string",
+        "description": "내용 요약",
+        "fallback": "없음"
+      },
+      {
+        "name": "onCopy",
+        "type": "(text: string) => void",
+        "description": "복사 요청",
+        "fallback": "호출 없음"
+      },
+      {
+        "name": "onOpenSummary",
+        "type": "() => void",
+        "description": "요약 펼치기",
+        "fallback": "호출 없음"
+      }
+    ]
+  },
+  "prompt-input": {
+    "anatomy": [
+      "질문",
+      "첨부",
+      "모델",
+      "제안",
+      "전송"
+    ],
+    "variants": "짧은 질문과 첨부가 있는 여러 줄 입력을 지원해요.",
+    "sizes": "입력 최소 54px, 최대 220px, 행동 영역 48px",
+    "states": "전송 중에는 중지를 보여 주고 실패한 첨부만 재시도할 수 있어요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "size.primary",
+      "size.target",
+      "status.error",
+      "duration.press",
+      "duration.change"
+    ],
+    "interaction": "제안은 편집 가능한 문장으로 넣고 모델 변경을 취소해도 질문을 남겨요.",
+    "motion": "첨부는 210ms에 나타나고 전송과 중지 기호는 95ms에 교체해요.",
+    "accessibility": "한글 조합 중 Enter는 확정에만 쓰고 Shift와 Enter로 줄을 바꿔요.",
+    "responsive": "좁으면 모델 설명은 별도 시트로 열고 첨부를 세로로 쌓아요.",
+    "direction": "질문을 가장 넓게 두고 실패 표시를 해당 파일명 바로 옆에 둬요.",
+    "showcase": "전시 사진 두 장을 붙이고 실패한 한 장만 다시 보낸 뒤 질문을 수정해요.",
+    "acceptance": "한글 조합 중 전송되지 않아요. 성공한 파일은 다시 올라가지 않아요.",
+    "related": [
+      "drop-zone",
+      "select",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "text",
+        "type": "string",
+        "description": "입력하거나 표시할 문장",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(value: string) => void",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      },
+      {
+        "name": "files",
+        "type": "File[]",
+        "description": "현재 파일 목록",
+        "fallback": ""
+      },
+      {
+        "name": "model",
+        "type": "string",
+        "description": "선택한 모델",
+        "fallback": ""
+      },
+      {
+        "name": "onModel",
+        "type": "(id: string) => void",
+        "description": "모델 전환",
+        "fallback": ""
+      },
+      {
+        "name": "onFileAction",
+        "type": "(file: File, action: string) => void",
+        "description": "첨부 파일 처리",
+        "fallback": ""
+      },
+      {
+        "name": "onSend",
+        "type": "() => void",
+        "description": "전송 요청",
+        "fallback": ""
+      },
+      {
+        "name": "onStop",
+        "type": "() => void",
+        "description": "실행 중단",
+        "fallback": ""
+      },
+      {
+        "name": "busy",
+        "type": "boolean",
+        "description": "처리 중 여부",
+        "fallback": ""
+      },
+      {
+        "name": "suggestions",
+        "type": "string[]",
+        "description": "추천 문장",
+        "fallback": "빈 목록"
+      },
+      {
+        "name": "failedFiles",
+        "type": "File[]",
+        "description": "첨부 실패 파일",
+        "fallback": "빈 목록"
+      },
+      {
+        "name": "onSuggestion",
+        "type": "(value: string) => void",
+        "description": "제안 문구 반영",
+        "fallback": "호출 없음"
+      }
+    ]
+  },
+  "streaming-text": {
+    "anatomy": [
+      "준비 표시",
+      "본문",
+      "정지",
+      "다시 읽기"
+    ],
+    "variants": "준비 중에는 짧은 상태명, 출력 중에는 누적 문장을 보여 줘요.",
+    "sizes": "본문 17px, 행간 27px, 상태 기호 16px, 터치 영역 48px",
+    "states": "중단 시 마지막 문장을 남기고 실패하면 재시도 위치를 알려요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "type.body",
+      "icon.inline",
+      "text.secondary",
+      "state.loading",
+      "duration.press"
+    ],
+    "interaction": "정지하면 새 문장을 쌓아 두고 다시 읽으면 처음부터 재생해요.",
+    "motion": "첫 단어는 즉시 표시하고 새 구절만 95ms에 선명해져요.",
+    "accessibility": "단어마다 읽지 않고 문장 단위로 알리며 정지 상태를 읽어요.",
+    "responsive": "좁은 화면에서는 읽던 줄을 유지하고 넓으면 본문 폭을 680px로 제한해요.",
+    "direction": "완성한 문장은 고정하고 미완성 구절의 마지막에만 표시를 둬요.",
+    "showcase": "여행 안내에서 환승 설명이 끝날 때 멈추고 처음부터 다시 읽어요.",
+    "acceptance": "중단 중 문장이 바뀌지 않아요. 완료 후 대기 표시가 사라져요.",
+    "related": [
+      "chat-message",
+      "skeleton"
+    ],
+    "props": [
+      {
+        "name": "text",
+        "type": "string",
+        "description": "입력하거나 표시할 문장",
+        "fallback": ""
+      },
+      {
+        "name": "phase",
+        "type": "'waiting' | 'reading' | 'paused' | 'done' | 'failed'",
+        "description": "진행 단계",
+        "fallback": ""
+      },
+      {
+        "name": "onPause",
+        "type": "() => void",
+        "description": "일시 정지",
+        "fallback": ""
+      },
+      {
+        "name": "onReplay",
+        "type": "() => void",
+        "description": "다시 재생",
+        "fallback": ""
+      }
+    ]
+  },
+  "audio-player": {
+    "anatomy": [
+      "재생 버튼",
+      "파형",
+      "현재 시간",
+      "전체 시간"
+    ],
+    "variants": "간단한 진행선과 파형 탐색형을 지원해요.",
+    "sizes": "파형 높이 48px, 재생 영역 48px, 시간 15px",
+    "states": "대기와 일시정지를 구별하고 오류 시 마지막 시각을 남겨요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "size.target",
+      "type.label",
+      "action.primary",
+      "state.dragging",
+      "motion.reduce"
+    ],
+    "interaction": "파형을 끌거나 눌러 이동해요. 취소하면 시작 시점으로 돌아가요.",
+    "motion": "재생선은 실제 시간을 따라가고 정지 순간 멈춰요.",
+    "accessibility": "재생 상태를 읽고 방향키로 5초씩 이동해요. 시간은 분과 초로 알려요.",
+    "responsive": "좁으면 시간을 아래에 배치하고 넓으면 한 줄에서 읽어요.",
+    "direction": "재생 전후의 파형은 같은 높이로 두고 현재 위치에 수직선을 그려요.",
+    "showcase": "90초 인터뷰의 30초 지점으로 이동하고 일시정지한 뒤 폭을 바꿔요.",
+    "acceptance": "재생선은 전체의 3분의 1에 남아요. 정지 중 시간이 늘지 않아요.",
+    "related": [
+      "slider",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "src",
+        "type": "string",
+        "description": "오디오 주소",
+        "fallback": ""
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "description": "전체 재생 길이(초)",
+        "fallback": ""
+      },
+      {
+        "name": "position",
+        "type": "number",
+        "description": "현재 재생 위치(초)",
+        "fallback": ""
+      },
+      {
+        "name": "peaks",
+        "type": "number[]",
+        "description": "구간별 파형 높이",
+        "fallback": ""
+      },
+      {
+        "name": "playing",
+        "type": "boolean",
+        "description": "재생 중 여부",
+        "fallback": ""
+      },
+      {
+        "name": "onToggle",
+        "type": "() => void",
+        "description": "재생과 일시 정지 전환",
+        "fallback": ""
+      },
+      {
+        "name": "onSeek",
+        "type": "(seconds: number) => void",
+        "description": "재생 위치 변경(초)",
+        "fallback": ""
+      }
+    ]
+  },
+  "speech-input": {
+    "anatomy": [
+      "장치 선택",
+      "시작",
+      "음량",
+      "변환 문장",
+      "취소 또는 확인"
+    ],
+    "variants": "기본 마이크와 장치 선택형을 지원해요.",
+    "sizes": "녹음 버튼 54px, 파형 높이 48px, 장치 행 62px",
+    "states": "권한 거부와 장치 없음을 구별하고 무음이면 파형을 낮춰요.",
+    "tokens": [
+      "surface.base",
+      "text.primary",
+      "size.primary",
+      "size.target",
+      "state.cancelled",
+      "status.error",
+      "duration.change"
+    ],
+    "interaction": "명시적 시작 후에만 녹음해요. 취소하면 기존 초안을 복구하고 확정하면 문장을 삽입해요.",
+    "motion": "음량은 즉시 반영하고 무음에서 210ms에 가라앉아요.",
+    "accessibility": "녹음 시작과 종료를 알리고 Esc로 중단해요. 파형 대신 상태를 읽어요.",
+    "responsive": "좁으면 장치 선택을 시트로 열고 넓으면 입력 위에 놓아요.",
+    "direction": "녹음 중에는 경과 시간과 정지 행동을 파형 양쪽에 둬요.",
+    "showcase": "회의 제목을 적어 둔 채 외장 마이크를 선택하고 말하다 취소해요.",
+    "acceptance": "원래 제목이 남아요. 권한을 거부하면 녹음이 시작되지 않아요.",
+    "related": [
+      "select",
+      "prompt-input",
+      "alert"
+    ],
+    "props": [
+      {
+        "name": "devices",
+        "type": "{ id: string, name: string }[]",
+        "description": "기기 목록",
+        "fallback": ""
+      },
+      {
+        "name": "deviceId",
+        "type": "string",
+        "description": "선택한 입력 장치",
+        "fallback": "기본 마이크"
+      },
+      {
+        "name": "onDevice",
+        "type": "(id: string) => void",
+        "description": "입력 장치 변경",
+        "fallback": ""
+      },
+      {
+        "name": "onStart",
+        "type": "() => void",
+        "description": "시작 요청",
+        "fallback": ""
+      },
+      {
+        "name": "onCancel",
+        "type": "() => void",
+        "description": "진행 취소",
+        "fallback": ""
+      },
+      {
+        "name": "onAccept",
+        "type": "(text: string) => void",
+        "description": "인식한 문장 반영",
+        "fallback": ""
+      },
+      {
+        "name": "level",
+        "type": "number",
+        "description": "현재 입력 음량",
+        "fallback": ""
+      },
+      {
+        "name": "transcript",
+        "type": "string",
+        "description": "인식한 문장",
+        "fallback": ""
+      },
+      {
+        "name": "elapsed",
+        "type": "number",
+        "description": "경과 시간",
+        "fallback": ""
+      },
+      {
+        "name": "state",
+        "type": "'idle' | 'recording' | 'denied' | 'empty'",
+        "description": "현재 상태",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-sign-in": {
+    "anatomy": [
+      "돌아갈 작업",
+      "이메일",
+      "비밀번호",
+      "로그인",
+      "복구"
+    ],
+    "variants": "일반 로그인은 두 입력란을 보여 줘요. 비밀번호 재설정은 안내 요청과 새 비밀번호 확인으로 나눠요.",
+    "sizes": "폼 최대 400px, 입력 46px, 제출 54px, 보기 버튼 터치 48px.",
+    "states": "대기 중 제출을 잠그고 실패하면 계정 정보를 확인하라는 안내를 입력란 아래에 둬요. 만료된 링크는 다시 요청해요.",
+    "tokens": [
+      "type.title",
+      "space.related",
+      "size.primary",
+      "state.loading",
+      "status.error",
+      "border.focus",
+      "duration.change"
+    ],
+    "interaction": "메일 주소를 유지한 채 비밀번호 찾기로 옮겨요. 재설정 후 로그인으로 돌아갈 때 비밀번호 칸을 비워요.",
+    "motion": "복구 화면으로 바뀔 때 제목과 첫 입력을 210ms 동안 연결해요. 입력 오류는 즉시 표시해요.",
+    "accessibility": "자동 완성에 이메일과 현재 또는 새 비밀번호를 구분해요. 보기 버튼은 눌림을 읽고 실패 시 첫 오류로 이동해요.",
+    "responsive": "480px 미만은 단일 열로 배치해요. 790px 이상은 돌아갈 문서명과 입력을 나란히 둬요.",
+    "direction": "문서명 아래에 돌아갈 위치를 작게 쓰고 입력 두 개는 같은 왼쪽 선에 맞춰요.",
+    "showcase": "가상 계정으로 편집 중인 여행기에 돌아가요. 만료된 링크를 새로 요청해 비밀번호를 바꾸고 편집 화면을 다시 열어요.",
+    "acceptance": "재설정이 실패해도 주소가 남아요. 연속 제출은 한 번만 처리하고 새 비밀번호 확인이 다르면 해당 칸에 오류가 보여요.",
+    "related": [
+      "input",
+      "fieldset",
+      "button",
+      "alert"
+    ],
+    "props": [
+      {
+        "name": "destination",
+        "type": "string",
+        "description": "작업 복귀 위치",
+        "fallback": ""
+      },
+      {
+        "name": "onSignIn",
+        "type": "(email: string, password: string) => Promise<void>",
+        "description": "로그인 요청",
+        "fallback": ""
+      },
+      {
+        "name": "onReset",
+        "type": "(email: string) => Promise<void>",
+        "description": "암호 재설정 요청",
+        "fallback": ""
+      },
+      {
+        "name": "onReplace",
+        "type": "(password: string, confirmation: string) => Promise<void>",
+        "description": "새 암호 적용",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-sign-up": {
+    "anatomy": [
+      "계정 정보",
+      "비밀번호 조건",
+      "필수 약관",
+      "선택 동의",
+      "가입"
+    ],
+    "variants": "약관이 짧으면 문장 안에서 펼쳐요. 긴 약관은 별도 읽기 화면에서 확인해요.",
+    "sizes": "입력 46px, 약관 행 62px, 가입 54px, 본문 최대 520px.",
+    "states": "기본은 모두 미선택이에요. 필수 일부만 고르면 전체 선택은 혼합 표시예요. 가입 실패 시 동의와 입력을 유지해요.",
+    "tokens": [
+      "state.selected",
+      "type.body",
+      "row.base",
+      "action.primary",
+      "status.error",
+      "space.group",
+      "duration.press",
+      "duration.change"
+    ],
+    "interaction": "전체 선택 후 선택 동의만 해제할 수 있어요. 일부 약관을 읽고 돌아오면 해당 항목에서 계속해요.",
+    "motion": "전체 선택을 누르면 체크 획이 95ms에 동시에 그려져요. 정책을 닫으면 210ms에 원래 위치로 돌아와요.",
+    "accessibility": "약관 이름에 필수 여부를 포함해요. Space로 체크하고 읽기 버튼은 체크와 별도 초점을 받아요.",
+    "responsive": "좁은 폭은 약관을 입력 아래에 놓고 790px 이상은 좌측 정보와 우측 약관을 함께 보여 줘요.",
+    "direction": "필수 제목과 선택 제목을 나눠 각 항목의 동의 범위를 바로 읽게 해요.",
+    "showcase": "독서 모임 계정에서 이용 약관만 동의하고 소식 받기를 해제한 채 가입해요.",
+    "acceptance": "필수 하나를 빼면 해당 문구에 오류가 남아요. 선택 동의를 해제한 채 가입하면 제출 목록에 필수 ID만 전달돼요.",
+    "related": [
+      "fieldset",
+      "input",
+      "checkbox",
+      "sheet",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "terms",
+        "type": "{id: string; label: string; required: boolean}[]",
+        "description": "동의할 약관",
+        "fallback": ""
+      },
+      {
+        "name": "onJoin",
+        "type": "(email: string, password: string, accepted: string[]) => Promise<void>",
+        "description": "가입 요청",
+        "fallback": ""
+      },
+      {
+        "name": "onRead",
+        "type": "(id: string) => void",
+        "description": "약관 내용 열기",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-verify-code": {
+    "anatomy": [
+      "수신처",
+      "코드",
+      "남은 시간",
+      "다시 받기",
+      "확인"
+    ],
+    "variants": "짧은 숫자 코드는 칸별로 보여 주고 긴 코드는 한 줄로 모아요.",
+    "sizes": "숫자 칸 46px, 칸 간격 8px, 확인 54px, 재발송 영역 48px.",
+    "states": "입력 중에는 남은 칸이 보여요. 오입력은 코드 옆에 표시하고 만료되면 재발송을 강조해요. 실패한 발송은 다시 시도해요.",
+    "tokens": [
+      "border.input",
+      "border.focus",
+      "type.heading",
+      "status.warning",
+      "state.disabled",
+      "size.target",
+      "duration.change"
+    ],
+    "interaction": "붙여넣은 숫자를 순서대로 배치해요. 새 발송이 성공하면 이전 값을 지우고 새 만료 시각으로 바꿔요.",
+    "motion": "입력한 숫자는 즉시 나타나요. 재발송이 끝나면 남은 시간 문구만 210ms에 교체해요.",
+    "accessibility": "단일 입력에 일회용 코드 자동 완성을 제공해요. 매초 읽는 대신 만료와 재발송 결과만 알려줘요.",
+    "responsive": "480px 미만에서는 칸 너비를 줄이고 긴 코드는 한 줄로 전환해요. 넓은 화면은 수신처와 시간을 한 줄에 둬요.",
+    "direction": "가려진 주소에서 끝부분만 강조해요. 고정 폭 숫자로 시간이 줄어도 주변 글자가 움직이지 않아요.",
+    "showcase": "예시 코드 031852를 붙여넣고 만료를 재현해요. 다시 받은 코드의 첫 자리부터 입력해요.",
+    "acceptance": "앞자리 0이 유지돼요. 만료된 코드는 전송되지 않고 재발송 실패 시 기존 만료 시각이 늘어나지 않아요.",
+    "related": [
+      "input-otp",
+      "button",
+      "alert",
+      "number-value"
+    ],
+    "props": [
+      {
+        "name": "recipient",
+        "type": "string",
+        "description": "발송 대상",
+        "fallback": ""
+      },
+      {
+        "name": "length",
+        "type": "number",
+        "description": "코드 자릿수",
+        "fallback": ""
+      },
+      {
+        "name": "expiresAt",
+        "type": "number",
+        "description": "인증 코드 만료 시각",
+        "fallback": ""
+      },
+      {
+        "name": "onVerify",
+        "type": "(code: string) => Promise<void>",
+        "description": "인증 코드 확인",
+        "fallback": ""
+      },
+      {
+        "name": "onResend",
+        "type": "() => Promise<number>",
+        "description": "코드 재발송",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-reauth": {
+    "anatomy": [
+      "보호된 작업",
+      "초안 상태",
+      "본인 확인",
+      "계속하기"
+    ],
+    "variants": "짧은 재확인은 대화상자로 열고 긴 작업 요약은 하단 시트에 담아요.",
+    "sizes": "대화상자 420px, 입력 46px, 계속 54px, 돌아가기 영역 48px.",
+    "states": "초안 보존을 먼저 표시해요. 확인 대기 중 중복 요청을 차단하고 실패하면 비밀번호만 지워요.",
+    "tokens": [
+      "shadow.dialog",
+      "overlay.scrim",
+      "radius.panel",
+      "state.loading",
+      "status.error",
+      "duration.change"
+    ],
+    "interaction": "확인 후 중단된 단계로 돌아가요. 취소하면 편집 위치와 초안을 유지하고 이전 작업 요청을 해제해요.",
+    "motion": "가림막을 210ms에 열고 닫아요. 취소 시 진행 중인 전환을 반대로 되돌려요.",
+    "accessibility": "작업명을 대화상자 이름으로 연결해요. Escape로 취소하고 편집기의 원래 커서로 돌아가요.",
+    "responsive": "480px 미만은 키보드 위에 확인 조작을 남겨요. 큰 화면은 원래 문서 위 중앙에 열어요.",
+    "direction": "초안 이름과 보호 대상은 한 줄씩 배치하고 확인이 필요한 이유를 입력 바로 위에 둬요.",
+    "showcase": "12행짜리 회의록의 공개를 요청하고 재인증을 취소해요. 문장을 덧붙인 뒤 다시 인증해요.",
+    "acceptance": "취소 뒤 12행과 커서가 남아요. 인증 실패 후 공개 요청은 0건이고 성공 후 최신 초안으로 한 번만 이어져요.",
+    "related": [
+      "modal",
+      "sheet",
+      "input",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "actionName",
+        "type": "string",
+        "description": "다시 확인할 작업",
+        "fallback": ""
+      },
+      {
+        "name": "draftName",
+        "type": "string",
+        "description": "보존할 초안 이름",
+        "fallback": ""
+      },
+      {
+        "name": "onConfirm",
+        "type": "(password: string) => Promise<void>",
+        "description": "최종 확인",
+        "fallback": ""
+      },
+      {
+        "name": "onCancel",
+        "type": "() => void",
+        "description": "진행 취소",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-create-workspace": {
+    "anatomy": [
+      "팀 이름",
+      "주소 확인",
+      "작업실 생성",
+      "역할별 초대",
+      "결과"
+    ],
+    "variants": "개인용은 생성 후 바로 열어요. 팀용은 생성된 공간에서 초대와 실패 주소를 확인해요.",
+    "sizes": "입력 46px, 초대 행 62px, 폼 최대 640px, 주 행동 54px.",
+    "states": "주소 확인 중에는 상태를 표시해요. 중복 주소에는 수정 후보를 제시하고 초대 실패 주소만 남겨요.",
+    "tokens": [
+      "state.loading",
+      "state.success",
+      "status.error",
+      "row.base",
+      "type.label",
+      "space.inset",
+      "duration.travel"
+    ],
+    "interaction": "이름에서 주소 후보를 얻어 직접 수정해요. 초대는 건너뛰거나 실패한 주소만 다시 보내요.",
+    "motion": "주소 검사 결과를 즉시 바꾸고 생성 후 390ms에 주소 줄을 남긴 채 초대 영역을 열어요.",
+    "accessibility": "주소 중복 안내를 입력에 연결해요. 초대 결과는 성공과 실패 수를 읽고 첫 실패 주소로 이동해요.",
+    "responsive": "작은 폭은 주소 앞부분을 별도 줄로 보여 줘요. 790px 이상은 초대 주소와 역할을 두 열로 배치해요.",
+    "direction": "완성된 주소를 두 단계의 공통 제목에 고정하고 각 초대 결과를 해당 주소 오른쪽에 둬요.",
+    "showcase": "도예 모임의 주소가 이미 사용 중이면 후보를 바꿔요. 편집자와 열람자 중 실패한 한 명만 재초대해요.",
+    "acceptance": "늦은 이전 주소 응답이 새 결과를 덮지 않아요. 초대 재시도에도 생성 요청은 한 번이고 성공 주소는 다시 보내지 않아요.",
+    "related": [
+      "input",
+      "select",
+      "list-view",
+      "button",
+      "toast"
+    ],
+    "props": [
+      {
+        "name": "onCheck",
+        "type": "(slug: string) => Promise<boolean>",
+        "description": "사용 가능 여부 확인",
+        "fallback": ""
+      },
+      {
+        "name": "onCreate",
+        "type": "(name: string, slug: string) => Promise<string>",
+        "description": "작업실 만들기",
+        "fallback": ""
+      },
+      {
+        "name": "onInvite",
+        "type": "(id: string, guests: {email: string; role: string}[]) => Promise<string[]>",
+        "description": "구성원 초대",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-interests": {
+    "anatomy": [
+      "선택 안내",
+      "주제 묶음",
+      "선택 수",
+      "다음 단계"
+    ],
+    "variants": "주제가 적으면 전체를 펼치고 많으면 분야별로 묶어 찾아요.",
+    "sizes": "선택 항목 높이 46px, 터치 48px, 항목 간격 8px, 다음 54px.",
+    "states": "처음엔 선택 수가 0이에요. 선택한 주제에는 체크가 생겨요. 저장 실패 시 선택을 유지하고 건너뛰기를 제공해요.",
+    "tokens": [
+      "action.selected",
+      "state.selected",
+      "space.inline",
+      "size.target",
+      "type.label",
+      "duration.press"
+    ],
+    "interaction": "같은 항목을 다시 눌러 해제해요. 건너뛰면 추천에 선택값을 보내지 않고 다음 단계로 이동해요.",
+    "motion": "체크와 선택 수가 95ms 안에 함께 바뀌어요. 선택 순서를 바꿔도 표시 위치는 고정해요.",
+    "accessibility": "체크박스 그룹의 이름을 분야로 읽어요. Space로 선택하고 선택 수는 한 번만 알려줘요.",
+    "responsive": "480px 미만에서는 이름 길이대로 줄을 바꿔요. 넓은 폭에서는 분야 제목과 선택지를 좌우로 맞춰요.",
+    "direction": "선택 항목의 안쪽 체크 자리를 미리 확보하고 선택 수를 다음 버튼에 붙여요.",
+    "showcase": "천문과 산책을 고른 뒤 천문만 해제해요. 다시 시작해 선택 없이 건너뛰어요.",
+    "acceptance": "두 항목 선택 후 한 항목을 풀면 수가 1로 줄어요. 긴 주제명도 잘리지 않고 건너뛰기는 저장을 호출하지 않아요.",
+    "related": [
+      "checkbox",
+      "tag-group",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "topics",
+        "type": "{id: string; name: string; group: string}[]",
+        "description": "관심 주제 후보",
+        "fallback": ""
+      },
+      {
+        "name": "selected",
+        "type": "string[]",
+        "description": "현재 선택",
+        "fallback": ""
+      },
+      {
+        "name": "onNext",
+        "type": "(ids: string[]) => Promise<void>",
+        "description": "다음 단계 이동",
+        "fallback": ""
+      },
+      {
+        "name": "onSkip",
+        "type": "() => void",
+        "description": "건너뛰기",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-checklist": {
+    "anatomy": [
+      "완료 수",
+      "다음 작업",
+      "작업 목록",
+      "완료 항목"
+    ],
+    "variants": "순서가 있는 시작 안내는 다음 작업을 먼저 보여 줘요. 독립 작업은 자유롭게 선택해요.",
+    "sizes": "목록 62px, 설명 포함 78px, 진행선 8px, 작업 열기 46px.",
+    "states": "미완료와 완료를 분리해요. 전체 완료 후에도 목록을 열 수 있고 실패하면 변경한 행을 복원해요.",
+    "tokens": [
+      "row.roomy",
+      "status.success",
+      "type.title",
+      "state.loading",
+      "duration.change"
+    ],
+    "interaction": "작업을 열고 돌아오면 완료 수를 확인해요. 완료 항목을 다시 선택하면 남은 일에 복귀해요.",
+    "motion": "진행선은 이전 길이에서 새 비율까지 210ms에 이동해요. 되돌리면 현재 위치에서 역방향으로 움직여요.",
+    "accessibility": "진행률은 완료 수와 전체 수로 읽어요. 재개한 행에 초점을 유지하고 빈 목록은 등록된 일이 없다고 알려줘요.",
+    "responsive": "작은 화면은 다음 작업을 위에 고정해요. 큰 화면은 완료 요약과 목록을 나란히 배치해요.",
+    "direction": "전체 작업 수만큼 진행선을 나누고 현재 작업 제목 옆에 완료 조건을 붙여요.",
+    "showcase": "사진 정리의 세 작업 중 마지막 작업인 앨범 이름 정하기를 마친 뒤 다시 열어 이름을 수정해요.",
+    "acceptance": "완료 수가 2에서 3으로 늘었다가 재개 시 2로 돌아와요. 작업이 없으면 진행률을 계산하지 않아요.",
+    "related": [
+      "progress-bar",
+      "checkbox",
+      "accordion",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "tasks",
+        "type": "{id: string; title: string; done: boolean}[]",
+        "description": "작업 목록",
+        "fallback": ""
+      },
+      {
+        "name": "onToggle",
+        "type": "(id: string, done: boolean) => Promise<void>",
+        "description": "전환 요청",
+        "fallback": ""
+      },
+      {
+        "name": "onOpen",
+        "type": "(id: string) => void",
+        "description": "열기 또는 열림 상태 변경",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-edit-profile": {
+    "anatomy": [
+      "기존 프로필",
+      "사진 편집",
+      "이름과 소개",
+      "공개 범위",
+      "저장"
+    ],
+    "variants": "기본 편집과 사진 자르기를 오가요. 공개 화면은 확정된 공개 필드만 받아요.",
+    "sizes": "사진 지름 96px, 이름 46px, 소개 120px, 저장 54px.",
+    "states": "사진 선택 전 원본을 보여 줘요. 잘못된 파일은 이유를 표시하고 저장 실패 시 편집본을 남겨요.",
+    "tokens": [
+      "radius.panel",
+      "type.body",
+      "space.group",
+      "border.input",
+      "state.readOnly",
+      "status.error",
+      "duration.change"
+    ],
+    "interaction": "사진을 확대하고 중심을 맞춰요. 취소하면 저장본으로 돌아가고 공개 체크는 미리보기에만 먼저 반영해요.",
+    "motion": "사진 확대는 손가락을 즉시 따라가요. 저장 후 편집 표시를 210ms에 걷어내요.",
+    "accessibility": "확대는 방향키로도 조절해요. 공개 범위는 필드별로 읽고 사진 변경 초점을 원래 버튼으로 돌려요.",
+    "responsive": "좁은 폭은 미리보기를 접어요. 790px 이상은 편집과 미리보기를 좌우에 둬요.",
+    "direction": "사진 중심에 잘릴 경계를 보여 주고 공개 범위에서 빠진 항목은 미리보기에서 제거해요.",
+    "showcase": "작가 이름을 새로 쓰고 사진을 확대해요. 소개를 숨기고 취소한 뒤 다시 편집해 저장해요.",
+    "acceptance": "취소하면 원본 사진과 이름이 복원돼요. 저장 후 공개 응답에 비공개 소개가 포함되지 않아요.",
+    "related": [
+      "avatar",
+      "input",
+      "slider",
+      "checkbox",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "profile",
+        "type": "{name: string; bio: string; photo: string; visible: string[]}",
+        "description": "프로필 내용",
+        "fallback": ""
+      },
+      {
+        "name": "onSave",
+        "type": "(draft: {name: string; bio: string; photo: string; crop?: Blob; visible: string[]}) => Promise<void>",
+        "description": "저장 요청",
+        "fallback": ""
+      },
+      {
+        "name": "onCancel",
+        "type": "() => void",
+        "description": "진행 취소",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-contacts": {
+    "anatomy": [
+      "기본 주소",
+      "새 주소",
+      "인증 번호",
+      "변경 결과"
+    ],
+    "variants": "기존 인증 주소는 바로 지정해요. 새 주소는 코드 확인 후 선택해요.",
+    "sizes": "주소 행 78px, 코드 46px, 기본 지정 54px.",
+    "states": "확정된 기본 주소를 고정해요. 미인증 주소는 확인 대기 표시가 있고 변경 실패 시 이전 기본값이 남아요.",
+    "tokens": [
+      "state.readOnly",
+      "status.success",
+      "status.warning",
+      "type.label",
+      "row.roomy",
+      "duration.change"
+    ],
+    "interaction": "새 주소로 코드를 보내고 검증 후 기본으로 지정해요. 기본 주소 삭제는 새 주소 지정까지 막아요.",
+    "motion": "기본 표시가 이전 주소에서 새 행으로 210ms에 이동해요. 만료 경고는 즉시 보여 줘요.",
+    "accessibility": "기본 여부를 주소에 연결해 읽어요. 잘못된 코드에는 초점을 유지하고 변경 후 새 기본 주소를 알려줘요.",
+    "responsive": "좁은 폭은 긴 주소를 줄바꿈해요. 넓은 폭은 주소별 조작을 오른쪽으로 정렬해요.",
+    "direction": "기본 주소 앞에 체크와 이름을 두고 인증 중인 주소 바로 아래에 코드 칸을 펼쳐요.",
+    "showcase": "두 번째 주소를 추가해 만료된 코드를 새로 받아요. 새 주소를 기본으로 지정하고 이전 주소를 삭제해요.",
+    "acceptance": "미인증 주소는 기본으로 선택할 수 없어요. 삭제 시도 후에도 기본 주소가 하나 유지돼요.",
+    "related": [
+      "input",
+      "input-otp",
+      "button",
+      "badge",
+      "alert"
+    ],
+    "props": [
+      {
+        "name": "addresses",
+        "type": "{id: string; email: string; verified: boolean}[]",
+        "description": "등록한 연락처",
+        "fallback": ""
+      },
+      {
+        "name": "primaryId",
+        "type": "string",
+        "description": "기본 항목 식별자",
+        "fallback": ""
+      },
+      {
+        "name": "onSend",
+        "type": "(email: string) => Promise<void>",
+        "description": "전송 요청",
+        "fallback": ""
+      },
+      {
+        "name": "onVerify",
+        "type": "(email: string, code: string) => Promise<string>",
+        "description": "인증 코드 확인",
+        "fallback": ""
+      },
+      {
+        "name": "onPrimary",
+        "type": "(id: string) => Promise<void>",
+        "description": "기본 항목 변경",
+        "fallback": ""
+      },
+      {
+        "name": "onRemove",
+        "type": "(id: string) => Promise<void>",
+        "description": "항목 제거",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-notifications": {
+    "anatomy": [
+      "채널 선택",
+      "소식 종류",
+      "변경 내역",
+      "저장"
+    ],
+    "variants": "채널이 하나면 목록으로 보여 줘요. 여러 채널은 같은 소식을 열별로 비교해요.",
+    "sizes": "채널 폭 112px, 행 62px, 스위치 터치 48px, 저장 54px.",
+    "states": "저장된 값과 변경한 값을 나란히 확인해요. 실패하면 선택을 유지하고 다시 저장할 수 있어요.",
+    "tokens": [
+      "row.base",
+      "action.selected",
+      "state.loading",
+      "status.error",
+      "space.related",
+      "duration.press",
+      "duration.change"
+    ],
+    "interaction": "소식별 스위치를 바꿔요. 채널을 이동해도 수정값을 유지하고 취소하면 마지막 저장본으로 복원해요.",
+    "motion": "스위치는 95ms에 이동해요. 변경 수가 0으로 돌아오면 저장 영역을 210ms에 접어요.",
+    "accessibility": "스위치 이름에 채널과 소식을 함께 넣어요. 저장 결과는 한 번만 읽고 변경한 칸에 초점을 유지해요.",
+    "responsive": "480px 미만은 채널 탭으로 나눠요. 790px 이상은 행과 열을 교차해 한 번에 비교해요.",
+    "direction": "변경한 스위치 옆에 이전 값과 다른 이유를 짧게 쓰고 채널 제목은 세로 스크롤에 고정해요.",
+    "showcase": "마감 알림은 메일만 켜고 댓글 알림은 앱에서 꺼요. 저장 실패 후 다른 채널로 옮겼다가 다시 저장해요.",
+    "acceptance": "실패해도 두 선택이 유지돼요. 재시도 성공 시 저장된 값과 비교한 변경 수가 0이에요.",
+    "related": [
+      "switch",
+      "tabs",
+      "table",
+      "button",
+      "toast"
+    ],
+    "props": [
+      {
+        "name": "channels",
+        "type": "{id: string; title: string}[]",
+        "description": "알림 채널",
+        "fallback": ""
+      },
+      {
+        "name": "preferences",
+        "type": "Record<string, boolean>",
+        "description": "알림 설정값",
+        "fallback": ""
+      },
+      {
+        "name": "onSave",
+        "type": "(values: Record<string, boolean>) => Promise<void>",
+        "description": "저장 요청",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-appearance": {
+    "anatomy": [
+      "테마 선택",
+      "강조색",
+      "읽기 견본",
+      "적용 범위",
+      "초기화"
+    ],
+    "variants": "시스템 연동은 기기 설정을 따라요. 고정 모드는 밝음과 어두움을 직접 선택해요.",
+    "sizes": "견본 320px, 색 선택 48px, 모드 행 62px, 적용 54px.",
+    "states": "미리보기에만 변경값을 표시해요. 대비가 부족하면 기준과 대체 색을 안내하고 적용을 막아요.",
+    "tokens": [
+      "surface.canvas",
+      "action.primary",
+      "text.primary",
+      "border.focus",
+      "state.selected",
+      "status.warning",
+      "duration.press"
+    ],
+    "interaction": "색을 바꿔 제목과 본문을 확인해요. 초기화하면 미리보기를 기본 테마로 되돌리고 적용할 때만 확정해요.",
+    "motion": "선택 윤곽은 95ms에 반응해요. 배경과 글자는 같은 프레임에 바꿔 대비를 지켜요.",
+    "accessibility": "모드 선택은 방향키로 이동해요. 색 이름과 대비 수치를 함께 읽고 수정이 필요한 색을 알려줘요.",
+    "responsive": "모바일은 견본을 선택 바로 아래에 둬요. 790px 이상은 조절부 오른쪽에 견본을 고정해요.",
+    "direction": "선택할 때마다 링크와 버튼, 긴 문장이 같은 면에서 어떻게 보이는지 대조해요.",
+    "showcase": "어두운 화면에서 파란색을 고르고 견본의 링크를 읽어요. 초기화 후 밝은 화면을 적용해요.",
+    "acceptance": "초기화 전까지 바깥 화면이 유지돼요. 본문 대비 4.5 대 1 미만의 값은 적용되지 않아요.",
+    "related": [
+      "radio-group",
+      "color-picker",
+      "button",
+      "alert"
+    ],
+    "props": [
+      {
+        "name": "theme",
+        "type": "\"light\" | \"dark\" | \"system\"",
+        "description": "화면 테마",
+        "fallback": ""
+      },
+      {
+        "name": "accent",
+        "type": "string",
+        "description": "강조색",
+        "fallback": ""
+      },
+      {
+        "name": "palette",
+        "type": "string[]",
+        "description": "선택 가능한 강조색",
+        "fallback": ""
+      },
+      {
+        "name": "onApply",
+        "type": "(theme: string, accent: string) => void",
+        "description": "설정 적용",
+        "fallback": ""
+      },
+      {
+        "name": "onReset",
+        "type": "() => void",
+        "description": "초기화",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-devices": {
+    "anatomy": [
+      "현재 기기",
+      "다른 기기",
+      "최근 접속",
+      "로그아웃 확인"
+    ],
+    "variants": "최근 기기는 간단한 목록으로 보여 줘요. 이름이 같은 기기는 접속 시각을 함께 비교해요.",
+    "sizes": "현재 기기 78px, 목록 62px, 확인 창 380px, 실행 54px.",
+    "states": "현재 기기는 별도 표시해요. 요청 중인 행만 잠그고 실패하면 해당 기기와 재시도 버튼을 남겨요.",
+    "tokens": [
+      "state.readOnly",
+      "row.roomy",
+      "shadow.dialog",
+      "status.error",
+      "duration.change"
+    ],
+    "interaction": "기기를 골라 이름과 최근 접속을 재확인해요. 취소하면 목록으로 돌아가고 성공한 기기만 제거해요.",
+    "motion": "확인 창은 210ms에 열려요. 연결이 끊긴 행의 공간을 210ms에 접어 다음 항목 위치를 이어 줘요.",
+    "accessibility": "확인 창에서 기기 이름을 먼저 읽고 취소에 초점을 둬요. 삭제 후 다음 행이나 제목으로 이동해요.",
+    "responsive": "좁은 폭은 기기명과 시각을 두 줄로 표시해요. 큰 화면은 시각 기준으로 열을 맞춰요.",
+    "direction": "현재 기기에만 짙은 제목을 쓰고 다른 기기의 마지막 접속 시각을 이름 바로 옆에 둬요.",
+    "showcase": "같은 이름인 태블릿 중 어제 접속한 한 대만 선택해요. 확인 창에서 시간을 대조한 뒤 로그아웃해요.",
+    "acceptance": "현재 기기에서 원격 로그아웃을 호출할 수 없어요. 실패한 기기는 그대로 남고 성공 시 다른 행은 바뀌지 않아요.",
+    "related": [
+      "list-view",
+      "badge",
+      "modal",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "devices",
+        "type": "{id: string; name: string; lastSeen: Date; current: boolean}[]",
+        "description": "기기 목록",
+        "fallback": ""
+      },
+      {
+        "name": "onRevoke",
+        "type": "(id: string) => Promise<void>",
+        "description": "로그인 세션 해제",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-integrations": {
+    "anatomy": [
+      "도구 이름",
+      "권한과 이유",
+      "연결 상태",
+      "연결 관리"
+    ],
+    "variants": "처음 연결할 때는 권한별 목적을 읽어요. 연결 해제는 중단되는 기능을 확인해요.",
+    "sizes": "도구 행 78px, 권한 행 62px, 설명 너비 420px, 행동 54px.",
+    "states": "연결 전에는 요청 범위를 표시해요. 권한 거절이나 해제 실패는 기존 연결 상태와 함께 알려줘요.",
+    "tokens": [
+      "type.label",
+      "surface.quiet",
+      "state.loading",
+      "status.warning",
+      "shadow.floating",
+      "duration.press",
+      "duration.change"
+    ],
+    "interaction": "도구를 선택해 필요한 권한을 확인해요. 승인 화면을 닫으면 이전 상태로 돌아가고 해제 전에는 중단 기능을 검토해요.",
+    "motion": "권한 목록이 210ms에 펼쳐져요. 승인이 끝나면 연결 표시만 95ms에 바꿔요.",
+    "accessibility": "권한 목록과 도구명을 함께 읽어요. 연결 화면에서 돌아온 뒤 선택한 도구로 초점을 복원해요.",
+    "responsive": "모바일은 권한을 행 아래에 펼쳐요. 데스크톱은 도구 목록 옆에 선택한 권한을 보여 줘요.",
+    "direction": "연결된 도구에는 마지막에 해제 행동을 배치하고 권한 이름에 필요한 이유를 붙여요.",
+    "showcase": "공유 달력의 읽기 권한을 확인하고 승인 창을 닫아요. 다시 연결한 뒤 자동 일정 가져오기를 중단해요.",
+    "acceptance": "거절 시 연결 상태가 그대로예요. 중단 기능을 확인하기 전에는 해제 요청이 발생하지 않아요.",
+    "related": [
+      "accordion",
+      "list-view",
+      "modal",
+      "button",
+      "alert"
+    ],
+    "props": [
+      {
+        "name": "tools",
+        "type": "{id: string; name: string; scopes: string[]; impact: string; connected: boolean}[]",
+        "description": "연결할 서비스",
+        "fallback": ""
+      },
+      {
+        "name": "onConnect",
+        "type": "(id: string) => Promise<void>",
+        "description": "연결 요청",
+        "fallback": ""
+      },
+      {
+        "name": "onDisconnect",
+        "type": "(id: string) => Promise<void>",
+        "description": "연결 해제",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-delete-workspace": {
+    "anatomy": [
+      "작업실 이름",
+      "영향 범위",
+      "이름 입력",
+      "삭제 확인"
+    ],
+    "variants": "삭제 권한이 있으면 이름 확인을 제공해요. 열람자는 영향 내역과 관리자 문의만 볼 수 있어요.",
+    "sizes": "확인 창 480px, 영향 행 62px, 입력 46px, 삭제 54px.",
+    "states": "입력 전에는 삭제가 잠겨요. 이름이 다르면 바로 알려주고 권한 변경이나 실패 시 확인을 다시 요구해요.",
+    "tokens": [
+      "status.error",
+      "state.disabled",
+      "border.input",
+      "shadow.dialog",
+      "type.title",
+      "duration.change"
+    ],
+    "interaction": "영향을 검토하고 정확한 이름을 입력해요. 취소하면 입력을 비워요. 서버에서 대상과 권한을 다시 검증해요.",
+    "motion": "이름 일치와 버튼 상태는 즉시 바뀌어요. 취소 시 가림막만 210ms에 닫아요.",
+    "accessibility": "제목과 영향을 먼저 읽고 취소에 초기 초점을 둬요. 이름 입력 오류를 연결하고 Escape로 돌아가요.",
+    "responsive": "작은 화면은 영향 수치를 세로로 배치해요. 넓은 화면은 이름을 입력칸 위에 온전히 보여 줘요.",
+    "direction": "멤버와 문서 수를 같은 기준선에 놓고 삭제 시점에만 위험 색을 사용해요.",
+    "showcase": "가상 작업실 여름 기록의 문서 24개를 확인해요. 이름 끝을 틀리게 입력한 뒤 수정하고 취소해요.",
+    "acceptance": "공백 하나가 다르면 삭제 버튼이 잠겨요. 취소 후 다시 열면 입력이 비어 있고 삭제 호출은 0건이에요.",
+    "related": [
+      "modal",
+      "input",
+      "alert",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "workspace",
+        "type": "{id: string; name: string; members: number; documents: number}",
+        "description": "삭제 대상 작업실",
+        "fallback": ""
+      },
+      {
+        "name": "canDelete",
+        "type": "boolean",
+        "description": "삭제 권한",
+        "fallback": ""
+      },
+      {
+        "name": "onDelete",
+        "type": "(id: string, name: string) => Promise<void>",
+        "description": "삭제 요청",
+        "fallback": ""
+      },
+      {
+        "name": "onCancel",
+        "type": "() => void",
+        "description": "진행 취소",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-members": {
+    "anatomy": [
+      "멤버 검색",
+      "선택 목록",
+      "새 역할",
+      "변경 확인",
+      "결과"
+    ],
+    "variants": "한 명은 해당 행에서 수정해요. 여러 명을 선택하면 변경 대상을 확인하고 일괄 작업해요.",
+    "sizes": "검색 46px, 멤버 행 62px, 확인 폭 440px, 실행 54px.",
+    "states": "보호된 멤버는 잠금 이유를 표시해요. 일부 실패하면 성공한 행을 확정하고 실패한 대상만 선택해요.",
+    "tokens": [
+      "action.selected",
+      "row.base",
+      "state.disabled",
+      "status.error",
+      "type.caption",
+      "duration.press",
+      "duration.change"
+    ],
+    "interaction": "검색을 바꿔도 선택을 보존해요. 숨겨진 대상 수를 확인하고 변경을 취소하거나 실패한 멤버만 재시도해요.",
+    "motion": "선택 수가 95ms에 갱신돼요. 일괄 조작 영역은 첫 선택 시 210ms에 열려요.",
+    "accessibility": "선택된 이름과 역할을 읽어요. 체크박스는 Space로 조작하고 확인 후 첫 실패 행으로 이동해요.",
+    "responsive": "좁은 폭은 역할을 이름 아래에 놓고 선택 요약을 펼쳐요. 큰 화면은 역할을 열로 비교해요.",
+    "direction": "선택 기준선으로 대상 행을 묶고 변경 전후 역할을 확인 화면에서 두 열로 구분해요.",
+    "showcase": "이름 검색으로 편집자 두 명을 골라 열람자로 전환해요. 한 명이 보호 상태로 바뀌면 해당 결과를 검토해요.",
+    "acceptance": "검색에서 사라진 선택도 확인 목록에 보여요. 보호 대상은 변경되지 않고 재시도 목록에 성공한 멤버가 없어요.",
+    "related": [
+      "search-field",
+      "checkbox",
+      "select",
+      "table",
+      "modal"
+    ],
+    "props": [
+      {
+        "name": "members",
+        "type": "{id: string; name: string; role: string; locked: boolean}[]",
+        "description": "구성원 목록",
+        "fallback": ""
+      },
+      {
+        "name": "roles",
+        "type": "string[]",
+        "description": "지정 가능한 역할",
+        "fallback": ""
+      },
+      {
+        "name": "onUpdate",
+        "type": "(ids: string[], role: string) => Promise<string[]>",
+        "description": "변경 내용 반영",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-sharing": {
+    "anatomy": [
+      "자료 이름",
+      "사람 찾기",
+      "권한",
+      "초대",
+      "공유 링크"
+    ],
+    "variants": "개인 초대는 역할을 선택해요. 링크 복사는 기존 권한의 범위를 함께 표시해요.",
+    "sizes": "검색 46px, 사용자 행 62px, 메뉴 248px, 초대 54px.",
+    "states": "중복 사용자는 기존 권한을 보여 줘요. 초대가 실패하면 선택을 보존하고 링크 복사 실패 시 직접 선택을 허용해요.",
+    "tokens": [
+      "shadow.floating",
+      "action.primary",
+      "state.success",
+      "status.error",
+      "space.inline",
+      "duration.press",
+      "duration.change"
+    ],
+    "interaction": "사람을 찾고 권한을 지정해요. 초대 전에는 선택을 제거할 수 있고 링크 복사는 권한을 바꾸지 않아요.",
+    "motion": "검색 결과는 입력 위치에서 210ms에 열려요. 복사 성공은 95ms에 체크로 전환해요.",
+    "accessibility": "검색은 방향키로 이동하고 Enter로 확정해요. 역할 변경을 이름과 함께 읽고 닫으면 검색으로 돌아가요.",
+    "responsive": "모바일은 역할을 사람 아래에 배치해요. 데스크톱은 검색과 역할 선택을 한 줄에 둬요.",
+    "direction": "이미 공유한 사람과 초대 대상을 경계선으로 나누고 링크 바로 위에 접근 조건을 써요.",
+    "showcase": "회의 자료에 지윤을 열람자로 추가해요. 링크를 복사한 뒤 편집자 권한으로 변경해요.",
+    "acceptance": "복사만 했을 때 권한 요청이 0건이에요. 같은 사람을 다시 찾으면 기존 한 행에서 권한을 수정해요.",
+    "related": [
+      "combo-box",
+      "select",
+      "list-view",
+      "button",
+      "toast"
+    ],
+    "props": [
+      {
+        "name": "resource",
+        "type": "string",
+        "description": "공유 대상",
+        "fallback": ""
+      },
+      {
+        "name": "people",
+        "type": "{id: string; name: string; role: string}[]",
+        "description": "표시할 사람",
+        "fallback": ""
+      },
+      {
+        "name": "link",
+        "type": "string",
+        "description": "공유 주소",
+        "fallback": ""
+      },
+      {
+        "name": "onGrant",
+        "type": "(id: string, role: string) => Promise<void>",
+        "description": "접근 권한 부여",
+        "fallback": ""
+      },
+      {
+        "name": "onCopy",
+        "type": "(link: string) => Promise<void>",
+        "description": "복사 요청",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-booking": {
+    "anatomy": [
+      "예약 날짜",
+      "시간대",
+      "선택 요약",
+      "예약 확인"
+    ],
+    "variants": "한 날짜에는 시간 목록을 보여 줘요. 날짜가 많으면 달력에서 가능 여부를 먼저 확인해요.",
+    "sizes": "날짜 칸 48px, 시간 행 62px, 요약 78px, 예약 54px.",
+    "states": "빈 날짜는 다음 가능일을 안내해요. 마감 시간은 사유를 붙이고 예약 직전 충돌하면 새 시간을 고르게 해요.",
+    "tokens": [
+      "action.selected",
+      "state.disabled",
+      "status.warning",
+      "type.title",
+      "row.base",
+      "duration.change"
+    ],
+    "interaction": "날짜 이동 후 시간을 골라요. 확정 전에 서버에서 가능 여부를 다시 확인하고 충돌하면 날짜를 유지해요.",
+    "motion": "날짜를 바꿀 때 시간 목록이 210ms에 교체돼요. 선택 표시와 요약 시각은 즉시 바뀌어요.",
+    "accessibility": "달력은 방향키로 이동해요. 시간대 이름에 마감 이유를 포함하고 충돌 시 선택 가능한 첫 시간으로 이동해요.",
+    "responsive": "가용 폭 336px 미만은 날짜 목록, 790px 미만은 달력 아래 시간 목록, 790px 이상은 날짜와 시간을 나란히 배치해요.",
+    "direction": "빈 시간과 마감 시간을 같은 순서로 유지하고 선택한 시각만 요약에서 크게 보여 줘요.",
+    "showcase": "오후 2시를 예약해 보세요. 방금 마감됐다면 다른 시간을 고를 수 있어요. 일요일은 쉬어요.",
+    "acceptance": "마감된 시간은 선택되지 않아요. 재확인 실패 후에도 선택한 날짜와 사유가 보이고 중복 예약은 없어요. 날짜를 바꾼 뒤 늦게 도착한 이전 응답은 무시해요.",
+    "related": [
+      "calendar",
+      "radio-group",
+      "alert",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "loadSlots",
+        "type": "(date: Date, signal: AbortSignal) => Promise<{id: string; start: Date; available: boolean; reason?: string}[]>",
+        "description": "날짜별 빈자리 조회와 중단",
+        "fallback": ""
+      },
+      {
+        "name": "timeZone",
+        "type": "string",
+        "description": "시간대",
+        "fallback": ""
+      },
+      {
+        "name": "onBook",
+        "type": "(id: string) => Promise<boolean>",
+        "description": "선택한 시간 예약",
+        "fallback": ""
+      },
+      {
+        "name": "closedWeekdays",
+        "type": "readonly number[]",
+        "description": "예약을 받지 않는 요일이에요. 일요일은 0, 토요일은 6이에요.",
+        "fallback": "[]"
+      }
+    ]
+  },
+  "block-schedule": {
+    "anatomy": [
+      "날짜 이동",
+      "일정 목록",
+      "시간 입력",
+      "겹침 안내",
+      "완료 관리"
+    ],
+    "variants": "하루 목록에서 완료 항목을 숨겨요. 주간 보기에서는 날짜별 일정을 한눈에 비교해요.",
+    "sizes": "시각 눈금 44px, 일정 행 62px, 입력 46px, 추가 54px.",
+    "states": "빈 날짜는 추가 행동을 보여 줘요. 종료가 빠르거나 시간이 겹치면 해당 구간을 강조해요.",
+    "tokens": [
+      "row.compact",
+      "action.selected",
+      "status.warning",
+      "state.readOnly",
+      "duration.travel",
+      "duration.change"
+    ],
+    "interaction": "날짜를 넘기고 시작과 종료를 지정해요. 겹치면 저장 전에 조정해요. 완료 항목을 숨겼다가 복원해요.",
+    "motion": "날짜 이동은 390ms에 방향대로 이어져요. 완료 숨김은 210ms에 해당 행만 정리해요.",
+    "accessibility": "날짜 이동 버튼은 다음 날짜를 읽어요. 겹친 일정명과 시간을 알려주고 숨긴 뒤 다음 행에 초점을 둬요.",
+    "responsive": "작은 화면은 당일 목록을 보여 줘요. 790px 이상은 주간표와 목록을 전환해요.",
+    "direction": "시간축 왼쪽에 시작 시각을 맞추고 겹치는 구간만 경고선으로 표시해요.",
+    "showcase": "일요일 마지막 작업을 끝내고 월요일로 이동해요. 오전 회의와 겹치는 인터뷰를 한 시간 늦춰요.",
+    "acceptance": "월요일로 넘어가면 주간 표제도 갱신돼요. 완료 숨김을 풀면 기존 작업과 상태가 복원돼요.",
+    "related": [
+      "calendar",
+      "time-field",
+      "list-view",
+      "checkbox",
+      "segment"
+    ],
+    "props": [
+      {
+        "name": "events",
+        "type": "{id: string; title: string; start: Date; end: Date; done: boolean}[]",
+        "description": "일정 또는 사건 목록",
+        "fallback": ""
+      },
+      {
+        "name": "date",
+        "type": "Date",
+        "description": "기준 날짜",
+        "fallback": ""
+      },
+      {
+        "name": "onDate",
+        "type": "(day: Date) => void",
+        "description": "날짜 변경",
+        "fallback": ""
+      },
+      {
+        "name": "onAdd",
+        "type": "(title: string, start: Date, end: Date) => Promise<void>",
+        "description": "새 항목 추가",
+        "fallback": ""
+      },
+      {
+        "name": "onDone",
+        "type": "(id: string, done: boolean) => void",
+        "description": "일정 완료 표시",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-address": {
+    "anatomy": [
+      "주소 검색",
+      "후보",
+      "상세 위치",
+      "최종 주소"
+    ],
+    "variants": "검색 결과가 있으면 후보를 골라요. 목록에 없으면 기본 주소부터 직접 입력해요.",
+    "sizes": "검색 46px, 후보 행 78px, 상세 입력 46px, 확인 54px.",
+    "states": "결과가 없으면 직접 입력을 안내해요. 통신 오류는 검색어를 남겨 재검색할 수 있게 해요.",
+    "tokens": [
+      "border.input",
+      "type.body",
+      "state.loading",
+      "status.error",
+      "row.roomy",
+      "duration.change"
+    ],
+    "interaction": "검색 결과를 고르고 동과 호수를 입력해요. 선택을 바꾸면 이전 상세 위치를 다시 확인해요.",
+    "motion": "검색 결과는 210ms에 아래로 펼쳐요. 이전 검색 응답은 새 입력을 덮지 않아요.",
+    "accessibility": "검색 결과 수를 알려주고 방향키로 후보를 이동해요. 상세 입력에 선택 주소를 설명으로 연결해요.",
+    "responsive": "좁은 폭은 후보별 주소를 두 줄로 보여 줘요. 넓은 폭은 최종 주소를 검색 영역 옆에 둬요.",
+    "direction": "도로명은 굵게 쓰고 건물명과 우편번호를 아래에 맞춰 후보 간 차이를 드러내요.",
+    "showcase": "가상의 솔밭길을 검색해 두 건물 중 도서관을 골라요. 검색 실패를 재현한 뒤 직접 별관을 입력해요.",
+    "acceptance": "오류 후 검색어가 남아요. 상세 주소를 수정하면 최종 주소에 한 번만 반영돼요.",
+    "related": [
+      "search-field",
+      "combo-box",
+      "input",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "onSearch",
+        "type": "(query: string) => Promise<string[]>",
+        "description": "검색 실행",
+        "fallback": ""
+      },
+      {
+        "name": "onConfirm",
+        "type": "(base: string, detail: string) => void",
+        "description": "최종 확인",
+        "fallback": ""
+      },
+      {
+        "name": "initial",
+        "type": "string",
+        "description": "첫 입력값",
+        "fallback": "없음"
+      }
+    ]
+  },
+  "block-application": {
+    "anatomy": [
+      "단계 안내",
+      "신청 정보",
+      "첨부",
+      "최종 검토",
+      "제출"
+    ],
+    "variants": "짧은 양식은 한 페이지에서 검토해요. 긴 신청은 단계별로 이동하며 입력해요.",
+    "sizes": "단계 표시 44px, 입력 46px, 검토 행 78px, 다음 54px.",
+    "states": "완료와 미완료를 구분해요. 검토 중 오류를 찾으면 해당 단계에 표시하고 제출 실패 시 초안을 유지해요.",
+    "tokens": [
+      "type.heading",
+      "state.error",
+      "state.loading",
+      "space.group",
+      "row.roomy",
+      "duration.change"
+    ],
+    "interaction": "다음으로 갈 때 현재 단계만 검증해요. 검토에서 수정할 칸으로 돌아간 뒤 이전 검토 위치를 복원해요.",
+    "motion": "단계 이동은 210ms에 전환해요. 오류 이동은 첫 항목 위치에 바로 멈춰요.",
+    "accessibility": "현재 단계와 총 단계를 읽어요. 오류 요약에서 입력으로 이동하며 이전 단계에 돌아가도 값이 남아요.",
+    "responsive": "좁은 폭은 현재 단계만 보여 줘요. 790px 이상은 전체 단계와 입력을 두 영역에 배치해요.",
+    "direction": "검토 화면의 각 제목 옆에 수정 진입점을 두고 잘못된 값에만 오류 문구를 붙여요.",
+    "showcase": "공방 수강 신청에서 연락처와 작품 사진을 입력해요. 검토 중 연락처를 고친 뒤 신청해요.",
+    "acceptance": "수정 후 사진이 남아요. 오류가 있는 단계로 바로 이동하고 연속 제출은 한 번만 실행돼요.",
+    "related": [
+      "stepper",
+      "fieldset",
+      "input",
+      "drop-zone",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "steps",
+        "type": "{id: string; title: string; fields: string[]}[]",
+        "description": "단계별 입력 항목",
+        "fallback": ""
+      },
+      {
+        "name": "onValidate",
+        "type": "(step: string, values: Record<string, string>, files: File[]) => Promise<Record<string, string>>",
+        "description": "입력값 검사",
+        "fallback": ""
+      },
+      {
+        "name": "onSubmit",
+        "type": "(values: Record<string, string>, files: File[]) => Promise<void>",
+        "description": "입력한 내용 제출",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-file-submit": {
+    "anatomy": [
+      "형식 안내",
+      "파일 선택",
+      "진행 목록",
+      "재시도",
+      "제출 결과"
+    ],
+    "variants": "단일 파일은 이름과 진행률만 보여 줘요. 여러 파일은 개별 취소와 재시도를 제공해요.",
+    "sizes": "선택 영역 144px, 파일 행 78px, 진행선 4px, 제출 54px.",
+    "states": "크기 초과는 선택 직후 알려줘요. 전송 중 취소할 수 있고 실패하거나 중단한 행은 재시도할 수 있어요.",
+    "tokens": [
+      "duration.press",
+      "state.loading",
+      "status.error",
+      "status.success",
+      "row.roomy"
+    ],
+    "interaction": "파일을 놓거나 선택해요. 전송 중 하나만 취소하고 오류를 해결한 뒤 성공한 파일 ID로 제출해요.",
+    "motion": "진행선은 수신한 값까지 95ms에 이어져요. 완료 또는 취소 시 움직임을 바로 멈춰요.",
+    "accessibility": "파일 이름과 상태를 묶어 읽어요. 취소와 재시도는 파일별 이름을 갖고 진행률은 주요 구간만 알려줘요.",
+    "responsive": "모바일은 이름과 진행선 아래에 조작을 놓아요. 데스크톱은 파일 크기와 진행률을 열로 정렬해요.",
+    "direction": "긴 파일명의 확장자를 보존하고 진행선 옆에 실제 전송량과 전체 용량을 맞춰요.",
+    "showcase": "사진 세 장 중 한 장의 전송을 중단해요. 다른 한 장의 오류 원인을 확인하고 두 장만 다시 보내요.",
+    "acceptance": "정상 파일은 한 번만 전송돼요. 실패한 행을 제거하거나 완료하기 전까지 제출이 잠겨요.",
+    "related": [
+      "drop-zone",
+      "progress-bar",
+      "list-view",
+      "button",
+      "alert"
+    ],
+    "props": [
+      {
+        "name": "accept",
+        "type": "string[]",
+        "description": "허용할 파일 형식",
+        "fallback": ""
+      },
+      {
+        "name": "maxBytes",
+        "type": "number",
+        "description": "허용 용량(바이트)",
+        "fallback": ""
+      },
+      {
+        "name": "onUpload",
+        "type": "(file: File, signal: AbortSignal, progress: (percent: number) => void) => Promise<string>",
+        "description": "파일 전송",
+        "fallback": ""
+      },
+      {
+        "name": "onSubmit",
+        "type": "(ids: string[]) => Promise<void>",
+        "description": "입력한 내용 제출",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-import-data": {
+    "anatomy": [
+      "파일 선택",
+      "열 연결",
+      "오류 행",
+      "수정",
+      "가져오기"
+    ],
+    "variants": "일치하는 열은 자동으로 제안해요. 이름이 다르거나 누락된 열은 직접 연결해요.",
+    "sizes": "열 선택 46px, 데이터 행 44px, 오류 설명 62px, 실행 54px.",
+    "states": "누락된 필수 열은 이름 옆에 표시해요. 잘못된 셀은 오류 목록으로 모으고 읽기 실패 시 재선택을 안내해요.",
+    "tokens": [
+      "row.compact",
+      "border.input",
+      "status.error",
+      "state.selected",
+      "space.related",
+      "duration.press"
+    ],
+    "interaction": "각 열을 연결하고 오류 셀로 이동해요. 수정한 행만 다시 검사하고 취소하면 원본으로 돌아가요.",
+    "motion": "열 연결은 95ms에 표시해요. 오류 목록에서 셀로 이동할 때 위치를 즉시 맞춰요.",
+    "accessibility": "열 제목과 행 번호를 셀에 연결해요. Enter로 편집하고 Escape로 취소해요. 오류 수를 수정 후 읽어요.",
+    "responsive": "작은 폭은 한 행씩 수정해요. 790px 이상은 열 연결과 원본 미리보기를 나란히 둬요.",
+    "direction": "원본 열과 대상 열의 이름을 같은 선에 놓고 오류 셀 아래에 허용하는 형식을 보여 줘요.",
+    "showcase": "도서 대여 목록의 반납일 열을 연결해요. 두 번째 행의 잘못된 날짜만 바꾸고 가져와요.",
+    "acceptance": "필수 연결이 없으면 실행이 잠겨요. 한 셀 수정 뒤 다른 행의 값과 기존 연결이 유지돼요.",
+    "related": [
+      "drop-zone",
+      "select",
+      "data-grid",
+      "alert",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "columns",
+        "type": "{id: string; title: string; required: boolean}[]",
+        "description": "가져올 열 정보",
+        "fallback": ""
+      },
+      {
+        "name": "onRead",
+        "type": "(file: File) => Promise<string[][]>",
+        "description": "읽기 처리",
+        "fallback": ""
+      },
+      {
+        "name": "onImport",
+        "type": "(records: Record<string, string>[]) => Promise<void>",
+        "description": "자료 반영",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-conditions": {
+    "anatomy": [
+      "저장된 필터",
+      "조건과 단위",
+      "결과 수",
+      "적용",
+      "이름 저장"
+    ],
+    "variants": "단일 조건은 즉시 선택해요. 복합 조건은 모두 충족 또는 하나 이상 충족을 선택해요.",
+    "sizes": "조건 행 78px, 입력 46px, 결과 44px, 적용 54px.",
+    "states": "수정 중인 필터에 변경 표시를 붙여요. 범위 오류와 이름 중복을 각각 해당 칸에 알려줘요.",
+    "tokens": [
+      "row.roomy",
+      "action.selected",
+      "status.error",
+      "type.caption",
+      "space.inset",
+      "duration.change"
+    ],
+    "interaction": "조건을 추가하고 기준과 단위를 바꿔요. 저장본 삭제 전에 이름을 확인하고 취소하면 현재 조건을 보존해요.",
+    "motion": "조건 추가는 210ms에 입력 공간을 열어요. 결과 수는 적용 직후 한 번 바뀌어요.",
+    "accessibility": "조건 번호와 비교 기준을 읽어요. 행 삭제 후 인접 조건으로 이동하고 오류가 난 값으로 바로 돌아가요.",
+    "responsive": "모바일은 기준과 값을 두 줄로 묶어요. 넓은 화면은 조건별 값과 단위를 가로로 맞춰요.",
+    "direction": "필드명과 연산자는 왼쪽에 두고 단위는 수치 옆에 고정해요. 저장본과 편집본을 이름으로 구분해요.",
+    "showcase": "독서 기록에서 30분 이상과 이번 달을 조합해요. 이번 달 긴 독서라는 이름으로 저장하고 다시 불러와요.",
+    "acceptance": "잘못된 범위는 적용되지 않아요. 저장한 필터를 수정한 뒤 취소하면 원래 조건이 복원돼요.",
+    "related": [
+      "select",
+      "number-field",
+      "tag-group",
+      "modal",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "fields",
+        "type": "{id: string; label: string; units: string[]; operators: string[]}[]",
+        "description": "조건에 쓸 필드",
+        "fallback": ""
+      },
+      {
+        "name": "saved",
+        "type": "{name: string; rules: {field: string; operator: string; value: string; unit: string}[]; match: string}[]",
+        "description": "저장한 필터 목록",
+        "fallback": ""
+      },
+      {
+        "name": "onApply",
+        "type": "(rules: {field: string; operator: string; value: string; unit: string}[], match: string) => void",
+        "description": "설정 적용",
+        "fallback": ""
+      },
+      {
+        "name": "onSave",
+        "type": "(name: string, rules: {field: string; operator: string; value: string; unit: string}[], match: string) => Promise<void>",
+        "description": "저장 요청",
+        "fallback": ""
+      },
+      {
+        "name": "onDelete",
+        "type": "(name: string) => Promise<void>",
+        "description": "삭제 요청",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-goal": {
+    "anatomy": [
+      "누적 가입자",
+      "목표 입력",
+      "달성률",
+      "남은 인원",
+      "저장"
+    ],
+    "variants": "목표 미달은 남은 수를 보여 줘요. 달성 이후에는 초과한 수와 비율을 표시해요.",
+    "sizes": "대표 수치 48px, 목표 입력 46px, 진행선 8px, 저장 54px.",
+    "states": "목표 0은 입력 오류예요. 초과 달성은 숫자를 그대로 표시하고 저장 실패 시 임시값을 남겨요.",
+    "tokens": [
+      "type.display",
+      "status.success",
+      "status.error",
+      "state.readOnly",
+      "duration.change"
+    ],
+    "interaction": "목표를 직접 입력하거나 증감해요. 임시 달성률을 확인하고 저장하거나 마지막 목표로 되돌려요.",
+    "motion": "목표 변경 시 진행선은 210ms에 새 위치로 이동해요. 비율 숫자는 입력과 동시에 갱신돼요.",
+    "accessibility": "목표와 실제 수를 읽고 남은 수를 알림으로 제공해요. 초과 상태는 진행선과 별도 문장으로 설명해요.",
+    "responsive": "좁은 폭은 목표 입력을 수치 아래에 붙여요. 넓은 폭은 실제 수와 목표를 양끝에 배치해요.",
+    "direction": "목표선에서 채움을 멈추고 초과분은 선 옆의 숫자로 분리해요.",
+    "showcase": "가입 126명에서 목표를 150명으로 높인 뒤 100명으로 낮춰요. 남은 24명이 초과 26명으로 바뀌어요.",
+    "acceptance": "목표 0은 저장되지 않아요. 100명 목표에서 126%와 초과 26명이 함께 보여요.",
+    "related": [
+      "number-field",
+      "number-value",
+      "meter",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "actual",
+        "type": "number",
+        "description": "실제 수치",
+        "fallback": ""
+      },
+      {
+        "name": "target",
+        "type": "number",
+        "description": "목표 수치",
+        "fallback": ""
+      },
+      {
+        "name": "onSave",
+        "type": "(target: number) => Promise<void>",
+        "description": "저장 요청",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-acquisition": {
+    "anatomy": [
+      "기간",
+      "전체 방문",
+      "비중 차트",
+      "경로 목록",
+      "상세 수치"
+    ],
+    "variants": "경로가 적으면 원형 비중을 보여 줘요. 많으면 순위 목록을 펼쳐 작은 비중까지 비교해요.",
+    "sizes": "차트 지름 240px, 목록 행 62px, 선택 영역 48px.",
+    "states": "전체가 0이면 빈 상태를 보여 줘요. 선택 경로의 비율과 방문 수를 강조하고 변경된 기간에 없는 선택은 해제해요.",
+    "tokens": [
+      "type.title",
+      "action.selected",
+      "text.secondary",
+      "row.base",
+      "duration.change"
+    ],
+    "interaction": "목록이나 차트에서 경로를 골라요. 다시 선택하면 전체 합계로 돌아가고 기간 변경 시 분모를 다시 계산해요.",
+    "motion": "선택 영역의 윤곽과 중심 수치가 210ms에 바뀌어요. 구간 크기는 고정해요.",
+    "accessibility": "경로별 방문 수와 비중을 한 문장으로 읽어요. 목록의 버튼으로 차트와 같은 선택을 할 수 있어요.",
+    "responsive": "모바일은 차트와 목록을 쌓아요. 넓은 화면은 두 영역을 맞춰 선택한 경로를 바로 대조해요.",
+    "direction": "선택한 구간은 굵은 윤곽으로 표시하고 중앙에는 방문 수와 전체 대비 비중을 배치해요.",
+    "showcase": "방문 400건 중 뉴스레터 90건을 골라요. 다음 기간에 방문이 0건이면 비중 표시를 확인해요.",
+    "acceptance": "두 영역에서 같은 경로가 선택돼요. 90건은 22.5%로 표시하고 분모가 0이면 비율을 계산하지 않아요.",
+    "related": [
+      "pie-chart",
+      "list-view",
+      "number-value",
+      "empty-state"
+    ],
+    "props": [
+      {
+        "name": "sources",
+        "type": "{id: string; name: string; visits: number}[]",
+        "description": "유입 경로별 집계",
+        "fallback": ""
+      },
+      {
+        "name": "period",
+        "type": "string",
+        "description": "조회 기간",
+        "fallback": ""
+      },
+      {
+        "name": "onSelect",
+        "type": "(id: string) => void",
+        "description": "선택 결과 전달",
+        "fallback": ""
+      },
+      {
+        "name": "onPeriod",
+        "type": "(period: string) => void",
+        "description": "조회 기간 변경",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-funnel": {
+    "anatomy": [
+      "기기 선택",
+      "첫 방문",
+      "단계별 전환",
+      "이탈 수",
+      "비교"
+    ],
+    "variants": "기기 한 대는 단계별 이탈을 보여 줘요. 비교 모드는 같은 단계의 두 기기 수치를 나란히 표시해요.",
+    "sizes": "막대 높이 22px, 단계 행 78px, 선택 46px, 터치 48px.",
+    "states": "기준 인원이 0이면 계산 불가를 표시해요. 전환이 0인 단계는 0%를 유지하고 누락값은 따로 구분해요.",
+    "tokens": [
+      "row.roomy",
+      "type.label",
+      "status.warning",
+      "action.primary",
+      "duration.change"
+    ],
+    "interaction": "기기를 바꾸고 특정 단계를 선택해요. 직전 단계의 인원과 이탈 수를 펼치고 선택을 지우면 전체 과정을 봐요.",
+    "motion": "막대는 공통 기준선에서 210ms에 바뀌어요. 빠른 전환은 진행 중 위치에서 이어져요.",
+    "accessibility": "각 단계의 이름과 직전 인원, 전환율을 읽어요. 키보드로 단계별 설명을 열고 닫아요.",
+    "responsive": "좁은 폭은 기기를 번갈아 봐요. 큰 화면은 같은 단계의 두 기기 막대를 한 행에 맞춰요.",
+    "direction": "전체 폭의 기준은 첫 단계로 고정하고 직전 단계 대비 전환율은 숫자로 별도 표기해요.",
+    "showcase": "모바일 가입 120명 중 인증 90명과 완료 45명을 비교해요. 데스크톱의 인증 인원이 0인 경우도 살펴봐요.",
+    "acceptance": "완료 전환율은 50%예요. 직전 인원 0일 때는 계산 불가가 보이고 이전 인원이 있으면 0%로 보여요.",
+    "related": [
+      "segment",
+      "bar-chart",
+      "table",
+      "popover"
+    ],
+    "props": [
+      {
+        "name": "series",
+        "type": "{device: string; steps: {name: string; count: number}[]}[]",
+        "description": "비교할 자료 묶음",
+        "fallback": ""
+      },
+      {
+        "name": "onDevice",
+        "type": "(device: string) => void",
+        "description": "입력 장치 변경",
+        "fallback": ""
+      },
+      {
+        "name": "onStep",
+        "type": "(name: string) => void",
+        "description": "단계 선택",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-comments": {
+    "anatomy": [
+      "원댓글",
+      "답글 목록",
+      "작성란",
+      "반응",
+      "수정 기록"
+    ],
+    "variants": "단독 의견은 바로 답글을 열어요. 긴 대화는 답글 수와 마지막 작성자를 보여 주고 접어요.",
+    "sizes": "아바타 36px, 들여쓰기 22px, 작성란 96px, 반응 터치 48px.",
+    "states": "답글 중에는 받는 사람을 표시해요. 저장 실패 시 초안을 유지하고 수정 취소 시 원문을 복원해요.",
+    "tokens": [
+      "space.related",
+      "type.body",
+      "action.selected",
+      "state.cancelled",
+      "status.error",
+      "duration.press",
+      "duration.change"
+    ],
+    "interaction": "답글을 쓰고 반응을 눌러 추가하거나 제거해요. 수정 중 취소하면 원문으로 돌아가요.",
+    "motion": "답글 영역은 210ms에 원문 아래로 열려요. 반응 수는 95ms 안에 바뀌어요.",
+    "accessibility": "답글 시작에 대상 작성자를 읽어요. 반응 버튼에는 이름과 선택 수를 붙이고 편집 종료 후 원문으로 돌아가요.",
+    "responsive": "좁은 화면은 들여쓰기를 14px로 줄여요. 넓은 화면은 원문과 답글을 세로선으로 연결해요.",
+    "direction": "원댓글 왼쪽 선을 답글까지 이어 관계를 표시하고 편집할 문장만 배경을 바꿔요.",
+    "showcase": "전시 포스터의 제목을 제안한 동료에게 답글을 써요. 반응을 한 번 추가하고 수정 중인 답글을 취소해요.",
+    "acceptance": "원문이 수정 취소 전과 같아요. 반응을 두 번 누르면 최초 수로 돌아가고 답글 대상이 바뀌지 않아요.",
+    "related": [
+      "avatar",
+      "emoji-reaction-button",
+      "input",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "comments",
+        "type": "{id: string; parentId?: string; author: string; body: string}[]",
+        "description": "댓글 목록",
+        "fallback": ""
+      },
+      {
+        "name": "onReply",
+        "type": "(id: string, body: string) => Promise<void>",
+        "description": "답글 보내기",
+        "fallback": ""
+      },
+      {
+        "name": "onEdit",
+        "type": "(id: string, body: string) => Promise<void>",
+        "description": "내용 수정",
+        "fallback": ""
+      },
+      {
+        "name": "onReact",
+        "type": "(id: string, reaction: string) => void",
+        "description": "반응 변경",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-inbox": {
+    "anatomy": [
+      "분류 탭",
+      "미확인 수",
+      "알림 목록",
+      "읽음 처리",
+      "실행 취소"
+    ],
+    "variants": "전체 알림과 미확인 알림을 전환해요. 분류가 많으면 메뉴에서 고를 수 있어요.",
+    "sizes": "탭 46px, 알림 행 78px, 메뉴 영역 48px, 일괄 버튼 54px.",
+    "states": "미확인 항목은 굵은 제목과 읽지 않음 표시를 써요. 실패 시 이전 수를 복원하고 빈 탭은 안내를 보여 줘요.",
+    "tokens": [
+      "row.roomy",
+      "state.selected",
+      "type.label",
+      "state.cancelled",
+      "status.error",
+      "duration.change"
+    ],
+    "interaction": "알림을 열거나 모두 읽음을 선택해요. 실행 취소는 직전 작업에 포함된 미확인 ID만 복원해요.",
+    "motion": "읽은 행은 210ms에 강조를 풀어요. 탭 전환 시 수치와 목록을 같은 시점에 갱신해요.",
+    "accessibility": "탭별 미확인 수를 읽어요. 목록이 비면 제목으로 이동하고 취소 버튼은 키보드로도 접근할 수 있어요.",
+    "responsive": "좁은 폭은 메뉴에서 분류를 바꿔요. 넓은 폭은 탭을 펼치고 선택한 분류를 유지해요.",
+    "direction": "알림 시간은 오른쪽 끝에 맞추고 새 알림의 제목과 읽지 않음 문구를 한 줄에 놓아요.",
+    "showcase": "두 개의 새 댓글을 모두 읽음으로 바꿔요. 새 알림이 하나 도착한 뒤 실행 취소해요.",
+    "acceptance": "기존 읽은 항목은 그대로예요. 새로 도착한 알림과 직전 두 항목만 미확인이고 화면 폭이 바뀌어도 탭이 유지돼요.",
+    "related": [
+      "tabs",
+      "dropdown",
+      "list-view",
+      "badge",
+      "toast"
+    ],
+    "props": [
+      {
+        "name": "items",
+        "type": "{id: string; category: string; subject: string; unread: boolean}[]",
+        "description": "표시할 항목",
+        "fallback": ""
+      },
+      {
+        "name": "onRead",
+        "type": "(ids: string[], read: boolean) => Promise<void>",
+        "description": "읽기 처리",
+        "fallback": ""
+      },
+      {
+        "name": "onOpen",
+        "type": "(id: string) => void",
+        "description": "열기 또는 열림 상태 변경",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-composer": {
+    "anatomy": [
+      "모델 선택",
+      "질문",
+      "음성 입력",
+      "첨부 자료",
+      "보내기"
+    ],
+    "variants": "직접 입력은 문장을 바로 편집해요. 음성 입력은 변환한 글을 먼저 검토해요.",
+    "sizes": "편집 최소 120px, 첨부 행 62px, 모델 선택 46px, 보내기 54px.",
+    "states": "변환 대기와 첨부 오류를 분리해요. 음성 입력 취소나 전송 실패는 이전 질문과 파일을 보존해요.",
+    "tokens": [
+      "type.body",
+      "state.loading",
+      "state.cancelled",
+      "status.error",
+      "space.inline",
+      "duration.change"
+    ],
+    "interaction": "모델 변경 시 지원 형식을 다시 확인해요. 변환한 글을 고치거나 직접 입력으로 돌아가고 한글 조합 중 Enter는 무시해요.",
+    "motion": "녹음 상태는 즉시 바뀌어요. 변환한 글이 들어오면 해당 줄에만 210ms 동안 강조를 남겨요.",
+    "accessibility": "녹음 시작과 종료를 읽어요. Shift와 Enter로 줄을 바꾸고 전송 버튼에 대상 모델을 연결해요.",
+    "responsive": "모바일은 첨부와 모델 선택을 별도 줄에 둬요. 넓은 화면은 보내기 옆에 모델을 표시해요.",
+    "direction": "질문을 중심에 두고 첨부 파일마다 이름과 전송 대상, 삭제 행동을 묶어요.",
+    "showcase": "다음 전시 일정을 알려 달라는 예시 음성을 글로 바꿔요. 질문을 고치고 허용된 일정표만 첨부해요.",
+    "acceptance": "한글 조합 중 Enter로 전송되지 않아요. 음성 변환만으로 전송되지 않고 파일 오류 뒤에도 질문이 남아요.",
+    "related": [
+      "prompt-input",
+      "speech-input",
+      "select",
+      "drop-zone",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "models",
+        "type": "{id: string; name: string; formats: string[]}[]",
+        "description": "사용할 모델",
+        "fallback": ""
+      },
+      {
+        "name": "onTranscribe",
+        "type": "(audio: Blob) => Promise<string>",
+        "description": "음성을 글로 변환",
+        "fallback": ""
+      },
+      {
+        "name": "onSend",
+        "type": "(model: string, prompt: string, files: File[]) => Promise<void>",
+        "description": "전송 요청",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-execution": {
+    "anatomy": [
+      "요청 내용",
+      "공유 범위",
+      "승인 또는 건너뛰기",
+      "실행 결과",
+      "작업 기록"
+    ],
+    "variants": "새 요청은 승인과 건너뛰기를 제공해요. 작업 기록은 재시도 가능한 실패만 다시 열어요.",
+    "sizes": "내용 폭 560px, 범위 행 62px, 승인 54px, 기록 행 78px.",
+    "states": "승인 전에는 대상과 공유 내용을 표시해요. 실행 중 변경을 잠그고 미확정 결과는 재시도 전 상태를 확인해요.",
+    "tokens": [
+      "state.loading",
+      "state.cancelled",
+      "status.warning",
+      "status.error",
+      "row.roomy",
+      "duration.press",
+      "duration.change"
+    ],
+    "interaction": "발송 대상을 바꾸면 내용과 인원을 다시 확인해요. 승인할 때만 실행하고 재시도는 같은 요청 ID를 사용해요.",
+    "motion": "대상 변경은 95ms에 강조해요. 승인 후 진행 위치에서 결과와 기록으로 210ms에 이어져요.",
+    "accessibility": "요청명과 공유 범위를 먼저 읽어요. 첫 초점은 범위 선택에 두고 변경된 결과만 알려줘요.",
+    "responsive": "좁은 폭은 미리보기 아래 조작을 쌓아요. 790px 이상은 요청 옆에 과거 기록을 둬요.",
+    "direction": "실행 전 공유할 문장과 수신자를 한 면에 두고 기록에는 가린 정보와 재시도 여부만 보여 줘요.",
+    "showcase": "회의 요약 수신자를 전체에서 발표자 두 명으로 좁혀요. 건너뛰기를 확인하고 새 요청에서 실패와 재시도를 재현해요.",
+    "acceptance": "승인 전 실행 요청은 0건이에요. 같은 요청을 재시도해도 발송은 한 번이고 기록에 민감한 값이 나타나지 않아요.",
+    "related": [
+      "radio-group",
+      "agent-progress",
+      "timeline",
+      "button",
+      "alert"
+    ],
+    "props": [
+      {
+        "name": "request",
+        "type": "{id: string; title: string; preview: string; scopes: string[]}",
+        "description": "승인할 실행 요청",
+        "fallback": ""
+      },
+      {
+        "name": "history",
+        "type": "{id: string; summary: string; retryable: boolean}[]",
+        "description": "실행 이력",
+        "fallback": ""
+      },
+      {
+        "name": "onStatus",
+        "type": "(id: string) => Promise<string>",
+        "description": "실행 상태 확인",
+        "fallback": ""
+      },
+      {
+        "name": "onApprove",
+        "type": "(id: string, scope: string) => Promise<void>",
+        "description": "실행 승인",
+        "fallback": ""
+      },
+      {
+        "name": "onSkip",
+        "type": "(id: string) => void",
+        "description": "건너뛰기",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-cited-answer": {
+    "anatomy": [
+      "답변 문장",
+      "인용 번호",
+      "자료 제목",
+      "근거 문단",
+      "원문 위치"
+    ],
+    "variants": "짧은 근거는 문장 옆에서 펼쳐요. 긴 자료는 원문 위치와 주변 문장을 함께 보여 줘요.",
+    "sizes": "인용 표시 22px, 터치 48px, 근거 폭 360px, 문단 간격 14px.",
+    "states": "선택한 인용은 번호와 문장을 연결해요. 자료가 없으면 확인 불가 표시를 남기고 원문 열기를 잠가요.",
+    "tokens": [
+      "type.body",
+      "action.selected",
+      "shadow.floating",
+      "state.disabled",
+      "space.inset",
+      "duration.change"
+    ],
+    "interaction": "번호를 눌러 근거를 확인해요. 다른 번호를 고르면 원문 위치를 바꾸고 닫으면 답변의 읽던 위치로 돌아가요.",
+    "motion": "근거 면은 210ms에 열려요. 인용을 바꾸면 강조 범위만 즉시 이동해요.",
+    "accessibility": "인용 번호에 자료 제목을 붙여 읽어요. Escape로 닫고 선택한 번호에 초점을 복원해요.",
+    "responsive": "모바일은 문장 아래에 근거를 펼쳐요. 넓은 화면은 답변과 근거를 두 열로 맞춰요.",
+    "direction": "인용 문장 앞에 번호를 두고 근거 문단의 일치 구절에만 옅은 선택 면을 써요.",
+    "showcase": "공원 운영 시간 답변에서 첫 근거의 8쪽을 열어요. 두 번째 자료가 누락된 경우를 확인하고 원래 문장으로 돌아가요.",
+    "acceptance": "선택한 번호와 근거 제목이 일치해요. 누락 자료는 읽을 수 있다고 표시하지 않고 닫은 뒤 읽던 위치가 남아요.",
+    "related": [
+      "markdown",
+      "popover",
+      "sheet",
+      "link"
+    ],
+    "props": [
+      {
+        "name": "answer",
+        "type": "string",
+        "description": "답변 본문",
+        "fallback": ""
+      },
+      {
+        "name": "citations",
+        "type": "{id: string; title: string; excerpt?: string; page?: number}[]",
+        "description": "인용 위치와 출처",
+        "fallback": ""
+      },
+      {
+        "name": "onOpen",
+        "type": "(id: string) => void",
+        "description": "열기 또는 열림 상태 변경",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-answer-comparison": {
+    "anatomy": [
+      "공통 질문",
+      "답변 두 개",
+      "문장 선택",
+      "선택 결과"
+    ],
+    "variants": "답변 전체를 고르거나 문장 단위로 조합해요. 선택한 문장 순서대로 결과를 보여 줘요.",
+    "sizes": "답변 폭 360px, 문장 행 62px, 선택 48px, 확정 54px.",
+    "states": "기본은 선택이 없어요. 선택한 문장은 체크를 붙이고 비어 있는 답변은 이유를 표시해요.",
+    "tokens": [
+      "action.selected",
+      "type.body",
+      "space.related",
+      "state.readOnly",
+      "duration.change"
+    ],
+    "interaction": "문장을 골라 결과에 추가해요. 같은 문장을 다시 누르면 제외하고 다른 답변을 읽어도 선택을 유지해요.",
+    "motion": "선택 문장이 결과로 이어질 때 210ms에 해당 문장만 강조해요. 탭 이동은 즉시 반영해요.",
+    "accessibility": "답변 이름과 문장 순서를 읽어요. 이동한 탭과 선택된 문장의 상태를 따로 알리고 결과를 순서대로 읽어요.",
+    "responsive": "좁은 폭은 답변을 탭으로 나누고 선택 수를 남겨요. 넓은 폭은 같은 질문 아래 두 답변을 나란히 둬요.",
+    "direction": "공통 질문을 한 번만 쓰고 선택 순서를 문장 앞에 표시해요. 결과에는 선택한 문장만 남겨요.",
+    "showcase": "축제 소개의 첫 답변에서 날짜를, 두 번째 답변에서 장소 안내를 골라 한 문단으로 합쳐요.",
+    "acceptance": "탭을 왕복해도 두 문장이 유지돼요. 선택을 해제한 문장은 결과에서 빠지고 다른 문장의 순서는 유지돼요.",
+    "related": [
+      "tabs",
+      "checkbox",
+      "markdown",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "question",
+        "type": "string",
+        "description": "원래 질문",
+        "fallback": ""
+      },
+      {
+        "name": "answers",
+        "type": "{id: string; sentences: string[]}[]",
+        "description": "비교할 답변",
+        "fallback": ""
+      },
+      {
+        "name": "selected",
+        "type": "string[]",
+        "description": "현재 선택",
+        "fallback": ""
+      },
+      {
+        "name": "onSelect",
+        "type": "(ids: string[]) => void",
+        "description": "선택 결과 전달",
+        "fallback": ""
+      },
+      {
+        "name": "onConfirm",
+        "type": "(ids: string[]) => void",
+        "description": "최종 확인",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-draft-review": {
+    "anatomy": [
+      "원문",
+      "변경 구절",
+      "제안",
+      "적용 또는 거절",
+      "실행 취소"
+    ],
+    "variants": "한 구절은 문장 안에서 비교해요. 긴 변경은 원문과 제안을 나란히 보여 줘요.",
+    "sizes": "본문 행간 27px, 변경 행 78px, 조작 46px, 터치 48px.",
+    "states": "검토 대기와 적용, 거절을 문구로 구분해요. 원문이 달라지면 위치를 다시 확인할 때까지 적용을 잠가요.",
+    "tokens": [
+      "type.body",
+      "status.success",
+      "status.error",
+      "state.cancelled",
+      "space.inline",
+      "duration.change"
+    ],
+    "interaction": "제안 하나를 적용하거나 거절해요. 실행 취소는 직전 선택과 해당 구절을 복원해요.",
+    "motion": "교체 구절만 210ms에 강조해요. 다음 제안으로 이동할 때 스크롤은 읽던 위치를 기준으로 맞춰요.",
+    "accessibility": "삭제와 추가를 각각 읽어요. 다음 변경으로 이동할 때 이전 결정과 현재 변경 번호를 알려줘요.",
+    "responsive": "작은 폭은 원문 바로 밑에 제안을 놓아요. 큰 화면은 동일 구절의 시작선을 양쪽에서 맞춰요.",
+    "direction": "삭제는 취소선, 추가는 밑줄로 구분하고 바뀐 어절만 강조해요.",
+    "showcase": "전시 안내에서 날짜 표현을 바꾸고 장소 제안은 거절해요. 마지막 결정을 취소해 장소를 다시 검토해요.",
+    "acceptance": "적용한 구절 외의 원문은 유지돼요. 거절을 취소하면 해당 제안이 대기 상태로 돌아와요.",
+    "related": [
+      "rich-text-editor",
+      "toolbar",
+      "button",
+      "alert"
+    ],
+    "props": [
+      {
+        "name": "text",
+        "type": "string",
+        "description": "입력하거나 표시할 문장",
+        "fallback": ""
+      },
+      {
+        "name": "revision",
+        "type": "string",
+        "description": "문서 버전",
+        "fallback": ""
+      },
+      {
+        "name": "changes",
+        "type": "{id: string; start: number; end: number; replacement: string; revision: string}[]",
+        "description": "검토할 변경점",
+        "fallback": ""
+      },
+      {
+        "name": "onReview",
+        "type": "(id: string, accept: boolean) => void",
+        "description": "검토 결과 처리",
+        "fallback": ""
+      },
+      {
+        "name": "onUndo",
+        "type": "() => void",
+        "description": "직전 작업 취소",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-plans": {
+    "anatomy": [
+      "결제 주기",
+      "요금제",
+      "포함 범위",
+      "청구 예정액",
+      "변경 확인"
+    ],
+    "variants": "월간은 월별 청구액을 보여 줘요. 연간은 월 환산액과 실제 연간 총액을 함께 표시해요.",
+    "sizes": "주기 선택 46px, 요금 행 78px, 금액 32px, 변경 54px.",
+    "states": "현재 요금제와 변경 후보를 구분해요. 견적 대기나 실패에는 확정을 잠그고 적용일을 다시 확인해요.",
+    "tokens": [
+      "type.heading",
+      "state.selected",
+      "state.loading",
+      "status.error",
+      "row.roomy",
+      "duration.change"
+    ],
+    "interaction": "주기를 바꾸고 요금제를 골라요. 견적을 확인한 뒤 변경하거나 취소해요. 새 견적이 오면 확인을 다시 받아요.",
+    "motion": "금액은 210ms에 한 번 교체해요. 견적을 불러오는 동안 이전 총액은 숨겨요.",
+    "accessibility": "가격에 기간과 단위를 포함해 읽어요. 확인 창에서 적용일과 실제 총액을 먼저 안내해요.",
+    "responsive": "좁은 폭은 한 요금제씩 비교해요. 넓은 화면은 기능별 행을 맞추고 아래쪽에 최종 금액을 둬요.",
+    "direction": "월 환산 금액을 보조 문구로 두고 최종 청구액과 적용일을 같은 줄에 강조해요.",
+    "showcase": "월 12,000원과 연 120,000원인 예시를 비교해요. 연간 요금제의 적용일을 확인하고 취소해요.",
+    "acceptance": "연간 환산액은 월 10,000원이고 총액은 120,000원이에요. 견적 실패나 취소 시 변경 요청이 없어요.",
+    "related": [
+      "segment",
+      "radio-group",
+      "number-value",
+      "modal",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "plans",
+        "type": "{id: string; name: string; monthly: number; annual: number; benefits: string[]}[]",
+        "description": "비교할 요금제",
+        "fallback": ""
+      },
+      {
+        "name": "currentId",
+        "type": "string",
+        "description": "현재 항목 식별자",
+        "fallback": ""
+      },
+      {
+        "name": "onQuote",
+        "type": "(id: string, annual: boolean) => Promise<{total: number; effective: Date}>",
+        "description": "예상 금액 조회",
+        "fallback": ""
+      },
+      {
+        "name": "onChange",
+        "type": "(id: string, annual: boolean) => Promise<void>",
+        "description": "바뀐 값 전달",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-payment-methods": {
+    "anatomy": [
+      "기본 수단",
+      "등록 카드",
+      "기본 변경",
+      "삭제 확인"
+    ],
+    "variants": "한 장이면 기본 카드와 변경 안내만 보여 줘요. 여러 장이면 각 카드에서 기본 지정과 삭제를 제공해요.",
+    "sizes": "카드 행 78px, 메뉴 영역 48px, 확인 너비 400px, 실행 54px.",
+    "states": "기본 카드 삭제는 잠그고 교체 방법을 설명해요. 변경 실패 시 기존 기본 카드를 유지해요.",
+    "tokens": [
+      "state.readOnly",
+      "row.roomy",
+      "state.disabled",
+      "status.error",
+      "shadow.dialog",
+      "duration.change"
+    ],
+    "interaction": "카드 끝 네 자리를 확인해 기본으로 지정해요. 변경이 확정된 뒤 이전 카드 삭제를 요청하고 취소할 수 있어요.",
+    "motion": "기본 표시만 210ms에 새 행으로 옮겨요. 삭제는 서버 확인 직후 목록에 반영해요.",
+    "accessibility": "카드 이름과 끝 네 자리를 읽어요. 확인 창은 취소에 초점을 두고 삭제 후 인접 카드로 이동해요.",
+    "responsive": "모바일은 메뉴로 조작을 모아요. 데스크톱은 기본 지정과 삭제를 행 오른쪽에 분리해요.",
+    "direction": "카드 끝 번호를 고정 폭으로 맞추고 기본 표시를 번호 가까이에 놓아요.",
+    "showcase": "끝 번호 2841을 기본으로 바꾸고 이전 1430을 삭제해요. 기본 변경 실패를 재현해 삭제가 잠기는지 살펴봐요.",
+    "acceptance": "기본 변경 전에는 1430을 삭제할 수 없어요. 변경 성공 후 기본 표시는 하나이고 전체 번호가 노출되지 않아요.",
+    "related": [
+      "list-view",
+      "badge",
+      "dropdown",
+      "modal",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "cards",
+        "type": "{id: string; brand: string; lastFour: string; primary: boolean}[]",
+        "description": "결제 수단 목록",
+        "fallback": ""
+      },
+      {
+        "name": "onPrimary",
+        "type": "(id: string) => Promise<void>",
+        "description": "기본 항목 변경",
+        "fallback": ""
+      },
+      {
+        "name": "onRemove",
+        "type": "(id: string) => Promise<void>",
+        "description": "항목 제거",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-invoices": {
+    "anatomy": [
+      "기간 선택",
+      "청구 목록",
+      "상태",
+      "결제 상세",
+      "영수증"
+    ],
+    "variants": "결제 완료는 영수증을 열어요. 대기와 실패는 처리 상태와 사유를 확인해요.",
+    "sizes": "기간 입력 46px, 내역 행 62px, 상세 너비 480px, 영수증 영역 48px.",
+    "states": "내역이 없는 기간은 날짜 변경을 안내해요. 영수증이 없거나 조회 실패 시 해당 행에 이유를 남겨요.",
+    "tokens": [
+      "row.base",
+      "state.loading",
+      "status.success",
+      "status.error",
+      "type.caption",
+      "duration.change"
+    ],
+    "interaction": "기간을 좁히고 완료된 내역을 펼쳐요. 영수증을 닫으면 목록에서 열었던 행으로 돌아가요.",
+    "motion": "기간 변경 후 목록은 210ms에 교체해요. 영수증이 열릴 때 날짜와 금액을 같은 위치에 유지해요.",
+    "accessibility": "날짜와 상태, 금액을 행 단위로 읽어요. 영수증은 해당 날짜를 포함한 이름으로 열고 Escape로 닫아요.",
+    "responsive": "좁은 폭은 날짜 아래에 상태를 붙여요. 넓은 화면은 날짜와 금액, 상태를 별도 열로 맞춰요.",
+    "direction": "금액은 오른쪽에 정렬하고 예시 영수증 상단에 시연용이라는 표시를 명확히 둬요.",
+    "showcase": "지난달 결제 세 건 중 완료된 한 건의 예시 영수증을 열고 실패 건의 사유를 확인해요.",
+    "acceptance": "영수증 금액이 선택한 행과 같아요. 실패 및 대기 상태에는 영수증 열기가 없고 닫은 뒤 기간이 유지돼요.",
+    "related": [
+      "date-picker",
+      "table",
+      "badge",
+      "sheet",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "invoices",
+        "type": "{id: string; date: Date; total: number; status: string; receipt?: string}[]",
+        "description": "청구 내역",
+        "fallback": ""
+      },
+      {
+        "name": "onPeriod",
+        "type": "(start: Date, end: Date) => void",
+        "description": "조회 기간 변경",
+        "fallback": ""
+      },
+      {
+        "name": "onReceipt",
+        "type": "(id: string) => Promise<void>",
+        "description": "영수증 열기",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-usage-limit": {
+    "anatomy": [
+      "사용량",
+      "한도",
+      "알림 기준",
+      "예상 알림 시점",
+      "저장"
+    ],
+    "variants": "알림을 켜면 기준을 직접 조절해요. 끄면 마지막 기준을 보관하고 사용량만 보여 줘요.",
+    "sizes": "수치 32px, 사용선 8px, 조절 영역 48px, 저장 54px.",
+    "states": "기준 도달과 한도 초과를 구분해요. 제한값 오류는 입력 옆에 표시하고 저장 실패 시 수정값을 유지해요.",
+    "tokens": [
+      "type.heading",
+      "status.warning",
+      "status.error",
+      "state.disabled",
+      "size.target",
+      "duration.change"
+    ],
+    "interaction": "기준점을 끌거나 숫자를 바꿔요. 알림을 끄고 다시 켜면 이전 기준을 복구해요.",
+    "motion": "기준점은 손끝을 즉시 따라가요. 실제 사용량의 증가는 210ms에 표시하고 초과 수치는 그대로 남겨요.",
+    "accessibility": "기준과 한도를 별개 값으로 읽어요. 방향키로 기준을 바꾸고 단위와 허용 범위를 알려줘요.",
+    "responsive": "좁은 화면은 기준 입력을 눈금 아래에 둬요. 넓은 화면은 사용량과 기준을 한 줄에서 비교해요.",
+    "direction": "사용량은 채움으로 표시하고 알림 기준은 별도 눈금과 이름으로 표시해요. 초과 수치는 선 밖에 둬요.",
+    "showcase": "100GB 중 82GB를 사용한 상태에서 알림 기준을 90GB로 바꿔요. 사용량을 107GB로 늘려요.",
+    "acceptance": "초과 후 107GB와 초과 7GB가 보여요. 기준을 바꿔도 한도는 100GB이고 범위 밖 값은 저장되지 않아요.",
+    "related": [
+      "meter",
+      "slider",
+      "number-field",
+      "switch",
+      "button"
+    ],
+    "props": [
+      {
+        "name": "unit",
+        "type": "string",
+        "description": "수치 단위",
+        "fallback": ""
+      },
+      {
+        "name": "used",
+        "type": "number",
+        "description": "현재 사용량",
+        "fallback": ""
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "description": "표시 상한",
+        "fallback": ""
+      },
+      {
+        "name": "threshold",
+        "type": "number",
+        "description": "경고 기준",
+        "fallback": ""
+      },
+      {
+        "name": "enabled",
+        "type": "boolean",
+        "description": "사용 여부",
+        "fallback": ""
+      },
+      {
+        "name": "onSave",
+        "type": "(threshold: number, enabled: boolean) => Promise<void>",
+        "description": "저장 요청",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-service-status": {
+    "anatomy": [
+      "전체 상태",
+      "영향 기능",
+      "복구 기록",
+      "확인 시각",
+      "새로고침"
+    ],
+    "variants": "정상일 때는 최근 확인 시각을 보여 줘요. 장애가 있으면 영향 기능과 복구 내역을 펼쳐요.",
+    "sizes": "기능 행 62px, 복구 항목 78px, 새로고침 46px, 터치 48px.",
+    "states": "지연과 복구 중, 정상 상태를 구분해요. 갱신 실패 시 이전 정보에 마지막 확인 시각을 남겨요.",
+    "tokens": [
+      "state.loading",
+      "status.warning",
+      "status.success",
+      "type.caption",
+      "row.roomy",
+      "duration.change"
+    ],
+    "interaction": "영향 기능을 열고 최신 상태를 요청해요. 오류가 나면 다시 시도하고 복구 후에도 기록을 열 수 있어요.",
+    "motion": "새로고침 중에는 시각을 고정해요. 복구 기록이 도착하면 첫 항목을 210ms에 강조해요.",
+    "accessibility": "기능별 상태를 글로 읽어요. 갱신 성공 또는 실패만 알리고 열린 기록에 초점을 유지해요.",
+    "responsive": "작은 화면은 상태를 기능 아래에 둬요. 큰 화면은 영향 목록과 선택한 복구 기록을 양쪽에 배치해요.",
+    "direction": "최신 기록부터 시각을 맞추고 복구된 기능의 마지막 지연 시간을 같은 줄에 남겨요.",
+    "showcase": "사진 업로드가 지연된 상황에서 새로고침에 실패해요. 재시도한 뒤 복구 시각과 이전 지연 기록을 대조해요.",
+    "acceptance": "실패 시 마지막 확인 시각이 그대로예요. 성공하면 상태와 시간이 함께 갱신되고 열린 기록이 유지돼요.",
+    "related": [
+      "timeline",
+      "list-view",
+      "badge",
+      "button",
+      "alert"
+    ],
+    "props": [
+      {
+        "name": "services",
+        "type": "{id: string; title: string; state: string; events: {time: Date; message: string}[]}[]",
+        "description": "점검 대상 서비스",
+        "fallback": ""
+      },
+      {
+        "name": "checkedAt",
+        "type": "Date",
+        "description": "마지막 확인 시각",
+        "fallback": ""
+      },
+      {
+        "name": "onRefresh",
+        "type": "() => Promise<void>",
+        "description": "새로 조회",
+        "fallback": ""
+      }
+    ]
+  },
+  "block-feedback": {
+    "anatomy": [
+      "평가 대상",
+      "별점",
+      "선택 의견",
+      "제출",
+      "확인"
+    ],
+    "variants": "별점만 선택해 바로 제출하거나 의견란을 열어 이유를 덧붙여요.",
+    "sizes": "별 크기 26px, 터치 48px, 의견란 120px, 제출 54px.",
+    "states": "미선택은 제출을 잠가요. 별점 선택 뒤 제출할 수 있고 실패 시 점수와 작성한 문장을 보존해요.",
+    "tokens": [
+      "icon.large",
+      "state.selected",
+      "status.error",
+      "state.loading",
+      "size.primary",
+      "duration.press",
+      "duration.change"
+    ],
+    "interaction": "별점을 고른 후 수정할 수 있어요. 의견을 입력하거나 비워 둔 채 제출하고 오류가 나면 다시 시도해요.",
+    "motion": "별 채움은 선택한 수까지 95ms에 바뀌어요. 의견란은 펼칠 때 210ms에 공간을 열어요.",
+    "accessibility": "별점은 5점 중 선택값으로 읽어요. 방향키로 조절하고 글자 수 초과는 의견란 바로 아래에서 알려줘요.",
+    "responsive": "좁은 폭은 별 다섯 개를 한 줄에 두고 의견을 아래에 펼쳐요. 넓은 화면은 평가 대상 옆에 별점을 놓아요.",
+    "direction": "별 아래에 선택 점수를 글로 표시하고 의견을 적을 때만 남은 글자 수를 보여 줘요.",
+    "showcase": "자료 탐색 경험에 3점을 주고 검색 결과가 늦었다고 적어요. 실패 후 4점으로 고치고 의견을 지워 제출해요.",
+    "acceptance": "실패 뒤 3점과 의견이 그대로예요. 의견 없이 4점만 보내도 완료되고 연속 제출은 한 번만 처리돼요.",
+    "related": [
+      "rating",
+      "input",
+      "accordion",
+      "button",
+      "toast"
+    ],
+    "props": [
+      {
+        "name": "subject",
+        "type": "string",
+        "description": "의견을 보낼 대상",
+        "fallback": ""
+      },
+      {
+        "name": "onSubmit",
+        "type": "(score: number, comment: string) => Promise<void>",
+        "description": "입력한 내용 제출",
+        "fallback": ""
+      },
+      {
+        "name": "maxLength",
+        "type": "number",
+        "description": "최대 글자 수",
+        "fallback": ""
+      }
+    ]
+  }
+}

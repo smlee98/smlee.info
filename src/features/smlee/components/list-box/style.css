@@ -1,0 +1,48 @@
+.smlee-list-box {
+  display: grid;
+  gap: 14px;
+}
+.smlee-list-box button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 62px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--smlee-border-divide);
+  background: var(--smlee-surface-base);
+  color: inherit;
+  cursor: pointer;
+}
+.smlee-list-box button[aria-selected="true"] {
+  background: var(--smlee-action-selected);
+  color: var(--smlee-action-primary);
+  font-weight: 690;
+}
+.smlee-list-options:focus-visible [data-active="true"] {
+  outline: 3px solid var(--smlee-border-focus);
+  outline-offset: -3px;
+}
+.smlee-list-box button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.smlee-list-box output {
+  font-size: 15px;
+  color: var(--smlee-text-secondary);
+}
+.smlee-list-box-works {
+  max-width: 360px;
+  margin: auto;
+}
+
+.smlee-list-options {
+  max-height: 310px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.smlee-list-options:has([data-active="true"]):focus-visible {
+  outline: none;
+}

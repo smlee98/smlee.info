@@ -1,0 +1,80 @@
+.smlee-block-payment-methods {
+  display: grid;
+  gap: var(--smlee-space-inset);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--smlee-text-primary);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.smlee-block-payment-methods :where(h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+.smlee-block-payment-methods :where(h2) {
+  font-size: var(--smlee-type-title-size);
+  line-height: var(--smlee-type-title-line);
+  letter-spacing: var(--smlee-type-title-tracking);
+  font-weight: var(--smlee-type-title-weight);
+}
+.smlee-block-payment-methods :where(h3) {
+  font-size: var(--smlee-type-body-size);
+  font-weight: 700;
+}
+:where(.smlee-block-payment-methods) :where(button, input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+}
+.smlee-block-payment-methods
+  :where(button:not([role="checkbox"], [role="radio"])) {
+  cursor: pointer;
+  min-height: var(--smlee-size-target);
+}
+:where(.smlee-block-payment-methods) :where(button:disabled) {
+  cursor: not-allowed;
+  opacity: var(--smlee-alpha-disabled);
+}
+.smlee-block-payment-methods
+  :where(
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible
+  ) {
+  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);
+  outline-offset: 3px;
+}
+
+.smlee-block-payment-methods-card {
+  display: grid;
+  gap: var(--smlee-space-inline);
+  min-height: var(--smlee-row-roomy);
+  align-items: center;
+  border-bottom: 1px solid var(--smlee-border-divide);
+  padding: var(--smlee-space-inset) 0;
+}
+.smlee-block-payment-methods-name {
+  display: flex;
+  align-items: center;
+  gap: var(--smlee-space-inset);
+}
+.smlee-block-payment-methods-name svg {
+  flex-shrink: 0;
+  color: var(--smlee-text-secondary);
+}
+.smlee-block-payment-methods-card[data-primary="true"] svg,
+.smlee-block-payment-methods-card[data-primary="true"] p {
+  color: var(--smlee-action-primary);
+}
+.smlee-block-payment-methods-remove {
+  border: 0;
+  background: transparent;
+  color: var(--smlee-text-secondary);
+  padding-inline: var(--smlee-space-inline);
+}
+@container (width >= 790px) {
+  .smlee-block-payment-methods-card {
+    grid-template-columns: 1fr auto;
+  }
+}

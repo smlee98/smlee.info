@@ -1,0 +1,60 @@
+.smlee-time-field {
+  display: grid;
+  gap: 14px;
+}
+.smlee-time-field-entry,
+.smlee-time-field-actions,
+.smlee-time-field label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.smlee-time-field-entry {
+  flex-wrap: wrap;
+}
+.smlee-time-field input,
+.smlee-time-field select {
+  width: 60px;
+  min-height: 46px;
+  border-radius: 14px;
+  border: 1px solid var(--smlee-border-input);
+  color: inherit;
+  background: var(--smlee-surface-base);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 21px;
+}
+.smlee-time-field select {
+  width: 74px;
+  font-size: 15px;
+}
+.smlee-time-field p {
+  color: var(--smlee-text-secondary);
+  font-size: 14px;
+}
+.smlee-time-field [role="alert"] {
+  color: var(--smlee-status-error);
+}
+.smlee-time-field button {
+  flex: 1;
+  min-height: 54px;
+  border-radius: 14px;
+  cursor: pointer;
+  background: var(--smlee-surface-quiet);
+  color: inherit;
+  border: 0;
+}
+.smlee-time-field button:last-child {
+  background: var(--smlee-action-primary);
+  color: var(--smlee-action-on-primary);
+}
+.smlee-time-field button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.smlee-time-field-studio {
+  max-width: 380px;
+  margin: auto;
+  display: grid;
+  gap: 22px;
+}

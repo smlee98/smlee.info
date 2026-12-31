@@ -1,0 +1,88 @@
+.smlee-block-integrations {
+  display: grid;
+  gap: var(--smlee-space-inset);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--smlee-text-primary);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.smlee-block-integrations :where(h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+.smlee-block-integrations :where(h2) {
+  font-size: var(--smlee-type-title-size);
+  line-height: var(--smlee-type-title-line);
+  letter-spacing: var(--smlee-type-title-tracking);
+  font-weight: var(--smlee-type-title-weight);
+}
+.smlee-block-integrations :where(h3) {
+  font-size: var(--smlee-type-body-size);
+  font-weight: 700;
+}
+:where(.smlee-block-integrations) :where(button, input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+}
+.smlee-block-integrations
+  :where(button:not([role="checkbox"], [role="radio"])) {
+  cursor: pointer;
+  min-height: var(--smlee-size-target);
+}
+:where(.smlee-block-integrations) :where(button:disabled) {
+  cursor: not-allowed;
+  opacity: var(--smlee-alpha-disabled);
+}
+.smlee-block-integrations
+  :where(
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible
+  ) {
+  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);
+  outline-offset: 3px;
+}
+
+.smlee-block-integrations-layout {
+  display: grid;
+  gap: var(--smlee-space-related);
+}
+.smlee-block-integrations-tool {
+  min-height: var(--smlee-row-roomy);
+  display: flex;
+  align-items: center;
+  gap: var(--smlee-space-inline);
+  justify-content: space-between;
+  border: 0;
+  border-bottom: 1px solid var(--smlee-border-divide);
+  background: transparent;
+  width: 100%;
+  padding: var(--smlee-space-inset);
+  text-align: left;
+}
+.smlee-block-integrations-tool[aria-pressed="true"] {
+  background: var(--smlee-action-selected);
+  color: var(--smlee-action-primary);
+}
+.smlee-block-integrations-tool span {
+  font-size: var(--smlee-type-caption-size);
+}
+.smlee-block-integrations-details {
+  display: grid;
+  gap: var(--smlee-space-inset);
+  background: var(--smlee-surface-canvas);
+  padding: var(--smlee-space-related);
+  border-radius: var(--smlee-radius-panel);
+  align-content: start;
+}
+.smlee-block-integrations-details ul {
+  padding-left: var(--smlee-space-related);
+}
+@container (width >= 790px) {
+  .smlee-block-integrations-layout {
+    grid-template-columns: 1fr 1.2fr;
+  }
+}

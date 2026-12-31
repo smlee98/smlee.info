@@ -1,0 +1,25 @@
+.smlee-popover {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+}
+.smlee-popover-body {
+  position: relative;
+  z-index: 9;
+
+  width: min(264px, 90vw);
+  padding: 14px;
+  display: grid;
+  gap: 8px;
+  background: var(--smlee-surface-base);
+  box-shadow: var(--smlee-shadow-floating);
+  border-radius: 14px;
+}
+.smlee-popover-body button {
+  justify-content: flex-start;
+}
+
+.smlee-popover-body > div {
+  display: grid;
+  gap: 8px;
+}

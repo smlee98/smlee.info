@@ -1,0 +1,68 @@
+.smlee-block-booking {
+  display: grid;
+  gap: var(--smlee-space-inset);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--smlee-text-primary);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.smlee-block-booking :where(h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+.smlee-block-booking :where(h2) {
+  font-size: var(--smlee-type-title-size);
+  line-height: var(--smlee-type-title-line);
+  letter-spacing: var(--smlee-type-title-tracking);
+  font-weight: var(--smlee-type-title-weight);
+}
+.smlee-block-booking :where(h3) {
+  font-size: var(--smlee-type-body-size);
+  font-weight: 700;
+}
+:where(.smlee-block-booking) :where(button, input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+}
+.smlee-block-booking :where(button:not([role="checkbox"], [role="radio"])) {
+  cursor: pointer;
+  min-height: var(--smlee-size-target);
+}
+:where(.smlee-block-booking) :where(button:disabled) {
+  cursor: not-allowed;
+  opacity: var(--smlee-alpha-disabled);
+}
+.smlee-block-booking
+  :where(
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible
+  ) {
+  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);
+  outline-offset: 3px;
+}
+
+.smlee-block-booking-layout {
+  display: grid;
+  gap: var(--smlee-space-group);
+  align-items: start;
+}
+.smlee-block-booking-layout h3 {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+}
+@container (width >= 660px) {
+  .smlee-block-booking-layout {
+    grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr);
+  }
+}
+.smlee-block-booking .smlee-button-main:disabled {
+  color: var(--smlee-text-secondary);
+  background: var(--smlee-surface-quiet);
+  opacity: 1;
+  box-shadow: none;
+}

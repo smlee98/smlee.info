@@ -1,0 +1,65 @@
+.smlee-combo-box {
+  display: grid;
+  gap: 8px;
+}
+.smlee-combo-box label {
+  font-weight: 690;
+}
+.smlee-combo-box-field {
+  position: relative;
+}
+.smlee-combo-box input {
+  width: 100%;
+  height: 46px;
+  padding: 8px 14px;
+  border: 1px solid var(--smlee-border-input);
+  color: inherit;
+  background: var(--smlee-surface-base);
+  border-radius: 14px;
+}
+.smlee-combo-box [role="listbox"] {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 8px);
+  width: 100%;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--smlee-surface-base);
+  box-shadow: var(--smlee-shadow-floating);
+  max-height: 310px;
+  overflow: auto;
+}
+.smlee-combo-box button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  min-height: 62px;
+  width: 100%;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+.smlee-combo-box button[data-active="true"] {
+  background: var(--smlee-action-selected);
+  border-radius: 8px;
+}
+.smlee-combo-box-tags {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.smlee-combo-box-tags button {
+  min-height: 48px;
+  width: auto;
+  background: var(--smlee-surface-quiet);
+  border-radius: 14px;
+}
+.smlee-combo-box-ensemble {
+  max-width: 380px;
+  margin: auto;
+  display: grid;
+  gap: 14px;
+}

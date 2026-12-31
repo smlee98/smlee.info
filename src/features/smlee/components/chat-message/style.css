@@ -1,0 +1,46 @@
+.smlee-chat-message {
+  display: grid;
+  gap: 8px;
+  max-width: 680px;
+  overflow-wrap: anywhere;
+}
+.smlee-chat-message[data-role="user"] {
+  max-width: 80%;
+  margin-left: auto;
+  padding: 14px;
+  background: var(--smlee-surface-canvas);
+  border-radius: 14px;
+}
+.smlee-chat-message p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.smlee-chat-message p button {
+  color: var(--smlee-action-primary);
+  min-height: 48px;
+  min-width: 48px;
+  border: none;
+  background: none;
+}
+.smlee-chat-message aside {
+  padding: 14px;
+  border-left: 2px solid var(--smlee-action-primary);
+}
+.smlee-chat-message summary {
+  cursor: pointer;
+  min-height: 48px;
+}
+.smlee-chat-message button[aria-pressed="true"] {
+  background: var(--smlee-action-selected);
+  color: var(--smlee-action-primary);
+}
+
+.smlee-chat-message [data-slot="message-content"] {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.smlee-chat-message [data-slot="message-header"] {
+  font-size: 15px;
+  color: var(--smlee-text-secondary);
+}

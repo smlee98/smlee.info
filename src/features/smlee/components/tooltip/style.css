@@ -1,0 +1,26 @@
+.smlee-tooltip {
+  position: relative;
+  display: inline-flex;
+}
+.smlee-tooltip {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  max-width: min(240px, 90vw);
+  color: var(--smlee-surface-base);
+  background: var(--smlee-text-primary);
+  z-index: 3;
+  padding: 8px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.smlee-tooltip[data-side="bottom"] {
+}
+.smlee-tooltip kbd {
+  font: inherit;
+}
+@media (hover: none) {
+  .smlee-tooltip {
+    position: static;
+  }
+}

@@ -1,0 +1,61 @@
+.smlee-number-field {
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  gap: 8px;
+}
+.smlee-number-field label {
+  font-weight: 690;
+}
+.smlee-number-field > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 46px;
+  border: 1px solid var(--smlee-border-input);
+  border-radius: 14px;
+  padding-inline: 8px;
+}
+.smlee-number-field input {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  background: none;
+  color: inherit;
+  border: 0;
+  font-size: 23px;
+  font-weight: 720;
+}
+.smlee-number-field button {
+  border: 0;
+  background: var(--smlee-surface-quiet);
+  color: inherit;
+  border-radius: 8px;
+  min-width: 48px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.smlee-number-field button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.smlee-number-field p {
+  font-size: 14px;
+  color: var(--smlee-status-error);
+}
+.smlee-number-field-print {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 390px;
+  margin: auto;
+  display: grid;
+  gap: 14px;
+}
+.smlee-number-field-print output {
+  gap: 8px;
+  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}

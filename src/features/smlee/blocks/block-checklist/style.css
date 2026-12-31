@@ -1,0 +1,78 @@
+.smlee-block-checklist {
+  display: grid;
+  gap: var(--smlee-space-inset);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--smlee-text-primary);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.smlee-block-checklist :where(h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+.smlee-block-checklist :where(h2) {
+  font-size: var(--smlee-type-title-size);
+  line-height: var(--smlee-type-title-line);
+  letter-spacing: var(--smlee-type-title-tracking);
+  font-weight: var(--smlee-type-title-weight);
+}
+.smlee-block-checklist :where(h3) {
+  font-size: var(--smlee-type-body-size);
+  font-weight: 700;
+}
+:where(.smlee-block-checklist) :where(button, input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+}
+.smlee-block-checklist :where(button:not([role="checkbox"], [role="radio"])) {
+  cursor: pointer;
+  min-height: var(--smlee-size-target);
+}
+:where(.smlee-block-checklist) :where(button:disabled) {
+  cursor: not-allowed;
+  opacity: var(--smlee-alpha-disabled);
+}
+.smlee-block-checklist
+  :where(
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible
+  ) {
+  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);
+  outline-offset: 3px;
+}
+
+.smlee-block-checklist-summary {
+  display: grid;
+  gap: var(--smlee-space-inset);
+  align-content: start;
+}
+.smlee-block-checklist-task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--smlee-space-inline);
+  min-height: var(--smlee-row-base);
+  border-bottom: 1px solid var(--smlee-border-divide);
+}
+.smlee-block-checklist-task > button {
+  border: 0;
+  background: transparent;
+  color: var(--smlee-action-primary);
+  padding: 0 var(--smlee-space-inline);
+}
+.smlee-block-checklist-task p {
+  grid-column: 1/-1;
+}
+.smlee-block-checklist-task[data-done="true"] {
+  color: var(--smlee-text-secondary);
+}
+@container (width >= 790px) {
+  .smlee-block-checklist {
+    grid-template-columns: 1fr 1.4fr;
+    gap: var(--smlee-space-section);
+  }
+}

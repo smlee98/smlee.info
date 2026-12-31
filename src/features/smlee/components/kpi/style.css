@@ -1,0 +1,18 @@
+.smlee-kpi {
+  display: grid;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.smlee-kpi strong {
+  font-size: 32px;
+  line-height: 42px;
+}
+.smlee-kpi span {
+  color: var(--smlee-text-secondary);
+}
+.smlee-kpi b {
+  color: var(--smlee-status-error);
+}
+.smlee-kpi b[data-good="true"] {
+  color: var(--smlee-status-success);
+}

@@ -1,0 +1,51 @@
+.smlee-accordion [data-slot="accordion-item"] {
+  border-bottom: 1px solid var(--smlee-border-divide);
+}
+.smlee-accordion h2 {
+  margin: 0;
+}
+.smlee-accordion button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 62px;
+  gap: 14px;
+  background: none;
+  color: inherit;
+  border: 0;
+  padding: 8px 0;
+  cursor: pointer;
+  text-align: left;
+  font-size: 17px;
+  font-weight: 690;
+}
+.smlee-accordion button svg {
+  flex: none;
+  transition: transform 210ms var(--smlee-ease-out);
+}
+.smlee-accordion [aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.smlee-accordion-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 210ms var(--smlee-ease-out);
+}
+.smlee-accordion-fold[data-state="open"] {
+  grid-template-rows: 1fr;
+}
+.smlee-accordion-fold > div {
+  overflow: hidden;
+  color: var(--smlee-text-secondary);
+}
+.smlee-accordion-fold p {
+  padding-bottom: 22px;
+  margin: 0;
+}
+.smlee-accordion-ticket {
+  max-width: 420px;
+  margin: auto;
+  display: grid;
+  gap: 14px;
+}

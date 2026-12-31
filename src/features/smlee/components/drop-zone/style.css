@@ -1,0 +1,54 @@
+.smlee-drop-zone {
+  display: grid;
+  gap: 8px;
+}
+.smlee-drop-zone button {
+  background: none;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  min-width: 48px;
+  min-height: 48px;
+}
+.smlee-drop-zone > button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  border: 1px dashed var(--smlee-border-input);
+  border-radius: 14px;
+  min-height: 144px;
+  background: var(--smlee-surface-canvas);
+  padding: 14px;
+  transition: background 95ms;
+}
+.smlee-drop-zone > button[data-drag="true"] {
+  background: var(--smlee-action-selected);
+  border-color: var(--smlee-action-primary);
+}
+.smlee-drop-zone > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 62px;
+  border-bottom: 1px solid var(--smlee-border-divide);
+}
+.smlee-drop-zone > div span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.smlee-drop-zone small,
+.smlee-drop-zone output {
+  color: var(--smlee-text-secondary);
+  font-size: 14px;
+}
+.smlee-drop-zone [role="alert"] {
+  display: block;
+  color: var(--smlee-status-error);
+}
+.smlee-drop-zone-contest {
+  max-width: 440px;
+  margin: auto;
+  display: grid;
+  gap: 12px;
+}

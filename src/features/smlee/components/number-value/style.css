@@ -1,0 +1,19 @@
+.smlee-number-value {
+  display: inline-flex;
+  font-size: clamp(24px, 7cqw, 48px);
+  font-weight: 760;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+.smlee-number-value > span {
+  display: inline-flex;
+}
+.smlee-number-value [data-changing="true"] {
+  animation: smlee-number-value-move 210ms ease-out;
+}
+@keyframes smlee-number-value-move {
+  from {
+    transform: translateY(100%);
+  }
+}

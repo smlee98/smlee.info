@@ -1,0 +1,44 @@
+.smlee-fieldset {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.smlee-fieldset legend {
+  font-weight: 720;
+  font-size: 23px;
+  margin-bottom: 14px;
+}
+.smlee-fieldset legend small {
+  margin-left: 8px;
+  font-size: 13px;
+  color: var(--smlee-text-secondary);
+}
+.smlee-fieldset :is(p, [role="alert"]) {
+  margin: 0;
+  font-size: 13px;
+  color: var(--smlee-text-secondary);
+}
+.smlee-fieldset :is(p, [role="alert"])[role="alert"] {
+  color: var(--smlee-status-error);
+}
+.smlee-fieldset:disabled {
+  opacity: 0.65;
+}
+.smlee-fieldset-form {
+  display: grid;
+  gap: 22px;
+  max-width: 400px;
+  margin: auto;
+}
+.smlee-fieldset-form label {
+  display: grid;
+  gap: 8px;
+  font-weight: 690;
+}
+.smlee-fieldset-form input {
+  width: 100%;
+  min-width: 0;
+}

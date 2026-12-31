@@ -1,0 +1,45 @@
+.smlee-segment {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 4px;
+  align-items: center;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--smlee-surface-quiet);
+}
+.smlee-segment button {
+  border: 0;
+  background: transparent;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  color: var(--smlee-text-secondary);
+  cursor: pointer;
+  transition:
+    background 210ms,
+    color 210ms;
+}
+.smlee-segment button[aria-checked="true"] {
+  background: var(--smlee-surface-base);
+  color: var(--smlee-action-primary);
+  font-weight: 690;
+  box-shadow: var(--smlee-shadow-floating);
+}
+.smlee-segment[data-equal="true"] button {
+  flex: 1;
+}
+.smlee-segment-books {
+  max-width: 380px;
+  margin: auto;
+  display: grid;
+  gap: 14px;
+}
+.smlee-segment-books output {
+  font-size: 23px;
+  font-weight: 720;
+}
+.smlee-segment-books svg {
+  width: 100%;
+  height: auto;
+}

@@ -1,0 +1,33 @@
+.smlee-line-chart {
+  display: grid;
+  gap: 8px;
+}
+.smlee-line-chart-plot {
+  position: relative;
+  color: var(--smlee-action-primary);
+}
+.smlee-line-chart-plot svg {
+  width: 100%;
+  display: block;
+}
+.smlee-line-chart-plot div {
+  display: flex;
+  justify-content: space-between;
+}
+.smlee-line-chart-plot button {
+  flex: 1;
+  min-height: 48px;
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--smlee-text-secondary);
+}
+.smlee-line-chart-plot button[aria-pressed="true"] {
+  color: var(--smlee-action-primary);
+  font-weight: 800;
+}
+.smlee-line-chart output {
+  padding: 14px;
+  background: var(--smlee-surface-canvas);
+  border-radius: 14px;
+}

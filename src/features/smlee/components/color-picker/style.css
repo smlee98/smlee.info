@@ -1,0 +1,122 @@
+.smlee-color-picker {
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  gap: 14px;
+}
+.smlee-color-picker button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  gap: 8px;
+  border: 0;
+  background: var(--smlee-surface-quiet);
+  color: inherit;
+  padding: 8px 14px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.smlee-color-picker button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.smlee-color-picker > button {
+  min-width: 0;
+  width: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.smlee-color-picker > button span {
+  flex: 1 1 4em;
+  text-align: start;
+}
+.smlee-color-picker i {
+  display: block;
+  width: 24px;
+  height: 24px;
+  box-shadow: inset 0 0 0 1px var(--smlee-border-input);
+  border-radius: 6px;
+}
+.smlee-color-picker-editor {
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  gap: 14px;
+}
+.smlee-color-picker-samples,
+.smlee-color-picker-actions,
+.smlee-color-picker-swatches {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.smlee-color-picker-samples > div,
+.smlee-color-picker-actions button {
+  flex: 1;
+}
+.smlee-color-picker-samples i {
+  width: 100%;
+  height: 54px;
+}
+.smlee-color-picker-swatches button {
+  padding: 8px;
+  min-width: 48px;
+}
+.smlee-color-picker-plane {
+  margin-inline: 8px;
+  position: relative;
+  background-image:
+    linear-gradient(transparent, black),
+    linear-gradient(90deg, white, transparent);
+  height: 160px;
+  border-radius: 8px;
+  touch-action: none;
+  cursor: crosshair;
+}
+.smlee-color-picker-plane i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 16px;
+  height: 16px;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px black;
+  border-radius: 50%;
+}
+.smlee-color-picker label {
+  display: grid;
+  gap: 4px;
+  font-size: 15px;
+}
+.smlee-color-picker input {
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+  accent-color: var(--smlee-action-primary);
+}
+.smlee-color-picker-code {
+  background: var(--smlee-surface-base);
+  color: inherit;
+  border: 1px solid var(--smlee-border-input);
+  padding: 8px 14px;
+  border-radius: 14px;
+}
+.smlee-color-picker [role="alert"] {
+  color: var(--smlee-status-error);
+}
+.smlee-color-picker-actions button:last-child {
+  background: var(--smlee-action-primary);
+  color: var(--smlee-action-on-primary);
+}
+.smlee-color-picker-routes {
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  gap: 14px;
+  max-width: 380px;
+  margin: auto;
+}
+.smlee-color-picker-routes svg {
+  width: 100%;
+  height: auto;
+  background: var(--smlee-surface-canvas);
+  border-radius: 14px;
+}

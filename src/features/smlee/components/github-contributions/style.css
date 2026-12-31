@@ -1,0 +1,40 @@
+.smlee-github-contributions {
+  display: grid;
+  gap: 14px;
+}
+.smlee-github-contributions-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-columns: minmax(12px, 1fr);
+  gap: 4px;
+  overflow: auto;
+  padding: 6px;
+}
+.smlee-github-contributions-grid button {
+  aspect-ratio: 1;
+  border: none;
+  border-radius: 3px;
+  background: var(--smlee-action-primary);
+  min-width: 12px;
+  max-width: 36px;
+}
+.smlee-github-contributions-grid button[data-count="0"] {
+  background: var(--smlee-surface-quiet);
+}
+.smlee-github-contributions-grid button[data-count="missing"] {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--smlee-surface-quiet) 0 3px,
+    var(--smlee-border-input) 3px 4px
+  );
+}
+.smlee-github-contributions-grid button[aria-checked="true"] {
+  outline: 2px solid var(--smlee-text-primary);
+  outline-offset: 1px;
+}
+@container (width<480px) {
+  .smlee-github-contributions-grid {
+    grid-auto-columns: 24px;
+  }
+}

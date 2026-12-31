@@ -1,0 +1,26 @@
+.smlee-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px;
+  background: var(--smlee-surface-canvas);
+  border-radius: 14px;
+}
+.smlee-alert > div {
+  flex: 1 1 180px;
+}
+.smlee-alert svg {
+  color: var(--smlee-action-primary);
+  flex: none;
+}
+.smlee-alert[data-tone="warning"] svg {
+  color: var(--smlee-status-warning);
+}
+.smlee-alert[data-tone="error"] svg {
+  color: var(--smlee-status-error);
+}
+.smlee-alert strong {
+  display: block;
+  margin-bottom: 4px;
+}

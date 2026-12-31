@@ -1,0 +1,55 @@
+.smlee-progress-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.smlee-progress-bar > [data-slot="progress"] {
+  grid-column: 1/-1;
+  background: var(--smlee-surface-quiet);
+  height: 8px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.smlee-progress-bar [data-slot="progress-indicator"] {
+  transform-origin: left;
+  display: block;
+  height: 100%;
+  background: var(--smlee-action-primary);
+  transition: transform 210ms ease-out;
+}
+.smlee-progress-bar[data-ring="true"] {
+  grid-template-columns: 1fr;
+  justify-items: center;
+}
+.smlee-progress-bar svg,
+.smlee-progress-bar[data-ring="true"] strong {
+  grid-area: 2/1;
+  align-self: center;
+}
+.smlee-progress-bar svg {
+  width: 96px;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke: var(--smlee-surface-quiet);
+  stroke-width: 8;
+}
+.smlee-progress-bar circle + circle {
+  stroke: var(--smlee-action-primary);
+  transition: stroke-dashoffset 210ms ease-out;
+}
+
+.smlee-progress-bar [data-slot="progress-circle"] {
+  display: grid;
+  place-items: center;
+}
+.smlee-progress-bar [data-slot="progress-circle"] span {
+  grid-area: 2/1;
+}
+.smlee-progress-bar [data-slot="progress-circle"] svg,
+.smlee-progress-bar [data-slot="progress-circle"] span {
+  grid-area: 1/1;
+}
+.smlee-progress-bar circle:first-of-type {
+  stroke: var(--smlee-surface-quiet);
+}

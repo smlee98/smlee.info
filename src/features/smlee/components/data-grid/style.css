@@ -1,0 +1,30 @@
+.smlee-data-grid {
+  overflow: auto;
+}
+.smlee-data-grid table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 300px;
+}
+.smlee-data-grid th,
+.smlee-data-grid td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--smlee-border-divide);
+  text-align: left;
+}
+.smlee-data-grid button:not([role="checkbox"]) {
+  min-width: 44px;
+  min-height: 48px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.smlee-data-grid input {
+  max-width: 140px;
+}
+.smlee-data-grid tr:has([aria-checked="true"]) {
+  background: var(--smlee-action-selected);
+}
+.smlee-data-grid input[aria-invalid="true"] {
+  border-color: var(--smlee-status-error);
+}

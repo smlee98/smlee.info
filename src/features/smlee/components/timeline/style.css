@@ -1,0 +1,64 @@
+.smlee-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.smlee-timeline li {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 22px;
+  position: relative;
+  min-height: 62px;
+}
+.smlee-timeline time {
+  padding-top: 12px;
+  color: var(--smlee-text-secondary);
+}
+.smlee-timeline li > div {
+  padding-left: 22px;
+  position: relative;
+}
+.smlee-timeline li > div:before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 19px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--smlee-action-primary);
+}
+.smlee-timeline li:not(:last-child) > div:after {
+  content: "";
+  position: absolute;
+  top: 28px;
+  left: 0;
+  bottom: -19px;
+  background: var(--smlee-border-divide);
+  width: 2px;
+}
+.smlee-timeline button {
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: left;
+  min-height: 48px;
+  padding: 0;
+  font-weight: 720;
+}
+.smlee-timeline p {
+  margin: 0 0 14px;
+  color: var(--smlee-text-secondary);
+}
+@container (width<480px) {
+  .smlee-timeline li {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .smlee-timeline time {
+    padding: 0 0 0 22px;
+  }
+  .smlee-timeline li:not(:last-child) > div:after {
+    bottom: -43px;
+  }
+}

@@ -1,0 +1,75 @@
+.smlee-block-feedback {
+  display: grid;
+  gap: var(--smlee-space-inset);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--smlee-text-primary);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.smlee-block-feedback :where(h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+.smlee-block-feedback :where(h2) {
+  font-size: var(--smlee-type-title-size);
+  line-height: var(--smlee-type-title-line);
+  letter-spacing: var(--smlee-type-title-tracking);
+  font-weight: var(--smlee-type-title-weight);
+}
+.smlee-block-feedback :where(h3) {
+  font-size: var(--smlee-type-body-size);
+  font-weight: 700;
+}
+:where(.smlee-block-feedback) :where(button, input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+}
+.smlee-block-feedback :where(button:not([role="checkbox"], [role="radio"])) {
+  cursor: pointer;
+  min-height: var(--smlee-size-target);
+}
+:where(.smlee-block-feedback) :where(button:disabled) {
+  cursor: not-allowed;
+  opacity: var(--smlee-alpha-disabled);
+}
+.smlee-block-feedback
+  :where(
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible
+  ) {
+  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);
+  outline-offset: 3px;
+}
+
+.smlee-block-feedback {
+  max-width: 520px;
+  margin: auto;
+  gap: var(--smlee-space-related);
+}
+.smlee-block-feedback-add {
+  border: 0;
+  background: transparent;
+  color: var(--smlee-action-primary);
+  font-weight: 700;
+  justify-self: start;
+  padding: 0;
+}
+.smlee-block-feedback textarea {
+  width: 100%;
+  min-height: 120px;
+  resize: vertical;
+  border: 1px solid var(--smlee-border-input);
+  border-radius: var(--smlee-radius-control);
+  background: var(--smlee-surface-base);
+  padding: var(--smlee-space-inset);
+}
+.smlee-block-feedback textarea[aria-invalid="true"] {
+  border-color: var(--smlee-status-error);
+}
+.smlee-block-feedback > button:last-child {
+  min-height: var(--smlee-size-primary);
+}

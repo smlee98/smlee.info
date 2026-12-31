@@ -1,0 +1,84 @@
+.smlee-select {
+  position: relative;
+  min-width: 0;
+}
+.smlee-select button,
+.smlee-select select {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: inherit;
+  background: var(--smlee-surface-base);
+  border: 1px solid var(--smlee-border-input);
+  border-radius: 14px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.smlee-select-inline {
+  display: inline-block;
+}
+.smlee-select-inline > button {
+  border: 0;
+  border-bottom: 2px solid var(--smlee-action-primary);
+  border-radius: 0;
+  color: var(--smlee-action-primary);
+  padding-inline: 4px;
+  gap: 8px;
+}
+.smlee-select-popup {
+  z-index: 4;
+  min-width: 160px;
+  width: var(--radix-select-trigger-width);
+  max-height: var(--radix-select-content-available-height);
+  overflow: auto;
+  color: var(--smlee-text-primary);
+  background: var(--smlee-surface-base);
+  box-shadow: var(--smlee-shadow-floating);
+  border-radius: 14px;
+  padding: 8px;
+}
+.smlee-select-popup [role="option"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: row-reverse;
+  cursor: pointer;
+  padding: 8px 14px;
+  border-radius: 14px;
+}
+.smlee-select-popup [role="option"][data-highlighted] {
+  outline: 2px solid var(--smlee-border-focus);
+  outline-offset: -2px;
+}
+.smlee-select-popup [role="option"],
+.smlee-select-popup button {
+  border: 0;
+  min-height: 62px;
+}
+.smlee-select-popup [data-state="checked"] {
+  background: var(--smlee-action-selected);
+  color: var(--smlee-action-primary);
+}
+.smlee-select-popup [data-disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.smlee-select-actions {
+  display: flex;
+  gap: 8px;
+}
+.smlee-select-actions button:last-child {
+  background: var(--smlee-action-primary);
+  color: var(--smlee-action-on-primary);
+}
+.smlee-select-example {
+  max-width: 390px;
+  margin: auto;
+  display: grid;
+  gap: 14px;
+}
+.smlee-select-example .smlee-row {
+  justify-content: space-between;
+}

@@ -1,0 +1,122 @@
+.smlee-calendar {
+  display: grid;
+  gap: 8px;
+  max-width: 360px;
+  width: 100%;
+  margin-inline: auto;
+}
+.smlee-calendar-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.smlee-calendar-heading strong {
+  font-size: 20px;
+}
+.smlee-calendar button {
+  border: 0;
+  min-height: 48px;
+  min-width: 48px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.smlee-calendar-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.smlee-calendar-grid [role="row"] {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+}
+.smlee-calendar-grid [role="columnheader"] {
+  font-size: 14px;
+  color: var(--smlee-text-secondary);
+  padding: 8px 0;
+}
+.smlee-calendar-grid [role="gridcell"] {
+  display: grid;
+  place-items: center;
+  position: relative;
+  padding: 0;
+  min-height: 48px;
+}
+.smlee-calendar-grid [data-range-band] {
+  position: absolute;
+  inset: 4px 0;
+  pointer-events: none;
+  background: var(--smlee-action-selected);
+}
+.smlee-calendar-grid [data-range-band="start"] {
+  inset-inline-start: 50%;
+}
+.smlee-calendar-grid [data-range-band="end"] {
+  inset-inline-end: 50%;
+}
+.smlee-calendar-grid [data-preview] {
+  opacity: 0.65;
+}
+.smlee-calendar-grid button {
+  position: relative;
+  padding: 0;
+  min-width: 0;
+  width: 100%;
+  height: 48px;
+  border-radius: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.smlee-calendar-grid button[aria-disabled="false"] {
+  font-weight: 700;
+  transition:
+    background-color 140ms,
+    box-shadow 140ms;
+}
+.smlee-calendar-grid
+  button[aria-disabled="false"]:hover:not([data-chosen="true"]),
+.smlee-calendar-heading button:hover {
+  background: var(--smlee-action-selected);
+  border-radius: 14px;
+}
+.smlee-calendar-grid button[data-chosen="true"] {
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.2),
+    inset 0 -2px 2px rgb(4 28 67 / 0.12),
+    0 2px 4px rgb(4 28 67 / 0.1);
+  background: var(--smlee-action-primary);
+  color: var(--smlee-action-on-primary);
+}
+.smlee-calendar-grid button[aria-current="date"] {
+  font-weight: 720;
+}
+.smlee-calendar-grid button[aria-current="date"]::after {
+  position: absolute;
+  bottom: 5px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+.smlee-calendar-grid button[aria-disabled="true"] {
+  color: var(--smlee-text-secondary);
+  background: transparent;
+  font-weight: 400;
+  text-decoration: none;
+  cursor: not-allowed;
+}
+.smlee-calendar-grid button:focus-visible {
+  outline-offset: -3px;
+}
+.smlee-calendar-sample {
+  max-width: 380px;
+  margin: auto;
+  display: grid;
+  gap: 14px;
+}
+.smlee-calendar-sample output {
+  text-align: center;
+  font-weight: 690;
+}

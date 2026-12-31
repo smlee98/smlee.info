@@ -1,0 +1,60 @@
+.smlee-agent-progress ol {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+}
+.smlee-agent-progress li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--smlee-border-divide);
+}
+.smlee-agent-progress summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 48px;
+  cursor: pointer;
+}
+.smlee-agent-progress svg {
+  width: 21px;
+  color: var(--smlee-action-primary);
+}
+.smlee-agent-progress summary span {
+  margin-left: auto;
+  color: var(--smlee-text-secondary);
+  font-size: 13px;
+}
+.smlee-agent-progress p {
+  padding-left: 32px;
+  color: var(--smlee-text-secondary);
+}
+
+.smlee-agent-progress [data-slot="collapsible-trigger"] {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: inherit;
+}
+.smlee-agent-progress-label {
+  font-size: 13px;
+  color: var(--smlee-text-secondary);
+}
+.smlee-agent-progress-arrow {
+  margin-left: auto;
+  transition: transform 210ms ease-out;
+}
+.smlee-agent-progress [data-state="open"] .smlee-agent-progress-arrow {
+  transform: rotate(180deg);
+}
+.smlee-agent-progress [data-status="running"] {
+  animation: smlee-agent-progress-spin 1s linear infinite;
+}
+@keyframes smlee-agent-progress-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}

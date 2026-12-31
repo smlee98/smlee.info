@@ -1,0 +1,98 @@
+.smlee-work {
+  display: grid;
+  grid-template-columns: minmax(180px, 30%) minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+}
+.smlee-work nav,
+.smlee-paper,
+.smlee-board > section {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--smlee-surface-canvas);
+}
+.smlee-sidebar-header,
+.smlee-sidebar-menu {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.smlee-sidebar-menu-item button {
+  width: 100%;
+}
+.smlee-work nav button,
+.smlee-crumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 6px 10px;
+}
+.smlee-work nav button[aria-current],
+.smlee-crumb {
+  color: var(--smlee-action-primary);
+  font-weight: 675;
+}
+.smlee-crumb {
+  display: inline-flex;
+}
+.smlee-work nav button[aria-current] {
+  background: var(--smlee-action-selected);
+  border-radius: 9px;
+}
+.smlee-work-form {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr auto;
+}
+.smlee-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.smlee-board > section > [data-slot="card"] {
+  cursor: grab;
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  background: var(--smlee-surface-base);
+  border-radius: 9px;
+  border-bottom: 2px solid var(--smlee-border-divide);
+}
+.smlee-board select {
+  font-size: 15px;
+  color: var(--smlee-action-primary);
+  min-height: 44px;
+}
+.smlee-board h3 {
+  font-size: 15px;
+  color: var(--smlee-text-secondary);
+  font-weight: 660;
+}
+@container (width < 640px) {
+  .smlee-work,
+  .smlee-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .smlee-sidebar-header,
+  .smlee-sidebar-menu {
+    display: contents;
+  }
+  .smlee-work nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .smlee-work nav button {
+    font-size: 14px;
+  }
+}
+
+[data-slot="breadcrumb"][aria-label="현재 경로"] > ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}

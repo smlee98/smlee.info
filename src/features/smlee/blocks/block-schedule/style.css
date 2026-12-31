@@ -1,0 +1,99 @@
+.smlee-block-schedule {
+  display: grid;
+  gap: var(--smlee-space-inset);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--smlee-text-primary);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.smlee-block-schedule :where(h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+.smlee-block-schedule :where(h2) {
+  font-size: var(--smlee-type-title-size);
+  line-height: var(--smlee-type-title-line);
+  letter-spacing: var(--smlee-type-title-tracking);
+  font-weight: var(--smlee-type-title-weight);
+}
+.smlee-block-schedule :where(h3) {
+  font-size: var(--smlee-type-body-size);
+  font-weight: 700;
+}
+:where(.smlee-block-schedule) :where(button, input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+}
+.smlee-block-schedule :where(button:not([role="checkbox"], [role="radio"])) {
+  cursor: pointer;
+  min-height: var(--smlee-size-target);
+}
+:where(.smlee-block-schedule) :where(button:disabled) {
+  cursor: not-allowed;
+  opacity: var(--smlee-alpha-disabled);
+}
+.smlee-block-schedule
+  :where(
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible
+  ) {
+  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);
+  outline-offset: 3px;
+}
+
+.smlee-block-schedule-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--smlee-space-inline);
+}
+.smlee-block-schedule-heading h2 {
+  font-size: var(--smlee-type-body-size);
+}
+.smlee-block-schedule-week {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(75px, 1fr));
+  gap: var(--smlee-space-inline);
+}
+.smlee-block-schedule-week button {
+  display: grid;
+  border: 0;
+  align-content: center;
+  padding: var(--smlee-space-inline);
+  border-radius: var(--smlee-radius-small);
+  background: var(--smlee-surface-canvas);
+  font-size: var(--smlee-type-label-size);
+}
+.smlee-block-schedule-week button[aria-pressed="true"] {
+  color: var(--smlee-action-primary);
+  background: var(--smlee-action-selected);
+}
+.smlee-block-schedule-event {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--smlee-space-inset);
+  min-height: var(--smlee-row-base);
+  border-bottom: 1px solid var(--smlee-border-divide);
+}
+.smlee-block-schedule-event span {
+  font-variant-numeric: tabular-nums;
+  color: var(--smlee-text-secondary);
+  font-size: var(--smlee-type-label-size);
+}
+.smlee-block-schedule-hours {
+  display: grid;
+  gap: var(--smlee-space-inset);
+}
+@container (width >= 480px) {
+  .smlee-block-schedule-hours {
+    grid-template-columns: 1fr 1fr;
+  }
+  .smlee-block-schedule-heading h2 {
+    font-size: var(--smlee-type-title-size);
+  }
+}

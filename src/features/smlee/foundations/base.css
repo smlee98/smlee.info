@@ -1,0 +1,326 @@
+@import "./tokens.css";
+
+[data-smlee][data-accent="ocean"],
+[data-smlee] button[data-accent="ocean"] {
+  --smlee-action-primary: #006d76;
+  --smlee-action-hover: #045867;
+  --smlee-action-pressed: #044550;
+  --smlee-action-selected: #d8f3f2;
+  --smlee-border-focus: #006d76;
+}
+[data-smlee][data-accent="indigo"],
+[data-smlee] button[data-accent="indigo"] {
+  --smlee-action-primary: #5545bf;
+  --smlee-action-hover: #4837ad;
+  --smlee-action-pressed: #352590;
+  --smlee-action-selected: #eeebff;
+  --smlee-border-focus: #5545bf;
+}
+[data-smlee][data-mode="dark"][data-accent="ocean"],
+[data-smlee][data-mode="dark"] button[data-accent="ocean"] {
+  --smlee-action-primary: #85dede;
+  --smlee-action-hover: #a0ece7;
+  --smlee-action-pressed: #65c7cf;
+  --smlee-action-selected: #16454c;
+  --smlee-border-focus: #85dede;
+}
+[data-smlee][data-mode="dark"][data-accent="indigo"],
+[data-smlee][data-mode="dark"] button[data-accent="indigo"] {
+  --smlee-action-primary: #c0b7ff;
+  --smlee-action-hover: #dad1ff;
+  --smlee-action-pressed: #aba5fd;
+  --smlee-action-selected: #373366;
+  --smlee-border-focus: #c0b7ff;
+}
+
+:where([data-smlee]) {
+  --font-sans: var(--smlee-font-body);
+  --font-mono: var(--smlee-font-body);
+  --font-serif: var(--smlee-font-body);
+  color: var(--smlee-text-primary);
+  font: 500 1.0625rem/1.59 var(--smlee-font-body);
+  letter-spacing: -0.016em;
+  font-variant-numeric: tabular-nums;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-align: start;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-smlee][data-mode="light"] {
+  color-scheme: light;
+}
+[data-smlee][data-mode="dark"] {
+  color-scheme: dark;
+}
+:where([data-smlee]) * {
+  box-sizing: border-box;
+}
+:where([data-smlee])
+  :where(
+    button,
+    a,
+    select,
+    summary,
+    input[type="range"],
+    input[type="checkbox"],
+    input[type="radio"]
+  ) {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+:where([data-smlee])
+  :where(input, select, textarea, button, code, kbd, pre, samp) {
+  font-family: inherit;
+  letter-spacing: inherit;
+}
+:where([data-smlee]) :where(button, input, textarea, select) {
+  color: inherit;
+  font-size: inherit;
+}
+:where([data-smlee]) :where(input, select, textarea) {
+  max-width: 100%;
+  accent-color: var(--smlee-action-primary);
+}
+:where([data-smlee]) :where(input, textarea)::placeholder {
+  color: var(--smlee-text-secondary);
+  opacity: 1;
+}
+:where([data-smlee]) :where(:disabled) {
+  cursor: not-allowed;
+}
+:where([data-smlee]) :focus-visible {
+  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);
+  outline-offset: 3px;
+}
+:where([data-smlee]) :where(svg) {
+  flex-shrink: 0;
+}
+:where([data-smlee]) ::selection {
+  background: var(--smlee-action-selected);
+  color: var(--smlee-text-primary);
+}
+:where([data-smlee]) [hidden] {
+  display: none !important;
+}
+.smlee-stack {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--smlee-space-inset);
+}
+.smlee-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--smlee-space-inline);
+}
+.smlee-label,
+.smlee-action,
+.smlee-secondary,
+.smlee-icon {
+  font-weight: var(--smlee-type-label-weight);
+  font-size: var(--smlee-type-label-size);
+  line-height: var(--smlee-type-label-line);
+  letter-spacing: var(--smlee-type-label-tracking);
+}
+.smlee-action,
+.smlee-secondary,
+.smlee-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: var(--smlee-radius-control);
+  padding: 10px 18px;
+  min-height: var(--smlee-size-base);
+  transition:
+    background-color var(--smlee-duration-press) var(--smlee-ease-out),
+    box-shadow var(--smlee-duration-press) var(--smlee-ease-out),
+    translate var(--smlee-duration-press) var(--smlee-ease-out);
+}
+.smlee-secondary,
+.smlee-icon {
+  background: var(--smlee-surface-quiet);
+  color: var(--smlee-text-primary);
+}
+.smlee-icon {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.smlee-action {
+  background: var(--smlee-action-primary);
+  color: var(--smlee-action-on-primary);
+}
+@media (hover: hover) {
+  .smlee-action:hover:enabled {
+    background: var(--smlee-action-hover);
+  }
+  :is(.smlee-secondary, .smlee-icon):hover:enabled {
+    background: var(--smlee-action-selected);
+    color: var(--smlee-action-primary);
+  }
+}
+:is(.smlee-action, .smlee-secondary, .smlee-icon):active:enabled {
+  translate: 0 1px;
+}
+.smlee-action:active:enabled {
+  background: var(--smlee-action-pressed);
+}
+:is(.smlee-secondary, .smlee-icon)[aria-pressed="true"] {
+  background: var(--smlee-action-selected);
+  color: var(--smlee-action-primary);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+:is(.smlee-action, .smlee-secondary, .smlee-icon):disabled {
+  color: var(--smlee-text-secondary);
+  background: var(--smlee-surface-quiet);
+  cursor: not-allowed;
+}
+.smlee-input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 14px;
+  min-height: var(--smlee-size-base);
+  background: var(--smlee-surface-base);
+  border: 1px solid var(--smlee-border-input);
+  border-radius: var(--smlee-radius-control);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.smlee-control {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.smlee-control-small {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+.smlee-action:enabled {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.19),
+    inset 0 -2px 2px rgb(4 28 67 / 0.12),
+    0 2px 3px rgb(4 28 67 / 0.09);
+}
+.smlee-secondary:enabled:not([aria-pressed="true"]) {
+  box-shadow: inset 0 -1px 1px rgb(4 28 67 / 0.09);
+}
+:is(.smlee-action, .smlee-secondary):active:enabled {
+  box-shadow: inset 0 2px 3px rgb(4 28 67 / 0.14);
+}
+.smlee-input-muted {
+  background: var(--smlee-surface-quiet);
+  border-color: transparent;
+}
+.smlee-native-select {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+}
+.smlee-native-select > select {
+  appearance: none;
+  text-overflow: ellipsis;
+  padding-inline-end: 40px;
+}
+.smlee-select-chevron {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 13px;
+  translate: 0 -50%;
+  pointer-events: none;
+  width: 16px;
+  height: 16px;
+  color: var(--smlee-text-secondary);
+}
+.smlee-key,
+.smlee-key-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.smlee-key {
+  min-width: 1.5em;
+  justify-content: center;
+  padding-inline: 6px;
+  border: 1px solid var(--smlee-border-divide);
+  border-radius: 6px;
+  background: var(--smlee-surface-quiet);
+  box-shadow: 0 1px var(--smlee-border-divide);
+}
+.smlee-separator {
+  flex-shrink: 0;
+  height: 1px;
+  background: var(--smlee-border-divide);
+}
+.smlee-separator[data-orientation="vertical"] {
+  align-self: stretch;
+  height: auto;
+  width: 1px;
+}
+.smlee-input[aria-invalid="true"] {
+  border-color: var(--smlee-status-error);
+}
+.smlee-muted {
+  color: var(--smlee-text-secondary);
+}
+.smlee-caption {
+  font-size: var(--smlee-type-caption-size);
+  line-height: var(--smlee-type-caption-line);
+  font-weight: var(--smlee-type-caption-weight);
+  letter-spacing: var(--smlee-type-caption-tracking);
+}
+.smlee-title {
+  font-size: var(--smlee-type-title-size);
+  font-weight: var(--smlee-type-title-weight);
+  line-height: var(--smlee-type-title-line);
+  letter-spacing: var(--smlee-type-title-tracking);
+}
+.smlee-error {
+  font-weight: 620;
+  color: var(--smlee-status-error);
+  font-size: 15px;
+}
+@media (pointer: coarse) {
+  .smlee-action,
+  .smlee-secondary,
+  .smlee-input,
+  .smlee-icon {
+    min-height: var(--smlee-size-target);
+  }
+  .smlee-icon {
+    min-width: var(--smlee-size-target);
+  }
+}
+[data-smlee][data-motion="reduce"] *,
+[data-smlee][data-motion="reduce"] ::before,
+[data-smlee][data-motion="reduce"] ::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-smlee] *,
+  [data-smlee] ::before,
+  [data-smlee] ::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  [data-smlee] :focus-visible {
+    outline-color: Highlight;
+  }
+  [data-smlee] button {
+    border: 1px solid ButtonText;
+  }
+  [data-smlee] [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}

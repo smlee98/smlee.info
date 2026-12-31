@@ -1,0 +1,62 @@
+.smlee-sheet {
+  z-index: 100;
+  position: fixed;
+  inset: auto 0 0;
+  margin: 0 auto;
+  border: none;
+  color: var(--smlee-text-primary);
+  background: var(--smlee-surface-base);
+  width: min(620px, 100%);
+  max-width: 100%;
+  max-height: 100dvh;
+  border-radius: 24px 24px 0 0;
+  transition: height 390ms ease-out;
+  padding: 0 22px;
+}
+.smlee-sheet[data-state="open"] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.smlee-sheet[data-edge="right"] {
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(400px, 100%);
+  border-radius: 0;
+}
+.smlee-sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 8px 0;
+}
+.smlee-sheet-handle {
+  flex: 0 0 100%;
+  height: 48px;
+  border: 0;
+  background: none;
+  touch-action: none;
+}
+.smlee-sheet-handle:before {
+  content: "";
+  display: block;
+  margin: auto;
+  width: 46px;
+  height: 4px;
+  background: var(--smlee-border-input);
+  border-radius: 8px;
+}
+.smlee-sheet:has(.smlee-sheet-handle:active) {
+  transition: none;
+}
+.smlee-sheet-scroll {
+  overflow: auto;
+  padding-bottom: 22px;
+}
+.smlee-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: var(--smlee-overlay-scrim);
+  opacity: 0.46;
+}

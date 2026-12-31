@@ -1,0 +1,39 @@
+.smlee-tag-group {
+  display: grid;
+  gap: 14px;
+}
+.smlee-tag-group > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.smlee-tag-group-tag {
+  display: flex;
+  align-items: center;
+  background: var(--smlee-surface-quiet);
+  padding-left: 14px;
+  border-radius: 14px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.smlee-tag-group button {
+  min-width: 48px;
+  min-height: 48px;
+  background: none;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+}
+.smlee-tag-group button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.smlee-tag-group-tag span {
+  min-width: 0;
+}
+.smlee-tag-group-library {
+  max-width: 450px;
+  margin: auto;
+  display: grid;
+  gap: 14px;
+}

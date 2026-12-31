@@ -1,0 +1,99 @@
+.smlee-block-application {
+  display: grid;
+  gap: var(--smlee-space-inset);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--smlee-text-primary);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.smlee-block-application :where(h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+.smlee-block-application :where(h2) {
+  font-size: var(--smlee-type-title-size);
+  line-height: var(--smlee-type-title-line);
+  letter-spacing: var(--smlee-type-title-tracking);
+  font-weight: var(--smlee-type-title-weight);
+}
+.smlee-block-application :where(h3) {
+  font-size: var(--smlee-type-body-size);
+  font-weight: 700;
+}
+:where(.smlee-block-application) :where(button, input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+}
+.smlee-block-application :where(button:not([role="checkbox"], [role="radio"])) {
+  cursor: pointer;
+  min-height: var(--smlee-size-target);
+}
+:where(.smlee-block-application) :where(button:disabled) {
+  cursor: not-allowed;
+  opacity: var(--smlee-alpha-disabled);
+}
+.smlee-block-application
+  :where(
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible
+  ) {
+  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);
+  outline-offset: 3px;
+}
+
+.smlee-block-application {
+  max-width: 640px;
+  margin: auto;
+  gap: var(--smlee-space-related);
+}
+.smlee-block-application ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--smlee-space-inset);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.smlee-block-application li[data-slot="stepper-step"] {
+  font-size: var(--smlee-type-label-size);
+  color: var(--smlee-text-secondary);
+  flex: 0 1 auto;
+  flex-direction: row;
+  width: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--smlee-space-inline);
+}
+.smlee-block-application li[aria-current] {
+  color: var(--smlee-action-primary);
+  font-weight: 700;
+}
+.smlee-block-application li > span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--smlee-surface-quiet);
+}
+.smlee-block-application-check {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--smlee-space-inline);
+  padding-bottom: var(--smlee-space-inset);
+  border-bottom: 1px solid var(--smlee-border-divide);
+}
+.smlee-block-application-check p {
+  grid-column: 1/-1;
+}
+.smlee-block-application > .smlee-row {
+  justify-content: flex-end;
+}
+.smlee-block-application > .smlee-row button {
+  min-height: var(--smlee-size-primary);
+}

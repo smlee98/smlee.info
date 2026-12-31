@@ -1,0 +1,170 @@
+.smlee-radio-group {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  color: var(--smlee-text-primary);
+}
+.smlee-radio-group legend {
+  font-weight: 720;
+  margin-bottom: 14px;
+}
+.smlee-radio-group > div {
+  display: grid;
+  gap: 8px;
+}
+.smlee-radio-group label {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 62px;
+  cursor: pointer;
+  padding: 8px 16px;
+  border: 1px solid var(--smlee-border-divide);
+  background: var(--smlee-surface-base);
+  border-radius: 14px;
+  transition:
+    background-color 160ms,
+    border-color 160ms;
+}
+.smlee-radio-group label:has(small) {
+  min-height: 78px;
+}
+
+.smlee-radio-group-mark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.smlee-radio-group-mark {
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  border: 1.5px solid var(--smlee-border-input);
+  background: var(--smlee-surface-base);
+  flex: none;
+  transition:
+    border-color 150ms,
+    transform 130ms var(--smlee-ease-out);
+}
+.smlee-radio-group-mark [data-slot="radio-indicator"] {
+  width: 11px;
+  height: 11px;
+  background: var(--smlee-action-primary);
+  border-radius: 50%;
+  transform: scale(0);
+  transition: transform 150ms var(--smlee-ease-out);
+}
+.smlee-radio-group-mark[aria-checked="true"] {
+  border: 2px solid var(--smlee-action-primary);
+}
+.smlee-radio-group-mark[aria-checked="true"] [data-slot="radio-indicator"] {
+  transform: scale(1);
+}
+.smlee-radio-group-mark:focus-visible {
+  outline: 3px solid var(--smlee-border-focus);
+  outline-offset: 3px;
+}
+.smlee-radio-group label:has([aria-checked="true"]) {
+  background: var(--smlee-action-selected);
+  border-color: color-mix(
+    in srgb,
+    var(--smlee-action-primary) 52%,
+    transparent
+  );
+  font-weight: 690;
+}
+.smlee-radio-group label:active:not(:has(:disabled)) .smlee-radio-group-mark {
+  transform: scale(0.92);
+  transition-duration: 60ms;
+}
+.smlee-radio-group label:has(:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.smlee-radio-group small {
+  display: block;
+  color: var(--smlee-text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+}
+.smlee-radio-group-buttons .smlee-radio-group > div {
+  display: flex;
+  gap: 0;
+}
+.smlee-radio-group-buttons label {
+  flex: 1;
+  justify-content: center;
+  border-radius: 0;
+  padding: 8px;
+}
+.smlee-radio-group-buttons label:first-child {
+  border-radius: 14px 0 0 14px;
+}
+.smlee-radio-group-buttons label:last-child {
+  border-radius: 0 14px 14px 0;
+}
+
+.smlee-radio-group-studio {
+  max-width: 390px;
+  margin: auto;
+  display: grid;
+  gap: 16px;
+}
+.smlee-radio-group-studio output {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+.smlee-radio-group-studio output b {
+  font-size: 23px;
+}
+
+.smlee-radio-group[data-layout="trailing"] label {
+  min-height: var(--smlee-row-base);
+  font-weight: 680;
+  border-color: var(--smlee-border-input);
+}
+.smlee-radio-group[data-layout="trailing"] label > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+.smlee-radio-group[data-layout="trailing"] .smlee-radio-group-mark {
+  order: 1;
+}
+.smlee-radio-group[data-layout="trailing"]
+  label:has(:checked, [aria-checked="true"]),
+.smlee-radio-group[data-layout="trailing"] label:hover:not(:has(:disabled)) {
+  color: var(--smlee-action-primary);
+  border-color: var(--smlee-action-primary);
+}
+.smlee-radio-group[data-layout="trailing"] label:has(:disabled):has(small) {
+  color: var(--smlee-text-secondary);
+  background: transparent;
+  border-color: transparent;
+  opacity: 1;
+}
+.smlee-radio-group[data-layout="trailing"]
+  label:has(:disabled):has(small)
+  > span
+  > span {
+  text-decoration: line-through;
+}
+.smlee-radio-group[data-layout="trailing"]
+  label:has(small)
+  .smlee-radio-group-mark:disabled {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

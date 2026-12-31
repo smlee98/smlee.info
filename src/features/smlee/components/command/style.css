@@ -1,0 +1,87 @@
+.smlee-command {
+  background: var(--smlee-surface-base);
+  color: var(--smlee-text-primary);
+  border: 0;
+  border-radius: 24px;
+  box-shadow: var(--smlee-shadow-dialog);
+  padding: 0;
+  width: min(560px, calc(100% - 32px));
+  max-height: 80dvh;
+}
+.smlee-command::backdrop {
+  background: var(--smlee-overlay-scrim);
+  opacity: 0.46;
+}
+.smlee-command-inside {
+  padding: 18px;
+}
+.smlee-command-header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-bottom: 1px solid var(--smlee-border-divide);
+}
+.smlee-command input {
+  min-height: 54px;
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.smlee-command button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.smlee-command [role="option"] {
+  width: 100%;
+  min-height: 62px;
+}
+.smlee-command [aria-selected="true"] {
+  background: var(--smlee-action-selected);
+  color: var(--smlee-action-primary);
+  font-weight: 690;
+}
+.smlee-command button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.smlee-command-audio {
+  max-width: 400px;
+  margin: auto;
+  display: grid;
+  gap: 14px;
+}
+
+.smlee-command-inside {
+  position: relative;
+}
+.smlee-command-inside > button {
+  position: absolute;
+  right: 18px;
+  top: 20px;
+}
+.smlee-command-header {
+  padding-right: 48px;
+}
+.smlee-command [role="option"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.smlee-command [aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

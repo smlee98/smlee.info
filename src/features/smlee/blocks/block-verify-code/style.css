@@ -1,0 +1,235 @@
+.smlee-block-verify-code {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 416px;
+  margin: auto;
+  padding: clamp(20px, 5.8cqw, 32px);
+  gap: 20px;
+  background: var(--smlee-surface-base);
+  color: var(--smlee-text-primary);
+  border-radius: var(--smlee-radius-panel);
+  box-shadow:
+    0 1px 0 var(--smlee-border-divide),
+    0 8px 30px color-mix(in srgb, var(--smlee-overlay-scrim) 6%, transparent);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.smlee-block-verify-code :where(h2, h3, p, fieldset, legend) {
+  margin: 0;
+}
+.smlee-block-verify-code h2 {
+  font-size: 24px;
+  font-weight: 770;
+  line-height: 1.34;
+  letter-spacing: -0.035em;
+}
+.smlee-block-verify-code h3 {
+  font-size: 17px;
+  font-weight: 720;
+  line-height: 1.5;
+}
+.smlee-block-verify-code :where(button, input, textarea) {
+  font: inherit;
+  min-width: 0;
+}
+.smlee-block-verify-code :where(button:not([role="checkbox"], [role="radio"])) {
+  cursor: pointer;
+  min-height: 48px;
+}
+.smlee-block-verify-code :where(button:disabled) {
+  cursor: not-allowed;
+}
+.smlee-block-verify-code
+  :where(button:focus-visible, input:focus-visible, textarea:focus-visible) {
+  outline: 3px solid var(--smlee-border-focus);
+  outline-offset: 3px;
+}
+.smlee-block-verify-code :where(.smlee-input-field, .smlee-stack) {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.smlee-block-verify-code .smlee-input-field {
+  gap: 6px;
+}
+.smlee-block-verify-code .smlee-input-field label,
+.smlee-block-verify-code .smlee-label {
+  font-size: 15px;
+  font-weight: 670;
+  line-height: 22px;
+}
+.smlee-block-verify-code .smlee-input-wrap,
+.smlee-block-verify-code input.smlee-input {
+  min-height: 48px;
+  border: 1px solid var(--smlee-border-divide);
+  background: var(--smlee-surface-canvas);
+  border-radius: 12px;
+  padding-inline: 14px;
+  font-size: 16px;
+}
+.smlee-block-verify-code .smlee-input-wrap:has(:focus-visible),
+.smlee-block-verify-code input.smlee-input:focus-visible {
+  outline: 2px solid var(--smlee-border-focus);
+  outline-offset: 0;
+  background: var(--smlee-surface-base);
+}
+.smlee-block-verify-code .smlee-input-wrap:has([aria-invalid="true"]) {
+  border-color: var(--smlee-status-error);
+}
+.smlee-block-verify-code .smlee-input-wrap :is(input, textarea):focus-visible {
+  outline: none;
+}
+.smlee-block-verify-code
+  .smlee-input-hint:has(output:empty):not(:has(small, span)) {
+  display: none;
+}
+.smlee-block-verify-code :is(.smlee-action, .smlee-button-main) {
+  min-height: 52px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 720;
+}
+.smlee-block-verify-code :is(.smlee-action, .smlee-button-main):disabled {
+  background: var(--smlee-surface-quiet);
+  color: var(--smlee-text-secondary);
+  opacity: 1;
+}
+.smlee-block-verify-code .smlee-secondary {
+  background: var(--smlee-surface-canvas);
+  font-size: 15px;
+  min-height: 48px;
+  border-radius: 12px;
+}
+.smlee-block-verify-code .smlee-error {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.smlee-block-verify-code .smlee-muted {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.smlee-block-verify-code-example {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: auto;
+}
+.smlee-block-verify-code-example > p {
+  max-width: 416px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--smlee-text-secondary);
+}
+@container (width < 390px) {
+  .smlee-block-verify-code {
+    padding: 18px;
+    gap: 16px;
+    border-radius: 18px;
+  }
+  .smlee-block-verify-code h2 {
+    font-size: 21px;
+  }
+  .smlee-block-verify-code .smlee-input-wrap,
+  .smlee-block-verify-code input.smlee-input {
+    padding-inline: 12px;
+  }
+}
+
+.smlee-block-verify-code header p {
+  margin-top: 6px;
+}
+.smlee-block-verify-code header strong {
+  color: var(--smlee-text-primary);
+  font-weight: 670;
+}
+.smlee-block-verify-code .smlee-input-otp {
+  gap: 8px;
+}
+.smlee-block-verify-code .smlee-input-otp label {
+  font-size: 15px;
+}
+.smlee-block-verify-code .smlee-input-otp-cells {
+  gap: 8px;
+}
+.smlee-block-verify-code .smlee-input-otp-cells span {
+  height: 56px;
+  border: 1px solid var(--smlee-border-divide);
+  background: var(--smlee-surface-canvas);
+  border-radius: 11px;
+  font-size: 24px;
+}
+.smlee-block-verify-code .smlee-input-otp-cells span:not(:empty) {
+  background: var(--smlee-action-selected);
+  color: var(--smlee-action-primary);
+  border-color: transparent;
+}
+.smlee-block-verify-code
+  .smlee-input-otp-cells:focus-within
+  span[data-current="true"] {
+  outline: 2px solid var(--smlee-border-focus);
+  outline-offset: 1px;
+  border-radius: 11px;
+}
+.smlee-block-verify-code-time,
+.smlee-block-verify-code-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: var(--smlee-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.smlee-block-verify-code-time {
+  margin-top: -12px;
+}
+.smlee-block-verify-code-time button,
+.smlee-block-verify-code-note button.smlee-secondary {
+  min-height: 48px;
+  border: none;
+  color: var(--smlee-action-primary);
+  font-weight: 650;
+  background: none;
+  padding: 0;
+}
+.smlee-block-verify-code-soon {
+  color: var(--smlee-status-warning);
+}
+.smlee-block-verify-code-note {
+  width: 100%;
+  max-width: 416px;
+  justify-content: center;
+  gap: 16px;
+}
+.smlee-block-verify-code-note b {
+  letter-spacing: 0.06em;
+  color: var(--smlee-text-primary);
+}
+.smlee-block-verify-code-note button.smlee-secondary {
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: var(--smlee-text-secondary);
+}
+@container (width < 390px) {
+  .smlee-block-verify-code .smlee-input-otp-cells {
+    gap: 5px;
+  }
+  .smlee-block-verify-code .smlee-input-otp-cells span {
+    height: 48px;
+    font-size: 20px;
+    border-radius: 8px;
+  }
+  .smlee-block-verify-code-note {
+    gap: 8px;
+    font-size: 13px;
+  }
+  .smlee-block-verify-code-time {
+    font-size: 13px;
+  }
+}

@@ -1,0 +1,58 @@
+.smlee-pie-chart {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 22px;
+}
+.smlee-pie-chart-ring {
+  display: grid;
+  width: 220px;
+  place-items: center;
+}
+.smlee-pie-chart-ring svg,
+.smlee-pie-chart-summary {
+  grid-area: 1/1;
+}
+.smlee-pie-chart-summary {
+  pointer-events: none;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.smlee-pie-chart-ring svg {
+  fill: none;
+  width: 100%;
+}
+.smlee-pie-chart circle,
+.smlee-pie-chart path {
+  cursor: pointer;
+  transition:
+    opacity 210ms,
+    stroke-width 210ms;
+}
+.smlee-pie-chart button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 12px;
+  padding: 0 12px;
+  background: none;
+  transition: background-color 140ms;
+}
+.smlee-pie-chart button:hover {
+  background: var(--smlee-surface-quiet);
+}
+.smlee-pie-chart button[aria-pressed="true"] {
+  background: var(--smlee-action-selected);
+}
+.smlee-pie-chart i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.smlee-pie-chart b {
+  margin-left: auto;
+}

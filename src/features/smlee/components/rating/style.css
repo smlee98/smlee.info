@@ -1,0 +1,79 @@
+.smlee-rating {
+  display: grid;
+  gap: 8px;
+  color: var(--smlee-text-primary);
+}
+.smlee-rating-stars {
+  display: flex;
+  flex-wrap: wrap;
+}
+.smlee-rating button {
+  background: none;
+  padding: 0;
+  border: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  cursor: pointer;
+  color: var(--smlee-border-input);
+  border-radius: 12px;
+  transition: color 110ms;
+}
+.smlee-rating-stars input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.smlee-rating button:focus-visible {
+  outline: 3px solid var(--smlee-border-focus);
+  outline-offset: 2px;
+}
+.smlee-rating button[data-filled="true"],
+.smlee-rating button[data-preview="true"]:not([data-filled="true"]),
+.smlee-rating-average {
+  color: var(--smlee-action-primary);
+}
+.smlee-rating button svg {
+  transition:
+    transform 165ms var(--smlee-ease-out),
+    fill 135ms var(--smlee-ease-out);
+}
+.smlee-rating button[data-preview="true"]:not([data-filled="true"]) svg {
+  fill: var(--smlee-action-selected);
+}
+.smlee-rating button:active svg {
+  transform: scale(0.85);
+  transition-duration: 60ms;
+}
+.smlee-rating button[aria-checked="true"] svg {
+  animation: smlee-rating-star 230ms var(--smlee-ease-out);
+}
+@keyframes smlee-rating-star {
+  from {
+    transform: scale(0.86);
+  }
+  55% {
+    transform: scale(1.08);
+  }
+}
+.smlee-rating output {
+  font-size: 15px;
+  color: var(--smlee-text-secondary);
+  font-weight: 540;
+  min-height: 24px;
+}
+.smlee-rating-average {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.smlee-rating-lesson {
+  max-width: 360px;
+  margin: auto;
+  display: grid;
+  gap: 16px;
+}

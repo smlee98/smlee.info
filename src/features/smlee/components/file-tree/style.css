@@ -1,0 +1,23 @@
+.smlee-file-tree button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.smlee-file-tree button[aria-expanded="true"] svg:first-child {
+  transform: rotate(90deg);
+}
+.smlee-file-tree button[aria-selected="true"] {
+  background: var(--smlee-action-selected);
+  color: var(--smlee-action-primary);
+}
+.smlee-file-tree output {
+  display: block;
+  padding: 14px;
+  color: var(--smlee-text-secondary);
+}

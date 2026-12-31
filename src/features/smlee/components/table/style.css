@@ -1,0 +1,34 @@
+.smlee-table {
+  display: grid;
+  gap: 14px;
+}
+.smlee-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.smlee-table td,
+.smlee-table th {
+  padding: 0 8px;
+  border-bottom: 1px solid var(--smlee-border-divide);
+  text-align: left;
+  height: 62px;
+}
+.smlee-table tr > :last-child {
+  text-align: right;
+}
+.smlee-table button:not([role="checkbox"]) {
+  border: none;
+  background: none;
+  min-height: 48px;
+}
+.smlee-table tr:has([aria-checked="true"]) {
+  background: var(--smlee-action-selected);
+}
+@container (width<480px) {
+  .smlee-table td,
+  .smlee-table th {
+    padding: 0 4px;
+    font-size: 14px;
+  }
+}

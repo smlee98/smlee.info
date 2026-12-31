@@ -1,0 +1,58 @@
+.smlee-pagination,
+.smlee-pagination > ul,
+.smlee-pagination li {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.smlee-pagination > ul[hidden] {
+  display: none;
+}
+.smlee-pagination button,
+.smlee-pagination a {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 48px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 14px;
+  text-decoration: none;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.smlee-pagination [aria-current="page"] {
+  font-weight: 690;
+  color: var(--smlee-action-primary);
+  background: var(--smlee-action-selected);
+}
+.smlee-pagination button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.smlee-pagination > strong:not([data-compact="true"]) {
+  display: none;
+}
+.smlee-pagination-interviews {
+  max-width: 520px;
+  margin: auto;
+  display: grid;
+  gap: 14px;
+}
+.smlee-pagination-interviews p {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--smlee-border-divide);
+}
+@container (width < 480px) {
+  .smlee-pagination > ul {
+    display: none;
+  }
+  .smlee-pagination > strong:not([data-compact="true"]) {
+    display: block;
+  }
+}

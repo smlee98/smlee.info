@@ -1,0 +1,58 @@
+.smlee-bar-chart {
+  display: grid;
+  gap: 8px;
+}
+.smlee-bar-chart button {
+  display: grid;
+  grid-template-columns: minmax(42px, 1fr) minmax(36px, 5fr) minmax(54px, 1fr);
+  padding: 8px;
+  border-radius: 10px;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: none;
+  min-height: 48px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.smlee-bar-chart b {
+  font-size: 14px;
+  text-align: right;
+}
+.smlee-bar-chart button:not([aria-pressed="true"]):hover {
+  background: var(--smlee-surface-quiet);
+}
+.smlee-bar-chart-bar svg {
+  display: block;
+}
+.smlee-bar-chart-bar {
+  height: 22px;
+  position: relative;
+  background: linear-gradient(
+    to right,
+    transparent calc(50% - 1px),
+    var(--smlee-border-input) 50%,
+    transparent calc(50% + 1px)
+  );
+}
+.smlee-bar-chart button[aria-pressed="true"] {
+  background: var(--smlee-action-selected);
+}
+.smlee-bar-chart[data-direction="vertical"] {
+  display: flex;
+}
+.smlee-bar-chart[data-direction="vertical"] button {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.smlee-bar-chart[data-direction="vertical"] .smlee-bar-chart-bar {
+  height: 180px;
+  width: 22px;
+  background: linear-gradient(
+    transparent 49%,
+    var(--smlee-border-input) 50%,
+    transparent 51%
+  );
+}

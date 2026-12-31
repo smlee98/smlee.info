@@ -1,0 +1,22 @@
+.smlee-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 24px;
+  border-radius: 12px;
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 690;
+  color: var(--smlee-action-primary);
+  background: var(--smlee-action-selected);
+  font-variant-numeric: tabular-nums;
+}
+.smlee-badge[data-tone="warning"] {
+  color: var(--smlee-status-warning);
+  background: var(--smlee-surface-quiet);
+}
+.smlee-badge[data-tone="success"] {
+  color: var(--smlee-status-success);
+  background: var(--smlee-surface-quiet);
+}

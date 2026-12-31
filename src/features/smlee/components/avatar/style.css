@@ -1,0 +1,27 @@
+.smlee-avatar {
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  padding: 0;
+  border: none;
+}
+.smlee-avatar > span {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--smlee-action-selected);
+  color: var(--smlee-action-primary);
+  border: 2px solid var(--smlee-surface-base);
+  font-weight: 720;
+  overflow: hidden;
+}
+.smlee-avatar > span + span {
+  margin-left: -8px;
+}
+.smlee-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

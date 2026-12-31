@@ -1,0 +1,81 @@
+.smlee-stepper {
+  display: grid;
+  gap: 22px;
+}
+.smlee-stepper ol,
+.smlee-stepper-actions {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.smlee-stepper li,
+.smlee-stepper-actions button {
+  flex: 1;
+}
+.smlee-stepper li[data-slot="stepper-step"],
+.smlee-stepper button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 62px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.smlee-stepper button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.smlee-stepper li[data-slot="stepper-step"] {
+  cursor: default;
+  min-height: 40px;
+}
+.smlee-stepper [data-slot="stepper-step"] > span {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--smlee-surface-quiet);
+}
+.smlee-stepper [aria-current="step"] {
+  color: var(--smlee-action-primary);
+  font-weight: 720;
+}
+.smlee-stepper [aria-current="step"] span {
+  color: var(--smlee-action-on-primary);
+  background: var(--smlee-action-primary);
+}
+.smlee-stepper-actions button {
+  min-height: 54px;
+  border-radius: 14px;
+  background: var(--smlee-surface-quiet);
+}
+.smlee-stepper-actions button:last-child {
+  background: var(--smlee-action-primary);
+  color: var(--smlee-action-on-primary);
+}
+.smlee-stepper[data-vertical="true"] ol {
+  flex-direction: column;
+}
+.smlee-stepper-request {
+  max-width: 420px;
+  margin: auto;
+  display: grid;
+  gap: 16px;
+}
+.smlee-stepper-request label {
+  display: grid;
+  gap: 8px;
+}
+@container (width < 480px) {
+  .smlee-stepper [data-slot="stepper-step"] {
+    flex-direction: column;
+    font-size: 14px;
+  }
+}

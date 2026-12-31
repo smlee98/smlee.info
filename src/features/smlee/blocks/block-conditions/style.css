@@ -1,0 +1,80 @@
+.smlee-block-conditions {
+  display: grid;
+  gap: var(--smlee-space-inset);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--smlee-text-primary);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.smlee-block-conditions :where(h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+.smlee-block-conditions :where(h2) {
+  font-size: var(--smlee-type-title-size);
+  line-height: var(--smlee-type-title-line);
+  letter-spacing: var(--smlee-type-title-tracking);
+  font-weight: var(--smlee-type-title-weight);
+}
+.smlee-block-conditions :where(h3) {
+  font-size: var(--smlee-type-body-size);
+  font-weight: 700;
+}
+:where(.smlee-block-conditions) :where(button, input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+}
+.smlee-block-conditions :where(button:not([role="checkbox"], [role="radio"])) {
+  cursor: pointer;
+  min-height: var(--smlee-size-target);
+}
+:where(.smlee-block-conditions) :where(button:disabled) {
+  cursor: not-allowed;
+  opacity: var(--smlee-alpha-disabled);
+}
+.smlee-block-conditions
+  :where(
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible
+  ) {
+  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);
+  outline-offset: 3px;
+}
+
+.smlee-block-conditions fieldset,
+.smlee-block-conditions-name {
+  display: grid;
+  gap: var(--smlee-space-inline);
+  min-width: 0;
+  margin: 0;
+  align-items: end;
+}
+.smlee-block-conditions fieldset {
+  padding: var(--smlee-space-inset);
+  border: 1px solid var(--smlee-border-divide);
+  border-radius: var(--smlee-radius-control);
+}
+.smlee-block-conditions legend {
+  font-size: inherit;
+  font-weight: 700;
+}
+.smlee-block-conditions-name {
+  grid-template-columns: 1fr auto auto;
+}
+@container (width < 480px) {
+  .smlee-block-conditions-name {
+    grid-template-columns: 1fr 1fr;
+  }
+  .smlee-block-conditions-name > :first-child {
+    grid-column: 1/-1;
+  }
+}
+@container (width >= 790px) {
+  .smlee-block-conditions fieldset {
+    grid-template-columns: 1.25fr 1fr 1fr 1fr auto;
+  }
+}

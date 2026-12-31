@@ -1,0 +1,73 @@
+.smlee-block-appearance {
+  display: grid;
+  gap: var(--smlee-space-inset);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--smlee-text-primary);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.smlee-block-appearance :where(h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+.smlee-block-appearance :where(h2) {
+  font-size: var(--smlee-type-title-size);
+  line-height: var(--smlee-type-title-line);
+  letter-spacing: var(--smlee-type-title-tracking);
+  font-weight: var(--smlee-type-title-weight);
+}
+.smlee-block-appearance :where(h3) {
+  font-size: var(--smlee-type-body-size);
+  font-weight: 700;
+}
+:where(.smlee-block-appearance) :where(button, input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+}
+.smlee-block-appearance :where(button:not([role="checkbox"], [role="radio"])) {
+  cursor: pointer;
+  min-height: var(--smlee-size-target);
+}
+:where(.smlee-block-appearance) :where(button:disabled) {
+  cursor: not-allowed;
+  opacity: var(--smlee-alpha-disabled);
+}
+.smlee-block-appearance
+  :where(
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible
+  ) {
+  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);
+  outline-offset: 3px;
+}
+
+.smlee-block-appearance-preview {
+  border-radius: var(--smlee-radius-panel);
+  display: grid;
+  gap: var(--smlee-space-inset);
+  align-content: start;
+  padding: var(--smlee-space-related);
+  background: var(--smlee-surface-base);
+  color: var(--smlee-text-primary);
+  border: 1px solid var(--smlee-border-divide);
+}
+.smlee-block-appearance-preview h3 {
+  font-size: var(--smlee-type-caption-size);
+  color: var(--smlee-text-secondary);
+}
+.smlee-block-appearance-preview span {
+  padding: var(--smlee-space-inset);
+  border-radius: var(--smlee-radius-control);
+  text-align: center;
+  font-weight: 700;
+}
+@container (width >= 790px) {
+  .smlee-block-appearance {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: var(--smlee-space-group);
+  }
+}

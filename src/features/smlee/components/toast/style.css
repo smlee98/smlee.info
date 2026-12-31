@@ -1,0 +1,28 @@
+.smlee-toast {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 14px;
+  max-width: 420px;
+  background: var(--smlee-surface-base);
+  box-shadow: var(--smlee-shadow-floating);
+  border-radius: 14px;
+  animation: smlee-toast-enter 210ms ease-out;
+}
+.smlee-toast [data-slot="alert-description"] {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+}
+.smlee-toast [data-slot="alert-description"] svg {
+  color: var(--smlee-status-success);
+  flex: none;
+}
+@keyframes smlee-toast-enter {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}

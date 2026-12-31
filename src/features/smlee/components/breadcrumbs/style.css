@@ -1,0 +1,51 @@
+.smlee-breadcrumbs ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.smlee-breadcrumbs li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+.smlee-breadcrumbs [aria-current="page"] {
+  font-weight: 700;
+}
+.smlee-breadcrumbs a,
+.smlee-breadcrumbs button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--smlee-text-secondary);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-underline-offset: 4px;
+}
+.smlee-breadcrumbs button {
+  min-width: 48px;
+  justify-content: center;
+}
+.smlee-breadcrumbs-menu {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  left: 0;
+  display: grid;
+  min-width: 130px;
+  background: var(--smlee-surface-base);
+  box-shadow: var(--smlee-shadow-floating);
+  border-radius: 14px;
+  padding: 8px 14px;
+}
+.smlee-breadcrumbs-folder {
+  max-width: 400px;
+  margin: auto;
+  display: grid;
+  gap: 22px;
+}

@@ -1,0 +1,101 @@
+.smlee-toggle-button {
+  min-height: 48px;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--smlee-border-divide);
+  border-radius: 12px;
+  padding: 0 16px;
+  cursor: pointer;
+  font-size: 15px;
+  letter-spacing: -0.018em;
+  font-weight: 650;
+  background: var(--smlee-surface-base);
+  color: var(--smlee-text-primary);
+  transition:
+    background-color 180ms,
+    border-color 180ms,
+    color 180ms,
+    box-shadow 150ms;
+}
+.smlee-toggle-button[aria-pressed="true"] {
+  border-color: color-mix(
+    in srgb,
+    var(--smlee-action-primary) 38%,
+    transparent
+  );
+  background: var(--smlee-action-selected);
+  color: var(--smlee-action-primary);
+}
+.smlee-toggle-button-symbol {
+  display: grid;
+  place-items: center;
+  transition: transform 170ms var(--smlee-ease-out);
+}
+.smlee-toggle-button-symbol svg {
+  stroke-width: 1.9;
+  fill: transparent;
+  transition: fill 165ms var(--smlee-ease-out);
+}
+.smlee-toggle-button[aria-pressed="true"] .smlee-toggle-button-symbol svg {
+  fill: currentColor;
+  animation: smlee-toggle-button-settle 260ms var(--smlee-ease-out);
+}
+@keyframes smlee-toggle-button-settle {
+  0% {
+    transform: scale(0.87);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (hover: hover) {
+  .smlee-toggle-button:enabled:hover {
+    border-color: var(--smlee-border-input);
+  }
+}
+.smlee-toggle-button:enabled:active {
+  background: var(--smlee-surface-quiet);
+  box-shadow: inset 0 1px 3px
+    color-mix(in srgb, var(--smlee-overlay-scrim) 10%, transparent);
+  transition-duration: 70ms;
+}
+.smlee-toggle-button:enabled:active .smlee-toggle-button-symbol {
+  transform: scale(0.9);
+  transition-duration: 70ms;
+}
+.smlee-toggle-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.smlee-toggle-button-score {
+  border-block: 1px solid var(--smlee-border-divide);
+  padding: 18px 0;
+  display: grid;
+  gap: 12px;
+}
+.smlee-toggle-button-score span {
+  display: block;
+  letter-spacing: 0.12em;
+  font-size: 23px;
+}
+.smlee-toggle-button-list {
+  display: grid;
+  gap: 10px;
+  max-width: 400px;
+  margin: auto;
+}
+
+.smlee-toggle-button-score svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.smlee-toggle-button-list .smlee-row:first-child {
+  justify-content: space-between;
+}

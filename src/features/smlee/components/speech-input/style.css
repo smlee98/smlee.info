@@ -1,0 +1,50 @@
+.smlee-speech-input {
+  display: grid;
+  gap: 14px;
+}
+.smlee-speech-input-signal {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.smlee-speech-input-signal i {
+  width: 3px;
+  background: var(--smlee-action-primary);
+  border-radius: 3px;
+  transition: height 95ms ease-out;
+}
+.smlee-speech-input button {
+  min-height: 48px;
+}
+
+.smlee-speech-input-device {
+  display: flex;
+  position: relative;
+}
+.smlee-speech-input-device select {
+  appearance: none;
+  padding-right: 44px;
+}
+.smlee-speech-input-device svg {
+  position: absolute;
+  pointer-events: none;
+  right: 14px;
+  top: 12px;
+  width: 20px;
+}
+.smlee-speech-input-signal {
+  gap: 8px;
+}
+.smlee-speech-input-signal [data-slot="level-bars"] {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.smlee-speech-input-signal [data-slot="level-bars"] span {
+  height: 36px;
+  width: 3px;
+  background: var(--smlee-action-primary);
+  border-radius: 2px;
+  transition: transform 95ms ease-out;
+}

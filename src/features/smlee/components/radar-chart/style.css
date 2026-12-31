@@ -1,0 +1,29 @@
+.smlee-radar-chart {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.smlee-radar-chart svg {
+  width: min(240px, 100%);
+  fill: none;
+}
+.smlee-radar-chart > div {
+  flex: 1 1 240px;
+}
+.smlee-radar-chart button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+  gap: 8px;
+  border: 0;
+  border-bottom: 1px solid var(--smlee-border-divide);
+  background: none;
+  font-size: 15px;
+}
+.smlee-radar-chart button[aria-pressed="true"] {
+  background: var(--smlee-action-selected);
+  color: var(--smlee-action-primary);
+}

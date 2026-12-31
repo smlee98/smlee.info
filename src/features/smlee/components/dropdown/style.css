@@ -1,0 +1,44 @@
+.smlee-dropdown {
+  display: inline-flex;
+}
+.smlee-dropdown [role="menu"] {
+  position: relative;
+  z-index: 50;
+  display: grid;
+  width: min(224px, 90vw);
+  max-height: 80vh;
+  overflow: auto;
+  background: var(--smlee-surface-base);
+  box-shadow: var(--smlee-shadow-floating);
+  border-radius: var(--smlee-radius-control);
+  padding: 8px;
+}
+.smlee-dropdown [role="menu"] [role^="menuitem"] {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 0 14px;
+  min-height: 48px;
+  border: 0;
+  background: none;
+  border-radius: 8px;
+}
+.smlee-dropdown [role="menu"] [role^="menuitem"]:is(:hover, :focus-visible) {
+  background: var(--smlee-action-selected);
+}
+.smlee-dropdown [role="menu"] [role="separator"] {
+  border-top: 1px solid var(--smlee-border-divide);
+}
+
+.smlee-dropdown [data-highlighted] {
+  background: var(--smlee-action-selected);
+}
+.smlee-dropdown [data-disabled] {
+  opacity: 0.55;
+}
+.smlee-dropdown [role="menuitemcheckbox"] > span {
+  width: 20px;
+}
+.smlee-dropdown [role="menuitemcheckbox"] svg {
+  width: 18px;
+}

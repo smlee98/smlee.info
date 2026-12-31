@@ -1,0 +1,59 @@
+.smlee-modal {
+  position: fixed;
+  z-index: 100;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  color: var(--smlee-text-primary);
+  background: var(--smlee-surface-base);
+  border: 0;
+  padding: 22px;
+  width: min(420px, calc(100% - 28px));
+  border-radius: var(--smlee-radius-panel);
+  box-shadow: var(--smlee-shadow-dialog);
+  max-height: 85dvh;
+}
+.smlee-modal[data-state="open"] {
+  display: grid;
+  gap: 22px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.smlee-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: var(--smlee-overlay-scrim);
+  opacity: 0.46;
+}
+.smlee-modal-body {
+  overflow: auto;
+  padding: 4px;
+}
+.smlee-modal footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.smlee-modal footer button {
+  min-height: 54px;
+}
+@media (width<480px) {
+  .smlee-modal footer {
+    flex-direction: column-reverse;
+  }
+}
+
+.smlee-layer {
+  position: fixed;
+  z-index: 100;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+}
+.smlee-layer-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

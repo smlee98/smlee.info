@@ -1,0 +1,61 @@
+.smlee-bottom-tab {
+  display: flex;
+  border-top: 1px solid var(--smlee-border-divide);
+  padding-bottom: env(safe-area-inset-bottom);
+  touch-action: pan-y;
+  background: var(--smlee-surface-base);
+}
+.smlee-bottom-tab button {
+  flex: 1;
+  min-width: 48px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  align-content: center;
+  min-height: 62px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--smlee-text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+  transition: color 210ms;
+}
+.smlee-bottom-tab button[data-preview="true"] {
+  color: var(--smlee-action-primary);
+  border-color: currentColor;
+  font-weight: 690;
+}
+.smlee-bottom-tab span {
+  min-width: 42px;
+  justify-items: center;
+  position: relative;
+  display: grid;
+}
+.smlee-bottom-tab small {
+  position: absolute;
+  top: -5px;
+  left: 26px;
+  min-width: 16px;
+  padding: 0 4px;
+  color: var(--smlee-action-on-primary);
+  background: var(--smlee-action-primary);
+  font-size: 12px;
+  border-radius: 8px;
+}
+.smlee-bottom-tab-music {
+  max-width: 430px;
+  display: grid;
+  margin: auto;
+  gap: 14px;
+}
+.smlee-bottom-tab-music section {
+  min-height: 160px;
+  padding: 14px 0;
+}
+.smlee-bottom-tab-music h3 {
+  margin: 0 0 14px;
+}
+.smlee-bottom-tab-music p {
+  color: var(--smlee-text-secondary);
+}

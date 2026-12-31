@@ -1,0 +1,82 @@
+.smlee-block-import-data {
+  display: grid;
+  gap: var(--smlee-space-inset);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--smlee-text-primary);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.smlee-block-import-data :where(h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+.smlee-block-import-data :where(h2) {
+  font-size: var(--smlee-type-title-size);
+  line-height: var(--smlee-type-title-line);
+  letter-spacing: var(--smlee-type-title-tracking);
+  font-weight: var(--smlee-type-title-weight);
+}
+.smlee-block-import-data :where(h3) {
+  font-size: var(--smlee-type-body-size);
+  font-weight: 700;
+}
+:where(.smlee-block-import-data) :where(button, input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+}
+.smlee-block-import-data :where(button:not([role="checkbox"], [role="radio"])) {
+  cursor: pointer;
+  min-height: var(--smlee-size-target);
+}
+:where(.smlee-block-import-data) :where(button:disabled) {
+  cursor: not-allowed;
+  opacity: var(--smlee-alpha-disabled);
+}
+.smlee-block-import-data
+  :where(
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible
+  ) {
+  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);
+  outline-offset: 3px;
+}
+
+.smlee-block-import-data-layout {
+  display: grid;
+  gap: var(--smlee-space-related);
+  align-items: start;
+}
+.smlee-block-import-data fieldset {
+  display: grid;
+  gap: var(--smlee-space-inline);
+  min-width: 0;
+  margin: 0;
+  padding: var(--smlee-space-inset) 0;
+  border: 0;
+  border-top: 1px solid var(--smlee-border-divide);
+}
+.smlee-block-import-data legend {
+  font-size: inherit;
+  font-weight: 700;
+  padding: 0 var(--smlee-space-inline) 0 0;
+}
+.smlee-block-import-data fieldset label {
+  display: grid;
+  gap: var(--smlee-space-inline);
+  font-size: var(--smlee-type-label-size);
+}
+.smlee-block-import-data input[aria-invalid="true"] {
+  border-color: var(--smlee-status-error);
+}
+@container (width >= 790px) {
+  .smlee-block-import-data-layout {
+    grid-template-columns: 1fr 1.5fr;
+  }
+  .smlee-block-import-data fieldset {
+    grid-template-columns: 1fr 1fr;
+  }
+}

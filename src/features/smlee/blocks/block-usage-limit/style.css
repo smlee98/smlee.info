@@ -1,0 +1,87 @@
+.smlee-block-usage-limit {
+  display: grid;
+  gap: var(--smlee-space-inset);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--smlee-text-primary);
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.smlee-block-usage-limit :where(h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+}
+.smlee-block-usage-limit :where(h2) {
+  font-size: var(--smlee-type-title-size);
+  line-height: var(--smlee-type-title-line);
+  letter-spacing: var(--smlee-type-title-tracking);
+  font-weight: var(--smlee-type-title-weight);
+}
+.smlee-block-usage-limit :where(h3) {
+  font-size: var(--smlee-type-body-size);
+  font-weight: 700;
+}
+:where(.smlee-block-usage-limit) :where(button, input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+}
+.smlee-block-usage-limit :where(button:not([role="checkbox"], [role="radio"])) {
+  cursor: pointer;
+  min-height: var(--smlee-size-target);
+}
+:where(.smlee-block-usage-limit) :where(button:disabled) {
+  cursor: not-allowed;
+  opacity: var(--smlee-alpha-disabled);
+}
+.smlee-block-usage-limit
+  :where(
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible
+  ) {
+  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);
+  outline-offset: 3px;
+}
+
+.smlee-block-usage-limit-amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--smlee-space-inline);
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+.smlee-block-usage-limit-amount strong {
+  font-size: var(--smlee-type-heading-size);
+  color: var(--smlee-action-primary);
+}
+.smlee-block-usage-limit-limit {
+  display: grid;
+  gap: var(--smlee-space-inset);
+  align-items: center;
+  padding: var(--smlee-space-inset);
+  background: var(--smlee-surface-canvas);
+  border-radius: var(--smlee-radius-control);
+}
+.smlee-block-usage-limit-limit p {
+  color: var(--smlee-text-secondary);
+  font-size: var(--smlee-type-label-size);
+}
+@container (width >= 790px) {
+  .smlee-block-usage-limit-limit {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
+  }
+  .smlee-block-usage-limit-limit p {
+    grid-column: 1/-1;
+  }
+}
+
+.smlee-block-usage-limit-limit > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.smlee-block-usage-limit-limit input {
+  width: 100%;
+}
