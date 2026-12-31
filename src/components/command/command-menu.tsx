@@ -20,7 +20,7 @@ import {
 } from "lucide-react"
 import { useTheme } from "next-themes"
 
-import { documentName } from "@/lib/component-name"
+import { catalog, componentIds } from "@/config/component-menu"
 import { trackEvent } from "@/lib/events"
 import { useClickSound } from "@/hooks/soundcn/use-click-sound"
 import {
@@ -35,11 +35,9 @@ import {
 import { Kbd } from "@/components/ui/kbd"
 import { NewsIcon, ReactIcon } from "@/components/icons"
 import { SmLeeMark } from "@/components/icons/smlee-mark"
-import { ComponentIcon } from "@/features/doc/components/component-icon"
 import type { DocPreview } from "@/features/doc/types/document"
 import { SOCIAL_ICONS } from "@/features/portfolio/components/social-link-icons"
 import { SOCIAL_LINKS } from "@/features/portfolio/data/social-links"
-import catalog from "@/features/system/data/catalog.json"
 import { normalize } from "@/features/system/search/search"
 
 type CommandKind = "command" | "page" | "link" | "component"
@@ -73,16 +71,9 @@ const MENU_LINKS: CommandLinkItem[] = [
     shortcut: "GC",
   },
   {
-    title: "블록",
-    keywords: ["blocks", "컴포넌트"],
-    href: "/components/blocks",
-    kind: "page",
-    icon: <LayersIcon />,
-  },
-  {
     title: "디자인 기준",
-    keywords: ["foundations", "스타일"],
-    href: "/foundations",
+    keywords: ["foundation", "foundations", "스타일"],
+    href: "/foundation",
     kind: "page",
     icon: <SwatchBookIcon />,
   },
@@ -95,6 +86,16 @@ const MENU_LINKS: CommandLinkItem[] = [
     shortcut: "GL",
   },
 ]
+
+const COMPONENT_LINKS = componentIds.map<CommandLinkItem>((id) => {
+  const { title, name, href, keywords } = catalog[id]
+  return {
+    title: `${title} · ${name}`,
+    href,
+    kind: "component",
+    keywords: ["component", "컴포넌트", title, name, ...keywords],
+  }
+})
 
 const PORTFOLIO_LINKS: CommandLinkItem[] = [
   {
@@ -239,44 +240,6 @@ export default function CommandMenu({
     [click, setTheme, setOpen]
   )
 
-  const components = useMemo(
-    () =>
-      docs
-        .filter((doc) => doc.category === "components")
-        .sort((a, b) =>
-          a.title.localeCompare(b.title, "en", {
-            sensitivity: "base",
-          })
-        ),
-    [docs]
-  )
-
-  const componentsGroup = useMemo(() => {
-    if (!components || components.length === 0) {
-      return null
-    }
-
-    return (
-      <CommandGroup heading="컴포넌트">
-        {components.map((component) => {
-          return (
-            <CommandItem
-              key={component.slug}
-              keywords={["component", "컴포넌트", component.title]}
-              data-kind="component"
-              onSelect={() => {
-                handleOpenLink(`/components/${component.slug}`)
-              }}
-            >
-              <ComponentIcon slug={component.slug} />
-              <p className="line-clamp-1">{documentName(component.title)}</p>
-            </CommandItem>
-          )
-        })}
-      </CommandGroup>
-    )
-  }, [components, handleOpenLink])
-
   const blogLinks = useMemo(
     () =>
       docs
@@ -293,10 +256,10 @@ export default function CommandMenu({
   const term = query.trim()
   const componentMatch =
     term &&
-    catalog.some(
-      ({ name, slug }) =>
-        normalize(name) === normalize(term) ||
-        normalize(slug) === normalize(term)
+    componentIds.some((id) =>
+      [catalog[id].title, catalog[id].name, ...catalog[id].keywords].some(
+        (keyword) => normalize(keyword) === normalize(term)
+      )
     )
   const openResults = () =>
     handleOpenLink("/components?" + new URLSearchParams({ q: term }))
@@ -348,7 +311,12 @@ export default function CommandMenu({
             onLinkSelect={handleOpenLink}
           />
 
-          {componentsGroup}
+          <CommandLinkGroup
+            heading="컴포넌트"
+            links={COMPONENT_LINKS}
+            fallbackIcon={<ReactIcon />}
+            onLinkSelect={handleOpenLink}
+          />
 
           <CommandLinkGroup
             heading="블로그 글"

@@ -1,0 +1,465 @@
+"use client"
+
+import { Suspense, useRef } from "react"
+import Link from "next/link"
+import { useSearchParams } from "next/navigation"
+import { ArrowRight, Search, X } from "lucide-react"
+
+import {
+  catalog,
+  componentGroups,
+  componentIds,
+  type ComponentId,
+} from "@/config/component-menu"
+
+import shared from "../guide/article.module.css"
+import { DocumentShell } from "../guide/guide"
+import { documents } from "../guide/topics"
+import { ButtonExamples } from "./button-examples"
+import {
+  CheckboxExamples,
+  RadioExamples,
+  SegmentExamples,
+} from "./choice-examples"
+import { Demo } from "./demo"
+import { AccordionExamples, CommandExamples } from "./discovery-examples"
+import {
+  InputExamples,
+  OTPExamples,
+  SelectExamples,
+  TextareaExamples,
+} from "./field-examples"
+import { MeterExamples, ProgressBarExamples } from "./gauge-examples"
+import { EmptyStateExamples, SkeletonExamples } from "./loading-examples"
+import { AlertExamples, ToastExamples } from "./notice-examples"
+import styles from "./page.module.css"
+import { BreadcrumbsExamples, PaginationExamples } from "./path-examples"
+import { SliderExamples, SwitchExamples } from "./settings-examples"
+import { StepperExamples } from "./stepper-examples"
+import { BottomTabExamples, TabsExamples } from "./tab-examples"
+
+const root = {
+  title: "컴포넌트",
+  href: "/components",
+  label: "전체",
+  lead: "미리보기에서 직접 조작해 보세요. 이름을 누르면 사용법과 예제 코드를 볼 수 있어요.",
+} as const
+
+const inputSection = { id: "input", title: "키보드와 터치" }
+const disabledSection = { id: "disabled", title: "비활성 상태" }
+const readOnlySection = { id: "disabled", title: "읽기 전용과 비활성" }
+const sections = {
+  button: [
+    { id: "example", title: "스타일과 색상" },
+    { id: "link", title: "링크" },
+    { id: "size", title: "크기" },
+    { id: "usage", title: "버튼 조합" },
+    inputSection,
+  ],
+  switch: [
+    { id: "example", title: "기본 사용법" },
+    { id: "usage", title: "설명 추가하기" },
+    disabledSection,
+    inputSection,
+  ],
+  slider: [
+    { id: "example", title: "음량 조절" },
+    { id: "usage", title: "단계별 조절" },
+    disabledSection,
+    inputSection,
+  ],
+  checkbox: [
+    { id: "example", title: "여러 항목 선택" },
+    { id: "usage", title: "전체 선택과 일부 선택" },
+    disabledSection,
+    inputSection,
+  ],
+  "radio-group": [
+    { id: "example", title: "하나만 선택" },
+    { id: "usage", title: "설명 추가하기" },
+    disabledSection,
+    inputSection,
+  ],
+  segment: [
+    { id: "example", title: "보기 전환" },
+    { id: "usage", title: "선택지 구성" },
+    disabledSection,
+    inputSection,
+  ],
+  input: [
+    { id: "example", title: "한 줄 입력" },
+    { id: "usage", title: "입력값 확인" },
+    readOnlySection,
+    inputSection,
+  ],
+  "text-area": [
+    { id: "example", title: "여러 줄 입력" },
+    { id: "usage", title: "글자 수 제한" },
+    readOnlySection,
+    inputSection,
+  ],
+  select: [
+    { id: "example", title: "목록에서 선택" },
+    { id: "usage", title: "선택에 따른 변화" },
+    disabledSection,
+    inputSection,
+  ],
+  "input-otp": [
+    { id: "example", title: "인증번호 입력" },
+    { id: "usage", title: "자리 수와 오류" },
+    disabledSection,
+    inputSection,
+  ],
+  tabs: [
+    { id: "example", title: "밑줄형" },
+    { id: "usage", title: "채움형" },
+    { id: "disabled", title: "비활성 탭" },
+    inputSection,
+  ],
+  "bottom-tab": [
+    { id: "example", title: "아이콘과 이름" },
+    { id: "usage", title: "아이콘만 표시" },
+    { id: "motion", title: "선택 표시 움직임" },
+    inputSection,
+  ],
+  breadcrumbs: [
+    { id: "example", title: "현재 위치" },
+    { id: "usage", title: "긴 경로 줄이기" },
+    { id: "navigation", title: "상위 경로로 이동" },
+    inputSection,
+  ],
+  pagination: [
+    { id: "example", title: "페이지 이동" },
+    { id: "usage", title: "페이지 생략" },
+    { id: "disabled", title: "처음과 마지막 페이지" },
+    inputSection,
+  ],
+  stepper: [
+    { id: "example", title: "단계별 진행" },
+    { id: "usage", title: "이전 단계 수정" },
+    { id: "disabled", title: "이동할 수 없는 단계" },
+    inputSection,
+  ],
+  accordion: [
+    { id: "example", title: "한 항목씩 펼치기" },
+    { id: "usage", title: "여러 항목 펼치기" },
+    { id: "disabled", title: "비활성 항목" },
+    inputSection,
+  ],
+  command: [
+    { id: "example", title: "명령 찾기" },
+    { id: "usage", title: "검색 결과가 없을 때" },
+    { id: "navigation", title: "명령 팔레트" },
+    inputSection,
+  ],
+  toast: [
+    { id: "example", title: "작업 결과" },
+    { id: "usage", title: "실행 취소" },
+    { id: "navigation", title: "표시 시간과 닫기" },
+    inputSection,
+  ],
+  alert: [
+    { id: "example", title: "안내와 상태" },
+    { id: "usage", title: "Action" },
+    { id: "navigation", title: "긴 안내문" },
+    inputSection,
+  ],
+  "progress-bar": [
+    { id: "example", title: "진행률 표시" },
+    { id: "usage", title: "끝을 알 수 없는 작업" },
+    { id: "navigation", title: "완료와 다시 시작" },
+    inputSection,
+  ],
+  meter: [
+    { id: "example", title: "사용량과 남은 용량" },
+    { id: "usage", title: "기준에 따른 구간" },
+    { id: "navigation", title: "한도를 넘었을 때" },
+    inputSection,
+  ],
+  skeleton: [
+    { id: "example", title: "이미지와 글" },
+    { id: "usage", title: "목록 불러오기" },
+    { id: "navigation", title: "동작 줄이기" },
+    inputSection,
+  ],
+  "empty-state": [
+    { id: "example", title: "첫 글 저장하기" },
+    { id: "usage", title: "검색 결과가 없을 때" },
+    { id: "navigation", title: "조건 해제하기" },
+    inputSection,
+  ],
+}
+
+const feedbackIds = new Set<ComponentId>(
+  componentGroups.find(({ title }) => title === "피드백")?.ids
+)
+
+const groups = componentGroups.map(({ title, ids }) => ({
+  title,
+  items: ids.map((id) => ({
+    ...catalog[id],
+    lead: catalog[id].description,
+    sections: sections[id],
+  })),
+}))
+
+const usage = {
+  button: {
+    Examples: ButtonExamples,
+    input:
+      "Enter 또는 Space로 실행해요. 버튼을 누른 채 밖으로 이동해 손을 떼면 실행을 취소할 수 있어요.",
+    guide: documents.feedback,
+  },
+  switch: {
+    Examples: SwitchExamples,
+    input:
+      "Space를 누르거나 손잡이를 반대쪽으로 끌어 놓으면 상태가 바뀌어요. 정확히 가운데에서 놓으면 처음 상태를 유지해요.",
+    guide: documents.state,
+  },
+  slider: {
+    Examples: SliderExamples,
+    input:
+      "방향키로 한 단계씩 조절하고 Home과 End로 양 끝에 이동해요. 손잡이를 끄는 동안 Esc를 누르면 처음 값으로 돌아가요.",
+    guide: documents.accessibility,
+  },
+  checkbox: {
+    Examples: CheckboxExamples,
+    input:
+      "Tab으로 항목을 이동하고 Space로 선택하거나 해제해요. 체크 표시와 항목 이름은 어느 쪽을 눌러도 같은 동작을 해요.",
+    guide: documents.state,
+  },
+  "radio-group": {
+    Examples: RadioExamples,
+    input:
+      "Tab으로 그룹에 들어가고 방향키로 선택을 옮겨요. 선택한 항목을 다시 눌러도 선택은 유지돼요.",
+    guide: documents.accessibility,
+  },
+  segment: {
+    Examples: SegmentExamples,
+    input:
+      "방향키로 보기를 바꾸거나 선택 표시를 끌어 원하는 항목에 놓아요. 끄는 중에 Esc를 누르면 처음 선택으로 돌아가요.",
+    guide: documents.glass,
+  },
+  input: {
+    Examples: InputExamples,
+    input:
+      "Tab으로 입력란에 이동하고 방향키로 커서를 옮겨요. 글자를 지울 때는 Backspace를 누르거나 지우기 버튼을 눌러요.",
+    guide: documents.feedback,
+  },
+  "text-area": {
+    Examples: TextareaExamples,
+    input:
+      "Enter로 줄을 바꾸고 Tab으로 다음 항목에 이동해요. 크기 조절 손잡이가 보이면 마우스로 끌어 높이를 바꿀 수 있어요.",
+    guide: documents.typography,
+  },
+  select: {
+    Examples: SelectExamples,
+    input:
+      "Enter 또는 Space로 목록을 열어요. 방향키로 항목을 이동하고 Enter로 선택해요. Esc를 누르면 기존 선택을 유지한 채 목록을 닫아요.",
+    guide: documents.accessibility,
+  },
+  "input-otp": {
+    Examples: OTPExamples,
+    input:
+      "숫자를 한 자리씩 입력하거나 한 번에 붙여넣어요. 방향키로 수정할 자리로 이동하고 Backspace로 앞의 숫자를 지워요.",
+    guide: documents.state,
+  },
+  tabs: {
+    Examples: TabsExamples,
+    input:
+      "Tab으로 탭 목록에 들어가고 좌우 방향키로 이동해요. Home과 End로 처음과 마지막 탭을 선택해요.",
+    guide: documents.state,
+  },
+  "bottom-tab": {
+    Examples: BottomTabExamples,
+    input:
+      "좌우 방향키로 탭을 옮기거나 아이콘을 눌러요. 선택 표시를 끌다가 Esc를 누르면 이전 위치로 돌아가요.",
+    guide: documents.glass,
+  },
+  breadcrumbs: {
+    Examples: BreadcrumbsExamples,
+    input:
+      "Tab으로 상위 경로를 이동하고 Enter나 Space로 선택해요. 숨은 경로를 펼친 뒤 Esc를 누르면 말줄임표에 초점이 돌아와요.",
+    guide: documents.accessibility,
+  },
+  pagination: {
+    Examples: PaginationExamples,
+    input:
+      "Tab으로 번호나 이전·다음 버튼에 이동한 뒤 Enter나 Space로 선택해요. 이동할 수 없는 버튼은 건너뛰어요.",
+    guide: documents.accessibility,
+  },
+  stepper: {
+    Examples: StepperExamples,
+    input:
+      "완료한 단계를 누르면 해당 단계로 돌아가요. Tab으로 이동하고 Enter나 Space로 선택해요. 아직 이동할 수 없는 단계는 건너뛰어요.",
+    guide: documents.state,
+  },
+  accordion: {
+    Examples: AccordionExamples,
+    input:
+      "위아래 방향키로 제목을 옮기고 Enter나 Space로 열고 닫아요. Home과 End로 처음과 마지막 제목으로 이동해요.",
+    guide: documents.motion,
+  },
+  command: {
+    Examples: CommandExamples,
+    input:
+      "검색어를 입력하고 위아래 방향키로 명령을 고른 뒤 Enter로 실행해요. 터치로 명령을 바로 누를 수도 있어요.",
+    guide: documents.accessibility,
+  },
+  toast: {
+    Examples: ToastExamples,
+    input: "잠깐 보여줄 결과는 손을 올리거나 초점을 두면 사라지지 않아요.",
+    guide: documents.feedback,
+  },
+  alert: {
+    Examples: AlertExamples,
+    input:
+      "안내는 제목과 설명으로 읽어요. 버튼이 있으면 Tab으로 이동하고 Enter나 Space로 실행해요.",
+    guide: documents.feedback,
+  },
+  "progress-bar": {
+    Examples: ProgressBarExamples,
+    input:
+      "작업이 얼마나 끝났는지 알려줘요. 진행률은 버튼으로 바꾸고 막대는 읽기만 해요.",
+    guide: documents.feedback,
+  },
+  meter: {
+    Examples: MeterExamples,
+    input:
+      "기준량과 현재 값을 함께 읽어요. 한도를 넘으면 초과량을 숫자로 알려줘요.",
+    guide: documents.feedback,
+  },
+  skeleton: {
+    Examples: SkeletonExamples,
+    input:
+      "Tab으로 버튼에 초점을 옮기고 Enter나 Space로 내용을 표시해요. 다시 누르면 로딩 상태로 돌아가요.",
+    guide: documents.feedback,
+  },
+  "empty-state": {
+    Examples: EmptyStateExamples,
+    input:
+      "버튼을 누르거나 Enter나 Space로 실행해요. 검색어를 지우면 입력창으로 초점이 돌아가요.",
+    guide: documents.feedback,
+  },
+}
+
+function normalize(text: string) {
+  return text.normalize("NFC").toLowerCase().replace(/\s+/g, "")
+}
+
+function Gallery({ query = "" }: { query?: string }) {
+  const input = useRef<HTMLInputElement>(null)
+  const term = normalize(query)
+  const group = componentGroups.find(({ title }) => normalize(title) === term)
+  const visible =
+    group?.ids ??
+    componentIds.filter((id) => {
+      const { title, name, keywords, caption } = catalog[id]
+      return (
+        normalize([title, name, ...keywords].join(" ")).includes(term) ||
+        normalize(caption).includes(term)
+      )
+    })
+
+  function update(value: string) {
+    const url = new URL(window.location.href)
+    if (value) url.searchParams.set("q", value)
+    else url.searchParams.delete("q")
+    window.history.replaceState(null, "", url)
+  }
+
+  return (
+    <div className={styles.gallery}>
+      <div className={styles.search}>
+        <Search size={19} aria-hidden />
+        <input
+          ref={input}
+          type="search"
+          aria-label="컴포넌트 검색"
+          placeholder="컴포넌트 검색"
+          value={query}
+          onChange={(event) => update(event.target.value)}
+        />
+        {query && (
+          <button
+            type="button"
+            aria-label="검색어 지우기"
+            onClick={() => {
+              input.current?.focus()
+              update("")
+            }}
+          >
+            <X size={18} aria-hidden />
+          </button>
+        )}
+      </div>
+      <p className={styles.count} role="status">
+        {term &&
+          (visible.length
+            ? `${visible.length}개를 찾았어요.`
+            : "검색 결과가 없어요.")}
+      </p>
+      <ul className={styles.cards}>
+        {visible.map((id) => (
+          <li key={id}>
+            <div
+              className={styles.preview}
+              data-feedback={feedbackIds.has(id) || undefined}
+            >
+              <Demo id={id} />
+            </div>
+            <Link href={catalog[id].href}>
+              <span>{catalog[id].title}</span>
+              <ArrowRight size={18} aria-hidden />
+              <span className={styles.caption}>{catalog[id].caption}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function SearchableGallery() {
+  const search = useSearchParams()
+  return <Gallery query={search.get("q") ?? ""} />
+}
+
+function Detail({ id }: { id: ComponentId }) {
+  const { Examples, input, guide } = usage[id]
+  return (
+    <div className={shared.article}>
+      <Examples />
+      <section>
+        <h2 id={inputSection.id}>{inputSection.title}</h2>
+        <p>{input}</p>
+        <Link className={shared.link} href={guide.href}>
+          {guide.title} 기준 살펴보기 <ArrowRight size={16} aria-hidden />
+        </Link>
+      </section>
+    </div>
+  )
+}
+
+export function ComponentsPage({ id }: { id?: ComponentId }) {
+  const page =
+    id &&
+    groups
+      .flatMap(({ items }) => items)
+      .find((item) => item.href === catalog[id].href)
+  return (
+    <DocumentShell<(typeof catalog)[ComponentId]["href"]>
+      root={root}
+      groups={groups}
+      page={page}
+    >
+      {id ? (
+        <Detail id={id} />
+      ) : (
+        <Suspense fallback={<Gallery />}>
+          <SearchableGallery />
+        </Suspense>
+      )}
+    </DocumentShell>
+  )
+}
