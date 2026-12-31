@@ -1,0 +1,368 @@
+.root {
+  margin-top: -48px;
+  container: comparison / inline-size;
+  --paper: #fff;
+  --ink: #3b4453;
+  --primary: #0084ff;
+  --on-primary: #fff;
+  --muted: #697383;
+  --soft: #f1f3f7;
+  --rail: #e6e9ef;
+  --error: #b52235;
+  --action: var(--ink);
+  --on-action: var(--paper);
+  --long-width: 260px;
+  color: var(--ink);
+  background: var(--paper);
+  font: 500 0.875rem/1.25rem var(--font-wanted-sans);
+  letter-spacing: -0.3px;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+:global(.dark) .root[data-theme="site"],
+.root[data-theme="dark"] {
+  --ink: #f1f3f7;
+  --paper: #1c222b;
+  --muted: #b4bcc7;
+  --primary: #56adff;
+  --on-primary: #1c222b;
+  --soft: #2f3742;
+  --rail: #495363;
+  --error: #ffabb5;
+}
+.root[data-contrast="true"] {
+  --primary: #0056b3;
+  --rail: #828b9b;
+  --muted: #495363;
+}
+:global(.dark) .root[data-theme="site"][data-contrast="true"],
+.root[data-theme="dark"][data-contrast="true"] {
+  --primary: #97ceff;
+  --rail: #929bab;
+  --muted: #ced4dd;
+}
+.root :is(button, input, code) {
+  font-family: var(--font-wanted-sans);
+}
+.root :is(button, a, [role="slider"]) {
+  scroll-margin-block: 86px;
+}
+.root :is(h1, h2) {
+  font-size: 1.125rem;
+  line-height: 1.625rem;
+  font-weight: 650;
+  letter-spacing: -0.4px;
+}
+.root h3 {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+.root p {
+  color: var(--muted);
+  font-weight: 450;
+}
+.layout {
+  padding: 0 16px 120px;
+}
+.back {
+  height: 62px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--rail);
+}
+.back a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 550;
+}
+.back a:hover {
+  color: var(--muted);
+}
+.back a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 40px 0 16px;
+}
+.heading p {
+  margin-top: 4px;
+}
+.stage {
+  min-height: 424px;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  grid-template-rows: minmax(44px, auto) 1fr minmax(44px, auto);
+  padding: 24px 30px 30px;
+  border: 1px solid var(--rail);
+  border-radius: 40px;
+}
+.root .view {
+  justify-self: end;
+}
+.samples {
+  width: min(100%, 384px);
+  padding: 30px 0 32px;
+}
+.root[data-active="1"] {
+  --sample-ink: var(--primary);
+  --sample-fg: var(--on-primary);
+}
+.root[data-active="2"] {
+  --sample-ink: var(--soft);
+  --sample-fg: var(--ink);
+}
+.root[data-active="3"] {
+  --sample-ink: var(--ink);
+  --sample-fg: var(--paper);
+}
+.actions,
+.setting,
+.volume,
+.tools,
+.row,
+.notification {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.actions {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.samples .feedback {
+  text-align: center;
+  min-height: 1.25rem;
+  margin-top: 8px;
+  font-size: 0.8125rem;
+}
+.samples .feedback[data-error="true"] {
+  color: var(--error);
+}
+.setting {
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.setting label,
+.options label {
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.state,
+.once {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 450;
+}
+.setting button {
+  margin-left: 6px;
+}
+.volume {
+  margin: 14px auto 0;
+  width: min(100%, 336px);
+  gap: 10px;
+}
+.volume > span {
+  white-space: nowrap;
+}
+.volume .value {
+  min-width: max(40px, 2.5em);
+  text-align: right;
+  white-space: nowrap;
+}
+.tools {
+  gap: 4px;
+}
+.root .trigger {
+  background: var(--soft);
+  color: var(--ink);
+  padding: 10px 16px;
+  border-radius: 10px;
+}
+.root .reset {
+  padding: 0;
+  color: var(--ink);
+}
+.root .trigger:hover,
+.root .reset:hover {
+  background: color-mix(in srgb, var(--ink) 9%, var(--soft));
+}
+.saved,
+.panel,
+.guide {
+  margin-top: 32px;
+}
+.notification {
+  padding: 16px 0;
+}
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  border: 1px solid var(--rail);
+  padding: 24px;
+  border-radius: 24px;
+  scroll-margin-block: max(80px, 4rem);
+}
+.panel[hidden] {
+  display: none;
+}
+.panel:focus {
+  outline: none;
+}
+.panel > button {
+  justify-self: end;
+}
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.once {
+  margin-left: 8px;
+}
+.guide {
+  border-top: 1px solid var(--rail);
+  padding-top: 16px;
+}
+.guide button {
+  padding-left: 0;
+  color: var(--ink);
+}
+.guide dl {
+  margin: 16px 0;
+  display: grid;
+  gap: 16px;
+}
+.guide dt {
+  font-weight: 650;
+  margin-bottom: 4px;
+}
+.guide dd {
+  font-weight: 450;
+  color: var(--muted);
+}
+.guide h2 {
+  margin: 12px 0 6px;
+}
+.guide p + p {
+  margin-top: 6px;
+}
+@container comparison (min-width:880px) {
+  .panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 32px;
+    column-gap: 48px;
+  }
+  .panel > button {
+    grid-column: 2;
+  }
+  .guide dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 48px;
+  }
+}
+@container comparison (max-width:640px) {
+  .layout {
+    padding-inline: 12px;
+  }
+  .back {
+    height: 52px;
+  }
+  .heading {
+    margin: 24px 0 14px;
+    flex-direction: column;
+    align-items: start;
+    gap: 10px;
+  }
+  .root .directions {
+    width: 100%;
+  }
+  .stage {
+    padding: 12px 10px 18px;
+    border-radius: 24px;
+    min-height: 356px;
+  }
+  .root .view {
+    justify-self: center;
+  }
+  .samples {
+    padding: 24px 0;
+  }
+  .panel {
+    padding: 14px;
+  }
+}
+@container comparison (max-width:420px) {
+  .layout {
+    padding-inline: 0;
+  }
+  .heading,
+  .back,
+  .saved,
+  .panel,
+  .guide {
+    margin-inline: 12px;
+  }
+  .root .stage {
+    --long-width: min(232px, calc(100% - 124px));
+    margin-inline: 8px;
+    padding-inline: 12px;
+    border-radius: 20px;
+  }
+}
+@container comparison (max-width:359px) {
+  .heading,
+  .back,
+  .saved,
+  .panel,
+  .guide {
+    margin-inline: 7px;
+  }
+  .heading {
+    margin-block: 8px;
+    gap: 0;
+  }
+  .back {
+    height: 44px;
+  }
+  .root .stage {
+    --long-width: 232px;
+    margin-inline: 7px;
+    padding-block: 6px 8px;
+    min-height: 0;
+  }
+  .samples {
+    padding-block: 6px;
+  }
+  .actions {
+    gap: 8px;
+  }
+  .samples .feedback {
+    margin-top: 4px;
+  }
+  .setting,
+  .volume {
+    margin-top: 2px;
+  }
+}

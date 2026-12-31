@@ -1,0 +1,143 @@
+.layout {
+  margin-inline: auto;
+  max-width: 880px;
+  padding: 0 16px 120px;
+}
+
+.layout .back {
+  margin-inline: 0;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-block: 36px 24px;
+}
+
+.heading p {
+  margin-top: 4px;
+}
+
+.stage {
+  display: grid;
+  justify-items: center;
+  border: 1px solid var(--rail);
+  border-radius: 40px;
+  padding: 44px 16px 28px;
+}
+
+.sample {
+  width: min(100%, 320px);
+  min-width: 0;
+}
+
+.rows {
+  margin-block: 18px 24px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+  min-height: 68px;
+  border-bottom: 1px solid var(--rail);
+  padding-block: 8px;
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+}
+
+.row label {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  cursor: pointer;
+}
+
+.previous {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.previous[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+.actions {
+  --long-width: max(112px, 4rem + 48px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: end;
+  gap: 4px;
+}
+
+.actions output {
+  margin-right: auto;
+  color: var(--muted);
+}
+
+.actions output span {
+  display: block;
+  font-size: 0.8125rem;
+}
+
+.feedback {
+  min-height: 2.5rem;
+  margin-top: 10px;
+  text-align: center;
+}
+
+.feedback[data-error="true"] {
+  color: var(--error);
+}
+
+@container comparison (max-width: 640px) {
+  .layout {
+    padding-inline: 12px;
+  }
+
+  .heading {
+    margin-block: 20px 16px;
+    gap: 8px;
+  }
+
+  .stage {
+    border-radius: 24px;
+    padding-block: 28px 16px;
+  }
+}
+
+@container comparison (max-width: 359px) {
+  .layout {
+    padding-inline: 8px;
+  }
+
+  .heading {
+    margin-block: 8px 10px;
+    gap: 4px;
+  }
+
+  .stage {
+    padding: 20px 12px 10px;
+  }
+
+  .rows {
+    margin-block: 8px 12px;
+  }
+
+  .row {
+    min-height: 62px;
+  }
+}

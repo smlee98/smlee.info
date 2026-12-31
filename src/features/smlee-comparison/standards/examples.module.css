@@ -1,0 +1,176 @@
+.colors,
+.motion {
+  container-type: inline-size;
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px 12px;
+}
+
+.swatches > div {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 12px;
+}
+
+.swatches dt {
+  display: contents;
+}
+
+.swatches dt span {
+  grid-row: span 2;
+  align-self: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.swatches dd {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 450;
+  min-height: 1.25rem;
+}
+
+.pairs {
+  margin-block: 24px 8px;
+  border-block: 1px solid var(--rail);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  padding-block: 16px;
+}
+
+.pairs > div,
+.pairs dt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pairs > div {
+  justify-content: space-between;
+}
+
+.pairs dt span {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  min-height: 36px;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--rail);
+}
+
+.pairs > div:last-child dt span {
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: none;
+}
+
+.pairs dd {
+  font-weight: 600;
+  min-width: 5em;
+  text-align: right;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+  align-items: center;
+  gap: 24px;
+  padding-block: 20px;
+  border-bottom: 1px solid var(--rail);
+}
+
+.row:first-child {
+  padding-top: 0;
+}
+
+.row p,
+.note p + p {
+  margin-top: 4px;
+}
+
+.action,
+.setting,
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.action,
+.setting {
+  justify-content: center;
+}
+
+.action > span {
+  min-width: 6.5em;
+  color: var(--muted);
+}
+
+.setting label {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.setting span {
+  color: var(--muted);
+}
+
+.volume > span {
+  white-space: nowrap;
+}
+
+.volume > span:last-child {
+  min-width: max(40px, 2.5em);
+  text-align: right;
+}
+
+.note {
+  padding-top: 20px;
+}
+
+@container (max-width: 640px) {
+  .swatches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+  }
+
+  .pairs,
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .row > :last-child {
+    width: min(100%, 320px);
+    justify-self: center;
+  }
+}
+
+@container (max-width: 320px) {
+  .swatches > div {
+    grid-template-columns: 30px minmax(0, 1fr);
+    column-gap: 8px;
+  }
+
+  .swatches dt span {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+
+  .pairs > div,
+  .pairs dt {
+    gap: 8px;
+  }
+}

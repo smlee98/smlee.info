@@ -1,0 +1,140 @@
+.layout {
+  max-width: 880px;
+  margin-inline: auto;
+  padding: 0 16px 120px;
+}
+
+.layout .back {
+  margin-inline: 0;
+}
+
+.heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  margin-block: 36px 24px;
+  gap: 4px 12px;
+}
+
+.heading p {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.heading > div {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.layout .pair h2 {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.375rem;
+  margin-bottom: 10px;
+}
+
+.scene {
+  height: clamp(320px, 53svh, 480px);
+  overflow: hidden;
+  border-radius: 24px;
+  background-color: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--rail);
+}
+
+.content {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.content:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -3px;
+}
+
+.content[data-view="photo"] .entry {
+  height: 100%;
+}
+
+.entry img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.content[data-view="list"] {
+  padding: 8px 18px 84px;
+}
+
+.content[data-view="list"] .entry {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 68px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--rail);
+}
+
+.content[data-view="list"] img {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+}
+
+@container comparison (max-width: 684px) {
+  .layout {
+    padding-inline: 12px;
+  }
+
+  .heading {
+    margin-block: 16px;
+  }
+
+  .heading > div {
+    grid-row: 1;
+  }
+
+  .heading p {
+    grid-column: 1 / -1;
+  }
+
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .layout .pair h2 {
+    margin-bottom: 6px;
+  }
+
+  .scene {
+    height: clamp(152px, calc((100svh - 360px) / 2), 310px);
+    border-radius: 20px;
+  }
+}
+
+@container comparison (max-width: 359px) {
+  .layout {
+    padding-inline: 8px;
+  }
+
+  .heading {
+    margin-block: 8px 12px;
+    column-gap: 4px;
+  }
+
+  .heading p {
+    font-size: 0.8125rem;
+  }
+
+  .pair {
+    gap: 12px;
+  }
+}

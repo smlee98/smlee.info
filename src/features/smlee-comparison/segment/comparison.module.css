@@ -1,0 +1,132 @@
+.layout {
+  margin-inline: auto;
+  max-width: 880px;
+  padding: 0 16px 120px;
+}
+
+.layout .back {
+  margin-inline: 0;
+}
+
+.heading {
+  margin-block: 36px 24px;
+}
+
+.heading p {
+  margin-top: 4px;
+}
+
+.stage {
+  display: grid;
+  justify-items: center;
+  gap: 40px;
+  padding: 48px 18px;
+  border-radius: 40px;
+  border: 1px solid var(--rail);
+}
+
+.sample {
+  width: min(100%, 320px);
+  min-width: 0;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 16px;
+}
+
+.layout .summary h2 {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+
+.summary output {
+  color: var(--muted);
+}
+
+.summary strong {
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.chart {
+  margin-top: 24px;
+  margin-bottom: calc(1rem + 8px);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: calc(98px + 1rem);
+  padding-top: calc(1rem + 6px);
+  border-bottom: 1px solid var(--rail);
+}
+
+.column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  color: var(--muted);
+  line-height: 1rem;
+  font-size: 0.8125rem;
+}
+
+.category {
+  position: absolute;
+  top: calc(100% + 8px);
+  font-size: 0.75rem;
+}
+
+.bar {
+  width: min(58%, 36px);
+  flex-shrink: 0;
+  border-radius: 6px 6px 0 0;
+  background: var(--primary);
+  transition: height 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .bar {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
+
+@container comparison (max-width: 640px) {
+  .layout {
+    padding-inline: 12px;
+  }
+
+  .heading {
+    margin-block: 24px 18px;
+  }
+
+  .stage {
+    border-radius: 24px;
+    padding-block: 36px;
+  }
+}
+
+@container comparison (max-width: 359px) {
+  .layout {
+    padding-inline: 8px;
+  }
+
+  .stage {
+    padding: 26px 12px;
+    gap: 28px;
+  }
+}

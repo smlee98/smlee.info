@@ -1,0 +1,201 @@
+.layout {
+  max-width: 880px;
+  margin-inline: auto;
+  padding: 0 16px 120px;
+}
+
+.layout .back {
+  margin-inline: 0;
+}
+
+.heading {
+  margin-block: 36px 24px;
+}
+
+.heading p {
+  margin-top: 4px;
+}
+
+.layout .surface {
+  margin-top: 0;
+  border: 1px solid var(--rail);
+  border-radius: 40px;
+  padding: 36px 18px;
+}
+
+.rule,
+.baseline p {
+  text-align: center;
+}
+
+.rule strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto);
+  max-width: 512px;
+  margin: 28px auto;
+  column-gap: 24px;
+}
+
+.sample {
+  display: grid;
+  grid-row: span 4;
+  justify-items: center;
+  grid-template-rows: subgrid;
+  align-items: center;
+  align-content: start;
+  gap: 12px;
+  text-align: center;
+  min-width: 0;
+}
+
+.layout .sample h2 {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 600;
+}
+
+.result {
+  font-size: 0.8125rem;
+  min-height: 1.25rem;
+}
+
+.ratios {
+  display: grid;
+  gap: 18px;
+  width: 100%;
+}
+
+.ratios dt,
+.color {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.ratios dd {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+}
+
+.ratios strong {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-weight: 650;
+}
+
+.color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.color span {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  border-radius: 4px;
+}
+
+@container comparison (max-width: 15rem) {
+  .color {
+    flex-direction: column;
+  }
+}
+
+.baseline {
+  max-width: 336px;
+  margin-inline: auto;
+  padding-top: 24px;
+  border-top: 1px solid var(--rail);
+}
+
+.setting,
+.volume {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.setting label {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.setting > span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.volume {
+  margin-block: 12px;
+}
+
+.volume > span {
+  white-space: nowrap;
+}
+
+.volume > span:last-child {
+  min-width: max(40px, 2.5em);
+  text-align: right;
+}
+
+@container comparison (max-width: 640px) {
+  .layout {
+    padding-inline: 12px;
+  }
+
+  .heading {
+    margin-block: 24px 16px;
+  }
+
+  .layout .surface {
+    border-radius: 24px;
+    padding: 24px 12px;
+  }
+
+  .pair {
+    gap: 12px;
+    margin-block: 20px;
+  }
+
+  .baseline {
+    padding-top: 18px;
+  }
+}
+
+@container comparison (max-width: 359px) {
+  .layout {
+    padding-inline: 8px;
+  }
+
+  .heading {
+    margin-block: 12px;
+  }
+
+  .layout .surface {
+    padding: 18px 6px;
+  }
+
+  .pair {
+    gap: 8px;
+    margin-block: 14px;
+  }
+
+  .sample {
+    gap: 8px;
+  }
+
+  .ratios {
+    gap: 12px;
+  }
+}
