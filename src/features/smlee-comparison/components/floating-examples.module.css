@@ -1,0 +1,52 @@
+.file,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  font-weight: 550;
+}
+.file {
+  flex-wrap: nowrap;
+  width: min(100%, 16rem);
+  gap: 8px;
+  justify-content: space-between;
+}
+.name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.name svg {
+  flex: none;
+  color: var(--muted);
+}
+.name span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.selection {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+}
+.selection label {
+  cursor: pointer;
+  font-weight: 550;
+}
+.result {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.stack {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-width: 100%;
+}
