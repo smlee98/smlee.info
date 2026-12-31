@@ -1,14 +1,18 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
+import { X } from "lucide-react"
 
 import {
   Alert,
   AlertAction,
   AlertDescription,
   AlertTitle,
+  noticeIcons,
 } from "../controls/alert"
 import { Button } from "../controls/button"
+import { ConfirmDelete } from "../controls/confirm-delete"
+import notice from "../controls/notices.module.css"
 import { ToastProvider, useToast } from "../controls/toast"
 import styles from "./notice-examples.module.css"
 import { Specimen } from "./specimen"
@@ -18,7 +22,7 @@ const path = "@/features/smlee-comparison"
 function source(name: string, imports: string, body: string) {
   return `"use client"
 
-import { ${body.includes("useRef<") ? "useRef, " : ""}useState } from "react"
+import { ${body.includes("useLayoutEffect(") ? "useLayoutEffect, " : ""}${body.includes("useRef<") ? "useRef, " : ""}useState } from "react"
 import { Button } from "${path}/controls/button"
 import { PreviewSurface } from "${path}/components/specimen"
 import styles from "${path}/components/notice-examples.module.css"
@@ -33,33 +37,20 @@ const toastImport = `import { ToastProvider, useToast } from "${path}/controls/t
 const alertImport = `import { Alert, AlertTitle, AlertDescription } from "${path}/controls/alert"`
 
 export function ToastPreview() {
+  const Icon = noticeIcons.success
   return (
-    <ToastProvider>
-      <PreviewButton />
-    </ToastProvider>
+    <div className={notice.toast} data-slot="toast" data-tone="success">
+      <div className={notice.message}>
+        <Icon aria-hidden size={19} />
+        <span>저장했어요.</span>
+      </div>
+      <span className={notice.close}>
+        <X size={17} aria-hidden />
+      </span>
+    </div>
   )
 }
 
-function PreviewButton() {
-  const show = useToast()
-  return (
-    <Button
-      type="button"
-      variant="weak"
-      color="dark"
-      size="sm"
-      onClick={(event) =>
-        show({
-          origin: event.currentTarget,
-          message: "저장했어요",
-          tone: "success",
-        })
-      }
-    >
-      알림 보기
-    </Button>
-  )
-}
 export function AlertPreview() {
   return (
     <div className={styles.preview}>
@@ -77,10 +68,10 @@ const results = [
   ["info", "안내", "임시 저장 중이에요.", "dark"],
 ] as const
 
-function toastSource(name: string, body: string) {
+function toastSource(name: string, body: string, imports = toastImport) {
   return source(
     name,
-    toastImport,
+    imports,
     "  return <ToastProvider><Sample /></ToastProvider>\n}\n\nfunction Sample() {\n  const show = useToast()\n" +
       body
   )
@@ -133,57 +124,121 @@ function UndoExample() {
   const show = useToast()
   const [removed, setRemoved] = useState(false)
   const cancel = useRef<(() => void) | null>(null)
-  function toggle(origin: HTMLElement) {
-    if (removed) cancel.current?.()
-    else
-      cancel.current = show({
-        origin,
-        message: "북마크를 삭제했어요.",
-        duration: 6000,
-        onUndo: () => setRemoved(false),
-      })
-    setRemoved(!removed)
+  const action = useRef<HTMLButtonElement>(null)
+  const restoreFocus = useRef(false)
+  function add() {
+    cancel.current?.()
+    restoreFocus.current = true
+    setRemoved(false)
   }
+
+  function remove() {
+    restoreFocus.current = true
+    setRemoved(true)
+  }
+
+  useLayoutEffect(() => {
+    if (!restoreFocus.current || !action.current) return
+    restoreFocus.current = false
+    action.current.focus({ preventScroll: true })
+    if (!removed) return
+    cancel.current = show({
+      origin: action.current,
+      message: "북마크를 삭제했어요.",
+      duration: 6000,
+      onUndo: add,
+    })
+  }, [removed, show])
   const code = toastSource(
     "UndoExample",
     `  const [removed, setRemoved] = useState(${removed})
   const cancel = useRef<(() => void) | null>(null)
-  function toggle(origin: HTMLElement) {
-    if (removed) cancel.current?.()
-    else cancel.current = show({
-      origin, message: "북마크를 삭제했어요.", duration: 6000,
-      onUndo: () => setRemoved(false),
-    })
-    setRemoved(!removed)
+  const action = useRef<HTMLButtonElement>(null)
+  const restoreFocus = useRef(false)
+  function add() {
+    cancel.current?.()
+    restoreFocus.current = true
+    setRemoved(false)
   }
+
+  function remove() {
+    restoreFocus.current = true
+    setRemoved(true)
+  }
+
+  useLayoutEffect(() => {
+    if (!restoreFocus.current || !action.current) return
+    restoreFocus.current = false
+    action.current.focus({ preventScroll: true })
+    if (!removed) return
+    cancel.current = show({
+      origin: action.current,
+      message: "북마크를 삭제했어요.",
+      duration: 6000,
+      onUndo: add,
+    })
+  }, [removed, show])
   return (
     <PreviewSurface>
       <div className={styles.stage}>
         <div className={styles.row}>
           <span>{removed ? "북마크가 없어요." : "디자인 기준"}</span>
-          <Button type="button" variant="weak" color="dark" size="sm"
-            onClick={(event) => toggle(event.currentTarget)}>
-            {removed ? "다시 추가" : "삭제"}
-          </Button>
+          {removed ? (
+            <Button ref={action} type="button" variant="weak" color="dark" size="sm" onClick={add}>
+              다시 추가
+            </Button>
+          ) : (
+            <ConfirmDelete
+              title="‘디자인 기준’ 북마크를 삭제할까요?"
+              description="북마크 목록에서 ‘디자인 기준’이 사라져요."
+              onConfirm={remove}
+            >
+              <Button ref={action} type="button" variant="weak" color="dark" size="sm">
+                삭제
+              </Button>
+            </ConfirmDelete>
+          )}
         </div>
       </div>
     </PreviewSurface>
-  )`
+  )`,
+    toastImport +
+      `
+import { ConfirmDelete } from "${path}/controls/confirm-delete"`
   )
   return (
     <Specimen source={code}>
       <div className={styles.stage}>
         <div className={styles.row}>
           <span>{removed ? "북마크가 없어요." : "디자인 기준"}</span>
-          <Button
-            type="button"
-            variant="weak"
-            color="dark"
-            size="sm"
-            onClick={(event) => toggle(event.currentTarget)}
-          >
-            {removed ? "다시 추가" : "삭제"}
-          </Button>
+          {removed ? (
+            <Button
+              ref={action}
+              type="button"
+              variant="weak"
+              color="dark"
+              size="sm"
+              onClick={add}
+            >
+              다시 추가
+            </Button>
+          ) : (
+            <ConfirmDelete
+              title="‘디자인 기준’ 북마크를 삭제할까요?"
+              description="북마크 목록에서 ‘디자인 기준’이 사라져요."
+              onConfirm={remove}
+            >
+              <Button
+                ref={action}
+                type="button"
+                variant="weak"
+                color="dark"
+                size="sm"
+              >
+                삭제
+              </Button>
+            </ConfirmDelete>
+          )}
         </div>
       </div>
     </Specimen>
@@ -236,7 +291,8 @@ export function ToastExamples() {
       <section>
         <h2 id="usage">실행 취소</h2>
         <p>
-          북마크를 삭제하고 6초 안에 ‘실행 취소’를 누르면 원래 항목이 돌아와요.
+          북마크 삭제를 확인한 뒤 6초 안에 ‘실행 취소’를 누르면 원래 항목이
+          돌아와요.
         </p>
         <UndoExample />
       </section>
