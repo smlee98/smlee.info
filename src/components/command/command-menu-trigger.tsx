@@ -75,14 +75,16 @@ export function CommandMenuTrigger({
       >
         <SearchIcon />
 
-        <span className="font-sans text-sm/4 font-medium sm:hidden">검색</span>
+        <span className="font-sans text-sm/4 font-medium @min-[40rem]/site:hidden">
+          검색
+        </span>
 
-        <KbdGroup className="hidden gap-0.75 sm:in-[.os-macos_&]:flex">
+        <KbdGroup className="hidden gap-0.75 @min-[40rem]/site:in-[.os-macos_&]:flex">
           <Kbd className="w-5 min-w-auto">⌘</Kbd>
           <Kbd className="w-5 min-w-auto">K</Kbd>
         </KbdGroup>
 
-        <KbdGroup className="hidden gap-0.75 sm:not-[.os-macos_&]:flex">
+        <KbdGroup className="hidden gap-0.75 @min-[40rem]/site:not-[.os-macos_&]:flex">
           <Kbd>Ctrl</Kbd>
           <Kbd className="w-5 min-w-auto">K</Kbd>
         </KbdGroup>

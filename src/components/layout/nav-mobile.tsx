@@ -1,12 +1,11 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import type { Route } from "next"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import type { NavItem } from "@/types/nav"
-import { useMediaQuery } from "@/hooks/use-media-query"
 import { Button } from "@/components/base/ui/button"
 import {
   Popover,
@@ -17,8 +16,17 @@ import { haptic } from "@/registry/lib/haptic"
 
 export function NavMobile({ items }: { items: NavItem<Route>[] }) {
   const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
 
-  const isDesktop = useMediaQuery("(min-width: 40rem)") // sm breakpoint
+  useEffect(() => {
+    if (!open || !trigger.current) return
+
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry.contentRect.width) setOpen(false)
+    })
+    observer.observe(trigger.current)
+    return () => observer.disconnect()
+  }, [open])
 
   const pathname = usePathname()
 
@@ -27,13 +35,9 @@ export function NavMobile({ items }: { items: NavItem<Route>[] }) {
     setOpen(open)
   }, [])
 
-  if (isDesktop) {
-    return <NavMobileTrigger />
-  }
-
   return (
     <Popover open={open} onOpenChange={handleOpenChange} modal>
-      <PopoverTrigger render={<NavMobileTrigger />} />
+      <PopoverTrigger ref={trigger} render={<NavMobileTrigger />} />
 
       <PopoverContent
         className="w-48 rounded-xl p-1"

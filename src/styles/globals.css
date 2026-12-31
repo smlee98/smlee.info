@@ -221,6 +221,8 @@
 
 :root,
 [data-foundation-theme="light"] {
+  --site-dark-background: #1c222b;
+
   /* white */
   --background: oklch(1 0 0);
 
@@ -367,8 +369,7 @@
 
 .dark,
 [data-foundation-theme="dark"] {
-  /* zinc-950 */
-  --background: oklch(0.141 0.005 285.823);
+  --background: var(--site-dark-background);
 
   /* zinc-50 */
   --foreground: oklch(0.985 0 0);
@@ -414,7 +415,7 @@
   /* zinc-800 */
   --border: oklch(0.274 0.006 286.033);
 
-  /* --line: color-mix(in oklab, var(--border) 64%, var(--background)); */
+  --line: #495363;
 
   --input: lab(100% 0 0 / 0.15);
 

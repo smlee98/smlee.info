@@ -162,7 +162,7 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
         <DocContainer>
           <div className="screen-line-bottom h-px" />
 
-          <div className="flex items-center justify-between p-2 pl-4">
+          <div className="flex flex-wrap items-center justify-between gap-y-2 p-2 pl-4">
             <Button
               className="h-7 gap-2 border-none px-0 tracking-wider text-muted-foreground hover:text-foreground hover:no-underline"
               variant="link"
@@ -175,7 +175,7 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
               }
             />
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <LLMCopyButtonWithViewOptions
                 markdownUrl={`/blog/${doc.slug}.mdx`}
               />
@@ -261,16 +261,18 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
           </h1>
 
           <div className="screen-line-bottom flex flex-col gap-3 px-4 py-3">
-            <div className="flex items-center gap-2 text-sm">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
               {doc.metadata.project && (
                 <>
-                  <span className="font-semibold">{doc.metadata.project}</span>
+                  <span className="font-semibold wrap-anywhere">
+                    {doc.metadata.project}
+                  </span>
                   <span className="text-muted-foreground" aria-hidden>
                     ·
                   </span>
                 </>
               )}
-              <dl>
+              <dl className="shrink-0">
                 <dt className="sr-only">공개일</dt>
                 <dd className="text-muted-foreground">
                   <time
@@ -307,7 +309,7 @@ export default async function Page({ params }: PageProps<"/blog/[slug]">) {
                 {doc.metadata.description}
               </p>
 
-              <TOCInline className="lg:hidden" items={toc} />
+              <TOCInline className="@min-[84rem]/site:hidden" items={toc} />
 
               <div>
                 <MDX code={doc.content} />

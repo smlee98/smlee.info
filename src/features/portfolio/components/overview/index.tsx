@@ -22,7 +22,7 @@ export function Overview() {
     <Panel className="screen-line-bottom-none">
       <h2 className="sr-only">기본 정보</h2>
 
-      <PanelContent className="grid gap-x-4 gap-y-2.5 sm:grid-cols-2">
+      <PanelContent className="grid grid-cols-1 gap-x-4 gap-y-2.5 @min-[40rem]/site:grid-cols-2">
         {USER.jobs.length > 0 ? (
           USER.jobs.map((job, index) => <JobItem key={index} {...job} />)
         ) : (
@@ -69,7 +69,7 @@ export function Overview() {
         </IntroItem>
       </PanelContent>
 
-      <div className="pointer-events-none absolute top-px bottom-0 left-1/2 -z-1 w-px -translate-x-2.25 bg-[linear-gradient(to_bottom,var(--line)_4px,transparent_2px)] bg-size-[1px_6px] bg-repeat-y max-sm:hidden" />
+      <div className="pointer-events-none absolute top-px bottom-0 left-1/2 -z-1 w-px -translate-x-2.25 bg-[linear-gradient(to_bottom,var(--line)_4px,transparent_2px)] bg-size-[1px_6px] bg-repeat-y @max-[40rem]/site:hidden" />
     </Panel>
   )
 }

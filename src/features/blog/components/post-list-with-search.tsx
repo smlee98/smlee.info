@@ -35,7 +35,7 @@ export function PostListWithSearch({ posts }: { posts: DocSummary[] }) {
               setProject(value === ALL ? null : value)
             }}
           >
-            <TabsList aria-label="글 모아보기">
+            <TabsList className="flex-wrap" aria-label="글 모아보기">
               <TabsTrigger value={ALL}>전체</TabsTrigger>
               {projects.map((name) => (
                 <TabsTrigger key={name} value={name}>

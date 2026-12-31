@@ -7,10 +7,7 @@ export function DocContainer({
   return (
     <div
       data-slot="doc-container"
-      className={cn(
-        "mx-auto w-full border-x border-line md:max-w-3xl",
-        className
-      )}
+      className={cn("mx-auto w-full max-w-6xl border-x border-line", className)}
       {...props}
     />
   )
@@ -21,7 +18,7 @@ export function DocGrid({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="doc-grid"
       className={cn(
-        "mx-auto grid w-full grid-cols-1 lg:grid-cols-[1fr_var(--container-3xl)_1fr]",
+        "mx-auto grid w-full grid-cols-1 @min-[84rem]/site:grid-cols-[1fr_var(--container-6xl)_1fr]",
         className
       )}
       {...props}
@@ -36,7 +33,7 @@ export function DocLeftCol({
   return (
     <aside
       data-slot="doc-left-col"
-      className={cn("max-lg:hidden", className)}
+      className={cn("@max-[84rem]/site:hidden", className)}
       {...props}
     />
   )
@@ -55,7 +52,7 @@ export function DocRightCol({
   return (
     <aside
       data-slot="doc-right-col"
-      className={cn("max-lg:hidden", className)}
+      className={cn("@max-[84rem]/site:hidden", className)}
       {...props}
     />
   )

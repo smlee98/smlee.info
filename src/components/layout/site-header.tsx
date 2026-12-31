@@ -12,24 +12,24 @@ import { getDocPreviews } from "@/features/doc/data/documents"
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 max-w-screen overflow-x-clip bg-background px-2">
-      <div className="screen-line-top screen-line-bottom mx-auto flex h-(--header-height) items-center gap-2 border-r border-line pr-2 group-has-data-[slot=layout-wide]/layout:max-w-6xl after:z-1 after:bg-border sm:gap-4 md:max-w-3xl">
+      <div className="screen-line-top screen-line-bottom mx-auto flex h-(--header-height) max-w-6xl items-center gap-2 border-r border-line pr-2 after:z-1 after:bg-border sm:gap-4 dark:after:bg-line">
         <Link href="/" prefetch={false} aria-label="홈으로">
-          <SmLeeMark className="h-6 shrink-0" />
+          <SmLeeMark className="h-6 max-w-[30vw] shrink-0" />
         </Link>
 
         <div className="flex-1" />
 
         <NavDesktop items={MAIN_NAV} />
 
-        <div className="flex items-center max-sm:*:data-[slot=command-menu-trigger]:hidden">
+        <div className="flex items-center @max-[40rem]/site:*:data-[slot=command-menu-trigger]:hidden">
           <Separator
             orientation="vertical"
-            className="mr-2 max-sm:hidden data-vertical:h-5 data-vertical:self-center"
+            className="mr-2 @max-[40rem]/site:hidden data-vertical:h-5 data-vertical:self-center"
           />
           <CommandMenuTrigger docs={getDocPreviews()} enabledHotkeys />
           <Separator
             orientation="vertical"
-            className="mx-2 max-sm:hidden data-vertical:h-5 data-vertical:self-center"
+            className="mx-2 @max-[40rem]/site:hidden data-vertical:h-5 data-vertical:self-center"
           />
           <NavItemGitHub />
           <Separator

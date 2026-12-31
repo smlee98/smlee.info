@@ -8,7 +8,7 @@ import { VerifiedIcon } from "./verified-icon"
 
 export function ProfileHeader() {
   return (
-    <div className="screen-line-bottom grid grid-cols-[auto_1fr] grid-rows-[1fr_auto] overflow-y-clip border-x border-line">
+    <div className="screen-line-bottom grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[1fr_auto] overflow-y-clip border-x border-line">
       <figure className="relative col-span-2 p-2 sm:col-span-1 sm:col-start-2 sm:p-4">
         <SmLeeMarkIsometric />
         <figcaption className="pointer-events-none absolute right-2 bottom-2 font-mono text-xs leading-none text-zinc-400 select-none sm:right-4 dark:text-zinc-700">
@@ -17,10 +17,10 @@ export function ProfileHeader() {
       </figure>
 
       <div className="flex flex-col sm:row-span-2 sm:row-start-1">
-        <div className="screen-line-top mt-auto shrink-0 border-r border-line">
+        <div className="screen-line-top mt-auto shrink-0 border-r border-line @max-[20rem]/site:mt-0">
           <AvatarLightsToggle className="group/avatar-lights-toggle mx-0.5 my-0.75 flex outline-none">
             <AvatarLights
-              className="ring-border ring-offset-background group-focus-visible/avatar-lights-toggle:ring-1 group-focus-visible/avatar-lights-toggle:ring-offset-2"
+              className="ring-border ring-offset-background group-focus-visible/avatar-lights-toggle:ring-1 group-focus-visible/avatar-lights-toggle:ring-offset-2 @max-[20rem]/site:size-[27vw]"
               src={USER.avatar}
               alt={`${USER.displayName} 프로필 사진`}
             />
@@ -30,15 +30,15 @@ export function ProfileHeader() {
 
       <div className="flex flex-col">
         <div className="z-1 mt-auto border-t border-line">
-          <div className="flex items-center gap-2 pl-4">
-            <h1 className="-translate-y-px text-[2rem]/none font-medium tracking-tight">
+          <div className="flex flex-wrap items-center gap-2 pl-4 @max-[20rem]/site:gap-1 @max-[20rem]/site:pl-2">
+            <h1 className="-translate-y-px text-[2rem]/none font-medium tracking-tight @max-[20rem]/site:text-[1.5rem]">
               {USER.displayName}
             </h1>
 
             <VerifiedIcon className="size-4.5 select-none" aria-hidden />
           </div>
 
-          <FlipSentences className="h-12.5 border-t border-line py-1 pl-4 sm:h-9">
+          <FlipSentences className="h-12.5 border-t border-line py-1 pl-4 sm:h-9 @max-[24rem]/site:h-auto @max-[24rem]/site:[overflow-wrap:anywhere] @max-[20rem]/site:pl-2">
             {USER.flipSentences}
           </FlipSentences>
         </div>

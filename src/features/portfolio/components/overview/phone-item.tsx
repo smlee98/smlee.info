@@ -66,7 +66,7 @@ export function PhoneItem({ phoneNumberB64, formattedB64 }: PhoneItemProps) {
         </IntroItemLink>
       </IntroItemContent>
 
-      <div className="-translate-x-3 translate-y-px opacity-0 transition-opacity ease-out group-hover:opacity-100">
+      <div className="-translate-x-3 translate-y-px opacity-0 transition-opacity ease-out group-hover:opacity-100 @max-[20rem]/site:translate-x-0 @max-[20rem]/site:opacity-100">
         <CopyButton
           className="rounded-md border-none text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
           variant="ghost"

@@ -15,7 +15,7 @@ type JobItemProps = User["jobs"][number] | { title: string; company?: never }
 
 export function JobItem(job: JobItemProps) {
   return (
-    <IntroItem className="sm:col-span-2">
+    <IntroItem className="@min-[40rem]/site:col-span-2">
       <IntroItemIcon>{getJobIcon(job.title)}</IntroItemIcon>
 
       <IntroItemContent>
