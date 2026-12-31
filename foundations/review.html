@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMLEE 디자인 연구와 원본 목록</title>
+<style>
+@font-face{font-family:"Wanted Sans";src:url('./fonts/WantedSansVariable.woff2') format('woff2');font-weight:400 1000;font-display:swap}
+:root{color-scheme:light dark;--paper:#fff;--ink:#14171b;--sub:#525b67;--line:#d5dbe2;--link:#1358b9;--face:"Wanted Sans"}
+@media(prefers-color-scheme:dark){:root{--paper:#14171b;--ink:#f4f6f9;--sub:#b7bec9;--line:#3a424c;--link:#8fc0ff}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:1rem/1.72 var(--face);word-break:keep-all;overflow-wrap:anywhere}
+main,header,footer{max-width:53rem;margin:auto;padding-inline:clamp(1.25rem,5vw,3rem)}
+header,footer,nav{display:flex;justify-content:space-between;align-items:center;gap:.5rem 1.5rem;flex-wrap:wrap}
+header,footer{padding-block:1.2rem}
+header{border-bottom:1px solid var(--line)}
+header strong{font-size:1.1rem}
+a{color:var(--link);text-underline-offset:.23em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+nav a,header a,footer a{display:inline-flex;min-height:44px;align-items:center}
+nav{justify-content:flex-start;margin-top:1.2rem}
+h1,h2,h3,p,dl,dd,ul{margin:0}
+h1,h2,h3{line-height:1.25;letter-spacing:-.035em;text-wrap:balance}
+h1{font-size:clamp(2rem,5.8vw,3.4rem);margin:3.3rem 0 1rem;font-weight:800}
+h2{font-size:1.85rem;margin:4.5rem 0 1rem}
+h3{font-size:1.32rem;margin:2.7rem 0 1rem}
+small{font-size:.9rem;font-weight:500;letter-spacing:0;color:var(--sub);margin-left:.45rem}
+p+p{margin-top:.85rem}
+dl{border-top:2px solid var(--ink)}
+dl>div{display:grid;grid-template-columns:8.4rem minmax(0,1fr);gap:1rem;border-bottom:1px solid var(--line);padding:1rem 0}
+dt{font-weight:720}
+.refs{display:flex;flex-wrap:wrap;gap:.2rem 1rem;font-size:.91rem;margin-top:.25rem}
+.refs a{display:inline-flex;align-items:center;min-height:2.25rem}
+details>summary{cursor:pointer;min-height:44px;line-height:1.5;padding:.7rem 0}
+summary:hover{color:var(--link)}
+.group{border-top:1px solid var(--line)}
+.group>summary{font-weight:700;padding-block:1rem}
+ul{padding:0;list-style:none}
+.group>ul>li{padding:.85rem 0;border-top:1px solid var(--line)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem;align-items:baseline}
+code{font: .91rem/1.6 var(--face);color:var(--sub)}
+.examples summary{color:var(--link);font-size:.92rem}
+.examples ul{padding-left:1.25rem}
+.lead{font-size:1.1rem}
+.meta{margin-top:1rem;color:var(--sub);font-size:.94rem}
+footer{margin-top:3rem;border-top:1px solid var(--line)}
+@media(max-width:600px){dl>div,.item{grid-template-columns:minmax(0,1fr);gap:.3rem}h2{font-size:1.55rem}h3 small{display:block;margin:.25rem 0 0}header{gap:.3rem 1rem}nav{gap:.2rem 1rem}}
+@media print{details:not([open])>:not(summary){display:block}nav,header,footer{display:none}h3,dt{break-after:avoid}dl>div,li{break-inside:avoid}}
+</style>
+</head>
+<body id="top">
+<header><strong>SMLEE Foundations</strong><a href="./index.html">시안 비교로 돌아가기</a></header>
+<main>
+<h1>디자인 연구와 원본 목록</h1>
+<p class="lead">네 디자인 시스템의 공개 문서와 예제를 살펴봤어요. 아래에서 직접 조작해 본 결과와 현재 갤러리의 대표 항목, 연결 예제를 확인할 수 있어요.</p>
+<nav aria-label="문서 목차"><a href="#trials">브라우저 조작</a><a href="#compare">12가지 기준</a><a href="#inventory">원본 목록</a><a href="#scope">교체 범위</a></nav>
+<section id="trials">
+<h2>브라우저에서 직접 해 본 조작</h2>
+<p>Edge에서 버튼을 누르거나 키보드로 값을 바꾸고, 입력 전후와 전환 중의 상태를 확인했어요. 시간은 각 예제에서 관찰한 값이에요.</p>
+<dl><div><dt>인터랙션 실험실</dt><dd>더하기와 빼기를 차례로 눌렀어요. 22에서 23으로 바뀌는 중에는 두 숫자가 함께 보였고, 다시 22로 돌아왔어요. </dd></div>
+<div><dt>인터랙션 실험실</dt><dd>선택된 북마크를 두 번 눌렀어요. 첫 클릭에 선택이 풀렸고 두 번째 클릭에 다시 선택됐어요. </dd></div>
+<div><dt>역할 기반 설계</dt><dd>스페이스바를 두 번 눌러 켜진 스위치를 껐다가 켰어요. 첫 입력 직후 50ms와 150ms의 애니메이션이 함께 관찰됐어요. </dd></div>
+<div><dt>데스크톱 조판</dt><dd>스위치를 두 번 클릭했어요. 꺼짐에서 켜짐으로 바뀐 뒤 다시 꺼졌어요. 첫 클릭 직후 200ms 전환이 관찰됐어요. </dd></div>
+<div><dt>모바일 제품</dt><dd>더하기를 누르자 0에서 1로 바뀌었고, 빼기를 누르자 0으로 돌아왔어요. </dd></div>
+<div><dt>모바일 제품</dt><dd>오른쪽 방향키로 50에서 51로 올렸어요. 왼쪽 방향키를 누르자 50으로 돌아왔어요. </dd></div>
+<div><dt>모바일 제품</dt><dd>두 번째 항목의 글자를 클릭하자 선택 상태가 해제에서 선택으로 바뀌었어요. </dd></div></dl>
+</section>
+<section id="compare">
+<h2>문서와 예제 비교</h2>
+<p>문서의 관찰 내용과 시안의 제안을 구분했어요. 특정 예제에서만 확인한 값은 해당 예제의 이름과 함께 적었어요.</p>
+<nav aria-label="비교 기준"><a href="#topic-0">색상</a> <a href="#topic-1">타이포그래피</a> <a href="#topic-2">간격</a> <a href="#topic-3">모서리</a> <a href="#topic-4">깊이와 그림자</a> <a href="#topic-5">표면</a> <a href="#topic-6">아이콘</a> <a href="#topic-7">모션</a> <a href="#topic-8">인터랙션</a> <a href="#topic-9">정보 밀도</a> <a href="#topic-10">컴포넌트 구조</a> <a href="#topic-11">접근성</a></nav>
+
+<section class="topic" id="topic-0">
+<h3>색상 <small lang="en">Color</small></h3>
+<dl><div><dt>인터랙션 실험실</dt><dd>토글 예제는 밝은 화면과 어두운 화면에 각기 다른 파란색을 쓰고 꺼진 트랙에는 경계 색을 쓴다. </dd></div>
+<div><dt>역할 기반 설계</dt><dd>팔레트와 역할 색을 분리한다. 전경과 배경의 조합을 정해 테마가 바뀌어도 역할을 유지한다. </dd></div>
+<div><dt>데스크톱 조판</dt><dd>전경은 정보의 중요도에 따라 나누고, 배경과 표면에는 중첩 상황에 맞는 불투명 색을 둔다. </dd></div>
+<div><dt>모바일 제품</dt><dd>회색과 파란색 등 색상별로 50부터 900까지 단계를 둔다. 반투명 회색도 별도로 제공한다. </dd></div></dl>
+</section>
+
+<section class="topic" id="topic-1">
+<h3>타이포그래피 <small lang="en">Typography</small></h3>
+<dl><div><dt>인터랙션 실험실</dt><dd>탭 예제는 Pretendard Medium 14px에 행간 20px, 자간 −0.3px을 적용한다. </dd></div>
+<div><dt>역할 기반 설계</dt><dd>글자 크기와 행간, 굵기를 독립적으로 정의한다. 기본 글자 크기는 rem으로 사용자 설정을 따른다. </dd></div>
+<div><dt>데스크톱 조판</dt><dd>Pretendard JP 본문 16px의 행간은 일반 24px, 읽기용 26px이다. 자간은 모두 0.0057em이다. </dd></div>
+<div><dt>모바일 제품</dt><dd>일반 본문은 17px에 행간 25.5px이다. 네이티브 환경에서는 큰 글자 설정에 따라 크기가 바뀐다. </dd></div></dl>
+</section>
+
+<section class="topic" id="topic-2">
+<h3>간격 <small lang="en">Spacing</small></h3>
+<dl><div><dt>인터랙션 실험실</dt><dd>탭 예제는 두 탭 사이에 12px, 글자와 밑줄 사이에 4px을 둔다. </dd></div>
+<div><dt>역할 기반 설계</dt><dd>화면 가장자리와 콘텐츠 사이의 여백, 컴포넌트 안팎의 기본 간격을 용도에 따라 구분한다. </dd></div>
+<div><dt>데스크톱 조판</dt><dd>그리드는 8px을 기준으로 삼고 4px 배수의 간격을 권장한다. 시각 보정에는 2px이나 1px도 쓴다. </dd></div>
+<div><dt>모바일 제품</dt><dd>버튼 크기 비교 예제의 가로 간격은 8px이다. 문서에 표시된 큰 버튼의 안쪽 여백은 상하 15px, 좌우 28px이다. </dd></div></dl>
+</section>
+
+<section class="topic" id="topic-3">
+<h3>모서리 <small lang="en">Radius</small></h3>
+<dl><div><dt>인터랙션 실험실</dt><dd>토글 예제는 높이 28px에 반경 14px을 쓴다. 눌림 버튼 예제는 높이 56px에 반경 14px이다. </dd></div>
+<div><dt>역할 기반 설계</dt><dd>모서리를 2px부터 24px까지 여러 단계로 나눈다. 완전히 둥근 형태에는 별도 값을 둔다. </dd></div>
+<div><dt>데스크톱 조판</dt><dd>버튼 설계 페이지의 예제 CSS에서 최소 높이 48px인 버튼은 반경 14px 토큰을 참조한다. </dd></div>
+<div><dt>모바일 제품</dt><dd>버튼 문서의 예제 CSS에서 최소 높이 56px인 버튼은 모서리 반경 16px을 사용한다. </dd></div></dl>
+</section>
+
+<section class="topic" id="topic-4">
+<h3>깊이와 그림자 <small lang="en">Elevation</small></h3>
+<dl><div><dt>인터랙션 실험실</dt><dd>토글 예제에서 손잡이에만 아래로 2px 떨어진 그림자를 넣는다. 흐림은 6px, 불투명도는 20%다. </dd></div>
+<div><dt>역할 기반 설계</dt><dd>같은 층위의 목록이 상단 탐색 아래로 들어갈 때는 층위를 바꾸지 않고 선이나 그림자로 구분한다. </dd></div>
+<div><dt>데스크톱 조판</dt><dd>주변광과 직사광의 그림자를 겹친다. 일반 표면에는 아래쪽, 대화상자에는 사방으로 퍼지는 그림자를 쓴다. </dd></div>
+<div><dt>모바일 제품</dt><dd>배경과 떠 있는 표면에 각각 이름을 붙인다. 확인한 색상 문서에서는 그림자의 단계별 수치를 찾지 못했다. </dd></div></dl>
+</section>
+
+<section class="topic" id="topic-5">
+<h3>표면 <small lang="en">Surface</small></h3>
+<dl><div><dt>인터랙션 실험실</dt><dd>하단 탭 예제의 선택 표시는 정지하면 불투명한 면으로 남고 이동할 때는 아래 아이콘을 확대해 비춘다. </dd></div>
+<div><dt>역할 기반 설계</dt><dd>표면의 높낮이는 색, 그림자, 경계선으로 구분한다. 겹치는 요소의 역할에 따라 표현을 고른다. </dd></div>
+<div><dt>데스크톱 조판</dt><dd>다크 모드에서 모달 표면과 기본 배경을 다른 색으로 구분한다. 겹치는 경계선은 불투명 색을 쓴다. </dd></div>
+<div><dt>모바일 제품</dt><dd>밝은 테마의 기본 배경과 떠 있는 표면은 흰색이다. 회색 배경은 별도 색상 단계와 연결한다. </dd></div></dl>
+</section>
+
+<section class="topic" id="topic-6">
+<h3>아이콘 <small lang="en">Iconography</small></h3>
+<dl><div><dt>인터랙션 실험실</dt><dd>좋아요 예제는 32px 하트의 윤곽을 채워 선택 여부를 보여주고, 옆에 숫자를 함께 표시한다. </dd></div>
+<div><dt>역할 기반 설계</dt><dd>굵은 선과 단순한 형태를 사용한다. 아이콘 이름은 모양을 기준으로 짓고 검색용 정보는 따로 둔다. </dd></div>
+<div><dt>데스크톱 조판</dt><dd>아이콘 버튼은 24px을 기준으로 4px씩 크기를 조정한다. 배경이 없는 버튼은 인접 간격을 12px 이상 둔다. </dd></div>
+<div><dt>모바일 제품</dt><dd>목록 아이콘은 배경 없는 형태와 둥근 사각형, 카드형을 고를 수 있다. 아이콘 버튼에는 접근 가능한 이름이 필수다. </dd></div></dl>
+</section>
+
+<section class="topic" id="topic-7">
+<h3>모션 <small lang="en">Motion</small></h3>
+<dl><div><dt>인터랙션 실험실</dt><dd>탭 밑줄 양 끝은 동시에 출발해 앞쪽은 240ms, 뒤쪽은 440ms에 도착한다. 토글은 손잡이와 색의 시간을 나눈다. </dd></div>
+<div><dt>역할 기반 설계</dt><dd>버튼 클릭 같은 작은 동작은 200ms 이내로 둔다. 눌림에 따른 색 변화와 축소는 150ms로 맞춘다. </dd></div>
+<div><dt>데스크톱 조판</dt><dd>버튼 설계 페이지의 탭 CSS는 글자색 전환에 200ms를 쓴다. 공통 모션 단계는 확인하지 못했다. </dd></div>
+<div><dt>모바일 제품</dt><dd>버튼 예제 CSS의 글자색과 배경색 전환은 100ms다. 바텀 시트는 화면 아래에서 올라온다. </dd></div></dl>
+</section>
+
+<section class="topic" id="topic-8">
+<h3>인터랙션 <small lang="en">Interaction</small></h3>
+<dl><div><dt>인터랙션 실험실</dt><dd>좋아요를 누르면 숫자가 위로 굴러 한 칸 늘고, 다시 누르면 아래로 굴러 한 칸 줄어든다. </dd></div>
+<div><dt>역할 기반 설계</dt><dd>바텀 시트는 아래로 끌거나 바깥을 눌러 닫는다. 손잡이와 지정한 위치를 이용해 높이도 바꿀 수 있다. </dd></div>
+<div><dt>데스크톱 조판</dt><dd>버튼은 입력값이 유효할 때 활성화할 수 있다. 두 행동이 비슷한 경우 주요 행동을 오른쪽 아래에 둔다. </dd></div>
+<div><dt>모바일 제품</dt><dd>슬라이더를 끌어 값을 선택하고 중간값과 양 끝을 표시할 수 있다. 하단 버튼은 긴 화면에서도 접근할 수 있다. </dd></div></dl>
+</section>
+
+<section class="topic" id="topic-9">
+<h3>정보 밀도 <small lang="en">Information Density</small></h3>
+<dl><div><dt>인터랙션 실험실</dt><dd>탭 예제는 128×26px 안에 두 항목을 놓는다. 하단 탭은 260×52px에 아이콘 네 개를 배치한다. </dd></div>
+<div><dt>역할 기반 설계</dt><dd>낮은 밀도는 중앙 720px, 보통은 1040px을 쓴다. 높은 밀도에서는 화면 너비에 맞춰 영역을 늘린다. </dd></div>
+<div><dt>데스크톱 조판</dt><dd>데스크톱 기준 최대 너비는 여백 포함 1100px이다. 큰 화면에서는 1440px까지 확장한다. </dd></div>
+<div><dt>모바일 제품</dt><dd>막대가 12개를 넘으면 처음과 마지막 항목에만 축 라벨과 숫자 주석을 남겨 겹침을 줄인다. </dd></div></dl>
+</section>
+
+<section class="topic" id="topic-10">
+<h3>컴포넌트 구조 <small lang="en">Component Anatomy</small></h3>
+<dl><div><dt>인터랙션 실험실</dt><dd>토글 예제에는 트랙과 손잡이가 있다. 손잡이는 22px이고 트랙 가장자리에서 3px 떨어져 있다. </dd></div>
+<div><dt>역할 기반 설계</dt><dd>버튼은 컨테이너와 라벨, 선택 아이콘으로 구성한다. 입력 필드는 머리말, 입력부, 하단 안내로 구분한다. </dd></div>
+<div><dt>데스크톱 조판</dt><dd>버튼은 라벨과 앞뒤 아이콘을 조합한다. 뒤쪽 아이콘은 사용자가 다음 행동을 알아보도록 돕는다. </dd></div>
+<div><dt>모바일 제품</dt><dd>목록 한 줄은 왼쪽, 본문, 오른쪽으로 나뉜다. 왼쪽에는 아이콘이나 이미지, 본문에는 여러 줄의 텍스트를 둘 수 있다. </dd></div></dl>
+</section>
+
+<section class="topic" id="topic-11">
+<h3>접근성 <small lang="en">Accessibility</small></h3>
+<dl><div><dt>인터랙션 실험실</dt><dd>토글 예제 CSS는 aria-checked로 켜짐을 구분한다. 일부 모션에 동작 줄이기 규칙이 있지만 전체 적용 여부는 미확인이다. </dd></div>
+<div><dt>역할 기반 설계</dt><dd>본문 대비는 APCA Lc 75 이상을 기준으로 삼는다. 터치 영역은 44×44px 이상을 권장하고 제약이 있으면 24×24px 이상을 확보한다. </dd></div>
+<div><dt>데스크톱 조판</dt><dd>문서에서 주요 영역으로 건너뛰는 링크와 키보드 초점 표시용 CSS를 확인했다. 공통 대비 기준은 확인하지 못했다. </dd></div>
+<div><dt>모바일 제품</dt><dd>아이콘 버튼에는 aria-label을 지정한다. 버튼의 처리 중 상태는 aria-busy로, 토스트 알림은 aria-live로 전달한다. </dd></div></dl>
+</section>
+<h3>공통점과 차이</h3>
+<p>네 곳 모두 조작에 따른 변화를 색이나 위치로 보여줘요. 인터랙션 실험실은 숫자가 움직이는 방향이나 밑줄 양 끝의 도착 시각처럼 개별 동작의 표현을 세밀하게 다뤄요. 역할 기반 설계는 화면 밀도와 색의 역할을 분리해 여러 화면에 적용할 기준을 정해요.</p>
+<p>데스크톱 조판는 같은 크기의 본문도 읽는 상황에 맞춰 행간을 바꾸고, 반복되는 데스크톱 목록에는 작은 스위치를 권장해요. 모바일 제품은 좁은 화면에서도 주요 행동에 닿을 수 있도록 하단 버튼의 위치와 키보드가 올라온 상황을 함께 다뤄요.</p>
+
+</section>
+<section id="inventory">
+<h2>현재 갤러리의 대표 항목</h2>
+<p class="lead">컴포넌트 69개와 블록 39개를 기준으로 삼았어요. 화면 7개와 디자인 기준 6개는 별도 목록에 있어요. 분류를 열면 대표 항목의 이름과 주소 식별자, 연결 예제를 볼 수 있어요.</p>
+<p class="meta">원본과 원격 main에서 같은 커밋을 확인했어요. <code>6d73abdad1f00d5c0074b137640c166b8250a126</code></p>
+<nav aria-label="목록 분류"><a href="#component">컴포넌트</a> <a href="#block">블록</a> <a href="#screen">화면</a> <a href="#foundation">디자인 기준</a><a href="#checks">검증 시나리오</a></nav>
+
+<section id="component" class="inventory">
+<h3>컴포넌트 <small>69개</small></h3>
+<details class="group">
+<summary>누르기와 선택 <small>8개</small></summary>
+<ul><li><div class="item"><strong>Button</strong><code>button</code></div>
+<details class="examples"><summary>연결 예제 4개</summary><ul><li><code>button-group</code></li>
+<li><code>close-button</code></li>
+<li><code>copy-button</code></li>
+<li><code>pressable-feedback</code></li></ul></details></li>
+<li><div class="item"><strong>Toggle</strong><code>toggle-button</code></div>
+<details class="examples"><summary>연결 예제 2개</summary><ul><li><code>bookmark-button</code></li>
+<li><code>toggle-button-group</code></li></ul></details></li>
+<li><div class="item"><strong>Reaction</strong><code>emoji-reaction-button</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>emoji-picker</code></li></ul></details></li>
+<li><div class="item"><strong>Checkbox</strong><code>checkbox</code></div>
+<details class="examples"><summary>연결 예제 2개</summary><ul><li><code>checkbox-group</code></li>
+<li><code>checkbox-button-group</code></li></ul></details></li>
+<li><div class="item"><strong>RadioGroup</strong><code>radio-group</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>radio-button-group</code></li></ul></details></li>
+<li><div class="item"><strong>Switch</strong><code>switch</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>cell-switch</code></li></ul></details></li>
+<li><div class="item"><strong>Slider</strong><code>slider</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>cell-slider</code></li></ul></details></li>
+<li><div class="item"><strong>Rating</strong><code>rating</code></div>
+</li></ul>
+</details>
+<details class="group">
+<summary>입력과 편집 <small>12개</small></summary>
+<ul><li><div class="item"><strong>Field</strong><code>fieldset</code></div>
+<details class="examples"><summary>연결 예제 4개</summary><ul><li><code>description</code></li>
+<li><code>field-error</code></li>
+<li><code>label</code></li>
+<li><code>error-message</code></li></ul></details></li>
+<li><div class="item"><strong>Input</strong><code>input</code></div>
+<details class="examples"><summary>연결 예제 3개</summary><ul><li><code>input-group</code></li>
+<li><code>text-area</code></li>
+<li><code>text-field</code></li></ul></details></li>
+<li><div class="item"><strong>SearchField</strong><code>search-field</code></div>
+</li>
+<li><div class="item"><strong>NumberField</strong><code>number-field</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>number-stepper</code></li></ul></details></li>
+<li><div class="item"><strong>InputOTP</strong><code>input-otp</code></div>
+</li>
+<li><div class="item"><strong>Select</strong><code>select</code></div>
+<details class="examples"><summary>연결 예제 3개</summary><ul><li><code>native-select</code></li>
+<li><code>inline-select</code></li>
+<li><code>cell-select</code></li></ul></details></li>
+<li><div class="item"><strong>ListBox</strong><code>list-box</code></div>
+</li>
+<li><div class="item"><strong>ComboBox</strong><code>combo-box</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>autocomplete</code></li></ul></details></li>
+<li><div class="item"><strong>TagGroup</strong><code>tag-group</code></div>
+</li>
+<li><div class="item"><strong>DropZone</strong><code>drop-zone</code></div>
+</li>
+<li><div class="item"><strong>RichTextEditor</strong><code>rich-text-editor</code></div>
+</li>
+<li><div class="item"><strong>ColorPicker</strong><code>color-picker</code></div>
+<details class="examples"><summary>연결 예제 6개</summary><ul><li><code>color-area</code></li>
+<li><code>color-field</code></li>
+<li><code>color-slider</code></li>
+<li><code>color-swatch</code></li>
+<li><code>color-swatch-picker</code></li>
+<li><code>cell-color-picker</code></li></ul></details></li></ul>
+</details>
+<details class="group">
+<summary>시간과 이동 <small>12개</small></summary>
+<ul><li><div class="item"><strong>Calendar</strong><code>calendar</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>range-calendar</code></li></ul></details></li>
+<li><div class="item"><strong>DatePicker</strong><code>date-picker</code></div>
+<details class="examples"><summary>연결 예제 2개</summary><ul><li><code>date-field</code></li>
+<li><code>date-range-picker</code></li></ul></details></li>
+<li><div class="item"><strong>TimeField</strong><code>time-field</code></div>
+</li>
+<li><div class="item"><strong>BottomTab</strong><code>bottom-tab</code></div>
+</li>
+<li><div class="item"><strong>Segment</strong><code>segment</code></div>
+</li>
+<li><div class="item"><strong>Tabs</strong><code>tabs</code></div>
+</li>
+<li><div class="item"><strong>Breadcrumbs</strong><code>breadcrumbs</code></div>
+</li>
+<li><div class="item"><strong>Pagination</strong><code>pagination</code></div>
+</li>
+<li><div class="item"><strong>Stepper</strong><code>stepper</code></div>
+</li>
+<li><div class="item"><strong>Accordion</strong><code>accordion</code></div>
+<details class="examples"><summary>연결 예제 2개</summary><ul><li><code>disclosure</code></li>
+<li><code>disclosure-group</code></li></ul></details></li>
+<li><div class="item"><strong>Link</strong><code>link</code></div>
+</li>
+<li><div class="item"><strong>Command</strong><code>command</code></div>
+</li></ul>
+</details>
+<details class="group">
+<summary>오버레이와 피드백 <small>11개</small></summary>
+<ul><li><div class="item"><strong>Menu</strong><code>dropdown</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>context-menu</code></li></ul></details></li>
+<li><div class="item"><strong>Dialog</strong><code>modal</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>alert-dialog</code></li></ul></details></li>
+<li><div class="item"><strong>Sheet</strong><code>sheet</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>drawer</code></li></ul></details></li>
+<li><div class="item"><strong>Popover</strong><code>popover</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>hover-card</code></li></ul></details></li>
+<li><div class="item"><strong>Tooltip</strong><code>tooltip</code></div>
+</li>
+<li><div class="item"><strong>Toast</strong><code>toast</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>check-result</code></li></ul></details></li>
+<li><div class="item"><strong>Alert</strong><code>alert</code></div>
+</li>
+<li><div class="item"><strong>Progress</strong><code>progress-bar</code></div>
+<details class="examples"><summary>연결 예제 2개</summary><ul><li><code>progress-circle</code></li>
+<li><code>progress-ring</code></li></ul></details></li>
+<li><div class="item"><strong>Meter</strong><code>meter</code></div>
+</li>
+<li><div class="item"><strong>Loading</strong><code>skeleton</code></div>
+<details class="examples"><summary>연결 예제 3개</summary><ul><li><code>spinner</code></li>
+<li><code>loader</code></li>
+<li><code>chat-loader</code></li></ul></details></li>
+<li><div class="item"><strong>EmptyState</strong><code>empty-state</code></div>
+</li></ul>
+</details>
+<details class="group">
+<summary>콘텐츠와 도구 <small>10개</small></summary>
+<ul><li><div class="item"><strong>Card</strong><code>card</code></div>
+<details class="examples"><summary>연결 예제 2개</summary><ul><li><code>item-card</code></li>
+<li><code>item-card-group</code></li></ul></details></li>
+<li><div class="item"><strong>Resizable</strong><code>resizable</code></div>
+</li>
+<li><div class="item"><strong>Toolbar</strong><code>toolbar</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>action-bar</code></li></ul></details></li>
+<li><div class="item"><strong>Avatar</strong><code>avatar</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>avatar-group</code></li></ul></details></li>
+<li><div class="item"><strong>Badge</strong><code>badge</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>chip</code></li></ul></details></li>
+<li><div class="item"><strong>Carousel</strong><code>carousel</code></div>
+</li>
+<li><div class="item"><strong>ListView</strong><code>list-view</code></div>
+</li>
+<li><div class="item"><strong>FileTree</strong><code>file-tree</code></div>
+</li>
+<li><div class="item"><strong>Map</strong><code>map</code></div>
+</li>
+<li><div class="item"><strong>Timeline</strong><code>timeline</code></div>
+</li></ul>
+</details>
+<details class="group">
+<summary>숫자와 데이터 <small>9개</small></summary>
+<ul><li><div class="item"><strong>NumberDisplay</strong><code>number-value</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>number-roll</code></li></ul></details></li>
+<li><div class="item"><strong>KPI</strong><code>kpi</code></div>
+<details class="examples"><summary>연결 예제 2개</summary><ul><li><code>kpi-group</code></li>
+<li><code>trend-chip</code></li></ul></details></li>
+<li><div class="item"><strong>Table</strong><code>table</code></div>
+</li>
+<li><div class="item"><strong>DataGrid</strong><code>data-grid</code></div>
+</li>
+<li><div class="item"><strong>TrendChart</strong><code>line-chart</code></div>
+<details class="examples"><summary>연결 예제 3개</summary><ul><li><code>area-chart</code></li>
+<li><code>composed-chart</code></li>
+<li><code>chart-tooltip</code></li></ul></details></li>
+<li><div class="item"><strong>BarChart</strong><code>bar-chart</code></div>
+</li>
+<li><div class="item"><strong>ShareChart</strong><code>pie-chart</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>radial-chart</code></li></ul></details></li>
+<li><div class="item"><strong>RadarChart</strong><code>radar-chart</code></div>
+</li>
+<li><div class="item"><strong>ContributionMap</strong><code>github-contributions</code></div>
+</li></ul>
+</details>
+<details class="group">
+<summary>대화와 미디어 <small>7개</small></summary>
+<ul><li><div class="item"><strong>AgentProgress</strong><code>agent-progress</code></div>
+<details class="examples"><summary>연결 예제 2개</summary><ul><li><code>chain-of-thought</code></li>
+<li><code>reasoning</code></li></ul></details></li>
+<li><div class="item"><strong>ChatMessage</strong><code>chat-message</code></div>
+<details class="examples"><summary>연결 예제 3개</summary><ul><li><code>chat-message-actions</code></li>
+<li><code>chat-source</code></li>
+<li><code>chat-tool</code></li></ul></details></li>
+<li><div class="item"><strong>Markdown</strong><code>markdown</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>code-block</code></li></ul></details></li>
+<li><div class="item"><strong>PromptInput</strong><code>prompt-input</code></div>
+<details class="examples"><summary>연결 예제 3개</summary><ul><li><code>chat-attachment</code></li>
+<li><code>model-selector</code></li>
+<li><code>prompt-suggestion</code></li></ul></details></li>
+<li><div class="item"><strong>ResponseStatus</strong><code>streaming-text</code></div>
+<details class="examples"><summary>연결 예제 2개</summary><ul><li><code>text-shimmer</code></li>
+<li><code>thinking-indicator</code></li></ul></details></li>
+<li><div class="item"><strong>AudioPlayer</strong><code>audio-player</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>waveform</code></li></ul></details></li>
+<li><div class="item"><strong>SpeechInput</strong><code>speech-input</code></div>
+<details class="examples"><summary>연결 예제 2개</summary><ul><li><code>mic-selector</code></li>
+<li><code>voice-visualizer</code></li></ul></details></li></ul>
+</details>
+</section>
+
+<section id="block" class="inventory">
+<h3>블록 <small>39개</small></h3>
+<details class="group">
+<summary>계정과 시작 <small>7개</small></summary>
+<ul><li><div class="item"><strong>로그인</strong><code>block-sign-in</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>block-reset-password</code></li></ul></details></li>
+<li><div class="item"><strong>회원가입</strong><code>block-sign-up</code></div>
+</li>
+<li><div class="item"><strong>인증 코드</strong><code>block-verify-code</code></div>
+</li>
+<li><div class="item"><strong>재인증</strong><code>block-reauth</code></div>
+</li>
+<li><div class="item"><strong>작업실 만들기</strong><code>block-create-workspace</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>block-invite-team</code></li></ul></details></li>
+<li><div class="item"><strong>관심 주제</strong><code>block-interests</code></div>
+</li>
+<li><div class="item"><strong>시작 체크리스트</strong><code>block-checklist</code></div>
+</li></ul>
+</details>
+<details class="group">
+<summary>프로필과 관리 <small>9개</small></summary>
+<ul><li><div class="item"><strong>프로필 편집</strong><code>block-edit-profile</code></div>
+<details class="examples"><summary>연결 예제 3개</summary><ul><li><code>block-profile-photo</code></li>
+<li><code>block-public-profile</code></li>
+<li><code>form</code></li></ul></details></li>
+<li><div class="item"><strong>연락처</strong><code>block-contacts</code></div>
+</li>
+<li><div class="item"><strong>알림 설정</strong><code>block-notifications</code></div>
+</li>
+<li><div class="item"><strong>화면 설정</strong><code>block-appearance</code></div>
+</li>
+<li><div class="item"><strong>로그인 기기</strong><code>block-devices</code></div>
+</li>
+<li><div class="item"><strong>서비스 연결</strong><code>block-integrations</code></div>
+</li>
+<li><div class="item"><strong>작업실 삭제</strong><code>block-delete-workspace</code></div>
+</li>
+<li><div class="item"><strong>멤버 관리</strong><code>block-members</code></div>
+</li>
+<li><div class="item"><strong>공유 권한</strong><code>block-sharing</code></div>
+</li></ul>
+</details>
+<details class="group">
+<summary>일정과 제출 <small>6개</small></summary>
+<ul><li><div class="item"><strong>예약 시간</strong><code>block-booking</code></div>
+</li>
+<li><div class="item"><strong>하루 일정</strong><code>block-schedule</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>agenda</code></li></ul></details></li>
+<li><div class="item"><strong>주소 찾기</strong><code>block-address</code></div>
+</li>
+<li><div class="item"><strong>신청서</strong><code>block-application</code></div>
+</li>
+<li><div class="item"><strong>파일 제출</strong><code>block-file-submit</code></div>
+</li>
+<li><div class="item"><strong>데이터 가져오기</strong><code>block-import-data</code></div>
+</li></ul>
+</details>
+<details class="group">
+<summary>기록과 협업 <small>6개</small></summary>
+<ul><li><div class="item"><strong>기록 필터</strong><code>block-conditions</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>block-saved-filters</code></li></ul></details></li>
+<li><div class="item"><strong>목표 달성</strong><code>block-goal</code></div>
+</li>
+<li><div class="item"><strong>유입 경로</strong><code>block-acquisition</code></div>
+</li>
+<li><div class="item"><strong>전환 과정</strong><code>block-funnel</code></div>
+</li>
+<li><div class="item"><strong>댓글 스레드</strong><code>block-comments</code></div>
+</li>
+<li><div class="item"><strong>알림함</strong><code>block-inbox</code></div>
+<details class="examples"><summary>연결 예제 2개</summary><ul><li><code>block-section-nav</code></li>
+<li><code>navbar</code></li></ul></details></li></ul>
+</details>
+<details class="group">
+<summary>AI 작업 <small>5개</small></summary>
+<ul><li><div class="item"><strong>질문 작성</strong><code>block-composer</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>block-voice-query</code></li></ul></details></li>
+<li><div class="item"><strong>도구 실행</strong><code>block-execution</code></div>
+<details class="examples"><summary>연결 예제 2개</summary><ul><li><code>block-tool-history</code></li>
+<li><code>approval-card</code></li></ul></details></li>
+<li><div class="item"><strong>인용 답변</strong><code>block-cited-answer</code></div>
+</li>
+<li><div class="item"><strong>답변 비교</strong><code>block-answer-comparison</code></div>
+</li>
+<li><div class="item"><strong>초안 검토</strong><code>block-draft-review</code></div>
+</li></ul>
+</details>
+<details class="group">
+<summary>요금과 지원 <small>6개</small></summary>
+<ul><li><div class="item"><strong>요금제 선택</strong><code>block-plans</code></div>
+</li>
+<li><div class="item"><strong>결제 수단</strong><code>block-payment-methods</code></div>
+</li>
+<li><div class="item"><strong>청구 내역</strong><code>block-invoices</code></div>
+</li>
+<li><div class="item"><strong>사용량 알림</strong><code>block-usage-limit</code></div>
+</li>
+<li><div class="item"><strong>서비스 상태</strong><code>block-service-status</code></div>
+</li>
+<li><div class="item"><strong>의견 보내기</strong><code>block-feedback</code></div>
+</li></ul>
+</details>
+</section>
+
+<section id="screen" class="inventory">
+<h3>화면 <small>7개</small></h3>
+<details class="group">
+<summary>화면 <small>7개</small></summary>
+<ul><li><div class="item"><strong>작업실</strong><code>block-sidebar</code></div>
+<details class="examples"><summary>연결 예제 4개</summary><ul><li><code>block-workspace-switcher</code></li>
+<li><code>block-quick-command</code></li>
+<li><code>sidebar</code></li>
+<li><code>app-layout</code></li></ul></details></li>
+<li><div class="item"><strong>자료 탐색기</strong><code>block-file-explorer</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>block-breadcrumbs</code></li></ul></details></li>
+<li><div class="item"><strong>기록 관리</strong><code>block-records</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>block-first-record</code></li></ul></details></li>
+<li><div class="item"><strong>편집과 복원</strong><code>block-notes</code></div>
+<details class="examples"><summary>연결 예제 2개</summary><ul><li><code>block-history</code></li>
+<li><code>block-save-conflict</code></li></ul></details></li>
+<li><div class="item"><strong>할 일과 보드</strong><code>block-tasks</code></div>
+<details class="examples"><summary>연결 예제 2개</summary><ul><li><code>kanban</code></li>
+<li><code>block-task-board</code></li></ul></details></li>
+<li><div class="item"><strong>활동 분석</strong><code>block-analytics</code></div>
+<details class="examples"><summary>연결 예제 3개</summary><ul><li><code>scenario-dashboard</code></li>
+<li><code>block-comparison</code></li>
+<li><code>widget</code></li></ul></details></li>
+<li><div class="item"><strong>대화 작업실</strong><code>block-conversations</code></div>
+<details class="examples"><summary>연결 예제 3개</summary><ul><li><code>scenario-assistant</code></li>
+<li><code>chat-conversation</code></li>
+<li><code>chat-list-view</code></li></ul></details></li></ul>
+</details>
+</section>
+
+<section id="foundation" class="inventory">
+<h3>디자인 기준 <small>6개</small></h3>
+<details class="group">
+<summary>디자인 기준 <small>6개</small></summary>
+<ul><li><div class="item"><strong>문자와 단축키</strong><code>typography</code></div>
+<details class="examples"><summary>연결 예제 2개</summary><ul><li><code>kbd</code></li>
+<li><code>middle-truncation</code></li></ul></details></li>
+<li><div class="item"><strong>면과 구분</strong><code>surface</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>separator</code></li></ul></details></li>
+<li><div class="item"><strong>아이콘 전환</strong><code>chevrons-up-down-icon</code></div>
+<details class="examples"><summary>연결 예제 1개</summary><ul><li><code>icon-swap</code></li></ul></details></li>
+<li><div class="item"><strong>움직이는 글자</strong><code>text-flip</code></div>
+<details class="examples"><summary>연결 예제 3개</summary><ul><li><code>text-reveal</code></li>
+<li><code>text-typing</code></li>
+<li><code>marquee</code></li></ul></details></li>
+<li><div class="item"><strong>표면의 반응</strong><code>flip-card</code></div>
+<details class="examples"><summary>연결 예제 3개</summary><ul><li><code>holo-card</code></li>
+<li><code>dot-grid-spotlight</code></li>
+<li><code>haptic</code></li></ul></details></li>
+<li><div class="item"><strong>스크롤과 읽기</strong><code>scroll-header</code></div>
+<details class="examples"><summary>연결 예제 3개</summary><ul><li><code>floating-toc</code></li>
+<li><code>scroll-reveal</code></li>
+<li><code>scroll-shadow</code></li></ul></details></li></ul>
+</details>
+</section>
+<section id="checks"><h3>검증 시나리오 <small>5개</small></h3>
+<ul><li><code>scenario-account</code></li><li><code>scenario-preferences</code></li><li><code>scenario-save</code></li><li><code>scenario-motion</code></li><li><code>scenario-feedback</code></li></ul></section>
+<h3>집계 근거</h3>
+<p>대표 항목 121개, 연결 예제 112개, 검증 시나리오 5개의 식별자가 모두 달라요. 전체 238개를 대조했어요. 원본 카탈로그 157개와 블록 데이터 62개에는 연결 예제도 들어 있어요. 문서에서 불러오는 대표 항목도 있어요. 예를 들어 <code>github-contributions</code>는 문서 목록에서 가져와요.</p>
+<p class="meta">기준 파일은 <code>src/features/system/data/collections.ts</code>예요. <code>groups.ts</code> 238행에서 컴포넌트를 고르고, <code>showcase.ts</code> 669행에서 블록을 구성해요. 실제 갤러리는 <code>gallery/index.tsx</code> 212행에서 이 블록 목록을 사용해요. <code>data/example-groups.test.ts</code> 79행부터 대표 항목과 예제 연결을 검증해요.</p>
+</section>
+<section id="scope">
+<h2>교체 범위와 유지할 기능</h2>
+<h3>새로 설계할 영역</h3><p>아래 11개 항목을 모두 새 설계에서 제외했어요. 예전 Props와 구조도 승계하지 않아요. 실제 제거는 두 차례 승인 이후에 백업부터 진행해요.</p><ol><li>기존 자체 제작 컴포넌트의 구현 코드</li><li>기존 블록의 구현 코드</li><li>기존 디자인 시스템과 디자인 토큰</li><li>기존 컴포넌트 스타일과 CSS</li><li>기존 레이아웃 및 시각적 구성</li><li>기존 애니메이션과 인터랙션 구현</li><li>기존 컴포넌트 예제와 시연 방식</li><li>기존 갤러리 및 상세 화면의 디자인</li><li>기존 디자인 시스템 전용 공통 유틸리티와 스타일 추상화</li><li>기존 디자인을 전제로 작성된 테스트와 시각적 기준</li><li>기존 디자인 시스템 문서와 불필요한 레거시 구현</li></ol>
+<p>자체 컴포넌트와 블록, 전용 스타일과 토큰, 동작, 갤러리와 상세 화면, 시연 코드 및 기존 시각 기준을 교체 대상으로 분류했어요. 전용 영역이 있는 상위 경로는 <code>src/components</code>, <code>src/features/system</code>, <code>src/styles</code> 및 <code>design-system</code>이에요.</p>
+<h3>유지할 영역</h3>
+<p>대표 항목의 목적과 분류, 예제 탐색, 공개 주소, 검색 및 설치 기능을 유지해요. 포트폴리오, 블로그, 이력서와 설치된 외부 UI 원본도 보존해요. 공용 스타일과 레지스트리는 사용처를 확인해 시스템 전용 부분만 교체 대상으로 삼아요.</p>
+<h3>독립적인 구축 방식</h3>
+<p>독립 시안은 프로젝트의 foundations 폴더에 두고, 외부 자료의 출처와 검토 원본은 따로 관리해요. 이후 승인된 방향에 맞춰 독립적으로 새 구현을 만들고, 대표 항목과 예제 연결을 기준으로 기능을 비교해요. 기존 사용처와 공개 경로를 검증한 뒤 교체하는 순서예요.</p>
+</section>
+</main>
+<footer><a href="#top">맨 위로</a><a href="./index.html">시안 비교로 돌아가기</a></footer>
+</body></html>
