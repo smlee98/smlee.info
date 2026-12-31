@@ -2,9 +2,9 @@
 
 [설계 목록](./README.md) · [전체 단계와 승인 조건](../../renewal.md)
 
-현재 2단계에서는 [컴포넌트 목록](/components)에서 미리보기를 조작하고, 상세 화면에서 사용 예시와 코드를 확인해요. **기본 조작부터 오버레이까지 여섯 그룹의 화면 28개를 확인했어요.**
+현재 2단계에서는 [컴포넌트 목록](/components)에서 미리보기를 조작하고, 상세 화면에서 사용 예시와 코드를 확인해요. **기본 조작부터 정보 표현까지 일곱 그룹의 화면 35개를 확인했어요.**
 
-정보 표현 7개를 검토하고 있어요. 전체 69개 중 34개 화면을 더 준비할 예정이에요. 여러 줄 입력인 `text-area`는 기존 `input`의 하위 예시예요. 한 줄 입력과 편집 방식이 달라 별도 화면으로 분리했어요. Link는 Button 상세의 링크 예시로 함께 살펴봐요. 현재 **35개 화면**을 볼 수 있고, 전체 계획은 **69개 컴포넌트, 69개 화면**이에요.
+도구와 반응 5개를 검토하고 있어요. 전체 69개 중 29개 화면을 더 준비할 예정이에요. 여러 줄 입력인 `text-area`는 기존 `input`의 하위 예시예요. 한 줄 입력과 편집 방식이 달라 별도 화면으로 분리했어요. Link는 Button 상세의 링크 예시로 함께 살펴봐요. 현재 **40개 화면**을 볼 수 있고, 전체 계획은 **69개 컴포넌트, 69개 화면**이에요.
 
 ## 그룹별로 확인해요
 
@@ -16,7 +16,8 @@
 - **탐색**에서는 [탭](./components/tabs.md), [하단 탭](./components/bottom-tab.md), [경로 표시](./components/breadcrumbs.md), [페이지 이동](./components/pagination.md), [단계 표시](./components/stepper.md), [아코디언](./components/accordion.md), [명령 메뉴](./components/command.md)를 확인했어요.
 - **피드백**에서는 [토스트](./components/toast.md), [알림](./components/alert.md), [진행률](./components/progress-bar.md), [측정값](./components/meter.md), [스켈레톤](./components/skeleton.md), [빈 상태](./components/empty-state.md)를 확인했어요.
 - **[오버레이](/components?q=오버레이)**에서는 [모달](./components/modal.md) · [시트](./components/sheet.md) · [드롭다운](./components/dropdown.md) · [팝오버](./components/popover.md) · [툴팁](./components/tooltip.md)의 열기와 닫기, 초점 복귀를 확인했어요.
-- **[정보 표현](/components?q=정보%20표현)**에서는 [아바타](./components/avatar.md) · [배지](./components/badge.md) · [카드](./components/card.md) · [목록](./components/list-view.md) · [타임라인](./components/timeline.md) · [캐러셀](./components/carousel.md) · [파일 트리](./components/file-tree.md)의 표시 방식과 선택 동작을 살펴봐요.
+- **[정보 표현](/components?q=정보%20표현)**에서는 [아바타](./components/avatar.md) · [배지](./components/badge.md) · [카드](./components/card.md) · [목록](./components/list-view.md) · [타임라인](./components/timeline.md) · [캐러셀](./components/carousel.md) · [파일 트리](./components/file-tree.md)의 표시 방식과 선택 동작을 확인했어요.
+- **[도구와 반응](/components?q=도구와%20반응)**에서는 [토글 버튼](./components/toggle-button.md) · [이모지 반응 버튼](./components/emoji-reaction-button.md) · [별점](./components/rating.md) · [도구 모음](./components/toolbar.md) · [크기 조절](./components/resizable.md)의 입력과 상태 변화를 확인해요.
 
 ## 13개 그룹
 
@@ -30,8 +31,8 @@
 | 04   | 탐색          | `tabs` · `bottom-tab` · `breadcrumbs` · `pagination` · `stepper` · `accordion` · `command`                                                |       7 | 확인 완료 |
 | 05   | 피드백        | `toast` · `alert` · `progress-bar` · `meter` · `skeleton` · `empty-state`                                                                 |       6 | 확인 완료 |
 | 06   | 오버레이      | `modal` · `sheet` · `dropdown` · `popover` · `tooltip`                                                                                    |       5 | 확인 완료 |
-| 07   | 정보 표현     | `avatar` · `badge` · `card` · `list-view` · `timeline` · `carousel` · `file-tree`                                                         |       7 | 검토 중   |
-| 08   | 도구와 반응   | `toggle-button` · `emoji-reaction-button` · `rating` · `toolbar` · `resizable`                                                            |       5 | 제안      |
+| 07   | 정보 표현     | `avatar` · `badge` · `card` · `list-view` · `timeline` · `carousel` · `file-tree`                                                         |       7 | 확인 완료 |
+| 08   | 도구와 반응   | `toggle-button` · `emoji-reaction-button` · `rating` · `toolbar` · `resizable`                                                            |       5 | 검토 중   |
 | 09   | 폼과 편집     | `fieldset` · `search-field` · `number-field` · `list-box` · `combo-box` · `tag-group` · `drop-zone` · `color-picker` · `rich-text-editor` |       9 | 제안      |
 | 10   | 날짜와 시간   | `calendar` · `date-picker` · `time-field`                                                                                                 |       3 | 제안      |
 | 11   | 숫자와 표     | `number-value` · `kpi` · `table` · `data-grid`                                                                                            |       4 | 제안      |

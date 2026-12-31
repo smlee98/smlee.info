@@ -41,6 +41,24 @@ export function redirectLegacy(path: string): never {
       redirect(`${catalog[owner].href}#${section}`)
     }
   }
+  if (/^\/components\/(?:view\/)?toggle-button-group$/.test(path)) {
+    redirect(`${catalog.segment.href}#example`)
+  }
+  const tools = path.match(
+    /^\/components\/(?:view\/)?(bookmark-button|emoji-picker|action-bar)$/
+  )
+  if (tools) {
+    const owner = entries.find(({ slug }) => slug === tools[1])?.owner
+    if (owner && isComponentId(owner)) {
+      const section =
+        tools[1] === "bookmark-button"
+          ? "example"
+          : tools[1] === "action-bar"
+            ? "navigation"
+            : "usage"
+      redirect(`${catalog[owner].href}#${section}`)
+    }
+  }
   if (!retired.has(path)) notFound()
   redirect("/components")
 }

@@ -51,9 +51,15 @@ import { AlertExamples, ToastExamples } from "./notice-examples"
 import styles from "./page.module.css"
 import { ModalExamples, SheetExamples } from "./panel-examples"
 import { BreadcrumbsExamples, PaginationExamples } from "./path-examples"
+import { RatingExamples } from "./rating-examples"
+import {
+  EmojiReactionButtonExamples,
+  ToggleButtonExamples,
+} from "./reaction-examples"
 import { SliderExamples, SwitchExamples } from "./settings-examples"
 import { StepperExamples } from "./stepper-examples"
 import { BottomTabExamples, TabsExamples } from "./tab-examples"
+import { ResizableExamples, ToolbarExamples } from "./tool-examples"
 
 const root = {
   title: "컴포넌트",
@@ -276,6 +282,35 @@ const sections = {
     { id: "navigation", title: "빈 폴더와 접근 제한" },
     inputSection,
   ],
+  "toggle-button": [
+    { id: "example", title: "선택과 해제" },
+    { id: "navigation", title: "비활성 상태" },
+    inputSection,
+  ],
+  "emoji-reaction-button": [
+    { id: "example", title: "반응 남기기" },
+    { id: "usage", title: "반응 추가" },
+    { id: "navigation", title: "반응 취소" },
+    inputSection,
+  ],
+  rating: [
+    { id: "example", title: "별점 선택" },
+    { id: "usage", title: "평균 별점" },
+    { id: "navigation", title: "다시 평가하기" },
+    inputSection,
+  ],
+  toolbar: [
+    { id: "example", title: "글자 서식" },
+    { id: "usage", title: "문단 정렬" },
+    { id: "navigation", title: "실행 취소와 다시 실행" },
+    inputSection,
+  ],
+  resizable: [
+    { id: "example", title: "가로 분할" },
+    { id: "usage", title: "세로 분할" },
+    { id: "navigation", title: "기본 크기로 복원" },
+    inputSection,
+  ],
 }
 
 const feedbackIds = new Set<ComponentId>(
@@ -283,6 +318,10 @@ const feedbackIds = new Set<ComponentId>(
 )
 const informationIds = new Set<ComponentId>(
   componentGroups.find(({ title }) => title === "정보 표현")?.ids
+)
+
+const toolIds = new Set<ComponentId>(
+  componentGroups.find(({ title }) => title === "도구와 반응")?.ids
 )
 
 const groups = componentGroups.map(({ title, ids }) => ({
@@ -504,6 +543,36 @@ const usage = {
       "위아래 방향키로 항목을 이동하고 좌우 방향키로 폴더를 접거나 펼쳐요. Enter로 파일을 선택해요.",
     guide: documents.accessibility,
   },
+  "toggle-button": {
+    Examples: ToggleButtonExamples,
+    input:
+      "버튼을 누르거나 Enter나 Space로 선택을 바꿔요. 비활성 상태에서는 선택을 바꿀 수 없어요.",
+    guide: documents.state,
+  },
+  "emoji-reaction-button": {
+    Examples: EmojiReactionButtonExamples,
+    input:
+      "반응을 누르거나 Tab으로 이동해 Enter를 눌러요. 같은 반응을 다시 누르면 취소돼요.",
+    guide: documents.state,
+  },
+  rating: {
+    Examples: RatingExamples,
+    input:
+      "별의 왼쪽은 반 점, 오른쪽은 한 점까지 채워요. 방향키로 0.5점씩 바꾸고 Home으로 0.5점, End로 5점을 선택해요.",
+    guide: documents.state,
+  },
+  toolbar: {
+    Examples: ToolbarExamples,
+    input:
+      "Tab으로 도구 모음에 들어가고 방향키로 이동해요. 원하는 도구를 누르거나 Enter로 실행해요.",
+    guide: documents.accessibility,
+  },
+  resizable: {
+    Examples: ResizableExamples,
+    input:
+      "경계선을 끌거나 방향키를 눌러 크기를 바꿔요. 끌다가 Esc를 누르면 원래 크기로 돌아가요.",
+    guide: documents.accessibility,
+  },
 }
 
 function normalize(text: string) {
@@ -569,6 +638,7 @@ function Gallery({ query = "" }: { query?: string }) {
               className={styles.preview}
               data-feedback={feedbackIds.has(id) || undefined}
               data-information={informationIds.has(id) || undefined}
+              data-tools={toolIds.has(id) || undefined}
             >
               <Demo id={id} />
             </div>

@@ -34,13 +34,13 @@
 | 컴포넌트                                                                             | 제안                                                                                   |
 | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
 | [button](../../src/features/smlee/examples/button.tsx)                               | 저장·처리·완료는 버튼 면과 글자, 기호로 구분해요.                                      |
-| [toggle-button](../../src/features/smlee/examples/toggle-button.tsx)                 | 선택 유지 여부를 아이콘 채움과 눌린 상태로 표시해요.                                   |
-| [emoji-reaction-button](../../src/features/smlee/examples/emoji-reaction-button.tsx) | 선택한 이모지와 반응 수를 함께 읽을 수 있게 해요.                                      |
+| [toggle-button](../../src/features/smlee/examples/toggle-button.tsx)                 | 북마크를 저장하면 아이콘을 채워 선택 상태를 표시해요.                                  |
+| [emoji-reaction-button](../../src/features/smlee/examples/emoji-reaction-button.tsx) | 내가 선택한 반응은 테두리로 구분하고 반응 수를 함께 보여줘요.                          |
 | [checkbox](../../src/features/smlee/examples/checkbox.tsx)                           | 체크 표시와 일부 선택 표시를 또렷하게 유지해요.                                        |
 | [radio-group](../../src/features/smlee/examples/radio-group.tsx)                     | 선택한 항목 안의 점으로 한 가지 선택을 표시해요.                                       |
 | [switch](../../src/features/smlee/examples/switch.tsx)                               | **비교 화면에서 확인했어요.** 조작 중 손잡이만 유리로 바뀌고 놓으면 흰색으로 돌아와요. |
 | [slider](../../src/features/smlee/examples/slider.tsx)                               | **비교 화면에서 확인했어요.** 음량 손잡이만 조작 중에 변해요. 채움은 단색을 유지해요.  |
-| [rating](../../src/features/smlee/examples/rating.tsx)                               | 미리 본 점수와 확정한 점수를 기호 채움으로 구분해요.                                   |
+| [rating](../../src/features/smlee/examples/rating.tsx)                               | 0.5점씩 선택해요. 가리킨 부분은 윤곽으로, 확정한 점수는 노란색 채움과 숫자로 보여줘요. |
 
 ### 입력과 편집
 
@@ -94,18 +94,18 @@
 
 ### 콘텐츠와 도구
 
-| 컴포넌트                                                     | 제안                                                                                    |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| [card](../../src/features/smlee/examples/card.tsx)           | 자료 요약과 보관 버튼의 경계를 분명하게 유지해요.                                       |
-| [resizable](../../src/features/smlee/examples/resizable.tsx) | 영역을 나누는 선과 끌 수 있는 위치를 명확히 표시해요.                                   |
-| [toolbar](../../src/features/smlee/examples/toolbar.tsx)     | 본문에 붙은 도구는 기본형을 써요. 콘텐츠 위에 떠 있는 도구 묶음은 배경을 별도 검토해요. |
-| [avatar](../../src/features/smlee/examples/avatar.tsx)       | 프로필 이미지와 이름의 윤곽을 유지해 참여자를 구별해요.                                 |
-| [badge](../../src/features/smlee/examples/badge.tsx)         | 작은 숫자와 상태 문구가 읽히도록 단색 면을 써요.                                        |
-| [carousel](../../src/features/smlee/examples/carousel.tsx)   | 그림 위에 단색 버튼을 놓고 현재 순서는 숫자와 미리보기 아래 선으로 표시해요.            |
-| [list-view](../../src/features/smlee/examples/list-view.tsx) | 선택한 행을 구분하면서 이름과 부가 정보의 정렬을 유지해요.                              |
-| [file-tree](../../src/features/smlee/examples/file-tree.tsx) | 들여쓰기와 펼침 기호로 폴더의 깊이를 보여줘요.                                          |
-| [map](../../src/features/smlee/examples/map.tsx)             | 지도 위의 조작 버튼은 위치와 배경 대비를 따로 검토해요.                                 |
-| [timeline](../../src/features/smlee/examples/timeline.tsx)   | 사건의 순서와 변경 이유를 선과 글자로 구분해요.                                         |
+| 컴포넌트                                                     | 제안                                                                         |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| [card](../../src/features/smlee/examples/card.tsx)           | 자료 요약과 보관 버튼의 경계를 분명하게 유지해요.                            |
+| [resizable](../../src/features/smlee/examples/resizable.tsx) | 경계선을 움직이면 각 영역 안에 해당 비율을 표시해요.                         |
+| [toolbar](../../src/features/smlee/examples/toolbar.tsx)     | 실행 취소와 다시 실행은 현재 문서에서 가능한 작업만 활성화해요.              |
+| [avatar](../../src/features/smlee/examples/avatar.tsx)       | 프로필 이미지와 이름의 윤곽을 유지해 참여자를 구별해요.                      |
+| [badge](../../src/features/smlee/examples/badge.tsx)         | 작은 숫자와 상태 문구가 읽히도록 단색 면을 써요.                             |
+| [carousel](../../src/features/smlee/examples/carousel.tsx)   | 그림 위에 단색 버튼을 놓고 현재 순서는 숫자와 미리보기 아래 선으로 표시해요. |
+| [list-view](../../src/features/smlee/examples/list-view.tsx) | 선택한 행을 구분하면서 이름과 부가 정보의 정렬을 유지해요.                   |
+| [file-tree](../../src/features/smlee/examples/file-tree.tsx) | 들여쓰기와 펼침 기호로 폴더의 깊이를 보여줘요.                               |
+| [map](../../src/features/smlee/examples/map.tsx)             | 지도 위의 조작 버튼은 위치와 배경 대비를 따로 검토해요.                      |
+| [timeline](../../src/features/smlee/examples/timeline.tsx)   | 사건의 순서와 변경 이유를 선과 글자로 구분해요.                              |
 
 ### 숫자와 데이터
 

@@ -8,51 +8,56 @@
 
 ## 컴포넌트 메뉴
 
-`/components`에서 기본 조작, 선택, 입력, 탐색, 피드백, 오버레이, 정보 표현 일곱 그룹의 미리보기 35개를 직접 조작해요. 각 카드에는 영어 이름을 쓰고 다음 줄에 쓰임을 한글 한 문장으로 설명해요. 설명은 한 줄에 들어가도록 짧게 써요. 한글 이름이나 ‘음량’, ‘단일 선택’, ‘인증번호’, ‘현재 위치’ 같은 표현으로 검색할 수 있어요. 이름이나 설명을 누르면 상세 문서가 열려요.
+`/components`에서 기본 조작, 선택, 입력, 탐색, 피드백, 오버레이, 정보 표현, 도구와 반응 여덟 그룹의 미리보기 40개를 직접 조작해요. 각 카드에는 영어 이름을 쓰고 다음 줄에 쓰임을 한글 한 문장으로 설명해요. 설명은 한 줄에 들어가도록 짧게 써요. 한글 이름이나 ‘음량’, ‘단일 선택’, ‘인증번호’, ‘현재 위치’ 같은 표현으로 검색할 수 있어요. 이름이나 설명을 누르면 상세 문서가 열려요.
 
-오버레이 그룹까지 전체 69개 중 28개 화면을 확인했어요. [정보 표현 그룹 7개](/components?q=정보%20표현)를 검토하고 있어요. Textarea는 별도 화면으로 구성하고 Link는 Button에 합쳐 전체 계획은 69개 화면이에요. [그룹별 진행 현황](./design-system/specs/component-roadmap.md)
+정보 표현 그룹까지 전체 69개 중 35개 화면을 확인했어요. [도구와 반응 그룹 5개](/components?q=도구와%20반응)를 검토하고 있어요. Textarea는 별도 화면으로 구성하고 Link는 Button에 합쳐 전체 계획은 69개 화면이에요. [그룹별 진행 현황](./design-system/specs/component-roadmap.md)
 
-| 경로                            | 살펴볼 내용                                                                                       |
-| ------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `/components/view/button`       | Fill과 Weak에 다섯 가지 색상을 적용한 열 가지 조합을 비교해요. 버튼을 누르면 쓰임을 볼 수 있어요. |
-| `/components/view/switch`       | 설정 이름을 누르거나 손잡이를 끌어 알림음과 진동을 바꿔요.                                        |
-| `/components/view/slider`       | 음량을 1%, 5%, 10%씩 조절하고 설정 이름 옆에서 현재 값을 확인해요.                                |
-| `/components/view/checkbox`     | 알림 채널을 하나씩 고르고 ‘전체 선택’의 가로선과 체크 표시를 비교해요.                            |
-| `/components/view/radio-group`  | 배송 방법을 하나만 고르고 배송 기간과 비용을 비교해요.                                            |
-| `/components/view/segment`      | 독서 상태를 바꾸면 같은 목록에서 해당하는 책만 보여요.                                            |
-| `/components/view/input`        | 한 줄로 입력하고 지우기 버튼과 입력값 안내를 확인해요.                                            |
-| `/components/view/text-area`    | 여러 줄로 작성하며 글자 수 제한과 읽기 전용 상태를 살펴봐요.                                      |
-| `/components/view/select`       | 항목을 선택하고 다음 선택지가 달라지는 과정을 확인해요.                                           |
-| `/components/view/input-otp`    | 예시 숫자를 입력하거나 붙여넣어 자리 수와 오류 안내를 확인해요.                                   |
-| `/components/view/tabs`         | 밑줄형과 채움형 탭을 비교하고 방향키로 내용을 바꿔요.                                             |
-| `/components/view/bottom-tab`   | 아이콘을 누르거나 선택 표시를 끌어 주요 화면을 바꿔요.                                            |
-| `/components/view/breadcrumbs`  | 현재 위치를 확인하고 말줄임표로 숨은 경로를 펼쳐요.                                               |
-| `/components/view/pagination`   | 원하는 페이지를 열고 처음과 마지막에 쓸 수 있는 버튼을 비교해요.                                  |
-| `/components/view/stepper`      | 진행 중인 단계를 확인하고 이전에 작성한 내용을 수정해요.                                          |
-| `/components/view/button#link`  | 버튼과 링크의 쓰임을 비교해요.                                                                    |
-| `/components/view/accordion`    | 제목을 눌러 내용을 열고 닫거나 여러 항목을 함께 펼쳐요.                                           |
-| `/components/view/command`      | 검색어로 명령을 찾고 방향키와 Enter로 실행해요.                                                   |
-| `/components/view/toast`        | 작업 결과를 확인하고 실행을 취소해요.                                                             |
-| `/components/view/alert`        | 안내를 읽고 다음 행동을 선택해요.                                                                 |
-| `/components/view/progress-bar` | 작업의 진행률과 완료 상태를 확인해요.                                                             |
-| `/components/view/meter`        | 남은 용량과 한도를 넘은 값을 살펴봐요.                                                            |
-| `/components/view/skeleton`     | 불러오기 전후의 이미지와 글 위치를 비교해요.                                                      |
-| `/components/view/empty-state`  | 빈 목록에 글을 담고 검색어나 조건을 지워요.                                                       |
-| `/components/view/modal`        | 내용을 편집한 뒤 저장하거나 삭제를 취소해요.                                                      |
-| `/components/view/sheet`        | 하단 시트의 높이를 조절하고 옆에서 열리는 시트와 비교해요.                                        |
-| `/components/view/dropdown`     | 항목별 작업을 실행하고 정렬 기준을 바꿔요.                                                        |
-| `/components/view/popover`      | 버튼 주변의 설명을 읽고 옵션을 바꿔요.                                                            |
-| `/components/view/tooltip`      | 아이콘에 초점을 옮겨 설명이 표시되는 위치를 확인해요.                                             |
-| `/components/view/avatar`       | 프로필 이미지와 이름, 여러 참여자의 표시를 비교해요.                                              |
-| `/components/view/badge`        | 상태와 알림 개수를 확인하고 표시 한도를 살펴봐요.                                                 |
-| `/components/view/card`         | 문서를 미리 보고 원하는 카드를 선택해요.                                                          |
-| `/components/view/list-view`    | 사람을 검색하고 한 명 또는 여러 명을 선택해요.                                                    |
-| `/components/view/timeline`     | 기록을 시간 순서로 읽고 진행 상태를 확인해요.                                                     |
-| `/components/view/carousel`     | 풍경을 넘기거나 작은 그림으로 원하는 장면을 골라요.                                               |
-| `/components/view/file-tree`    | 폴더를 펼치고 파일을 선택해요.                                                                    |
-| `/block-preview/booking`        | 독립 미리보기에서 예약 가능 시간과 마감된 시간을 확인해요.                                        |
+| 경로                                     | 살펴볼 내용                                                                                       |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `/components/view/button`                | Fill과 Weak에 다섯 가지 색상을 적용한 열 가지 조합을 비교해요. 버튼을 누르면 쓰임을 볼 수 있어요. |
+| `/components/view/switch`                | 설정 이름을 누르거나 손잡이를 끌어 알림음과 진동을 바꿔요.                                        |
+| `/components/view/slider`                | 음량을 1%, 5%, 10%씩 조절하고 설정 이름 옆에서 현재 값을 확인해요.                                |
+| `/components/view/checkbox`              | 알림 채널을 하나씩 고르고 ‘전체 선택’의 가로선과 체크 표시를 비교해요.                            |
+| `/components/view/radio-group`           | 배송 방법을 하나만 고르고 배송 기간과 비용을 비교해요.                                            |
+| `/components/view/segment`               | 독서 상태를 바꾸면 같은 목록에서 해당하는 책만 보여요.                                            |
+| `/components/view/input`                 | 한 줄로 입력하고 지우기 버튼과 입력값 안내를 확인해요.                                            |
+| `/components/view/text-area`             | 여러 줄로 작성하며 글자 수 제한과 읽기 전용 상태를 살펴봐요.                                      |
+| `/components/view/select`                | 항목을 선택하고 다음 선택지가 달라지는 과정을 확인해요.                                           |
+| `/components/view/input-otp`             | 예시 숫자를 입력하거나 붙여넣어 자리 수와 오류 안내를 확인해요.                                   |
+| `/components/view/tabs`                  | 밑줄형과 채움형 탭을 비교하고 방향키로 내용을 바꿔요.                                             |
+| `/components/view/bottom-tab`            | 아이콘을 누르거나 선택 표시를 끌어 주요 화면을 바꿔요.                                            |
+| `/components/view/breadcrumbs`           | 현재 위치를 확인하고 말줄임표로 숨은 경로를 펼쳐요.                                               |
+| `/components/view/pagination`            | 원하는 페이지를 열고 처음과 마지막에 쓸 수 있는 버튼을 비교해요.                                  |
+| `/components/view/stepper`               | 진행 중인 단계를 확인하고 이전에 작성한 내용을 수정해요.                                          |
+| `/components/view/button#link`           | 버튼과 링크의 쓰임을 비교해요.                                                                    |
+| `/components/view/accordion`             | 제목을 눌러 내용을 열고 닫거나 여러 항목을 함께 펼쳐요.                                           |
+| `/components/view/command`               | 검색어로 명령을 찾고 방향키와 Enter로 실행해요.                                                   |
+| `/components/view/toast`                 | 작업 결과를 확인하고 실행을 취소해요.                                                             |
+| `/components/view/alert`                 | 안내를 읽고 다음 행동을 선택해요.                                                                 |
+| `/components/view/progress-bar`          | 작업의 진행률과 완료 상태를 확인해요.                                                             |
+| `/components/view/meter`                 | 남은 용량과 한도를 넘은 값을 살펴봐요.                                                            |
+| `/components/view/skeleton`              | 불러오기 전후의 이미지와 글 위치를 비교해요.                                                      |
+| `/components/view/empty-state`           | 빈 목록에 글을 담고 검색어나 조건을 지워요.                                                       |
+| `/components/view/modal`                 | 내용을 편집한 뒤 저장하거나 삭제를 취소해요.                                                      |
+| `/components/view/sheet`                 | 하단 시트의 높이를 조절하고 옆에서 열리는 시트와 비교해요.                                        |
+| `/components/view/dropdown`              | 항목별 작업을 실행하고 정렬 기준을 바꿔요.                                                        |
+| `/components/view/popover`               | 버튼 주변의 설명을 읽고 옵션을 바꿔요.                                                            |
+| `/components/view/tooltip`               | 아이콘에 초점을 옮겨 설명이 표시되는 위치를 확인해요.                                             |
+| `/components/view/avatar`                | 프로필 이미지와 이름, 여러 참여자의 표시를 비교해요.                                              |
+| `/components/view/badge`                 | 상태와 알림 개수를 확인하고 표시 한도를 살펴봐요.                                                 |
+| `/components/view/card`                  | 문서를 미리 보고 원하는 카드를 선택해요.                                                          |
+| `/components/view/list-view`             | 사람을 검색하고 한 명 또는 여러 명을 선택해요.                                                    |
+| `/components/view/timeline`              | 기록을 시간 순서로 읽고 진행 상태를 확인해요.                                                     |
+| `/components/view/carousel`              | 풍경을 넘기거나 작은 그림으로 원하는 장면을 골라요.                                               |
+| `/components/view/file-tree`             | 폴더를 펼치고 파일을 선택해요.                                                                    |
+| `/components/view/toggle-button`         | 북마크를 저장하거나 해제하고 비활성 상태를 확인해요.                                              |
+| `/components/view/emoji-reaction-button` | 이모지로 반응하고 다시 눌러 취소해요.                                                             |
+| `/components/view/rating`                | 별점을 0.5점씩 선택하고 평균 점수를 확인해요.                                                     |
+| `/components/view/toolbar`               | 글자 서식과 문단 정렬을 바꾸고 실행을 취소하거나 다시 실행해요.                                   |
+| `/components/view/resizable`             | 경계선을 움직여 각 영역의 비율을 확인하고 기본 크기로 복원해요.                                   |
+| `/block-preview/booking`                 | 독립 미리보기에서 예약 가능 시간과 마감된 시간을 확인해요.                                        |
 
-이전 주소 `/components/link`와 `/components/view/link`는 `/components/view/button#link`로 이동해요. `/components/checkbox`처럼 항목 이름을 바로 붙인 주소는 각각의 상세 문서로 이동해요. `/components/textarea`와 `/components/view/textarea`는 `/components/view/text-area`로 이동해요. 기존 `alert-dialog`, `drawer`, `context-menu`, `hover-card` 주소는 각각 모달, 시트, 드롭다운, 팝오버의 세 번째 예시로 연결해요. 기존 `avatar-group`, `chip`, `item-card`, `item-card-group` 주소는 각각 참여자 모음, 상태 표시, 문서 미리보기, 카드 선택으로 연결해요. 기존 블록과 나머지 등록된 메뉴 주소는 목록으로 임시 이동해요(HTTP 307).
+이전 주소 `/components/link`와 `/components/view/link`는 `/components/view/button#link`로 이동해요. `/components/checkbox`처럼 항목 이름을 바로 붙인 주소는 각각의 상세 문서로 이동해요. `/components/textarea`와 `/components/view/textarea`는 `/components/view/text-area`로 이동해요. 기존 `alert-dialog`, `drawer`, `context-menu`, `hover-card` 주소는 각각 모달, 시트, 드롭다운, 팝오버의 세 번째 예시로 연결해요. 기존 `avatar-group`, `chip`, `item-card`, `item-card-group` 주소는 각각 참여자 모음, 상태 표시, 문서 미리보기, 카드 선택으로 연결해요. 기존 `bookmark-button`, `toggle-button-group`, `emoji-picker`, `action-bar` 주소는 각각 선택과 해제, 분할 선택의 보기 전환, 반응 추가, 실행 취소와 다시 실행으로 연결해요. 기존 블록과 나머지 등록된 메뉴 주소는 목록으로 임시 이동해요(HTTP 307).
 
 ## 프로젝트에서 쓰기
 

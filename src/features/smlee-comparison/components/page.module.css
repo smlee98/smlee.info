@@ -111,6 +111,22 @@
   min-height: max(134px, 3.75rem + 74px);
 }
 
+.preview[data-tools] {
+  padding-block: 8px;
+  padding-inline: 10px;
+  min-height: max(128px, 3.5rem + 72px);
+}
+
+.preview:has([data-slot="rating"]) {
+  padding-inline: 0;
+}
+
+.cards > li:has(.preview[data-tools]) > a > span:first-child {
+  min-width: 0;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
 .preview[data-feedback] {
   min-height: max(120px, 6.5rem + 36px);
 }

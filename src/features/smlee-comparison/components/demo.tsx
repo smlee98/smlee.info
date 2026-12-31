@@ -41,9 +41,15 @@ import { EmptyStatePreview, SkeletonPreview } from "./loading-examples"
 import { AlertPreview, ToastPreview } from "./notice-examples"
 import { ModalPreview, SheetPreview } from "./panel-examples"
 import { BreadcrumbsPreview, PaginationPreview } from "./path-examples"
+import { RatingPreview } from "./rating-examples"
+import {
+  EmojiReactionButtonPreview,
+  ToggleButtonPreview,
+} from "./reaction-examples"
 import { PreviewSurface } from "./specimen"
 import { StepperPreview } from "./stepper-examples"
 import { BottomTabPreview, TabsPreview } from "./tab-examples"
+import { ResizablePreview, ToolbarPreview } from "./tool-examples"
 
 function SaveButton() {
   const [status, setStatus] = useState<"idle" | "saving" | "success">("idle")
@@ -243,6 +249,16 @@ function Preview({ id }: { id: ComponentId }) {
       return <CarouselPreview />
     case "file-tree":
       return <FileTreePreview />
+    case "toggle-button":
+      return <ToggleButtonPreview />
+    case "emoji-reaction-button":
+      return <EmojiReactionButtonPreview />
+    case "rating":
+      return <RatingPreview />
+    case "toolbar":
+      return <ToolbarPreview />
+    case "resizable":
+      return <ResizablePreview />
   }
 }
 

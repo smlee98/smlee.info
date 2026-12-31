@@ -34,6 +34,16 @@ export const componentGroups = [
       "file-tree",
     ],
   },
+  {
+    title: "도구와 반응",
+    ids: [
+      "toggle-button",
+      "emoji-reaction-button",
+      "rating",
+      "toolbar",
+      "resizable",
+    ],
+  },
 ] as const
 
 export type ComponentId = (typeof componentGroups)[number]["ids"][number]
@@ -100,7 +110,15 @@ export const catalog = {
     caption: "보기를 전환해요.",
     description: "일·주·월처럼 짧은 선택지로 같은 화면의 보기를 바꿀 때 써요.",
     href: "/components/view/segment",
-    keywords: ["세그먼트", "세그먼티드 컨트롤", "보기 전환", "segment"],
+    keywords: [
+      "세그먼트",
+      "세그먼티드 컨트롤",
+      "보기 전환",
+      "보기 방식",
+      "segment",
+      "toggle-button-group",
+      "ToggleButtonGroup",
+    ],
   },
   input: {
     title: "Input",
@@ -388,6 +406,63 @@ export const catalog = {
       "폴더의 구조를 따라 문서를 찾거나 필요한 파일을 선택할 때 써요.",
     href: "/components/view/file-tree",
     keywords: ["파일", "폴더", "문서", "FileTree", "file-tree", "트리"],
+  },
+  "toggle-button": {
+    title: "Toggle Button",
+    name: "토글 버튼",
+    caption: "선택을 켜거나 꺼요.",
+    description: "북마크처럼 같은 버튼을 눌러 선택하거나 해제할 때 써요.",
+    href: "/components/view/toggle-button",
+    keywords: [
+      "토글",
+      "즐겨찾기",
+      "북마크",
+      "bookmark-button",
+      "BookmarkButton",
+    ],
+  },
+  "emoji-reaction-button": {
+    title: "Emoji Reaction Button",
+    name: "이모지 반응 버튼",
+    caption: "이모지로 반응해요.",
+    description:
+      "글에 이모지로 반응하고 다른 사람이 남긴 반응 수를 확인할 때 써요.",
+    href: "/components/view/emoji-reaction-button",
+    keywords: ["이모지", "반응", "공감", "emoji-picker", "EmojiPicker"],
+  },
+  rating: {
+    title: "Rating",
+    name: "별점",
+    caption: "별점을 0.5점씩 선택해요.",
+    description:
+      "별을 눌러 점수를 선택하거나 여러 사람이 남긴 평균 점수를 보여줄 때 써요.",
+    href: "/components/view/rating",
+    keywords: ["평점", "별점", "별", "평가", "0.5점", "star rating"],
+  },
+  toolbar: {
+    title: "Toolbar",
+    name: "도구 모음",
+    caption: "관련 도구를 한곳에 모아요.",
+    description: "글의 서식이나 정렬처럼 함께 쓰는 작업을 한곳에 모을 때 써요.",
+    href: "/components/view/toolbar",
+    keywords: [
+      "툴바",
+      "서식",
+      "문단 정렬",
+      "실행 취소",
+      "다시 실행",
+      "action-bar",
+      "ActionBar",
+    ],
+  },
+  resizable: {
+    title: "Resizable",
+    name: "크기 조절",
+    caption: "두 영역의 크기를 조절해요.",
+    description:
+      "목록과 상세 화면 사이의 경계를 움직여 각 영역의 크기를 조절할 때 써요.",
+    href: "/components/view/resizable",
+    keywords: ["분할", "크기 변경", "패널", "경계선", "resize"],
   },
 } as const
 

@@ -27,9 +27,9 @@
 
 ## 2.3 컴포넌트 메뉴와 개별 명세
 
-`/components`에서 기본 조작, 선택, 입력, 탐색, 피드백, 오버레이, 정보 표현 일곱 그룹의 미리보기 35개를 검색하고 바로 조작해요. 이름이나 설명을 누르면 상세 문서에서 사용법과 키보드·터치 동작을 확인할 수 있어요.
+`/components`에서 기본 조작, 선택, 입력, 탐색, 피드백, 오버레이, 정보 표현, 도구와 반응 여덟 그룹의 미리보기 40개를 검색하고 바로 조작해요. 이름이나 설명을 누르면 상세 문서에서 사용법과 키보드·터치 동작을 확인할 수 있어요.
 
-오버레이 그룹까지 전체 69개 중 28개 화면을 확인했어요. [정보 표현 그룹 7개](/components?q=정보%20표현)를 검토하고 있어요. Textarea는 독립 화면으로 두고 링크는 버튼 상세에서 확인해요. [13개 그룹의 진행 현황](./component-roadmap.md)
+정보 표현 그룹까지 전체 69개 중 35개 화면을 확인했어요. [도구와 반응 그룹 5개](/components?q=도구와%20반응)를 검토하고 있어요. Textarea는 독립 화면으로 두고 링크는 버튼 상세에서 확인해요. [13개 그룹의 진행 현황](./component-roadmap.md)
 
 - `/components/view/button`에서 Fill과 Weak에 다섯 가지 색상을 적용한 열 가지 조합을 비교해요. ‘기본’에서 버튼을 눌러 쓰임을 확인하고 ‘로딩’과 ‘비활성’으로 바꿔 보세요. 링크와 세 가지 크기, 버튼 조합도 살펴볼 수 있어요.
 - `/components/view/switch`에서 설정 이름을 누르거나 손잡이를 끌어 보세요. ‘방해 금지’에는 설명을 덧붙였어요. ‘알림 받기’를 끄면 알림음과 진동을 바꿀 수 없어요.
@@ -67,6 +67,11 @@
 - `/components/view/timeline`에서 기록을 시간 순서로 읽고 진행 상태를 확인해요.
 - `/components/view/carousel`에서 풍경을 넘기거나 작은 그림으로 원하는 장면을 골라요.
 - `/components/view/file-tree`에서 폴더를 펼치고 파일을 선택해요.
+- `/components/view/toggle-button`에서 북마크를 저장하거나 해제하고 비활성 상태를 확인해요.
+- `/components/view/emoji-reaction-button`에서 이모지로 반응하고 다시 눌러 취소해요.
+- `/components/view/rating`에서 별점을 0.5점씩 선택하고 평균 점수를 확인해요.
+- `/components/view/toolbar`에서 글자 서식과 문단 정렬을 바꾸고 실행을 취소하거나 다시 실행해요.
+- `/components/view/resizable`에서 경계선을 움직여 각 영역의 비율을 확인하고 기본 크기로 복원해요.
 
 체크박스와 라디오의 항목 이름을 눌러도 선택이 바뀌어요. 연달아 누르거나 이름 위에서 살짝 끌 때 글자가 선택되지 않도록 했어요.
 
@@ -81,6 +86,7 @@
 - 피드백 · [토스트](./components/toast.md) · [알림](./components/alert.md) · [진행률](./components/progress-bar.md) · [측정값](./components/meter.md) · [스켈레톤](./components/skeleton.md) · [빈 상태](./components/empty-state.md)
 - 오버레이 · [모달](./components/modal.md) · [시트](./components/sheet.md) · [드롭다운](./components/dropdown.md) · [팝오버](./components/popover.md) · [툴팁](./components/tooltip.md)
 - 정보 표현 · [아바타](./components/avatar.md) · [배지](./components/badge.md) · [카드](./components/card.md) · [목록](./components/list-view.md) · [타임라인](./components/timeline.md) · [캐러셀](./components/carousel.md) · [파일 트리](./components/file-tree.md)
+- 도구와 반응 · [토글 버튼](./components/toggle-button.md) · [이모지 반응 버튼](./components/emoji-reaction-button.md) · [별점](./components/rating.md) · [도구 모음](./components/toolbar.md) · [크기 조절](./components/resizable.md)
 
 ## 설계 항목과 진행 상태
 
