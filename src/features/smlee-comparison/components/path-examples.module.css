@@ -1,0 +1,51 @@
+.surface,
+.preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: min(100%, 440px);
+  min-width: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 550;
+  text-align: center;
+}
+
+.preview {
+  gap: 0;
+  justify-items: center;
+}
+
+.content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  padding-top: 16px;
+}
+
+.content > span {
+  width: 100%;
+}
+
+.rows {
+  width: min(100%, 360px);
+  margin-inline: auto;
+  list-style: none;
+  text-align: start;
+}
+
+.rows li {
+  padding-block: 12px;
+}
+
+.rows li + li {
+  border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.rows li:first-child {
+  padding-top: 0;
+}

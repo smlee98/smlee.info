@@ -1,0 +1,98 @@
+.disclosure,
+.actions {
+  width: min(100%, 360px);
+  min-width: 0;
+}
+
+.compact {
+  width: min(100%, 360px);
+  max-height: 100%;
+  overflow: clip;
+
+  padding-block: 5px;
+}
+
+.compact [data-slot="accordion-trigger"] {
+  scroll-margin-block: 5px;
+}
+
+.compact [data-slot="accordion-trigger"]:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.palette {
+  display: grid;
+  width: min(100%, 360px);
+  gap: 12px;
+  justify-items: center;
+}
+
+.palette .note {
+  width: 100%;
+}
+
+.posts {
+  width: 100%;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.posts li {
+  padding-block: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.palette .launcher {
+  min-width: min(100%, 10rem);
+}
+
+.launcher svg {
+  flex: none;
+  margin-inline-end: 8px;
+}
+
+.actions [data-slot="command-list"] {
+  min-height: 100px;
+}
+
+.inlineCommand {
+  --row-height: max(32px, 1.3125rem + 8px);
+  width: min(100%, 14rem);
+  font-size: 0.875rem;
+  border-radius: 12px;
+}
+
+.inlineCommand [data-slot="command-input-wrapper"] {
+  margin: 5px 5px 0;
+  min-height: max(31px, 1.3125rem + 3px);
+  gap: 8px;
+  padding-inline: 8px 2px;
+}
+
+.inlineCommand [data-slot="command-input-wrapper"] button {
+  min-width: 32px;
+  min-height: 29px;
+  padding: 4px;
+}
+
+.inlineCommand [data-slot="command-list"] {
+  overflow: clip;
+  min-height: calc(2 * var(--row-height) + 8px);
+  padding: 4px;
+}
+
+.inlineCommand [data-slot="command-item"] {
+  min-height: var(--row-height);
+  padding: 4px 8px;
+  font-size: inherit;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.inlineCommand [data-slot="command-empty"] {
+  padding: 0;
+  min-height: calc(2 * var(--row-height));
+  display: grid;
+  place-items: center;
+  font-size: inherit;
+}

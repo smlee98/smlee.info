@@ -1,0 +1,121 @@
+.examples {
+  width: min(100%, 360px);
+  min-width: 0;
+  color: var(--ink);
+}
+.preview {
+  width: min(100%, 220px);
+  min-width: 0;
+}
+.preview [data-slot="tabs"] {
+  gap: 0;
+}
+.preview [data-slot="tabs-content"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.rows {
+  display: grid;
+  min-width: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.rows li {
+  min-height: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 8px;
+}
+.rows li + li {
+  border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.rows li span:last-child {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.tray {
+  width: min(100%, 360px);
+  min-width: 0;
+  color: var(--ink);
+}
+.tray [data-slot="tabs"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  justify-items: center;
+}
+.tray [data-slot="tabs-list"] {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  translate: none;
+  width: min(100%, 260px);
+  grid-row: 2;
+}
+.tray [data-slot="tabs-content"] {
+  grid-row: 1;
+  height: auto;
+  min-height: 92px;
+  display: grid;
+  align-content: center;
+  gap: 8px;
+}
+.tray [data-slot="tabs-content"] strong {
+  font-size: 1rem;
+  font-weight: 650;
+}
+.tray [data-slot="tabs-content"] p {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.tray [data-slot="tabs-content"] button {
+  justify-self: start;
+}
+.tray [data-slot="tabs-content"]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.tray [data-slot="tabs-content"][hidden] {
+  display: none;
+}
+.compact [data-slot="tabs"] {
+  gap: 0;
+}
+.compact [data-slot="tabs-list"] {
+  grid-row: 1;
+}
+.compact [data-slot="tabs-content"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@container (max-width: 12rem) {
+  .tray [data-slot="tabs-trigger"] svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.tray [data-slot="tabs-list"][data-labels] {
+  width: 100%;
+}
+.tray [data-slot="tabs-trigger"][aria-selected="true"] {
+  color: var(--primary);
+  font-weight: 650;
+}
+@container (max-width: 18rem) {
+  .tray [data-slot="tabs-list"][data-labels] {
+    width: calc(100% + 24px);
+  }
+}
