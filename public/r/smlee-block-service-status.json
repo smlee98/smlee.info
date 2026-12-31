@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-service-status",
+  "title": "서비스 상태",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "지연된 기능과 복구 과정을 확인하고 최신 상태를 불러와요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-timeline.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-service-status/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton, Button } from \"@/features/smlee/components/button\"\nimport { Timeline } from \"@/features/smlee/components/timeline\"\n\nimport type { ServiceStatusFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function ServiceStatusFlow({\n  services,\n  checkedAt,\n  onRefresh,\n}: ServiceStatusFlowProps) {\n  const [active, setActive] = useState(\n    services.find((s) => s.state !== \"정상\")?.id ?? services[0]?.id ?? \"\"\n  )\n  const [open, setOpen] = useState<string[]>([])\n  const [busy, setBusy] = useState(false)\n  const [error, setError] = useState(\"\")\n  const current = services.find((s) => s.id === active)\n  const impact = services.filter((s) => s.state !== \"정상\")\n  const format = (time: Date) =>\n    time.toLocaleString(\"ko-KR\", { dateStyle: \"medium\", timeStyle: \"short\" })\n  async function refresh() {\n    if (busy) return\n    setBusy(true)\n    setError(\"\")\n    try {\n      await onRefresh()\n    } catch {\n      setError(\"상태를 확인하지 못했어요. 마지막 확인 결과를 표시해요.\")\n    } finally {\n      setBusy(false)\n    }\n  }\n  return (\n    <section className=\"smlee-block-service-status\">\n      <h2>\n        {impact.length\n          ? impact.length + \"개 기능에 영향이 있어요\"\n          : \"모든 기능이 정상이에요\"}\n      </h2>\n      <div className=\"smlee-block-service-status-layout\">\n        <div>\n          {services.map((s) => (\n            <ActionButton\n              variant=\"plain\"\n              key={s.id}\n              className=\"smlee-block-service-status-service\"\n              aria-pressed={s.id === active}\n              onClick={() => {\n                setActive(s.id)\n                setOpen([])\n              }}\n            >\n              <strong>{s.title}</strong>\n              <span data-normal={s.state === \"정상\"}>{s.state}</span>\n            </ActionButton>\n          ))}\n        </div>\n        {current && (\n          <section className=\"smlee-stack\">\n            <h3>{current.title} 복구 기록</h3>\n            {current.events.length ? (\n              <Timeline\n                events={[...current.events]\n                  .sort((a, b) => b.time.getTime() - a.time.getTime())\n                  .map((e) => ({\n                    id: e.time.toISOString(),\n                    date: format(e.time),\n                    title: e.message,\n                    detail: current.title + \" · \" + e.message,\n                  }))}\n                expanded={open}\n                onToggle={(id) =>\n                  setOpen((prev) =>\n                    prev.includes(id)\n                      ? prev.filter((x) => x !== id)\n                      : [...prev, id]\n                  )\n                }\n              />\n            ) : (\n              <p className=\"smlee-muted\">최근 장애가 없어요.</p>\n            )}\n          </section>\n        )}\n      </div>\n      <div className=\"smlee-row\">\n        <p className=\"smlee-caption smlee-muted\">\n          마지막 확인 {format(checkedAt)}\n        </p>\n        <Button\n          label={busy ? \"확인 중\" : \"새로고침\"}\n          disabled={busy}\n          onPress={refresh}\n        />\n      </div>\n      {error && (\n        <p role=\"alert\" className=\"smlee-error\">\n          {error}\n        </p>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-service-status/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-service-status/props.ts",
+      "content": "export type ServiceStatusFlowProps = {\n  services: {\n    id: string\n    title: string\n    state: string\n    events: { time: Date; message: string }[]\n  }[]\n  checkedAt: Date\n  onRefresh: () => Promise<void>\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-service-status/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-service-status/style.css",
+      "content": ".smlee-block-service-status {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-service-status :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-service-status :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-service-status :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-service-status) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-service-status\n  :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-service-status) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-service-status\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-service-status-layout {\n  display: grid;\n  gap: var(--smlee-space-related);\n}\n.smlee-block-service-status-service {\n  width: 100%;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: var(--smlee-space-inline);\n  min-height: var(--smlee-row-base);\n  border: 0;\n  border-bottom: 1px solid var(--smlee-border-divide);\n  background: transparent;\n  text-align: left;\n  padding: var(--smlee-space-inset);\n}\n.smlee-block-service-status-service[aria-pressed=\"true\"] {\n  background: var(--smlee-action-selected);\n  color: var(--smlee-action-primary);\n  border-radius: var(--smlee-radius-small);\n}\n.smlee-block-service-status-service span {\n  color: var(--smlee-status-warning);\n  font-size: var(--smlee-type-label-size);\n}\n.smlee-block-service-status-service span[data-normal=\"true\"] {\n  color: var(--smlee-status-success);\n}\n.smlee-block-service-status > .smlee-row {\n  justify-content: space-between;\n}\n@container (width >= 790px) {\n  .smlee-block-service-status-layout {\n    grid-template-columns: 1fr 1.3fr;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-service-status/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-service-status/index.ts",
+      "content": "export { ServiceStatusFlow } from \"./view\"\nexport type { ServiceStatusFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-service-status/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-service-status",
+    "sample": "block-service-status",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "ServiceStatusFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/service-status",
+  "categories": [
+    "요금과 지원"
+  ],
+  "type": "registry:block"
+}

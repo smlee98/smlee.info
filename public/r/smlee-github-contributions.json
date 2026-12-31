@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-github-contributions",
+  "title": "ContributionMap",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "지난 1년간 활동이 집중된 날짜를 찾어요.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-select.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/github-contributions/source.tsx",
+      "content": "// Adapted from src/components/ui/toggle-group.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { useState } from \"react\"\nimport { ToggleGroup as ToggleGroupPrimitive } from \"radix-ui\"\n\nimport {\n  NativeSelect,\n  NativeSelectOption,\n} from \"@/features/smlee/components/select\"\n\nimport type { ContributionMapProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction ToggleGroup({\n  className,\n  children,\n  ...props\n}: React.ComponentProps<typeof ToggleGroupPrimitive.Root>) {\n  return (\n    <ToggleGroupPrimitive.Root\n      data-slot=\"toggle-group\"\n      className={className}\n      {...props}\n    >\n      {children}\n    </ToggleGroupPrimitive.Root>\n  )\n}\n\nfunction ToggleGroupItem({\n  className,\n  children,\n  ...props\n}: React.ComponentProps<typeof ToggleGroupPrimitive.Item>) {\n  return (\n    <ToggleGroupPrimitive.Item\n      data-slot=\"toggle-group-item\"\n      className={className}\n      {...props}\n    >\n      {children}\n    </ToggleGroupPrimitive.Item>\n  )\n}\n\nexport { ToggleGroup, ToggleGroupItem }\n\nexport function ContributionMap({\n  days,\n  end,\n  month,\n  onDay,\n  onMonth,\n}: ContributionMapProps) {\n  const [active, set] = useState(end)\n  const months = [...new Set(days.map((d) => d.date.slice(0, 7)))]\n  const visible = days.filter((d) => !month || d.date.startsWith(month))\n  const chosen = visible.find((d) => d.date === active) ?? visible.at(-1)\n  return (\n    <div className=\"smlee-github-contributions\">\n      <strong>\n        지난 1년 · {days.reduce((n, d) => n + (d.count ?? 0), 0)}건\n      </strong>\n      {onMonth && (\n        <NativeSelect\n          plain\n          className=\"smlee-input\"\n          aria-label=\"활동 월\"\n          value={month ?? \"\"}\n          onChange={(e) => onMonth(e.target.value)}\n        >\n          <NativeSelectOption value=\"\">전체</NativeSelectOption>\n          {months.map((m) => (\n            <NativeSelectOption key={m}>{m}</NativeSelectOption>\n          ))}\n        </NativeSelect>\n      )}\n      <ToggleGroup\n        type=\"single\"\n        value={chosen?.date ?? \"\"}\n        rovingFocus={false}\n        aria-label=\"활동 날짜\"\n        className=\"smlee-github-contributions-grid\"\n        onKeyDown={(e) => {\n          const all = [...e.currentTarget.querySelectorAll(\"button\")],\n            i = all.indexOf(document.activeElement as HTMLButtonElement),\n            next = (\n              {\n                ArrowRight: 7,\n                ArrowLeft: -7,\n                ArrowUp: -1,\n                ArrowDown: 1,\n              } as Record<string, number>\n            )[e.key]\n          if (next) {\n            e.preventDefault()\n            all[i + next]?.focus()\n          }\n        }}\n      >\n        {visible.map(({ date, count }) => (\n          <ToggleGroupItem\n            value={date}\n            key={date}\n            aria-label={date + \" \" + (count === null ? \"미집계\" : count + \"건\")}\n            data-count={count ?? \"missing\"}\n            style={{ opacity: count ? Math.min(1, 0.35 + count / 12) : 1 }}\n            onClick={() => {\n              set(date)\n              onDay(date)\n            }}\n          />\n        ))}\n      </ToggleGroup>\n      <output>\n        {chosen?.date ?? \"활동 없음\"} ·{\" \"}\n        {chosen?.count != null ? chosen.count + \"건\" : \"미집계\"}\n      </output>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/github-contributions/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/github-contributions/props.ts",
+      "content": "export type ContributionMapProps = {\n  days: { date: string; count: number | null }[]\n  end: string\n  onDay: (date: string) => void\n  month?: string\n  onMonth?: (month: string) => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/github-contributions/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/github-contributions/style.css",
+      "content": ".smlee-github-contributions {\n  display: grid;\n  gap: 14px;\n}\n.smlee-github-contributions-grid {\n  display: grid;\n  grid-auto-flow: column;\n  grid-template-rows: repeat(7, 1fr);\n  grid-auto-columns: minmax(12px, 1fr);\n  gap: 4px;\n  overflow: auto;\n  padding: 6px;\n}\n.smlee-github-contributions-grid button {\n  aspect-ratio: 1;\n  border: none;\n  border-radius: 3px;\n  background: var(--smlee-action-primary);\n  min-width: 12px;\n  max-width: 36px;\n}\n.smlee-github-contributions-grid button[data-count=\"0\"] {\n  background: var(--smlee-surface-quiet);\n}\n.smlee-github-contributions-grid button[data-count=\"missing\"] {\n  background: repeating-linear-gradient(\n    45deg,\n    var(--smlee-surface-quiet) 0 3px,\n    var(--smlee-border-input) 3px 4px\n  );\n}\n.smlee-github-contributions-grid button[aria-checked=\"true\"] {\n  outline: 2px solid var(--smlee-text-primary);\n  outline-offset: 1px;\n}\n@container (width<480px) {\n  .smlee-github-contributions-grid {\n    grid-auto-columns: 24px;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/github-contributions/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/github-contributions/index.ts",
+      "content": "export { ContributionMap } from \"./source\"\nexport type { ContributionMapProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/github-contributions/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "github-contributions",
+    "sample": "github-contributions",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "ContributionMap"
+  },
+  "docs": "https://smlee.info/components/github-contributions",
+  "categories": [
+    "숫자와 데이터"
+  ],
+  "type": "registry:component"
+}

@@ -3,174 +3,36 @@
   "name": "demo-drop-zone",
   "title": "DropZone",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "description": "여러 파일을 추가하고 조건에 맞지 않는 파일만 다시 골라요.",
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/drop-zone.json"
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-drop-zone.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/drop-zone.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\nimport { Check, RotateCcw, X } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { DropZone, type RejectedFile } from \"@/components/ui/drop-zone\"\n\ntype Item = { id: number; file: File; reason?: string }\n\nexport default function Example() {\n  const input = useRef<HTMLInputElement>(null)\n  const retry = useRef<number | null>(null)\n  const id = useRef(0)\n  const [items, setItems] = useState<Item[]>([])\n  const [revision, reset] = useState(0)\n\n  useEffect(() => {\n    const picker = input.current\n    const cancel = () => {\n      retry.current = null\n    }\n    picker?.addEventListener(\"cancel\", cancel)\n    return () => picker?.removeEventListener(\"cancel\", cancel)\n  }, [revision])\n\n  function add(files: (RejectedFile | { file: File })[]) {\n    const replacing = retry.current\n    retry.current = null\n    const entries = files.map((file) => ({ ...file, id: ++id.current }))\n    setItems((previous) => [\n      ...previous.filter((item) => item.id !== replacing),\n      ...entries,\n    ])\n    if (replacing !== null) input.current?.focus()\n  }\n  return (\n    <div className=\"grid w-full max-w-64 min-w-0 gap-2\">\n      {items.length > 0 && (\n        <div className=\"flex items-center justify-between text-[15px] font-medium\">\n          <span>첨부 파일</span>\n          <span className=\"tabular-nums\">\n            {items.filter((item) => !item.reason).length}개\n          </span>\n        </div>\n      )}\n      <DropZone\n        key={revision}\n        inputRef={input}\n        multiple\n        accept={[\"image/*\", \".pdf\"]}\n        description=\"이미지 또는 PDF를 10MB까지 올릴 수 있어요.\"\n        onFiles={(files) => add(files.map((file) => ({ file })))}\n        onRejected={(files) => {\n          if (files.length) add(files)\n        }}\n      />\n      {items.length > 0 && (\n        <ul\n          aria-label=\"선택한 파일\"\n          className=\"grid max-h-48 min-w-0 gap-1.5 overflow-y-auto overscroll-contain\"\n        >\n          {items.map(({ id, file, reason }) => (\n            <li\n              key={id}\n              className=\"flex min-w-0 items-center gap-1 border-b border-border/70 py-1.5 text-[13px]\"\n            >\n              {!reason && (\n                <Check\n                  aria-hidden\n                  className=\"size-4 shrink-0 text-emerald-700 dark:text-emerald-400\"\n                />\n              )}\n              <div className=\"min-w-0 flex-1\">\n                <p className=\"truncate font-medium\" title={file.name}>\n                  {file.name}\n                </p>\n                <span className=\"text-xs text-muted-foreground tabular-nums\">\n                  {file.size < 1024\n                    ? file.size + \"B\"\n                    : file.size < 1048576\n                      ? (file.size / 1024).toFixed(1) + \"KB\"\n                      : (file.size / 1048576).toFixed(1) + \"MB\"}\n                </span>\n                {reason ? (\n                  <p className=\"mt-1 leading-4 break-keep text-destructive\">\n                    {reason}\n                  </p>\n                ) : (\n                  <span className=\"sr-only\">추가됨</span>\n                )}\n              </div>\n              {reason && (\n                <Button\n                  size=\"icon\"\n                  variant=\"ghost\"\n                  type=\"button\"\n                  aria-label={file.name + \" 다시 선택\"}\n                  onClick={() => {\n                    retry.current = id\n                    input.current?.click()\n                  }}\n                >\n                  <RotateCcw />\n                </Button>\n              )}\n              <Button\n                size=\"icon\"\n                variant=\"ghost\"\n                type=\"button\"\n                aria-label={file.name + \" 제거\"}\n                onClick={() => {\n                  setItems((before) => before.filter((item) => item.id !== id))\n                  reset((n) => n + 1)\n                  requestAnimationFrame(() =>\n                    input.current?.focus({ preventScroll: true })\n                  )\n                }}\n              >\n                <X />\n              </Button>\n            </li>\n          ))}\n        </ul>\n      )}\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/drop-zone.tsx"
+      "path": "src/registry/transformed/smlee/demo-drop-zone.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/drop-zone\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"drop-zone\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/drop-zone.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/drop-zone.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { DropZone } from \"@/features/smlee/components/drop-zone\"\n\nexport default function Example() {\n  const [files, setFiles] = useState<File[]>([])\n  return (\n    <div className=\"smlee-drop-zone-contest\">\n      <strong>사진 공모전 출품</strong>\n      <DropZone\n        files={files}\n        accept={[\".jpg\", \".png\", \".pdf\"]}\n        maxBytes={5242880}\n        multiple\n        onAdd={(more) => setFiles([...files, ...more])}\n        onRemove={(file) => setFiles(files.filter((f) => f !== file))}\n      />\n      <ActionButton\n        variant=\"secondary\"\n        onClick={() =>\n          setFiles([\n            new File([\"예시\"], \"봄날.jpg\"),\n            new File([\"예시\"], \"바다.jpg\"),\n          ])\n        }\n      >\n        예시 사진 두 장 불러오기\n      </ActionButton>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/drop-zone.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/ui/drop-zone",
-        "name": "DropZone",
-        "props": [
-          "key",
-          "inputRef",
-          "multiple",
-          "accept",
-          "description",
-          "onFiles",
-          "onRejected"
-        ]
-      },
-      {
-        "path": "@/components/ui/button",
-        "name": "Button",
-        "props": [
-          "size",
-          "variant",
-          "type",
-          "aria-label",
-          "onClick"
-        ]
-      }
-    ],
-    "api": [
-      {
-        "name": "DropZone",
-        "path": "@/components/ui/drop-zone",
-        "fields": [
-          {
-            "name": "onFiles",
-            "type": "(files: File[]) => void",
-            "optional": false
-          },
-          {
-            "name": "maxSize",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "10_000_000"
-          },
-          {
-            "name": "multiple",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "onRejected",
-            "type": "((files: RejectedFile[]) => void)",
-            "optional": true
-          },
-          {
-            "name": "inputRef",
-            "type": "Ref<HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "accept",
-            "type": "readonly string[]",
-            "optional": true
-          },
-          {
-            "name": "description",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Button",
-        "path": "@/components/ui/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "drop-zone",
+    "sample": "drop-zone",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/drop-zone",
+  "categories": [
+    "입력과 편집"
+  ],
   "type": "registry:block"
 }

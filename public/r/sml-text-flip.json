@@ -1,23 +1,16 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "sml-text-flip",
+  "title": "움직이는 글자",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "motion"
-  ],
+  "description": "바뀌는 문장을 처음부터 다시 읽어요. 동작을 줄이면 전체 문구를 즉시 제공해요.",
   "registryDependencies": [
-    "https://smlee.info/r/lab-motion.json",
-    "https://smlee.info/r/lab-text.json",
-    "https://smlee.info/r/sml-button.json",
-    "https://smlee.info/r/sml-segment.json"
+    "https://smlee.info/r/demo-text-flip.json"
   ],
-  "files": [
-    {
-      "path": "src/components/sml/text-flip.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\nimport { useInView, usePageInView } from \"motion/react\"\n\nimport { Marquee } from \"@/components/ui/lab-motion\"\nimport { TextTyping } from \"@/components/ui/lab-text\"\nimport { Button } from \"@/components/sml/button\"\nimport { Segment, SegmentItem } from \"@/components/sml/segment\"\n\nconst modes = { flip: \"교체\", reveal: \"등장\", typing: \"입력\", marquee: \"흐름\" }\ntype Mode = keyof typeof modes\nexport function MovingText({\n  initial = \"flip\",\n  words,\n  interval = \"0.65\",\n  message = \"한 줄 알림\",\n  unit = \"line\",\n  direction = \"forward\",\n}: {\n  initial?: Mode\n  words?: string\n  interval?: string\n  message?: \"한 줄 알림\" | \"두 줄 안내\"\n  unit?: \"line\" | \"character\"\n  direction?: \"forward\" | \"reverse\" | \"cross\"\n} = {}) {\n  const [mode, setMode] = useState(initial)\n  const [playing, setPlaying] = useState(false)\n  const [frame, setFrame] = useState(0)\n  const [run, setRun] = useState(0)\n  const [completed, setCompleted] = useState(false)\n  const [full, setFull] = useState(false)\n  const ref = useRef<HTMLDivElement>(null)\n  const visible = useInView(ref)\n  const foreground = usePageInView()\n  const text =\n    message === \"두 줄 안내\"\n      ? \"준비됐어요. 이어서 시작해요.\"\n      : \"오늘의 기록을 저장했어요.\"\n  const variants = words\n    ?.split(\",\")\n    .map((word) => word.trim())\n    .filter(Boolean)\n  const running = playing && visible && foreground\n  useEffect(() => {\n    if (!running || mode === \"marquee\" || mode === \"typing\") return\n    const timer = setTimeout(\n      () => {\n        setFrame(frame + 1)\n        if (frame >= 2 && !(mode === \"flip\" && variants?.length))\n          setPlaying(false)\n      },\n      mode === \"flip\" ? Number(interval) * 1000 : 260\n    )\n    return () => clearTimeout(timer)\n  }, [running, frame, mode, interval, variants?.length])\n  return (\n    <div className=\"grid w-full max-w-80 gap-3\" ref={ref}>\n      <Segment\n        className=\"w-full max-w-80\"\n        type=\"single\"\n        aria-label=\"표현 방식\"\n        value={mode}\n        onValueChange={(v) => {\n          if (v in modes) {\n            setMode(v as Mode)\n            setFrame(0)\n            setCompleted(false)\n            setPlaying(false)\n          }\n        }}\n      >\n        {Object.entries(modes).map(([id, label]) => (\n          <SegmentItem key={id} value={id}>\n            {label}\n          </SegmentItem>\n        ))}\n      </Segment>\n      <div className=\"grid min-h-20 items-center overflow-hidden text-lg font-semibold\">\n        {mode === \"flip\" && variants?.length ? (\n          <span className=\"break-words\">\n            {variants[frame % variants.length]}\n          </span>\n        ) : mode === \"marquee\" ? (\n          <Marquee paused={!running} reverse={direction === \"reverse\"}>\n            <span>{text}</span>\n          </Marquee>\n        ) : mode === \"typing\" ? (\n          <TextTyping\n            key={run}\n            text={text}\n            active={frame > 0}\n            paused={!running}\n            onComplete={() => {\n              setPlaying(false)\n              setCompleted(true)\n            }}\n          />\n        ) : mode === \"reveal\" && frame > 0 && frame < 3 ? (\n          <span>\n            {unit === \"character\"\n              ? text.slice(0, Math.ceil((text.length * frame) / 3))\n              : text.split(\" \").slice(0, frame).join(\" \")}\n          </span>\n        ) : mode === \"flip\" && frame > 0 ? (\n          <span>\n            오늘의 기록을{\" \"}\n            {[\"\", \"작성했어요.\", \"정리했어요.\", \"저장했어요.\"][frame]}\n          </span>\n        ) : (\n          <span>{text}</span>\n        )}\n      </div>\n      <div className=\"flex flex-wrap gap-2\">\n        <Button\n          variant=\"secondary\"\n          data-preview-playing={playing ? \"\" : undefined}\n          onClick={() => {\n            if (\n              !playing &&\n              (window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches ||\n                ref.current?.closest('[data-ui-motion=\"reduce\"]'))\n            ) {\n              setFull(true)\n              return\n            }\n            if (\n              !playing &&\n              frame >= 3 &&\n              !(mode === \"flip\" && variants?.length)\n            )\n              setFrame(1)\n            else if (!playing && !frame && !variants?.length) setFrame(1)\n            if (!playing && mode === \"typing\" && (!frame || completed)) {\n              setRun(run + 1)\n              setFrame(1)\n              setCompleted(false)\n            }\n            setPlaying(!playing)\n          }}\n        >\n          {playing ? \"일시 정지\" : \"재생\"}\n        </Button>\n        <Button\n          variant=\"ghost\"\n          aria-expanded={full}\n          onClick={() => setFull(!full)}\n        >\n          {full ? \"접기\" : \"전체 문장 보기\"}\n        </Button>\n      </div>\n      {full && (\n        <p className=\"text-sm\">\n          {mode === \"flip\" && variants?.length ? variants.join(\" · \") : text}\n        </p>\n      )}\n    </div>\n  )\n}\n",
-      "type": "registry:ui",
-      "target": "@components/sml/text-flip.tsx"
-    }
-  ],
-  "type": "registry:ui"
+  "files": [],
+  "meta": {
+    "replacement": "demo-text-flip"
+  },
+  "docs": "https://smlee.info/components/text-flip",
+  "type": "registry:block"
 }

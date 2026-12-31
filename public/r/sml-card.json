@@ -1,22 +1,16 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "sml-card",
+  "title": "Card",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "description": "자료를 열기 전에 내용을 살펴보고 보관해요.",
   "registryDependencies": [
-    "https://smlee.info/r/dialog.json",
-    "https://smlee.info/r/dropdown-menu.json",
-    "https://smlee.info/r/sml-button.json"
+    "https://smlee.info/r/smlee-card.json"
   ],
-  "files": [
-    {
-      "path": "src/components/sml/card.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Bookmark, Ellipsis, FileText } from \"lucide-react\"\n\nimport {\n  Dialog,\n  DialogContent,\n  DialogDescription,\n  DialogHeader,\n  DialogTitle,\n  DialogTrigger,\n} from \"@/components/ui/dialog\"\nimport {\n  DropdownMenu,\n  DropdownMenuCheckboxItem,\n  DropdownMenuContent,\n  DropdownMenuTrigger,\n} from \"@/components/ui/dropdown-menu\"\nimport { Button } from \"@/components/sml/button\"\n\nexport function Library({\n  title = \"제주 여행 계획 및 일정표.pdf\",\n  initial = \"guide\",\n  size = \"sm\",\n}: {\n  initial?: \"guide\" | \"file\" | \"group\"\n  title?: string\n  size?: \"sm\" | \"default\"\n} = {}) {\n  const [expanded, setExpanded] = useState(initial === \"group\")\n  const [active, setActive] = useState(initial === \"file\" ? 1 : 0)\n  const docs = [\n    {\n      title: \"컴포넌트 가이드\",\n      format: \"문서\",\n      body: \"자주 쓰는 버튼과 입력 예제를 한곳에서 확인해요.\",\n    },\n    {\n      title,\n      format: \"PDF · 2.4MB\",\n      body: \"첫째 날은 제주 시내를 산책하고 둘째 날은 동쪽 해안길을 걸어요.\",\n    },\n    {\n      title: \"발표 자료\",\n      format: \"슬라이드\",\n      body: \"발표 일정과 순서를 확인해요.\",\n    },\n    {\n      title: \"키 비주얼\",\n      format: \"이미지\",\n      body: \"표지에 사용할 이미지를 모았어요.\",\n    },\n  ]\n  return (\n    <div className=\"grid w-full max-w-sm gap-3\">\n      <div className=\"flex items-center justify-between gap-2\">\n        <strong className=\"text-lg\">팀 자료실</strong>\n        <Button\n          variant=\"ghost\"\n          aria-expanded={expanded}\n          onClick={() => setExpanded(!expanded)}\n        >\n          {expanded ? \"한 개만 보기\" : \"전체 보기\"}\n        </Button>\n      </div>\n      <ul className=\"grid gap-1\">\n        {docs.map((doc, i) => (\n          <li key={i} hidden={!expanded && i !== active}>\n            <Entry\n              doc={doc}\n              active={i === active}\n              onSelect={() => setActive(i)}\n              size={size}\n            />\n          </li>\n        ))}\n      </ul>\n    </div>\n  )\n}\nfunction Entry({\n  doc,\n  active,\n  onSelect,\n  size,\n}: {\n  doc: { title: string; format: string; body: string }\n  active: boolean\n  onSelect: () => void\n  size: \"sm\" | \"default\"\n}) {\n  const { title, format, body } = doc\n  const [preview, setPreview] = useState(false)\n  const [large, setLarge] = useState(false)\n  const [saved, setSaved] = useState(false)\n  const [offline, setOffline] = useState(false)\n  return (\n    <div\n      className={\n        active ? \"grid gap-1 rounded-2xl bg-muted/60 p-2\" : \"grid gap-1 p-2\"\n      }\n    >\n      <div className=\"flex items-center gap-1\">\n        <Dialog>\n          <DialogTrigger\n            className={\n              \"flex min-h-14 min-w-0 flex-1 items-center gap-2 rounded-xl px-1 text-start outline-ring focus-visible:outline-2 \" +\n              (size === \"sm\" ? \"text-sm\" : \"text-base\")\n            }\n            onClick={onSelect}\n          >\n            <FileText\n              aria-hidden\n              className=\"size-5 shrink-0 text-muted-foreground\"\n            />\n            <span className=\"grid min-w-0 gap-1\">\n              <strong className=\"line-clamp-2 break-all\">{title}</strong>\n              <span className=\"text-[13px] text-muted-foreground\">\n                {format}\n                {offline ? \" · 오프라인\" : \"\"}\n              </span>\n            </span>\n          </DialogTrigger>\n          <DialogContent>\n            <DialogHeader>\n              <DialogTitle className=\"break-all\">{title}</DialogTitle>\n              <DialogDescription>{format} · 12월 23일 수정</DialogDescription>\n            </DialogHeader>\n            <p className={large ? \"text-lg\" : \"text-sm\"}>{body}</p>\n          </DialogContent>\n        </Dialog>\n        <Button\n          size=\"icon-lg\"\n          variant={saved ? \"secondary\" : \"ghost\"}\n          aria-label={saved ? \"저장됨\" : \"저장\"}\n          aria-pressed={saved}\n          onClick={() => setSaved(!saved)}\n        >\n          <Bookmark className={saved ? \"fill-current\" : undefined} />\n        </Button>\n        <DropdownMenu>\n          <DropdownMenuTrigger asChild>\n            <Button size=\"icon-lg\" variant=\"ghost\" aria-label=\"파일 더보기\">\n              <Ellipsis />\n            </Button>\n          </DropdownMenuTrigger>\n          <DropdownMenuContent align=\"end\">\n            <DropdownMenuCheckboxItem\n              checked={offline}\n              onCheckedChange={(next) => setOffline(next === true)}\n            >\n              오프라인에서 보기\n            </DropdownMenuCheckboxItem>\n            <DropdownMenuCheckboxItem\n              checked={large}\n              onCheckedChange={setLarge}\n            >\n              큰 글자로 보기\n            </DropdownMenuCheckboxItem>\n          </DropdownMenuContent>\n        </DropdownMenu>\n      </div>\n      {active && (\n        <>\n          <Button\n            variant=\"ghost\"\n            className=\"justify-self-start\"\n            aria-expanded={preview}\n            onClick={() => setPreview(!preview)}\n          >\n            {preview ? \"미리보기 닫기\" : \"문서 미리보기\"}\n          </Button>\n          {preview && (\n            <p className={large ? \"px-2 text-base\" : \"px-2 text-sm\"}>{body}</p>\n          )}\n        </>\n      )}\n    </div>\n  )\n}\n",
-      "type": "registry:ui",
-      "target": "@components/sml/card.tsx"
-    }
-  ],
-  "type": "registry:ui"
+  "files": [],
+  "meta": {
+    "replacement": "smlee-card"
+  },
+  "docs": "https://smlee.info/components/view/card",
+  "type": "registry:component"
 }

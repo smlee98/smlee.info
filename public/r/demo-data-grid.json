@@ -3,98 +3,35 @@
   "name": "demo-data-grid",
   "title": "DataGrid",
   "author": "smlee98 <https://smlee.info>",
+  "description": "여러 기록의 값을 직접 편집하고 정렬해요.",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/badge.json",
-    "https://smlee.info/r/interactive-display.json"
+    "https://smlee.info/r/smlee-data-grid.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/data-grid.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Badge } from \"@/components/ui/badge\"\nimport { DataGrid } from \"@/components/ui/interactive-display\"\n\nconst names = [\n  \"결제 내역\",\n  \"고객 문의\",\n  \"공지 작성\",\n  \"권한 설정\",\n  \"기기 연결\",\n  \"내 정보\",\n  \"댓글 알림\",\n  \"로그인\",\n  \"메일 인증\",\n  \"문서 공유\",\n  \"배송 조회\",\n  \"비밀번호\",\n  \"사진 첨부\",\n  \"상품 검색\",\n  \"설문 참여\",\n  \"소셜 가입\",\n  \"신고 접수\",\n  \"알림 설정\",\n  \"예약 변경\",\n  \"오늘의 일정\",\n  \"이용 약관\",\n  \"장바구니\",\n  \"주소 입력\",\n  \"주문 취소\",\n  \"초대 링크\",\n  \"쿠폰 등록\",\n  \"회원 탈퇴\",\n]\nconst tasks = names.map((label, index) => ({\n  id: String(index),\n  label,\n  status: [\"검토 중\", \"완료\", \"진행 중\"][index % 3],\n}))\n\nexport default function Example() {\n  const [rows, setRows] = useState(tasks)\n  const done = rows.filter((row) => row.status === \"완료\").length\n  return (\n    <div className=\"grid w-full max-w-xl gap-3 [&_[role=gridcell]]:focus-within:bg-muted [&_header>span]:sr-only\">\n      <div className=\"flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 px-1\">\n        <strong className=\"text-lg font-semibold tracking-tight\">\n          출시 전 점검\n        </strong>\n        <span className=\"text-[13px] font-medium text-muted-foreground tabular-nums\">\n          전체 {rows.length}개 · 남은 항목 {rows.length - done}개\n        </span>\n      </div>\n      <div className=\"grid gap-1 rounded-xl bg-muted/60 px-3 py-2 text-sm\">\n        <span>방향키로 이동하고 Enter로 이름을 수정해요.</span>\n        <span className=\"text-[13px] text-muted-foreground\">\n          Enter로 저장하고 Esc로 취소해요.\n        </span>\n      </div>\n      <DataGrid\n        pageSize={3}\n        rows={rows.map((row) => ({\n          ...row,\n          sortStatus: row.status,\n          status: (\n            <Badge\n              variant={\n                row.status === \"완료\"\n                  ? \"success\"\n                  : row.status === \"검토 중\"\n                    ? \"secondary\"\n                    : \"info\"\n              }\n            >\n              {row.status}\n            </Badge>\n          ),\n        }))}\n        onEdit={(id, label) =>\n          setRows((current) =>\n            current.map((row) => (row.id === id ? { ...row, label } : row))\n          )\n        }\n      />\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/data-grid.tsx"
+      "path": "src/registry/transformed/smlee/demo-data-grid.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/data-grid\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"data-grid\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/data-grid.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/data-grid.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { DataGrid } from \"@/features/smlee/components/data-grid\"\n\nexport default function Example() {\n  const [rows, set] = useState([\n      { id: \"1\", name: \"카메라\", status: \"대여 중\" },\n      { id: \"2\", name: \"삼각대\", status: \"보관 중\" },\n    ]),\n    [selected, select] = useState<string[]>([])\n  return (\n    <DataGrid\n      rows={rows}\n      selected={selected}\n      onSelect={select}\n      editable={[\"name\", \"status\"]}\n      onCommit={(id, key, value) =>\n        set(rows.map((x) => (x.id === id ? { ...x, [key]: value } : x)))\n      }\n      onSort={(key) =>\n        set(\n          [...rows].sort((a, b) =>\n            key === \"name\"\n              ? a.name.localeCompare(b.name)\n              : a.status.localeCompare(b.status)\n          )\n        )\n      }\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/data-grid.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/ui/interactive-display",
-        "name": "DataGrid",
-        "props": [
-          "pageSize",
-          "rows",
-          "onEdit"
-        ]
-      },
-      {
-        "path": "@/components/ui/badge",
-        "name": "Badge",
-        "props": [
-          "variant"
-        ]
-      }
-    ],
-    "api": [
-      {
-        "name": "DataGrid",
-        "path": "@/components/ui/interactive-display",
-        "fields": [
-          {
-            "name": "rows",
-            "type": "GridRow[]",
-            "optional": false
-          },
-          {
-            "name": "onEdit",
-            "type": "(id: string, label: string) => void",
-            "optional": false
-          },
-          {
-            "name": "pageSize",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "8"
-          }
-        ]
-      },
-      {
-        "name": "Badge",
-        "path": "@/components/ui/badge",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"default\" | \"secondary\" | \"outline\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"danger\" | null",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLSpanElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLSpanElement>",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "data-grid",
+    "sample": "data-grid",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/data-grid",
+  "categories": [
+    "숫자와 데이터"
+  ],
   "type": "registry:block"
 }

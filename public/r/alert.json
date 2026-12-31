@@ -1,7 +1,9 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "alert",
+  "title": "alert",
   "author": "smlee98 <https://smlee.info>",
+  "description": "기존 라이브러리에서 제공하는 alert 항목이에요.",
   "dependencies": [
     "class-variance-authority"
   ],
@@ -11,7 +13,7 @@
       "path": "src/components/ui/alert.tsx",
       "content": "import * as React from \"react\"\nimport { cva, type VariantProps } from \"class-variance-authority\"\n\nimport { cn } from \"@/lib/utils\"\n\nconst alertVariants = cva(\n  \"group/alert relative grid w-full grid-cols-[minmax(0,1fr)] gap-1 rounded-2xl px-4 py-3 text-left text-sm [overflow-wrap:anywhere] shadow-xs has-data-[slot=alert-action]:grid-cols-[minmax(0,1fr)_auto] has-[>svg]:grid-cols-[auto_minmax(0,1fr)] has-[>svg]:gap-x-2.5 has-[>svg]:has-data-[slot=alert-action]:grid-cols-[auto_minmax(0,1fr)_auto] *:[svg]:row-span-2 *:[svg]:translate-y-0.5 *:[svg]:text-current *:[svg:not([class*='size-'])]:size-4\",\n  {\n    variants: {\n      variant: {\n        default: \"bg-card text-card-foreground\",\n        success:\n          \"bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200\",\n        warning:\n          \"bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-200\",\n        info: \"bg-blue-50 text-blue-900 dark:bg-blue-950 dark:text-blue-200\",\n        destructive:\n          \"bg-red-50 text-destructive *:data-[slot=alert-description]:text-destructive/90 dark:bg-red-950 *:[svg]:text-current\",\n      },\n    },\n    defaultVariants: {\n      variant: \"default\",\n    },\n  }\n)\n\nfunction Alert({\n  className,\n  variant,\n  ...props\n}: React.ComponentProps<\"div\"> & VariantProps<typeof alertVariants>) {\n  return (\n    <div\n      data-slot=\"alert\"\n      role=\"alert\"\n      className={cn(alertVariants({ variant }), className)}\n      {...props}\n    />\n  )\n}\n\nfunction AlertTitle({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"alert-title\"\n      className={cn(\n        \"font-medium group-has-[>svg]/alert:col-start-2 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nfunction AlertDescription({\n  className,\n  ...props\n}: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"alert-description\"\n      className={cn(\n        \"text-sm text-balance text-muted-foreground md:text-pretty [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nfunction AlertAction({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"alert-action\"\n      className={cn(\n        \"col-start-[-2] row-span-2 row-start-1 ms-1 self-center\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { Alert, AlertAction, AlertDescription, AlertTitle }\n",
       "type": "registry:ui",
-      "target": "@ui/alert.tsx"
+      "target": "@components/ui/alert.tsx"
     }
   ],
   "type": "registry:ui"

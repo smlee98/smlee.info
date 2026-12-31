@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-execution",
+  "title": "도구 실행",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "도구가 전달할 내용과 대상 범위를 확인한 후 실행 여부를 결정해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-radio-group.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-execution/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton, Button } from \"@/features/smlee/components/button\"\nimport { RadioGroup } from \"@/features/smlee/components/radio-group\"\n\nimport type { ExecutionFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function ExecutionFlow({\n  request,\n  history,\n  onStatus,\n  onApprove,\n  onSkip,\n}: ExecutionFlowProps) {\n  const [scope, setScope] = useState(request.scopes[0] ?? \"\")\n  const [busy, setBusy] = useState(\"\")\n  const [result, setResult] = useState(\"\")\n  const [historyResult, setHistoryResult] = useState(\"\")\n  const [error, setError] = useState(\"\")\n  const [active, setActive] = useState(\"\")\n  const [approved, setApproved] = useState(false)\n  const [failed, setFailed] = useState(false)\n  async function check(id: string) {\n    if (busy) return\n    setBusy(id)\n    setActive(id)\n    setError(\"\")\n    try {\n      const state = await onStatus(id)\n      setHistoryResult(state)\n      if (id === request.id && state === \"완료\") setApproved(true)\n    } catch {\n      setError(\"작업 상태를 확인하지 못했어요. 다시 조회해 주세요.\")\n    } finally {\n      setBusy(\"\")\n    }\n  }\n  async function run() {\n    if (busy || !scope || approved) return\n    setBusy(request.id)\n    setError(\"\")\n    setActive(request.id)\n    try {\n      if (failed && (await onStatus(request.id)) === \"완료\") {\n        setApproved(true)\n        setResult(\"이미 실행된 요청이에요.\")\n        return\n      }\n      await onApprove(request.id, scope)\n      setApproved(true)\n      setResult(scope + \"에 전달했어요.\")\n    } catch {\n      setFailed(true)\n      setError(\"실행을 확인하지 못했어요. 같은 요청으로 다시 시도해 주세요.\")\n    } finally {\n      setBusy(\"\")\n    }\n  }\n  return (\n    <section className=\"smlee-block-execution\">\n      <div className=\"smlee-block-execution-request\">\n        <h2>{request.title}</h2>\n        <p>{request.preview}</p>\n        <RadioGroup\n          label=\"전달 범위\"\n          options={request.scopes.map((id) => ({\n            id,\n            label: id,\n            disabled: !!busy || approved || failed,\n          }))}\n          value={scope}\n          onChange={setScope}\n        />\n        {approved ? (\n          <p role=\"status\">{result}</p>\n        ) : (\n          <div className=\"smlee-row\">\n            <ActionButton\n              disabled={!!busy}\n              variant=\"secondary\"\n              onClick={() => {\n                onSkip(request.id)\n                setApproved(true)\n                setResult(\"내용을 보내지 않았어요.\")\n              }}\n            >\n              건너뛰기\n            </ActionButton>\n            <Button\n              label={failed ? \"다시 시도\" : \"승인하고 보내기\"}\n              disabled={!!busy || !scope}\n              onPress={run}\n            />\n          </div>\n        )}\n        {active === request.id && error && (\n          <p role=\"alert\" className=\"smlee-error\">\n            {error}\n          </p>\n        )}\n      </div>\n      <div className=\"smlee-stack\">\n        <h3>실행 기록</h3>\n        {history.map((row) => (\n          <div key={row.id} className=\"smlee-block-execution-log\">\n            <strong>{row.summary}</strong>\n            <ActionButton\n              variant=\"secondary\"\n              disabled={!!busy}\n              onClick={() => void check(row.id)}\n            >\n              {row.retryable ? \"재시도 확인\" : \"상태 확인\"}\n            </ActionButton>\n            {active === row.id && <p role=\"status\">{error || historyResult}</p>}\n          </div>\n        ))}\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-execution/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-execution/props.ts",
+      "content": "export type ExecutionFlowProps = {\n  request: { id: string; title: string; preview: string; scopes: string[] }\n  history: { id: string; summary: string; retryable: boolean }[]\n  onStatus: (id: string) => Promise<string>\n  onApprove: (id: string, scope: string) => Promise<void>\n  onSkip: (id: string) => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-execution/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-execution/style.css",
+      "content": ".smlee-block-execution {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-execution :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-execution :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-execution :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-execution) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-execution :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-execution) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-execution\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-execution-request {\n  display: grid;\n  gap: var(--smlee-space-related);\n  align-content: start;\n  padding: var(--smlee-space-related);\n  border-radius: var(--smlee-radius-panel);\n  background: var(--smlee-surface-canvas);\n}\n.smlee-block-execution-log {\n  display: grid;\n  gap: var(--smlee-space-inline);\n  align-items: center;\n  grid-template-columns: minmax(0, 1fr) auto;\n  min-height: var(--smlee-row-roomy);\n  border-bottom: 1px solid var(--smlee-border-divide);\n}\n.smlee-block-execution-log p {\n  grid-column: 1/-1;\n  color: var(--smlee-text-secondary);\n}\n@container (width >= 790px) {\n  .smlee-block-execution {\n    grid-template-columns: 1.3fr 1fr;\n    gap: var(--smlee-space-group);\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-execution/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-execution/index.ts",
+      "content": "export { ExecutionFlow } from \"./view\"\nexport type { ExecutionFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-execution/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-execution",
+    "sample": "block-execution",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "ExecutionFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/execution",
+  "categories": [
+    "AI 작업"
+  ],
+  "type": "registry:block"
+}

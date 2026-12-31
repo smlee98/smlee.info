@@ -1,0 +1,52 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-command",
+  "title": "Command",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "검색어와 단축키로 원하는 기능을 찾아 실행해요.",
+  "dependencies": [
+    "cmdk",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/command/source.tsx",
+      "content": "// Adapted from src/components/ui/command.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { useRef } from \"react\"\nimport { Command as CommandPrimitive } from \"cmdk\"\nimport { SearchIcon, X } from \"lucide-react\"\n\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\n\nimport type { CommandProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction CommandRoot({\n  className,\n  ...props\n}: React.ComponentProps<typeof CommandPrimitive>) {\n  return (\n    <CommandPrimitive data-slot=\"command\" className={className} {...props} />\n  )\n}\n\nfunction CommandInput({\n  className,\n  ...props\n}: React.ComponentProps<typeof CommandPrimitive.Input>) {\n  return (\n    <div className=\"smlee-command-header\" data-slot=\"command-input-wrapper\">\n      <SearchIcon size={21} />\n      <CommandPrimitive.Input\n        data-slot=\"command-input\"\n        className={className}\n        {...props}\n      />\n    </div>\n  )\n}\n\nfunction CommandList({\n  className,\n  ...props\n}: React.ComponentProps<typeof CommandPrimitive.List>) {\n  return (\n    <CommandPrimitive.List\n      data-slot=\"command-list\"\n      className={className}\n      {...props}\n    />\n  )\n}\n\nfunction CommandEmpty({\n  ...props\n}: React.ComponentProps<typeof CommandPrimitive.Empty>) {\n  return (\n    <CommandPrimitive.Empty\n      data-slot=\"command-empty\"\n\n      {...props}\n    />\n  )\n}\n\nfunction CommandItem({\n  className,\n  ...props\n}: React.ComponentProps<typeof CommandPrimitive.Item>) {\n  return (\n    <CommandPrimitive.Item\n      data-slot=\"command-item\"\n      className={className}\n      {...props}\n    />\n  )\n}\n\nexport { CommandRoot, CommandInput, CommandList, CommandEmpty, CommandItem }\n\nexport function Command({\n  items,\n  onRun,\n  open,\n  onClose,\n  query,\n  onQueryChange,\n  label,\n  recentIds,\n}: CommandProps) {\n  const dialog = useRef<HTMLDialogElement>(null)\n  const matches = items\n    .filter((item) => item.label.includes(query.trim()))\n    .sort((a, b) =>\n      query.trim()\n        ? 0\n        : Number(!!recentIds?.includes(b.id)) -\n          Number(!!recentIds?.includes(a.id))\n    )\n  function select(key: string) {\n    onRun(key)\n    onClose()\n  }\n  return (\n    <dialog\n      className=\"smlee-command\"\n      ref={(node) => {\n        dialog.current = node\n        if (!node) return\n        if (open && !node.open) {\n          node.showModal()\n          node.querySelector(\"input\")?.focus()\n        } else if (!open && node.open) node.close()\n      }}\n      aria-label={label}\n      onCancel={(e) => {\n        e.preventDefault()\n        onClose()\n      }}\n      onClick={(e) => {\n        if (e.target === e.currentTarget) onClose()\n      }}\n    >\n      <CommandRoot\n        className=\"smlee-command-inside\"\n        shouldFilter={false}\n        label={label}\n      >\n        <CommandInput\n          aria-label={label}\n          placeholder=\"기능을 검색해 주세요\"\n          value={query}\n          onValueChange={onQueryChange}\n        />\n        <ControlButton\n          variant=\"plain\"\n          type=\"button\"\n          aria-label=\"닫기\"\n          onClick={onClose}\n        >\n          <X size={21} />\n        </ControlButton>\n        <CommandList aria-label=\"검색 결과\">\n          <CommandEmpty>다른 이름으로 검색해 주세요.</CommandEmpty>\n          {matches.map((item) => (\n            <CommandItem\n              value={item.id}\n              key={item.id}\n              disabled={item.disabled}\n              onSelect={() => select(item.id)}\n            >\n              {item.label}\n              <small>{item.shortcut}</small>\n            </CommandItem>\n          ))}\n        </CommandList>\n      </CommandRoot>\n    </dialog>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/command/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/command/props.ts",
+      "content": "export type CommandProps = {\n  items: { id: string; label: string; shortcut?: string; disabled?: boolean }[]\n  onRun: (id: string) => void\n  open: boolean\n  onClose: () => void\n  query: string\n  onQueryChange: (text: string) => void\n  label: string\n  recentIds?: string[]\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/command/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/command/style.css",
+      "content": ".smlee-command {\n  background: var(--smlee-surface-base);\n  color: var(--smlee-text-primary);\n  border: 0;\n  border-radius: 24px;\n  box-shadow: var(--smlee-shadow-dialog);\n  padding: 0;\n  width: min(560px, calc(100% - 32px));\n  max-height: 80dvh;\n}\n.smlee-command::backdrop {\n  background: var(--smlee-overlay-scrim);\n  opacity: 0.46;\n}\n.smlee-command-inside {\n  padding: 18px;\n}\n.smlee-command-header {\n  display: flex;\n  gap: 8px;\n  align-items: center;\n  border-bottom: 1px solid var(--smlee-border-divide);\n}\n.smlee-command input {\n  min-height: 54px;\n  min-width: 0;\n  flex: 1;\n  border: 0;\n  background: none;\n  color: inherit;\n}\n.smlee-command button {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  min-height: 48px;\n  min-width: 48px;\n  padding: 8px 14px;\n  border: 0;\n  border-radius: 14px;\n  background: none;\n  color: inherit;\n  cursor: pointer;\n}\n.smlee-command [role=\"option\"] {\n  width: 100%;\n  min-height: 62px;\n}\n.smlee-command [aria-selected=\"true\"] {\n  background: var(--smlee-action-selected);\n  color: var(--smlee-action-primary);\n  font-weight: 690;\n}\n.smlee-command button:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n.smlee-command-audio {\n  max-width: 400px;\n  margin: auto;\n  display: grid;\n  gap: 14px;\n}\n\n.smlee-command-inside {\n  position: relative;\n}\n.smlee-command-inside > button {\n  position: absolute;\n  right: 18px;\n  top: 20px;\n}\n.smlee-command-header {\n  padding-right: 48px;\n}\n.smlee-command [role=\"option\"] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 8px 14px;\n  border-radius: 14px;\n  cursor: pointer;\n}\n.smlee-command [aria-disabled=\"true\"] {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/command/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/command/index.ts",
+      "content": "export { Command } from \"./source\"\nexport type { CommandProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/command/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "command",
+    "sample": "command",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Command"
+  },
+  "docs": "https://smlee.info/components/view/command",
+  "categories": [
+    "시간과 이동"
+  ],
+  "type": "registry:component"
+}

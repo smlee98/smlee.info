@@ -1,67 +1,26 @@
 ---
-title: Bookmark Button
-description: 나중에 볼 항목을 저장할 때 작고 빠른 피드백을 전해요.
+title: BookmarkButton
+description: 보관 표시 전환과 취소
 createdAt: 2026-12-23
-updatedAt: 2026-12-23
-new: true
+updatedAt: 2026-12-30
 ---
 
-<ComponentPreview
-  name="bookmark-button-demo"
-  openInV0Url="https://smlee.info/r/bookmark-button.json"
-/>
+## BookmarkButton
 
-## 설치
-
-<CodeTabs>
-
-<TabsListInstallType />
-
-<TabsContent value="cli">
-
-처음이라면 components.json에 `@smlee` 레지스트리를 한 번만 등록하세요.
-
-```json
-{
-  "registries": {
-    "@smlee": "https://smlee.info/r/{name}.json"
-  }
-}
-```
-
-```bash
-npx shadcn@latest add @smlee/bookmark-button
-```
-
-</TabsContent>
-
-<TabsContent value="manual">
-
-```bash
-npm install motion
-```
-
-<ComponentSource
-  name="bookmark-button"
-  title="components/bookmark-button.tsx"
-/>
-
-</TabsContent>
-
-</CodeTabs>
+보관 표시 전환과 취소
 
 ## 사용법
 
-저장 여부는 버튼을 사용하는 쪽에서 관리해요. 서버에 저장하는 경우 요청이 실패하면 이전 상태로 돌려주세요.
+다시 눌러 해제해요. 단일 선택 묶음에서는 새 항목을 고르면 이전 선택을 풀어요.
 
-```tsx
-import { useState } from "react"
+## 접근성
 
-import { BookmarkButton } from "@/components/bookmark-button"
+aria-pressed로 상태를 알려요. 묶음은 방향키로 이동하고 Space로 선택해요.
 
-const [saved, setSaved] = useState(false)
+## 예제 설치
 
-<BookmarkButton pressed={saved} onPressedChange={setSaved} />
+```bash
+npx shadcn@latest add https://smlee.info/r/demo-bookmark-button.json
 ```
 
-동작 줄이기를 설정했다면 애니메이션 없이 변경된 상태만 보여줘요.
+[예제와 소스 코드 보기](/components/bookmark-button)

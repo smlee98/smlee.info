@@ -1,19 +1,16 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "sml-slider-examples",
+  "title": "Slider",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
+  "description": "연속 범위에서 원하는 값을 맞추고 변화를 바로 확인해요.",
   "registryDependencies": [
-    "https://smlee.info/r/sml-slider.json",
-    "https://smlee.info/r/table.json"
+    "https://smlee.info/r/demo-slider.json"
   ],
-  "files": [
-    {
-      "path": "src/components/sml/slider-examples.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { PropertyTable } from \"@/components/ui/table\"\nimport { Slider } from \"@/components/sml/slider\"\n\nexport function SliderExample({\n  step = 1,\n  disabled = false,\n}: { step?: 1 | 2 | 5 | 10; disabled?: boolean } = {}) {\n  const [selection, setValues] = useState([20, 68])\n  const lower = Math.min(100 - step, Math.round(selection[0] / step) * step)\n  const values = [\n    lower,\n    Math.max(lower + step, Math.round(selection[1] / step) * step),\n  ]\n  return (\n    <div className=\"grid w-full max-w-72 gap-5\">\n      <div className=\"relative isolate flex min-h-24 flex-col justify-between overflow-hidden rounded-[20px] bg-[#10253d] p-4 text-white\">\n        <div\n          aria-hidden\n          className=\"absolute inset-0 -z-10\"\n          style={{\n            background:\n              \"radial-gradient(ellipse 68% 150% at 95% 0%, rgb(255 209 130 / \" +\n              values[1] / 100 +\n              \"), transparent 90%), radial-gradient(ellipse 80% 90% at 60% 100%, rgb(100 170 255 / \" +\n              values[0] / 100 +\n              \"), transparent)\",\n          }}\n        />\n        <div\n          aria-hidden\n          className=\"absolute top-4 right-6 aspect-square w-11 rounded-full border border-white/60\"\n          style={{\n            backgroundColor: \"rgb(255 250 226 / \" + values[1] / 100 + \")\",\n            boxShadow: \"0 0 \" + values[1] / 2 + \"px #fff5cfaa\",\n            clipPath: \"inset(\" + values[0] / 2 + \"% 0 0 0 round 45%)\",\n          }}\n        />\n        <span className=\"w-fit rounded-lg bg-[#10253d]/40 px-1 text-[13px] font-medium\">\n          밝기 범위\n        </span>\n        <output className=\"w-fit text-[32px] leading-tight font-semibold tracking-tight tabular-nums [text-shadow:0_1px_6px_#12243c90]\">\n          {values.join(\"–\")}\n          <span className=\"ms-1 text-lg\">%</span>\n        </output>\n      </div>\n      <Slider\n        step={step}\n        minStepsBetweenThumbs={1}\n        formatValueText={(value) => value + \"%\"}\n        disabled={disabled}\n        value={values}\n        onValueChange={setValues}\n        labels={[\"최소 밝기\", \"최대 밝기\"]}\n      />\n      <div\n        aria-hidden\n        className=\"-mt-4 flex justify-between text-xs text-muted-foreground tabular-nums\"\n      >\n        <span>0%</span>\n        <span>100%</span>\n      </div>\n    </div>\n  )\n}\n\nexport function CellSliderExample() {\n  const [value, setValue] = useState([55])\n  return (\n    <PropertyTable\n      subject=\"작업\"\n      property=\"완성도\"\n      rows={[\n        {\n          label: \"가이드\",\n          control: (\n            <div className=\"flex min-w-0 items-center gap-2\">\n              <Slider\n                className=\"min-h-11\"\n                labels={[\"가이드 완성도\"]}\n                value={value}\n                onValueChange={setValue}\n              />\n              <output className=\"w-11 shrink-0 text-right text-[13px] font-medium tabular-nums\">\n                {value[0]}%\n              </output>\n            </div>\n          ),\n        },\n      ]}\n    />\n  )\n}\n",
-      "type": "registry:ui",
-      "target": "@components/sml/slider-examples.tsx"
-    }
-  ],
-  "type": "registry:ui"
+  "files": [],
+  "meta": {
+    "replacement": "demo-slider"
+  },
+  "docs": "https://smlee.info/components/view/slider",
+  "type": "registry:block"
 }

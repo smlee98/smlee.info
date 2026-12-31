@@ -1,0 +1,52 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-alert",
+  "title": "Alert",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "지속되는 문제의 원인을 읽고 해결해요.",
+  "dependencies": [
+    "class-variance-authority",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/alert/source.tsx",
+      "content": "// Adapted from src/components/ui/alert.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { useState } from \"react\"\nimport { cva, type VariantProps } from \"class-variance-authority\"\nimport { CircleAlert, Info, TriangleAlert } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\nimport { ActionButton as Action } from \"@/features/smlee/components/button\"\n\nimport type { AlertProps } from \"./props\"\n\nimport \"./style.css\"\n\nconst alertVariants = cva(\"\", {\n  variants: {\n    variant: {\n      default: \"\",\n      info: \"smlee-alert-info\",\n      warning: \"smlee-alert-warning\",\n      destructive: \"smlee-alert-error\",\n    },\n  },\n  defaultVariants: { variant: \"default\" },\n})\n\nfunction AlertRoot({\n  className,\n  variant,\n  ...props\n}: React.ComponentProps<\"div\"> & VariantProps<typeof alertVariants>) {\n  return (\n    <div\n      data-slot=\"alert\"\n      role=\"alert\"\n      className={cn(alertVariants({ variant }), className)}\n      {...props}\n    />\n  )\n}\n\nfunction AlertTitle({ className, ...props }: React.ComponentProps<\"div\">) {\n  return <div data-slot=\"alert-title\" className={className} {...props} />\n}\n\nfunction AlertDescription({\n  className,\n  ...props\n}: React.ComponentProps<\"div\">) {\n  return <div data-slot=\"alert-description\" className={className} {...props} />\n}\n\nfunction AlertAction({ className, ...props }: React.ComponentProps<\"div\">) {\n  return <div data-slot=\"alert-action\" className={className} {...props} />\n}\n\nexport { AlertRoot, AlertTitle, AlertAction, AlertDescription }\n\nexport function Alert({ tone, title, detail, onRetry }: AlertProps) {\n  const [pending, set] = useState(false),\n    [failed, fail] = useState(false)\n  const Icon = { info: Info, warning: TriangleAlert, error: CircleAlert }[tone]\n  return (\n    <AlertRoot\n      variant={tone === \"error\" ? \"destructive\" : tone}\n      className=\"smlee-alert\"\n      data-tone={tone}\n      role={tone === \"error\" ? \"alert\" : \"status\"}\n    >\n      <Icon size={21} />\n      <div>\n        <AlertTitle>\n          <strong>{title}</strong>\n        </AlertTitle>\n        <AlertDescription>\n          {failed ? \"연결을 확인하고 다시 시도해 주세요.\" : detail}\n        </AlertDescription>\n      </div>\n      {onRetry && (\n        <AlertAction>\n          <Action\n            variant=\"secondary\"\n            disabled={pending}\n            onClick={async () => {\n              set(true)\n              try {\n                await onRetry()\n                fail(false)\n              } catch {\n                fail(true)\n              } finally {\n                set(false)\n              }\n            }}\n          >\n            {pending ? \"연결 중\" : \"다시 시도\"}\n          </Action>\n        </AlertAction>\n      )}\n    </AlertRoot>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/alert/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/alert/props.ts",
+      "content": "export type AlertProps = {\n  tone: \"info\" | \"warning\" | \"error\"\n  title: string\n  detail: string\n  onRetry?: () => Promise<void>\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/alert/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/alert/style.css",
+      "content": ".smlee-alert {\n  display: flex;\n  align-items: flex-start;\n  gap: 14px;\n  flex-wrap: wrap;\n  padding: 14px;\n  background: var(--smlee-surface-canvas);\n  border-radius: 14px;\n}\n.smlee-alert > div {\n  flex: 1 1 180px;\n}\n.smlee-alert svg {\n  color: var(--smlee-action-primary);\n  flex: none;\n}\n.smlee-alert[data-tone=\"warning\"] svg {\n  color: var(--smlee-status-warning);\n}\n.smlee-alert[data-tone=\"error\"] svg {\n  color: var(--smlee-status-error);\n}\n.smlee-alert strong {\n  display: block;\n  margin-bottom: 4px;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/alert/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/alert/index.ts",
+      "content": "export { Alert } from \"./source\"\nexport type { AlertProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/alert/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "alert",
+    "sample": "alert",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Alert"
+  },
+  "docs": "https://smlee.info/components/view/alert",
+  "categories": [
+    "오버레이와 피드백"
+  ],
+  "type": "registry:component"
+}

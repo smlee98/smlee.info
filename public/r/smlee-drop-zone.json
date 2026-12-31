@@ -1,0 +1,52 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-drop-zone",
+  "title": "DropZone",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "여러 파일을 추가하고 조건에 맞지 않는 파일만 다시 골라요.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-input.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/drop-zone/source.tsx",
+      "content": "// Adapted from src/components/ui/drop-zone.tsx\n\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { UploadCloud, X } from \"lucide-react\"\n\nimport { ActionButton as Button } from \"@/features/smlee/components/button\"\nimport { TextInput as Input } from \"@/features/smlee/components/input\"\n\nimport type { DropZoneProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport type RejectedFile = { file: File; reason: string }\n\nexport function FileDrop({\n  onFiles,\n  onRejected,\n  accept = [],\n  maxSize = 10_000_000,\n  multiple = false,\n  disabled = false,\n  description,\n}: {\n  onFiles: (files: File[]) => void\n  onRejected?: (files: RejectedFile[]) => void\n  accept?: readonly string[]\n  maxSize?: number\n  multiple?: boolean\n  disabled?: boolean\n  description?: string\n}) {\n  const name = useId()\n  const inputRef = useRef<HTMLInputElement>(null)\n  const depth = useRef(0)\n  const [active, setActive] = useState(false)\n  const [status, setStatus] = useState(\"\")\n  const rules = accept.map((rule) => rule.trim().toLowerCase()).filter(Boolean)\n  const hint =\n    description ??\n    (rules.length ? \"허용 형식: \" + rules.join(\", \") : \"파일을 선택해 주세요.\")\n  function choose(list: FileList | null) {\n    if (!list?.length || disabled) return\n    const files = Array.from(list)\n    if (!multiple && files.length > 1) {\n      setStatus(\"파일은 한 개만 올릴 수 있어요.\")\n      return\n    }\n    const valid: File[] = []\n    const rejected: RejectedFile[] = []\n    for (const file of files) {\n      if (file.size > maxSize) {\n        rejected.push({ file, reason: \"파일 크기 제한을 초과했어요.\" })\n      } else if (\n        rules.length &&\n        !rules.some((type) =>\n          type.startsWith(\".\")\n            ? file.name.toLowerCase().endsWith(type)\n            : type.endsWith(\"/*\")\n              ? file.type.toLowerCase().startsWith(type.slice(0, -1))\n              : file.type.toLowerCase() === type\n        )\n      ) {\n        rejected.push({ file, reason: \"지원하지 않는 파일 형식이에요.\" })\n      } else valid.push(file)\n    }\n    if (valid.length) onFiles(valid)\n    onRejected?.(rejected)\n    setStatus(\n      onRejected\n        ? \"\"\n        : rejected\n            .map(({ file, reason }) => file.name + \" \" + reason)\n            .join(\", \")\n    )\n  }\n  return (\n    <>\n      <Button\n        type=\"button\"\n        variant=\"plain\"\n        aria-describedby={name + \"-hint\"}\n        disabled={disabled}\n        data-drag={active}\n        onClick={() => inputRef.current?.click()}\n        onDragEnter={(e) => {\n          e.preventDefault()\n          if (!disabled && e.dataTransfer.types.includes(\"Files\")) {\n            depth.current++\n            setActive(true)\n          }\n        }}\n        onDragOver={(e) => {\n          if (e.dataTransfer.types.includes(\"Files\")) {\n            e.preventDefault()\n            e.dataTransfer.dropEffect = disabled ? \"none\" : \"copy\"\n          }\n        }}\n        onDragLeave={() => {\n          depth.current = Math.max(0, depth.current - 1)\n          if (!depth.current) setActive(false)\n        }}\n        onDrop={(e) => {\n          e.preventDefault()\n          depth.current = 0\n          setActive(false)\n          choose(e.dataTransfer.files)\n        }}\n      >\n        <UploadCloud size={26} aria-hidden />\n        {active ? \"여기에 놓아 주세요\" : \"파일을 끌어오거나 선택해 주세요\"}\n        <small id={name + \"-hint\"}>{hint}</small>\n      </Button>\n      <Input\n        variant=\"plain\"\n        hidden\n        id={name}\n        ref={inputRef}\n        type=\"file\"\n        accept={rules.join(\",\")}\n        multiple={multiple}\n        disabled={disabled}\n        aria-describedby={name + \"-hint\"}\n        onChange={(e) => {\n          choose(e.target.files)\n          e.target.value = \"\"\n        }}\n      />\n      {status && (\n        <p role=\"status\" className=\"smlee-error\">\n          {status}\n        </p>\n      )}\n    </>\n  )\n}\n\nexport function DropZone({\n  files,\n  accept,\n  maxBytes,\n  onAdd,\n  onRemove,\n  multiple,\n}: DropZoneProps) {\n  const [errors, setErrors] = useState<string[]>([])\n  return (\n    <div className=\"smlee-drop-zone\">\n      <FileDrop\n        multiple={multiple}\n        accept={accept}\n        maxSize={maxBytes}\n        description={[\n          accept.join(\", \"),\n          \"최대 \" + Math.round((maxBytes / 1024 / 1024) * 10) / 10 + \"MB\",\n        ]\n          .filter(Boolean)\n          .join(\" · \")}\n        onRejected={(items) =>\n          setErrors(items.map(({ file, reason }) => file.name + \" \" + reason))\n        }\n        onFiles={(incoming) => {\n          const seen = [...files]\n          const additions = incoming.filter((file) => {\n            if (\n              seen.some(\n                (f) =>\n                  f.name === file.name &&\n                  f.size === file.size &&\n                  f.lastModified === file.lastModified\n              )\n            )\n              return false\n            seen.push(file)\n            return true\n          })\n          if (additions.length) onAdd(additions)\n        }}\n      />\n      {files.map((f) => (\n        <div key={f.name + f.lastModified + f.size}>\n          <span>{f.name}</span>\n          <small>{Math.ceil(f.size / 1024)}KB</small>\n          <Button\n            variant=\"plain\"\n            type=\"button\"\n            aria-label={f.name + \" 제거\"}\n            onClick={() => onRemove(f)}\n          >\n            <X size={18} />\n          </Button>\n        </div>\n      ))}\n      <output>{files.length}개 추가</output>\n      {errors.length > 0 && (\n        <div role=\"alert\">\n          {errors.map((error, i) => (\n            <p key={i}>{error}</p>\n          ))}\n        </div>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/drop-zone/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/drop-zone/props.ts",
+      "content": "export type DropZoneProps = {\n  files: File[]\n  accept: string[]\n  maxBytes: number\n  onAdd: (files: File[]) => void\n  onRemove: (file: File) => void\n  multiple?: boolean\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/drop-zone/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/drop-zone/style.css",
+      "content": ".smlee-drop-zone {\n  display: grid;\n  gap: 8px;\n}\n.smlee-drop-zone button {\n  background: none;\n  color: inherit;\n  border: 0;\n  cursor: pointer;\n  min-width: 48px;\n  min-height: 48px;\n}\n.smlee-drop-zone > button {\n  display: grid;\n  justify-items: center;\n  align-content: center;\n  gap: 8px;\n  border: 1px dashed var(--smlee-border-input);\n  border-radius: 14px;\n  min-height: 144px;\n  background: var(--smlee-surface-canvas);\n  padding: 14px;\n  transition: background 95ms;\n}\n.smlee-drop-zone > button[data-drag=\"true\"] {\n  background: var(--smlee-action-selected);\n  border-color: var(--smlee-action-primary);\n}\n.smlee-drop-zone > div {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-height: 62px;\n  border-bottom: 1px solid var(--smlee-border-divide);\n}\n.smlee-drop-zone > div span {\n  flex: 1;\n  overflow-wrap: anywhere;\n}\n.smlee-drop-zone small,\n.smlee-drop-zone output {\n  color: var(--smlee-text-secondary);\n  font-size: 14px;\n}\n.smlee-drop-zone [role=\"alert\"] {\n  display: block;\n  color: var(--smlee-status-error);\n}\n.smlee-drop-zone-contest {\n  max-width: 440px;\n  margin: auto;\n  display: grid;\n  gap: 12px;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/drop-zone/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/drop-zone/index.ts",
+      "content": "export { DropZone } from \"./source\"\nexport type { DropZoneProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/drop-zone/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "drop-zone",
+    "sample": "drop-zone",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "DropZone"
+  },
+  "docs": "https://smlee.info/components/view/drop-zone",
+  "categories": [
+    "입력과 편집"
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-data-grid",
+  "title": "DataGrid",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "여러 기록의 값을 직접 편집하고 정렬해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-checkbox.json",
+    "https://smlee.info/r/smlee-input.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/data-grid/source.tsx",
+      "content": "// Adapted from src/components/ui/table.tsx\n\"use client\"\n\nimport React, { useState } from \"react\"\n\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\nimport { CheckboxControl } from \"@/features/smlee/components/checkbox\"\nimport { TextInput } from \"@/features/smlee/components/input\"\n\nimport type { DataGridProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction Grid({ className, ...props }: React.ComponentProps<\"table\">) {\n  return (\n    <div data-slot=\"table-container\" style={{ overflowX: \"auto\" }}>\n      <div>\n        <table data-slot=\"table\" className={className} {...props} />\n      </div>\n    </div>\n  )\n}\n\nfunction TableHeader({ className, ...props }: React.ComponentProps<\"thead\">) {\n  return <thead data-slot=\"table-header\" className={className} {...props} />\n}\n\nfunction TableBody({ className, ...props }: React.ComponentProps<\"tbody\">) {\n  return <tbody data-slot=\"table-body\" className={className} {...props} />\n}\n\nfunction TableRow({ className, ...props }: React.ComponentProps<\"tr\">) {\n  return <tr data-slot=\"table-row\" className={className} {...props} />\n}\n\nfunction TableHead({ className, ...props }: React.ComponentProps<\"th\">) {\n  return <th data-slot=\"table-head\" className={className} {...props} />\n}\n\nfunction TableCell({ className, ...props }: React.ComponentProps<\"td\">) {\n  return <td data-slot=\"table-cell\" className={className} {...props} />\n}\n\nexport { Grid, TableHeader, TableBody, TableCell, TableHead, TableRow }\n\nexport function DataGrid({\n  rows,\n  selected,\n  onSelect,\n  onCommit,\n  onSort,\n  nameLabel = \"장비명\",\n  label = \"장비 관리\",\n  editable = [\"name\"],\n}: DataGridProps) {\n  const [edit, set] = useState<{\n    id: string\n    field: string\n    value: string\n  } | null>(null)\n  return (\n    <div className=\"smlee-data-grid\">\n      <Grid aria-label={label}>\n        <TableHeader>\n          <TableRow>\n            <TableHead>선택</TableHead>\n            {[\"name\", \"status\"].map((x) => (\n              <TableHead key={x}>\n                <ControlButton variant=\"plain\" onClick={() => onSort(x)}>\n                  {x === \"name\" ? nameLabel : \"상태\"} ↕\n                </ControlButton>\n              </TableHead>\n            ))}\n          </TableRow>\n        </TableHeader>\n        <TableBody>\n          {rows.map((x) => (\n            <TableRow key={x.id}>\n              <TableCell>\n                <CheckboxControl\n                  className=\"smlee-checkbox-box\"\n                  aria-label={x.name + \" 선택\"}\n                  checked={selected.includes(x.id)}\n                  onCheckedChange={(checked) =>\n                    onSelect(\n                      checked === true\n                        ? [...selected, x.id]\n                        : selected.filter((y) => y !== x.id)\n                    )\n                  }\n                />\n              </TableCell>\n              {([\"name\", \"status\"] as const).map((field) => (\n                <TableCell key={field}>\n                  {edit?.id === x.id && edit.field === field ? (\n                    <TextInput\n                      variant=\"plain\"\n                      autoFocus\n                      className=\"smlee-input\"\n                      aria-label={\n                        field === \"name\" ? nameLabel + \" 수정\" : \"상태 수정\"\n                      }\n                      value={edit.value}\n                      aria-invalid={!edit.value.trim()}\n                      onChange={(e) => set({ ...edit, value: e.target.value })}\n                      onBlur={() => set(null)}\n                      onKeyDown={(e) => {\n                        if (e.nativeEvent.isComposing) return\n                        if (\n                          e.key === \"Escape\" ||\n                          (e.key === \"Enter\" && edit.value.trim())\n                        ) {\n                          if (e.key === \"Enter\")\n                            onCommit(x.id, field, edit.value)\n                          set(null)\n                        }\n                      }}\n                    />\n                  ) : (\n                    <ControlButton\n                      variant=\"plain\"\n                      disabled={!editable.includes(field)}\n                      onClick={() => set({ id: x.id, field, value: x[field] })}\n                    >\n                      {x[field]}\n                    </ControlButton>\n                  )}\n                </TableCell>\n              ))}\n            </TableRow>\n          ))}\n        </TableBody>\n      </Grid>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/data-grid/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/data-grid/props.ts",
+      "content": "export type DataGridProps = {\n  nameLabel?: string\n  label?: string\n  rows: { id: string; name: string; status: string }[]\n  selected: string[]\n  onSelect: (ids: string[]) => void\n  onCommit: (id: string, field: string, value: string) => void\n  onSort: (field: string) => void\n  editable?: string[]\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/data-grid/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/data-grid/style.css",
+      "content": ".smlee-data-grid {\n  overflow: auto;\n}\n.smlee-data-grid table {\n  width: 100%;\n  border-collapse: collapse;\n  min-width: 300px;\n}\n.smlee-data-grid th,\n.smlee-data-grid td {\n  padding: 4px 8px;\n  border-bottom: 1px solid var(--smlee-border-divide);\n  text-align: left;\n}\n.smlee-data-grid button:not([role=\"checkbox\"]) {\n  min-width: 44px;\n  min-height: 48px;\n  border: 0;\n  background: none;\n  text-align: left;\n}\n.smlee-data-grid input {\n  max-width: 140px;\n}\n.smlee-data-grid tr:has([aria-checked=\"true\"]) {\n  background: var(--smlee-action-selected);\n}\n.smlee-data-grid input[aria-invalid=\"true\"] {\n  border-color: var(--smlee-status-error);\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/data-grid/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/data-grid/index.ts",
+      "content": "export { DataGrid } from \"./source\"\nexport type { DataGridProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/data-grid/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "data-grid",
+    "sample": "data-grid",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "DataGrid"
+  },
+  "docs": "https://smlee.info/components/view/data-grid",
+  "categories": [
+    "숫자와 데이터"
+  ],
+  "type": "registry:component"
+}

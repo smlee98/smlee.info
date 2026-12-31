@@ -1,19 +1,16 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "sml-surface",
+  "title": "면과 구분",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
+  "description": "배경과 구분선으로 서로 다른 구역을 구별해요. 어두운 환경에서도 묶음의 경계가 남아요.",
   "registryDependencies": [
-    "https://smlee.info/r/separator.json",
-    "https://smlee.info/r/sml-button.json"
+    "https://smlee.info/r/demo-surface.json"
   ],
-  "files": [
-    {
-      "path": "src/components/sml/surface.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Separator } from \"@/components/ui/separator\"\nimport { Button } from \"@/components/sml/button\"\n\nexport function Subscription({\n  initial = \"surface\",\n}: { initial?: \"surface\" | \"separator\" } = {}) {\n  const [tint, setTint] = useState(initial === \"surface\")\n  const [lines, setLines] = useState(initial === \"separator\")\n  const [annual, setAnnual] = useState(false)\n  const [permission, setPermission] = useState(\"edit\")\n  const [query, setQuery] = useState(\"\")\n  return (\n    <div className=\"grid w-full max-w-80 gap-3\">\n      <div className=\"flex flex-wrap gap-2\">\n        <Button\n          aria-pressed={tint}\n          variant={tint ? \"secondary\" : \"ghost\"}\n          onClick={() => setTint(!tint)}\n        >\n          배경 바꾸기\n        </Button>\n        <Button\n          aria-pressed={lines}\n          variant={lines ? \"secondary\" : \"ghost\"}\n          onClick={() => setLines(!lines)}\n        >\n          {lines ? \"구분선 숨기기\" : \"구분선 보기\"}\n        </Button>\n      </div>\n      <div\n        className={\n          \"grid gap-4 rounded-[20px] px-4 py-5 text-sm tabular-nums \" +\n          (tint ? \"bg-muted\" : \"bg-background\")\n        }\n      >\n        {initial === \"surface\" ? (\n          <div className=\"grid gap-3\">\n            <strong className=\"text-lg\">공유 범위</strong>\n            <input\n              className=\"min-h-11 w-full min-w-0 rounded-xl bg-background px-3 text-sm\"\n              aria-label=\"공유 대상 검색\"\n              placeholder=\"이름이나 팀 검색\"\n              type=\"search\"\n              value={query}\n              onChange={(event) => setQuery(event.target.value)}\n            />\n            {lines && <Separator />}\n            {\"우리 팀 전체\"\n              .replaceAll(\" \", \"\")\n              .includes(query.replaceAll(\" \", \"\")) ? (\n              <div className=\"flex flex-wrap items-center justify-between gap-2\">\n                <span>우리 팀 전체</span>\n                <select\n                  aria-label=\"우리 팀 권한\"\n                  className=\"min-h-11 rounded-xl bg-background px-2\"\n                  value={permission}\n                  onChange={(event) => setPermission(event.target.value)}\n                >\n                  <option value=\"edit\">편집 가능</option>\n                  <option value=\"read\">읽기 전용</option>\n                </select>\n              </div>\n            ) : (\n              <p role=\"status\">일치하는 팀이 없어요.</p>\n            )}\n          </div>\n        ) : (\n          <>\n            {\" \"}\n            <strong className=\"text-lg\">이용권</strong>\n            <div\n              role=\"group\"\n              aria-label=\"이용권 선택\"\n              className=\"flex items-center gap-2\"\n            >\n              <Button\n                variant=\"ghost\"\n\n                className=\"flex-1 px-1 text-muted-foreground aria-pressed:bg-foreground/10 aria-pressed:font-semibold aria-pressed:text-foreground\"\n                aria-pressed={!annual}\n                onClick={() => setAnnual(false)}\n              >\n                월간 이용권\n              </Button>\n              {lines && (\n                <Separator\n                  orientation=\"vertical\"\n                  className=\"h-4 data-vertical:self-center\"\n                />\n              )}\n              <Button\n                variant=\"ghost\"\n\n                className=\"flex-1 px-1 text-muted-foreground aria-pressed:bg-foreground/10 aria-pressed:font-semibold aria-pressed:text-foreground\"\n                aria-pressed={annual}\n                onClick={() => setAnnual(true)}\n              >\n                연간 이용권\n              </Button>\n            </div>\n            {lines && <Separator decorative={false} />}\n            <div className=\"flex h-8 items-center justify-between px-2 font-semibold\">\n              <span>합계</span>\n              <span role=\"status\">{annual ? \"99,000원\" : \"9,900원\"}</span>\n            </div>\n          </>\n        )}{\" \"}\n      </div>\n    </div>\n  )\n}\n",
-      "type": "registry:ui",
-      "target": "@components/sml/surface.tsx"
-    }
-  ],
-  "type": "registry:ui"
+  "files": [],
+  "meta": {
+    "replacement": "demo-surface"
+  },
+  "docs": "https://smlee.info/components/view/surface",
+  "type": "registry:block"
 }

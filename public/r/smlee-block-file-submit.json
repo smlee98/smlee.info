@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-file-submit",
+  "title": "파일 제출",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "여러 파일의 전송 결과를 확인하고 실패한 항목만 다시 보내요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-drop-zone.json",
+    "https://smlee.info/r/smlee-progress-bar.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-file-submit/view.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { DropZone } from \"@/features/smlee/components/drop-zone\"\nimport { Progress } from \"@/features/smlee/components/progress-bar\"\n\nimport type { FileSubmitFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\ntype Upload = {\n  file: File\n  state: \"uploading\" | \"failed\" | \"cancelled\" | \"ready\"\n  percent: number\n  id?: string\n  error?: string\n}\nexport function FileSubmitFlow({\n  accept,\n  maxBytes,\n  onUpload,\n  onSubmit,\n}: FileSubmitFlowProps) {\n  const [rows, setRows] = useState<Upload[]>([])\n  const [busy, setBusy] = useState(false)\n  const [done, setDone] = useState(false)\n  const [error, setError] = useState(\"\")\n  const tasks = useRef(new Map<File, AbortController>())\n  useEffect(() => {\n    const running = tasks.current\n    return () => running.forEach((task) => task.abort())\n  }, [])\n  function patch(file: File, change: Partial<Upload>) {\n    setRows((prev) =>\n      prev.map((row) => (row.file === file ? { ...row, ...change } : row))\n    )\n  }\n  async function upload(file: File) {\n    if (tasks.current.has(file)) return\n    const controller = new AbortController()\n    tasks.current.set(file, controller)\n    patch(file, { state: \"uploading\", error: undefined, percent: 0 })\n    try {\n      const id = await onUpload(file, controller.signal, (percent) => {\n        if (!controller.signal.aborted)\n          patch(file, { percent: Math.max(0, Math.min(100, percent)) })\n      })\n      if (!controller.signal.aborted)\n        patch(file, { state: \"ready\", id, percent: 100 })\n    } catch {\n      if (!controller.signal.aborted)\n        patch(file, {\n          state: \"failed\",\n          error: \"전송하지 못했어요. 다시 시도해 주세요.\",\n        })\n    } finally {\n      if (tasks.current.get(file) === controller) tasks.current.delete(file)\n    }\n  }\n  function cancel(file: File) {\n    tasks.current.get(file)?.abort()\n    tasks.current.delete(file)\n    patch(file, { state: \"cancelled\" })\n  }\n  function remove(file: File) {\n    cancel(file)\n    setRows((prev) => prev.filter((row) => row.file !== file))\n  }\n  function add(files: File[]) {\n    const next = files.filter(\n      (f) =>\n        !rows.some(\n          (row) =>\n            row.file.name === f.name &&\n            row.file.size === f.size &&\n            row.file.lastModified === f.lastModified\n        )\n    )\n    setRows((prev) => [\n      ...prev,\n      ...next.map((file) => ({\n        file,\n        state: \"uploading\" as const,\n        percent: 0,\n      })),\n    ])\n    next.forEach((f) => void upload(f))\n  }\n  async function submit() {\n    if (busy || !rows.length || rows.some((r) => r.state !== \"ready\")) return\n    setBusy(true)\n    setError(\"\")\n    try {\n      await onSubmit(rows.map((r) => r.id!))\n      setDone(true)\n    } catch {\n      setError(\"제출을 마치지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      setBusy(false)\n    }\n  }\n  return (\n    <section className=\"smlee-block-file-submit\">\n      <h2>파일 제출</h2>\n      <p className=\"smlee-muted\">\n        {accept.join(\", \")} · 파일당 {Math.round(maxBytes / 1024 / 1024)}MB 이하\n      </p>\n      {!done && !busy && (\n        <DropZone\n          files={[]}\n          accept={accept}\n          maxBytes={maxBytes}\n          onAdd={add}\n          onRemove={remove}\n          multiple\n        />\n      )}\n      {rows.map((r) => (\n        <div\n          key={r.file.name + r.file.lastModified + r.file.size}\n          className=\"smlee-block-file-submit-item\"\n        >\n          <div className=\"smlee-stack\">\n            <strong>{r.file.name}</strong>\n            <Progress\n              value={r.percent}\n              max={100}\n              label=\"전송률\"\n              unit=\"%\"\n              paused={r.state === \"cancelled\"}\n            />\n            <span className=\"smlee-caption\">\n              {r.state === \"ready\"\n                ? \"전송 완료\"\n                : r.state === \"cancelled\"\n                  ? \"중단됨\"\n                  : r.state === \"failed\"\n                    ? r.error\n                    : \"전송 중\"}\n            </span>\n          </div>\n          {!done && (\n            <div className=\"smlee-row\">\n              {r.state === \"uploading\" ? (\n                <ActionButton\n                  variant=\"secondary\"\n                  onClick={() => cancel(r.file)}\n                >\n                  중단\n                </ActionButton>\n              ) : (\n                r.state !== \"ready\" && (\n                  <ActionButton\n                    variant=\"secondary\"\n                    onClick={() => void upload(r.file)}\n                  >\n                    다시 보내기\n                  </ActionButton>\n                )\n              )}\n              <ActionButton\n                variant=\"secondary\"\n                disabled={busy}\n                onClick={() => remove(r.file)}\n              >\n                제외\n              </ActionButton>\n            </div>\n          )}\n        </div>\n      ))}\n      {error && (\n        <p className=\"smlee-error\" role=\"alert\">\n          {error}\n        </p>\n      )}\n      {done ? (\n        <p role=\"status\">{rows.length}개 파일을 제출했어요.</p>\n      ) : (\n        <ActionButton\n          onClick={() => void submit()}\n          disabled={\n            busy || !rows.length || rows.some((r) => r.state !== \"ready\")\n          }\n        >\n          파일 {rows.length}개 제출\n        </ActionButton>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-file-submit/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-file-submit/props.ts",
+      "content": "export type FileSubmitFlowProps = {\n  accept: string[]\n  maxBytes: number\n  onUpload: (\n    file: File,\n    signal: AbortSignal,\n    progress: (percent: number) => void\n  ) => Promise<string>\n  onSubmit: (ids: string[]) => Promise<void>\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-file-submit/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-file-submit/style.css",
+      "content": ".smlee-block-file-submit {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-file-submit :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-file-submit :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-file-submit :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-file-submit) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-file-submit :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-file-submit) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-file-submit\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-file-submit-item {\n  display: grid;\n  gap: var(--smlee-space-inline);\n  align-items: center;\n  min-height: var(--smlee-row-roomy);\n  border-block-start: 1px solid var(--smlee-border-divide);\n  padding: var(--smlee-space-inset) 0;\n}\n.smlee-block-file-submit-item strong {\n  overflow-wrap: anywhere;\n}\n.smlee-block-file-submit-item > .smlee-row {\n  justify-content: flex-end;\n}\n.smlee-block-file-submit > button {\n  min-height: var(--smlee-size-primary);\n}\n@container (width >= 790px) {\n  .smlee-block-file-submit-item {\n    grid-template-columns: 1fr auto;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-file-submit/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-file-submit/index.ts",
+      "content": "export { FileSubmitFlow } from \"./view\"\nexport type { FileSubmitFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-file-submit/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-file-submit",
+    "sample": "block-file-submit",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "FileSubmitFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/file-submit",
+  "categories": [
+    "일정과 제출"
+  ],
+  "type": "registry:block"
+}

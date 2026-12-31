@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-base-button",
+  "title": "SMLEE button",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "shadcn/ui를 바탕으로 만든 공통 요소예요.",
+  "dependencies": [
+    "@base-ui/react",
+    "class-variance-authority"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/primitives/button.tsx",
+      "content": "// Adapted from src/components/base/ui/button.tsx\n\"use client\"\n\nimport { Button as ButtonPrimitive } from \"@base-ui/react/button\"\nimport { cva, type VariantProps } from \"class-variance-authority\"\n\nimport { cn } from \"@/lib/utils\"\n\nconst buttonVariants = cva(\"smlee-control\", {\n  variants: {\n    variant: {\n      default: \"smlee-action\",\n      secondary: \"smlee-secondary\",\n      icon: \"smlee-icon\",\n      plain: \"\",\n    },\n    size: {\n      default: \"\",\n      sm: \"smlee-control-small\",\n    },\n  },\n  defaultVariants: { variant: \"default\", size: \"default\" },\n})\n\nfunction Button({\n  className,\n  variant = \"default\",\n  size = \"default\",\n  ...props\n}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {\n  return (\n    <ButtonPrimitive\n      data-slot=\"button\"\n      className={cn(buttonVariants({ variant, size, className }))}\n      {...props}\n    />\n  )\n}\n\nexport { Button, buttonVariants }\n",
+      "type": "registry:file",
+      "target": "@features/smlee/primitives/button.tsx"
+    }
+  ],
+  "type": "registry:lib"
+}

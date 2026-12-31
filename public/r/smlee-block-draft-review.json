@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-draft-review",
+  "title": "초안 검토",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "초안에서 바뀐 표현을 확인하고 필요한 수정만 반영해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-card.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-draft-review/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport {\n  CardContent,\n  CardHeader,\n  CardRoot,\n} from \"@/features/smlee/components/card\"\n\nimport type { DraftReviewFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function DraftReviewFlow({\n  text,\n  revision,\n  changes,\n  onReview,\n  onUndo,\n}: DraftReviewFlowProps) {\n  const [decisions, setDecisions] = useState<{ id: string; accept: boolean }[]>(\n    []\n  )\n  const [active, setActive] = useState(0)\n  const current = changes[active]\n  const chosen = decisions.find((d) => d.id === current?.id)\n  const usable = changes.filter(\n    (c) =>\n      c.revision === revision &&\n      c.start >= 0 &&\n      c.end <= text.length &&\n      c.end > c.start\n  )\n  const accepted = usable\n    .filter((c) => decisions.some((d) => d.id === c.id && d.accept))\n    .sort((a, b) => b.start - a.start)\n  const merged = accepted.reduce(\n    (value, c) => value.slice(0, c.start) + c.replacement + value.slice(c.end),\n    text\n  )\n  const available =\n    current &&\n    usable.includes(current) &&\n    !accepted.some(\n      (p) =>\n        p.id !== current.id && p.start < current.end && p.end > current.start\n    )\n  function choose(accept: boolean) {\n    if (!current || chosen || !available) return\n    setDecisions((prev) => [...prev, { id: current.id, accept }])\n    onReview(current.id, accept)\n    const next = changes.findIndex(\n      (c) => c.id !== current.id && !decisions.some((d) => d.id === c.id)\n    )\n    if (next >= 0) setActive(next)\n  }\n  function undo() {\n    const last = decisions.at(-1)\n    if (!last) return\n    setDecisions((prev) => prev.slice(0, -1))\n    setActive(changes.findIndex((c) => c.id === last.id))\n    onUndo()\n  }\n  return (\n    <section className=\"smlee-block-draft-review\">\n      <h2>초안 검토</h2>\n      {current ? (\n        <>\n          <div className=\"smlee-row\">\n            <ActionButton\n              variant=\"secondary\"\n              disabled={active === 0}\n              onClick={() => setActive((v) => v - 1)}\n            >\n              이전 제안\n            </ActionButton>\n            <span>\n              {active + 1} / {changes.length}\n            </span>\n            <ActionButton\n              variant=\"secondary\"\n              disabled={active === changes.length - 1}\n              onClick={() => setActive((v) => v + 1)}\n            >\n              다음 제안\n            </ActionButton>\n          </div>\n          <div className=\"smlee-block-draft-review-diff\">\n            <section>\n              <h3>원문</h3>\n              <p>\n                {text.slice(0, current.start)}\n                <del>{text.slice(current.start, current.end)}</del>\n                {text.slice(current.end)}\n              </p>\n            </section>\n            <section>\n              <h3>제안</h3>\n              <p>\n                {text.slice(0, current.start)}\n                <ins>{current.replacement}</ins>\n                {text.slice(current.end)}\n              </p>\n            </section>\n          </div>\n          {!available && (\n            <p className=\"smlee-error\" role=\"alert\">\n              원문이 바뀌었어요. 변경된 구절을 다시 확인해 주세요.\n            </p>\n          )}\n          <div className=\"smlee-row\">\n            <ActionButton\n              variant=\"secondary\"\n              disabled={!!chosen || !available}\n              onClick={() => choose(false)}\n            >\n              거절\n            </ActionButton>\n            <ActionButton\n              disabled={!!chosen || !available}\n              onClick={() => choose(true)}\n            >\n              적용\n            </ActionButton>\n            <ActionButton\n              variant=\"secondary\"\n              disabled={!decisions.length}\n              onClick={undo}\n            >\n              실행 취소\n            </ActionButton>\n          </div>\n          <p role=\"status\">\n            {chosen\n              ? chosen.accept\n                ? \"반영한 제안이에요.\"\n                : \"거절한 제안이에요.\"\n              : \"검토할 제안이에요.\"}\n          </p>\n        </>\n      ) : (\n        <p>검토할 제안이 없어요.</p>\n      )}\n      <CardRoot surface=\"inset\" className=\"smlee-block-draft-review-result\">\n        <CardHeader>\n          <h3>반영한 초안</h3>\n        </CardHeader>\n        <CardContent>\n          <p>{merged}</p>\n        </CardContent>\n      </CardRoot>\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-draft-review/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-draft-review/props.ts",
+      "content": "export type DraftReviewFlowProps = {\n  text: string\n  revision: string\n  changes: {\n    id: string\n    start: number\n    end: number\n    replacement: string\n    revision: string\n  }[]\n  onReview: (id: string, accept: boolean) => void\n  onUndo: () => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-draft-review/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-draft-review/style.css",
+      "content": ".smlee-block-draft-review {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-draft-review :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-draft-review :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-draft-review :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-draft-review) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-draft-review\n  :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-draft-review) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-draft-review\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-draft-review-diff {\n  display: grid;\n  gap: var(--smlee-space-related);\n}\n.smlee-block-draft-review-diff section {\n  display: grid;\n  gap: var(--smlee-space-inline);\n  align-content: start;\n}\n.smlee-block-draft-review-diff p,\n.smlee-block-draft-review-result p {\n  line-height: var(--smlee-type-body-line);\n  white-space: pre-wrap;\n}\n.smlee-block-draft-review-diff del {\n  color: var(--smlee-status-error);\n  text-decoration-thickness: 2px;\n}\n.smlee-block-draft-review-diff ins {\n  color: var(--smlee-action-primary);\n  text-underline-offset: 4px;\n  text-decoration-thickness: 2px;\n}\n@container (width >= 790px) {\n  .smlee-block-draft-review-diff {\n    grid-template-columns: 1fr 1fr;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-draft-review/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-draft-review/index.ts",
+      "content": "export { DraftReviewFlow } from \"./view\"\nexport type { DraftReviewFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-draft-review/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-draft-review",
+    "sample": "block-draft-review",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "DraftReviewFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/draft-review",
+  "categories": [
+    "AI 작업"
+  ],
+  "type": "registry:block"
+}

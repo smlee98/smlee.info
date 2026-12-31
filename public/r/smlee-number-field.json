@@ -1,0 +1,64 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-number-field",
+  "title": "NumberField",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "수량과 금액을 직접 입력하거나 한 단계씩 조절해요.",
+  "dependencies": [
+    "lucide-react",
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/number-field/source.tsx",
+      "content": "// Adapted from src/components/ui/number-field.tsx\n\"use client\"\n\nimport { useEffect, useId, useLayoutEffect, useRef, useState } from \"react\"\nimport { Minus, Plus } from \"lucide-react\"\n\nimport { ActionButton as Button } from \"@/features/smlee/components/button\"\n\nimport { Input } from \"./input\"\nimport { Label } from \"./label\"\nimport type { NumberFieldProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function Stepper({\n  direction,\n  disabled,\n  onStep,\n}: {\n  direction: \"up\" | \"down\"\n  disabled: boolean\n  onStep: (direction: \"up\" | \"down\") => void\n}) {\n  const adjust = useRef(onStep)\n\n  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)\n  const repeated = useRef(false)\n  function cancel() {\n    clearTimeout(timer.current)\n    timer.current = undefined\n  }\n  useLayoutEffect(() => {\n    adjust.current = onStep\n    if (disabled) cancel()\n  }, [onStep, disabled])\n  useEffect(() => {\n    const stop = () => clearTimeout(timer.current)\n    window.addEventListener(\"blur\", stop)\n    return () => {\n      stop()\n      window.removeEventListener(\"blur\", stop)\n    }\n  }, [])\n\n  const interactions = {\n    onPointerDown: (event: React.PointerEvent<HTMLButtonElement>) => {\n      const direction =\n        event.currentTarget.dataset.direction === \"up\" ? \"up\" : \"down\"\n      repeated.current = false\n      if (event.button !== 0 || !event.isPrimary) return\n      cancel()\n      const hold = () => {\n        repeated.current = true\n        adjust.current(direction)\n        timer.current = setTimeout(hold, 85)\n      }\n      timer.current = setTimeout(hold, 360)\n    },\n    onPointerLeave: cancel,\n    onPointerUp: cancel,\n    onPointerCancel: cancel,\n    onClick: (event: React.MouseEvent<HTMLButtonElement>) => {\n      if (event.detail === 0 || !repeated.current)\n        adjust.current(\n          event.currentTarget.dataset.direction === \"up\" ? \"up\" : \"down\"\n        )\n      repeated.current = false\n    },\n  }\n\n  const increase = direction === \"up\"\n  return (\n    <Button\n      variant=\"plain\"\n      type=\"button\"\n      data-direction={direction}\n      aria-label={increase ? \"늘리기\" : \"줄이기\"}\n      disabled={disabled}\n      {...interactions}\n    >\n      {increase ? <Plus size={19} /> : <Minus size={19} />}\n    </Button>\n  )\n}\n\nexport function NumberField({\n  value,\n  onChange,\n  min = -Infinity,\n  max = Infinity,\n  step = 1,\n  unit,\n  label,\n  showStepper,\n}: NumberFieldProps) {\n  const [draft, setDraft] = useState<string | null>(null),\n    id = useId()\n  const focusTarget = useRef<HTMLInputElement | null>(null)\n  useLayoutEffect(() => {\n    const element = focusTarget.current\n    if (element === document.activeElement) element?.select()\n    focusTarget.current = null\n  }, [draft])\n  const invalid =\n    draft !== null &&\n    (!draft.trim() ||\n      !Number.isFinite(Number(draft)) ||\n      Number(draft) < min ||\n      Number(draft) > max)\n  function adjust(direction: number) {\n    const next = Math.min(\n      max,\n      Math.max(min, Number((value + step * direction).toFixed(10)))\n    )\n    setDraft(null)\n    if (next !== value) onChange(next)\n  }\n  function accept() {\n    if (draft === null || invalid) return\n    onChange(Number(draft))\n    setDraft(null)\n  }\n  return (\n    <div className=\"smlee-number-field\">\n      <Label htmlFor={id}>{label}</Label>\n      <div>\n        {showStepper && (\n          <Stepper\n            direction=\"down\"\n            disabled={value <= min}\n            onStep={() => adjust(-1)}\n          />\n        )}\n        <Input\n          id={id}\n          inputMode=\"decimal\"\n          role=\"spinbutton\"\n          aria-valuenow={value}\n          aria-valuemin={Number.isFinite(min) ? min : undefined}\n          aria-valuemax={Number.isFinite(max) ? max : undefined}\n          aria-valuetext={value + (unit || \"\")}\n          aria-invalid={invalid}\n          aria-describedby={invalid ? id + \"-error\" : undefined}\n          value={\n            draft ??\n            value.toLocaleString(\"ko-KR\", { maximumFractionDigits: 10 })\n          }\n          onFocus={(event) => {\n            if (draft !== null) return\n            focusTarget.current = event.currentTarget\n            setDraft(String(value))\n          }}\n          onBlur={accept}\n          onChange={(e) => setDraft(e.target.value.replaceAll(\",\", \"\"))}\n          onKeyDown={(e) => {\n            if (e.key === \"Escape\") setDraft(null)\n            if (e.key === \"Enter\") {\n              e.preventDefault()\n              accept()\n            }\n            if (e.key === \"ArrowUp\" || e.key === \"ArrowDown\") {\n              e.preventDefault()\n              adjust(e.key === \"ArrowUp\" ? 1 : -1)\n            }\n          }}\n        />\n        {unit && <span>{unit}</span>}\n        {showStepper && (\n          <Stepper\n            direction=\"up\"\n            disabled={value >= max}\n            onStep={() => adjust(1)}\n          />\n        )}\n      </div>\n      {invalid && (\n        <p id={id + \"-error\"} role=\"alert\">\n          {Number.isFinite(min) && Number.isFinite(max)\n            ? min + \"부터 \" + max + \"까지 입력해 주세요.\"\n            : \"허용 범위의 숫자를 입력해 주세요.\"}\n        </p>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/number-field/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/number-field/input.tsx",
+      "content": "// Adapted from src/components/ui/input.tsx\nimport type * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nfunction Input({\n  className,\n  type,\n  variant = \"default\",\n  ...props\n}: React.ComponentProps<\"input\"> & {\n  variant?: \"default\" | \"secondary\"\n}) {\n  return (\n    <input\n      type={type}\n      data-slot=\"input\"\n      data-variant={variant}\n      className={cn(className)}\n      {...props}\n    />\n  )\n}\n\nexport { Input }\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/number-field/input.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/number-field/label.tsx",
+      "content": "// Adapted from src/components/ui/label.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { Label as LabelPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nfunction Label({\n  className,\n  ...props\n}: React.ComponentProps<typeof LabelPrimitive.Root>) {\n  return (\n    <LabelPrimitive.Root\n      data-slot=\"label\"\n      className={cn(className)}\n      {...props}\n    />\n  )\n}\n\nexport { Label }\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/number-field/label.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/number-field/props.ts",
+      "content": "export type NumberFieldProps = {\n  value: number\n  onChange: (value: number) => void\n  min?: number\n  max?: number\n  step?: number\n  unit?: string\n  label: string\n  showStepper?: boolean\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/number-field/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/number-field/style.css",
+      "content": ".smlee-number-field {\n  grid-template-columns: minmax(0, 1fr);\n  display: grid;\n  gap: 8px;\n}\n.smlee-number-field label {\n  font-weight: 690;\n}\n.smlee-number-field > div {\n  display: flex;\n  gap: 8px;\n  align-items: center;\n  min-height: 46px;\n  border: 1px solid var(--smlee-border-input);\n  border-radius: 14px;\n  padding-inline: 8px;\n}\n.smlee-number-field input {\n  flex: 1 1 0;\n  width: 0;\n  min-width: 0;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n  background: none;\n  color: inherit;\n  border: 0;\n  font-size: 23px;\n  font-weight: 720;\n}\n.smlee-number-field button {\n  border: 0;\n  background: var(--smlee-surface-quiet);\n  color: inherit;\n  border-radius: 8px;\n  min-width: 48px;\n  min-height: 48px;\n  cursor: pointer;\n}\n.smlee-number-field button:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n.smlee-number-field p {\n  font-size: 14px;\n  color: var(--smlee-status-error);\n}\n.smlee-number-field-print {\n  grid-template-columns: minmax(0, 1fr);\n  max-width: 390px;\n  margin: auto;\n  display: grid;\n  gap: 14px;\n}\n.smlee-number-field-print output {\n  gap: 8px;\n  flex-wrap: wrap;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  font-variant-numeric: tabular-nums;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/number-field/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/number-field/index.ts",
+      "content": "export { NumberField } from \"./source\"\nexport type { NumberFieldProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/number-field/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "number-field",
+    "sample": "number-field",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "NumberField"
+  },
+  "docs": "https://smlee.info/components/view/number-field",
+  "categories": [
+    "입력과 편집"
+  ],
+  "type": "registry:component"
+}

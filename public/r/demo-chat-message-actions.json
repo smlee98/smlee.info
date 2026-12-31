@@ -3,331 +3,35 @@
   "name": "demo-chat-message-actions",
   "title": "ChatMessageActions",
   "author": "smlee98 <https://smlee.info>",
+  "description": "특정 메시지 복사와 추가 행동",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-chat-message.json",
-    "https://smlee.info/r/sonner.json"
+    "https://smlee.info/r/smlee-chat-message.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/chat-message-actions.tsx",
-      "content": "\"use client\"\n\nimport { Answer } from \"@/components/sml/chat-message\"\n\nexport default function Example(\n  props: Omit<NonNullable<React.ComponentProps<typeof Answer>>, \"initial\"> = {}\n) {\n  return <Answer {...props} initial=\"actions\" />\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/chat-message-actions.tsx"
+      "path": "src/registry/transformed/smlee/demo-chat-message-actions.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/chat-message\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"chat-message-actions\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/chat-message-actions.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/chat-message.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ChatMessage } from \"@/features/smlee/components/chat-message\"\n\nexport default function Example({ sample }: { sample: string }) {\n  const [ratings, set] = useState<Record<string, \"up\" | \"down\">>({}),\n    [message, notify] = useState(\"\"),\n    [revision, revise] = useState(\"\")\n  const bodies = [\n    \"매주 월요일은 정기 휴관일이에요.\",\n    \"토요일에는 오후 5시까지 문을 열어요.\",\n  ]\n  return (\n    <div className=\"smlee-stack\">\n      <ChatMessage\n        id=\"q\"\n        role=\"user\"\n        body=\"도서관은 언제 문을 열어요?\"\n        onAction={() => {}}\n      />\n      {bodies.map((body, i) => (\n        <ChatMessage\n          key={i}\n          id={String(i)}\n          body={\n            revision === String(i)\n              ? [\"월요일은 쉬어요.\", \"토요일은 17시에 문을 닫아요.\"][i]\n              : body\n          }\n          role=\"assistant\"\n          sources={\n            sample === \"chat-source\"\n              ? [{ title: \"운영 안내\", excerpt: body }]\n              : undefined\n          }\n          toolStatus={\n            sample === \"chat-tool\"\n              ? i\n                ? \"운영 시간 조회 실패\"\n                : \"휴관일 조회 완료\"\n              : undefined\n          }\n          toolResult={i ? \"다시 조회해 주세요.\" : \"정기 휴관 · 월요일\"}\n          rating={ratings[i]}\n          onAction={async (id, x) => {\n            if (x === \"복사\") {\n              try {\n                await navigator.clipboard.writeText(body)\n                notify(\"답변을 복사했어요.\")\n              } catch {\n                notify(\"복사 권한을 확인해 주세요.\")\n              }\n            } else if (x === \"다시 생성\") revise(id)\n            else set({ ...ratings, [id]: x === \"도움돼요\" ? \"up\" : \"down\" })\n          }}\n        />\n      ))}\n      <output>{message}</output>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/chat-message.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/chat-message",
-        "name": "Answer",
-        "props": [
-          "initial"
-        ]
-      },
-      {
-        "path": "@/components/ui/chat-content",
-        "name": "ChatMessage",
-        "props": [
-          "speaker"
-        ]
-      },
-      {
-        "path": "@/components/sml/button",
-        "name": "Button",
-        "props": [
-          "key",
-          "variant",
-          "aria-expanded",
-          "onClick",
-          "size",
-          "aria-pressed"
-        ]
-      },
-      {
-        "path": "@/components/ui/chat-content",
-        "name": "ChatTool",
-        "props": [
-          "name",
-          "status"
-        ]
-      },
-      {
-        "path": "@/components/ui/chat-format",
-        "name": "CodeBlock",
-        "props": [
-          "onCopySuccess",
-          "language",
-          "code"
-        ]
-      },
-      {
-        "path": "@/components/ui/chat-content",
-        "name": "ChatMessageActions",
-        "props": [
-          "text",
-          "onCopySuccess",
-          "onRetry",
-          "feedback",
-          "onFeedback"
-        ]
-      },
-      {
-        "path": "@/components/ui/lab-feedback",
-        "name": "LoadingDots",
-        "props": [
-          "className"
-        ]
-      }
-    ],
-    "implementation": "sml-chat-message",
-    "api": [
-      {
-        "name": "Answer",
-        "path": "@/components/sml/chat-message",
-        "fields": [
-          {
-            "name": "initial",
-            "type": "\"source\" | \"actions\" | \"message\" | \"tool\"",
-            "optional": true,
-            "defaultValue": "\"message\""
-          }
-        ]
-      },
-      {
-        "name": "ChatMessage",
-        "path": "@/components/ui/chat-content",
-        "fields": [
-          {
-            "name": "speaker",
-            "type": "\"assistant\" | \"user\"",
-            "optional": false
-          },
-          {
-            "name": "roleName",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "streaming",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "failed",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Button",
-        "path": "@/components/sml/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "ChatTool",
-        "path": "@/components/ui/chat-content",
-        "fields": [
-          {
-            "name": "name",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "status",
-            "type": "WorkStatus",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "CodeBlock",
-        "path": "@/components/ui/chat-format",
-        "fields": [
-          {
-            "name": "code",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "language",
-            "type": "string",
-            "optional": true,
-            "defaultValue": "\"text\""
-          },
-          {
-            "name": "onCopySuccess",
-            "type": "(() => void)",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "ChatMessageActions",
-        "path": "@/components/ui/chat-content",
-        "fields": [
-          {
-            "name": "text",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "onCopySuccess",
-            "type": "(() => void)",
-            "optional": true
-          },
-          {
-            "name": "onRetry",
-            "type": "(() => void)",
-            "optional": true
-          },
-          {
-            "name": "feedback",
-            "type": "\"up\" | \"down\" | null",
-            "optional": true
-          },
-          {
-            "name": "onFeedback",
-            "type": "((value: \"up\" | \"down\" | null) => void)",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "LoadingDots",
-        "path": "@/components/ui/lab-feedback",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"inline\" | \"display\"",
-            "optional": true,
-            "defaultValue": "\"inline\""
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "chat-message",
+    "sample": "chat-message-actions",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
-  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
+  "docs": "https://smlee.info/components/view/chat-message-actions",
+  "categories": [
+    "대화와 미디어"
+  ],
   "type": "registry:block"
 }

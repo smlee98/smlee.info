@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-badge",
+  "title": "Badge",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "새 소식 수와 처리 상태를 빠르게 알아봐요.",
+  "dependencies": [
+    "class-variance-authority",
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/badge/source.tsx",
+      "content": "// Adapted from src/components/ui/badge.tsx\n\"use client\"\n\nimport { cva, type VariantProps } from \"class-variance-authority\"\nimport { Slot } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nimport type { BadgeProps } from \"./props\"\n\nimport \"./style.css\"\n\nconst badgeVariants = cva(\"\", {\n  variants: {\n    variant: {\n      default: \"\",\n      warning: \"smlee-badge-warning\",\n      success: \"smlee-badge-success\",\n    },\n  },\n  defaultVariants: { variant: \"default\" },\n})\n\ntype BadgeControlProps = React.ComponentProps<\"span\"> &\n  VariantProps<typeof badgeVariants> & { asChild?: boolean }\n\nfunction BadgeRoot({\n  className,\n  variant,\n  asChild,\n  ...props\n}: BadgeControlProps) {\n  const Comp = asChild ? Slot.Root : \"span\"\n  return (\n    <Comp\n      data-slot=\"badge\"\n      className={cn(badgeVariants({ variant }), className)}\n      {...props}\n    />\n  )\n}\n\nexport { BadgeRoot }\n\nexport function Badge({\n  value,\n  label,\n  tone = \"neutral\",\n  limit = 99,\n}: BadgeProps) {\n  if (value === 0) return null\n  return (\n    <BadgeRoot\n      variant={tone === \"neutral\" ? \"default\" : tone}\n      className=\"smlee-badge\"\n      data-tone={tone}\n      aria-label={label + \" \" + value}\n    >\n      {typeof value === \"number\" && value > limit ? limit + \"+\" : value}\n    </BadgeRoot>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/badge/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/badge/props.ts",
+      "content": "export type BadgeProps = {\n  value: string | number\n  label: string\n  tone?: \"neutral\" | \"success\" | \"warning\"\n  limit?: number\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/badge/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/badge/style.css",
+      "content": ".smlee-badge {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  min-width: 20px;\n  height: 24px;\n  border-radius: 12px;\n  padding: 0 8px;\n  font-size: 13px;\n  font-weight: 690;\n  color: var(--smlee-action-primary);\n  background: var(--smlee-action-selected);\n  font-variant-numeric: tabular-nums;\n}\n.smlee-badge[data-tone=\"warning\"] {\n  color: var(--smlee-status-warning);\n  background: var(--smlee-surface-quiet);\n}\n.smlee-badge[data-tone=\"success\"] {\n  color: var(--smlee-status-success);\n  background: var(--smlee-surface-quiet);\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/badge/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/badge/index.ts",
+      "content": "export { Badge } from \"./source\"\nexport type { BadgeProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/badge/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "badge",
+    "sample": "badge",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Badge"
+  },
+  "docs": "https://smlee.info/components/view/badge",
+  "categories": [
+    "콘텐츠와 도구"
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-usage-limit",
+  "title": "사용량 알림",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "남은 사용량을 파악하고 알림을 받을 기준을 정해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-meter.json",
+    "https://smlee.info/r/smlee-number-field.json",
+    "https://smlee.info/r/smlee-slider.json",
+    "https://smlee.info/r/smlee-switch.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-usage-limit/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/features/smlee/components/button\"\nimport { Meter } from \"@/features/smlee/components/meter\"\nimport { NumberField } from \"@/features/smlee/components/number-field\"\nimport { Slider } from \"@/features/smlee/components/slider\"\nimport { Switch } from \"@/features/smlee/components/switch\"\n\nimport type { UsageLimitFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function UsageLimitFlow({\n  unit,\n  used,\n  limit,\n  threshold,\n  enabled,\n  onSave,\n}: UsageLimitFlowProps) {\n  const [value, setValue] = useState(threshold)\n  const [active, setActive] = useState(enabled)\n  const [busy, setBusy] = useState(false)\n  const [notice, setNotice] = useState(\"\")\n  const valid = Number.isFinite(value) && value > 0 && value <= limit\n  const dirty = active !== enabled || value !== threshold\n  async function save() {\n    if (busy || !valid) return\n    setBusy(true)\n    setNotice(\"\")\n    try {\n      await onSave(value, active)\n      setNotice(\"알림 설정을 저장했어요.\")\n    } catch {\n      setNotice(\"저장하지 못했어요. 입력한 기준으로 다시 시도해 주세요.\")\n    } finally {\n      setBusy(false)\n    }\n  }\n  return (\n    <section className=\"smlee-block-usage-limit\">\n      <h2>사용량 알림</h2>\n      <div className=\"smlee-block-usage-limit-amount\">\n        <strong>\n          {used.toLocaleString(\"ko-KR\")}\n          {unit}\n        </strong>\n        <span>\n          한도 {limit.toLocaleString(\"ko-KR\")}\n          {unit}\n        </span>\n      </div>\n      {limit > 0 && (\n        <Meter\n          label=\"현재 사용량\"\n          value={used}\n          limit={limit}\n          unit={unit}\n          warningAt={active && valid ? value : undefined}\n        />\n      )}\n      <p role=\"status\" className={used > limit ? \"smlee-error\" : \"smlee-muted\"}>\n        {used > limit\n          ? \"한도를 \" + (used - limit) + unit + \" 초과했어요.\"\n          : limit - used + unit + \" 남았어요.\"}\n      </p>\n      <Switch\n        label=\"사용량 알림 받기\"\n        checked={active}\n        disabled={busy}\n        onChange={async (v) => {\n          setActive(v)\n          setNotice(\"\")\n        }}\n      />\n      {active && limit > 0 && (\n        <div className=\"smlee-block-usage-limit-limit\">\n          <Slider\n            label=\"알림 기준\"\n            min={0}\n            max={limit}\n            step={1}\n            value={Math.min(limit, Math.max(0, value))}\n            onChange={(v) => {\n              setValue(v)\n              setNotice(\"\")\n            }}\n            format={(n) => n + unit}\n          />\n          <NumberField\n            label=\"기준 사용량\"\n            value={value}\n            onChange={(v) => {\n              setValue(v)\n              setNotice(\"\")\n            }}\n            unit={unit}\n            min={0}\n            max={limit}\n            showStepper\n          />\n          {valid && (\n            <p>\n              {used >= value\n                ? \"이미 알림 기준에 도달했어요.\"\n                : value - used + unit + \" 더 사용하면 알림을 보내요.\"}\n            </p>\n          )}\n        </div>\n      )}\n      {!valid && (\n        <p className=\"smlee-error\" role=\"alert\">\n          기준을 0보다 크게, 한도 이하로 정해 주세요.\n        </p>\n      )}\n      <Button\n        label=\"알림 설정 저장\"\n        onPress={save}\n        disabled={!valid || busy || !dirty}\n      />\n      {notice && <p role=\"status\">{notice}</p>}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-usage-limit/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-usage-limit/props.ts",
+      "content": "export type UsageLimitFlowProps = {\n  unit: string\n  used: number\n  limit: number\n  threshold: number\n  enabled: boolean\n  onSave: (threshold: number, enabled: boolean) => Promise<void>\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-usage-limit/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-usage-limit/style.css",
+      "content": ".smlee-block-usage-limit {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-usage-limit :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-usage-limit :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-usage-limit :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-usage-limit) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-usage-limit :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-usage-limit) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-usage-limit\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-usage-limit-amount {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: var(--smlee-space-inline);\n  flex-wrap: wrap;\n  font-variant-numeric: tabular-nums;\n}\n.smlee-block-usage-limit-amount strong {\n  font-size: var(--smlee-type-heading-size);\n  color: var(--smlee-action-primary);\n}\n.smlee-block-usage-limit-limit {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  align-items: center;\n  padding: var(--smlee-space-inset);\n  background: var(--smlee-surface-canvas);\n  border-radius: var(--smlee-radius-control);\n}\n.smlee-block-usage-limit-limit p {\n  color: var(--smlee-text-secondary);\n  font-size: var(--smlee-type-label-size);\n}\n@container (width >= 790px) {\n  .smlee-block-usage-limit-limit {\n    grid-template-columns: minmax(0, 1fr) minmax(0, 260px);\n  }\n  .smlee-block-usage-limit-limit p {\n    grid-column: 1/-1;\n  }\n}\n\n.smlee-block-usage-limit-limit > * {\n  min-width: 0;\n  max-width: 100%;\n}\n.smlee-block-usage-limit-limit input {\n  width: 100%;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-usage-limit/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-usage-limit/index.ts",
+      "content": "export { UsageLimitFlow } from \"./view\"\nexport type { UsageLimitFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-usage-limit/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-usage-limit",
+    "sample": "block-usage-limit",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "UsageLimitFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/usage-limit",
+  "categories": [
+    "요금과 지원"
+  ],
+  "type": "registry:block"
+}

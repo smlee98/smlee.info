@@ -3,219 +3,35 @@
   "name": "demo-radio-group",
   "title": "RadioGroup",
   "author": "smlee98 <https://smlee.info>",
+  "description": "여러 선택지 중 하나를 골라요.",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-radio-group-examples.json"
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-radio-group.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/radio-group.tsx",
-      "content": "\"use client\"\n\nimport { RadioExample } from \"@/components/sml/radio-group-examples\"\n\nexport default function Example({\n  delivery = \"일반 배송\",\n  disabled = false,\n  ...props\n}: NonNullable<React.ComponentProps<typeof RadioExample>> = {}) {\n  return <RadioExample {...props} delivery={delivery} disabled={disabled} />\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/radio-group.tsx"
+      "path": "src/registry/transformed/smlee/demo-radio-group.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/radio-group\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"radio-group\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/radio-group.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/radio-group.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { RadioGroup } from \"@/features/smlee/components/radio-group\"\n\nexport default function Example({ sample }: { sample: string }) {\n  const [hours, setHours] = useState(\"1\"),\n    compact = sample === \"radio-button-group\"\n  return (\n    <div\n      className={\n        \"smlee-radio-group-studio \" +\n        (compact ? \"smlee-radio-group-buttons\" : \"\")\n      }\n    >\n      <RadioGroup\n        label=\"연습실 이용권\"\n        value={hours}\n        onChange={setHours}\n        options={[\n          {\n            id: \"1\",\n            label: \"1시간권\",\n            note: compact ? undefined : \"짧은 개인 연습\",\n          },\n          {\n            id: \"4\",\n            label: \"4시간권\",\n            note: compact ? undefined : \"합주와 녹음까지\",\n          },\n        ]}\n      />\n      <output>\n        <span>시간당 {hours === \"4\" ? \"8,000\" : \"10,000\"}원</span>\n        <b>{hours === \"4\" ? \"32,000\" : \"10,000\"}원</b>\n      </output>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/radio-group.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/radio-group-examples",
-        "name": "RadioExample",
-        "props": [
-          "delivery",
-          "disabled"
-        ]
-      },
-      {
-        "path": "@/components/ui/radio-group",
-        "name": "RadioGroup",
-        "props": [
-          "disabled",
-          "value",
-          "onValueChange",
-          "aria-label",
-          "name",
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/ui/radio-group",
-        "name": "RadioGroupItem",
-        "props": [
-          "value",
-          "className",
-          "aria-label",
-          "aria-description"
-        ]
-      }
-    ],
-    "implementation": "sml-radio-group-examples",
-    "api": [
-      {
-        "name": "RadioExample",
-        "path": "@/components/sml/radio-group-examples",
-        "fields": [
-          {
-            "name": "delivery",
-            "type": "string",
-            "optional": true,
-            "defaultValue": "\"일반 배송\""
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "onEdit",
-            "type": "((next: { delivery: string; }) => void)",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "RadioGroup",
-        "path": "@/components/ui/radio-group",
-        "fields": [
-          {
-            "name": "name",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "form",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "required",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "dir",
-            "type": "Direction",
-            "optional": true
-          },
-          {
-            "name": "orientation",
-            "type": "\"horizontal\" | \"vertical\"",
-            "optional": true
-          },
-          {
-            "name": "loop",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "defaultValue",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "value",
-            "type": "string | null",
-            "optional": true
-          },
-          {
-            "name": "onValueChange",
-            "type": "((value: string) => void)",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "RadioGroupItem",
-        "path": "@/components/ui/radio-group",
-        "fields": [
-          {
-            "name": "value",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "checked",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "required",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "radio-group",
+    "sample": "radio-group",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/radio-group",
+  "categories": [
+    "누르기와 선택"
+  ],
   "type": "registry:block"
 }

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-base-label",
+  "title": "SMLEE label",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "shadcn/ui를 바탕으로 만든 공통 요소예요.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/primitives/label.tsx",
+      "content": "// Adapted from src/components/ui/label.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { Label as LabelPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nfunction Label({\n  className,\n  ...props\n}: React.ComponentProps<typeof LabelPrimitive.Root>) {\n  return (\n    <LabelPrimitive.Root\n      data-slot=\"label\"\n      className={cn(\"smlee-field-label\", className)}\n      {...props}\n    />\n  )\n}\n\nexport { Label }\n",
+      "type": "registry:file",
+      "target": "@features/smlee/primitives/label.tsx"
+    }
+  ],
+  "type": "registry:lib"
+}

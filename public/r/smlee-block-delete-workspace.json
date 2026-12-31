@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-delete-workspace",
+  "title": "작업실 삭제",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "삭제 범위를 이해한 뒤 지정한 작업실만 삭제해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-input.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-delete-workspace/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { Input } from \"@/features/smlee/components/input\"\n\nimport type { DeleteWorkspaceFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function DeleteWorkspaceFlow({\n  workspace,\n  canDelete,\n  onDelete,\n  onCancel,\n}: DeleteWorkspaceFlowProps) {\n  const [name, setName] = useState(\"\")\n  const [pending, setPending] = useState(false)\n  const [error, setError] = useState(\"\")\n  const [done, setDone] = useState(false)\n  const valid = name === workspace.name && name.length > 0\n  async function remove() {\n    if (!valid || !canDelete || pending) return\n    setPending(true)\n    setError(\"\")\n    try {\n      await onDelete(workspace.id, name)\n      setDone(true)\n      setName(\"\")\n    } catch {\n      setName(\"\")\n      setError(\"작업실 이름과 권한을 확인하고 다시 입력해 주세요.\")\n    } finally {\n      setPending(false)\n    }\n  }\n  return (\n    <section\n      className=\"smlee-block-delete-workspace\"\n      onKeyDown={(e) => {\n        if (e.key === \"Escape\" && !pending) {\n          setName(\"\")\n          onCancel()\n        }\n      }}\n    >\n      <h2>{workspace.name}</h2>\n      {done ? (\n        <p role=\"status\">작업실과 문서가 삭제됐어요.</p>\n      ) : (\n        <>\n          <p>삭제하면 모든 멤버가 이 작업실에 접근할 수 없어요.</p>\n          <dl>\n            <div>\n              <dt>멤버</dt>\n              <dd>{workspace.members}명</dd>\n            </div>\n            <div>\n              <dt>문서</dt>\n              <dd>{workspace.documents}개</dd>\n            </div>\n          </dl>\n          {canDelete ? (\n            <>\n              <Input\n                label=\"작업실 이름을 그대로 입력해 주세요\"\n                value={name}\n                onChange={(v) => {\n                  setName(v)\n                  setError(\"\")\n                }}\n                readOnly={pending}\n                error={\n                  error ||\n                  (name && !valid\n                    ? \"작업실 이름을 정확히 입력해 주세요.\"\n                    : undefined)\n                }\n              />\n              <div className=\"smlee-block-delete-workspace-controls\">\n                <ActionButton\n                  disabled={pending}\n                  variant=\"secondary\"\n                  onClick={() => {\n                    setName(\"\")\n                    setError(\"\")\n                    onCancel()\n                  }}\n                >\n                  취소\n                </ActionButton>\n                <ActionButton\n                  variant=\"plain\"\n                  className=\"smlee-block-delete-workspace-delete\"\n                  disabled={!valid || pending}\n                  onClick={() => void remove()}\n                >\n                  {pending ? \"삭제 중\" : \"작업실 삭제\"}\n                </ActionButton>\n              </div>\n            </>\n          ) : (\n            <p role=\"status\">관리자에게 삭제를 요청해 주세요.</p>\n          )}\n        </>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-delete-workspace/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-delete-workspace/props.ts",
+      "content": "export type DeleteWorkspaceFlowProps = {\n  workspace: { id: string; name: string; members: number; documents: number }\n  canDelete: boolean\n  onDelete: (id: string, name: string) => Promise<void>\n  onCancel: () => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-delete-workspace/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-delete-workspace/style.css",
+      "content": ".smlee-block-delete-workspace {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-delete-workspace :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-delete-workspace :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-delete-workspace :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-delete-workspace) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-delete-workspace\n  :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-delete-workspace) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-delete-workspace\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-delete-workspace {\n  max-width: 480px;\n  margin: auto;\n  padding: var(--smlee-space-related);\n  border-radius: var(--smlee-radius-panel);\n  background: var(--smlee-surface-base);\n  box-shadow: var(--smlee-shadow-dialog);\n}\n.smlee-block-delete-workspace dl,\n.smlee-block-delete-workspace-controls {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: var(--smlee-space-inline);\n}\n.smlee-block-delete-workspace dl div {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  min-height: var(--smlee-row-base);\n  border-block: 1px solid var(--smlee-border-divide);\n}\n.smlee-block-delete-workspace dd {\n  font-weight: 700;\n  font-variant-numeric: tabular-nums;\n}\n.smlee-block-delete-workspace-delete {\n  min-height: var(--smlee-size-primary);\n  border: 0;\n  background: var(--smlee-status-error);\n  color: var(--smlee-surface-base);\n  border-radius: var(--smlee-radius-control);\n  font-weight: 720;\n}\n@container (width < 480px) {\n  .smlee-block-delete-workspace {\n    padding: var(--smlee-space-inset);\n  }\n  .smlee-block-delete-workspace dl,\n  .smlee-block-delete-workspace-controls {\n    grid-template-columns: 1fr;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-delete-workspace/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-delete-workspace/index.ts",
+      "content": "export { DeleteWorkspaceFlow } from \"./view\"\nexport type { DeleteWorkspaceFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-delete-workspace/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-delete-workspace",
+    "sample": "block-delete-workspace",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "DeleteWorkspaceFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/delete-workspace",
+  "categories": [
+    "프로필과 관리"
+  ],
+  "type": "registry:block"
+}

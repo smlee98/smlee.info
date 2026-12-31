@@ -1,143 +1,15 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "studio-primitives",
+  "title": "SMLEE 디자인 기준",
   "author": "smlee98 <https://smlee.info>",
+  "description": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
   "files": [],
-  "css": {
-    ":root": {
-      "--ui-size-control": "2.5rem",
-      "--ui-size-compact": "2rem",
-      "--ui-size-action": "3.5rem",
-      "--ui-control-edge": "color-mix(\n    in srgb,\n    var(--foreground) 48%,\n    var(--background)\n  )",
-      "--ui-press-in": "95ms",
-      "--ui-press-out": "190ms",
-      "--ui-press-scale": "0.982",
-      "--ui-icon-press-scale": "0.94",
-      "--ui-radius-control": "0.75rem",
-      "--ui-radius-surface": "1.125rem",
-      "--ui-radius-floating": "1.25rem",
-      "--ui-shadow-field": "0 1px 2px rgb(20 42 70 / 0.04)",
-      "--ui-shadow-card": "0 3px 10px -3px rgb(20 42 70 / 0.07), 0 0 0 1px rgb(104 118 137 / 0.09)",
-      "--ui-shadow-overlay": "0 3px 9px -3px rgb(12 26 48 / 0.1), 0 14px 34px -8px rgb(12 26 48 / 0.16),\n    0 0 0 1px rgb(116 130 149 / 0.1)",
-      "--ui-fast": "100ms",
-      "--ui-enter": "170ms",
-      "--ui-settle": "250ms",
-      "--ui-ease": "cubic-bezier(0.2, 0.78, 0.24, 1)",
-      "--ui-spring": "cubic-bezier(0.32, 0.72, 0, 1)"
-    },
-    ".studio-block": {
-      "--ui-avatar-surface": "var(--card)",
-      "container-type": "inline-size",
-      "width": "100%",
-      "min-width": "0",
-      "border": "1px solid color-mix(in oklab, var(--foreground) 9%, transparent)",
-      "border-radius": "clamp(1.125rem, 5cqw, 1.375rem)",
-      "background-color": "var(--card)",
-      "color": "var(--card-foreground)",
-      "box-shadow": "0 1px 2px rgb(22 36 58 / 0.035),\n    0 6px 16px -8px rgb(22 36 58 / 0.085),\n    0 16px 40px -24px rgb(22 36 58 / 0.12)"
-    },
-    ".studio-block-padded": {
-      "padding": "clamp(1rem, 6cqw, 1.5rem)"
-    },
-    ".studio-block-icon": {
-      "place-items": "center",
-      "flex-shrink": "0",
-      "width": "2.25rem",
-      "height": "2.25rem",
-      "border-radius": "0.75rem",
-      "background-color": "color-mix(\n    in oklab,\n    var(--ui-action, var(--primary)) 9%,\n    var(--card)\n  )",
-      "color": "var(--ui-secondary-fg, var(--primary))"
-    },
-    "@keyframes ui-indeterminate": {
-      "from": {
-        "transform": "translateX(-105%)"
-      },
-      "to": {
-        "transform": "translateX(255%)"
-      }
-    },
-    "@media (prefers-reduced-motion: no-preference)": {
-      "[data-slot=\"progress\"][data-state=\"indeterminate\"]\n    > [data-slot=\"progress-indicator\"]": {
-        "animation": "ui-indeterminate 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite"
-      }
-    },
-    "@media (forced-colors: active)": {
-      ".lab-button,\n  [data-lab-check],\n  :where([data-ui-demo], [data-template], .studio-block)\n    [data-slot=\"radio-group-item\"],\n  [data-sml-slider] [data-slot=\"slider-thumb\"],\n  [data-lab-switch],\n  :where([data-ui-demo], .studio-block, [data-template]) [data-slot=\"toggle\"]": {
-        "border": "1px solid ButtonText"
-      },
-      "[data-sml-slider] [data-slot=\"slider-range\"],\n  :where([data-ui-demo], [data-template], .studio-block)\n    [data-slot=\"radio-group-item\"][data-state=\"checked\"]\n    > span,\n  [data-slot=\"progress-indicator\"]": {
-        "background": "Highlight"
-      },
-      "[data-sml-slider] [data-slot=\"slider-track\"]": {
-        "border": "1px solid ButtonText"
-      },
-      "[data-lab-switch][data-state] > [data-slot=\"switch-thumb\"]::before": {
-        "forced-color-adjust": "none",
-        "background": "ButtonText"
-      },
-      "[data-lab-switch][data-state=\"checked\"] > [data-slot=\"switch-thumb\"]::before": {
-        "background": "Highlight"
-      },
-      "[data-lab-switch][data-state=\"checked\"],\n  [data-lab-check]:is([data-state=\"checked\"], [data-state=\"indeterminate\"]),\n  :where([data-sml-segment], .studio-block, [data-ui-demo], [data-template])\n    [data-slot=\"toggle-group-item\"][data-state=\"on\"],\n  [data-custom-trigger] [data-slot=\"tabs-trigger\"][aria-selected=\"true\"],\n  :where([data-ui-demo], .studio-block, [data-template])\n    [data-slot=\"toggle\"][data-state=\"on\"]": {
-        "outline": "2px solid Highlight",
-        "outline-offset": "-1px"
-      },
-      ":is(\n      .lab-button,\n      [data-slot=\"toolbar-toggle-item\"],\n      [data-slot=\"pagination-link\"],\n      [data-slot=\"stepper-step\"],\n      [data-slot=\"toc-link\"],\n      [data-slot=\"kpi-selector\"],\n      [data-slot=\"carousel\"] button,\n      [data-slot=\"chat-list-view\"] button,\n      [data-slot=\"map-layer\"] button,\n      [data-bottom-target],\n      [data-agenda-day],\n      [data-view-mode],\n      .studio-block button,\n      [data-template] button\n    ):is(\n      [aria-current=\"true\"],\n      [aria-current=\"page\"],\n      [aria-current=\"step\"],\n      [aria-current=\"location\"],\n      [aria-pressed=\"true\"]\n    ):where(:not([data-day])),\n  [data-slot=\"toolbar-toggle-item\"][aria-checked=\"true\"],\n  [data-slot=\"file-tree-item\"][aria-selected=\"true\"]": {
-        "outline": "2px solid Highlight",
-        "outline-offset": "-2px"
-      },
-      ":is(:is(\n      .lab-button,\n      [data-slot=\"toolbar-toggle-item\"],\n      [data-slot=\"pagination-link\"],\n      [data-slot=\"stepper-step\"],\n      [data-slot=\"toc-link\"],\n      [data-slot=\"kpi-selector\"],\n      [data-slot=\"carousel\"] button,\n      [data-slot=\"chat-list-view\"] button,\n      [data-slot=\"map-layer\"] button,\n      [data-bottom-target],\n      [data-agenda-day],\n      [data-view-mode],\n      .studio-block button,\n      [data-template] button\n    ):is(\n      [aria-current=\"true\"],\n      [aria-current=\"page\"],\n      [aria-current=\"step\"],\n      [aria-current=\"location\"],\n      [aria-pressed=\"true\"]\n    ):where(:not([data-day])),\n  [data-slot=\"toolbar-toggle-item\"][aria-checked=\"true\"],\n  [data-slot=\"file-tree-item\"][aria-selected=\"true\"]):focus-visible": {
-        "outline": "4px double ButtonText",
-        "outline-offset": "-4px"
-      },
-      "[data-slot=\"list-box-option\"][data-active]": {
-        "outline": "2px dashed ButtonText",
-        "outline-offset": "-2px"
-      },
-      "[data-slot=\"color-area\"],\n  [data-slot=\"color-track\"],\n  [data-slot=\"color-swatch\"],\n  [data-slot=\"swatch-check\"],\n  [data-slot=\"chart-key\"]": {
-        "forced-color-adjust": "none"
-      },
-      "[data-slot=\"color-area\"]:focus-visible": {
-        "outline": "2px solid Highlight"
-      },
-      "[data-slot=\"chart\"] svg text": {
-        "fill": "CanvasText"
-      },
-      "[data-slot=\"chart\"] .stroke-card": {
-        "stroke": "Canvas"
-      },
-      "[data-slot=\"chart\"] .stroke-border": {
-        "stroke": "CanvasText",
-        "stroke-opacity": "0.35"
-      },
-      "[data-slot=\"calendar\"] [data-range-band]": {
-        "border-block": "2px solid Highlight"
-      },
-      "[data-slot=\"calendar\"] [data-preview]": {
-        "border-block-style": "dashed"
-      },
-      "[data-slot=\"calendar\"] [data-day][aria-pressed=\"true\"]": {
-        "forced-color-adjust": "none",
-        "background": "Highlight",
-        "color": "HighlightText"
-      },
-      "[data-slot=\"calendar\"] [data-range-band=\"middle\"] + [data-day]": {
-        "background": "transparent",
-        "color": "CanvasText"
-      },
-      "[data-slot=\"calendar\"] [aria-current=\"date\"]::after": {
-        "forced-color-adjust": "none",
-        "background": "currentColor"
-      },
-      ":is(\n      [data-bottom-target],\n      [data-agenda-day],\n      [data-view-mode],\n      [data-slot=\"carousel\"] button,\n      [data-slot=\"chat-list-view\"] button,\n      [data-slot=\"map-layer\"] button,\n      .studio-block button,\n      [data-template] button\n    ):where(:not([data-slot], [data-day])):focus-visible": {
-        "outline": "2px dashed ButtonText",
-        "outline-offset": "-3px"
-      },
-      ":is(\n    [data-lab-check],\n    [data-lab-switch],\n    .lab-button,\n    [data-bottom-target],\n    [data-sml-segment] button,\n    [data-sml-slider] [role=\"slider\"],\n    :where([data-ui-demo], [data-template], .studio-block)\n      :is([data-slot], [data-day])\n  ):focus-visible": {
-        "outline": "2px dashed ButtonText",
-        "outline-offset": "2px"
-      }
-    }
+  "meta": {
+    "replacement": "smlee-tokens"
   },
   "type": "registry:style"
 }

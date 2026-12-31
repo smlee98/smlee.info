@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-primitives",
+  "title": "SMLEE 공통 동작",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "키보드, 포인터와 알림을 관리해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/primitives/index.tsx",
+      "content": "\"use client\"\n\nimport {\n  createContext,\n  useContext,\n  useEffect,\n  useRef,\n  useState,\n  useSyncExternalStore,\n  type PointerEvent,\n} from \"react\"\n\nexport const ReduceMotion = createContext(false)\nconst query = \"(prefers-reduced-motion: reduce)\"\nfunction subscribe(cb: () => void) {\n  const motion = window.matchMedia(query)\n  motion.addEventListener(\"change\", cb)\n  return () => motion.removeEventListener(\"change\", cb)\n}\nexport function useMotionReduced() {\n  const preference = useContext(ReduceMotion)\n  const system = useSyncExternalStore(\n    subscribe,\n    () => window.matchMedia(query).matches,\n    () => true\n  )\n  return preference || system\n}\nexport function useAnnouncement(): [string, (message: string) => void] {\n  const [notice, tell] = useState(\"\")\n  const timer = useRef<number | undefined>(undefined)\n  useEffect(() => () => clearTimeout(timer.current), [])\n  return [\n    notice,\n    (message) => {\n      clearTimeout(timer.current)\n      tell(message)\n      timer.current = window.setTimeout(() => tell(\"\"), 3500)\n    },\n  ]\n}\nexport function useDrag(\n  onPoint: (\n    x: number,\n    y: number,\n    phase: \"start\" | \"move\" | \"end\" | \"cancel\"\n  ) => void\n) {\n  const active = useRef<number | null>(null)\n  function point(\n    e: PointerEvent<HTMLElement>,\n    phase: Parameters<typeof onPoint>[2]\n  ) {\n    if (phase === \"start\") {\n      if (!e.isPrimary || e.button !== 0 || active.current !== null) return\n      active.current = e.pointerId\n      e.currentTarget.setPointerCapture(e.pointerId)\n    }\n    if (e.pointerId !== active.current) return\n    if (phase === \"cancel\" || phase === \"end\") active.current = null\n    const box = e.currentTarget.getBoundingClientRect()\n    const fraction = (n: number, d: number) =>\n      Math.max(0, Math.min(1, n / Math.max(d, 1)))\n    onPoint(\n      fraction(e.clientX - box.left, box.width),\n      fraction(e.clientY - box.top, box.height),\n      phase\n    )\n  }\n  return {\n    onPointerDown: (e: PointerEvent<HTMLElement>) => point(e, \"start\"),\n    onPointerMove: (e: PointerEvent<HTMLElement>) => point(e, \"move\"),\n    onPointerUp: (e: PointerEvent<HTMLElement>) => point(e, \"end\"),\n    onLostPointerCapture: (e: PointerEvent<HTMLElement>) => point(e, \"cancel\"),\n    onPointerCancel: (e: PointerEvent<HTMLElement>) => point(e, \"cancel\"),\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/primitives/index.tsx"
+    }
+  ],
+  "type": "registry:lib"
+}

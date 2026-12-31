@@ -3,195 +3,36 @@
   "name": "demo-chart-tooltip",
   "title": "ChartTooltip",
   "author": "smlee98 <https://smlee.info>",
+  "description": "선택 지점의 시리즈별 정확한 값 조회",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-line-chart.json"
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-line-chart.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/chart-tooltip.tsx",
-      "content": "\"use client\"\n\nimport { Trend } from \"@/components/sml/line-chart\"\n\nexport default function Example(\n  props: Omit<NonNullable<React.ComponentProps<typeof Trend>>, \"initial\"> = {}\n) {\n  return <Trend {...props} initial=\"tooltip\" />\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/chart-tooltip.tsx"
+      "path": "src/registry/transformed/smlee/demo-chart-tooltip.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/line-chart\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"chart-tooltip\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/chart-tooltip.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/line-chart.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { TrendChart } from \"@/features/smlee/components/line-chart\"\n\nexport default function Example({ sample }: { sample: string }) {\n  const [stack, set] = useState(false)\n  return (\n    <div className=\"smlee-stack\">\n      <TrendChart\n        labels={[\"월\", \"화\", \"수\", \"목\", \"금\"]}\n        series={[\n          { label: \"방문\", values: [18, 24, null, 0, 30] },\n          { label: \"대출\", values: [8, 12, 16, 0, 20] },\n        ]}\n        mode={\n          sample === \"area-chart\"\n            ? stack\n              ? \"stack\"\n              : \"area\"\n            : sample === \"composed-chart\"\n              ? \"mixed\"\n              : \"line\"\n        }\n        onInspect={() => {}}\n      />\n      {sample === \"area-chart\" && (\n        <ActionButton variant=\"secondary\" onClick={() => set(!stack)}>\n          {stack ? \"개별 보기\" : \"누적 보기\"}\n        </ActionButton>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/line-chart.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/line-chart",
-        "name": "Trend",
-        "props": [
-          "initial"
-        ]
-      },
-      {
-        "path": "@/components/sml/segment",
-        "name": "Segment",
-        "props": [
-          "className",
-          "type",
-          "aria-label",
-          "value",
-          "onValueChange"
-        ]
-      },
-      {
-        "path": "@/components/sml/segment",
-        "name": "SegmentItem",
-        "props": [
-          "value"
-        ]
-      }
-    ],
-    "implementation": "sml-line-chart",
-    "api": [
-      {
-        "name": "Trend",
-        "path": "@/components/sml/line-chart",
-        "fields": [
-          {
-            "name": "initial",
-            "type": "\"area\" | \"line\" | \"tooltip\" | \"mixed\"",
-            "optional": true,
-            "defaultValue": "\"line\""
-          },
-          {
-            "name": "stacked",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "dataset",
-            "type": "\"기본\" | \"0과 누락\" | \"빈 데이터\" | \"불러오는 중\" | \"최근 3일\"",
-            "optional": true,
-            "defaultValue": "\"기본\""
-          }
-        ]
-      },
-      {
-        "name": "Segment",
-        "path": "@/components/sml/segment",
-        "fields": [
-          {
-            "name": "type",
-            "type": "\"single\"",
-            "optional": false
-          },
-          {
-            "name": "value",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "defaultValue",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onValueChange",
-            "type": "((value: string) => void)",
-            "optional": true
-          },
-          {
-            "name": "rovingFocus",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "loop",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "orientation",
-            "type": "\"horizontal\" | \"vertical\"",
-            "optional": true
-          },
-          {
-            "name": "dir",
-            "type": "Direction",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "SegmentItem",
-        "path": "@/components/sml/segment",
-        "fields": [
-          {
-            "name": "value",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "line-chart",
+    "sample": "chart-tooltip",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/chart-tooltip",
+  "categories": [
+    "숫자와 데이터"
+  ],
   "type": "registry:block"
 }

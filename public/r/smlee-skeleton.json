@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-skeleton",
+  "title": "Loading",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "내용이 도착하기 전까지 읽을 위치를 유지해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/skeleton/source.tsx",
+      "content": "// Adapted from src/components/ui/skeleton.tsx\n\"use client\"\n\nimport type { LoadingProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction Skeleton({ className, ...props }: React.ComponentProps<\"div\">) {\n  return <div data-slot=\"skeleton\" className={className} {...props} />\n}\n\nexport { Skeleton }\n\nexport function Loading({ busy, variant, label, children }: LoadingProps) {\n  return (\n    <div className=\"smlee-skeleton\" aria-busy={busy} data-mode={variant}>\n      {busy ? (\n        <div role=\"status\">\n          <span>{label}</span>\n          <div aria-hidden=\"true\">\n            {[0, 1, 2].map((n) => (\n              <Skeleton className=\"smlee-skeleton-shape\" key={n} />\n            ))}\n          </div>\n        </div>\n      ) : (\n        children\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/skeleton/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/skeleton/props.ts",
+      "content": "import type { ReactNode } from \"react\"\n\nexport type LoadingProps = {\n  busy: boolean\n  variant: \"rows\" | \"spin\" | \"rays\" | \"reply\"\n  label: string\n  children: ReactNode\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/skeleton/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/skeleton/style.css",
+      "content": ".smlee-skeleton [role=\"status\"] {\n  display: grid;\n  gap: 8px;\n  min-height: 78px;\n}\n.smlee-skeleton [role=\"status\"] > div {\n  display: flex;\n  gap: 8px;\n  padding-inline: 6px;\n}\n.smlee-skeleton .smlee-skeleton-shape {\n  height: 14px;\n  width: 22%;\n  background: var(--smlee-surface-quiet);\n  border-radius: 8px;\n  animation: smlee-skeleton-pulse 390ms ease-out;\n}\n.smlee-skeleton[data-mode=\"reply\"] .smlee-skeleton-shape {\n  background: var(--smlee-action-primary);\n  width: 8px;\n  height: 8px;\n  animation: smlee-skeleton-pulse 780ms infinite alternate;\n}\n.smlee-skeleton .smlee-skeleton-shape:nth-child(2) {\n  animation-delay: 95ms;\n}\n.smlee-skeleton .smlee-skeleton-shape:nth-child(3) {\n  animation-delay: 190ms;\n}\n.smlee-skeleton[data-mode=\"spin\"] .smlee-skeleton-shape,\n.smlee-skeleton[data-mode=\"rays\"] .smlee-skeleton-shape {\n  display: none;\n}\n.smlee-skeleton[data-mode=\"spin\"] .smlee-skeleton-shape:first-child,\n.smlee-skeleton[data-mode=\"rays\"] .smlee-skeleton-shape:first-child {\n  display: block;\n  width: 26px;\n  height: 26px;\n  border: 3px solid var(--smlee-surface-quiet);\n  border-top-color: var(--smlee-action-primary);\n  border-radius: 50%;\n  animation: smlee-skeleton-spin 780ms infinite linear;\n}\n.smlee-skeleton[data-mode=\"rays\"] .smlee-skeleton-shape:first-child {\n  border-style: dashed;\n}\n@keyframes smlee-skeleton-pulse {\n  50% {\n    opacity: 0.4;\n  }\n}\n@keyframes smlee-skeleton-spin {\n  to {\n    transform: rotate(1turn);\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/skeleton/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/skeleton/index.ts",
+      "content": "export { Loading } from \"./source\"\nexport type { LoadingProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/skeleton/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "skeleton",
+    "sample": "skeleton",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Loading"
+  },
+  "docs": "https://smlee.info/components/view/skeleton",
+  "categories": [
+    "오버레이와 피드백"
+  ],
+  "type": "registry:component"
+}

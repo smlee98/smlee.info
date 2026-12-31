@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-radar-chart",
+  "title": "RadarChart",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "여러 기준의 상대적 강점과 변화를 읽어요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/radar-chart/source.tsx",
+      "content": "// Adapted from src/components/ui/chart.tsx\n\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\n\nimport type { RadarChartProps } from \"./props\"\n\nimport \"./style.css\"\n\nconst point = (cx: number, cy: number, r: number, t: number) => [\n  cx + Math.sin(t) * r,\n  cy - Math.cos(t) * r,\n]\nconst tau = Math.PI * 2\nexport function RadarPlot({\n  axes: data,\n  series,\n  max: radarScale,\n  axis,\n}: Pick<RadarChartProps, \"axes\" | \"series\" | \"max\"> & { axis: number }) {\n  const raw = (i: number, j: number) => series[j].scores[i]\n  const seriesColor = (j: number) =>\n    j ? \"var(--smlee-status-success)\" : \"var(--smlee-action-primary)\"\n  const dashed = (s: RadarChartProps[\"series\"][number]) => series.indexOf(s) > 0\n  const pts = (r: number) =>\n    data\n      .map((_, i) => point(120, 120, r, (i * tau) / data.length).join(\" \"))\n      .join(\" \")\n  return (\n    <>\n      {[18.4, 36.8, 55.2, 73.6, 92].map((r) => (\n        <polygon\n          key={r}\n          points={pts(r)}\n          fill=\"none\"\n          stroke=\"var(--smlee-border-divide)\"\n        />\n      ))}\n      {series.map((s, j) => (\n        <polygon\n          key={s.name}\n          points={data\n            .map((_, i) =>\n              point(\n                120,\n                120,\n                92 * Math.min(1, Math.max(0, raw(i, j) / radarScale)),\n                (i * tau) / data.length\n              ).join(\" \")\n            )\n            .join(\" \")}\n          fill=\"none\"\n\n          stroke={seriesColor(j)}\n          strokeDasharray={dashed(s) ? \"5 3\" : undefined}\n          strokeWidth={2}\n        />\n      ))}\n      {data.map((row, i) => {\n        const xy = point(120, 120, 92, (i * tau) / data.length)\n\n        return (\n          <line\n            key={row}\n            x1={120}\n            y1={120}\n            x2={xy[0]}\n            y2={xy[1]}\n            stroke={\n              axis === i\n                ? \"var(--smlee-action-primary)\"\n                : \"var(--smlee-border-divide)\"\n            }\n          />\n        )\n      })}\n    </>\n  )\n}\n\nexport function RadarChart({ axes, series, max, onInspect }: RadarChartProps) {\n  const [axis, set] = useState(0)\n  return (\n    <div className=\"smlee-radar-chart\">\n      <svg viewBox=\"0 0 240 240\" aria-hidden=\"true\">\n        <RadarPlot axes={axes} series={series} max={max} axis={axis} />\n      </svg>\n      <div>\n        {axes.map((a, i) => (\n          <ControlButton\n            variant=\"plain\"\n            key={a}\n            aria-pressed={i === axis}\n            onClick={() => {\n              set(i)\n              onInspect(i)\n            }}\n          >\n            {a}\n            <b>\n              {series.map((s) => s.name + \" \" + s.scores[i] + \"점\").join(\" / \")}\n            </b>\n          </ControlButton>\n        ))}\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/radar-chart/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/radar-chart/props.ts",
+      "content": "export type RadarChartProps = {\n  axes: string[]\n  series: { name: string; scores: number[] }[]\n  max: number\n  onInspect: (axis: number) => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/radar-chart/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/radar-chart/style.css",
+      "content": ".smlee-radar-chart {\n  display: flex;\n  gap: 22px;\n  align-items: center;\n  flex-wrap: wrap;\n}\n.smlee-radar-chart svg {\n  width: min(240px, 100%);\n  fill: none;\n}\n.smlee-radar-chart > div {\n  flex: 1 1 240px;\n}\n.smlee-radar-chart button {\n  width: 100%;\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  min-height: 48px;\n  gap: 8px;\n  border: 0;\n  border-bottom: 1px solid var(--smlee-border-divide);\n  background: none;\n  font-size: 15px;\n}\n.smlee-radar-chart button[aria-pressed=\"true\"] {\n  background: var(--smlee-action-selected);\n  color: var(--smlee-action-primary);\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/radar-chart/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/radar-chart/index.ts",
+      "content": "export { RadarChart } from \"./source\"\nexport type { RadarChartProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/radar-chart/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "radar-chart",
+    "sample": "radar-chart",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "RadarChart"
+  },
+  "docs": "https://smlee.info/components/view/radar-chart",
+  "categories": [
+    "숫자와 데이터"
+  ],
+  "type": "registry:component"
+}

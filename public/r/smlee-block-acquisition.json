@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-acquisition",
+  "title": "유입 경로",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "방문 경로별 비중과 실제 방문 수를 비교해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-pie-chart.json",
+    "https://smlee.info/r/smlee-select.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-acquisition/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ShareChart } from \"@/features/smlee/components/pie-chart\"\nimport {\n  NativeSelect,\n  NativeSelectOption,\n} from \"@/features/smlee/components/select\"\n\nimport type { AcquisitionFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function AcquisitionFlow({\n  sources,\n  period,\n  onSelect,\n  onPeriod,\n}: AcquisitionFlowProps) {\n  const [id, setId] = useState(\"\")\n  const total = sources.reduce((sum, s) => sum + s.visits, 0)\n  const sorted = [...sources].sort((a, b) => b.visits - a.visits)\n  const percent = (n: number) =>\n    n.toLocaleString(\"ko-KR\", { maximumFractionDigits: 1 }) + \"%\"\n  function pick(next: string) {\n    const key = id === next ? \"\" : next\n    setId(key)\n    onSelect(key)\n  }\n  return (\n    <section className=\"smlee-block-acquisition\">\n      <div className=\"smlee-row\">\n        <h2>유입 경로</h2>\n        <NativeSelect\n          aria-label=\"방문 기간\"\n          value={period}\n          onChange={(e) => {\n            setId(\"\")\n            onPeriod(e.target.value)\n          }}\n        >\n          {[...new Set([period, \"이번 주\", \"지난주\"])].map((p) => (\n            <NativeSelectOption key={p}>{p}</NativeSelectOption>\n          ))}\n        </NativeSelect>\n      </div>\n      {total === 0 ? (\n        <p role=\"status\">이 기간에는 방문 기록이 없어요.</p>\n      ) : (\n        <ShareChart\n          items={sorted.map((source) => ({\n            label: source.name,\n            value: source.visits,\n          }))}\n          mode=\"share\"\n          selectedIndex={sorted.findIndex((s) => s.id === id)}\n          onSelect={(index) => pick(sorted[index]?.id ?? \"\")}\n          summary={(index, ratio) => {\n            const current = sorted[index]\n            return (\n              <span>\n                {current?.name ?? \"전체 방문\"}{\" \"}\n                <strong>\n                  {(current?.visits ?? total).toLocaleString(\"ko-KR\")}건\n                </strong>{\" \"}\n                {current && percent(ratio)}\n              </span>\n            )\n          }}\n          legend={(index, ratio) => (\n            <>\n              <span>{sorted[index].name}</span>\n              <b>{sorted[index].visits.toLocaleString(\"ko-KR\")}건</b>\n              <span>{percent(ratio)}</span>\n            </>\n          )}\n        />\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-acquisition/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-acquisition/props.ts",
+      "content": "export type AcquisitionFlowProps = {\n  sources: { id: string; name: string; visits: number }[]\n  period: string\n  onSelect: (id: string) => void\n  onPeriod: (period: string) => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-acquisition/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-acquisition/style.css",
+      "content": ".smlee-block-acquisition {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-acquisition :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-acquisition :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-acquisition :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-acquisition) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-acquisition :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-acquisition) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-acquisition\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-acquisition select {\n  width: auto;\n}\n.smlee-block-acquisition .smlee-pie-chart {\n  display: grid;\n  gap: var(--smlee-space-related);\n  align-items: center;\n}\n.smlee-block-acquisition .smlee-pie-chart-ring {\n  margin: auto;\n  width: min(240px, 100%);\n  gap: var(--smlee-space-inset);\n  text-align: center;\n}\n.smlee-block-acquisition .smlee-pie-chart-summary {\n  grid-area: 2 / 1;\n}\n.smlee-block-acquisition .smlee-pie-chart-summary strong {\n  font-size: var(--smlee-type-title-size);\n}\n.smlee-block-acquisition .smlee-pie-chart button {\n  display: grid;\n  grid-template-columns: auto minmax(0, 1fr) auto minmax(60px, auto);\n  align-items: center;\n  gap: var(--smlee-space-inline);\n  text-align: right;\n  min-height: var(--smlee-row-base);\n  border-bottom: 1px solid var(--smlee-border-divide);\n  padding: var(--smlee-space-inline);\n  font-variant-numeric: tabular-nums;\n}\n.smlee-block-acquisition .smlee-pie-chart button span:first-of-type {\n  text-align: left;\n}\n.smlee-block-acquisition .smlee-pie-chart button[aria-pressed=\"true\"] {\n  color: var(--smlee-action-primary);\n  border-radius: var(--smlee-radius-small);\n}\n@container (width >= 790px) {\n  .smlee-block-acquisition .smlee-pie-chart {\n    grid-template-columns: 1fr 1fr;\n  }\n}\n.smlee-block-acquisition .smlee-pie-chart svg path {\n  cursor: pointer;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-acquisition/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-acquisition/index.ts",
+      "content": "export { AcquisitionFlow } from \"./view\"\nexport type { AcquisitionFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-acquisition/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-acquisition",
+    "sample": "block-acquisition",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "AcquisitionFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/acquisition",
+  "categories": [
+    "기록과 협업"
+  ],
+  "type": "registry:block"
+}

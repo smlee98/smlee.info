@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-cited-answer",
+  "title": "인용 답변",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "답변의 주장과 근거 문장을 직접 대조해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-card.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-cited-answer/view.tsx",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport {\n  CardContent,\n  CardFooter,\n  CardHeader,\n  CardRoot,\n} from \"@/features/smlee/components/card\"\n\nimport type { CitedAnswerFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function CitedAnswerFlow({\n  answer,\n  citations,\n  onOpen,\n}: CitedAnswerFlowProps) {\n  const [id, setId] = useState(\"\")\n  const selected = citations.find((c) => c.id === id)\n  const trigger = useRef<HTMLButtonElement | null>(null)\n  const card = useRef<HTMLDivElement>(null)\n  function close() {\n    setId(\"\")\n    trigger.current?.focus()\n  }\n  return (\n    <section\n      className=\"smlee-block-cited-answer\"\n      onKeyDown={(e) => {\n        if (e.key === \"Escape\" && id) close()\n      }}\n    >\n      <div className=\"smlee-stack\">\n        <h2>답변과 근거</h2>\n        <p className=\"smlee-block-cited-answer-text\">\n          {answer.split(/(\\[[^\\]]+\\])/).map((part, i) => {\n            const source = citations.find((c) => \"[\" + c.id + \"]\" === part)\n            return source ? (\n              <ActionButton\n                variant=\"plain\"\n                key={i}\n                aria-label={\"인용 \" + source.id + \" \" + source.title}\n                aria-expanded={source.id === id}\n                onClick={(e) => {\n                  if (id === source.id) {\n                    close()\n                    return\n                  }\n                  trigger.current = e.currentTarget\n                  setId(source.id)\n                  requestAnimationFrame(() => card.current?.focus())\n                }}\n              >\n                {source.id}\n              </ActionButton>\n            ) : (\n              part\n            )\n          })}\n        </p>\n      </div>\n      {selected && (\n        <CardRoot\n          role=\"complementary\"\n          surface=\"inset\"\n          ref={card}\n          tabIndex={-1}\n          aria-label={selected.title}\n        >\n          <CardHeader>\n            <h3>{selected.title}</h3>\n            <ActionButton variant=\"secondary\" onClick={close}>\n              닫기\n            </ActionButton>\n          </CardHeader>\n          {selected.excerpt ? (\n            <>\n              <CardContent>\n                <p>{selected.excerpt}</p>\n              </CardContent>\n              <CardFooter>\n                <ActionButton onClick={() => onOpen(selected.id)}>\n                  {selected.page ? selected.page + \"쪽 열기\" : \"원문 보기\"}\n                </ActionButton>\n              </CardFooter>\n            </>\n          ) : (\n            <p role=\"status\">자료를 확인할 수 없어요.</p>\n          )}\n        </CardRoot>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-cited-answer/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-cited-answer/props.ts",
+      "content": "export type CitedAnswerFlowProps = {\n  answer: string\n  citations: { id: string; title: string; excerpt?: string; page?: number }[]\n  onOpen: (id: string) => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-cited-answer/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-cited-answer/style.css",
+      "content": ".smlee-block-cited-answer {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-cited-answer :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-cited-answer :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-cited-answer :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-cited-answer) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-cited-answer\n  :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-cited-answer) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-cited-answer\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-cited-answer-text {\n  line-height: 1.85;\n}\n.smlee-block-cited-answer-text button {\n  display: inline-grid;\n  place-items: center;\n  vertical-align: middle;\n  width: var(--smlee-size-target);\n  border: 0;\n  background: transparent;\n  color: var(--smlee-action-primary);\n  font-weight: 700;\n}\n.smlee-block-cited-answer-text button[aria-expanded=\"true\"] {\n  background: var(--smlee-action-selected);\n  border-radius: var(--smlee-radius-small);\n}\n@container (width >= 790px) {\n  .smlee-block-cited-answer {\n    grid-template-columns: 1fr 360px;\n    gap: var(--smlee-space-group);\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-cited-answer/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-cited-answer/index.ts",
+      "content": "export { CitedAnswerFlow } from \"./view\"\nexport type { CitedAnswerFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-cited-answer/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-cited-answer",
+    "sample": "block-cited-answer",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "CitedAnswerFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/cited-answer",
+  "categories": [
+    "AI 작업"
+  ],
+  "type": "registry:block"
+}

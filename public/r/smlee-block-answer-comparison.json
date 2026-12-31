@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-answer-comparison",
+  "title": "답변 비교",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "두 답변을 읽고 더 나은 문장을 골라 결과에 반영해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-checkbox.json",
+    "https://smlee.info/r/smlee-segment.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-answer-comparison/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton, Button } from \"@/features/smlee/components/button\"\nimport { Checkbox } from \"@/features/smlee/components/checkbox\"\nimport { Segment } from \"@/features/smlee/components/segment\"\n\nimport type { AnswerComparisonFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function AnswerComparisonFlow({\n  question,\n  answers,\n  selected,\n  onSelect,\n  onConfirm,\n}: AnswerComparisonFlowProps) {\n  const [active, setActive] = useState(answers[0]?.id ?? \"\")\n  const [full, setFull] = useState(false)\n  const items = answers.flatMap((a) =>\n    a.sentences.map((body, n) => ({ id: a.id + \"-\" + n, body }))\n  )\n  const selection = selected\n    .map((id) => items.find((i) => i.id === id))\n    .filter((x) => !!x)\n  function toggle(id: string, checked: boolean) {\n    onSelect(checked ? [...selected, id] : selected.filter((x) => x !== id))\n  }\n  return (\n    <section className=\"smlee-block-answer-comparison\">\n      <h2>{question}</h2>\n      <div className=\"smlee-row\">\n        <ActionButton\n          variant=\"secondary\"\n          aria-pressed={full}\n          onClick={() => setFull((v) => !v)}\n        >\n          {full ? \"문장별로 고르기\" : \"답변 전체 고르기\"}\n        </ActionButton>\n        <span>{selection.length}개 문장 선택</span>\n      </div>\n      <div className=\"smlee-block-answer-comparison-switch\">\n        <Segment\n          label=\"답변 보기\"\n          value={active}\n          onChange={setActive}\n          options={answers.map((a, i) => ({\n            id: a.id,\n            label: \"답변 \" + (i + 1),\n          }))}\n        />\n      </div>\n      <div className=\"smlee-block-answer-comparison-answers\">\n        {answers.map((a, i) => (\n          <section key={a.id} data-active={a.id === active}>\n            <h3>답변 {i + 1}</h3>\n            {!a.sentences.length ? (\n              <p className=\"smlee-muted\">아직 답변이 없어요.</p>\n            ) : full ? (\n              <>\n                <p>{a.sentences.join(\" \")}</p>\n                <ActionButton\n                  variant=\"secondary\"\n                  onClick={() =>\n                    onSelect(a.sentences.map((_, n) => a.id + \"-\" + n))\n                  }\n                >\n                  이 답변 선택\n                </ActionButton>\n              </>\n            ) : (\n              a.sentences.map((body, n) => {\n                const id = a.id + \"-\" + n\n                return (\n                  <div\n                    key={id}\n                    className=\"smlee-block-answer-comparison-sentence\"\n                    data-selected={selected.includes(id)}\n                  >\n                    <Checkbox\n                      label={body}\n                      checked={selected.includes(id)}\n                      onChange={(v) => toggle(id, v)}\n                    />\n                    {selected.includes(id) && (\n                      <span>{selected.indexOf(id) + 1}</span>\n                    )}\n                  </div>\n                )\n              })\n            )}\n          </section>\n        ))}\n      </div>\n      {selection.length > 0 && (\n        <div className=\"smlee-block-answer-comparison-result\">\n          <h3>선택한 문장</h3>\n          <p>{selection.map((s) => s.body).join(\" \")}</p>\n          <Button\n            label=\"선택한 문장 사용\"\n            onPress={() => onConfirm(selected)}\n          />\n        </div>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-answer-comparison/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-answer-comparison/props.ts",
+      "content": "export type AnswerComparisonFlowProps = {\n  question: string\n  answers: { id: string; sentences: string[] }[]\n  selected: string[]\n  onSelect: (ids: string[]) => void\n  onConfirm: (ids: string[]) => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-answer-comparison/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-answer-comparison/style.css",
+      "content": ".smlee-block-answer-comparison {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-answer-comparison :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-answer-comparison :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-answer-comparison :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-answer-comparison) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-answer-comparison\n  :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-answer-comparison) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-answer-comparison\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-answer-comparison-answers {\n  display: grid;\n  gap: var(--smlee-space-related);\n}\n.smlee-block-answer-comparison-answers section {\n  display: grid;\n  gap: var(--smlee-space-inline);\n  align-content: start;\n}\n.smlee-block-answer-comparison-sentence {\n  min-height: var(--smlee-row-base);\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: var(--smlee-space-inline);\n  padding: var(--smlee-space-inline);\n  border-bottom: 1px solid var(--smlee-border-divide);\n}\n.smlee-block-answer-comparison-sentence[data-selected=\"true\"] {\n  background: var(--smlee-action-selected);\n  border-radius: var(--smlee-radius-small);\n}\n.smlee-block-answer-comparison-sentence span {\n  color: var(--smlee-action-primary);\n  font-weight: 750;\n}\n.smlee-block-answer-comparison-result {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  padding-top: var(--smlee-space-related);\n  border-top: 2px solid var(--smlee-border-input);\n}\n@container (width < 790px) {\n  .smlee-block-answer-comparison-answers section[data-active=\"false\"] {\n    display: none;\n  }\n}\n@container (width >= 790px) {\n  .smlee-block-answer-comparison-switch {\n    display: none;\n  }\n  .smlee-block-answer-comparison-answers {\n    grid-template-columns: 1fr 1fr;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-answer-comparison/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-answer-comparison/index.ts",
+      "content": "export { AnswerComparisonFlow } from \"./view\"\nexport type { AnswerComparisonFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-answer-comparison/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-answer-comparison",
+    "sample": "block-answer-comparison",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "AnswerComparisonFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/answer-comparison",
+  "categories": [
+    "AI 작업"
+  ],
+  "type": "registry:block"
+}

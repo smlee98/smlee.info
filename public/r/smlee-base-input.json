@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-base-input",
+  "title": "SMLEE input",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "shadcn/ui를 바탕으로 만든 공통 요소예요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/primitives/input.tsx",
+      "content": "// Adapted from src/components/ui/input.tsx\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nfunction Input({\n  className,\n  type,\n  variant = \"default\",\n  ...props\n}: React.ComponentProps<\"input\"> & {\n  variant?: \"default\" | \"secondary\" | \"plain\"\n}) {\n  return (\n    <input\n      type={type}\n      data-slot=\"input\"\n      className={cn(\n        variant !== \"plain\" && \"smlee-input\",\n        variant === \"secondary\" && \"smlee-input-muted\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { Input }\n",
+      "type": "registry:file",
+      "target": "@features/smlee/primitives/input.tsx"
+    }
+  ],
+  "type": "registry:lib"
+}

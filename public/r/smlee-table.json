@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-table",
+  "title": "Table",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "기록을 정렬하고 여러 행을 골라요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-checkbox.json",
+    "https://smlee.info/r/smlee-select.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/table/source.tsx",
+      "content": "// Adapted from src/components/ui/table.tsx\n\"use client\"\n\nimport React, { useState } from \"react\"\n\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\nimport { CheckboxControl } from \"@/features/smlee/components/checkbox\"\nimport {\n  NativeSelect,\n  NativeSelectOption,\n} from \"@/features/smlee/components/select\"\n\nimport type { TableProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction Grid({ className, ...props }: React.ComponentProps<\"table\">) {\n  return (\n    <div data-slot=\"table-container\" style={{ overflowX: \"auto\" }}>\n      <div>\n        <table data-slot=\"table\" className={className} {...props} />\n      </div>\n    </div>\n  )\n}\n\nfunction TableHeader({ className, ...props }: React.ComponentProps<\"thead\">) {\n  return <thead data-slot=\"table-header\" className={className} {...props} />\n}\n\nfunction TableBody({ className, ...props }: React.ComponentProps<\"tbody\">) {\n  return <tbody data-slot=\"table-body\" className={className} {...props} />\n}\n\nfunction TableRow({ className, ...props }: React.ComponentProps<\"tr\">) {\n  return <tr data-slot=\"table-row\" className={className} {...props} />\n}\n\nfunction TableHead({ className, ...props }: React.ComponentProps<\"th\">) {\n  return <th data-slot=\"table-head\" className={className} {...props} />\n}\n\nfunction TableCell({ className, ...props }: React.ComponentProps<\"td\">) {\n  return <td data-slot=\"table-cell\" className={className} {...props} />\n}\n\nexport { Grid, TableHeader, TableBody, TableCell, TableHead, TableRow }\n\nexport function Table({\n  rows,\n  sort,\n  selected,\n  onSort,\n  onSelect,\n  period,\n  onPeriod,\n  selectable = true,\n}: TableProps) {\n  const [desc, set] = useState(false)\n  const list = rows\n    .slice()\n    .sort(\n      (a, b) =>\n        (desc ? -1 : 1) *\n        (sort === \"date\" ? a.date.localeCompare(b.date) : a.amount - b.amount)\n    )\n  return (\n    <div className=\"smlee-table\">\n      <NativeSelect\n        plain\n        className=\"smlee-input\"\n        aria-label=\"기간\"\n        value={period}\n        onChange={(e) => onPeriod(e.target.value)}\n      >\n        {[\"전체\", \"5월\", \"6월\"].map((x) => (\n          <NativeSelectOption key={x}>{x}</NativeSelectOption>\n        ))}\n      </NativeSelect>\n      <Grid>\n        <TableHeader>\n          <TableRow>\n            {selectable && <TableHead>선택</TableHead>}\n            {[\"date\", \"amount\"].map((key) => (\n              <TableHead\n                key={key}\n                aria-sort={\n                  sort === key ? (desc ? \"descending\" : \"ascending\") : undefined\n                }\n              >\n                <ControlButton\n                  variant=\"plain\"\n                  onClick={() => {\n                    set(sort === key ? !desc : false)\n                    onSort(key)\n                  }}\n                >\n                  {key === \"date\" ? \"날짜\" : \"금액\"}\n                  {sort === key ? (desc ? \" ↓\" : \" ↑\") : \"\"}\n                </ControlButton>\n              </TableHead>\n            ))}\n          </TableRow>\n        </TableHeader>\n        <TableBody>\n          {list.map((x) => (\n            <TableRow key={x.id}>\n              {selectable && (\n                <TableCell>\n                  <CheckboxControl\n                    className=\"smlee-checkbox-box\"\n                    aria-label={x.date + \" 선택\"}\n                    checked={selected.includes(x.id)}\n                    onCheckedChange={(checked) =>\n                      onSelect(\n                        checked === true\n                          ? [...selected, x.id]\n                          : selected.filter((y) => y !== x.id)\n                      )\n                    }\n                  />\n                </TableCell>\n              )}\n              <TableCell>{x.date}</TableCell>\n              <TableCell>{x.amount.toLocaleString(\"ko-KR\")}원</TableCell>\n            </TableRow>\n          ))}\n        </TableBody>\n      </Grid>\n      {!list.length && \"이 기간에 구매한 책이 없어요.\"}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/table/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/table/props.ts",
+      "content": "export type TableProps = {\n  rows: { id: string; date: string; amount: number }[]\n  sort: \"date\" | \"amount\"\n  selected: string[]\n  onSort: (key: string) => void\n  onSelect: (ids: string[]) => void\n  period: string\n  onPeriod: (period: string) => void\n  selectable?: boolean\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/table/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/table/style.css",
+      "content": ".smlee-table {\n  display: grid;\n  gap: 14px;\n}\n.smlee-table table {\n  width: 100%;\n  border-collapse: collapse;\n  font-variant-numeric: tabular-nums;\n}\n.smlee-table td,\n.smlee-table th {\n  padding: 0 8px;\n  border-bottom: 1px solid var(--smlee-border-divide);\n  text-align: left;\n  height: 62px;\n}\n.smlee-table tr > :last-child {\n  text-align: right;\n}\n.smlee-table button:not([role=\"checkbox\"]) {\n  border: none;\n  background: none;\n  min-height: 48px;\n}\n.smlee-table tr:has([aria-checked=\"true\"]) {\n  background: var(--smlee-action-selected);\n}\n@container (width<480px) {\n  .smlee-table td,\n  .smlee-table th {\n    padding: 0 4px;\n    font-size: 14px;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/table/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/table/index.ts",
+      "content": "export { Table } from \"./source\"\nexport type { TableProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/table/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "table",
+    "sample": "table",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Table"
+  },
+  "docs": "https://smlee.info/components/view/table",
+  "categories": [
+    "숫자와 데이터"
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-timeline",
+  "title": "Timeline",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "사건의 순서를 따라가며 변경 이유를 읽어요.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/timeline/source.tsx",
+      "content": "// Adapted from src/components/ui/collapsible.tsx\n\"use client\"\n\nimport { Collapsible as CollapsiblePrimitive } from \"radix-ui\"\n\nimport type { TimelineProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction Collapsible(\n  props: React.ComponentProps<typeof CollapsiblePrimitive.Root>\n) {\n  return <CollapsiblePrimitive.Root data-slot=\"collapsible\" {...props} />\n}\n\nfunction CollapsibleTrigger(\n  props: React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleTrigger>\n) {\n  return (\n    <CollapsiblePrimitive.CollapsibleTrigger\n      data-slot=\"collapsible-trigger\"\n      {...props}\n    />\n  )\n}\n\nfunction CollapsibleContent(\n  props: React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleContent>\n) {\n  return (\n    <CollapsiblePrimitive.CollapsibleContent\n      data-slot=\"collapsible-content\"\n      {...props}\n    />\n  )\n}\n\nexport { Collapsible, CollapsibleContent, CollapsibleTrigger }\n\nexport function Timeline({ events, expanded, onToggle }: TimelineProps) {\n  return (\n    <ol className=\"smlee-timeline\">\n      {events.map((x) => (\n        <li key={x.id}>\n          <time>{x.date}</time>\n          <Collapsible\n            open={expanded.includes(x.id)}\n            onOpenChange={() => onToggle(x.id)}\n          >\n            <CollapsibleTrigger>{x.title}</CollapsibleTrigger>\n            <CollapsibleContent>\n              <p>{x.detail}</p>\n            </CollapsibleContent>\n          </Collapsible>\n        </li>\n      ))}\n    </ol>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/timeline/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/timeline/props.ts",
+      "content": "export type TimelineProps = {\n  events: { id: string; date: string; title: string; detail: string }[]\n  expanded: string[]\n  onToggle: (id: string) => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/timeline/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/timeline/style.css",
+      "content": ".smlee-timeline {\n  list-style: none;\n  padding: 0;\n  margin: 0;\n}\n.smlee-timeline li {\n  display: grid;\n  grid-template-columns: 110px 1fr;\n  gap: 22px;\n  position: relative;\n  min-height: 62px;\n}\n.smlee-timeline time {\n  padding-top: 12px;\n  color: var(--smlee-text-secondary);\n}\n.smlee-timeline li > div {\n  padding-left: 22px;\n  position: relative;\n}\n.smlee-timeline li > div:before {\n  content: \"\";\n  position: absolute;\n  left: -4px;\n  top: 19px;\n  width: 10px;\n  height: 10px;\n  border-radius: 50%;\n  background: var(--smlee-action-primary);\n}\n.smlee-timeline li:not(:last-child) > div:after {\n  content: \"\";\n  position: absolute;\n  top: 28px;\n  left: 0;\n  bottom: -19px;\n  background: var(--smlee-border-divide);\n  width: 2px;\n}\n.smlee-timeline button {\n  width: 100%;\n  background: none;\n  border: none;\n  text-align: left;\n  min-height: 48px;\n  padding: 0;\n  font-weight: 720;\n}\n.smlee-timeline p {\n  margin: 0 0 14px;\n  color: var(--smlee-text-secondary);\n}\n@container (width<480px) {\n  .smlee-timeline li {\n    grid-template-columns: 1fr;\n    gap: 0;\n  }\n  .smlee-timeline time {\n    padding: 0 0 0 22px;\n  }\n  .smlee-timeline li:not(:last-child) > div:after {\n    bottom: -43px;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/timeline/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/timeline/index.ts",
+      "content": "export { Timeline } from \"./source\"\nexport type { TimelineProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/timeline/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "timeline",
+    "sample": "timeline",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Timeline"
+  },
+  "docs": "https://smlee.info/components/view/timeline",
+  "categories": [
+    "콘텐츠와 도구"
+  ],
+  "type": "registry:component"
+}

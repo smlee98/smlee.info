@@ -3,263 +3,36 @@
   "name": "demo-resizable",
   "title": "Resizable",
   "author": "smlee98 <https://smlee.info>",
+  "description": "목록과 상세 사이의 공간을 조절해요.",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/resizable.json"
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-resizable.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/resizable.tsx",
-      "content": "\"use client\"\n\nimport { useId } from \"react\"\n\nimport {\n  ResizableHandle,\n  ResizablePanel,\n  ResizablePanelGroup,\n} from \"@/components/ui/resizable\"\n\nexport default function Example() {\n  const id = useId()\n  return (\n    <ResizablePanelGroup\n      orientation=\"horizontal\"\n      resizeTargetMinimumSize={{ coarse: 40, fine: 24 }}\n      className=\"min-h-40 max-w-80 overflow-hidden rounded-[20px] bg-muted/50\"\n    >\n      <ResizablePanel id={id + \"-left\"} defaultSize=\"52%\" minSize=\"30%\">\n        <div className=\"grid size-full place-items-center px-2 text-sm font-semibold\">\n          <div className=\"grid w-full gap-2\">\n            <span>미리보기</span>\n            <span className=\"h-2 w-full rounded-full bg-foreground/10\" />\n            <span className=\"h-2 w-2/3 rounded-full bg-foreground/10\" />\n          </div>\n        </div>\n      </ResizablePanel>\n      <ResizableHandle\n        className=\"bg-foreground/20 after:w-11 focus-visible:after:w-1 focus-visible:after:bg-primary active:after:w-1 active:after:bg-primary data-[separator=active]:after:w-1 data-[separator=active]:after:bg-primary\"\n        aria-label=\"패널 너비 조절\"\n        title=\"두 번 눌러 처음 너비로 돌리기\"\n      />\n      <ResizablePanel id={id + \"-right\"} defaultSize=\"48%\" minSize=\"30%\">\n        <div className=\"grid size-full place-items-center bg-muted px-2 text-sm font-semibold\">\n          <div className=\"grid w-full gap-2\">\n            <span>설정</span>\n            <span className=\"rounded-lg bg-background px-2 py-1 text-[13px]\">\n              여백\n            </span>\n          </div>\n        </div>\n      </ResizablePanel>\n    </ResizablePanelGroup>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/resizable.tsx"
+      "path": "src/registry/transformed/smlee/demo-resizable.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/resizable\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"resizable\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/resizable.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/resizable.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { Resizable } from \"@/features/smlee/components/resizable\"\n\nexport default function Example() {\n  const [ratio, set] = useState(0.45),\n    [song, choose] = useState(\"바람의 노래\")\n  return (\n    <div className=\"smlee-stack\">\n      <span>목록 너비 {Math.round(ratio * 100)}%</span>\n      <Resizable\n        axis=\"x\"\n        minFirst={120}\n        minSecond={120}\n        ratio={ratio}\n        onResize={set}\n      >\n        <div className=\"smlee-stack\">\n          {[\"바람의 노래\", \"숲의 밤\", \"첫 장면\"].map((x) => (\n            <ActionButton key={x} variant=\"secondary\" onClick={() => choose(x)}>\n              {x}\n            </ActionButton>\n          ))}\n        </div>\n        <div>\n          <strong>{song}</strong>\n          <p>4분 18초 · 피아노 독주</p>\n        </div>\n      </Resizable>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/resizable.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/ui/resizable",
-        "name": "ResizablePanelGroup",
-        "props": [
-          "orientation",
-          "resizeTargetMinimumSize",
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/ui/resizable",
-        "name": "ResizablePanel",
-        "props": [
-          "id",
-          "defaultSize",
-          "minSize"
-        ]
-      },
-      {
-        "path": "@/components/ui/resizable",
-        "name": "ResizableHandle",
-        "props": [
-          "className",
-          "aria-label",
-          "title"
-        ]
-      }
-    ],
-    "api": [
-      {
-        "name": "ResizablePanelGroup",
-        "path": "@/components/ui/resizable",
-        "fields": [
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "style",
-            "type": "CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "defaultLayout",
-            "type": "ResizablePrimitive.Layout",
-            "optional": true
-          },
-          {
-            "name": "disableCursor",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "elementRef",
-            "type": "Ref<HTMLDivElement | null>",
-            "optional": true
-          },
-          {
-            "name": "groupRef",
-            "type": "Ref<ResizablePrimitive.GroupImperativeHandle | null>",
-            "optional": true
-          },
-          {
-            "name": "onLayoutChange",
-            "type": "((layout: ResizablePrimitive.Layout) => void | undefined)",
-            "optional": true
-          },
-          {
-            "name": "onLayoutChanged",
-            "type": "((layout: ResizablePrimitive.Layout, meta: ResizablePrimitive.LayoutChangedMeta) => void)",
-            "optional": true
-          },
-          {
-            "name": "resizeTargetMinimumSize",
-            "type": "{ coarse: number; fine: number; }",
-            "optional": true
-          },
-          {
-            "name": "orientation",
-            "type": "\"horizontal\" | \"vertical\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "ResizablePanel",
-        "path": "@/components/ui/resizable",
-        "fields": [
-          {
-            "name": "style",
-            "type": "CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "collapsedSize",
-            "type": "string | number",
-            "optional": true
-          },
-          {
-            "name": "collapsible",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "defaultSize",
-            "type": "string | number",
-            "optional": true
-          },
-          {
-            "name": "elementRef",
-            "type": "Ref<HTMLDivElement | null>",
-            "optional": true
-          },
-          {
-            "name": "groupResizeBehavior",
-            "type": "\"preserve-relative-size\" | \"preserve-pixel-size\"",
-            "optional": true
-          },
-          {
-            "name": "maxSize",
-            "type": "string | number",
-            "optional": true
-          },
-          {
-            "name": "minSize",
-            "type": "string | number",
-            "optional": true
-          },
-          {
-            "name": "onResize",
-            "type": "((panelSize: ResizablePrimitive.PanelSize, id: string | number | undefined, prevPanelSize: ResizablePrimitive.PanelSize | undefined) => void)",
-            "optional": true
-          },
-          {
-            "name": "panelRef",
-            "type": "Ref<ResizablePrimitive.PanelImperativeHandle | null>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "ResizableHandle",
-        "path": "@/components/ui/resizable",
-        "fields": [
-          {
-            "name": "style",
-            "type": "CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "disableDoubleClick",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "elementRef",
-            "type": "Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "withHandle",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "resizable",
+    "sample": "resizable",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/resizable",
+  "categories": [
+    "콘텐츠와 도구"
+  ],
   "type": "registry:block"
 }

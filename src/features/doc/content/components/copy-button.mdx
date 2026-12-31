@@ -1,115 +1,26 @@
 ---
-title: Copy Button
-description: 시각·햅틱·사운드 피드백과 함께 텍스트를 클립보드에 복사해요.
+title: CopyButton
+description: 지정한 내용을 복사하고 실패 시 직접 선택
 createdAt: 2026-02-09
-updatedAt: 2026-05-18
+updatedAt: 2026-12-30
 ---
 
-<ComponentPreview
-  className="**:data-[slot=component-preview]:min-h-40"
-  name="copy-button-demo"
-  openInV0Url="https://smlee.info/r/copy-button.json"
-/>
+## CopyButton
 
-## 특징
-
-- 대기·성공·실패 상태에 따라 아이콘이 자연스럽게 전환돼요.
-- 복사에 성공하면 지원되는 기기에서 햅틱 피드백으로 알려줘요.
-- 성공과 실패를 서로 다른 사운드로 들려줘요.
-- 문자열은 물론 함수를 넘겨 동적인 내용도 복사할 수 있어요.
-- 성공·실패 이벤트에 콜백을 연결할 수 있어요.
-
-## 설치
-
-<CodeTabs>
-
-<TabsListInstallType />
-
-<TabsContent value="cli">
-
-처음이라면 components.json에 `@smlee` 레지스트리를 한 번만 등록하세요.
-
-```json
-{
-  "registries": {
-    "@smlee": "https://smlee.info/r/{name}.json"
-  }
-}
-```
-
-그다음 컴포넌트를 추가해요.
-
-```bash
-npx shadcn@latest add @smlee/copy-button
-```
-
-</TabsContent>
-
-<TabsContent value="manual">
-
-<Steps>
-
-<Step>다음 의존성을 설치하세요</Step>
-
-```bash
-npm install clsx tailwind-merge class-variance-authority lucide-react motion radix-ui
-```
-
-<Step>cn 헬퍼를 추가하세요</Step>
-
-<ComponentSource
-  src="src/registry/lib/utils.ts"
-  title="lib/utils.ts"
-  collapsible="false"
-/>
-
-<Step>필요한 컴포넌트를 설치하세요</Step>
-
-- [Button](https://ui.shadcn.com/docs/components/button)
-
-<Step>아래 코드를 프로젝트에 복사해 붙여넣으세요</Step>
-
-<ComponentSource
-  src="src/hooks/use-copy-to-clipboard.ts"
-  title="hooks/use-copy-to-clipboard.ts"
-/>
-
-<ComponentSource name="icon-swap" title="components/icon-swap.tsx" />
-
-<ComponentSource name="copy-button" title="components/copy-button.tsx" />
-
-<Step>import 경로를 프로젝트 구조에 맞게 수정하세요</Step>
-
-</Steps>
-
-</TabsContent>
-
-</CodeTabs>
+지정한 내용을 복사하고 실패 시 직접 선택
 
 ## 사용법
 
-```tsx
-import { CopyButton } from "@/components/copy-button"
+안에서 놓으면 실행해요. 밖으로 끌어 취소하거나 분할 메뉴에서 형식만 바꿔요.
+
+## 접근성
+
+기호에 행동 이름을 부여해요. Enter와 Space를 지원하고 처리 중 aria-busy를 알려요.
+
+## 예제 설치
+
+```bash
+npx shadcn@latest add https://smlee.info/r/demo-copy-button.json
 ```
 
-```tsx
-<CopyButton text="Some text to copy" />
-```
-
-## API 레퍼런스
-
-### CopyButton
-
-[Button](https://ui.shadcn.com/docs/components/radix/button)에 클립보드 기능을 더한 컴포넌트예요.
-
-<AutoTypeTable
-  path="src/features/doc/content/props.ts"
-  name="CopyButtonProps"
-/>
-
-자세한 내용은 [shadcn/ui](https://ui.shadcn.com/docs/components/radix/button#api-reference) 문서를 참고하세요.
-
-## 참고 자료
-
-- [WebHaptics](https://haptics.lochie.me) by [@lochieaxon](https://x.com/lochieaxon)
-- [tiks](https://rexa-developer.github.io/tiks) by [Rexa Developer](https://github.com/rexa-developer)
+[예제와 소스 코드 보기](/components/copy-button)

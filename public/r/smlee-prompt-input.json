@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-prompt-input",
+  "title": "PromptInput",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "질문을 편집하고 자료를 첨부해 보낸 뒤 필요하면 중지해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-input.json",
+    "https://smlee.info/r/smlee-select.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/prompt-input/source.tsx",
+      "content": "// Adapted from src/components/ui/chat-input.tsx\n\"use client\"\n\nimport { useLayoutEffect, useRef, type ReactNode } from \"react\"\n\nimport { ActionButton as Action } from \"@/features/smlee/components/button\"\nimport { TextInput } from \"@/features/smlee/components/input\"\nimport {\n  NativeSelect,\n  NativeSelectOption,\n} from \"@/features/smlee/components/select\"\n\nimport type { PromptInputProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction Composer({\n  value,\n  onValueChange,\n  onSend,\n\n  inputRef,\n  sendDisabled,\n  streaming,\n  disabled,\n  leadingTools,\n  tools,\n  children,\n  label = \"무엇이든 물어보세요\",\n  className,\n}: {\n  value: string\n  onValueChange: (value: string) => void\n  onSend: (value: string) => void | Promise<void>\n  onStop?: () => void\n  onAttach?: () => void\n  inputRef?: React.Ref<HTMLTextAreaElement>\n  sendDisabled?: boolean\n  streaming?: boolean\n  disabled?: boolean\n  leadingTools?: ReactNode\n  tools?: ReactNode\n  children?: ReactNode\n  label?: string\n  className?: string\n}) {\n  const ref = useRef<HTMLFormElement>(null)\n  const compose = useRef(false)\n\n  useLayoutEffect(() => {\n    if (disabled) compose.current = false\n  }, [disabled])\n\n  const blocked = disabled || sendDisabled || streaming || !value.trim()\n  return (\n    <form\n      ref={ref}\n      data-slot=\"prompt-input\"\n      aria-label=\"메시지 작성\"\n      className={className}\n      onSubmit={async (e) => {\n        e.preventDefault()\n        if (blocked || compose.current) return\n        await onSend(value.trim())\n      }}\n    >\n      {children}\n      <textarea\n        ref={inputRef}\n        className=\"smlee-input\"\n        value={value}\n        onChange={(e) => onValueChange(e.target.value)}\n        aria-label={label}\n        placeholder=\"어떤 점이 궁금한가요?\"\n        disabled={disabled}\n        rows={2}\n        onBlur={() => {\n          compose.current = false\n        }}\n        onCompositionStart={() => {\n          compose.current = true\n        }}\n        onCompositionEnd={() => {\n          compose.current = false\n        }}\n        onKeyDown={(e) => {\n          if (\n            e.key !== \"Enter\" ||\n            e.shiftKey ||\n            e.altKey ||\n            e.ctrlKey ||\n            e.metaKey ||\n            e.nativeEvent.isComposing ||\n            e.keyCode === 229 ||\n            compose.current\n          )\n            return\n          e.preventDefault()\n          if (!e.repeat && !blocked) ref.current?.requestSubmit()\n        }}\n      />\n      {leadingTools}\n      {tools}\n    </form>\n  )\n}\nexport { Composer }\n\nexport function PromptInput({\n  text,\n  onChange,\n  files,\n  model,\n  onModel,\n  onFileAction,\n  onSend,\n  onStop,\n  busy,\n  suggestions,\n  failedFiles,\n  onSuggestion,\n}: PromptInputProps) {\n  const input = useRef<HTMLInputElement>(null)\n  return (\n    <Composer\n      className=\"smlee-prompt-input\"\n      value={text}\n      onValueChange={onChange}\n      onSend={onSend}\n      label=\"질문\"\n      streaming={busy}\n      sendDisabled={!!failedFiles?.length}\n      tools={\n        <>\n          {files.map((f) => (\n            <div key={f.name} className=\"smlee-row\">\n              <span>{f.name}</span>\n              {failedFiles?.includes(f) && (\n                <Action\n                  type=\"button\"\n                  variant=\"secondary\"\n                  onClick={() => onFileAction(f, \"retry\")}\n                >\n                  다시 보내기\n                </Action>\n              )}\n              <Action\n                type=\"button\"\n                variant=\"secondary\"\n                onClick={() => onFileAction(f, \"remove\")}\n              >\n                제거\n              </Action>\n            </div>\n          ))}\n          <div className=\"smlee-row\">\n            <TextInput\n              variant=\"plain\"\n              type=\"file\"\n              multiple\n              ref={input}\n              hidden\n              onChange={(e) => {\n                for (const f of Array.from(e.target.files ?? []))\n                  onFileAction(f, \"add\")\n                e.target.value = \"\"\n              }}\n            />\n            <Action\n              type=\"button\"\n              variant=\"secondary\"\n              onClick={() => input.current?.click()}\n            >\n              첨부\n            </Action>\n            <NativeSelect\n              plain\n              aria-label=\"모델 선택\"\n              className=\"smlee-input\"\n              value={model}\n              onChange={(e) => onModel(e.target.value)}\n            >\n              {[...new Set([model, \"빠른 답변\", \"상세 답변\"])].map((x) => (\n                <NativeSelectOption key={x}>{x}</NativeSelectOption>\n              ))}\n            </NativeSelect>\n            <Action\n              variant=\"default\"\n              type={busy ? \"button\" : \"submit\"}\n              onClick={busy ? onStop : undefined}\n              disabled={!busy && (!text.trim() || !!failedFiles?.length)}\n            >\n              {busy ? \"중지\" : \"보내기\"}\n            </Action>\n          </div>\n        </>\n      }\n    >\n      {\" \"}\n      {suggestions?.map((s) => (\n        <Action\n          key={s}\n          type=\"button\"\n          variant=\"secondary\"\n          onClick={() => {\n            onChange(s)\n            onSuggestion?.(s)\n          }}\n        >\n          {s}\n        </Action>\n      ))}{\" \"}\n    </Composer>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/prompt-input/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/prompt-input/props.ts",
+      "content": "export type PromptInputProps = {\n  text: string\n  onChange: (value: string) => void\n  files: File[]\n  model: string\n  onModel: (id: string) => void\n  onFileAction: (file: File, action: string) => void\n  onSend: () => void\n  onStop: () => void\n  busy: boolean\n  suggestions?: string[]\n  failedFiles?: File[]\n  onSuggestion?: (value: string) => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/prompt-input/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/prompt-input/style.css",
+      "content": ".smlee-prompt-input {\n  display: grid;\n  gap: 14px;\n}\n.smlee-prompt-input textarea {\n  width: 100%;\n  min-height: 96px;\n  max-height: 220px;\n  resize: vertical;\n  background: var(--smlee-surface-canvas);\n  border: 1px solid var(--smlee-border-input);\n  color: var(--smlee-text-primary);\n  padding: 14px;\n  border-radius: 14px;\n}\n.smlee-prompt-input span {\n  overflow-wrap: anywhere;\n}\n.smlee-prompt-input select {\n  min-width: 0;\n  max-width: 100%;\n}\n.smlee-prompt-input button {\n  min-height: 48px;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/prompt-input/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/prompt-input/index.ts",
+      "content": "export { PromptInput } from \"./source\"\nexport type { PromptInputProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/prompt-input/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "prompt-input",
+    "sample": "prompt-input",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "PromptInput"
+  },
+  "docs": "https://smlee.info/components/view/prompt-input",
+  "categories": [
+    "대화와 미디어"
+  ],
+  "type": "registry:component"
+}

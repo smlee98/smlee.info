@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-toggle-button",
+  "title": "Toggle",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "보관 여부나 현재 표시 방식을 바꿔요.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/toggle-button/source.tsx",
+      "content": "// Adapted from src/components/ui/toggle.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { Toggle as TogglePrimitive } from \"radix-ui\"\n\nimport type { ToggleProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction ToggleControl({\n  className,\n  ...props\n}: React.ComponentProps<typeof TogglePrimitive.Root>) {\n  return (\n    <TogglePrimitive.Root data-slot=\"toggle\" className={className} {...props} />\n  )\n}\n\nexport { ToggleControl }\n\nexport function Toggle({\n  label,\n  pressed,\n  onChange,\n  disabled,\n  icon,\n}: ToggleProps) {\n  return (\n    <ToggleControl\n      type=\"button\"\n      pressed={pressed}\n      disabled={disabled}\n      onPressedChange={onChange}\n      className=\"smlee-toggle-button\"\n    >\n      {icon && <span className=\"smlee-toggle-button-symbol\">{icon}</span>}\n      <span>{label}</span>\n    </ToggleControl>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/toggle-button/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/toggle-button/props.ts",
+      "content": "import type { ReactNode } from \"react\"\n\nexport type ToggleProps = {\n  label: string\n  pressed: boolean\n  onChange: (pressed: boolean) => void\n  disabled?: boolean\n  icon?: ReactNode\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/toggle-button/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/toggle-button/style.css",
+      "content": ".smlee-toggle-button {\n  min-height: 48px;\n  display: inline-flex;\n  gap: 8px;\n  align-items: center;\n  justify-content: center;\n  border: 1px solid var(--smlee-border-divide);\n  border-radius: 12px;\n  padding: 0 16px;\n  cursor: pointer;\n  font-size: 15px;\n  letter-spacing: -0.018em;\n  font-weight: 650;\n  background: var(--smlee-surface-base);\n  color: var(--smlee-text-primary);\n  transition:\n    background-color 180ms,\n    border-color 180ms,\n    color 180ms,\n    box-shadow 150ms;\n}\n.smlee-toggle-button[aria-pressed=\"true\"] {\n  border-color: color-mix(\n    in srgb,\n    var(--smlee-action-primary) 38%,\n    transparent\n  );\n  background: var(--smlee-action-selected);\n  color: var(--smlee-action-primary);\n}\n.smlee-toggle-button-symbol {\n  display: grid;\n  place-items: center;\n  transition: transform 170ms var(--smlee-ease-out);\n}\n.smlee-toggle-button-symbol svg {\n  stroke-width: 1.9;\n  fill: transparent;\n  transition: fill 165ms var(--smlee-ease-out);\n}\n.smlee-toggle-button[aria-pressed=\"true\"] .smlee-toggle-button-symbol svg {\n  fill: currentColor;\n  animation: smlee-toggle-button-settle 260ms var(--smlee-ease-out);\n}\n@keyframes smlee-toggle-button-settle {\n  0% {\n    transform: scale(0.87);\n  }\n  50% {\n    transform: scale(1.08);\n  }\n  100% {\n    transform: scale(1);\n  }\n}\n@media (hover: hover) {\n  .smlee-toggle-button:enabled:hover {\n    border-color: var(--smlee-border-input);\n  }\n}\n.smlee-toggle-button:enabled:active {\n  background: var(--smlee-surface-quiet);\n  box-shadow: inset 0 1px 3px\n    color-mix(in srgb, var(--smlee-overlay-scrim) 10%, transparent);\n  transition-duration: 70ms;\n}\n.smlee-toggle-button:enabled:active .smlee-toggle-button-symbol {\n  transform: scale(0.9);\n  transition-duration: 70ms;\n}\n.smlee-toggle-button:disabled {\n  opacity: 0.65;\n  cursor: not-allowed;\n}\n\n.smlee-toggle-button-score {\n  border-block: 1px solid var(--smlee-border-divide);\n  padding: 18px 0;\n  display: grid;\n  gap: 12px;\n}\n.smlee-toggle-button-score span {\n  display: block;\n  letter-spacing: 0.12em;\n  font-size: 23px;\n}\n.smlee-toggle-button-list {\n  display: grid;\n  gap: 10px;\n  max-width: 400px;\n  margin: auto;\n}\n\n.smlee-toggle-button-score svg {\n  width: 100%;\n  height: auto;\n  display: block;\n}\n.smlee-toggle-button-list .smlee-row:first-child {\n  justify-content: space-between;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/toggle-button/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/toggle-button/index.ts",
+      "content": "export { Toggle } from \"./source\"\nexport type { ToggleProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/toggle-button/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "toggle-button",
+    "sample": "toggle-button",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Toggle"
+  },
+  "docs": "https://smlee.info/components/view/toggle-button",
+  "categories": [
+    "누르기와 선택"
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-devices",
+  "title": "로그인 기기",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "접속 기록을 확인하고 낯선 기기의 연결을 끝내요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-modal.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-devices/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { Dialog } from \"@/features/smlee/components/modal\"\n\nimport type { DevicesFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function DevicesFlow({ devices, onRevoke }: DevicesFlowProps) {\n  const [target, setTarget] = useState(\"\")\n  const [error, setError] = useState(\"\")\n  const selected = devices.find((d) => d.id === target && !d.current)\n  const date = (d: Date) =>\n    d.toLocaleString(\"ko-KR\", { dateStyle: \"medium\", timeStyle: \"short\" })\n  return (\n    <section className=\"smlee-block-devices\">\n      <h2>로그인한 기기</h2>\n      {[...devices]\n        .sort(\n          (a, b) =>\n            Number(b.current) - Number(a.current) ||\n            b.lastSeen.getTime() - a.lastSeen.getTime()\n        )\n        .map((d) => (\n          <div\n            className=\"smlee-block-devices-device\"\n            key={d.id}\n            data-current={d.current}\n          >\n            <div>\n              <h3>\n                {d.name} {d.current && <span>이 기기</span>}\n              </h3>\n              <p className=\"smlee-muted\">최근 접속 {date(d.lastSeen)}</p>\n            </div>\n            {!d.current && (\n              <ActionButton\n                variant=\"secondary\"\n                onClick={() => {\n                  setError(\"\")\n                  setTarget(d.id)\n                }}\n              >\n                로그아웃\n              </ActionButton>\n            )}\n          </div>\n        ))}\n      {selected && (\n        <Dialog\n          open\n          title=\"이 기기에서 로그아웃할까요?\"\n          onClose={() => setTarget(\"\")}\n          onConfirm={async () => {\n            try {\n              await onRevoke(selected.id)\n              setTarget(\"\")\n            } catch {\n              setError(\"연결을 끊지 못했어요. 다시 시도해 주세요.\")\n              throw Error()\n            }\n          }}\n        >\n          <div className=\"smlee-stack\">\n            <strong>{selected.name}</strong>\n            <p>최근 접속 {date(selected.lastSeen)}</p>\n            {error && (\n              <p role=\"alert\" className=\"smlee-error\">\n                {error}\n              </p>\n            )}\n          </div>\n        </Dialog>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-devices/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-devices/props.ts",
+      "content": "export type DevicesFlowProps = {\n  devices: { id: string; name: string; lastSeen: Date; current: boolean }[]\n  onRevoke: (id: string) => Promise<void>\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-devices/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-devices/style.css",
+      "content": ".smlee-block-devices {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-devices :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-devices :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-devices :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-devices) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-devices :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-devices) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-devices\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-devices-device {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  gap: var(--smlee-space-inline);\n  padding: var(--smlee-space-inset) 0;\n  border-bottom: 1px solid var(--smlee-border-divide);\n  min-height: var(--smlee-row-base);\n}\n.smlee-block-devices-device[data-current=\"true\"] {\n  min-height: var(--smlee-row-roomy);\n  border-bottom: 2px solid var(--smlee-border-input);\n}\n.smlee-block-devices-device span {\n  font-size: var(--smlee-type-label-size);\n  color: var(--smlee-action-primary);\n  margin-left: var(--smlee-space-inline);\n}\n.smlee-block-devices-device p {\n  font-size: var(--smlee-type-label-size);\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-devices/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-devices/index.ts",
+      "content": "export { DevicesFlow } from \"./view\"\nexport type { DevicesFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-devices/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-devices",
+    "sample": "block-devices",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "DevicesFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/devices",
+  "categories": [
+    "프로필과 관리"
+  ],
+  "type": "registry:block"
+}

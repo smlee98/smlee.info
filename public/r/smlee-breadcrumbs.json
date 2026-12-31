@@ -1,0 +1,52 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-breadcrumbs",
+  "title": "Breadcrumbs",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "현재 위치를 확인하고 상위 경로로 돌아가요.",
+  "dependencies": [
+    "lucide-react",
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/breadcrumbs/source.tsx",
+      "content": "// Adapted from src/components/ui/breadcrumb.tsx\n\"use client\"\n\nimport type { ComponentProps } from \"react\"\nimport { useRef, useState } from \"react\"\nimport { ChevronRight, Ellipsis } from \"lucide-react\"\nimport { Slot } from \"radix-ui\"\n\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\n\nimport type { BreadcrumbsProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction Breadcrumb(props: ComponentProps<\"nav\">) {\n  return <nav aria-label=\"현재 위치\" data-slot=\"breadcrumb\" {...props} />\n}\nfunction BreadcrumbList({ className, ...props }: ComponentProps<\"ol\">) {\n  return <ol data-slot=\"breadcrumb-list\" className={className} {...props} />\n}\nfunction BreadcrumbItem({ className, ...props }: ComponentProps<\"li\">) {\n  return <li data-slot=\"breadcrumb-item\" className={className} {...props} />\n}\nfunction BreadcrumbLink({\n  asChild,\n  className,\n  ...props\n}: ComponentProps<\"a\"> & { asChild?: boolean }) {\n  const Comp = asChild ? Slot.Root : \"a\"\n  return <Comp data-slot=\"breadcrumb-link\" className={className} {...props} />\n}\nfunction BreadcrumbPage({ className, ...props }: ComponentProps<\"span\">) {\n  return (\n    <span\n      data-slot=\"breadcrumb-page\"\n      aria-current=\"page\"\n      className={className}\n      {...props}\n    />\n  )\n}\nfunction BreadcrumbSeparator({ children, ...props }: ComponentProps<\"span\">) {\n  return (\n    <span role=\"presentation\" aria-hidden=\"true\" {...props}>\n      {children ?? <ChevronRight size={16} />}\n    </span>\n  )\n}\nfunction BreadcrumbEllipsis(props: ComponentProps<\"span\">) {\n  return (\n    <span aria-hidden=\"true\" data-slot=\"breadcrumb-ellipsis\" {...props}>\n      <Ellipsis size={21} />\n    </span>\n  )\n}\nexport {\n  Breadcrumb,\n  BreadcrumbList,\n  BreadcrumbItem,\n  BreadcrumbLink,\n  BreadcrumbPage,\n  BreadcrumbSeparator,\n  BreadcrumbEllipsis,\n}\n\nexport function Breadcrumbs({\n  items,\n  current,\n  maxVisible = 3,\n}: BreadcrumbsProps) {\n  const [open, setOpen] = useState(false),\n    trigger = useRef<HTMLButtonElement>(null)\n  const hidden = items.length > maxVisible ? items.slice(1, -1) : []\n  const link = (item: BreadcrumbsProps[\"items\"][number]) => (\n    <BreadcrumbLink key={item.href} href={item.href}>\n      {item.label}\n    </BreadcrumbLink>\n  )\n  return (\n    <Breadcrumb\n      aria-label=\"현재 위치\"\n      className=\"smlee-breadcrumbs\"\n      onBlur={(e) => {\n        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)\n      }}\n      onKeyDown={(e) => {\n        if (e.key === \"Escape\") {\n          setOpen(false)\n          trigger.current?.focus()\n        }\n      }}\n    >\n      <BreadcrumbList>\n        {items.map((item, i) =>\n          hidden.includes(item) ? (\n            i === 1 ? (\n              <BreadcrumbItem key=\"extra\">\n                <ControlButton\n                  variant=\"plain\"\n                  type=\"button\"\n                  aria-label=\"중간 경로 보기\"\n                  ref={trigger}\n                  aria-expanded={open}\n                  onClick={() => setOpen(!open)}\n                >\n                  <BreadcrumbEllipsis />\n                </ControlButton>\n                {open && (\n                  <span className=\"smlee-breadcrumbs-menu\">\n                    {hidden.map(link)}\n                  </span>\n                )}\n                <BreadcrumbSeparator />\n              </BreadcrumbItem>\n            ) : null\n          ) : (\n            <BreadcrumbItem key={item.href}>\n              {link(item)}\n              <BreadcrumbSeparator />\n            </BreadcrumbItem>\n          )\n        )}\n        <BreadcrumbItem>\n          <BreadcrumbPage>{current}</BreadcrumbPage>\n        </BreadcrumbItem>\n      </BreadcrumbList>\n    </Breadcrumb>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/breadcrumbs/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/breadcrumbs/props.ts",
+      "content": "export type BreadcrumbsProps = {\n  items: { label: string; href: string }[]\n  current: string\n  maxVisible?: number\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/breadcrumbs/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/breadcrumbs/style.css",
+      "content": ".smlee-breadcrumbs ol {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n}\n.smlee-breadcrumbs li {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  position: relative;\n}\n.smlee-breadcrumbs [aria-current=\"page\"] {\n  font-weight: 700;\n}\n.smlee-breadcrumbs a,\n.smlee-breadcrumbs button {\n  display: inline-flex;\n  align-items: center;\n  min-height: 48px;\n  color: var(--smlee-text-secondary);\n  background: none;\n  border: 0;\n  cursor: pointer;\n  text-underline-offset: 4px;\n}\n.smlee-breadcrumbs button {\n  min-width: 48px;\n  justify-content: center;\n}\n.smlee-breadcrumbs-menu {\n  position: absolute;\n  z-index: 2;\n  top: 100%;\n  left: 0;\n  display: grid;\n  min-width: 130px;\n  background: var(--smlee-surface-base);\n  box-shadow: var(--smlee-shadow-floating);\n  border-radius: 14px;\n  padding: 8px 14px;\n}\n.smlee-breadcrumbs-folder {\n  max-width: 400px;\n  margin: auto;\n  display: grid;\n  gap: 22px;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/breadcrumbs/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/breadcrumbs/index.ts",
+      "content": "export {\n  Breadcrumbs,\n  Breadcrumb,\n  BreadcrumbList,\n  BreadcrumbItem,\n  BreadcrumbLink,\n  BreadcrumbPage,\n  BreadcrumbSeparator,\n} from \"./source\"\nexport type { BreadcrumbsProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/breadcrumbs/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "breadcrumbs",
+    "sample": "breadcrumbs",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Breadcrumbs"
+  },
+  "docs": "https://smlee.info/components/view/breadcrumbs",
+  "categories": [
+    "시간과 이동"
+  ],
+  "type": "registry:component"
+}

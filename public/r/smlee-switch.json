@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-switch",
+  "title": "Switch",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "기능을 켜거나 끄고 변경이 적용됐는지 확인해요.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/switch/source.tsx",
+      "content": "// Adapted from src/components/ui/switch.tsx\n\"use client\"\n\nimport type { ComponentProps } from \"react\"\nimport { useRef, useState } from \"react\"\nimport { Switch as SwitchPrimitive } from \"radix-ui\"\n\nimport type { SwitchProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction SwitchControl({\n  className,\n  children,\n  asChild,\n  ...props\n}: ComponentProps<typeof SwitchPrimitive.Root>) {\n  return (\n    <SwitchPrimitive.Root\n      {...props}\n\n      asChild={asChild}\n      data-slot=\"switch\"\n\n      className={className}\n    >\n      {children}\n    </SwitchPrimitive.Root>\n  )\n}\n\nconst SwitchThumb = SwitchPrimitive.Thumb\nexport { SwitchControl, SwitchThumb }\n\nexport function Switch({\n  label,\n  checked,\n  onChange,\n  disabled,\n  description,\n}: SwitchProps) {\n  const [pending, setPending] = useState(false),\n    [error, setError] = useState(false),\n    [position, setPosition] = useState<number | null>(null)\n  const [intent, setIntent] = useState<boolean | null>(null)\n  const visual = intent ?? checked\n  const drag = useRef<number | null>(null),\n    swallow = useRef(false)\n  async function change(value: boolean) {\n    if (disabled || pending || value === checked) return\n    setIntent(value)\n    setPending(true)\n    setError(false)\n    try {\n      await onChange(value)\n    } catch {\n      setError(true)\n    } finally {\n      setPending(false)\n      setIntent(null)\n    }\n  }\n  return (\n    <div className=\"smlee-switch\">\n      <SwitchControl\n        type=\"button\"\n        checked={visual}\n\n        data-dragging={position !== null}\n        aria-busy={pending}\n        aria-disabled={pending || disabled}\n        disabled={disabled}\n        onCheckedChange={(next) => {\n          if (swallow.current) {\n            swallow.current = false\n            return\n          }\n          void change(next)\n        }}\n        onPointerDown={(e) => {\n          swallow.current = false\n          if (!pending && e.button === 0) {\n            drag.current = e.clientX\n            e.currentTarget.setPointerCapture(e.pointerId)\n          }\n        }}\n        onPointerMove={(e) => {\n          if (drag.current !== null) {\n            const dx = e.clientX - drag.current\n            if (Math.abs(dx) > 4 || position !== null)\n              setPosition(Math.max(0, Math.min(20, (checked ? 20 : 0) + dx)))\n          }\n        }}\n        onPointerUp={(e) => {\n          if (drag.current === null) return\n          const delta = e.clientX - drag.current\n          drag.current = null\n          setPosition(null)\n          if (Math.abs(delta) > 4) {\n            swallow.current = true\n            void change(delta > 0)\n          }\n        }}\n        onLostPointerCapture={() => {\n          drag.current = null\n          setPosition(null)\n        }}\n        onPointerCancel={() => {\n          drag.current = null\n          setPosition(null)\n        }}\n        onKeyDown={(e) => {\n          swallow.current = false\n          if (e.key === \"Escape\" && drag.current !== null) {\n            drag.current = null\n            setPosition(null)\n            swallow.current = true\n          }\n        }}\n      >\n        <span>\n          {label}\n          {description && <small>{description}</small>}\n        </span>\n        <span className=\"smlee-switch-status\">\n          {pending ? \"저장 중\" : visual ? \"켜짐\" : \"꺼짐\"}\n        </span>\n        <span aria-hidden className=\"smlee-switch-track\">\n          <SwitchThumb\n            style={\n              position === null\n                ? undefined\n                : {\n                    transform: \"translateX(\" + position + \"px)\",\n                    transition: \"none\",\n                  }\n            }\n          />\n        </span>\n      </SwitchControl>\n      {error && <p role=\"alert\">변경을 저장하지 못했어요. 다시 눌러 주세요.</p>}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/switch/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/switch/props.ts",
+      "content": "export type SwitchProps = {\n  label: string\n  checked: boolean\n  onChange: (checked: boolean) => Promise<void>\n  disabled?: boolean\n  description?: string\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/switch/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/switch/style.css",
+      "content": ".smlee-switch button {\n  background: none;\n  color: var(--smlee-text-primary);\n  display: flex;\n  gap: 12px;\n  align-items: center;\n  min-height: 62px;\n  width: 100%;\n  padding: 8px 0;\n  border: 0;\n  cursor: pointer;\n  text-align: left;\n  touch-action: pan-y;\n  user-select: none;\n}\n.smlee-switch button > span:first-child {\n  flex: 1;\n  font-weight: 650;\n  letter-spacing: -0.018em;\n}\n.smlee-switch small,\n.smlee-switch-status {\n  display: block;\n  color: var(--smlee-text-secondary);\n  font-size: 14px;\n  font-weight: 520;\n}\n.smlee-switch-status {\n  white-space: nowrap;\n  font-variant-numeric: tabular-nums;\n}\n.smlee-switch-track {\n  display: flex;\n  align-items: center;\n  flex: none;\n  width: 46px;\n  height: 26px;\n  border-radius: 14px;\n  padding: 3px;\n  background: color-mix(\n    in srgb,\n    var(--smlee-text-secondary) 53%,\n    var(--smlee-surface-quiet)\n  );\n  box-shadow: inset 0 1px 2px\n    color-mix(in srgb, var(--smlee-overlay-scrim) 15%, transparent);\n  transition: background-color 155ms;\n}\n.smlee-switch-track span {\n  position: relative;\n  flex: none;\n  width: 20px;\n  height: 20px;\n  background: #fff;\n  border-radius: 11px;\n  box-shadow:\n    0 1px 2px color-mix(in srgb, var(--smlee-overlay-scrim) 20%, transparent),\n    inset 0 1px color-mix(in srgb, var(--smlee-surface-base) 70%, transparent);\n  transition:\n    transform 210ms var(--smlee-ease-out),\n    width 160ms var(--smlee-ease-out);\n}\n.smlee-switch button[aria-checked=\"true\"] .smlee-switch-track {\n  background: var(--smlee-action-primary);\n}\n.smlee-switch button[aria-checked=\"true\"] .smlee-switch-track span {\n  transform: translateX(20px);\n}\n.smlee-switch\n  button:active:enabled:not([data-dragging=\"true\"])\n  .smlee-switch-track\n  span {\n  width: 24px;\n  transition-duration: 85ms;\n}\n.smlee-switch\n  button:active:enabled[aria-checked=\"true\"]:not([data-dragging=\"true\"])\n  .smlee-switch-track\n  span {\n  transform: translateX(16px);\n}\n.smlee-switch button:focus-visible {\n  outline: none;\n}\n.smlee-switch button:focus-visible .smlee-switch-track {\n  outline: 3px solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n.smlee-switch button:disabled {\n  opacity: 0.6;\n  cursor: not-allowed;\n}\n.smlee-switch button[aria-busy=\"true\"] {\n  cursor: wait;\n}\n.smlee-switch p {\n  color: var(--smlee-status-error);\n  font-size: 14px;\n}\n\n.smlee-switch-seats {\n  max-width: 390px;\n  margin: auto;\n  display: grid;\n  gap: 12px;\n}\n.smlee-switch-seats .smlee-switch {\n  border-bottom: 1px solid var(--smlee-border-divide);\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/switch/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/switch/index.ts",
+      "content": "export { Switch } from \"./source\"\nexport type { SwitchProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/switch/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "switch",
+    "sample": "switch",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Switch"
+  },
+  "docs": "https://smlee.info/components/view/switch",
+  "categories": [
+    "누르기와 선택"
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-tabs",
+  "title": "Tabs",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "한 화면에서 관련 내용을 전환하며 각 섹션의 위치를 유지해요.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/tabs/source.tsx",
+      "content": "// Adapted from src/components/ui/tabs.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { Tabs as TabsPrimitive } from \"radix-ui\"\n\nimport type { TabsProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction TabsRoot({\n  orientation = \"horizontal\",\n  className,\n  ...props\n}: React.ComponentProps<typeof TabsPrimitive.Root>) {\n  return (\n    <TabsPrimitive.Root\n      data-slot=\"tabs\"\n      orientation={orientation}\n      className={className}\n      {...props}\n    />\n  )\n}\n\nfunction TabsList({\n  variant = \"default\",\n  className,\n  ref,\n  asChild,\n  children,\n  ...props\n}: React.ComponentProps<typeof TabsPrimitive.List> & {\n  variant?: \"default\" | \"line\"\n}) {\n  const listRef = React.useRef<HTMLDivElement>(null)\n  React.useImperativeHandle(ref, () => listRef.current!, [])\n\n  React.useLayoutEffect(() => {\n    const list = listRef.current\n    if (!list || asChild) return\n    const indicator = list.querySelector<HTMLElement>(\n      \":scope > [data-slot='smlee-tabs-indicator']\"\n    )\n    if (!indicator) return\n    let previous: HTMLElement | undefined\n    let geometry = \"\"\n    const update = () => {\n      const active = Array.from(\n        list.querySelectorAll<HTMLElement>('[role=\"tab\"][data-state=\"active\"]')\n      ).find((tab) => tab.closest('[role=\"tablist\"]') === list)\n      if (!active || active.offsetWidth <= 0) {\n        indicator.hidden = true\n        previous = undefined\n        return\n      }\n      // Preserve fractional glyph widths. offsetLeft/offsetWidth would round both\n      // edges independently, visibly shifting the line on long Korean labels.\n      const frame = list.getBoundingClientRect()\n      const box = active.getBoundingClientRect()\n      if (!frame.width || !frame.height) return\n      const styles = getComputedStyle(list)\n      const scaleX = frame.width / (parseFloat(styles.width) || frame.width)\n      const scaleY = frame.height / (parseFloat(styles.height) || frame.height)\n      const x =\n        (box.left - frame.left) / scaleX + list.scrollLeft - list.clientLeft\n      const y = (box.top - frame.top) / scaleY + list.scrollTop - list.clientTop\n      const width = box.width / scaleX,\n        height = box.height / scaleY\n      const vertical = list.dataset.orientation === \"vertical\"\n      const next = [\n        x,\n        y,\n        width,\n        height,\n        list.clientWidth,\n        list.clientHeight,\n        vertical,\n        variant,\n      ].join(\":\")\n      if (previous === active && next === geometry) return\n      const animate = previous && previous !== active && !indicator.hidden\n      if (animate) {\n        const visual = indicator.getBoundingClientRect()\n        const front = vertical\n          ? (visual.top + visual.height / 2 - frame.top) / scaleY +\n            list.scrollTop -\n            list.clientTop\n          : (visual.left + visual.width / 2 - frame.left) / scaleX +\n            list.scrollLeft -\n            list.clientLeft\n        const distance = Math.abs(\n          (vertical ? y + height / 2 : x + width / 2) - front\n        )\n        indicator.style.setProperty(\n          \"--tab-trail\",\n          distance > (vertical ? height : width) * 2 ? \"320ms\" : \"440ms\"\n        )\n        indicator.dataset.direction =\n          (vertical ? y + height / 2 : x + width / 2) >= front\n            ? \"forward\"\n            : \"backward\"\n      } else {\n        delete indicator.dataset.direction\n      }\n      indicator.style.setProperty(\"--active-x\", x + \"px\")\n      indicator.style.setProperty(\"--active-y\", y + \"px\")\n      indicator.style.setProperty(\"--active-width\", width + \"px\")\n      indicator.style.setProperty(\"--active-height\", height + \"px\")\n      indicator.style.setProperty(\n        \"--active-right\",\n        \"calc(100% - \" + (x + width) + \"px)\"\n      )\n      indicator.style.setProperty(\n        \"--active-bottom\",\n        \"calc(100% - \" + (y + height) + \"px)\"\n      )\n      indicator.hidden = false\n      previous = active\n      geometry = next\n    }\n    const resize = new ResizeObserver(update)\n    const observe = () => {\n      resize.disconnect()\n      resize.observe(list)\n      list\n        .querySelectorAll('[role=\"tab\"]')\n        .forEach((tab) => resize.observe(tab))\n    }\n    const changes = new MutationObserver((records) => {\n      if (records.some((record) => record.type === \"childList\")) observe()\n      update()\n    })\n    changes.observe(list, {\n      attributes: true,\n      attributeFilter: [\"data-state\", \"dir\", \"data-orientation\"],\n      childList: true,\n      subtree: true,\n    })\n    observe()\n    update()\n    return () => {\n      resize.disconnect()\n      changes.disconnect()\n    }\n  }, [asChild, variant])\n\n  return (\n    <TabsPrimitive.List\n      ref={listRef}\n      asChild={asChild}\n      data-slot=\"smlee-tabs-list\"\n      data-variant={variant}\n      data-custom-trigger={asChild || undefined}\n      className={className}\n      {...props}\n    >\n      {asChild ? (\n        children\n      ) : (\n        <>\n          <span hidden aria-hidden=\"true\" data-slot=\"smlee-tabs-indicator\" />\n          {children}\n        </>\n      )}\n    </TabsPrimitive.List>\n  )\n}\n\nfunction TabsTrigger({\n  className,\n  ...props\n}: React.ComponentProps<typeof TabsPrimitive.Trigger>) {\n  return (\n    <TabsPrimitive.Trigger\n      data-slot=\"tabs-trigger\"\n      className={className}\n      {...props}\n    />\n  )\n}\n\nfunction TabsContent({\n  className,\n  ...props\n}: React.ComponentProps<typeof TabsPrimitive.Content>) {\n  return (\n    <TabsPrimitive.Content\n      data-slot=\"tabs-content\"\n      className={className}\n      {...props}\n    />\n  )\n}\n\nexport { TabsRoot, TabsContent, TabsList, TabsTrigger }\n\nexport function Tabs({ items, active, onChange, vertical, label }: TabsProps) {\n  return (\n    <TabsRoot\n      className=\"smlee-tabs\"\n      data-vertical={vertical}\n      value={active}\n      onValueChange={onChange}\n      orientation={vertical ? \"vertical\" : \"horizontal\"}\n      activationMode=\"manual\"\n    >\n      <TabsList aria-label={label} variant=\"line\">\n        {items.map((item) => (\n          <TabsTrigger key={item.id} value={item.id}>\n            {item.label}\n          </TabsTrigger>\n        ))}\n      </TabsList>\n      {items.map((item) => (\n        <TabsContent\n          key={item.id}\n          value={item.id}\n          forceMount\n          hidden={item.id !== active}\n        >\n          {item.content}\n        </TabsContent>\n      ))}\n    </TabsRoot>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/tabs/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/tabs/props.ts",
+      "content": "import type { ReactNode } from \"react\"\n\nexport type TabsProps = {\n  items: { id: string; label: string; content: ReactNode }[]\n  active: string\n  onChange: (id: string) => void\n  vertical?: boolean\n  label: string\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/tabs/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/tabs/style.css",
+      "content": ".smlee-tabs {\n  display: grid;\n  gap: 22px;\n  min-width: 0;\n}\n.smlee-tabs [role=\"tablist\"] {\n  position: relative;\n  display: flex;\n  gap: 22px;\n  overflow: auto;\n  border-bottom: 1px solid var(--smlee-border-divide);\n}\n.smlee-tabs button {\n  position: relative;\n  white-space: nowrap;\n  flex-shrink: 0;\n  min-width: 48px;\n  background: none;\n  border: 0;\n  min-height: 48px;\n  padding: 8px 0;\n  color: var(--smlee-text-secondary);\n  cursor: pointer;\n}\n.smlee-tabs button:focus-visible {\n  outline-offset: -3px;\n}\n.smlee-tabs [data-slot=\"smlee-tabs-indicator\"] {\n  position: absolute;\n  content: \"\";\n  inset: auto var(--active-right) 0 var(--active-x);\n  height: 2px;\n  background: var(--smlee-action-primary);\n\n  transition:\n    left 210ms var(--smlee-ease-out),\n    right 210ms var(--smlee-ease-out);\n}\n.smlee-tabs button[aria-selected=\"true\"] {\n  color: var(--smlee-action-primary);\n  font-weight: 690;\n}\n\n.smlee-tabs[data-vertical=\"true\"] [data-slot=\"smlee-tabs-indicator\"] {\n  inset: var(--active-y) 0 var(--active-bottom) auto;\n  height: auto;\n  width: 2px;\n}\n.smlee-tabs[data-vertical=\"true\"] {\n  grid-template-columns: auto 1fr;\n}\n.smlee-tabs[data-vertical=\"true\"] [role=\"tablist\"] {\n  flex-direction: column;\n}\n.smlee-tabs-visit {\n  max-width: 440px;\n  margin: auto;\n  display: grid;\n  gap: 14px;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/tabs/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/tabs/index.ts",
+      "content": "export { Tabs } from \"./source\"\nexport type { TabsProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/tabs/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "tabs",
+    "sample": "tabs",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Tabs"
+  },
+  "docs": "https://smlee.info/components/view/tabs",
+  "categories": [
+    "시간과 이동"
+  ],
+  "type": "registry:component"
+}

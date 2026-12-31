@@ -1,60 +1,26 @@
 ---
-title: Number Roll
-description: 숫자 값이 바뀌면 달라진 자릿수만 위아래로 굴러가요.
+title: NumberRoll
+description: 자릿수에 맞춰 변한 값 확인
 createdAt: 2026-12-23
-updatedAt: 2026-12-25
-new: true
+updatedAt: 2026-12-30
 ---
 
-<ComponentPreview
-  name="number-roll-demo"
-  openInV0Url="https://smlee.info/r/number-roll.json"
-/>
+## NumberRoll
 
-## 설치
-
-<CodeTabs>
-
-<TabsListInstallType />
-
-<TabsContent value="cli">
-
-처음이라면 components.json에 `@smlee` 레지스트리를 한 번만 등록하세요.
-
-```json
-{
-  "registries": {
-    "@smlee": "https://smlee.info/r/{name}.json"
-  }
-}
-```
-
-```bash
-npx shadcn@latest add @smlee/number-roll
-```
-
-</TabsContent>
-
-<TabsContent value="manual">
-
-```bash
-npm install motion
-```
-
-<ComponentSource name="number-roll" title="components/number-roll.tsx" />
-
-</TabsContent>
-
-</CodeTabs>
+자릿수에 맞춰 변한 값 확인
 
 ## 사용법
 
-잔액이나 장바구니 수량처럼 증감이 중요한 값에 사용할 수 있어요. 천 단위마다 쉼표를 넣고 기본값으로 정수를 보여줘요. 소수점 아래 자릿수는 `fractionDigits`로 0부터 6까지 지정해요. 예를 들어 `<NumberRoll value={12.5} fractionDigits={2} />`는 `12.50`을 표시해요.
+외부 변경을 받으면 통화별 소수 자리를 적용하고 연속 입력은 최신값을 우선해요.
 
-```tsx
-import { NumberRoll } from "@/components/number-roll"
+## 접근성
 
-;<NumberRoll value={2499} duration={0.4} />
+최종값 전체를 단위와 함께 읽고 중간 숫자는 숨겨요.
+
+## 예제 설치
+
+```bash
+npx shadcn@latest add https://smlee.info/r/demo-number-roll.json
 ```
 
-동작 줄이기를 설정했다면 애니메이션 없이 변경된 상태만 보여줘요.
+[예제와 소스 코드 보기](/components/number-roll)

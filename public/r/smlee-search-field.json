@@ -1,0 +1,58 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-search-field",
+  "title": "SearchField",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "검색어로 목록을 좁히고 원래 목록으로 돌아가요.",
+  "dependencies": [
+    "lucide-react",
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/search-field/source.tsx",
+      "content": "// Adapted from src/components/ui/input.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { useId, useRef } from \"react\"\nimport { Search, X } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\n\nimport { Label } from \"./label\"\nimport type { SearchFieldProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction Input({\n  className,\n  type,\n  variant = \"default\",\n  ...props\n}: React.ComponentProps<\"input\"> & {\n  variant?: \"default\" | \"secondary\"\n}) {\n  return (\n    <input\n      type={type}\n      data-slot=\"input\"\n      data-variant={variant}\n      className={cn(className)}\n      {...props}\n    />\n  )\n}\n\nexport { Input }\n\nexport function SearchField({\n  value,\n  onChange,\n  onSearch,\n  label,\n  count,\n  pending,\n  submitOnly,\n}: SearchFieldProps) {\n  const id = useId(),\n    input = useRef<HTMLInputElement>(null),\n    composing = useRef(false)\n  return (\n    <form\n      role=\"search\"\n      className=\"smlee-search-field\"\n      onSubmit={(e) => {\n        e.preventDefault()\n        if (!composing.current) onSearch(value)\n      }}\n    >\n      <Label htmlFor={id}>{label}</Label>\n      <div>\n        <Search size={21} aria-hidden />\n        <Input\n          id={id}\n          ref={input}\n          value={value}\n          placeholder=\"검색어를 입력해 주세요\"\n          onCompositionStart={() => {\n            composing.current = true\n          }}\n          onCompositionEnd={(e) => {\n            composing.current = false\n            if (!submitOnly) onSearch(e.currentTarget.value)\n          }}\n          onChange={(e) => {\n            onChange(e.target.value)\n            if (!composing.current && !submitOnly) onSearch(e.target.value)\n          }}\n        />\n        {value && (\n          <ControlButton\n            variant=\"plain\"\n            type=\"button\"\n            aria-label=\"검색어 지우기\"\n            onClick={() => {\n              onChange(\"\")\n              onSearch(\"\")\n              input.current?.focus()\n            }}\n          >\n            <X size={18} />\n          </ControlButton>\n        )}\n        {submitOnly && (\n          <ControlButton variant=\"plain\" type=\"submit\">\n            검색\n          </ControlButton>\n        )}\n      </div>\n      <output>\n        {pending\n          ? \"찾는 중이에요.\"\n          : count === 0\n            ? \"다른 검색어로 찾아보세요.\"\n            : count != null\n              ? count + \"개\"\n              : \"\"}\n      </output>\n    </form>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/search-field/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/search-field/label.tsx",
+      "content": "// Adapted from src/components/ui/label.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { Label as LabelPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nfunction Label({\n  className,\n  ...props\n}: React.ComponentProps<typeof LabelPrimitive.Root>) {\n  return (\n    <LabelPrimitive.Root\n      data-slot=\"label\"\n      className={cn(className)}\n      {...props}\n    />\n  )\n}\n\nexport { Label }\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/search-field/label.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/search-field/props.ts",
+      "content": "export type SearchFieldProps = {\n  value: string\n  onChange: (query: string) => void\n  onSearch: (query: string) => void\n  label: string\n  count?: number\n  pending?: boolean\n  submitOnly?: boolean\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/search-field/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/search-field/style.css",
+      "content": ".smlee-search-field {\n  grid-template-columns: minmax(0, 1fr);\n  display: grid;\n  gap: 8px;\n}\n.smlee-search-field label {\n  font-size: 15px;\n  font-weight: 690;\n}\n.smlee-search-field > div {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding-left: 14px;\n  background: var(--smlee-surface-quiet);\n  border-radius: 14px;\n  min-height: 48px;\n}\n.smlee-search-field input {\n  flex: 1 1 0;\n  width: 0;\n  min-width: 0;\n  color: inherit;\n  background: none;\n  border: none;\n  outline: none;\n}\n.smlee-search-field > div:focus-within {\n  outline: 3px solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n.smlee-search-field button {\n  border: 0;\n  background: none;\n  color: inherit;\n  min-width: 48px;\n  min-height: 48px;\n  cursor: pointer;\n}\n.smlee-search-field output {\n  color: var(--smlee-text-secondary);\n  font-size: 14px;\n}\n.smlee-search-field-library {\n  grid-template-columns: minmax(0, 1fr);\n  display: grid;\n  gap: 14px;\n  max-width: 400px;\n  margin: auto;\n}\n.smlee-search-field-library ul {\n  list-style: none;\n  padding: 0;\n  margin: 0;\n}\n.smlee-search-field-library li {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  min-height: 48px;\n  border-bottom: 1px solid var(--smlee-border-divide);\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/search-field/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/search-field/index.ts",
+      "content": "export { SearchField } from \"./source\"\nexport type { SearchFieldProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/search-field/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "search-field",
+    "sample": "search-field",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "SearchField"
+  },
+  "docs": "https://smlee.info/components/view/search-field",
+  "categories": [
+    "입력과 편집"
+  ],
+  "type": "registry:component"
+}

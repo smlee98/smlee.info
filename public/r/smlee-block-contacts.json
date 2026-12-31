@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-contacts",
+  "title": "연락처",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "새 메일 주소를 인증해 기본 연락처를 바꿔요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-input.json",
+    "https://smlee.info/r/smlee-input-otp.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-contacts/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton, Button } from \"@/features/smlee/components/button\"\nimport { Input } from \"@/features/smlee/components/input\"\nimport { InputOTP } from \"@/features/smlee/components/input-otp\"\n\nimport type { ContactsFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function ContactsFlow({\n  addresses,\n  primaryId,\n  onSend,\n  onVerify,\n  onPrimary,\n  onRemove,\n}: ContactsFlowProps) {\n  const [email, setEmail] = useState(\"\")\n  const [sent, setSent] = useState(\"\")\n  const [code, setCode] = useState(\"\")\n  const [error, setError] = useState(\"\")\n  const [busy, setBusy] = useState(false)\n  const [active, setActive] = useState(\"\")\n  async function perform(id: string, fn: () => Promise<void>) {\n    if (busy) return\n    setBusy(true)\n    setActive(id)\n    setError(\"\")\n    try {\n      await fn()\n    } catch {\n      setError(\n        id === \"code\"\n          ? \"코드를 다시 확인하거나 새로 받아 주세요.\"\n          : \"요청을 처리하지 못했어요. 다시 시도해 주세요.\"\n      )\n    } finally {\n      setBusy(false)\n    }\n  }\n  const send = () =>\n    perform(\"send\", async () => {\n      await onSend(email.trim())\n      setSent(email.trim())\n      setCode(\"\")\n    })\n  return (\n    <section className=\"smlee-block-contacts\">\n      <h2>연락처</h2>\n      {addresses.map((a) => (\n        <div\n          className=\"smlee-block-contacts-entry\"\n          key={a.id}\n          data-primary={a.id === primaryId}\n        >\n          <div>\n            <strong>{a.email}</strong>\n            <p className=\"smlee-caption\">\n              {a.id === primaryId\n                ? \"기본 이메일\"\n                : a.verified\n                  ? \"인증됨\"\n                  : \"인증 필요\"}\n            </p>\n          </div>\n          {a.id !== primaryId && (\n            <div className=\"smlee-row\">\n              {a.verified ? (\n                <ActionButton\n                  variant=\"secondary\"\n                  disabled={busy}\n                  onClick={() => void perform(a.id, () => onPrimary(a.id))}\n                >\n                  기본으로 지정\n                </ActionButton>\n              ) : (\n                <ActionButton\n                  variant=\"secondary\"\n                  disabled={busy}\n                  onClick={() => {\n                    setEmail(a.email)\n                    setSent(\"\")\n                  }}\n                >\n                  인증하기\n                </ActionButton>\n              )}\n              <ActionButton\n                variant=\"plain\"\n                className=\"smlee-block-contacts-remove\"\n                disabled={busy}\n                onClick={() => void perform(a.id, () => onRemove(a.id))}\n              >\n                삭제\n              </ActionButton>\n            </div>\n          )}\n          {error && active === a.id && (\n            <p className=\"smlee-error\" role=\"alert\">\n              {error}\n            </p>\n          )}\n        </div>\n      ))}\n      <div className=\"smlee-stack\">\n        <Input\n          label=\"새 이메일\"\n          value={email}\n          onChange={(v) => {\n            setEmail(v)\n            setSent(\"\")\n            setCode(\"\")\n            setError(\"\")\n          }}\n          readOnly={busy}\n        />\n        {sent && (\n          <>\n            <p>{sent}로 보낸 코드를 입력해 주세요.</p>\n            <InputOTP\n              value={code}\n              length={6}\n              onChange={setCode}\n              onComplete={setCode}\n              disabled={busy}\n            />\n          </>\n        )}\n        {error && [\"send\", \"code\"].includes(active) && (\n          <p role=\"alert\" className=\"smlee-error\">\n            {error}\n          </p>\n        )}\n        <div className=\"smlee-row\">\n          <Button\n            label={sent ? \"코드 다시 받기\" : \"코드 받기\"}\n            onPress={send}\n            disabled={busy || !/^\\S+@\\S+\\.\\S+$/.test(email)}\n          />\n          {sent && (\n            <ActionButton\n              variant=\"secondary\"\n              disabled={busy || code.length !== 6}\n              onClick={() =>\n                void perform(\"code\", async () => {\n                  await onVerify(sent, code)\n                  setSent(\"\")\n                  setEmail(\"\")\n                  setCode(\"\")\n                })\n              }\n            >\n              인증 확인\n            </ActionButton>\n          )}\n        </div>\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-contacts/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-contacts/props.ts",
+      "content": "export type ContactsFlowProps = {\n  addresses: { id: string; email: string; verified: boolean }[]\n  primaryId: string\n  onSend: (email: string) => Promise<void>\n  onVerify: (email: string, code: string) => Promise<string>\n  onPrimary: (id: string) => Promise<void>\n  onRemove: (id: string) => Promise<void>\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-contacts/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-contacts/style.css",
+      "content": ".smlee-block-contacts {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-contacts :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-contacts :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-contacts :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-contacts) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-contacts :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-contacts) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-contacts\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-contacts-entry {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: space-between;\n  align-items: center;\n  min-height: var(--smlee-row-roomy);\n  gap: var(--smlee-space-inline);\n  border-bottom: 1px solid var(--smlee-border-divide);\n  padding: var(--smlee-space-inline) 0;\n}\n.smlee-block-contacts-entry[data-primary=\"true\"] p {\n  color: var(--smlee-action-primary);\n}\n.smlee-block-contacts-remove {\n  background: transparent;\n  border: 0;\n  color: var(--smlee-text-secondary);\n}\n.smlee-block-contacts > .smlee-stack {\n  max-width: 480px;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-contacts/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-contacts/index.ts",
+      "content": "export { ContactsFlow } from \"./view\"\nexport type { ContactsFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-contacts/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-contacts",
+    "sample": "block-contacts",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "ContactsFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/contacts",
+  "categories": [
+    "프로필과 관리"
+  ],
+  "type": "registry:block"
+}

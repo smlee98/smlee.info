@@ -1,188 +1,39 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "demo-chevrons-up-down-icon",
-  "title": "ChevronsUpDownIcon",
+  "title": "아이콘 전환",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
+  "description": "펼침 여부와 동작 방향을 기호로 읽어요. 기호가 바뀌어도 버튼 이름을 유지해요.",
+  "dependencies": [
+    "lucide-react"
+  ],
   "registryDependencies": [
-    "https://smlee.info/r/sml-chevrons-up-down-icon.json"
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/chevrons-up-down-icon.tsx",
-      "content": "\"use client\"\n\nimport { IconState } from \"@/components/sml/chevrons-up-down-icon\"\n\nexport default function Example({ duration }: { duration?: string } = {}) {\n  return <IconState duration={duration} />\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/chevrons-up-down-icon.tsx"
+      "path": "src/registry/transformed/smlee/demo-chevrons-up-down-icon.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/chevrons-up-down-icon\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"chevrons-up-down-icon\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/chevrons-up-down-icon.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/chevrons-up-down-icon.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { ChevronsDownUp, ChevronsUpDown, Moon, Sun } from \"lucide-react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\n\nexport default function SymbolChange({ sample }: { sample: string }) {\n  const [on, toggle] = useState(false)\n  const night = sample === \"icon-swap\"\n  const Icon = night ? (on ? Moon : Sun) : on ? ChevronsDownUp : ChevronsUpDown\n  return (\n    <div className=\"smlee-stack\">\n      <ActionButton\n        type=\"button\"\n        variant=\"secondary\"\n        aria-pressed={night ? on : undefined}\n        aria-expanded={night ? undefined : on}\n        onClick={() => toggle(!on)}\n      >\n        <Icon size={21} />\n        {night ? \"야간 운항\" : \"탑승 안내\"}\n      </ActionButton>\n      {night ? (\n        <strong className=\"smlee-title\">\n          {on ? \"20:30　밤바다 산책\" : \"10:30　아침 해안 산책\"}\n        </strong>\n      ) : (\n        on && <p>탑승구는 출항 10분 전에 닫혀요. 늦지 않게 도착해 주세요.</p>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/chevrons-up-down-icon.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/chevrons-up-down-icon",
-        "name": "IconState",
-        "props": [
-          "duration"
-        ]
-      },
-      {
-        "path": "@/components/sml/button",
-        "name": "Button",
-        "props": [
-          "variant",
-          "className",
-          "aria-expanded",
-          "aria-label",
-          "onClick",
-          "key",
-          "aria-pressed"
-        ]
-      },
-      {
-        "path": "@/components/ui/lab-feedback",
-        "name": "LoadingDots",
-        "props": [
-          "className"
-        ]
-      }
-    ],
-    "implementation": "sml-chevrons-up-down-icon",
-    "api": [
-      {
-        "name": "IconState",
-        "path": "@/components/sml/chevrons-up-down-icon",
-        "fields": [
-          {
-            "name": "duration",
-            "type": "string",
-            "optional": true,
-            "defaultValue": "\"0.2\""
-          },
-          {
-            "name": "initial",
-            "type": "\"arrow\" | \"mode\"",
-            "optional": true,
-            "defaultValue": "\"arrow\""
-          },
-          {
-            "name": "icon",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onIconChange",
-            "type": "((icon: string) => void)",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Button",
-        "path": "@/components/sml/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "LoadingDots",
-        "path": "@/components/ui/lab-feedback",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"inline\" | \"display\"",
-            "optional": true,
-            "defaultValue": "\"inline\""
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "chevrons-up-down-icon",
+    "sample": "chevrons-up-down-icon",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/chevrons-up-down-icon",
+  "categories": [
+    "디자인 기준"
+  ],
   "type": "registry:block"
 }

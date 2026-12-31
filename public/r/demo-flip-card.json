@@ -1,237 +1,43 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "demo-flip-card",
-  "title": "FlipCard",
+  "title": "표면의 반응",
   "author": "smlee98 <https://smlee.info>",
+  "description": "같은 대상의 두 면을 확인해요. 포인터 반응과 진동을 쓸 수 없어도 핵심 정보에 접근해요.",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-flip-card.json"
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/flip-card.tsx",
-      "content": "\"use client\"\n\nimport { RouteCard } from \"@/components/sml/flip-card\"\n\nexport default function Example(\n  props: Omit<\n    NonNullable<React.ComponentProps<typeof RouteCard>>,\n    \"initial\"\n  > = {}\n) {\n  return <RouteCard {...props} />\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/flip-card.tsx"
+      "path": "src/registry/transformed/smlee/demo-flip-card.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/flip-card\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"flip-card\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/flip-card.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/flip-card.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { useMotionReduced } from \"@/features/smlee/primitives\"\n\nimport \"./surface-effects.css\"\n\nexport default function Ticket({ sample }: { sample: string }) {\n  const reduced = useMotionReduced()\n  const [back, flip] = useState(false)\n  const [feedback, tell] = useState(\"\")\n  const dot = sample === \"dot-grid-spotlight\"\n  return (\n    <div className=\"smlee-stack\">\n      <ActionButton\n        variant=\"plain\"\n        type=\"button\"\n        className=\"smlee-pass\"\n        data-kind={sample}\n        aria-pressed={back}\n        onClick={() => {\n          flip(!back)\n          if (sample === \"haptic\") {\n            const vibrated = !reduced && navigator.vibrate?.(15)\n            tell(\n              vibrated ? \"진동을 요청했어요.\" : \"진동 없이 탑승권을 뒤집었어요.\"\n            )\n          }\n        }}\n        onPointerMove={(e) => {\n          if (reduced || ![\"holo-card\", \"dot-grid-spotlight\"].includes(sample))\n            return\n          const box = e.currentTarget.getBoundingClientRect()\n          const x = (e.clientX - box.left) / box.width,\n            y = (e.clientY - box.top) / box.height\n          const style = e.currentTarget.style\n          style.setProperty(\"--pass-x\", x * 100 + \"%\")\n          style.setProperty(\"--pass-y\", y * 100 + \"%\")\n          if (!dot)\n            style.transform = `perspective(620px) rotateX(${(0.5 - y) * 10}deg) rotateY(${(x - 0.5) * 12}deg)`\n        }}\n        onPointerLeave={(e) =>\n          e.currentTarget.style.removeProperty(\"transform\")\n        }\n      >\n        <span key={String(back)}>\n          <small>{back ? \"탑승구 2번\" : \"탑승권　A 027\"}</small>\n          <b>{back ? \"12:20까지 탑승\" : \"해솔항 → 윤슬섬\"}</b>\n          {back ? \"신분증을 준비해 주세요\" : \"5월 16일　12:30\"}\n        </span>\n      </ActionButton>\n      <div role=\"status\" className=\"smlee-muted smlee-caption\">\n        {feedback || \"탑승권을 누르면 반대쪽을 볼 수 있어요.\"}\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/flip-card.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/surface-effects.css",
+      "content": ".smlee-pass {\n  isolation: isolate;\n  overflow: hidden;\n  position: relative;\n  display: block;\n  text-align: left;\n  max-width: 390px;\n  width: 100%;\n  padding: 28px;\n  background: var(--smlee-action-primary);\n  color: var(--smlee-action-on-primary);\n  border-radius: var(--smlee-radius-panel);\n}\n.smlee-pass span {\n  display: grid;\n  gap: 8px;\n  animation: smlee-pass-in 210ms var(--smlee-ease-out);\n}\n.smlee-pass b {\n  font-size: clamp(21px, 5cqi, 32px);\n  font-weight: 760;\n  margin-block: 12px;\n}\n.smlee-pass[data-kind=\"dot-grid-spotlight\"]:before,\n.smlee-pass[data-kind=\"holo-card\"]:before {\n  position: absolute;\n  inset: 0;\n  content: \"\";\n  z-index: -1;\n  background: radial-gradient(\n    circle at var(--pass-x, 80%) var(--pass-y, 50%),\n    var(--smlee-action-on-primary),\n    transparent 52%\n  );\n  opacity: 0.11;\n}\n.smlee-pass[data-kind=\"dot-grid-spotlight\"]:before {\n  mask: radial-gradient(circle, #000 2px, transparent 2px) 0 0/11px 11px;\n  opacity: 0.12;\n}\n@keyframes smlee-pass-in {\n  from {\n    transform: perspective(360px) rotateY(-52deg);\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/surface-effects.css"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/flip-card",
-        "name": "RouteCard",
-        "props": []
-      },
-      {
-        "path": "@/components/ui/lab-motion",
-        "name": "FlipCard",
-        "props": [
-          "className",
-          "flipped",
-          "onSettled",
-          "front",
-          "back"
-        ]
-      },
-      {
-        "path": "@/components/sml/button",
-        "name": "Button",
-        "props": [
-          "ref",
-          "type",
-          "variant",
-          "size",
-          "className",
-          "aria-pressed",
-          "aria-label",
-          "onClick"
-        ]
-      },
-      {
-        "path": "@/components/ui/lab-feedback",
-        "name": "LoadingDots",
-        "props": [
-          "className"
-        ]
-      }
-    ],
-    "implementation": "sml-flip-card",
-    "api": [
-      {
-        "name": "RouteCard",
-        "path": "@/components/sml/flip-card",
-        "fields": [
-          {
-            "name": "spacing",
-            "type": "string",
-            "optional": true,
-            "defaultValue": "\"14\""
-          },
-          {
-            "name": "radius",
-            "type": "string",
-            "optional": true,
-            "defaultValue": "\"108\""
-          },
-          {
-            "name": "size",
-            "type": "string",
-            "optional": true,
-            "defaultValue": "\"1.5\""
-          },
-          {
-            "name": "pattern",
-            "type": "string",
-            "optional": true,
-            "defaultValue": "\"light\""
-          },
-          {
-            "name": "initial",
-            "type": "\"dots\" | \"flip\" | \"light\" | \"haptic\"",
-            "optional": true,
-            "defaultValue": "\"flip\""
-          }
-        ]
-      },
-      {
-        "name": "FlipCard",
-        "path": "@/components/ui/lab-motion",
-        "fields": [
-          {
-            "name": "front",
-            "type": "ReactNode",
-            "optional": false
-          },
-          {
-            "name": "back",
-            "type": "ReactNode",
-            "optional": false
-          },
-          {
-            "name": "flipped",
-            "type": "boolean",
-            "optional": false
-          },
-          {
-            "name": "onSettled",
-            "type": "((back: boolean) => void)",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Button",
-        "path": "@/components/sml/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "LoadingDots",
-        "path": "@/components/ui/lab-feedback",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"inline\" | \"display\"",
-            "optional": true,
-            "defaultValue": "\"inline\""
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "flip-card",
+    "sample": "flip-card",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/flip-card",
+  "categories": [
+    "디자인 기준"
+  ],
   "type": "registry:block"
 }

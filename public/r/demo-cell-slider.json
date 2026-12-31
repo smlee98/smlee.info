@@ -3,188 +3,35 @@
   "name": "demo-cell-slider",
   "title": "CellSlider",
   "author": "smlee98 <https://smlee.info>",
+  "description": "설정 행 안에서 값 조절",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-slider-examples.json"
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-slider.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/cell-slider.tsx",
-      "content": "\"use client\"\n\nexport { CellSliderExample as default } from \"@/components/sml/slider-examples\"\n",
-      "type": "registry:component",
-      "target": "@components/examples/cell-slider.tsx"
+      "path": "src/registry/transformed/smlee/demo-cell-slider.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/slider\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"cell-slider\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/cell-slider.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/slider.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Slider } from \"@/features/smlee/components/slider\"\n\nexport default function Example({ sample }: { sample: string }) {\n  const [scale, setScale] = useState(100),\n    [actual, setActual] = useState(100)\n  const cell = sample === \"cell-slider\"\n  return (\n    <div className=\"smlee-slider-map\">\n      <strong>{cell ? \"지도 표시 설정\" : \"강변 산책로\"}</strong>\n      <svg\n        viewBox=\"0 0 360 152\"\n        aria-label=\"강을 따라 이어지는 산책로\"\n        role=\"img\"\n      >\n        <g\n          transform={\n            \"translate(180 76) scale(\" + scale / 100 + \") translate(-180 -76)\"\n          }\n        >\n          <path\n            d=\"M0 120Q50 46 142 80T360 20\"\n            stroke=\"var(--smlee-action-selected)\"\n            strokeWidth=\"36\"\n            fill=\"none\"\n          />\n          <path\n            d=\"M64 122Q92 72 144 105T286 68\"\n            stroke=\"var(--smlee-action-primary)\"\n            strokeWidth=\"4\"\n            fill=\"none\"\n            strokeDasharray=\"8 4\"\n          />\n          <circle cx=\"64\" cy=\"122\" r=\"7\" fill=\"var(--smlee-action-primary)\" />\n          <circle cx=\"286\" cy=\"68\" r=\"7\" fill=\"var(--smlee-action-primary)\" />\n        </g>\n      </svg>\n      <Slider\n        label=\"지도 확대율\"\n        value={scale}\n        min={50}\n        max={150}\n        step={25}\n        format={(n) => n + \"%\"}\n        onChange={setScale}\n        onCommit={setActual}\n      />\n      <small>현재 적용한 확대율 {actual}%</small>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/slider.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/slider",
-        "name": "Slider",
-        "props": [
-          "step",
-          "minStepsBetweenThumbs",
-          "formatValueText",
-          "disabled",
-          "value",
-          "onValueChange",
-          "labels",
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/ui/table",
-        "name": "PropertyTable",
-        "props": [
-          "subject",
-          "property",
-          "rows"
-        ]
-      }
-    ],
-    "implementation": "sml-slider-examples",
-    "api": [
-      {
-        "name": "Slider",
-        "path": "@/components/sml/slider",
-        "fields": [
-          {
-            "name": "min",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "0"
-          },
-          {
-            "name": "max",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "100"
-          },
-          {
-            "name": "step",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "1"
-          },
-          {
-            "name": "minStepsBetweenThumbs",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "0"
-          },
-          {
-            "name": "name",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "orientation",
-            "type": "\"horizontal\" | \"vertical\"",
-            "optional": true
-          },
-          {
-            "name": "dir",
-            "type": "Direction",
-            "optional": true
-          },
-          {
-            "name": "value",
-            "type": "number[]",
-            "optional": true
-          },
-          {
-            "name": "defaultValue",
-            "type": "number[]",
-            "optional": true
-          },
-          {
-            "name": "onValueChange",
-            "type": "((value: number[]) => void)",
-            "optional": true
-          },
-          {
-            "name": "onValueCommit",
-            "type": "((value: number[]) => void)",
-            "optional": true
-          },
-          {
-            "name": "inverted",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "form",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "style",
-            "type": "CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "labels",
-            "type": "readonly string[]",
-            "optional": true
-          },
-          {
-            "name": "formatValueText",
-            "type": "((value: number, index: number) => string)",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLSpanElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "PropertyTable",
-        "path": "@/components/ui/table",
-        "fields": [
-          {
-            "name": "subject",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "property",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "rows",
-            "type": "readonly { label: string; control: React.ReactNode; }[]",
-            "optional": false
-          }
-        ]
-      }
-    ]
+    "owner": "slider",
+    "sample": "cell-slider",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/cell-slider",
+  "categories": [
+    "누르기와 선택"
+  ],
   "type": "registry:block"
 }

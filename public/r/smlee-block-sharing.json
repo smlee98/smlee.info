@@ -1,0 +1,52 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-sharing",
+  "title": "공유 권한",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "자료를 공유할 사람과 각자의 접근 범위를 정해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-combo-box.json",
+    "https://smlee.info/r/smlee-input.json",
+    "https://smlee.info/r/smlee-select.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-sharing/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton, Button } from \"@/features/smlee/components/button\"\nimport { ComboBox } from \"@/features/smlee/components/combo-box\"\nimport { TextInput } from \"@/features/smlee/components/input\"\nimport { Select } from \"@/features/smlee/components/select\"\n\nimport type { SharingFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function SharingFlow({\n  resource,\n  people,\n  link,\n  onGrant,\n  onCopy,\n}: SharingFlowProps) {\n  const [query, setQuery] = useState(\"\")\n  const [chosen, setChosen] = useState(\"\")\n  const [role, setRole] = useState(\"열람자\")\n  const [busy, setBusy] = useState(false)\n  const [notice, setNotice] = useState(\"\")\n  const [copyFailed, setCopyFailed] = useState(false)\n  const person = people.find((p) => p.id === chosen)\n  async function submit() {\n    if (!person || busy) return\n    setBusy(true)\n    setNotice(\"\")\n    try {\n      await onGrant(person.id, role)\n      setNotice(person.name + \"님에게 \" + role + \" 권한을 줬어요.\")\n      setChosen(\"\")\n      setQuery(\"\")\n    } catch {\n      setNotice(\"권한을 변경하지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      setBusy(false)\n    }\n  }\n  async function copy() {\n    setCopyFailed(false)\n    try {\n      await onCopy(link)\n      setNotice(\"링크를 복사했어요. 기존 권한이 유지돼요.\")\n    } catch {\n      setCopyFailed(true)\n      setNotice(\"링크를 직접 선택해 복사해 주세요.\")\n    }\n  }\n  return (\n    <section className=\"smlee-block-sharing\">\n      <h2>{resource} 공유</h2>\n      <div className=\"smlee-block-sharing-picker\">\n        <ComboBox\n          label=\"함께 볼 사람\"\n          query={query}\n          onQueryChange={setQuery}\n          values={person ? [person.name] : []}\n          options={people.map((p) => p.name)}\n          onChange={(values) => {\n            const selected = people.find((p) => p.name === values[0])\n            setChosen(selected?.id ?? \"\")\n            setRole(selected?.role || \"열람자\")\n          }}\n          pending={busy}\n        />\n        <Select\n          label=\"접근 권한\"\n          options={[\"열람자\", \"편집자\"].map((id) => ({ id, label: id }))}\n          value={role}\n          onChange={setRole}\n        />\n        <Button\n          label={person?.role ? \"권한 변경\" : \"초대하기\"}\n          onPress={submit}\n          disabled={!person || busy || person.role === role}\n        />\n      </div>\n      <h3>공유 중인 사람</h3>\n      {people\n        .filter((p) => p.role)\n        .map((p) => (\n          <div className=\"smlee-block-sharing-person\" key={p.id}>\n            <b>{p.name}</b>\n            <span>{p.role}</span>\n            <ActionButton\n              variant=\"plain\"\n              onClick={() => {\n                setChosen(p.id)\n                setRole(p.role)\n              }}\n            >\n              수정\n            </ActionButton>\n          </div>\n        ))}\n      <div className=\"smlee-block-sharing-link\">\n        <p>권한이 있는 사람만 열 수 있어요.</p>\n        <ActionButton variant=\"secondary\" onClick={() => void copy()}>\n          링크 복사\n        </ActionButton>\n        {copyFailed && (\n          <TextInput\n            aria-label=\"공유 링크\"\n            readOnly\n            value={link}\n            onFocus={(e) => e.currentTarget.select()}\n          />\n        )}\n      </div>\n      {notice && <p role=\"status\">{notice}</p>}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-sharing/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-sharing/props.ts",
+      "content": "export type SharingFlowProps = {\n  resource: string\n  people: { id: string; name: string; role: string }[]\n  link: string\n  onGrant: (id: string, role: string) => Promise<void>\n  onCopy: (link: string) => Promise<void>\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-sharing/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-sharing/style.css",
+      "content": ".smlee-block-sharing {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-sharing :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-sharing :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-sharing :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-sharing) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-sharing :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-sharing) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-sharing\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-sharing-picker {\n  display: grid;\n  gap: var(--smlee-space-inset);\n}\n.smlee-block-sharing-person {\n  display: grid;\n  grid-template-columns: 1fr 1fr auto;\n  align-items: center;\n  min-height: var(--smlee-row-base);\n  border-bottom: 1px solid var(--smlee-border-divide);\n  gap: var(--smlee-space-inline);\n}\n.smlee-block-sharing-person button {\n  border: none;\n  background: transparent;\n  color: var(--smlee-action-primary);\n}\n.smlee-block-sharing-link {\n  display: flex;\n  gap: var(--smlee-space-inset);\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  padding: var(--smlee-space-inset);\n  background: var(--smlee-surface-canvas);\n  border-radius: var(--smlee-radius-control);\n}\n@container (width >= 790px) {\n  .smlee-block-sharing-picker {\n    grid-template-columns: minmax(0, 1fr) 180px auto;\n    align-items: end;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-sharing/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-sharing/index.ts",
+      "content": "export { SharingFlow } from \"./view\"\nexport type { SharingFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-sharing/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-sharing",
+    "sample": "block-sharing",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "SharingFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/sharing",
+  "categories": [
+    "프로필과 관리"
+  ],
+  "type": "registry:block"
+}

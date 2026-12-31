@@ -3,99 +3,35 @@
   "name": "demo-list-box",
   "title": "ListBox",
   "author": "smlee98 <https://smlee.info>",
+  "description": "목록을 훑으며 하나 이상의 항목을 선택해요.",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/list-box.json"
+    "https://smlee.info/r/smlee-list-box.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/list-box.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ListBox } from \"@/components/ui/list-box\"\n\nconst items = [\n  { value: \"planning\", label: \"기획\" },\n  { value: \"design\", label: \"디자인\" },\n  { value: \"engineering\", label: \"개발\" },\n  { value: \"qa\", label: \"품질 검수\", disabled: true },\n  { value: \"content\", label: \"콘텐츠 운영\" },\n  { value: \"support\", label: \"고객 지원\" },\n  { value: \"experience\", label: \"사용자 경험 조사와 접근성 검토\" },\n]\nexport default function Example() {\n  const [query, setQuery] = useState(\"\")\n  const [value, onValueChange] = useState([\"design\"])\n  return (\n    <div className=\"grid w-full max-w-64 gap-2 [&_[role=listbox]]:max-h-44 pointer-coarse:[&_[role=listbox]]:max-h-42 [&_[role=option]]:min-h-11\">\n      <div className=\"flex items-baseline justify-between px-2\">\n        <p className=\"text-[15px] font-medium\">관련 팀</p>\n        <output className=\"text-xs text-muted-foreground tabular-nums\">\n          {value.length}개 선택\n        </output>\n      </div>\n      <input\n        type=\"search\"\n        aria-label=\"팀 검색\"\n        value={query}\n        onChange={(e) => setQuery(e.currentTarget.value)}\n        className=\"h-11 rounded-xl bg-muted px-3 text-[15px] focus-visible:outline-2 focus-visible:outline-ring\"\n        placeholder=\"팀 검색\"\n      />\n      <ListBox\n        multiple\n        label=\"관련 팀\"\n        items={items.filter((item) => item.label.includes(query.trim()))}\n        highlight={query.trim()}\n        value={value}\n        onValueChange={onValueChange}\n      />\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/list-box.tsx"
+      "path": "src/registry/transformed/smlee/demo-list-box.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/list-box\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"list-box\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/list-box.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/list-box.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ListBox } from \"@/features/smlee/components/list-box\"\n\nexport default function Example() {\n  const [selected, setSelected] = useState([\"봄\", \"여름\"])\n  return (\n    <div className=\"smlee-list-box-works\">\n      <ListBox\n        label=\"전시 출품작\"\n        multiple\n        selected={selected}\n        onChange={setSelected}\n        items={[\"봄\", \"여름\", \"가을\", \"겨울\"].map((id) => ({\n          id,\n          label: id + \"의 정원\",\n          disabled: id === \"겨울\",\n        }))}\n      />\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/list-box.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/ui/list-box",
-        "name": "ListBox",
-        "props": [
-          "multiple",
-          "label",
-          "items",
-          "highlight",
-          "value",
-          "onValueChange"
-        ]
-      }
-    ],
-    "api": [
-      {
-        "name": "ListBox",
-        "path": "@/components/ui/list-box",
-        "fields": [
-          {
-            "name": "items",
-            "type": "readonly ListBoxItem[]",
-            "optional": false
-          },
-          {
-            "name": "value",
-            "type": "readonly string[]",
-            "optional": false
-          },
-          {
-            "name": "onValueChange",
-            "type": "(value: string[]) => void",
-            "optional": false
-          },
-          {
-            "name": "label",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "focusable",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "true"
-          },
-          {
-            "name": "highlight",
-            "type": "string",
-            "optional": true,
-            "defaultValue": "\"\""
-          },
-          {
-            "name": "emptyMessage",
-            "type": "string",
-            "optional": true,
-            "defaultValue": "\"검색 결과가 없어요.\""
-          },
-          {
-            "name": "multiple",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "listId",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "active",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onActivate",
-            "type": "((item: string) => void)",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "list-box",
+    "sample": "list-box",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/list-box",
+  "categories": [
+    "입력과 편집"
+  ],
   "type": "registry:block"
 }

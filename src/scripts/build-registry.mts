@@ -9,19 +9,23 @@ import { registrySchema, type Registry } from "shadcn/schema"
 import { transformIcons } from "shadcn/utils"
 import { Project, ScriptKind } from "ts-morph"
 
-import { systemRegistry } from "./system-registry.mjs"
+import {
+  demoWrappers,
+  systemRegistry,
+  validateRegistry,
+} from "./system-registry.mjs"
 
 /**
  * build-registry.mts is the single registry pipeline.
  *
  * Source of truth:
  * - Authored raw component source lives in src/registry/components.
- * - Authored demo source lives in src/registry/examples.
+ * - SMLEE source and the catalog live in src/features/smlee.
  *
  * Persistent outputs:
  * - registry.json
  * - src/registry/__index__.tsx
- * - src/registry/transformed/components/*
+ * - src/registry/transformed/components/* and smlee/*
  * - public/r/*
  */
 
@@ -59,6 +63,28 @@ const iconProject = new Project({
  * Build registry.json, src/registry/__index__.tsx
  */
 export async function buildRegistry(registry: Registry) {
+  const allItems = [...registry.items, ...systemRegistry()]
+  validateRegistry(allItems)
+  const wrappers = demoWrappers()
+  for (const wrapper of wrappers) {
+    await writeIfChanged(
+      wrapper.source,
+      await formatGeneratedSource(wrapper.text, wrapper.source)
+    )
+  }
+  const current = new Set(
+    wrappers.map((wrapper) => path.basename(wrapper.source))
+  )
+  const wrapperPath = path.join(REGISTRY_PATH, "transformed", "smlee")
+  for (const entry of await readDirectoryEntries(wrapperPath)) {
+    if (
+      entry.isFile() &&
+      /^demo-[a-z0-9-]+\.tsx$/.test(entry.name) &&
+      !current.has(entry.name)
+    ) {
+      await fs.unlink(path.join(wrapperPath, entry.name))
+    }
+  }
   let index = `/* eslint-disable @typescript-eslint/ban-ts-comment */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // @ts-nocheck
@@ -68,11 +94,12 @@ export async function buildRegistry(registry: Registry) {
 import * as React from "react"
 
 export const Index: Record<string, any> = {`
-  for (const item of registry.items) {
+  for (const item of allItems) {
     if (!Array.isArray(item.files) || !item.files?.length) {
       continue
     }
 
+    if (!item.files[0].path.endsWith(".tsx")) continue
     const componentFilePath = toDistributablePath(
       item.files[0].path.startsWith("src/")
         ? item.files[0].path
@@ -83,7 +110,7 @@ export const Index: Record<string, any> = {`
     index += `
   "${item.name}": {
     name: "${item.name}",
-    description: "${item.description ?? ""}",
+    description: ${JSON.stringify(item.description ?? "")},
     type: "${item.type}",
     files: [${item.files.map((file) => {
       const filePath = toDistributablePath(
@@ -97,7 +124,7 @@ export const Index: Record<string, any> = {`
     })}],
     component: React.lazy(async () => {
       const mod = await import("${componentPath}")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      const exportName = ${item.meta?.exportName ? JSON.stringify(item.meta.exportName) : "Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name"}
       return { default: mod.default || mod[exportName] }
     }),
     categories: ${JSON.stringify(item.categories)},
@@ -114,7 +141,7 @@ export const Index: Record<string, any> = {`
       $schema: "https://ui.shadcn.com/schema/registry.json",
       name: "smlee",
       homepage: "https://smlee.info/components",
-      items: [...registry.items, ...systemRegistry()]
+      items: allItems
         .filter((item) => item.type !== "registry:example")
         .map((item) => {
           return {
@@ -138,6 +165,19 @@ export const Index: Record<string, any> = {`
     2
   )
 
+  registrySchema.parse(JSON.parse(registryJSON))
+  const output = path.join(process.cwd(), "public/r")
+  const oldManifest = await readFileIfExists(path.join(output, "registry.json"))
+  if (oldManifest) {
+    const oldItems = (JSON.parse(oldManifest) as Registry).items
+    const nextNames = new Set(allItems.map((item) => item.name))
+    for (const { name } of oldItems) {
+      if (!nextNames.has(name) && /^[a-z0-9-]+$/.test(name)) {
+        const stale = path.join(output, name + ".json")
+        if (await readFileIfExists(stale)) await fs.unlink(stale)
+      }
+    }
+  }
   // Build registry.json
   console.log("📦 Building registry.json...")
   await rimraf(path.join(process.cwd(), "registry.json"))

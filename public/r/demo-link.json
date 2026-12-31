@@ -3,19 +3,36 @@
   "name": "demo-link",
   "title": "Link",
   "author": "smlee98 <https://smlee.info>",
+  "description": "문장이나 자료에서 관련 페이지와 세부 설명으로 이동해요.",
   "dependencies": [],
-  "registryDependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-link.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
   "files": [
     {
-      "path": "src/features/system/examples/link.tsx",
-      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\n\nexport default function Example() {\n  const id = useId()\n  const [visible, show] = useState(false)\n  return (\n    <div className=\"grid gap-2\">\n      <p className=\"max-w-60 text-[15px] leading-7 text-balance break-keep text-muted-foreground\">\n        처음이라면{\" \"}\n        <a\n          href={\"#\" + id}\n          onClick={(event) => {\n            event.preventDefault()\n            show(true)\n            requestAnimationFrame(() => document.getElementById(id)?.focus())\n          }}\n          className=\"inline rounded-sm box-decoration-clone px-1 font-medium text-[var(--ui-secondary-fg,var(--primary))] underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-1\"\n        >\n          버튼 사용법과 상황에 맞는 이름 짓기\n        </a>\n        부터 살펴보세요. 더 자세한 내용은{\" \"}\n        <a\n          className=\"font-medium underline underline-offset-4\"\n          href=\"https://www.w3.org/WAI/ARIA/apg/patterns/button/\"\n          target=\"_blank\"\n          rel=\"noopener noreferrer\"\n        >\n          W3C 버튼 안내 (새 창)\n        </a>\n        에서 볼 수 있어요.\n      </p>\n      <p\n        id={id}\n        tabIndex={-1}\n        role=\"status\"\n        className=\"max-w-60 border-s-2 border-primary py-1 ps-3 text-[14px] leading-5 text-muted-foreground\"\n        hidden={!visible}\n      >\n        한 버튼에는 한 가지 행동만 담아요. 다음에 일어날 일을 이름에 적어\n        보세요.\n      </p>\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/link.tsx"
+      "path": "src/registry/transformed/smlee/demo-link.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/link\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"link\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/link.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/link.tsx",
+      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { Link } from \"@/features/smlee/components/link\"\n\nexport default function Example() {\n  const [show, setShow] = useState(false),\n    id = useId()\n  return (\n    <div className=\"smlee-link-exhibit\">\n      <h3>숲과 빛의 전시</h3>\n      <p>\n        작품을 가까이에서 보면 얇게 겹친 종이가 보여요.{\" \"}\n        <span\n          onClick={(e) => {\n            e.preventDefault()\n            setShow(true)\n            requestAnimationFrame(() => document.getElementById(id)?.focus())\n          }}\n        >\n          <Link href={\"#\" + id}>작품 해설 읽기</Link>\n        </span>\n      </p>\n      {show && (\n        <section>\n          <h3 id={id} tabIndex={-1}>\n            종이 위에 남은 햇빛\n          </h3>\n          <p>\n            아침마다 달라지는 그림자를 반투명 종이에 옮겨 열두 장으로 겹쳤어요.\n          </p>\n          <ActionButton\n            variant=\"secondary\"\n            onClick={(e) => {\n              e.currentTarget\n                .closest(\".smlee-link-exhibit\")\n                ?.querySelector(\"a\")\n                ?.focus()\n              setShow(false)\n            }}\n          >\n            소개로 돌아가기\n          </ActionButton>\n        </section>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/link.tsx"
     }
   ],
   "meta": {
-    "usage": [],
-    "api": []
+    "owner": "link",
+    "sample": "link",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/link",
+  "categories": [
+    "시간과 이동"
+  ],
   "type": "registry:block"
 }

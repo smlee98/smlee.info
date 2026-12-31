@@ -1,23 +1,37 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "demo-github-contributions",
-  "title": "GitHubContributions",
+  "title": "ContributionMap",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "date-fns"
+  "description": "지난 1년간 활동이 집중된 날짜를 찾어요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-github-contributions.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
-  "registryDependencies": [],
   "files": [
     {
-      "path": "src/features/system/examples/github-contributions.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { addDays, format, parseISO, startOfWeek, subDays } from \"date-fns\"\n\ntype Activity = { date: string; count: number; level: number }\nconst palettes = {\n  winter: [\"#8495ab33\", \"#a6d5fc\", \"#6eb7f1\", \"#3085db\", \"#2058a5\"],\n  halloween: [\"#8495ab33\", \"#ffdaa0\", \"#ffab58\", \"#f47736\", \"#bb4829\"],\n} as const\nconst levels = [\n  \"0102012\",\n  \"1200201\",\n  \"0210321\",\n  \"0210130\",\n  \"2301302\",\n  \"1024423\",\n  \"0422302\",\n  \"0321413\",\n  \"4220012\",\n  \"2032241\",\n  \"1202310\",\n  \"3130213\",\n].join(\"\")\nconst sample = Array.from(levels, (value, index) => ({\n  date: new Date(Date.UTC(2026, 10, 29 + index)).toISOString().slice(0, 10),\n  count: Number(value),\n  level: Number(value),\n}))\n\nexport default function Example({\n  contributions,\n  theme = \"default\",\n  githubProfileUrl = \"https://github.com/smlee98\",\n}: {\n  theme?: string\n  contributions?: Activity[]\n  githubProfileUrl?: string\n} = {}) {\n  const data = contributions?.length ? contributions : sample\n  const [active, setActive] = useState<string>()\n  const current =\n    data.find((day) => day.date === active) ??\n    data.find((day) => day.date === \"2026-12-31\") ??\n    data[data.length - 1]\n  const week = startOfWeek(parseISO(current.date))\n  const weekCount = data\n    .filter(\n      (day) =>\n        day.date >= format(week, \"yyyy-MM-dd\") &&\n        day.date < format(addDays(week, 7), \"yyyy-MM-dd\")\n    )\n    .reduce((sum, day) => sum + day.count, 0)\n  const total = data.reduce((sum, day) => sum + day.count, 0)\n  const days = Array.from({ length: parseISO(data[0].date).getDay() }, (_, i) =>\n    format(subDays(parseISO(data[0].date), i + 1), \"yyyy-MM-dd\")\n  )\n  const palette =\n    theme === \"winter\" || theme === \"halloween\" ? palettes[theme] : undefined\n  const colors = [\n    \"bg-foreground/8\",\n    \"bg-primary/25\",\n    \"bg-primary/45\",\n    \"bg-primary/70\",\n    \"bg-primary\",\n  ]\n  return (\n    <div className=\"grid w-full max-w-xl gap-3\">\n      <div className=\"flex flex-wrap items-baseline justify-between gap-2\">\n        <strong className=\"text-lg\">\n          GitHub 기여 {total.toLocaleString(\"ko-KR\")}건\n        </strong>\n        <a\n          className=\"text-sm underline underline-offset-4\"\n          href={githubProfileUrl}\n          target=\"_blank\"\n          rel=\"noreferrer\"\n        >\n          {data === sample ? \"예시 데이터 · GitHub\" : \"GitHub 프로필\"}\n        </a>\n      </div>\n      <div className=\"grid grid-cols-2 gap-2 tabular-nums\" role=\"status\">\n        <span className=\"text-sm\">\n          {format(week, \"M월 d일\")} 주간 <strong>{weekCount}건</strong>\n        </span>\n        <span className=\"text-end text-sm\">\n          {format(parseISO(current.date), \"M월 d일\")}{\" \"}\n          <strong>{current.count}건</strong>\n        </span>\n      </div>\n      <div\n        className=\"grid auto-cols-[14px] grid-flow-col grid-rows-7 gap-0.5 overflow-x-auto p-1\"\n        aria-label=\"일별 기여\"\n        role=\"group\"\n        onKeyDown={(e) => {\n          const step = {\n            ArrowRight: 7,\n            ArrowLeft: -7,\n            ArrowUp: -1,\n            ArrowDown: 1,\n          }[e.key]\n          if (!step) return\n          e.preventDefault()\n          const index = data.findIndex((item) => item.date === current.date)\n          const next = Math.max(0, Math.min(data.length - 1, index + step))\n          e.currentTarget.querySelectorAll(\"button\")[next]?.focus()\n        }}\n      >\n        {days.map((day) => (\n          <span key={day} />\n        ))}\n        {data.map(({ date, count, level }) => (\n          <button\n            key={date}\n            style={{ backgroundColor: palette?.[level] }}\n            type=\"button\"\n            aria-label={date + \" \" + count + \"건\"}\n            tabIndex={current.date === date ? 0 : -1}\n            aria-current={current.date === date || undefined}\n            className={\n              \"size-3.5 rounded-[3px] outline-ring focus-visible:outline-2 aria-[current=true]:ring-2 aria-[current=true]:ring-foreground \" +\n              colors[level]\n            }\n            onPointerEnter={() => setActive(date)}\n            onFocus={() => setActive(date)}\n            onClick={() => setActive(date)}\n          />\n        ))}\n      </div>\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/github-contributions.tsx"
+      "path": "src/registry/transformed/smlee/demo-github-contributions.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/github-contributions\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"github-contributions\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/github-contributions.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/github-contributions.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ContributionMap } from \"@/features/smlee/components/github-contributions\"\n\nconst days = Array.from({ length: 366 }, (_, i) => {\n  const date = new Date(Date.UTC(2024, 0, 1 + i)).toISOString().slice(0, 10)\n  return {\n    date,\n    count: i === 59 ? 7 : i % 13 === 0 ? null : i % 5 === 0 ? 0 : i % 8,\n  }\n})\nexport default function Example() {\n  const [month, set] = useState(\"2024-02\")\n  return (\n    <ContributionMap\n      days={days}\n      end=\"2024-12-31\"\n      month={month}\n      onMonth={set}\n      onDay={() => {}}\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/github-contributions.tsx"
     }
   ],
   "meta": {
-    "usage": [],
-    "api": []
+    "owner": "github-contributions",
+    "sample": "github-contributions",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/github-contributions",
+  "categories": [
+    "숫자와 데이터"
+  ],
   "type": "registry:block"
 }

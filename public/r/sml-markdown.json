@@ -1,22 +1,16 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "sml-markdown",
+  "title": "Markdown",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react",
-    "sonner"
-  ],
+  "description": "구조가 있는 문서를 읽고 서식을 유지해 코드를 복사해요.",
   "registryDependencies": [
-    "https://smlee.info/r/chat-format.json",
-    "https://smlee.info/r/use-toast-options.json"
+    "https://smlee.info/r/smlee-markdown.json"
   ],
-  "files": [
-    {
-      "path": "src/components/sml/markdown.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useId, useRef, useState } from \"react\"\nimport { ChevronRight } from \"lucide-react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { CodeBlock, Markdown } from \"@/components/ui/chat-format\"\n\nconst text = [\n  \"두 가지만 확인해요.\",\n  \"\",\n  \"- **버튼을 눌러 봐요.**\",\n  \"  - 키보드로도 실행해 보세요.\",\n  \"  - 요청이 끝나면 완료 표시가 나오는지 확인해요.\",\n  \"- 아이콘 버튼에 `aria-label`을 추가해요.\",\n  \"\",\n  \"> 마우스를 쓰지 않아도 같은 결과가 나와야 해요.\",\n  \"\",\n  \"| 작업 | 확인 방법 | 담당자 | 상태 |\",\n  \"| --- | --- | --- | --- |\",\n  \"| 예제 작성 | 키보드로 저장하고 다시 열기 | 이승민 | 완료 |\",\n  \"\",\n  \"[공식 문서를 참고해요](SOURCE).\",\n  \"\",\n  \"```tsx\",\n  \"const title = '다음 릴리스';\",\n  \"```\",\n].join(\"\\n\")\nexport function Reading({\n  initial = \"text\",\n}: { initial?: \"text\" | \"code\" } = {}) {\n  const [code, setCode] = useState(initial === \"code\")\n  const sample = useRef<HTMLDivElement>(null)\n  const [hintTop, setHintTop] = useState<number | null>(null)\n\n  useEffect(() => {\n    const container = sample.current\n    const pre = container?.querySelector(\"pre\")\n    if (!container || !pre) return\n    const update = () => {\n      const edge = pre.getBoundingClientRect().left + pre.clientWidth\n      const range = document.createRange()\n      range.selectNodeContents(pre.querySelector(\"code\") ?? pre)\n      const overflow = Array.from(range.getClientRects()).find(\n        (line) => line.right > edge + 1\n      )\n      setHintTop(\n        overflow\n          ? overflow.top +\n              overflow.height / 2 -\n              container.getBoundingClientRect().top\n          : null\n      )\n    }\n    const observer = new ResizeObserver(update)\n    observer.observe(pre)\n    if (pre.firstElementChild) observer.observe(pre.firstElementChild)\n    pre.addEventListener(\"scroll\", update)\n    return () => {\n      observer.disconnect()\n      pre.removeEventListener(\"scroll\", update)\n    }\n  }, [code])\n\n  const id = useId()\n  const toastOptions = useToastOptions()\n  const [shown, show] = useState(false)\n  const target = \"#\" + id\n  return (\n    <div\n      className=\"grid w-full max-w-md min-w-0 grid-cols-[minmax(0,1fr)] gap-3 overflow-x-clip [&_pre]:max-w-full [&_pre]:overflow-x-auto\"\n      onClick={(event) => {\n        if (\n          !(event.target instanceof Element) ||\n          event.target.closest(\"a\")?.getAttribute(\"href\") !== target\n        )\n          return\n        event.preventDefault()\n        show(true)\n      }}\n    >\n      <div className=\"flex items-center justify-between gap-2\">\n        <strong className=\"text-lg\">\n          {code ? \"인사말 만들기\" : \"출시 전 점검\"}\n        </strong>\n        <button\n          type=\"button\"\n          className=\"min-h-11 rounded-xl bg-muted px-3 text-sm font-medium\"\n          onClick={() => setCode(!code)}\n        >\n          {code ? \"문서 읽기\" : \"코드 보기\"}\n        </button>\n      </div>\n      {code ? (\n        <div ref={sample} className=\"relative w-full max-w-md min-w-0\">\n          <CodeBlock\n            onCopySuccess={() =>\n              toast.success(\"코드를 복사했어요.\", toastOptions())\n            }\n            language=\"typescript\"\n            code={\n              'function greet(name: string) {\\n  return `안녕하세요, ${name}님!`\\n}\\n\\nconst members = [\"프론트엔드\", \"디자인\", \"고객 지원\", \"서비스 운영\", \"플랫폼 개발\"]\\nconsole.log(members.map(greet))'\n            }\n          />\n          {hintTop !== null && (\n            <span\n              aria-hidden\n              style={{ top: hintTop }}\n              className=\"pointer-events-none absolute end-1 grid size-6 -translate-y-1/2 place-items-center rounded-full bg-card text-muted-foreground shadow-xs ring-1 ring-border\"\n            >\n              <ChevronRight className=\"size-4\" />\n            </span>\n          )}\n        </div>\n      ) : (\n        <div>\n          <Markdown\n            onCopySuccess={() =>\n              toast.success(\"코드를 복사했어요.\", toastOptions())\n            }\n          >\n            {text.replace(\"SOURCE\", target)}\n          </Markdown>\n          <p\n            id={id}\n            hidden={!shown}\n            role=\"status\"\n            className=\"mt-2 rounded-xl bg-muted/70 px-3 py-2 text-xs leading-5 text-muted-foreground\"\n          >\n            문서 요약: 버튼은 키보드로도 실행할 수 있어야 해요.\n          </p>\n        </div>\n      )}\n    </div>\n  )\n}\n",
-      "type": "registry:ui",
-      "target": "@components/sml/markdown.tsx"
-    }
-  ],
-  "type": "registry:ui"
+  "files": [],
+  "meta": {
+    "replacement": "smlee-markdown"
+  },
+  "docs": "https://smlee.info/components/view/markdown",
+  "type": "registry:component"
 }

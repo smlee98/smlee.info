@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-pagination",
+  "title": "Pagination",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "목록의 원하는 페이지로 이동하고 마지막 위치를 확인해요.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/pagination/source.tsx",
+      "content": "// Adapted from src/components/ui/pagination.tsx\n\"use client\"\n\nimport type { ComponentProps } from \"react\"\nimport { ChevronLeft, ChevronRight, Ellipsis } from \"lucide-react\"\n\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\n\nimport type { PaginationProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction PaginationNav({ className, ...props }: ComponentProps<\"nav\">) {\n  return <nav aria-label=\"페이지 이동\" className={className} {...props} />\n}\nfunction PaginationContent({ className, ...props }: ComponentProps<\"ul\">) {\n  return <ul className={className} {...props} />\n}\nfunction PaginationItem(props: ComponentProps<\"li\">) {\n  return <li {...props} />\n}\nfunction PaginationLink({\n  isActive,\n\n  className,\n  ...props\n}: ComponentProps<\"a\"> & {\n  isActive?: boolean\n}) {\n  return (\n    <a\n      data-slot=\"pagination-link\"\n      aria-current={isActive ? \"page\" : undefined}\n      className={className}\n      {...props}\n    />\n  )\n}\nfunction PaginationEllipsis(props: ComponentProps<\"span\">) {\n  return (\n    <span\n      aria-hidden=\"true\"\n\n      {...props}\n    >\n      <Ellipsis size={16} />\n    </span>\n  )\n}\nexport {\n  PaginationNav,\n  PaginationContent,\n  PaginationItem,\n  PaginationLink,\n  PaginationEllipsis,\n}\n\nexport function Pagination({\n  page,\n  pageCount,\n  onChange,\n  pending,\n  hrefFor,\n  compact,\n}: PaginationProps) {\n  const pages = Array.from(new Set([1, page - 1, page, page + 1, pageCount]))\n    .filter((n) => n >= 1 && n <= pageCount)\n    .sort((a, b) => a - b)\n  function item(n: number, label: string, content: React.ReactNode) {\n    const disabled = n < 1 || n > pageCount || pending,\n      props = {\n        \"aria-label\": label,\n        \"aria-current\": page === n ? (\"page\" as const) : undefined,\n      }\n    return hrefFor && !disabled ? (\n      <PaginationLink {...props} isActive={page === n} href={hrefFor(n)}>\n        {content}\n      </PaginationLink>\n    ) : (\n      <ControlButton\n        variant=\"plain\"\n        type=\"button\"\n        {...props}\n        disabled={disabled}\n        onClick={() => {\n          if (n !== page) onChange(n)\n        }}\n      >\n        {content}\n      </ControlButton>\n    )\n  }\n  return (\n    <PaginationNav\n      className=\"smlee-pagination\"\n      aria-label=\"페이지 이동\"\n      aria-busy={pending}\n    >\n      {item(page - 1, \"이전 페이지\", <ChevronLeft size={21} />)}\n      <PaginationContent hidden={compact}>\n        {pages.map((n, i) => (\n          <PaginationItem key={n}>\n            {i > 0 && n - pages[i - 1] > 1 && <PaginationEllipsis />}\n            {item(n, n + \"쪽\", n)}\n          </PaginationItem>\n        ))}\n      </PaginationContent>\n      <strong data-compact={compact}>\n        {page} / {pageCount}\n      </strong>\n      {item(page + 1, \"다음 페이지\", <ChevronRight size={21} />)}\n    </PaginationNav>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/pagination/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/pagination/props.ts",
+      "content": "export type PaginationProps = {\n  page: number\n  pageCount: number\n  onChange: (page: number) => void\n  pending?: boolean\n  hrefFor?: (page: number) => string\n  compact?: boolean\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/pagination/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/pagination/style.css",
+      "content": ".smlee-pagination,\n.smlee-pagination > ul,\n.smlee-pagination li {\n  list-style: none;\n  padding: 0;\n  margin: 0;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 4px;\n}\n.smlee-pagination > ul[hidden] {\n  display: none;\n}\n.smlee-pagination button,\n.smlee-pagination a {\n  display: grid;\n  place-items: center;\n  min-width: 48px;\n  min-height: 48px;\n  color: inherit;\n  background: transparent;\n  border: 0;\n  border-radius: 14px;\n  text-decoration: none;\n  cursor: pointer;\n  font-variant-numeric: tabular-nums;\n}\n.smlee-pagination [aria-current=\"page\"] {\n  font-weight: 690;\n  color: var(--smlee-action-primary);\n  background: var(--smlee-action-selected);\n}\n.smlee-pagination button:disabled {\n  cursor: not-allowed;\n  opacity: 0.45;\n}\n.smlee-pagination > strong:not([data-compact=\"true\"]) {\n  display: none;\n}\n.smlee-pagination-interviews {\n  max-width: 520px;\n  margin: auto;\n  display: grid;\n  gap: 14px;\n}\n.smlee-pagination-interviews p {\n  padding: 12px 0;\n  border-bottom: 1px solid var(--smlee-border-divide);\n}\n@container (width < 480px) {\n  .smlee-pagination > ul {\n    display: none;\n  }\n  .smlee-pagination > strong:not([data-compact=\"true\"]) {\n    display: block;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/pagination/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/pagination/index.ts",
+      "content": "export { Pagination } from \"./source\"\nexport type { PaginationProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/pagination/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "pagination",
+    "sample": "pagination",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Pagination"
+  },
+  "docs": "https://smlee.info/components/view/pagination",
+  "categories": [
+    "시간과 이동"
+  ],
+  "type": "registry:component"
+}

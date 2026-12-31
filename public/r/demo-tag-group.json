@@ -3,112 +3,37 @@
   "name": "demo-tag-group",
   "title": "TagGroup",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "description": "여러 태그에서 필요한 항목을 찾아 순서를 바꾸거나 삭제해요.",
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json"
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-input.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tag-group.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/tag-group.tsx",
-      "content": "\"use client\"\n\nimport { useLayoutEffect, useRef, useState } from \"react\"\nimport { X } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\n\nconst initial = [\n  { value: \"design\", label: \"디자인\" },\n  { value: \"docs\", label: \"문서\" },\n  { value: \"web\", label: \"웹\" },\n]\nexport default function Example() {\n  const list = useRef<HTMLUListElement>(null)\n  const pending = useRef<number | null>(null)\n  const restore = useRef<HTMLButtonElement>(null)\n  const [selected, setSelected] = useState<string[]>([])\n  const [items, setItems] = useState(initial)\n  const removed = initial.filter((tag) => !items.includes(tag))\n  const intact = removed.length === 0\n  useLayoutEffect(() => {\n    if (pending.current === null) return\n    const index = pending.current\n    pending.current = null\n    const next =\n      list.current?.querySelectorAll<HTMLButtonElement>(\"[data-remove]\")[\n        Math.min(index, items.length - 1)\n      ] ?? restore.current\n    next?.focus({ preventScroll: true })\n  }, [items])\n  return (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <p className=\"text-[15px] font-medium\">프로젝트 태그</p>\n      <ul ref={list} aria-label=\"태그\" className=\"flex flex-wrap gap-1.5\">\n        {items.map((item, index) => (\n          <li\n            key={item.value}\n            className=\"inline-flex rounded-xl bg-muted text-[15px] has-[[aria-pressed=true]]:bg-(--ui-action,var(--primary))/15\"\n          >\n            <button\n              type=\"button\"\n              className=\"min-h-11 rounded-xl ps-3 pe-1 font-medium focus-visible:outline-2 focus-visible:outline-ring aria-pressed:text-(--ui-secondary-fg,var(--primary))\"\n              aria-pressed={selected.includes(item.value)}\n              onClick={() =>\n                setSelected((prev) =>\n                  prev.includes(item.value)\n                    ? prev.filter((x) => x !== item.value)\n                    : [...prev, item.value]\n                )\n              }\n            >\n              {item.label}\n            </button>\n            <button\n              type=\"button\"\n              data-remove=\"\"\n              className=\"grid size-11 place-items-center rounded-xl focus-visible:outline-2 focus-visible:outline-ring\"\n              aria-label={item.label + \" 제거\"}\n              onClick={() => {\n                pending.current = index\n                setSelected((prev) => prev.filter((x) => x !== item.value))\n                setItems((prev) => prev.filter((x) => x !== item))\n              }}\n            >\n              <X className=\"size-4\" aria-hidden />\n            </button>\n          </li>\n        ))}\n        {!items.length && (\n          <li className=\"text-[14px] text-muted-foreground\">\n            남은 태그가 없어요.\n          </li>\n        )}\n      </ul>\n      <div className=\"flex min-h-9 items-center justify-between gap-1\">\n        <output className=\"min-w-0 text-xs break-keep text-muted-foreground\">\n          {!intact && removed.map((tag) => tag.label).join(\", \") + \" 삭제됨\"}\n        </output>\n        <Button\n          ref={restore}\n          variant=\"ghost\"\n          size=\"default\"\n          className=\"shrink-0\"\n          aria-disabled={intact}\n          onClick={() => {\n            if (!intact) setItems(initial)\n          }}\n        >\n          복원\n        </Button>\n      </div>\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/tag-group.tsx"
+      "path": "src/registry/transformed/smlee/demo-tag-group.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/tag-group\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"tag-group\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/tag-group.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/tag-group.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { TextInput } from \"@/features/smlee/components/input\"\nimport { TagGroup } from \"@/features/smlee/components/tag-group\"\n\nexport default function Example() {\n  const [ids, setIds] = useState([\"소설\", \"과학\", \"시\"]),\n    [name, setName] = useState(\"\")\n  return (\n    <div className=\"smlee-tag-group-library\">\n      <TagGroup\n        tags={ids.map((id) => ({ id, label: id }))}\n        label=\"독서 목록\"\n        onRemove={(id) => setIds(ids.filter((x) => x !== id))}\n        onReorder={setIds}\n      />\n      <form\n        className=\"smlee-row\"\n        onSubmit={(e) => {\n          e.preventDefault()\n          if (name.trim()) {\n            setIds([...new Set([...ids, name.trim()])])\n            setName(\"\")\n          }\n        }}\n      >\n        <TextInput\n          aria-label=\"새 태그\"\n          value={name}\n          onChange={(e) => setName(e.target.value)}\n        />\n        <ActionButton type=\"submit\">추가</ActionButton>\n      </form>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/tag-group.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/ui/button",
-        "name": "Button",
-        "props": [
-          "ref",
-          "variant",
-          "size",
-          "className",
-          "aria-disabled",
-          "onClick"
-        ]
-      }
-    ],
-    "api": [
-      {
-        "name": "Button",
-        "path": "@/components/ui/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "tag-group",
+    "sample": "tag-group",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/tag-group",
+  "categories": [
+    "입력과 편집"
+  ],
   "type": "registry:block"
 }

@@ -3,118 +3,35 @@
   "name": "demo-checkbox-button-group",
   "title": "CheckboxButtonGroup",
   "author": "smlee98 <https://smlee.info>",
+  "description": "버튼 형태로 여러 선택지 전환",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-checkbox-examples.json"
+    "https://smlee.info/r/smlee-checkbox.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/checkbox-button-group.tsx",
-      "content": "\"use client\"\n\nexport { DaysExample as default } from \"@/components/sml/checkbox-examples\"\n",
-      "type": "registry:component",
-      "target": "@components/examples/checkbox-button-group.tsx"
+      "path": "src/registry/transformed/smlee/demo-checkbox-button-group.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/checkbox\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"checkbox-button-group\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/checkbox-button-group.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/checkbox.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Checkbox } from \"@/features/smlee/components/checkbox\"\n\nexport default function Example({ sample }: { sample: string }) {\n  const days = sample === \"checkbox-button-group\",\n    single = sample === \"checkbox\",\n    items = days\n      ? [\"월\", \"화\", \"수\", \"목\", \"금\"]\n      : [\"악보\", \"보면대\", \"조율기\", \"연필\"]\n  const [selected, setSelected] = useState<string[]>([])\n  const check = (label: string) => (\n    <Checkbox\n      key={label}\n      checked={selected.includes(label)}\n      label={label}\n      completed={single}\n      onChange={(on) =>\n        setSelected(\n          on ? [...selected, label] : selected.filter((s) => s !== label)\n        )\n      }\n    />\n  )\n  return (\n    <div className=\"smlee-checkbox-choices\">\n      <strong>{days ? \"합주 가능한 요일\" : \"공연 준비물\"}</strong>\n      {!days && !single && (\n        <Checkbox\n          label=\"전체 준비물\"\n          checked={selected.length === items.length}\n          mixed={selected.length > 0 && selected.length < items.length}\n          onChange={(on) => setSelected(on ? items : [])}\n        />\n      )}\n      <div className={days ? \"smlee-checkbox-pills\" : undefined}>\n        {(single ? items.slice(0, 1) : items).map(check)}\n      </div>\n      <output>\n        {days\n          ? selected.length\n            ? items.filter((x) => selected.includes(x)).join(\"·\") +\n              \"요일에 연습할 수 있어요.\"\n            : \"가능한 날을 골라 주세요.\"\n          : selected.length + \"개 준비했어요.\"}\n      </output>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/checkbox.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/ui/checkbox",
-        "name": "Checkbox",
-        "props": [
-          "className",
-          "checked",
-          "onCheckedChange",
-          "name",
-          "value",
-          "key",
-          "asChild"
-        ]
-      }
-    ],
-    "implementation": "sml-checkbox-examples",
-    "api": [
-      {
-        "name": "Checkbox",
-        "path": "@/components/ui/checkbox",
-        "fields": [
-          {
-            "name": "checked",
-            "type": "CheckboxPrimitive.CheckedState",
-            "optional": true
-          },
-          {
-            "name": "defaultChecked",
-            "type": "CheckboxPrimitive.CheckedState",
-            "optional": true
-          },
-          {
-            "name": "required",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "onCheckedChange",
-            "type": "((checked: CheckboxPrimitive.CheckedState) => void)",
-            "optional": true
-          },
-          {
-            "name": "defaultValue",
-            "type": "string | number | readonly string[]",
-            "optional": true
-          },
-          {
-            "name": "onChange",
-            "type": "ChangeEventHandler<HTMLButtonElement, Element>",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "name",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "value",
-            "type": "string | number | readonly string[]",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "checkbox",
+    "sample": "checkbox-button-group",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/checkbox-button-group",
+  "categories": [
+    "누르기와 선택"
+  ],
   "type": "registry:block"
 }

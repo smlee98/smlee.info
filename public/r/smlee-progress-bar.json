@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-progress-bar",
+  "title": "Progress",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "완료한 작업의 비율을 확인해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/progress-bar/source.tsx",
+      "content": "// Adapted from src/components/ui/progress.tsx\n\"use client\"\n\nimport { useId } from \"react\"\n\nimport type { ProgressProps } from \"./props\"\n\nimport \"./style.css\"\n\ntype ProgressControlProps = Omit<React.ComponentProps<\"div\">, \"role\"> & {\n  value?: number | null\n  max?: number\n  indicatorClassName?: string\n}\n\nfunction progressState(value: ProgressControlProps[\"value\"], maximum = 100) {\n  const max = Number.isFinite(maximum) && maximum > 0 ? maximum : 100\n  const now =\n    value != null && Number.isFinite(value)\n      ? Math.max(0, Math.min(value, max))\n      : undefined\n  return {\n    \"aria-valuemin\": 0,\n    \"aria-valuemax\": max,\n    \"aria-valuenow\": now,\n    \"data-state\":\n      now === undefined\n        ? \"indeterminate\"\n        : now === max\n          ? \"complete\"\n          : \"loading\",\n  }\n}\n\nfunction Line({\n  value,\n  max,\n  className,\n  indicatorClassName,\n  ...props\n}: ProgressControlProps) {\n  const state = progressState(value, max)\n  const percent = ((state[\"aria-valuenow\"] ?? 0) / state[\"aria-valuemax\"]) * 100\n  return (\n    <div\n      data-slot=\"progress\"\n      role=\"progressbar\"\n      {...state}\n      className={className}\n      {...props}\n    >\n      <div\n        data-slot=\"progress-indicator\"\n        className={indicatorClassName}\n        style={{\n          width: state[\"aria-valuenow\"] === undefined ? \"40%\" : \"100%\",\n          transform:\n            state[\"aria-valuenow\"] === undefined\n              ? undefined\n              : \"scaleX(\" + percent / 100 + \")\",\n        }}\n      />\n    </div>\n  )\n}\n\nfunction ProgressCircle({\n  value,\n  max,\n  size = 40,\n  strokeWidth = 3,\n  className,\n  indicatorClassName,\n  children,\n  ...props\n}: ProgressControlProps & { size?: number; strokeWidth?: number }) {\n  const state = progressState(value, max)\n  const paint = useId()\n  const radius = Math.max(0, (size - strokeWidth) / 2)\n  const percent =\n    state[\"aria-valuenow\"] === undefined\n      ? 28\n      : (state[\"aria-valuenow\"] / state[\"aria-valuemax\"]) * 100\n  return (\n    <div\n      role=\"progressbar\"\n      data-slot=\"progress-circle\"\n      {...state}\n      className={className}\n      {...props}\n    >\n      <svg\n        aria-hidden\n        width={size}\n        height={size}\n        fill=\"none\"\n        strokeWidth={strokeWidth}\n      >\n        <defs>\n          <linearGradient id={paint}>\n            <stop stopColor=\"currentColor\" stopOpacity=\".48\" />\n            <stop offset=\".697\" stopColor=\"currentColor\" />\n          </linearGradient>\n        </defs>\n        <circle cx=\"50%\" cy=\"50%\" r={radius} stroke=\"currentColor\" />\n        <circle\n          cx=\"50%\"\n          cy=\"50%\"\n          r={radius}\n          stroke={`url(#${paint})`}\n          strokeLinecap={percent > 0 && percent < 100 ? \"round\" : \"butt\"}\n          pathLength=\"100\"\n          strokeDasharray=\"100\"\n          strokeDashoffset={100 - percent}\n          className={indicatorClassName}\n        />\n      </svg>\n      <span>{children}</span>\n    </div>\n  )\n}\n\nexport { Line, ProgressCircle }\n\nexport function Progress({\n  label,\n  value,\n  max,\n  variant = \"bar\",\n  paused,\n  showLabel = true,\n  showValue = true,\n  unit = \"\",\n}: ProgressProps) {\n  const pct = max > 0 ? Math.max(0, Math.min(100, (100 * value) / max)) : 0\n  return (\n    <div className=\"smlee-progress-bar\" data-ring={variant === \"ring\"}>\n      {showLabel && (\n        <span>\n          {label}\n          {paused && \" · 일시정지\"}\n        </span>\n      )}\n      {variant === \"ring\" ? (\n        <ProgressCircle\n          size={96}\n          strokeWidth={8}\n          value={max > 0 ? pct : null}\n          aria-label={label}\n        >\n          {showValue && (\n            <strong>{max > 0 ? Math.round(pct) + \"%\" : \"대기 중\"}</strong>\n          )}\n        </ProgressCircle>\n      ) : (\n        <>\n          {showValue && (\n            <strong>{max > 0 ? Math.round(pct) + \"%\" : \"대기 중\"}</strong>\n          )}\n          <Line\n            value={max > 0 ? pct : null}\n            aria-label={label}\n            aria-valuetext={max > 0 ? value + \" / \" + max + unit : \"대기 중\"}\n          />\n        </>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/progress-bar/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/progress-bar/props.ts",
+      "content": "export type ProgressProps = {\n  label: string\n  value: number\n  max: number\n  variant?: \"bar\" | \"ring\"\n  showLabel?: boolean\n  showValue?: boolean\n  paused?: boolean\n  unit?: string\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/progress-bar/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/progress-bar/style.css",
+      "content": ".smlee-progress-bar {\n  display: grid;\n  grid-template-columns: 1fr auto;\n  gap: 8px;\n  font-variant-numeric: tabular-nums;\n}\n.smlee-progress-bar > [data-slot=\"progress\"] {\n  grid-column: 1/-1;\n  background: var(--smlee-surface-quiet);\n  height: 8px;\n  border-radius: 8px;\n  overflow: hidden;\n}\n.smlee-progress-bar [data-slot=\"progress-indicator\"] {\n  transform-origin: left;\n  display: block;\n  height: 100%;\n  background: var(--smlee-action-primary);\n  transition: transform 210ms ease-out;\n}\n.smlee-progress-bar[data-ring=\"true\"] {\n  grid-template-columns: 1fr;\n  justify-items: center;\n}\n.smlee-progress-bar svg,\n.smlee-progress-bar[data-ring=\"true\"] strong {\n  grid-area: 2/1;\n  align-self: center;\n}\n.smlee-progress-bar svg {\n  width: 96px;\n  transform: rotate(-90deg);\n  fill: none;\n  stroke: var(--smlee-surface-quiet);\n  stroke-width: 8;\n}\n.smlee-progress-bar circle + circle {\n  stroke: var(--smlee-action-primary);\n  transition: stroke-dashoffset 210ms ease-out;\n}\n\n.smlee-progress-bar [data-slot=\"progress-circle\"] {\n  display: grid;\n  place-items: center;\n}\n.smlee-progress-bar [data-slot=\"progress-circle\"] span {\n  grid-area: 2/1;\n}\n.smlee-progress-bar [data-slot=\"progress-circle\"] svg,\n.smlee-progress-bar [data-slot=\"progress-circle\"] span {\n  grid-area: 1/1;\n}\n.smlee-progress-bar circle:first-of-type {\n  stroke: var(--smlee-surface-quiet);\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/progress-bar/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/progress-bar/index.ts",
+      "content": "export { Progress } from \"./source\"\nexport type { ProgressProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/progress-bar/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "progress-bar",
+    "sample": "progress-bar",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Progress"
+  },
+  "docs": "https://smlee.info/components/view/progress-bar",
+  "categories": [
+    "오버레이와 피드백"
+  ],
+  "type": "registry:component"
+}

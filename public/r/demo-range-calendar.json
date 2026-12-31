@@ -3,112 +3,35 @@
   "name": "demo-range-calendar",
   "title": "RangeCalendar",
   "author": "smlee98 <https://smlee.info>",
+  "description": "달력을 넘나드는 시작일과 종료일 선택",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-calendar-examples.json"
+    "https://smlee.info/r/smlee-calendar.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/range-calendar.tsx",
-      "content": "\"use client\"\n\nexport { RangeExample as default } from \"@/components/sml/calendar-examples\"\n",
-      "type": "registry:component",
-      "target": "@components/examples/range-calendar.tsx"
+      "path": "src/registry/transformed/smlee/demo-range-calendar.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/calendar\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"range-calendar\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/range-calendar.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/calendar.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Calendar } from \"@/features/smlee/components/calendar\"\n\nexport default function Example({ sample }: { sample: string }) {\n  const [month, setMonth] = useState(new Date(2027, 3, 1)),\n    [start, setStart] = useState<Date>(),\n    [end, setEnd] = useState<Date>()\n  const range = sample === \"range-calendar\"\n  return (\n    <div className=\"smlee-calendar-sample\">\n      <strong>공연장 대관</strong>\n      <Calendar\n        label=\"대관 날짜\"\n        month={month}\n        onMonthChange={setMonth}\n        range={range}\n        start={start}\n        end={end}\n        onSelect={(a, b) => {\n          setStart(a)\n          setEnd(b)\n        }}\n      />\n      <output>\n        {start?.toLocaleDateString(\"ko-KR\")}\n        {end &&\n          \"부터 \" +\n            end.toLocaleDateString(\"ko-KR\") +\n            \"까지 \" +\n            (Math.round((end.getTime() - start!.getTime()) / 86400000) + 1) +\n            \"일\"}\n      </output>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/calendar.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/ui/calendar",
-        "name": "Calendar",
-        "props": [
-          "selected",
-          "onSelect",
-          "disabled",
-          "mode",
-          "previewEnd",
-          "onDayPreview"
-        ]
-      }
-    ],
-    "implementation": "sml-calendar-examples",
-    "api": [
-      {
-        "name": "Calendar",
-        "path": "@/components/ui/calendar",
-        "fields": [
-          {
-            "name": "month",
-            "type": "Date",
-            "optional": true
-          },
-          {
-            "name": "defaultMonth",
-            "type": "Date",
-            "optional": true
-          },
-          {
-            "name": "onMonthChange",
-            "type": "((date: Date) => void)",
-            "optional": true
-          },
-          {
-            "name": "locale",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "timeZone",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onDayPreview",
-            "type": "((day?: Date) => void)",
-            "optional": true
-          },
-          {
-            "name": "previewEnd",
-            "type": "Date",
-            "optional": true
-          },
-          {
-            "name": "weekStartsOn",
-            "type": "0 | 1 | 2 | 4 | 3 | 5 | 6",
-            "optional": true
-          },
-          {
-            "name": "dir",
-            "type": "\"ltr\" | \"rtl\"",
-            "optional": true
-          },
-          {
-            "name": "mode",
-            "type": "\"single\" | \"range\"",
-            "optional": true
-          },
-          {
-            "name": "selected",
-            "type": "Date | DateRange",
-            "optional": true
-          },
-          {
-            "name": "onSelect",
-            "type": "((date: Date) => void) | ((range: DateRange) => void)",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "((date: Date) => boolean)",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "calendar",
+    "sample": "range-calendar",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/range-calendar",
+  "categories": [
+    "시간과 이동"
+  ],
   "type": "registry:block"
 }

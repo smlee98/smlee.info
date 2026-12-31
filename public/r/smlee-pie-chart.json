@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-pie-chart",
+  "title": "ShareChart",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "전체에서 각 항목이 차지하는 비율을 확인해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/pie-chart/source.tsx",
+      "content": "// Adapted from src/components/ui/chart.tsx\n\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\n\nimport type { ShareChartProps } from \"./props\"\n\nimport \"./style.css\"\n\nconst point = (cx: number, cy: number, r: number, t: number) => [\n  cx + Math.sin(t) * r,\n  cy - Math.cos(t) * r,\n]\nconst tau = Math.PI * 2\nfunction arc(cx: number, cy: number, r: number, start: number, end: number) {\n  const a = point(cx, cy, r, start),\n    z = point(cx, cy, r, end)\n  return `M${a.join(\" \")} A${r} ${r} 0 ${end - start > Math.PI ? 1 : 0} 1 ${z.join(\" \")}`\n}\nexport function RingPlot({\n  items: data,\n  mode,\n  selected: highlight,\n  portion,\n  colors,\n  select,\n}: Pick<ShareChartProps, \"items\" | \"mode\"> & {\n  selected: number\n  portion: (i: number) => number\n  colors: string[]\n  select: (i: number) => void\n}) {\n  const colorAt = (i: number) => colors[i % colors.length]\n  const positive = (i: number) => Math.min(100, Math.max(0, portion(i)))\n  const maximum = 100\n  if (mode === \"targets\")\n    return (\n      <>\n        {data.map((_, i) => {\n          const r = Math.max(6, 96 - i * 18)\n          return (\n            <g key={i} onClick={() => select(i)}>\n              <circle\n                cx={110}\n                cy={110}\n                r={r}\n                stroke=\"var(--smlee-border-divide)\"\n                fill=\"none\"\n                strokeWidth={14}\n              />\n              {!!positive(i) && (\n                <circle\n                  cx={110}\n                  cy={110}\n                  r={r}\n                  transform=\"rotate(-90 110 110)\"\n                  pathLength={maximum}\n                  strokeDasharray={\n                    positive(i) === maximum\n                      ? undefined\n                      : positive(i) + \" \" + maximum\n                  }\n                  stroke={colorAt(i)}\n                  opacity={highlight < 0 || highlight === i ? 1 : 0.35}\n                  strokeWidth={14}\n                  fill=\"none\"\n                />\n              )}\n            </g>\n          )\n        })}\n      </>\n    )\n  const outer = 103,\n    inner = 77\n  const angles = data.map((_, i) =>\n    data.slice(0, i).reduce((sum, _, j) => sum + (positive(j) / 100) * tau, 0)\n  )\n  return (\n    <>\n      {data.map((_, i) => {\n        const fraction = positive(i) / 100\n        const start = angles[i]\n        const angle = start + fraction * tau\n        if (!fraction) return null\n        const end = Math.min(start + tau - 0.000001, angle)\n        return (\n          <path\n            key={i}\n            d={arc(110, 110, (outer + inner) / 2, start, end)}\n            stroke={colorAt(i)}\n            opacity={highlight < 0 || highlight === i ? 1 : 0.35}\n            strokeWidth={outer - inner + (highlight === i ? 5 : 0)}\n            fill=\"none\"\n            onClick={() => select(i)}\n          />\n        )\n      })}\n    </>\n  )\n}\n\nexport function ShareChart({\n  items,\n  mode,\n  onSelect,\n  selectedIndex,\n  summary,\n  legend,\n}: ShareChartProps) {\n  const [internal, set] = useState(-1),\n    selection = selectedIndex ?? internal,\n    selected = items[selection] ? selection : -1,\n    total = items.reduce((n, x) => n + x.value, 0)\n  const colors = [\n    \"var(--smlee-action-primary)\",\n    \"var(--smlee-status-success)\",\n    \"var(--smlee-status-warning)\",\n    \"var(--smlee-border-input)\",\n  ]\n  const portion = (i: number) => {\n    const n = mode === \"targets\" ? items[i].target : total\n    return n ? (100 * items[i].value) / n : 0\n  }\n  function select(i: number) {\n    if (selectedIndex === undefined) set(i === selected ? -1 : i)\n    onSelect(i)\n  }\n  return (\n    <div className=\"smlee-pie-chart\">\n      <div className=\"smlee-pie-chart-ring\">\n        <svg viewBox=\"0 0 220 220\" aria-hidden=\"true\">\n          <RingPlot\n            items={items}\n            mode={mode}\n            colors={colors}\n            portion={portion}\n            selected={selected}\n            select={select}\n          />\n        </svg>\n        <div className=\"smlee-pie-chart-summary\" role=\"status\">\n          {summary ? (\n            summary(selected, selected < 0 ? 100 : portion(selected))\n          ) : (\n            <strong>\n              {selected < 0\n                ? mode === \"share\"\n                  ? total + \"건\"\n                  : \"목표 대비\"\n                : items[selected].value +\n                  \"건 · \" +\n                  Math.round(portion(selected)) +\n                  \"%\"}\n            </strong>\n          )}\n        </div>\n      </div>\n      <div>\n        {items.map((x, i) => (\n          <ControlButton\n            variant=\"plain\"\n            type=\"button\"\n            key={x.label}\n            aria-pressed={i === selected}\n            onClick={() => select(i)}\n          >\n            <i style={{ background: colors[i % 4] }} />\n            {legend ? (\n              legend(i, portion(i))\n            ) : (\n              <>\n                {x.label}\n                <b>{Math.round(portion(i))}%</b>\n              </>\n            )}\n          </ControlButton>\n        ))}\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/pie-chart/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/pie-chart/props.ts",
+      "content": "import type { ReactNode } from \"react\"\n\nexport type ShareChartProps = {\n  items: { label: string; value: number; target?: number }[]\n  mode: \"share\" | \"targets\"\n  selectedIndex?: number\n  summary?: (index: number, percent: number) => ReactNode\n  legend?: (index: number, percent: number) => ReactNode\n  onSelect: (index: number) => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/pie-chart/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/pie-chart/style.css",
+      "content": ".smlee-pie-chart {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: center;\n  align-items: center;\n  gap: 22px;\n}\n.smlee-pie-chart-ring {\n  display: grid;\n  width: 220px;\n  place-items: center;\n}\n.smlee-pie-chart-ring svg,\n.smlee-pie-chart-summary {\n  grid-area: 1/1;\n}\n.smlee-pie-chart-summary {\n  pointer-events: none;\n  text-align: center;\n  font-variant-numeric: tabular-nums;\n}\n.smlee-pie-chart-ring svg {\n  fill: none;\n  width: 100%;\n}\n.smlee-pie-chart circle,\n.smlee-pie-chart path {\n  cursor: pointer;\n  transition:\n    opacity 210ms,\n    stroke-width 210ms;\n}\n.smlee-pie-chart button {\n  display: flex;\n  gap: 8px;\n  align-items: center;\n  width: 100%;\n  min-height: 48px;\n  border: 0;\n  border-radius: 12px;\n  padding: 0 12px;\n  background: none;\n  transition: background-color 140ms;\n}\n.smlee-pie-chart button:hover {\n  background: var(--smlee-surface-quiet);\n}\n.smlee-pie-chart button[aria-pressed=\"true\"] {\n  background: var(--smlee-action-selected);\n}\n.smlee-pie-chart i {\n  width: 12px;\n  height: 12px;\n  border-radius: 50%;\n}\n.smlee-pie-chart b {\n  margin-left: auto;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/pie-chart/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/pie-chart/index.ts",
+      "content": "export { ShareChart } from \"./source\"\nexport type { ShareChartProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/pie-chart/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "pie-chart",
+    "sample": "pie-chart",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "ShareChart"
+  },
+  "docs": "https://smlee.info/components/view/pie-chart",
+  "categories": [
+    "숫자와 데이터"
+  ],
+  "type": "registry:component"
+}

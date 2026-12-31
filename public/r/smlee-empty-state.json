@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-empty-state",
+  "title": "EmptyState",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "결과가 없는 이유를 알고 다음 작업을 시작해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/empty-state/source.tsx",
+      "content": "// Adapted from src/components/ui/card.tsx\n\"use client\"\n\nimport * as React from \"react\"\n\nimport { ActionButton as Action } from \"@/features/smlee/components/button\"\n\nimport type { EmptyStateProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction Card({\n  className,\n  size = \"default\",\n  ...props\n}: React.ComponentProps<\"section\"> & { size?: \"default\" | \"sm\" }) {\n  return (\n    <section\n      data-slot=\"card\"\n      data-size={size}\n      className={className}\n      {...props}\n    />\n  )\n}\n\nfunction CardTitle({ className, ...props }: React.ComponentProps<\"h3\">) {\n  return <h3 data-slot=\"card-title\" className={className} {...props} />\n}\n\nfunction CardDescription({ className, ...props }: React.ComponentProps<\"p\">) {\n  return <p data-slot=\"card-description\" className={className} {...props} />\n}\n\nfunction CardAction({ className, ...props }: React.ComponentProps<\"div\">) {\n  return <div data-slot=\"card-action\" className={className} {...props} />\n}\n\nexport { Card, CardTitle, CardDescription, CardAction }\n\nexport function EmptyState({\n  reason,\n  title,\n  detail,\n  action,\n  onAction,\n  filterLabel,\n}: EmptyStateProps) {\n  return (\n    <Card className=\"smlee-empty-state\" data-reason={reason}>\n      <CardTitle className=\"smlee-title\">{title}</CardTitle>\n      <CardDescription>\n        {filterLabel && <strong>{filterLabel} · </strong>}\n        {detail}\n      </CardDescription>\n      <CardAction>\n        <Action variant=\"default\" onClick={onAction}>\n          {action}\n        </Action>\n      </CardAction>\n    </Card>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/empty-state/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/empty-state/props.ts",
+      "content": "export type EmptyStateProps = {\n  reason: \"first\" | \"filtered\" | \"cleared\"\n  title: string\n  detail: string\n  action: string\n  onAction: () => void\n  filterLabel?: string\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/empty-state/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/empty-state/style.css",
+      "content": ".smlee-empty-state {\n  max-width: 360px;\n  display: grid;\n  gap: 14px;\n  justify-items: start;\n  padding-block: 32px;\n}\n.smlee-empty-state p {\n  color: var(--smlee-text-secondary);\n}\n.smlee-empty-state button {\n  min-height: 54px;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/empty-state/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/empty-state/index.ts",
+      "content": "export { EmptyState } from \"./source\"\nexport type { EmptyStateProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/empty-state/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "empty-state",
+    "sample": "empty-state",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "EmptyState"
+  },
+  "docs": "https://smlee.info/components/view/empty-state",
+  "categories": [
+    "오버레이와 피드백"
+  ],
+  "type": "registry:component"
+}

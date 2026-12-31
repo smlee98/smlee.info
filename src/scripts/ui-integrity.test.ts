@@ -30,17 +30,15 @@ it("preserves installed UI files, including additions and removals", () => {
   }
 })
 
-it("never targets an installed UI path with an SML source", () => {
-  const registry = JSON.parse(
+it("keeps SMLEE installs outside the protected library", () => {
+  const manifest = JSON.parse(
     readFileSync("public/r/registry.json", "utf8")
   ) as {
-    items: { name: string; files?: { path: string; target: string }[] }[]
+    items: { name: string; files?: { path: string; target?: string }[] }[]
   }
-  for (const item of registry.items) {
+  for (const item of manifest.items)
     for (const file of item.files ?? []) {
-      if (!file.path.startsWith("src/components/sml/")) continue
-      expect(item.name).toMatch(/^sml-/)
-      expect(file.target).toBe(file.path.replace(/^src\//, "@"))
+      if (!file.path.startsWith("src/features/smlee/")) continue
+      expect(file.target).toMatch(/^@\/?features\/smlee\//)
     }
-  }
 })

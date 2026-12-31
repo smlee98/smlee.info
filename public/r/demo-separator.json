@@ -3,219 +3,36 @@
   "name": "demo-separator",
   "title": "Separator",
   "author": "smlee98 <https://smlee.info>",
+  "description": "인접한 내용의 경계 구분",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-surface.json"
+    "https://smlee.info/r/smlee-base-separator.json",
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/separator.tsx",
-      "content": "\"use client\"\n\nimport { Subscription } from \"@/components/sml/surface\"\n\nexport default function Example(\n  props: Omit<\n    NonNullable<React.ComponentProps<typeof Subscription>>,\n    \"initial\"\n  > = {}\n) {\n  return <Subscription {...props} initial=\"separator\" />\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/separator.tsx"
+      "path": "src/registry/transformed/smlee/demo-separator.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/surface\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"separator\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/separator.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/surface.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { Separator } from \"@/features/smlee/primitives/separator\"\n\nexport default function Surface({ sample }: { sample: string }) {\n  const [line, toggle] = useState(sample === \"separator\")\n  return (\n    <div className=\"smlee-stack\">\n      <div className=\"smlee-row\">\n        <ActionButton\n          variant=\"secondary\"\n          aria-pressed={!line}\n          onClick={() => toggle(false)}\n        >\n          면으로 나누기\n        </ActionButton>\n        <ActionButton\n          variant=\"secondary\"\n          aria-pressed={line}\n          onClick={() => toggle(true)}\n        >\n          선으로 나누기\n        </ActionButton>\n      </div>\n      <div\n        style={{\n          padding: \"22px 18px\",\n          background: line ? \"transparent\" : \"var(--smlee-surface-canvas)\",\n          borderRadius: line ? 0 : 14,\n        }}\n      >\n        <span className=\"smlee-caption\">예약자</span>\n        <h3 className=\"smlee-title\">하늘 님 · 2인</h3>\n      </div>\n      {line && <Separator />}\n      <div\n        style={{\n          padding: \"22px 18px\",\n        }}\n      >\n        <span className=\"smlee-caption\">받을 곳</span>\n        <p>해솔항 2번 매표소</p>\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/surface.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/surface",
-        "name": "Subscription",
-        "props": [
-          "initial"
-        ]
-      },
-      {
-        "path": "@/components/sml/button",
-        "name": "Button",
-        "props": [
-          "aria-pressed",
-          "variant",
-          "onClick",
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/ui/separator",
-        "name": "Separator",
-        "props": [
-          "orientation",
-          "className",
-          "decorative"
-        ]
-      },
-      {
-        "path": "@/components/ui/lab-feedback",
-        "name": "LoadingDots",
-        "props": [
-          "className"
-        ]
-      }
-    ],
-    "implementation": "sml-surface",
-    "api": [
-      {
-        "name": "Subscription",
-        "path": "@/components/sml/surface",
-        "fields": [
-          {
-            "name": "initial",
-            "type": "\"separator\" | \"surface\"",
-            "optional": true,
-            "defaultValue": "\"surface\""
-          }
-        ]
-      },
-      {
-        "name": "Button",
-        "path": "@/components/sml/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Separator",
-        "path": "@/components/ui/separator",
-        "fields": [
-          {
-            "name": "orientation",
-            "type": "\"horizontal\" | \"vertical\"",
-            "optional": true,
-            "defaultValue": "\"horizontal\""
-          },
-          {
-            "name": "decorative",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "true"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "LoadingDots",
-        "path": "@/components/ui/lab-feedback",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"inline\" | \"display\"",
-            "optional": true,
-            "defaultValue": "\"inline\""
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "surface",
+    "sample": "separator",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/separator",
+  "categories": [
+    "디자인 기준"
+  ],
   "type": "registry:block"
 }

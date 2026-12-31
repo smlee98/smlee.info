@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-input-otp",
+  "title": "InputOTP",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "받은 인증번호를 한 번에 입력하고 잘못된 자리를 고쳐요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/input-otp/source.tsx",
+      "content": "// Adapted from src/components/ui/input-otp.tsx\n\"use client\"\n\nimport { useId, useState, type ComponentProps } from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nimport type { InputOTPProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function CodeField({\n  maxLength = 6,\n  value,\n\n  onChange,\n  className,\n  id,\n  inputMode = \"numeric\",\n  ref,\n  ...props\n}: Omit<ComponentProps<\"input\">, \"value\" | \"onChange\" | \"defaultValue\"> & {\n  value: string\n\n  onChange?: (value: string) => void\n}) {\n  const [caret, setCaret] = useState<number | null>(null)\n  const displayed = value.slice(0, maxLength)\n  const activeSlot = caret === null ? null : Math.min(caret, maxLength - 1)\n\n  function syncCaret(input: HTMLInputElement) {\n    setCaret(\n      (input.selectionDirection === \"backward\"\n        ? input.selectionStart\n        : input.selectionEnd) ?? input.value.length\n    )\n  }\n\n  return (\n    <div\n      data-slot=\"input-otp\"\n      className={cn(className)}\n      style={{ gridTemplateColumns: \"repeat(\" + maxLength + \",minmax(0,1fr))\" }}\n    >\n      <input\n        {...props}\n        ref={ref}\n        id={id}\n        value={value}\n        inputMode={inputMode}\n        autoComplete=\"one-time-code\"\n        maxLength={maxLength}\n        onPaste={(e) => {\n          props.onPaste?.(e)\n          if (e.defaultPrevented || props.readOnly || inputMode !== \"numeric\")\n            return\n          const text = e.clipboardData.getData(\"text\")\n          const digits = text.replace(/[^0-9]/g, \"\")\n          // Normalize a copied code before maxlength truncates spaces and dashes.\n          if (!digits || text === digits) return\n          e.preventDefault()\n          const element = e.currentTarget\n          const start = element.selectionStart ?? element.value.length\n          const end = element.selectionEnd ?? start\n          const next = (\n            element.value.slice(0, start) +\n            digits +\n            element.value.slice(end)\n          ).slice(0, maxLength)\n          onChange?.(next)\n          const position = Math.min(next.length, start + digits.length)\n          setCaret(position)\n          requestAnimationFrame(() => {\n            if (document.activeElement === element && element.value === next)\n              element.setSelectionRange(position, position)\n          })\n        }}\n        onChange={(e) => {\n          const raw = e.currentTarget.value\n          const next = (\n            inputMode === \"numeric\" ? raw.replace(/[^0-9]/g, \"\") : raw\n          ).slice(0, maxLength)\n          if (raw !== next) e.currentTarget.value = next\n          syncCaret(e.currentTarget)\n          onChange?.(next)\n        }}\n        onFocus={(e) => {\n          syncCaret(e.currentTarget)\n          props.onFocus?.(e)\n        }}\n        onBlur={(e) => {\n          setCaret(null)\n          props.onBlur?.(e)\n        }}\n        onSelect={(e) => {\n          syncCaret(e.currentTarget)\n          props.onSelect?.(e)\n        }}\n        onClick={(e) => {\n          props.onClick?.(e)\n          const input = e.currentTarget\n          if (\n            e.defaultPrevented ||\n            e.detail !== 1 ||\n            e.shiftKey ||\n            input.selectionStart !== input.selectionEnd\n          ) {\n            return\n          }\n          const slots = input.parentElement?.querySelectorAll(\n            '[data-slot=\"input-otp-slot\"]'\n          )\n          const index = Array.from(slots ?? []).findIndex((slot) => {\n            const rect = slot.getBoundingClientRect()\n            return e.clientX >= rect.left && e.clientX <= rect.right\n          })\n          if (index < 0) return\n          const position = Math.min(index, input.value.length)\n          if (input.selectionStart !== null) {\n            input.setSelectionRange(position, position)\n          }\n          syncCaret(input)\n        }}\n      />\n\n      {Array.from({ length: maxLength }, (_, index) => (\n        <span\n          key={index}\n          data-slot=\"input-otp-slot\"\n          aria-hidden\n          data-current={index === activeSlot}\n          data-active={index === activeSlot || undefined}\n        >\n          {displayed[index] ?? \"\"}\n        </span>\n      ))}\n    </div>\n  )\n}\n\nexport function InputOTP({\n  value,\n  length,\n  onChange,\n  onComplete,\n  error,\n  disabled,\n}: InputOTPProps) {\n  const id = useId()\n  return (\n    <div className=\"smlee-input-otp\">\n      <label htmlFor={id}>인증번호 {length}자리</label>\n      <CodeField\n        id={id}\n        className=\"smlee-input-otp-cells\"\n        maxLength={length}\n        value={value}\n        disabled={disabled}\n        aria-invalid={!!error}\n        aria-describedby={error ? id + \"-error\" : undefined}\n        onChange={(next) => {\n          onChange(next)\n          if (next.length === length && next !== value) onComplete(next)\n        }}\n      />\n      {error && (\n        <p id={id + \"-error\"} role=\"alert\">\n          {error}\n        </p>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/input-otp/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/input-otp/props.ts",
+      "content": "export type InputOTPProps = {\n  value: string\n  length: number\n  onChange: (code: string) => void\n  onComplete: (code: string) => void\n  error?: string\n  disabled?: boolean\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/input-otp/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/input-otp/style.css",
+      "content": ".smlee-input-otp {\n  display: grid;\n  gap: 14px;\n  min-width: 0;\n}\n.smlee-input-otp label {\n  font-weight: 690;\n}\n.smlee-input-otp-cells {\n  display: grid;\n  gap: 8px;\n  position: relative;\n}\n.smlee-input-otp-cells span {\n  height: 54px;\n  display: grid;\n  place-items: center;\n  border-bottom: 2px solid var(--smlee-border-input);\n  font-size: 23px;\n  font-weight: 720;\n  font-variant-numeric: tabular-nums;\n}\n.smlee-input-otp-cells input {\n  position: absolute;\n  inset: 0;\n  opacity: 0;\n  width: 100%;\n  height: 100%;\n  cursor: text;\n}\n.smlee-input-otp-cells:focus-within span[data-current=\"true\"] {\n  outline: 3px solid var(--smlee-border-focus);\n  outline-offset: 2px;\n  border-radius: 8px;\n}\n.smlee-input-otp-cells:has(:disabled) {\n  opacity: 0.6;\n}\n.smlee-input-otp p {\n  color: var(--smlee-status-error);\n  font-size: 15px;\n}\n.smlee-input-otp-entry {\n  max-width: 360px;\n  margin: auto;\n  display: grid;\n  gap: 16px;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/input-otp/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/input-otp/index.ts",
+      "content": "export { InputOTP } from \"./source\"\nexport type { InputOTPProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/input-otp/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "input-otp",
+    "sample": "input-otp",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "InputOTP"
+  },
+  "docs": "https://smlee.info/components/view/input-otp",
+  "categories": [
+    "입력과 편집"
+  ],
+  "type": "registry:component"
+}

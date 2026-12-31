@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-toolbar",
+  "title": "Toolbar",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "선택한 내용의 서식과 작업을 바꿔요.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/toolbar/source.tsx",
+      "content": "// Adapted from src/components/ui/toolbar.tsx\n\"use client\"\n\nimport { Toolbar as Primitive } from \"radix-ui\"\n\nimport type { ToolbarProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction ToolbarRoot({\n  className,\n  ...props\n}: React.ComponentProps<typeof Primitive.Root>) {\n  return <Primitive.Root data-slot=\"toolbar\" className={className} {...props} />\n}\n\nfunction ToolbarButton({\n  className,\n  ...props\n}: React.ComponentProps<typeof Primitive.Button>) {\n  return (\n    <Primitive.Button\n      data-slot=\"toolbar-button\"\n      className={className}\n      {...props}\n    />\n  )\n}\n\nexport { ToolbarRoot, ToolbarButton }\n\nexport function Toolbar({ items, onAction, count, onClear }: ToolbarProps) {\n  return (\n    <ToolbarRoot\n      aria-label=\"편집 도구\"\n      className=\"smlee-toolbar\"\n      onKeyDown={(e) => {\n        if (e.key === \"Escape\") onClear?.()\n      }}\n    >\n      {count !== undefined && <span>{count}개 선택</span>}\n      {items.map((x) => (\n        <ToolbarButton\n          key={x.id}\n          className=\"smlee-secondary\"\n          disabled={count === 0}\n          aria-pressed={x.active}\n          onClick={() => onAction(x.id)}\n        >\n          {x.label}\n        </ToolbarButton>\n      ))}\n      {onClear && (\n        <ToolbarButton\n          className=\"smlee-secondary\"\n          disabled={!count}\n          onClick={onClear}\n        >\n          해제\n        </ToolbarButton>\n      )}\n    </ToolbarRoot>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/toolbar/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/toolbar/props.ts",
+      "content": "export type ToolbarProps = {\n  items: { id: string; label: string; active?: boolean }[]\n  onAction: (id: string) => void\n  count?: number\n  onClear?: () => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/toolbar/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/toolbar/style.css",
+      "content": ".smlee-toolbar {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.smlee-toolbar button {\n  min-height: 48px;\n}\n.smlee-toolbar button[aria-pressed=\"true\"] {\n  background: var(--smlee-action-selected);\n  color: var(--smlee-action-primary);\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/toolbar/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/toolbar/index.ts",
+      "content": "export { Toolbar } from \"./source\"\nexport type { ToolbarProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/toolbar/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "toolbar",
+    "sample": "toolbar",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Toolbar"
+  },
+  "docs": "https://smlee.info/components/view/toolbar",
+  "categories": [
+    "콘텐츠와 도구"
+  ],
+  "type": "registry:component"
+}

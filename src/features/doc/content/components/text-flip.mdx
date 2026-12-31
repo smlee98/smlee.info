@@ -1,90 +1,22 @@
 ---
-title: Text Flip
-description: 부드러운 플립 전환으로 여러 텍스트를 번갈아 보여줘요.
+title: 움직이는 글자
+description: 바뀌는 문장을 처음부터 다시 읽어요. 동작을 줄이면 전체 문구를 즉시 제공해요.
 createdAt: 2026-02-19
-updatedAt: 2026-02-20
+updatedAt: 2026-12-30
 ---
 
-<ComponentPreview
-  name="text-flip-demo"
-  openInV0Url="https://smlee.info/r/text-flip.json"
-/>
+## 움직이는 글자
 
-## 설치
-
-<CodeTabs>
-
-<TabsListInstallType />
-
-<TabsContent value="cli">
-
-처음이라면 components.json에 `@smlee` 레지스트리를 한 번만 등록하세요.
-
-```json
-{
-  "registries": {
-    "@smlee": "https://smlee.info/r/{name}.json"
-  }
-}
-```
-
-그다음 컴포넌트를 추가해요.
-
-```bash
-npx shadcn@latest add @smlee/text-flip
-```
-
-</TabsContent>
-
-<TabsContent value="manual">
-
-<Steps>
-
-<Step>다음 의존성을 설치하세요</Step>
-
-```bash
-npm install motion clsx tailwind-merge
-```
-
-<Step>cn 헬퍼를 추가하세요</Step>
-
-<ComponentSource
-  src="src/registry/lib/utils.ts"
-  title="lib/utils.ts"
-  collapsible="false"
-/>
-
-<Step>아래 코드를 프로젝트에 복사해 붙여넣으세요</Step>
-
-<ComponentSource name="text-flip" title="components/text-flip.tsx" />
-
-<Step>import 경로를 프로젝트 구조에 맞게 수정하세요</Step>
-
-</Steps>
-
-</TabsContent>
-
-</CodeTabs>
+바뀌는 문장을 처음부터 다시 읽어요. 동작을 줄이면 전체 문구를 즉시 제공해요.
 
 ## 사용법
 
-```tsx
-import { TextFlip } from "@/components/text-flip"
+바뀌는 문장을 처음부터 다시 읽어요. 동작을 줄이면 전체 문구를 즉시 제공해요.
+
+## 예제 설치
+
+```bash
+npx shadcn@latest add https://smlee.info/r/demo-text-flip.json
 ```
 
-```tsx
-<TextFlip>
-  <span>Developer</span>
-  <span>Designer</span>
-  <span>Creator</span>
-</TextFlip>
-```
-
-## API 레퍼런스
-
-### TextFlip
-
-<AutoTypeTable
-  path="src/registry/components/text-flip/text-flip.tsx"
-  name="TextFlipProps"
-/>
+[예제와 소스 코드 보기](/components/text-flip)

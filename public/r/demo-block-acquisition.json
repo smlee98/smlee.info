@@ -1,172 +1,37 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "demo-block-acquisition",
-  "title": "Traffic Sources",
+  "title": "유입 경로",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "description": "방문 경로별 비중과 실제 방문 수를 비교해요.",
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/chart.json",
-    "https://smlee.info/r/number-value.json",
-    "https://smlee.info/r/studio-primitives.json"
+    "https://smlee.info/r/smlee-block-acquisition.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/blocks/acquisition.tsx",
-      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\nimport { Check } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { chartColors } from \"@/components/ui/chart\"\nimport { NumberValue } from \"@/components/ui/number-value\"\n\nconst sample = [\n  { label: \"검색\", visits: 3864 },\n  { label: \"직접 방문\", visits: 2120 },\n  { label: \"추천 링크\", visits: 1384 },\n  { label: \"소셜 미디어\", visits: 765 },\n]\nconst format = new Intl.NumberFormat(\"ko-KR\")\ntype Source = { label: string; visits: number }\nexport default function Example({\n  sources = sample,\n  onSelect,\n}: {\n  sources?: readonly Source[]\n  onSelect?: (source: Source) => void\n} = {}) {\n  const id = useId()\n  const [choice, choose] = useState(0)\n  const active = sources[choice] ? choice : 0\n  const source = sources[active]\n  const total = sources.reduce((a, b) => a + b.visits, 0)\n  function select(index: number) {\n    choose(index)\n    onSelect?.(sources[index])\n  }\n  return (\n    <section\n      className=\"mx-auto w-full max-w-[34rem] min-w-0 py-4 text-sm [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11\"\n      data-block-preview=\"acquisition\"\n      aria-labelledby={id}\n    >\n      <header className=\"flex items-baseline justify-between gap-2\">\n        <h3 id={id} className=\"text-xl font-semibold tracking-tight\">\n          유입 경로\n        </h3>\n        <span className=\"text-xs text-muted-foreground tabular-nums\">\n          12.17–12.23 · {format.format(total)}명\n        </span>\n      </header>\n      {total > 0 ? (\n        <>\n          <div className=\"mt-5 flex flex-wrap items-baseline justify-between gap-2\">\n            <strong className=\"text-3xl tracking-tight tabular-nums\">\n              {format.format(source.visits)}명\n            </strong>\n            <span className=\"text-sm text-muted-foreground\">\n              전체 방문 {format.format(total)}명 중{\" \"}\n              {((source.visits / total) * 100).toFixed(1)}%\n            </span>\n          </div>\n          <div\n            className=\"mt-3 flex h-11 overflow-hidden rounded-full\"\n            role=\"group\"\n            aria-label=\"경로별 방문자\"\n            tabIndex={0}\n            onKeyDown={(event) => {\n              if (\n                [\"ArrowLeft\", \"ArrowRight\", \"Home\", \"End\"].includes(event.key)\n              ) {\n                event.preventDefault()\n                select(\n                  event.key === \"Home\"\n                    ? 0\n                    : event.key === \"End\"\n                      ? sources.length - 1\n                      : (active +\n                          (event.key === \"ArrowRight\" ? 1 : -1) +\n                          sources.length) %\n                        sources.length\n                )\n              } else if (event.key === \"Enter\") select(active)\n            }}\n          >\n            {sources.map((s, index) => (\n              <button\n                key={s.label}\n                type=\"button\"\n                aria-pressed={index === active}\n                aria-label={s.label + \" \" + format.format(s.visits) + \"명\"}\n                onClick={() => select(index)}\n                className={\n                  index === active\n                    ? \"bg-primary ring-ring ring-inset focus-visible:ring-2\"\n                    : \"bg-muted ring-ring ring-inset focus-visible:ring-2\"\n                }\n                style={{ width: (s.visits / total) * 100 + \"%\" }}\n              />\n            ))}\n          </div>\n          <div\n            role=\"group\"\n            aria-label=\"유입 경로 선택\"\n            className=\"mt-6 grid gap-1\"\n          >\n            {sources.map(({ label, visits }, i) => (\n              <Button\n                type=\"button\"\n                key={label}\n                size=\"sm\"\n                variant=\"ghost\"\n                aria-pressed={i === active}\n                onClick={() => select(i)}\n                className=\"h-auto min-h-10 min-w-0 justify-start gap-2 px-3 text-[15px] aria-pressed:bg-muted pointer-coarse:min-h-11 [&_[data-slot=button-label]]:w-full\"\n              >\n                <span\n                  aria-hidden\n                  className=\"size-2 shrink-0 rounded-full\"\n                  style={{\n                    backgroundColor: chartColors[i % chartColors.length],\n                  }}\n                />\n                <span className=\"min-w-0 flex-1 text-start break-keep\">\n                  {label}\n                </span>\n                <span className=\"shrink-0 tabular-nums\">\n                  {format.format(visits)}명\n                </span>\n                <span className=\"grid size-3 shrink-0 place-items-center\">\n                  {i === active && <Check className=\"size-3!\" aria-hidden />}\n                </span>\n              </Button>\n            ))}\n          </div>\n          <dl\n            aria-live=\"polite\"\n            className=\"mt-4 border-t border-border/65 pt-4 text-sm/6 break-keep\"\n          >\n            <div className=\"flex flex-wrap items-baseline justify-between gap-x-2\">\n              <dt className=\"text-muted-foreground\">나머지 경로 합계</dt>\n              <dd className=\"font-semibold tabular-nums\">\n                <NumberValue value={total - source.visits} />명\n              </dd>\n            </div>\n            <div className=\"mt-1 flex flex-wrap items-baseline justify-between gap-x-2\">\n              <dt className=\"text-muted-foreground\">{source.label}</dt>\n              <dd className=\"font-semibold tabular-nums\">\n                {source.visits * 2 === total ? (\n                  \"나머지와 같아요.\"\n                ) : (\n                  <>\n                    <span className=\"font-normal\">나머지 경로보다 </span>\n                    <span className=\"whitespace-nowrap\">\n                      {format.format(Math.abs(total - source.visits * 2))}\n                      {source.visits * 2 > total\n                        ? \"명 더 많아요.\"\n                        : \"명 더 적어요.\"}\n                    </span>\n                  </>\n                )}\n              </dd>\n            </div>\n          </dl>\n        </>\n      ) : (\n        <p\n          role=\"status\"\n          className=\"py-12 text-center text-sm text-muted-foreground\"\n        >\n          {format.format(total)}명 · 아직 방문 기록이 없어요.\n        </p>\n      )}\n    </section>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/block-acquisition.tsx"
+      "path": "src/registry/transformed/smlee/demo-block-acquisition.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/block-acquisition\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"block-acquisition\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/block-acquisition.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/block-acquisition.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { AcquisitionFlow } from \"@/features/smlee/blocks/block-acquisition\"\n\nexport default function Example() {\n  const [period, setPeriod] = useState(\"이번 주\")\n  const sources = [\n    { id: \"direct\", name: \"직접 방문\", visits: 180 },\n    { id: \"letter\", name: \"뉴스레터\", visits: 90 },\n    { id: \"search\", name: \"검색\", visits: 130 },\n  ]\n  const [picked, setPicked] = useState(\"\")\n  return (\n    <div className=\"smlee-stack\">\n      <AcquisitionFlow\n        sources={period === \"이번 주\" ? sources : []}\n        period={period}\n        onPeriod={(p) => {\n          setPeriod(p)\n          setPicked(\"\")\n        }}\n        onSelect={setPicked}\n      />\n      {picked && (\n        <p className=\"smlee-caption\">\n          방문 경로별 상세 기록을 확인할 수 있어요.\n        </p>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/block-acquisition.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/ui/button",
-        "name": "Button",
-        "props": [
-          "type",
-          "key",
-          "size",
-          "variant",
-          "aria-pressed",
-          "onClick",
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/ui/number-value",
-        "name": "NumberValue",
-        "props": [
-          "value"
-        ]
-      }
-    ],
-    "api": [
-      {
-        "name": "Button",
-        "path": "@/components/ui/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "NumberValue",
-        "path": "@/components/ui/number-value",
-        "fields": [
-          {
-            "name": "value",
-            "type": "number",
-            "optional": false
-          },
-          {
-            "name": "locale",
-            "type": "string",
-            "optional": true,
-            "defaultValue": "\"ko-KR\""
-          },
-          {
-            "name": "style",
-            "type": "CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "options",
-            "type": "Intl.NumberFormatOptions",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLSpanElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLSpanElement>",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "block-acquisition",
+    "sample": "block-acquisition",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/blocks/acquisition",
+  "categories": [
+    "기록과 협업"
+  ],
   "type": "registry:block"
 }

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-line-chart",
+  "title": "TrendChart",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "기간별 추이와 관측 누락을 구별해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/line-chart/source.tsx",
+      "content": "// Adapted from src/components/ui/chart.tsx\n\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\n\nimport type { TrendChartProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function chartNumber(value: number | null | undefined) {\n  return typeof value === \"number\" && Number.isFinite(value) ? value : null\n}\n\nexport function TrendPlot({\n  series,\n  labels,\n  mode,\n  marked,\n}: Omit<TrendChartProps, \"onInspect\"> & { marked: number }) {\n  const data = labels\n  const raw = (i: number, j: number) => chartNumber(series[j].values[i])\n  const stacked = mode === \"stack\"\n  const seriesColor = (j: number) =>\n    j ? \"var(--smlee-status-success)\" : \"var(--smlee-action-primary)\"\n  const x = (i: number) => 18 + (i * 364) / Math.max(1, data.length - 1)\n  const layer = (index: number, j: number) => {\n    const value = raw(index, j)\n    const prior =\n      !stacked || value === null\n        ? 0\n        : series.slice(0, j).reduce((n, _, k) => {\n            const sample = raw(index, k) ?? 0\n            return n + sample\n          }, 0)\n    return value === null ? null : { base: prior, end: prior + value }\n  }\n  const max = Math.max(\n    1,\n    ...series.flatMap((_, j) => data.map((_, i) => layer(i, j)?.end ?? 0))\n  )\n  const y = (v: number) => 170 - (v * 150) / max\n  return (\n    <>\n      {series.map((item, j) => {\n        const kind =\n          mode === \"mixed\" && !j\n            ? \"bar\"\n            : mode === \"area\" || stacked\n              ? \"area\"\n              : \"line\"\n        if (kind === \"bar\") {\n          const w = 20\n          return (\n            <g key={item.label}>\n              {data.map((_, i) => {\n                const v = layer(i, j)\n                if (!v) return null\n                const bx = x(i) - w / 2\n                const zero = v.end === v.base\n                return (\n                  <rect\n                    key={i}\n                    x={bx + Math.min(1, (w - 1) / 2)}\n                    y={zero ? y(v.base) - 1 : Math.min(y(v.base), y(v.end))}\n                    width={Math.max(1, w - 2)}\n                    height={zero ? 2 : Math.abs(y(v.end) - y(v.base))}\n                    rx={2.5}\n                    fill={seriesColor(j)}\n                    opacity={0.4}\n                  />\n                )\n              })}\n            </g>\n          )\n        }\n        const runs: number[][] = []\n        let run: number[] = []\n        data.forEach((_, i) => {\n          if (layer(i, j)) run.push(i)\n          else if (run.length) {\n            runs.push(run)\n            run = []\n          }\n        })\n        if (run.length) runs.push(run)\n        return (\n          <g key={item.label}>\n            {runs.map((indices) => {\n              const path =\n                \"M\" +\n                indices\n                  .map((i) => [x(i), y(layer(i, j)!.end)].join(\" \"))\n                  .join(\" L\")\n              return (\n                <g key={indices[0]}>\n                  {kind === \"area\" && (\n                    <path\n                      d={\n                        path +\n                        \" L\" +\n                        [...indices]\n                          .reverse()\n                          .map((i) => [x(i), y(layer(i, j)!.base)].join(\" \"))\n                          .join(\" L\") +\n                        \" Z\"\n                      }\n                      fill={seriesColor(j)}\n                      opacity={0.12}\n                    />\n                  )}\n\n                  <path\n                    d={path}\n                    fill=\"none\"\n                    stroke={seriesColor(j)}\n                    strokeDasharray={j ? \"5 3\" : undefined}\n                    strokeWidth={2.5}\n                    strokeLinecap=\"round\"\n                    strokeLinejoin=\"round\"\n                  />\n                  {indices.map((i) => (\n                    <circle\n                      key={i}\n                      cx={x(i)}\n                      cy={y(layer(i, j)!.end)}\n                      r={3}\n\n                      fill=\"none\"\n                      stroke={seriesColor(j)}\n                      strokeWidth={2.5}\n                    />\n                  ))}\n                </g>\n              )\n            })}\n          </g>\n        )\n      })}\n      <line\n        x1={x(marked)}\n        x2={x(marked)}\n        y1={10}\n        y2={170}\n        stroke=\"var(--smlee-border-input)\"\n      />\n    </>\n  )\n}\n\nexport function TrendChart({\n  series,\n  labels,\n  mode,\n  onInspect,\n}: TrendChartProps) {\n  const [index, set] = useState(0)\n  function inspect(i: number) {\n    set(i)\n    onInspect(i)\n  }\n  return (\n    <div className=\"smlee-line-chart\">\n      <div className=\"smlee-row\">\n        {series.map((s, j) => (\n          <span key={s.label}>\n            {j ? \"– –\" : \"━\"} {s.label}\n          </span>\n        ))}\n      </div>\n      <div className=\"smlee-line-chart-plot\">\n        <svg viewBox=\"0 0 400 190\" aria-hidden=\"true\">\n          {[0, 1, 2, 3].map((i) => (\n            <path\n              key={i}\n              stroke=\"var(--smlee-border-divide)\"\n              d={\"M0 \" + (20 + i * 50) + \"H400\"}\n            />\n          ))}\n          <TrendPlot\n            series={series}\n            labels={labels}\n            mode={mode}\n            marked={index}\n          />\n        </svg>\n        <div>\n          {labels.map((l, i) => (\n            <ControlButton\n              variant=\"plain\"\n              key={l}\n              aria-pressed={index === i}\n              onClick={() => inspect(i)}\n              onFocus={() => inspect(i)}\n              onPointerEnter={() => inspect(i)}\n            >\n              {l}\n            </ControlButton>\n          ))}\n        </div>\n      </div>\n      <output>\n        {labels[index]} ·{\" \"}\n        {series\n          .map((s) => s.label + \" \" + (s.values[index] ?? \"값 없음\"))\n          .join(\" / \")}\n      </output>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/line-chart/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/line-chart/props.ts",
+      "content": "export type TrendChartProps = {\n  series: { label: string; values: (number | null)[] }[]\n  labels: string[]\n  mode: \"line\" | \"area\" | \"stack\" | \"mixed\"\n  onInspect: (index: number) => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/line-chart/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/line-chart/style.css",
+      "content": ".smlee-line-chart {\n  display: grid;\n  gap: 8px;\n}\n.smlee-line-chart-plot {\n  position: relative;\n  color: var(--smlee-action-primary);\n}\n.smlee-line-chart-plot svg {\n  width: 100%;\n  display: block;\n}\n.smlee-line-chart-plot div {\n  display: flex;\n  justify-content: space-between;\n}\n.smlee-line-chart-plot button {\n  flex: 1;\n  min-height: 48px;\n  border: none;\n  background: none;\n  padding: 0;\n  color: var(--smlee-text-secondary);\n}\n.smlee-line-chart-plot button[aria-pressed=\"true\"] {\n  color: var(--smlee-action-primary);\n  font-weight: 800;\n}\n.smlee-line-chart output {\n  padding: 14px;\n  background: var(--smlee-surface-canvas);\n  border-radius: 14px;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/line-chart/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/line-chart/index.ts",
+      "content": "export { TrendChart } from \"./source\"\nexport type { TrendChartProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/line-chart/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "line-chart",
+    "sample": "line-chart",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "TrendChart"
+  },
+  "docs": "https://smlee.info/components/view/line-chart",
+  "categories": [
+    "숫자와 데이터"
+  ],
+  "type": "registry:component"
+}

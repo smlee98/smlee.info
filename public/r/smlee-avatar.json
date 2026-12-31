@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-avatar",
+  "title": "Avatar",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "사진이나 이름으로 참여자를 구별해요.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/avatar/source.tsx",
+      "content": "// Adapted from src/components/ui/avatar.tsx\n\"use client\"\n\nimport { Avatar as Primitive } from \"radix-ui\"\n\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\n\nimport type { AvatarProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction AvatarRoot({\n  size = \"default\",\n  className,\n  ...props\n}: React.ComponentProps<typeof Primitive.Root> & {\n  size?: \"sm\" | \"default\" | \"lg\"\n}) {\n  return (\n    <Primitive.Root\n      data-slot=\"avatar\"\n      data-size={size}\n      className={className}\n      {...props}\n    />\n  )\n}\n\nfunction AvatarFallback({\n  className,\n  ...props\n}: React.ComponentProps<typeof Primitive.Fallback>) {\n  return (\n    <Primitive.Fallback\n      data-slot=\"avatar-fallback\"\n      className={className}\n      {...props}\n    />\n  )\n}\n\nfunction AvatarImage({\n  className,\n  ...props\n}: React.ComponentProps<typeof Primitive.Image>) {\n  return (\n    <Primitive.Image\n      data-slot=\"avatar-image\"\n      className={className}\n      {...props}\n    />\n  )\n}\n\nfunction AvatarGroupCount({\n  className,\n  ...props\n}: React.ComponentProps<\"span\">) {\n  return (\n    <span data-slot=\"avatar-group-count\" className={className} {...props} />\n  )\n}\n\nexport { AvatarRoot, AvatarImage, AvatarFallback, AvatarGroupCount }\n\nfunction Portrait({ name, src }: { name: string; src?: string }) {\n  return (\n    <AvatarRoot>\n      {src && <AvatarImage alt={name} src={src} />}\n      <AvatarFallback aria-label={name} role=\"img\">\n        {name.slice(0, 1)}\n      </AvatarFallback>\n    </AvatarRoot>\n  )\n}\nexport function Avatar({ people, max = 3, onOpen }: AvatarProps) {\n  const content = (\n    <>\n      {people.slice(0, max).map((p, i) => (\n        <Portrait key={p.name + i} {...p} />\n      ))}\n      {people.length > max && (\n        <AvatarGroupCount>+{people.length - max}</AvatarGroupCount>\n      )}\n    </>\n  )\n  return onOpen ? (\n    <ControlButton\n      variant=\"plain\"\n      className=\"smlee-avatar\"\n      onClick={onOpen}\n      aria-label={\"참여자 \" + people.length + \"명 보기\"}\n    >\n      {content}\n    </ControlButton>\n  ) : (\n    <div className=\"smlee-avatar\">{content}</div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/avatar/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/avatar/props.ts",
+      "content": "export type AvatarProps = {\n  people: { name: string; src?: string }[]\n  max?: number\n  onOpen?: () => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/avatar/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/avatar/style.css",
+      "content": ".smlee-avatar {\n  display: inline-flex;\n  align-items: center;\n  background: none;\n  padding: 0;\n  border: none;\n}\n.smlee-avatar > span {\n  display: grid;\n  place-items: center;\n  width: 48px;\n  height: 48px;\n  border-radius: 50%;\n  background: var(--smlee-action-selected);\n  color: var(--smlee-action-primary);\n  border: 2px solid var(--smlee-surface-base);\n  font-weight: 720;\n  overflow: hidden;\n}\n.smlee-avatar > span + span {\n  margin-left: -8px;\n}\n.smlee-avatar img {\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/avatar/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/avatar/index.ts",
+      "content": "export { Avatar } from \"./source\"\nexport type { AvatarProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/avatar/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "avatar",
+    "sample": "avatar",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Avatar"
+  },
+  "docs": "https://smlee.info/components/view/avatar",
+  "categories": [
+    "콘텐츠와 도구"
+  ],
+  "type": "registry:component"
+}

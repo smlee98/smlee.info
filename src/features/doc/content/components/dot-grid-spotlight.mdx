@@ -1,81 +1,22 @@
 ---
-title: Dot Grid Spotlight
-description: 커서를 따라다니는 스포트라이트가 있는 도트 그리드예요.
+title: DotGridSpotlight
+description: 가리키는 위치를 점의 밝기로 표시
 createdAt: 2026-05-22
-updatedAt: 2026-05-22
+updatedAt: 2026-12-30
 ---
 
-<ComponentPreview
-  name="dot-grid-spotlight-demo"
-  openInV0Url="https://smlee.info/r/dot-grid-spotlight.json"
-/>
+## DotGridSpotlight
 
-## 설치
-
-<CodeTabs>
-
-<TabsListInstallType />
-
-<TabsContent value="cli">
-
-처음이라면 components.json에 `@smlee` 레지스트리를 한 번만 등록하세요.
-
-```json
-{
-  "registries": {
-    "@smlee": "https://smlee.info/r/{name}.json"
-  }
-}
-```
-
-그다음 컴포넌트를 추가해요.
-
-```bash
-npx shadcn@latest add @smlee/dot-grid-spotlight
-```
-
-</TabsContent>
-
-<TabsContent value="manual">
-
-<Steps>
-
-<Step>아래 코드를 프로젝트에 복사해 붙여넣으세요</Step>
-
-<ComponentSource
-  name="dot-grid-spotlight"
-  title="components/dot-grid-spotlight.tsx"
-/>
-
-<Step>import 경로를 프로젝트 구조에 맞게 수정하세요</Step>
-
-</Steps>
-
-</TabsContent>
-
-</CodeTabs>
+가리키는 위치를 점의 밝기로 표시
 
 ## 사용법
 
-```tsx
-import { DotGridSpotlight } from "@/components/dot-grid-spotlight"
+같은 대상의 두 면을 확인해요. 포인터 반응과 진동을 쓸 수 없어도 핵심 정보에 접근해요.
+
+## 예제 설치
+
+```bash
+npx shadcn@latest add https://smlee.info/r/demo-dot-grid-spotlight.json
 ```
 
-```tsx
-<div className="relative aspect-square w-xs">
-  <DotGridSpotlight />
-</div>
-```
-
-## API 레퍼런스
-
-### DotGridSpotlight
-
-<AutoTypeTable
-  path="src/registry/components/dot-grid-spotlight/dot-grid-spotlight.tsx"
-  name="DotGridSpotlightProps"
-/>
-
-## 크레딧
-
-- [ChatGPT](https://chatgpt.com)
+[예제와 소스 코드 보기](/components/dot-grid-spotlight)

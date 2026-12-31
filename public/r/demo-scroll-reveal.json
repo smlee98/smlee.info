@@ -3,49 +3,35 @@
   "name": "demo-scroll-reveal",
   "title": "ScrollReveal",
   "author": "smlee98 <https://smlee.info>",
+  "description": "보이는 범위에 들어온 항목 표시",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-floating-toc.json"
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/scroll-reveal.tsx",
-      "content": "\"use client\"\n\nimport { Article } from \"@/components/sml/floating-toc\"\n\nexport default function Example(\n  props: Omit<NonNullable<React.ComponentProps<typeof Article>>, \"initial\"> = {}\n) {\n  return <Article {...props} initial=\"reveal\" />\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/scroll-reveal.tsx"
+      "path": "src/registry/transformed/smlee/demo-scroll-reveal.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/scroll-header\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"scroll-reveal\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/scroll-reveal.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/scroll-header.tsx",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\n\nconst stops = [\n  [\n    \"부두를 나서며\",\n    \"배가 닿으면 오른쪽으로 걸어요. 짐을 맡길 수 있는 작은 가게가 있어요.\",\n  ],\n  [\n    \"방파제 길\",\n    \"흰색 선 안쪽으로 걸어요. 길 끝에는 물이 잔잔한 작은 포구가 보여요.\",\n  ],\n  [\n    \"푸른 등대\",\n    \"어제 보이지 않던 섬이 오늘은 가까이 보여요. 돌아갈 배가 들어오는 시간도 이곳에서 확인할 수 있어요.\",\n  ],\n]\nexport default function Reading({\n  sample,\n  effect,\n}: {\n  sample: string\n  effect?: string\n}) {\n  const [progress, set] = useState(0)\n  const box = useRef<HTMLDivElement>(null)\n  return (\n    <div\n      ref={box}\n      role=\"region\"\n      aria-label=\"윤슬섬 산책 안내\"\n      tabIndex={0}\n      onScroll={(e) => {\n        const t = e.currentTarget\n        set(\n          Math.round(\n            (t.scrollTop / Math.max(1, t.scrollHeight - t.clientHeight)) * 100\n          )\n        )\n      }}\n      style={{\n        maxHeight: 330,\n        overflowY: \"auto\",\n        overscrollBehavior: \"contain\",\n        scrollPaddingTop: 92,\n      }}\n    >\n      <div\n        style={{\n          position: \"sticky\",\n          top: 0,\n          background: \"var(--smlee-surface-base)\",\n          zIndex: 1,\n          padding: \"10px 0\",\n          borderBottom: \"2px solid var(--smlee-border-divide)\",\n          boxShadow:\n            sample === \"scroll-shadow\" && progress > 0\n              ? \"var(--smlee-shadow-floating)\"\n              : \"none\",\n        }}\n      >\n        <div className=\"smlee-row\">\n          <b>윤슬섬 산책</b>\n          {effect !== \"StickyNavigation\" && (\n            <span className=\"smlee-caption\">{progress}% 읽음</span>\n          )}\n        </div>\n        {(sample === \"floating-toc\" || effect === \"StickyNavigation\") && (\n          <div className=\"smlee-row\">\n            {stops.map(([name], i) => (\n              <ActionButton\n                variant=\"plain\"\n                className=\"smlee-label\"\n                key={name}\n                onClick={() => {\n                  const node = box.current?.querySelectorAll(\"section\")[i]\n                  node?.scrollIntoView({ block: \"start\" })\n                  node?.focus({ preventScroll: true })\n                }}\n              >\n                {name}\n              </ActionButton>\n            ))}\n          </div>\n        )}\n        <div\n          style={{\n            width: progress + \"%\",\n            display: effect === \"StickyNavigation\" ? \"none\" : \"block\",\n            height: 3,\n            marginTop: 8,\n            background: \"var(--smlee-action-primary)\",\n          }}\n        />\n      </div>\n      {stops.map(([title, body], i) => (\n        <section\n          tabIndex={-1}\n          key={title}\n          style={{\n            paddingBlock: 26,\n            minHeight: 196,\n            translate:\n              sample === \"scroll-reveal\" && progress < i * 32\n                ? \"0 14px\"\n                : \"none\",\n            transition: \"translate 210ms var(--smlee-ease-out)\",\n          }}\n        >\n          <h3 className=\"smlee-title\">{title}</h3>\n          <p style={{ marginTop: 14 }}>{body}</p>\n        </section>\n      ))}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/scroll-header.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/floating-toc",
-        "name": "Article",
-        "props": [
-          "initial"
-        ]
-      }
-    ],
-    "implementation": "sml-floating-toc",
-    "api": [
-      {
-        "name": "Article",
-        "path": "@/components/sml/floating-toc",
-        "fields": [
-          {
-            "name": "initial",
-            "type": "\"header\" | \"toc\" | \"reveal\" | \"shadow\"",
-            "optional": true,
-            "defaultValue": "\"toc\""
-          },
-          {
-            "name": "progress",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "true"
-          }
-        ]
-      }
-    ]
+    "owner": "scroll-header",
+    "sample": "scroll-reveal",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/scroll-reveal",
+  "categories": [
+    "디자인 기준"
+  ],
   "type": "registry:block"
 }

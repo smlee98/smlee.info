@@ -1,0 +1,65 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-time-field",
+  "title": "TimeField",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "허용된 시간 안에서 시와 분을 조정하고 확정해요.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-base-temporal.json",
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-select.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/time-field/source.tsx",
+      "content": "// Adapted from src/components/ui/date-picker.tsx\n\"use client\"\n\nimport { useId, useMemo, useState } from \"react\"\n\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\nimport {\n  NativeSelect,\n  NativeSelectOption,\n} from \"@/features/smlee/components/select\"\nimport { temporalError } from \"@/features/smlee/primitives/temporal\"\n\nimport { Input } from \"./input\"\nimport { Label } from \"./label\"\nimport type { TimeFieldProps } from \"./props\"\n\nimport \"./style.css\"\n\nconst clockParts = (length: number) =>\n  Array.from({ length }, (_, i) => String(i).padStart(2, \"0\"))\n\nconst clockMinutes = clockParts(60)\nfunction allowedMinutes(\n  hour: number,\n  bounds: Parameters<typeof temporalError>[2]\n) {\n  const value = String(hour).padStart(2, \"0\")\n  return clockMinutes.filter(\n    (minute) => !temporalError(\"time\", value + \":\" + minute, bounds)\n  )\n}\n\nexport function TimeField({\n  value,\n  onChange,\n  min,\n  max,\n  minuteStep = 1,\n  onReset,\n  label,\n  hourCycle = 24,\n}: TimeFieldProps) {\n  const [hour, minute] = value.split(\":\")\n  const [h, setH] = useState(\n      hourCycle === 12 ? String(Number(hour) % 12 || 12) : hour\n    ),\n    [m, setM] = useState(minute),\n    [pm, setPm] = useState(Number(hour) >= 12)\n  const id = useId(),\n    hours = hourCycle === 12 ? (Number(h) % 12) + (pm ? 12 : 0) : Number(h)\n  const next = String(hours).padStart(2, \"0\") + \":\" + m.padStart(2, \"0\")\n  const options = useMemo(\n    () => allowedMinutes(hours, { min, max, step: minuteStep * 60 }),\n    [hours, min, max, minuteStep]\n  )\n  const invalid =\n    !h ||\n    !m ||\n    Number(h) < (hourCycle === 12 ? 1 : 0) ||\n    Number(h) > (hourCycle === 12 ? 12 : 23) ||\n    Number(m) > 59 ||\n    !options.includes(m.padStart(2, \"0\"))\n  const fields = [\n    { title: \"시\", value: h, set: setH, step: 1 },\n    { title: \"분\", value: m, set: setM, step: minuteStep },\n  ]\n  return (\n    <div className=\"smlee-time-field\">\n      <strong>{label}</strong>\n      <div className=\"smlee-time-field-entry\">\n        {hourCycle === 12 && (\n          <NativeSelect\n            plain\n            aria-label=\"오전 또는 오후\"\n            value={pm ? \"오후\" : \"오전\"}\n            onChange={(e) => setPm(e.target.value === \"오후\")}\n          >\n            <NativeSelectOption>오전</NativeSelectOption>\n            <NativeSelectOption>오후</NativeSelectOption>\n          </NativeSelect>\n        )}\n        {fields.map((field, i) => (\n          <Label key={i}>\n            <Input\n              aria-label={field.title}\n              aria-invalid={invalid}\n              aria-describedby={id}\n              inputMode=\"numeric\"\n              value={field.value}\n              maxLength={2}\n              onChange={(e) => field.set(e.target.value.replace(/\\D/g, \"\"))}\n              onBlur={() => {\n                if (field.value) field.set(field.value.padStart(2, \"0\"))\n              }}\n              onKeyDown={(e) => {\n                if (e.key === \"ArrowUp\" || e.key === \"ArrowDown\") {\n                  e.preventDefault()\n                  const n =\n                    Number(field.value) +\n                    (e.key === \"ArrowUp\" ? 1 : -1) * field.step\n                  field.set(\n                    String(\n                      Math.max(\n                        !i && hourCycle === 12 ? 1 : 0,\n                        Math.min(i ? 59 : hourCycle === 12 ? 12 : 23, n)\n                      )\n                    ).padStart(2, \"0\")\n                  )\n                }\n                if (e.key === \"ArrowLeft\" || e.key === \"ArrowRight\") {\n                  const inputs = e.currentTarget\n                    .closest(\"div\")\n                    ?.querySelectorAll(\"input\")\n                  inputs?.[i + (e.key === \"ArrowLeft\" ? -1 : 1)]?.focus()\n                }\n              }}\n            />\n            {field.title}\n          </Label>\n        ))}\n      </div>\n      <p id={id} role={invalid ? \"alert\" : undefined}>\n        {min}부터 {max}까지 {minuteStep}분 단위로 입력해 주세요.\n      </p>\n      <div className=\"smlee-time-field-actions\">\n        <ControlButton\n          variant=\"plain\"\n          type=\"button\"\n          onClick={() => {\n            setH(hourCycle === 12 ? String(Number(hour) % 12 || 12) : hour)\n            setM(minute)\n            setPm(Number(hour) >= 12)\n            onReset?.()\n          }}\n        >\n          초기화\n        </ControlButton>\n        <ControlButton\n          variant=\"plain\"\n          type=\"button\"\n          disabled={invalid || next === value}\n          onClick={() => onChange(next)}\n        >\n          적용\n        </ControlButton>\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/time-field/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/time-field/input.tsx",
+      "content": "// Adapted from src/components/ui/input.tsx\nimport type * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nfunction Input({\n  className,\n  type,\n  variant = \"default\",\n  ...props\n}: React.ComponentProps<\"input\"> & {\n  variant?: \"default\" | \"secondary\"\n}) {\n  return (\n    <input\n      type={type}\n      data-slot=\"input\"\n      data-variant={variant}\n      className={cn(className)}\n      {...props}\n    />\n  )\n}\n\nexport { Input }\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/time-field/input.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/time-field/label.tsx",
+      "content": "// Adapted from src/components/ui/label.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { Label as LabelPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nfunction Label({\n  className,\n  ...props\n}: React.ComponentProps<typeof LabelPrimitive.Root>) {\n  return (\n    <LabelPrimitive.Root\n      data-slot=\"label\"\n      className={cn(className)}\n      {...props}\n    />\n  )\n}\n\nexport { Label }\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/time-field/label.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/time-field/props.ts",
+      "content": "export type TimeFieldProps = {\n  value: string\n  onChange: (time: string) => void\n  min: string\n  max: string\n  minuteStep?: number\n  onReset?: () => void\n  label: string\n  hourCycle?: 12 | 24\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/time-field/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/time-field/style.css",
+      "content": ".smlee-time-field {\n  display: grid;\n  gap: 14px;\n}\n.smlee-time-field-entry,\n.smlee-time-field-actions,\n.smlee-time-field label {\n  display: flex;\n  gap: 8px;\n  align-items: center;\n}\n.smlee-time-field-entry {\n  flex-wrap: wrap;\n}\n.smlee-time-field input,\n.smlee-time-field select {\n  width: 60px;\n  min-height: 46px;\n  border-radius: 14px;\n  border: 1px solid var(--smlee-border-input);\n  color: inherit;\n  background: var(--smlee-surface-base);\n  text-align: center;\n  font-variant-numeric: tabular-nums;\n  font-size: 21px;\n}\n.smlee-time-field select {\n  width: 74px;\n  font-size: 15px;\n}\n.smlee-time-field p {\n  color: var(--smlee-text-secondary);\n  font-size: 14px;\n}\n.smlee-time-field [role=\"alert\"] {\n  color: var(--smlee-status-error);\n}\n.smlee-time-field button {\n  flex: 1;\n  min-height: 54px;\n  border-radius: 14px;\n  cursor: pointer;\n  background: var(--smlee-surface-quiet);\n  color: inherit;\n  border: 0;\n}\n.smlee-time-field button:last-child {\n  background: var(--smlee-action-primary);\n  color: var(--smlee-action-on-primary);\n}\n.smlee-time-field button:disabled {\n  opacity: 0.55;\n  cursor: not-allowed;\n}\n.smlee-time-field-studio {\n  max-width: 380px;\n  margin: auto;\n  display: grid;\n  gap: 22px;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/time-field/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/time-field/index.ts",
+      "content": "export { TimeField } from \"./source\"\nexport type { TimeFieldProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/time-field/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "time-field",
+    "sample": "time-field",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "TimeField"
+  },
+  "docs": "https://smlee.info/components/view/time-field",
+  "categories": [
+    "시간과 이동"
+  ],
+  "type": "registry:component"
+}

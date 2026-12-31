@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-funnel",
+  "title": "전환 과정",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "기기별 가입 단계에서 얼마나 이탈했는지 확인해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-progress-bar.json",
+    "https://smlee.info/r/smlee-segment.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-funnel/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { Progress } from \"@/features/smlee/components/progress-bar\"\nimport { Segment } from \"@/features/smlee/components/segment\"\n\nimport type { FunnelFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function FunnelFlow({ series, onDevice, onStep }: FunnelFlowProps) {\n  const [device, setDevice] = useState(series[0]?.device ?? \"\")\n  const [active, setActive] = useState(\"\")\n  const all = device === \"비교\"\n  const current = all\n    ? series.slice(0, 2)\n    : series.filter((s) => s.device === device)\n  const steps = [\n    ...new Set(current.flatMap((s) => s.steps.map((step) => step.name))),\n  ]\n  const max = Math.max(1, ...current.map((s) => s.steps[0]?.count ?? 0))\n  return (\n    <section className=\"smlee-block-funnel\">\n      <h2>가입 과정</h2>\n      <Segment\n        label=\"기기별 보기\"\n        options={[\n          ...series.map((s) => ({ id: s.device, label: s.device })),\n          ...(series.length > 1 ? [{ id: \"비교\", label: \"비교\" }] : []),\n        ]}\n        value={device}\n        onChange={(v) => {\n          setDevice(v)\n          setActive(\"\")\n          onDevice(v)\n        }}\n      />\n      {!steps.length && <p>가입 기록이 없어요.</p>}\n      {steps.map((name) => (\n        <div className=\"smlee-block-funnel-stage\" key={name}>\n          <ActionButton\n            variant=\"plain\"\n            type=\"button\"\n            aria-expanded={active === name}\n            onClick={() => {\n              const next = active === name ? \"\" : name\n              setActive(next)\n              onStep(next)\n            }}\n          >\n            <strong>{name}</strong>\n            <span>{active === name ? \"접기\" : \"이탈 보기\"}</span>\n          </ActionButton>\n          {current.map((s) => {\n            const index = s.steps.findIndex((step) => step.name === name),\n              row = s.steps[index],\n              previous = s.steps[index - 1]?.count\n            if (!row) return <p key={s.device}>{s.device} · 기록 없음</p>\n            const rate =\n              index === 0\n                ? \"첫 단계\"\n                : !previous\n                  ? \"계산 불가\"\n                  : ((row.count / previous) * 100).toLocaleString(\"ko-KR\", {\n                      maximumFractionDigits: 1,\n                    }) + \"%\"\n            return (\n              <div className=\"smlee-block-funnel-line\" key={s.device}>\n                <div>\n                  <span>{s.device}</span>\n                  <b>{row.count}명</b>\n                  <span>{rate}</span>\n                </div>\n                <Progress\n                  showValue={false}\n                  showLabel={false}\n                  value={row.count}\n                  max={max}\n                  label={s.device + \" · \" + name}\n                  unit=\"명\"\n                />\n                {active === name && (\n                  <p>\n                    {index === 0\n                      ? \"첫 방문을 기준으로 계산해요.\"\n                      : previous\n                        ? \"직전 \" +\n                          previous +\n                          \"명 · 이탈 \" +\n                          Math.max(0, previous - row.count) +\n                          \"명\"\n                        : \"직전 단계 인원이 없어요.\"}\n                  </p>\n                )}\n              </div>\n            )\n          })}\n        </div>\n      ))}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-funnel/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-funnel/props.ts",
+      "content": "export type FunnelFlowProps = {\n  series: { device: string; steps: { name: string; count: number }[] }[]\n  onDevice: (device: string) => void\n  onStep: (name: string) => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-funnel/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-funnel/style.css",
+      "content": ".smlee-block-funnel {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-funnel :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-funnel :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-funnel :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-funnel) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-funnel :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-funnel) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-funnel\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-funnel-stage {\n  display: grid;\n  gap: var(--smlee-space-inline);\n  border-bottom: 1px solid var(--smlee-border-divide);\n  padding-bottom: var(--smlee-space-inset);\n}\n.smlee-block-funnel-stage button,\n.smlee-block-funnel-line > div:first-child {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: var(--smlee-space-inline);\n}\n.smlee-block-funnel-stage button {\n  border: 0;\n  background: transparent;\n  padding: 0;\n  text-align: left;\n}\n.smlee-block-funnel-stage button span {\n  color: var(--smlee-action-primary);\n  font-size: var(--smlee-type-label-size);\n}\n.smlee-block-funnel-line {\n  display: grid;\n  gap: var(--smlee-space-inline);\n  font-variant-numeric: tabular-nums;\n}\n.smlee-block-funnel-line > div:first-child {\n  display: grid;\n  grid-template-columns: 1fr auto minmax(72px, auto);\n  text-align: right;\n  font-size: var(--smlee-type-label-size);\n}\n.smlee-block-funnel-line > div:first-child span:first-child {\n  text-align: left;\n}\n.smlee-block-funnel-line .smlee-progress-bar {\n  display: block;\n}\n\n.smlee-block-funnel-line .smlee-progress-bar > [data-slot=\"progress\"] {\n  height: 22px;\n  border-radius: var(--smlee-radius-small);\n}\n.smlee-block-funnel-line:nth-child(3) [data-slot=\"progress-indicator\"] {\n  background: var(--smlee-border-input);\n}\n.smlee-block-funnel-line p {\n  font-size: var(--smlee-type-caption-size);\n  color: var(--smlee-text-secondary);\n}\n@container (width >= 790px) {\n  .smlee-block-funnel-stage {\n    grid-template-columns: 1fr 1fr;\n    gap: var(--smlee-space-related);\n  }\n  .smlee-block-funnel-stage button {\n    grid-column: 1/-1;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-funnel/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-funnel/index.ts",
+      "content": "export { FunnelFlow } from \"./view\"\nexport type { FunnelFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-funnel/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-funnel",
+    "sample": "block-funnel",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "FunnelFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/funnel",
+  "categories": [
+    "기록과 협업"
+  ],
+  "type": "registry:block"
+}

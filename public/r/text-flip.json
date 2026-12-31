@@ -1,23 +1,16 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "text-flip",
-  "title": "Text Flip",
+  "title": "움직이는 글자",
   "author": "smlee98 <https://smlee.info>",
-  "description": "Animated text that cycles through items with a smooth flip transition.",
-  "dependencies": [
-    "motion"
+  "description": "바뀌는 문장을 처음부터 다시 읽어요. 동작을 줄이면 전체 문구를 즉시 제공해요.",
+  "registryDependencies": [
+    "https://smlee.info/r/demo-text-flip.json"
   ],
-  "files": [
-    {
-      "path": "src/registry/transformed/components/text-flip/text-flip.tsx",
-      "content": "\"use client\"\n\nimport {\n  Children,\n  isValidElement,\n  useEffect,\n  useRef,\n  useState,\n  useSyncExternalStore,\n} from \"react\"\nimport type { Transition, Variants } from \"motion/react\"\nimport { AnimatePresence, motion } from \"motion/react\"\n\nimport { cn } from \"@/lib/utils\"\n\nconst motionPreference = \"(prefers-reduced-motion: reduce)\"\nfunction subscribeMotion(listener: () => void) {\n  const media = window.matchMedia(motionPreference)\n  media.addEventListener(\"change\", listener)\n  return () => media.removeEventListener(\"change\", listener)\n}\n\nconst defaultVariants: Variants = {\n  initial: { y: \"-20%\", opacity: 0, filter: \"blur(1px)\" },\n  animate: {\n    y: \"0%\",\n    opacity: 1,\n    filter: \"blur(0px)\",\n  },\n  exit: {\n    y: \"40%\",\n    opacity: 0,\n    filter: \"blur(1px)\",\n    transition: { ease: \"easeOut\" },\n  },\n}\n\ntype MotionElement = typeof motion.p | typeof motion.span | typeof motion.code\n\nexport type TextFlipProps = {\n  /**\n   * Motion element to render.\n   * @defaultValue motion.p\n   * */\n  as?: MotionElement\n  className?: string\n  /** Array of children to cycle through. */\n  children: React.ReactNode[]\n\n  /**\n   * Time in seconds between each flip.\n   * @defaultValue 2\n   * */\n  interval?: number\n  /**\n   * Motion transition configuration.\n   * @defaultValue { duration: 0.3 }\n   * */\n  transition?: Transition\n  /** Motion variants for enter/exit animations. */\n  variants?: Variants\n\n  /** Controls whether the flip animation runs. */\n  play?: boolean\n\n  /** Called with the new index after each flip. */\n  onIndexChange?: (index: number) => void\n}\n\nexport function TextFlip({\n  as: Component = motion.p,\n  className,\n  children,\n\n  interval = 2,\n  transition = { duration: 0.3 },\n  variants = defaultVariants,\n  play = true,\n\n  onIndexChange,\n}: TextFlipProps) {\n  const [cycle, setCycle] = useState({\n    index: 0,\n    inFlight: false,\n    interrupted: 0,\n  })\n  const notify = useRef(onIndexChange)\n  const items = Children.toArray(children)\n  const index = items.length ? cycle.index % items.length : 0\n  const reduced = useSyncExternalStore(\n    subscribeMotion,\n    () => window.matchMedia(motionPreference).matches,\n    () => false\n  )\n  const running = play && !reduced && items.length > 1\n  // An idle pause preserves the current child, including its focus and state.\n  if (!running && cycle.inFlight)\n    setCycle({ ...cycle, inFlight: false, interrupted: cycle.interrupted + 1 })\n\n  useEffect(() => {\n    notify.current = onIndexChange\n  }, [onIndexChange])\n  useEffect(() => {\n    if (!running) return\n    const seconds = Number.isFinite(interval) && interval > 0 ? interval : 2\n    const timer = window.setTimeout(() => {\n      const next = (index + 1) % items.length\n      setCycle((state) => ({ ...state, index: next, inFlight: true }))\n      notify.current?.(next)\n    }, seconds * 1000)\n    return () => window.clearTimeout(timer)\n  }, [running, index, interval, items.length])\n\n  if (!items.length) return null\n  return (\n    <Component\n      className={cn(\"inline-grid max-w-full min-w-0\", className)}\n      data-slot=\"text-flip\"\n    >\n      {/* Measure plain labels without mounting a second copy of any child. */}\n      {items.map((item, i) => {\n        const text = isValidElement<{ children?: unknown }>(item)\n          ? item.props.children\n          : item\n        if (typeof text !== \"string\" && typeof text !== \"number\") return null\n        return (\n          <span\n            key={i}\n            aria-hidden=\"true\"\n            data-reserve={text}\n            className=\"invisible col-start-1 row-start-1 select-none before:content-[attr(data-reserve)]\"\n          />\n        )\n      })}\n      <AnimatePresence key={cycle.interrupted} mode=\"wait\" initial={false}>\n        <motion.span\n          key={index}\n          data-slot=\"text-flip-current\"\n          onAnimationComplete={(definition) => {\n            if (definition === \"animate\")\n              setCycle((state) =>\n                state.index === index && state.inFlight\n                  ? { ...state, inFlight: false }\n                  : state\n              )\n          }}\n          className=\"col-start-1 row-start-1 min-w-0\"\n          initial=\"initial\"\n          animate=\"animate\"\n          exit=\"exit\"\n          transition={transition}\n          variants={variants}\n        >\n          {items[index]}\n        </motion.span>\n      </AnimatePresence>\n    </Component>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/text-flip.tsx"
-    }
-  ],
+  "files": [],
+  "meta": {
+    "replacement": "demo-text-flip"
+  },
   "docs": "https://smlee.info/components/text-flip",
-  "categories": [
-    "text-effects"
-  ],
-  "type": "registry:component"
+  "type": "registry:block"
 }

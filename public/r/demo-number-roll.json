@@ -3,262 +3,36 @@
   "name": "demo-number-roll",
   "title": "NumberRoll",
   "author": "smlee98 <https://smlee.info>",
+  "description": "자릿수에 맞춰 변한 값 확인",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-number-value.json"
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-number-value.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/number-roll.tsx",
-      "content": "\"use client\"\n\nimport { Balance } from \"@/components/sml/number-value\"\n\nexport default function Example({\n  count = \"1299\",\n  step = \"1\",\n  duration = \"0.4\",\n  update,\n}: {\n  count?: string\n  step?: string\n  duration?: string\n  update?: (key: string, value: string) => void\n} = {}) {\n  return (\n    <Balance\n      initial=\"roll\"\n      initialValue={Number(count)}\n      count={update ? Number(count) : undefined}\n      step={Number(step)}\n      duration={Number(duration)}\n      onCountChange={\n        update ? (value) => update(\"count\", String(value)) : undefined\n      }\n    />\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/number-roll.tsx"
+      "path": "src/registry/transformed/smlee/demo-number-roll.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/number-value\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"number-roll\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/number-roll.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/number-value.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { NumberDisplay } from \"@/features/smlee/components/number-value\"\nimport { useMotionReduced } from \"@/features/smlee/primitives\"\n\nexport default function Example({\n  sample,\n  effect,\n}: {\n  sample: string\n  effect?: string\n}) {\n  const [value, set] = useState(999),\n    [decimal, change] = useState(false)\n  const count = effect === \"NumberCountUp\"\n  const reduced = useMotionReduced()\n  const frame = useRef(0)\n  const total = useRef(999)\n  useEffect(() => () => cancelAnimationFrame(frame.current), [])\n  function adjust(by: number) {\n    cancelAnimationFrame(frame.current)\n    total.current += by\n    const end = total.current\n    if (!count || reduced) {\n      set(end)\n      return\n    }\n    const start = performance.now()\n    function step(at: number) {\n      const t = Math.max(0, Math.min(1, (at - start) / 390))\n      set(Math.round(value + (end - value) * (1 - (1 - t) ** 3)))\n      if (t < 1) frame.current = requestAnimationFrame(step)\n    }\n    frame.current = requestAnimationFrame(step)\n  }\n  return (\n    <div className=\"smlee-stack\">\n      <NumberDisplay\n        value={value}\n        unit=\"원\"\n        digits={decimal ? 2 : 0}\n        animated={\n          sample === \"number-roll\" ||\n          effect === \"NumberRoll\" ||\n          effect === \"NumberSlot\"\n        }\n      />\n      <div className=\"smlee-row\">\n        <ActionButton onClick={() => adjust(count ? 100 : 1)}>\n          {count ? \"100원\" : \"1원\"} 추가\n        </ActionButton>\n        <ActionButton\n          variant=\"secondary\"\n          onClick={() => adjust(count ? -100 : -1)}\n        >\n          {count ? \"100원\" : \"1원\"} 빼기\n        </ActionButton>\n        <ActionButton variant=\"secondary\" onClick={() => change(!decimal)}>\n          소수점 {decimal ? \"숨기기\" : \"표시\"}\n        </ActionButton>\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/number-value.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/number-value",
-        "name": "Balance",
-        "props": [
-          "initial",
-          "initialValue",
-          "count",
-          "step",
-          "duration",
-          "onCountChange"
-        ]
-      },
-      {
-        "path": "@/components/ui/number-value",
-        "name": "NumberValue",
-        "props": [
-          "className",
-          "value",
-          "style",
-          "options",
-          "aria-live",
-          "aria-atomic"
-        ]
-      },
-      {
-        "path": "@/components/sml/button",
-        "name": "Button",
-        "props": [
-          "aria-label",
-          "size",
-          "variant",
-          "onClick"
-        ]
-      },
-      {
-        "path": "@/components/ui/lab-feedback",
-        "name": "LoadingDots",
-        "props": [
-          "className"
-        ]
-      }
-    ],
-    "implementation": "sml-number-value",
-    "api": [
-      {
-        "name": "Balance",
-        "path": "@/components/sml/number-value",
-        "fields": [
-          {
-            "name": "initial",
-            "type": "\"currency\" | \"roll\"",
-            "optional": true,
-            "defaultValue": "\"currency\""
-          },
-          {
-            "name": "currency",
-            "type": "\"KRW\" | \"USD\" | \"EUR\"",
-            "optional": true,
-            "defaultValue": "\"KRW\""
-          },
-          {
-            "name": "initialValue",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "count",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "step",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "duration",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "onCountChange",
-            "type": "((count: number) => void)",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "NumberValue",
-        "path": "@/components/ui/number-value",
-        "fields": [
-          {
-            "name": "value",
-            "type": "number",
-            "optional": false
-          },
-          {
-            "name": "locale",
-            "type": "string",
-            "optional": true,
-            "defaultValue": "\"ko-KR\""
-          },
-          {
-            "name": "style",
-            "type": "CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "options",
-            "type": "Intl.NumberFormatOptions",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLSpanElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLSpanElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Button",
-        "path": "@/components/sml/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "LoadingDots",
-        "path": "@/components/ui/lab-feedback",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"inline\" | \"display\"",
-            "optional": true,
-            "defaultValue": "\"inline\""
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "number-value",
+    "sample": "number-roll",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/number-roll",
+  "categories": [
+    "숫자와 데이터"
+  ],
   "type": "registry:block"
 }

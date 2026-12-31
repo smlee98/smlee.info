@@ -1,0 +1,57 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-rich-text-editor",
+  "title": "RichTextEditor",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "문단을 편집하고 서식을 되돌리거나 원문을 확인해요.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/rich-text-editor/source.tsx",
+      "content": "// Adapted from src/components/ui/rich-text-editor.tsx\n\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { Bold, Italic, Undo2 } from \"lucide-react\"\n\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\n\nimport type { RichTextEditorProps } from \"./props\"\nimport { Textarea } from \"./textarea\"\n\nimport \"./style.css\"\n\ntype Inline = { text: string; bold?: boolean; italic?: boolean }\nexport type RichTextBlock =\n  | { type: \"paragraph\"; content: Inline[] }\n  | { type: \"heading\" | \"quote\"; content: Inline[] }\n  | { type: \"list\"; ordered: boolean; items: Inline[][] }\nexport type RichTextDocument = readonly RichTextBlock[]\n\nconst unescapeInline = (text: string) => text.replace(/\\\\([\\\\*_-])/g, \"$1\")\nfunction line(text: string): Inline[] {\n  const output: Inline[] = []\n  // Limited round-trippable Markdown subset; unknown input stays text.\n  const tokens =\n    /\\*\\*_((?:\\\\.|[^_\\\\])+?)_\\*\\*|\\*\\*((?:\\\\.|[^*\\\\])+?)\\*\\*|_((?:\\\\.|[^_\\\\])+?)_|\\\\./g\n  let start = 0\n  for (const token of text.matchAll(tokens)) {\n    if (token.index > start)\n      output.push({ text: unescapeInline(text.slice(start, token.index)) })\n    const [, both, bold, italic] = token\n    if (both !== undefined)\n      output.push({ text: unescapeInline(both), bold: true, italic: true })\n    else if (bold !== undefined)\n      output.push({ text: unescapeInline(bold), bold: true })\n    else if (italic !== undefined)\n      output.push({ text: unescapeInline(italic), italic: true })\n    else output.push({ text: unescapeInline(token[0]) })\n    start = token.index + token[0].length\n  }\n  if (start < text.length)\n    output.push({ text: unescapeInline(text.slice(start)) })\n  return output\n}\nexport function parseRichText(markdown: string): RichTextBlock[] {\n  return markdown.split(\"\\n\").reduce<RichTextBlock[]>((blocks, raw) => {\n    const match = raw.match(/^(-|\\d+\\.) (.*)$/)\n    const prev = blocks.at(-1)\n    if (match) {\n      const ordered = match[1] !== \"-\"\n      if (prev?.type === \"list\" && prev.ordered === ordered)\n        prev.items.push(line(match[2]))\n      else blocks.push({ type: \"list\", ordered, items: [line(match[2])] })\n    } else if (raw.startsWith(\"## \")) {\n      blocks.push({ type: \"heading\", content: line(raw.slice(3)) })\n    } else if (raw.startsWith(\"> \")) {\n      blocks.push({ type: \"quote\", content: line(raw.slice(2)) })\n    } else if (raw || !prev || prev.type === \"paragraph\") {\n      blocks.push({ type: \"paragraph\", content: line(raw) })\n    }\n    return blocks\n  }, [])\n}\n\nfunction render(tokens: Inline[]) {\n  return tokens.map(({ text, bold, italic }, i) =>\n    bold ? (\n      <strong key={i}>{italic ? <em>{text}</em> : text}</strong>\n    ) : italic ? (\n      <em key={i}>{text}</em>\n    ) : (\n      text\n    )\n  )\n}\nexport function FormattedText({ value }: { value: string }) {\n  return parseRichText(value).map((block, i) => {\n    if (block.type === \"list\") {\n      const List = block.ordered ? \"ol\" : \"ul\"\n      return (\n        <List key={i}>\n          {block.items.map((line, j) => (\n            <li key={j}>{render(line)}</li>\n          ))}\n        </List>\n      )\n    }\n    const Text =\n      block.type === \"heading\"\n        ? \"h4\"\n        : block.type === \"quote\"\n          ? \"blockquote\"\n          : \"p\"\n    return <Text key={i}>{render(block.content)}</Text>\n  })\n}\n\nexport function RichTextEditor({\n  value,\n  onChange,\n  label,\n  readOnly,\n  onSave,\n}: RichTextEditorProps) {\n  const [source, setSource] = useState(false),\n    [busy, setBusy] = useState(false),\n    [message, setMessage] = useState(\"\"),\n    [history, setHistory] = useState<string[]>([])\n  const input = useRef<HTMLTextAreaElement>(null)\n  function change(next: string) {\n    setHistory((old) => [...old.slice(-49), value])\n    onChange(next)\n    setMessage(\"\")\n  }\n  function wrap(mark: string) {\n    const node = input.current\n    if (!node) return\n    const { selectionStart: a, selectionEnd: b } = node\n    const highlighted = value.slice(a, b),\n      next = value.slice(0, a) + mark + highlighted + mark + value.slice(b)\n    change(next)\n    requestAnimationFrame(() => {\n      node.focus()\n      node.setSelectionRange(a + mark.length, b + mark.length)\n    })\n  }\n  function undo() {\n    if (!history.length) return\n    onChange(history[history.length - 1])\n    setHistory(history.slice(0, -1))\n    setMessage(\"\")\n  }\n  return (\n    <div className=\"smlee-rich-text-editor\">\n      <strong>{label}</strong>\n      {!readOnly && (\n        <div className=\"smlee-rich-text-editor-tools\">\n          <ControlButton\n            variant=\"plain\"\n            type=\"button\"\n            aria-label=\"굵게\"\n            onMouseDown={(e) => e.preventDefault()}\n            onClick={() => wrap(\"**\")}\n          >\n            <Bold size={18} />\n          </ControlButton>\n          <ControlButton\n            variant=\"plain\"\n            type=\"button\"\n            aria-label=\"기울임\"\n            onMouseDown={(e) => e.preventDefault()}\n            onClick={() => wrap(\"_\")}\n          >\n            <Italic size={18} />\n          </ControlButton>\n          <ControlButton\n            variant=\"plain\"\n            type=\"button\"\n            aria-label=\"실행 취소\"\n            disabled={!history.length}\n            onClick={undo}\n          >\n            <Undo2 size={18} />\n          </ControlButton>\n          <ControlButton\n            variant=\"plain\"\n            type=\"button\"\n            aria-pressed={source}\n            onClick={() => setSource(!source)}\n          >\n            {source ? \"읽기\" : \"원문\"}\n          </ControlButton>\n        </div>\n      )}\n      <Textarea\n        ref={input}\n        aria-label={label}\n        readOnly={readOnly}\n        value={value}\n        onChange={(e) => change(e.target.value)}\n        onKeyDown={(e) => {\n          if ((e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing) {\n            if (e.key === \"b\") {\n              e.preventDefault()\n              wrap(\"**\")\n            }\n            if (e.key === \"z\") {\n              e.preventDefault()\n              undo()\n            }\n          }\n        }}\n      />\n      {!source && (\n        <div className=\"smlee-rich-text-editor-preview\">\n          <FormattedText value={value} />\n        </div>\n      )}\n      {onSave && !readOnly && (\n        <ControlButton\n          variant=\"plain\"\n          type=\"button\"\n          disabled={busy}\n          onClick={async () => {\n            setBusy(true)\n            try {\n              await onSave(value)\n              setMessage(\"초안을 저장했어요.\")\n            } catch {\n              setMessage(\"저장하지 못했어요. 다시 눌러 주세요.\")\n            } finally {\n              setBusy(false)\n            }\n          }}\n        >\n          {busy ? \"저장 중\" : \"초안 저장\"}\n        </ControlButton>\n      )}\n      <output>{message}</output>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/rich-text-editor/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/rich-text-editor/props.ts",
+      "content": "export type RichTextEditorProps = {\n  value: string\n  onChange: (markdown: string) => void\n  readOnly?: boolean\n  onSave?: (markdown: string) => Promise<void>\n  label: string\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/rich-text-editor/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/rich-text-editor/textarea.tsx",
+      "content": "// Adapted from src/components/ui/textarea.tsx\nimport type * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nfunction Textarea({ className, ...props }: React.ComponentProps<\"textarea\">) {\n  return <textarea data-slot=\"textarea\" className={cn(className)} {...props} />\n}\n\nexport { Textarea }\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/rich-text-editor/textarea.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/rich-text-editor/style.css",
+      "content": ".smlee-rich-text-editor {\n  grid-template-columns: minmax(0, 1fr);\n  display: grid;\n  gap: 12px;\n}\n.smlee-rich-text-editor-tools {\n  display: flex;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.smlee-rich-text-editor button {\n  border: 0;\n  min-width: 48px;\n  min-height: 48px;\n  padding: 8px;\n  background: var(--smlee-surface-quiet);\n  color: inherit;\n  border-radius: 8px;\n  cursor: pointer;\n}\n.smlee-rich-text-editor button:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n.smlee-rich-text-editor button[aria-pressed=\"true\"] {\n  background: var(--smlee-action-selected);\n  color: var(--smlee-action-primary);\n}\n.smlee-rich-text-editor textarea {\n  min-width: 0;\n  padding: 14px;\n  width: 100%;\n  min-height: 120px;\n  border: 1px solid var(--smlee-border-input);\n  border-radius: 14px;\n  color: inherit;\n  background: var(--smlee-surface-base);\n  resize: vertical;\n  line-height: 27px;\n}\n.smlee-rich-text-editor-preview {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  padding: 14px 0;\n  border-top: 1px solid var(--smlee-border-divide);\n}\n.smlee-rich-text-editor-notice {\n  max-width: 560px;\n  margin: auto;\n}\n\n.smlee-rich-text-editor-preview :is(ol, ul) {\n  padding-inline-start: 1.45em;\n  list-style: revert;\n}\n.smlee-rich-text-editor-preview h4 {\n  font-weight: 710;\n  font-size: 1.16em;\n}\n.smlee-rich-text-editor-preview blockquote {\n  padding-inline-start: 1em;\n  border-inline-start: 3px solid var(--smlee-action-primary);\n}\n.smlee-rich-text-editor-preview p:empty {\n  min-height: 1lh;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/rich-text-editor/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/rich-text-editor/index.ts",
+      "content": "export { RichTextEditor } from \"./source\"\nexport type { RichTextEditorProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/rich-text-editor/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "rich-text-editor",
+    "sample": "rich-text-editor",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "RichTextEditor"
+  },
+  "docs": "https://smlee.info/components/view/rich-text-editor",
+  "categories": [
+    "입력과 편집"
+  ],
+  "type": "registry:component"
+}

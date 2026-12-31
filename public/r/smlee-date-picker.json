@@ -1,0 +1,67 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-date-picker",
+  "title": "DatePicker",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "날짜를 직접 고치거나 달력에서 기간을 확정해요.",
+  "dependencies": [
+    "date-fns",
+    "lucide-react",
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-base-temporal.json",
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-calendar.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/date-picker/source.tsx",
+      "content": "// Adapted from src/components/ui/date-picker.tsx\n\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { parseISO } from \"date-fns\"\nimport { CalendarDays } from \"lucide-react\"\n\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\nimport { Calendar } from \"@/features/smlee/components/calendar\"\nimport { temporalError } from \"@/features/smlee/primitives/temporal\"\n\nimport { Input } from \"./input\"\nimport { Label } from \"./label\"\nimport type { DatePickerProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function parse(parts: string[]) {\n  const [year, month, day] = parts\n  if (year.length !== 4 || !month || !day) return undefined\n  const value = [year, month.padStart(2, \"0\"), day.padStart(2, \"0\")].join(\"-\")\n  return value && !temporalError(\"date\", value) ? parseISO(value) : undefined\n}\n\nfunction parts(date: Date) {\n  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(String)\n}\n\nexport function DatePicker({\n  start,\n  end,\n  onChange,\n  range,\n  min,\n  max,\n  label,\n}: DatePickerProps) {\n  const [open, setOpen] = useState(false),\n    [month, setMonth] = useState(start),\n    [values, setValues] = useState([\n      parts(start),\n      end ? parts(end) : [\"\", \"\", \"\"],\n    ])\n  const [first, last] = values.map(parse),\n    trigger = useRef<HTMLButtonElement>(null),\n    id = useId()\n  const blocked = (date: Date) => !!((min && date < min) || (max && date > max))\n  const invalid =\n    !first ||\n    blocked(first) ||\n    !!(range && (!last || blocked(last) || last < first))\n  function close() {\n    setOpen(false)\n    trigger.current?.focus()\n  }\n  function reset() {\n    setValues([parts(start), end ? parts(end) : [\"\", \"\", \"\"]])\n    close()\n  }\n  return (\n    <div\n      className=\"smlee-date-picker\"\n      onKeyDown={(e) => {\n        if (e.key === \"Escape\") reset()\n      }}\n    >\n      <strong>{label}</strong>\n      <div className=\"smlee-date-picker-fields\">\n        {values.slice(0, range ? 2 : 1).map((row, n) => (\n          <div key={n} role=\"group\" aria-label={n ? \"종료일\" : \"시작일\"}>\n            {row.map((value, i) => (\n              <Label key={i}>\n                <Input\n                  aria-label={\n                    (n ? \"종료일 \" : \"시작일 \") + [\"연도\", \"월\", \"일\"][i]\n                  }\n                  inputMode=\"numeric\"\n                  value={value}\n                  maxLength={i ? 2 : 4}\n                  onChange={(e) => {\n                    const next = e.target.value.replace(/\\D/g, \"\")\n                    setValues(\n                      values.map((v, k) =>\n                        k === n ? v.map((p, j) => (j === i ? next : p)) : v\n                      )\n                    )\n                  }}\n                  onKeyDown={(e) => {\n                    if (![\"ArrowUp\", \"ArrowDown\"].includes(e.key)) return\n                    e.preventDefault()\n                    const next = String(\n                      Math.max(\n                        1,\n                        Number(value) + (e.key === \"ArrowUp\" ? 1 : -1)\n                      )\n                    )\n                    setValues(\n                      values.map((v, k) =>\n                        k === n ? v.map((p, j) => (j === i ? next : p)) : v\n                      )\n                    )\n                  }}\n                />\n                {[\"년\", \"월\", \"일\"][i]}\n              </Label>\n            ))}\n          </div>\n        ))}\n        <ControlButton\n          variant=\"plain\"\n          type=\"button\"\n          ref={trigger}\n          aria-label=\"달력 열기\"\n          aria-expanded={open}\n          aria-controls={open ? id : undefined}\n          onClick={() => {\n            setMonth(first ?? start)\n            setOpen(!open)\n          }}\n        >\n          <CalendarDays size={21} />\n        </ControlButton>\n      </div>\n      {open && (\n        <div id={id}>\n          <Calendar\n            label={label}\n            month={month}\n            onMonthChange={setMonth}\n            start={first}\n            end={range ? last : undefined}\n            range={range}\n            disabled={blocked}\n            onSelect={(a, b) =>\n              setValues([parts(a), b ? parts(b) : [\"\", \"\", \"\"]])\n            }\n          />\n        </div>\n      )}\n      {invalid ? (\n        <p role=\"alert\">\n          {range\n            ? \"시작일과 종료일의 순서와 날짜를 확인해 주세요.\"\n            : \"연도와 월에 맞는 날짜를 입력해 주세요.\"}\n        </p>\n      ) : range && last && first ? (\n        <output>\n          {Math.round((last.getTime() - first.getTime()) / 86400000) + 1}일\n        </output>\n      ) : null}\n      <div className=\"smlee-date-picker-actions\">\n        <ControlButton variant=\"plain\" type=\"button\" onClick={reset}>\n          취소\n        </ControlButton>\n        <ControlButton\n          variant=\"plain\"\n          type=\"button\"\n          disabled={invalid}\n          onClick={() => {\n            if (first) {\n              onChange(first, range ? last : undefined)\n              close()\n            }\n          }}\n        >\n          적용\n        </ControlButton>\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/date-picker/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/date-picker/input.tsx",
+      "content": "// Adapted from src/components/ui/input.tsx\nimport type * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nfunction Input({\n  className,\n  type,\n  variant = \"default\",\n  ...props\n}: React.ComponentProps<\"input\"> & {\n  variant?: \"default\" | \"secondary\"\n}) {\n  return (\n    <input\n      type={type}\n      data-slot=\"input\"\n      data-variant={variant}\n      className={cn(className)}\n      {...props}\n    />\n  )\n}\n\nexport { Input }\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/date-picker/input.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/date-picker/label.tsx",
+      "content": "// Adapted from src/components/ui/label.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { Label as LabelPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nfunction Label({\n  className,\n  ...props\n}: React.ComponentProps<typeof LabelPrimitive.Root>) {\n  return (\n    <LabelPrimitive.Root\n      data-slot=\"label\"\n      className={cn(className)}\n      {...props}\n    />\n  )\n}\n\nexport { Label }\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/date-picker/label.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/date-picker/props.ts",
+      "content": "export type DatePickerProps = {\n  start: Date\n  end?: Date\n  onChange: (start: Date, end?: Date) => void\n  range?: boolean\n  min?: Date\n  max?: Date\n  label: string\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/date-picker/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/date-picker/style.css",
+      "content": ".smlee-date-picker {\n  display: grid;\n  gap: 14px;\n  min-width: 0;\n}\n.smlee-date-picker-fields,\n.smlee-date-picker-fields > div,\n.smlee-date-picker-fields label,\n.smlee-date-picker-actions {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.smlee-date-picker-fields {\n  flex-wrap: wrap;\n}\n.smlee-date-picker-fields > div {\n  padding: 8px;\n  border: 1px solid var(--smlee-border-input);\n  border-radius: 14px;\n  min-height: 46px;\n  flex: 1;\n  justify-content: center;\n}\n.smlee-date-picker-fields label {\n  gap: 2px;\n  font-size: 14px;\n}\n.smlee-date-picker-fields input {\n  min-height: 48px;\n  width: 36px;\n  background: none;\n  color: inherit;\n  border: 0;\n  text-align: center;\n  font-variant-numeric: tabular-nums;\n}\n.smlee-date-picker-fields label:first-child input {\n  width: 52px;\n}\n.smlee-date-picker button {\n  border: 0;\n  background: var(--smlee-surface-quiet);\n  color: inherit;\n  min-height: 48px;\n  min-width: 48px;\n  cursor: pointer;\n  border-radius: 14px;\n}\n.smlee-date-picker-actions button {\n  flex: 1;\n}\n.smlee-date-picker-actions button:last-child {\n  color: var(--smlee-action-on-primary);\n  background: var(--smlee-action-primary);\n}\n.smlee-date-picker-actions button:disabled {\n  opacity: 0.6;\n  cursor: not-allowed;\n}\n.smlee-date-picker p {\n  color: var(--smlee-status-error);\n  font-size: 14px;\n}\n.smlee-date-picker-photos {\n  max-width: 450px;\n  display: grid;\n  gap: 14px;\n  margin: auto;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/date-picker/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/date-picker/index.ts",
+      "content": "export { DatePicker } from \"./source\"\nexport type { DatePickerProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/date-picker/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "date-picker",
+    "sample": "date-picker",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "DatePicker"
+  },
+  "docs": "https://smlee.info/components/view/date-picker",
+  "categories": [
+    "시간과 이동"
+  ],
+  "type": "registry:component"
+}

@@ -3,205 +3,35 @@
   "name": "demo-map",
   "title": "Map",
   "author": "smlee98 <https://smlee.info>",
+  "description": "장소의 위치와 방문 정보를 함께 확인해요.",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/display.json",
-    "https://smlee.info/r/sml-button.json"
+    "https://smlee.info/r/smlee-map.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/map.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { PointMap } from \"@/components/ui/display\"\nimport { Button } from \"@/components/sml/button\"\n\nconst points = [\n  {\n    id: \"forest\",\n    label: \"서울숲\",\n    x: 0.29,\n    y: 0.4,\n    description: \"숲길과 정원을 둘러볼 수 있어요.\",\n  },\n  {\n    id: \"garden\",\n    label: \"정원\",\n    x: 0.317,\n    y: 0.45,\n    description: \"서울숲 안에서 계절 꽃을 볼 수 있어요.\",\n  },\n  {\n    id: \"river\",\n    label: \"한강공원\",\n    x: 0.67,\n    y: 0.56,\n    description: \"강변을 따라 걷기 좋아요.\",\n  },\n]\nconst sketch = (\n  <svg\n    aria-hidden\n    className=\"absolute inset-0 size-full\"\n    viewBox=\"0 0 260 120\"\n    preserveAspectRatio=\"none\"\n  >\n    <rect\n      width=\"260\"\n      height=\"120\"\n      className=\"fill-slate-200 dark:fill-zinc-800\"\n    />\n    <g fill=\"none\" className=\"stroke-white/90 dark:stroke-zinc-700\">\n      <g transform=\"rotate(-17 150 50)\">\n        {Array.from({ length: 23 }, (_, i) => (\n          <path key={i} d={\"M\" + i * 13 + \" -55v220\"} />\n        ))}\n        {Array.from({ length: 20 }, (_, i) => (\n          <path key={i} d={\"M-25 \" + (i * 9 - 30) + \"h340\"} />\n        ))}\n      </g>\n      <path\n        d=\"M-15 38L53 17Q58 16 65 16L112 18Q134 19 155 12L236 -13M4 -8L46 120M136 -9L156 41Q159 47 169 49L270 58M185 -12L221 110\"\n        strokeWidth=\"3.2\"\n      />\n      <path\n        d=\"M-10 79L89 48L161 41L275 6M250 65L227 -8M133 134L96 15\"\n        strokeWidth=\"2\"\n      />\n    </g>\n    <path\n      className=\"fill-emerald-200 dark:fill-emerald-900\"\n      d=\"M34 40L65 23L94 25L104 51L81 63L44 62ZM112 62Q161 79 193 51L200 68L175 87L107 71Z\"\n    />\n    <path\n      className=\"stroke-emerald-100 dark:stroke-emerald-800\"\n      fill=\"none\"\n      strokeWidth=\"1.5\"\n      d=\"M36 43L62 36L78 56L98 49M51 62L64 42L84 32L97 34\"\n    />\n    <path\n      className=\"stroke-sky-300/80 dark:stroke-sky-900\"\n      strokeWidth=\"20\"\n      fill=\"none\"\n      d=\"M-12 84Q42 61 105 78T210 72L275 53\"\n    />\n    <path\n      d=\"M25 123L81 97L169 108L260 80M119 123L100 60M199 119L181 60\"\n      fill=\"none\"\n      strokeWidth=\"3\"\n      className=\"stroke-white dark:stroke-zinc-600\"\n    />\n  </svg>\n)\nexport default function Example() {\n  const [value, setValue] = useState(\"forest\")\n  const [preview, setPreview] = useState<string>()\n  const highlighted = preview ?? value\n  const [mode, setMode] = useState<\"walk\" | \"bike\">(\"walk\")\n  const location = points.findIndex((item) => item.id === highlighted)\n  const place = points[location]\n  const minutes = (mode === \"walk\" ? [8, 12, 26] : [3, 5, 10])[location]\n  const lengths = [0.6, 0.9, 1.95]\n  const routes = [\n    \"M34 88 L44 60 L75 48\",\n    \"M34 88 L44 60 L75 48 L82 54\",\n    \"M34 88 L44 60 L75 48 L85 56 L105 51 L121 57 L132 65 L159 71 L174 67\",\n  ]\n  return (\n    <div className=\"grid w-full max-w-xl gap-4 [&_[data-slot=map-view]]:aspect-[2/1] [&_[data-slot=map-view]]:h-auto [&_[role=status]]:text-sm [&_ul_button]:min-h-11\">\n      <div className=\"flex flex-wrap justify-between gap-3\">\n        <div className=\"grid gap-1\">\n          <span className=\"text-sm text-muted-foreground\">\n            입구에서 {place.label}까지\n          </span>\n          <div className=\"flex items-baseline gap-2 tabular-nums\">\n            <strong className=\"text-3xl font-semibold\">\n              {minutes}\n              <span className=\"text-base\">분</span>\n            </strong>\n            <span className=\"text-sm text-muted-foreground\">\n              {lengths[location]}km\n            </span>\n          </div>\n        </div>\n        <div className=\"flex items-center gap-1\">\n          <Button\n            variant={mode === \"walk\" ? \"secondary\" : \"ghost\"}\n            aria-pressed={mode === \"walk\"}\n            onClick={() => setMode(\"walk\")}\n          >\n            도보\n          </Button>\n          <Button\n            variant={mode === \"bike\" ? \"secondary\" : \"ghost\"}\n            aria-pressed={mode === \"bike\"}\n            onClick={() => setMode(\"bike\")}\n          >\n            자전거\n          </Button>\n        </div>\n      </div>\n      <div\n        onPointerMove={(event) => {\n          const pin = (event.target as Element).closest(\"button[aria-label]\")\n          const place = points.find(\n            (item) => item.label === pin?.getAttribute(\"aria-label\")\n          )\n          if (place) setPreview(place.id)\n        }}\n        onPointerLeave={() => setPreview(undefined)}\n      >\n        <PointMap\n          points={points}\n          renderMap={() => (\n            <>\n              {sketch}\n              <svg\n                aria-hidden\n                className=\"absolute inset-0 size-full\"\n                viewBox=\"0 0 260 120\"\n                preserveAspectRatio=\"none\"\n              >\n                <path\n                  d={routes[location]}\n                  className=\"stroke-primary\"\n                  fill=\"none\"\n                  strokeWidth=\"3.5\"\n                  strokeLinecap=\"round\"\n                  strokeLinejoin=\"round\"\n                />\n                <circle\n                  cx=\"34\"\n                  cy=\"88\"\n                  r=\"4\"\n                  className=\"fill-background stroke-primary\"\n                  strokeWidth=\"2\"\n                />\n              </svg>\n            </>\n          )}\n          label=\"산책 장소 예시 지도\"\n          value={highlighted}\n          onValueChange={(id) => {\n            setPreview(undefined)\n            setValue(id)\n          }}\n        />\n      </div>\n      <div className=\"flex items-center gap-2 text-sm\">\n        <span className=\"shrink-0\">입구</span>\n        <span className=\"relative h-1.5 flex-1 overflow-hidden rounded-full bg-muted\">\n          <span\n            className=\"absolute inset-y-0 start-0 bg-primary\"\n            style={{ width: (lengths[location] / lengths[2]) * 100 + \"%\" }}\n          />\n        </span>\n        <span>{place.label}</span>\n      </div>\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/map.tsx"
+      "path": "src/registry/transformed/smlee/demo-map.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/map\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"map\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/map.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/map.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Map } from \"@/features/smlee/components/map\"\n\nexport default function Example() {\n  const [region, set] = useState(\"북쪽\"),\n    [selected, choose] = useState(\"a\")\n  const places = [\n    { id: \"a\", name: \"쉼터\", x: 35, y: 60 },\n    { id: \"b\", name: \"식수대\", x: 68, y: 28 },\n  ]\n  return (\n    <Map\n      regions={[\"북쪽\", \"남쪽\", \"동쪽\"]}\n      region={region}\n      places={\n        region === \"동쪽\"\n          ? []\n          : region === \"북쪽\"\n            ? places\n            : [{ id: \"c\", name: \"산책로\", x: 48, y: 48 }]\n      }\n      selected={selected}\n      onRegion={(r) => {\n        set(r)\n        choose(\"\")\n      }}\n      onSelect={choose}\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/map.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/button",
-        "name": "Button",
-        "props": [
-          "variant",
-          "aria-pressed",
-          "onClick"
-        ]
-      },
-      {
-        "path": "@/components/ui/display",
-        "name": "PointMap",
-        "props": [
-          "points",
-          "renderMap",
-          "label",
-          "value",
-          "onValueChange"
-        ]
-      },
-      {
-        "path": "@/components/ui/lab-feedback",
-        "name": "LoadingDots",
-        "props": [
-          "className"
-        ]
-      }
-    ],
-    "implementation": "sml-button",
-    "api": [
-      {
-        "name": "Button",
-        "path": "@/components/sml/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "PointMap",
-        "path": "@/components/ui/display",
-        "fields": [
-          {
-            "name": "points",
-            "type": "MapPoint[]",
-            "optional": false
-          },
-          {
-            "name": "label",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "onValueChange",
-            "type": "(id: string) => void",
-            "optional": false
-          },
-          {
-            "name": "image",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "value",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "viewport",
-            "type": "MapViewport",
-            "optional": true
-          },
-          {
-            "name": "onViewportChange",
-            "type": "((value: MapViewport) => void)",
-            "optional": true
-          },
-          {
-            "name": "renderMap",
-            "type": "((value: MapViewport) => ReactNode)",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "LoadingDots",
-        "path": "@/components/ui/lab-feedback",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"inline\" | \"display\"",
-            "optional": true,
-            "defaultValue": "\"inline\""
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "map",
+    "sample": "map",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/map",
+  "categories": [
+    "콘텐츠와 도구"
+  ],
   "type": "registry:block"
 }

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-members",
+  "title": "멤버 관리",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "대상자를 골라 팀 역할을 한 번에 바꿔요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-checkbox.json",
+    "https://smlee.info/r/smlee-modal.json",
+    "https://smlee.info/r/smlee-search-field.json",
+    "https://smlee.info/r/smlee-select.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-members/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { Checkbox } from \"@/features/smlee/components/checkbox\"\nimport { Dialog } from \"@/features/smlee/components/modal\"\nimport { SearchField } from \"@/features/smlee/components/search-field\"\nimport { Select } from \"@/features/smlee/components/select\"\n\nimport type { MembersFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function MembersFlow({ members, roles, onUpdate }: MembersFlowProps) {\n  const [query, setQuery] = useState(\"\")\n  const [chosen, setChosen] = useState<string[]>([])\n  const [role, setRole] = useState(roles[0] ?? \"\")\n  const [open, setOpen] = useState(false)\n  const [notice, setNotice] = useState(\"\")\n  const matches = members.filter((m) =>\n    m.name.toLowerCase().includes(query.trim().toLowerCase())\n  )\n  const selected = members.filter((m) => chosen.includes(m.id))\n  async function apply() {\n    if (!selected.length || selected.some((m) => m.locked)) return\n    try {\n      const failed = await onUpdate(\n        selected.map((m) => m.id),\n        role\n      )\n      setChosen(failed)\n      setOpen(false)\n      setNotice(\n        failed.length\n          ? failed.length + \"명은 변경하지 못했어요. 권한을 확인해 주세요.\"\n          : selected.length + \"명의 역할을 바꿨어요.\"\n      )\n    } catch {\n      setNotice(\"변경하지 못했어요. 잠시 뒤 다시 시도해 주세요.\")\n      throw Error()\n    }\n  }\n  return (\n    <section className=\"smlee-block-members\">\n      <h2>멤버 관리</h2>\n      <SearchField\n        label=\"멤버 이름\"\n        value={query}\n        onChange={setQuery}\n        onSearch={setQuery}\n        count={matches.length}\n      />\n      <div>\n        {matches.map((m) => (\n          <div\n            className=\"smlee-block-members-member\"\n            key={m.id}\n            data-selected={chosen.includes(m.id)}\n          >\n            <Checkbox\n              label={m.name}\n              checked={chosen.includes(m.id)}\n              disabled={m.locked}\n              description={m.locked ? \"역할 변경 불가\" : undefined}\n              onChange={(v) =>\n                setChosen((prev) =>\n                  v ? [...prev, m.id] : prev.filter((id) => id !== m.id)\n                )\n              }\n            />\n            <span>{m.role}</span>\n          </div>\n        ))}\n        {!matches.length && <p>해당 이름의 멤버가 없어요.</p>}\n      </div>\n      {selected.length > 0 && (\n        <div className=\"smlee-block-members-change\">\n          <p>\n            {selected.length}명 선택{\" \"}\n            {selected.length >\n              matches.filter((m) => chosen.includes(m.id)).length &&\n              \"· 검색 결과 밖의 멤버 포함\"}\n          </p>\n          <Select\n            label=\"새 역할\"\n            options={roles.map((id) => ({ id, label: id }))}\n            value={role}\n            onChange={setRole}\n          />\n          <div className=\"smlee-row\">\n            <ActionButton variant=\"secondary\" onClick={() => setChosen([])}>\n              선택 해제\n            </ActionButton>\n            <ActionButton\n              disabled={!role || selected.some((m) => m.locked)}\n              onClick={() => {\n                setNotice(\"\")\n                setOpen(true)\n              }}\n            >\n              변경 확인\n            </ActionButton>\n          </div>\n        </div>\n      )}\n      {notice && !open && <p role=\"status\">{notice}</p>}\n      {open && (\n        <Dialog\n          open\n          title={selected.length + \"명의 역할을 바꿀까요?\"}\n          onConfirm={apply}\n          onClose={() => setOpen(false)}\n        >\n          {selected.map((m) => (\n            <p key={m.id}>\n              {m.name} · {m.role} → {role}\n            </p>\n          ))}\n          {notice && (\n            <p className=\"smlee-error\" role=\"alert\">\n              {notice}\n            </p>\n          )}\n        </Dialog>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-members/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-members/props.ts",
+      "content": "export type MembersFlowProps = {\n  members: { id: string; name: string; role: string; locked: boolean }[]\n  roles: string[]\n  onUpdate: (ids: string[], role: string) => Promise<string[]>\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-members/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-members/style.css",
+      "content": ".smlee-block-members {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-members :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-members :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-members :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-members) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-members :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-members) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-members\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-members-member {\n  min-height: var(--smlee-row-base);\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: var(--smlee-space-inline);\n  padding: var(--smlee-space-inline) var(--smlee-space-inset);\n  border-bottom: 1px solid var(--smlee-border-divide);\n}\n.smlee-block-members-member[data-selected=\"true\"] {\n  background: var(--smlee-action-selected);\n}\n.smlee-block-members-member span {\n  font-size: var(--smlee-type-label-size);\n}\n.smlee-block-members-change {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  background: var(--smlee-surface-canvas);\n  padding: var(--smlee-space-inset);\n  border-radius: var(--smlee-radius-control);\n}\n@container (width >= 790px) {\n  .smlee-block-members-change {\n    grid-template-columns: 1fr 1fr auto;\n    align-items: center;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-members/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-members/index.ts",
+      "content": "export { MembersFlow } from \"./view\"\nexport type { MembersFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-members/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-members",
+    "sample": "block-members",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "MembersFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/members",
+  "categories": [
+    "프로필과 관리"
+  ],
+  "type": "registry:block"
+}

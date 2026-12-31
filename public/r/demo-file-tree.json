@@ -3,63 +3,35 @@
   "name": "demo-file-tree",
   "title": "FileTree",
   "author": "smlee98 <https://smlee.info>",
+  "description": "폴더를 따라가 문서 위치를 확인해요.",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/interactive-display.json"
+    "https://smlee.info/r/smlee-file-tree.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/file-tree.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { FileTree } from \"@/components/ui/interactive-display\"\n\nconst nodes = [\n  {\n    id: \"docs\",\n    name: \"docs\",\n    children: [\n      { id: \"start\", name: \"시작하기.md\" },\n      { id: \"next\", name: \"다음 단계.md\" },\n    ],\n  },\n  {\n    id: \"assets\",\n    name: \"assets\",\n    children: [{ id: \"icon\", name: \"아이콘.svg\" }],\n  },\n  { id: \"readme\", name: \"README.md\" },\n]\nexport default function Example() {\n  const [value, setValue] = useState(\"readme\")\n  return (\n    <div className=\"grid w-full max-w-80 gap-3 [&_[role=tree]]:border-0 [&_[role=tree]]:bg-transparent [&_[role=treeitem]]:min-h-11 [&_[role=treeitem]]:rounded-xl\">\n      <output className=\"min-w-0 px-2 text-base font-semibold break-all\">\n        {(\n          {\n            docs: \"docs\",\n            assets: \"assets\",\n            start: \"docs / 시작하기.md\",\n            next: \"docs / 다음 단계.md\",\n            icon: \"assets / 아이콘.svg\",\n            readme: \"README.md\",\n          } as Record<string, string>\n        )[value] ?? value}\n      </output>\n      <FileTree nodes={nodes} value={value} onValueChange={setValue} />\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/file-tree.tsx"
+      "path": "src/registry/transformed/smlee/demo-file-tree.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/file-tree\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"file-tree\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/file-tree.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/file-tree.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { FileTree } from \"@/features/smlee/components/file-tree\"\n\nexport default function Example() {\n  const [expanded, show] = useState([\"root\"]),\n    [selected, set] = useState(\"\")\n  return (\n    <FileTree\n      nodes={[\n        { id: \"root\", name: \"공연 자료\", parent: null },\n        { id: \"sound\", name: \"음향\", parent: \"root\" },\n        { id: \"music\", name: \"최종 악보.pdf\", parent: \"sound\" },\n        { id: \"plan\", name: \"진행표.xlsx\", parent: \"root\" },\n      ]}\n      expanded={expanded}\n      selected={selected}\n      onExpand={show}\n      onSelect={set}\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/file-tree.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/ui/interactive-display",
-        "name": "FileTree",
-        "props": [
-          "nodes",
-          "value",
-          "onValueChange"
-        ]
-      }
-    ],
-    "api": [
-      {
-        "name": "FileTree",
-        "path": "@/components/ui/interactive-display",
-        "fields": [
-          {
-            "name": "nodes",
-            "type": "FileNode[]",
-            "optional": false
-          },
-          {
-            "name": "onValueChange",
-            "type": "(id: string) => void",
-            "optional": false
-          },
-          {
-            "name": "value",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "expanded",
-            "type": "ReadonlySet<string>",
-            "optional": true
-          },
-          {
-            "name": "onExpandedChange",
-            "type": "((expanded: Set<string>) => void)",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "file-tree",
+    "sample": "file-tree",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/file-tree",
+  "categories": [
+    "콘텐츠와 도구"
+  ],
   "type": "registry:block"
 }

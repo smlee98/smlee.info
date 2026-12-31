@@ -1,17 +1,17 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "skeleton",
+  "title": "skeleton",
   "author": "smlee98 <https://smlee.info>",
+  "description": "기존 라이브러리에서 제공하는 skeleton 항목이에요.",
   "dependencies": [],
-  "registryDependencies": [
-    "https://smlee.info/r/studio-primitives.json"
-  ],
+  "registryDependencies": [],
   "files": [
     {
       "path": "src/components/ui/skeleton.tsx",
       "content": "import { cn } from \"@/lib/utils\"\n\nfunction Skeleton({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"skeleton\"\n      className={cn(\"animate-pulse rounded-md bg-muted\", className)}\n      {...props}\n    />\n  )\n}\n\nexport { Skeleton }\n",
       "type": "registry:ui",
-      "target": "@ui/skeleton.tsx"
+      "target": "@components/ui/skeleton.tsx"
     }
   ],
   "type": "registry:ui"

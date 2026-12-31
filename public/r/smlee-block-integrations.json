@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-integrations",
+  "title": "서비스 연결",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "도구에 제공할 정보와 연결을 끊을 때의 영향을 확인해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-modal.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-integrations/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton, Button } from \"@/features/smlee/components/button\"\nimport { Dialog } from \"@/features/smlee/components/modal\"\n\nimport type { IntegrationsFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function IntegrationsFlow({\n  tools,\n  onConnect,\n  onDisconnect,\n}: IntegrationsFlowProps) {\n  const [active, setActive] = useState(tools[0]?.id ?? \"\")\n  const [open, setOpen] = useState(false)\n  const [error, setError] = useState(\"\")\n  const tool = tools.find((t) => t.id === active)\n  async function change() {\n    if (!tool) return\n    setError(\"\")\n    try {\n      await (tool.connected ? onDisconnect : onConnect)(tool.id)\n      setOpen(false)\n    } catch {\n      setError(\"권한을 확인하고 다시 시도해 주세요.\")\n      throw Error()\n    }\n  }\n  return (\n    <section className=\"smlee-block-integrations\">\n      <h2>연결된 서비스</h2>\n      <div className=\"smlee-block-integrations-layout\">\n        <div>\n          {tools.map((t) => (\n            <ActionButton\n              variant=\"plain\"\n              aria-pressed={active === t.id}\n              className=\"smlee-block-integrations-tool\"\n              key={t.id}\n              onClick={() => {\n                setActive(t.id)\n                setError(\"\")\n              }}\n            >\n              <strong>{t.name}</strong>\n              <span>{t.connected ? \"연결됨\" : \"연결 전\"}</span>\n            </ActionButton>\n          ))}\n        </div>\n        {tool && (\n          <div className=\"smlee-block-integrations-details\">\n            <h3>{tool.name}의 권한</h3>\n            <ul>\n              {tool.scopes.map((scope) => (\n                <li key={scope}>{scope}</li>\n              ))}\n            </ul>\n            <p className=\"smlee-muted\">{tool.impact}</p>\n            <Button\n              label={tool.connected ? \"연결 해제\" : \"연결하기\"}\n              onPress={() => setOpen(true)}\n            />\n          </div>\n        )}\n      </div>\n      {tool && open && (\n        <Dialog\n          open\n          title={\n            tool.connected ? \"연결을 해제할까요?\" : \"이 권한을 허용할까요?\"\n          }\n          onConfirm={change}\n          onClose={() => setOpen(false)}\n        >\n          <p>{tool.connected ? tool.impact : tool.scopes.join(\", \")}</p>\n          {error && (\n            <p className=\"smlee-error\" role=\"alert\">\n              {error}\n            </p>\n          )}\n        </Dialog>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-integrations/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-integrations/props.ts",
+      "content": "export type IntegrationsFlowProps = {\n  tools: {\n    id: string\n    name: string\n    scopes: string[]\n    impact: string\n    connected: boolean\n  }[]\n  onConnect: (id: string) => Promise<void>\n  onDisconnect: (id: string) => Promise<void>\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-integrations/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-integrations/style.css",
+      "content": ".smlee-block-integrations {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-integrations :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-integrations :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-integrations :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-integrations) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-integrations\n  :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-integrations) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-integrations\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-integrations-layout {\n  display: grid;\n  gap: var(--smlee-space-related);\n}\n.smlee-block-integrations-tool {\n  min-height: var(--smlee-row-roomy);\n  display: flex;\n  align-items: center;\n  gap: var(--smlee-space-inline);\n  justify-content: space-between;\n  border: 0;\n  border-bottom: 1px solid var(--smlee-border-divide);\n  background: transparent;\n  width: 100%;\n  padding: var(--smlee-space-inset);\n  text-align: left;\n}\n.smlee-block-integrations-tool[aria-pressed=\"true\"] {\n  background: var(--smlee-action-selected);\n  color: var(--smlee-action-primary);\n}\n.smlee-block-integrations-tool span {\n  font-size: var(--smlee-type-caption-size);\n}\n.smlee-block-integrations-details {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  background: var(--smlee-surface-canvas);\n  padding: var(--smlee-space-related);\n  border-radius: var(--smlee-radius-panel);\n  align-content: start;\n}\n.smlee-block-integrations-details ul {\n  padding-left: var(--smlee-space-related);\n}\n@container (width >= 790px) {\n  .smlee-block-integrations-layout {\n    grid-template-columns: 1fr 1.2fr;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-integrations/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-integrations/index.ts",
+      "content": "export { IntegrationsFlow } from \"./view\"\nexport type { IntegrationsFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-integrations/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-integrations",
+    "sample": "block-integrations",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "IntegrationsFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/integrations",
+  "categories": [
+    "프로필과 관리"
+  ],
+  "type": "registry:block"
+}

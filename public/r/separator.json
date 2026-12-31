@@ -1,7 +1,9 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "separator",
+  "title": "separator",
   "author": "smlee98 <https://smlee.info>",
+  "description": "기존 라이브러리에서 제공하는 separator 항목이에요.",
   "dependencies": [
     "radix-ui"
   ],
@@ -11,7 +13,7 @@
       "path": "src/components/ui/separator.tsx",
       "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Separator as SeparatorPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nfunction Separator({\n  className,\n  orientation = \"horizontal\",\n  decorative = true,\n  ...props\n}: React.ComponentProps<typeof SeparatorPrimitive.Root>) {\n  return (\n    <SeparatorPrimitive.Root\n      data-slot=\"separator\"\n      decorative={decorative}\n      orientation={orientation}\n      className={cn(\n        \"shrink-0 bg-border data-horizontal:h-px data-horizontal:w-full data-vertical:w-px data-vertical:self-stretch\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { Separator }\n",
       "type": "registry:ui",
-      "target": "@ui/separator.tsx"
+      "target": "@components/ui/separator.tsx"
     }
   ],
   "type": "registry:ui"

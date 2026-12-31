@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-number-value",
+  "title": "NumberDisplay",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "금액과 단위 변화를 정확히 읽어요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/number-value/source.tsx",
+      "content": "// Adapted from src/components/ui/number-value.tsx\n\"use client\"\n\nimport { useState } from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nimport type { NumberDisplayProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function NumberValue({\n  value,\n  locale = \"ko-KR\",\n  options,\n  animated,\n  unit,\n  className,\n  ...props\n}: React.ComponentProps<\"span\"> & {\n  value: number\n  animated?: boolean\n  unit: string\n  locale?: string\n  options?: Intl.NumberFormatOptions\n}) {\n  const [change, setChange] = useState({ current: value, previous: value })\n  if (!Object.is(value, change.current))\n    setChange({ current: value, previous: change.current })\n  const formatter = new Intl.NumberFormat(locale, options)\n  const parts = formatter.formatToParts(value)\n  const before = formatter.formatToParts(change.previous)\n  const digits = (\n    items: Intl.NumberFormatPart[],\n    type: \"integer\" | \"fraction\"\n  ) =>\n    Array.from(\n      items\n        .filter((part) => part.type === type)\n        .map((part) => part.value)\n        .join(\"\")\n    )\n  const prevInteger = digits(before, \"integer\").reverse()\n  const prevFraction = digits(before, \"fraction\")\n  // Key integer places from the decimal point so 99,000 → 100,000 keeps the final three digits still.\n  const places = parts\n    .filter((part) => part.type === \"integer\")\n    .flatMap((part) => Array.from(part.value))\n  let integer = places.length\n  return (\n    <span\n      data-direction={value >= change.previous ? \"up\" : \"down\"}\n      data-slot=\"number-value\"\n      className={cn(className)}\n      {...props}\n    >\n      {!animated ? (\n        formatter.format(value) + unit\n      ) : (\n        <span aria-hidden=\"true\">\n          {parts.flatMap(({ type, value: text }, index) => {\n            if (type !== \"integer\" && type !== \"fraction\")\n              return <span key={type + index}>{text}</span>\n            return Array.from(text, (digit, offset) => {\n              const place = type === \"integer\" ? --integer : -offset - 1\n              const old =\n                place >= 0 ? prevInteger[place] : prevFraction[-place - 1]\n              const changing =\n                old !== digit && !Object.is(value, change.previous)\n              return (\n                <span\n                  key={place + \":\" + digit}\n                  data-slot=\"number-digit\"\n                  data-changing={changing}\n                >\n                  {digit}\n                </span>\n              )\n            })\n          })}\n          {unit}\n        </span>\n      )}\n    </span>\n  )\n}\n\nexport function NumberDisplay({\n  value,\n  unit,\n  digits = 0,\n  currency,\n  animated,\n}: NumberDisplayProps) {\n  const options: Intl.NumberFormatOptions = {\n    minimumFractionDigits: digits,\n    maximumFractionDigits: digits,\n    ...(currency ? { style: \"currency\", currency } : {}),\n  }\n  if (!Number.isFinite(value))\n    return (\n      <span className=\"smlee-number-value\" aria-label=\"값 없음\" role=\"img\">\n        값 없음\n      </span>\n    )\n  const text = new Intl.NumberFormat(\"ko-KR\", options).format(value) + unit\n  return (\n    <NumberValue\n      className=\"smlee-number-value\"\n      aria-label={text}\n      role=\"img\"\n      value={value}\n      unit={unit}\n      animated={animated}\n      options={options}\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/number-value/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/number-value/props.ts",
+      "content": "export type NumberDisplayProps = {\n  value: number\n  unit: string\n  digits?: number\n  currency?: string\n  animated?: boolean\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/number-value/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/number-value/style.css",
+      "content": ".smlee-number-value {\n  display: inline-flex;\n  font-size: clamp(24px, 7cqw, 48px);\n  font-weight: 760;\n  line-height: 1.25;\n  font-variant-numeric: tabular-nums;\n  overflow: hidden;\n}\n.smlee-number-value > span {\n  display: inline-flex;\n}\n.smlee-number-value [data-changing=\"true\"] {\n  animation: smlee-number-value-move 210ms ease-out;\n}\n@keyframes smlee-number-value-move {\n  from {\n    transform: translateY(100%);\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/number-value/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/number-value/index.ts",
+      "content": "export { NumberDisplay } from \"./source\"\nexport type { NumberDisplayProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/number-value/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "number-value",
+    "sample": "number-value",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "NumberDisplay"
+  },
+  "docs": "https://smlee.info/components/view/number-value",
+  "categories": [
+    "숫자와 데이터"
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-base-kbd",
+  "title": "SMLEE kbd",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "shadcn/ui를 바탕으로 만든 공통 요소예요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/primitives/kbd.tsx",
+      "content": "// Adapted from src/components/ui/kbd.tsx\nimport { cn } from \"@/lib/utils\"\n\nfunction Kbd({ className, ...props }: React.ComponentProps<\"kbd\">) {\n  return (\n    <kbd data-slot=\"kbd\" className={cn(\"smlee-key\", className)} {...props} />\n  )\n}\n\nfunction KbdGroup({ className, ...props }: React.ComponentProps<\"kbd\">) {\n  return (\n    <kbd\n      data-slot=\"kbd-group\"\n      className={cn(\"smlee-key-group\", className)}\n      {...props}\n    />\n  )\n}\n\nexport { Kbd, KbdGroup }\n",
+      "type": "registry:file",
+      "target": "@features/smlee/primitives/kbd.tsx"
+    }
+  ],
+  "type": "registry:lib"
+}

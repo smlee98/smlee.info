@@ -1,23 +1,16 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "sml-loading",
+  "title": "Loader",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "description": "준비 중인 영역과 완료 상태 연결",
   "registryDependencies": [
-    "https://smlee.info/r/chat-format.json",
-    "https://smlee.info/r/sml-button.json",
-    "https://smlee.info/r/sml-skeleton.json",
-    "https://smlee.info/r/spinner.json"
+    "https://smlee.info/r/demo-loader.json"
   ],
-  "files": [
-    {
-      "path": "src/components/sml/loading.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\nimport { RefreshCw } from \"lucide-react\"\n\nimport { Loader } from \"@/components/ui/chat-format\"\nimport { Spinner } from \"@/components/ui/spinner\"\nimport { Button } from \"@/components/sml/button\"\nimport { Skeleton } from \"@/components/sml/skeleton\"\n\nconst variants = [\n  [\"ring\", \"링\"],\n  [\"dots\", \"점\"],\n  [\"radial\", \"방사형\"],\n  [\"search\", \"검색\"],\n  [\"pulse\", \"펄스\"],\n  [\"skeleton\", \"스켈레톤\"],\n] as const\nexport function Waiting({\n  initial = \"article\",\n  delay,\n}: {\n  initial?: \"article\" | \"short\" | \"answer\" | \"style\"\n  delay?: number\n} = {}) {\n  const [busy, setBusy] = useState(false)\n  const [waiting, setWaiting] = useState(false)\n  const [ready, setReady] = useState(false)\n  const [variant, setVariant] = useState<(typeof variants)[number][0]>(\"dots\")\n  const duration =\n    delay ?? (initial === \"short\" ? 700 : initial === \"article\" ? 1250 : 1750)\n  useEffect(() => {\n    if (!busy) return\n    const reveal = setTimeout(() => setWaiting(true), 160)\n    const done = setTimeout(() => {\n      setReady(true)\n      setBusy(false)\n      setWaiting(false)\n    }, duration)\n    return () => {\n      clearTimeout(done)\n      clearTimeout(reveal)\n    }\n  }, [busy, duration])\n  return (\n    <div className=\"grid w-full max-w-72 gap-3\">\n      <strong className=\"text-lg\">\n        {initial === \"short\"\n          ? \"받은 편지함\"\n          : initial === \"article\"\n            ? \"오늘의 소식\"\n            : \"답변 준비\"}\n      </strong>\n      <p className=\"text-sm\">\n        {initial === \"short\"\n          ? \"팀에서 온 메일\"\n          : initial === \"article\"\n            ? \"오늘 오후 2시에 회의가 있어요.\"\n            : \"회의에서 정한 일을 알려 주세요.\"}\n      </p>\n      <div aria-busy={busy} className=\"grid min-h-14 content-center gap-2\">\n        {waiting && initial === \"article\" && duration >= 950 ? (\n          <>\n            <Skeleton className=\"h-3 w-full\" />\n            <Skeleton className=\"h-3 w-3/4\" />\n          </>\n        ) : waiting && (initial === \"short\" || initial === \"article\") ? (\n          <span className=\"flex items-center gap-2 text-sm\">\n            <Spinner aria-hidden />\n            {initial === \"short\"\n              ? \"받은 편지함을 확인하고 있어요.\"\n              : \"내용을 불러오고 있어요.\"}\n          </span>\n        ) : initial === \"style\" ? (\n          <Loader\n            active={waiting}\n            variant={variant}\n            label={waiting ? \"작업 중\" : \"정지된 로더 예시\"}\n          />\n        ) : waiting ? (\n          <span className=\"flex items-center gap-2 text-sm\">\n            <Loader variant={variant} active label=\"답변을 준비하고 있어요\" />\n            <span role=\"status\">답변을 기다리고 있어요.</span>\n          </span>\n        ) : (\n          <p role=\"status\" className=\"text-sm text-muted-foreground\">\n            {ready\n              ? initial === \"short\"\n                ? \"새 메일이 없어요.\"\n                : initial === \"article\"\n                  ? \"세 번째 회의실에서 만나요.\"\n                  : \"필요한 내용부터 정리했어요.\"\n              : \"\"}\n          </p>\n        )}\n      </div>\n      <div className=\"flex flex-wrap gap-2\">\n        {initial === \"style\" && (\n          <select\n            aria-label=\"로더 모양\"\n            className=\"h-11 rounded-xl bg-muted px-2 text-sm\"\n            value={variant}\n            onChange={(e) => {\n              const selected = variants.find(([v]) => v === e.target.value)\n              if (selected) setVariant(selected[0])\n            }}\n          >\n            {variants.map(([id, label]) => (\n              <option key={id} value={id}>\n                {label}\n              </option>\n            ))}\n          </select>\n        )}\n        <Button\n          variant=\"secondary\"\n          data-preview-playing={busy ? \"\" : undefined}\n          onClick={() => {\n            setBusy(!busy)\n            setWaiting(false)\n          }}\n        >\n          {busy ? (\n            initial === \"style\" ? (\n              \"정지\"\n            ) : (\n              \"응답 중지\"\n            )\n          ) : initial === \"style\" ? (\n            \"시연 시작\"\n          ) : initial === \"short\" ? (\n            <>\n              <RefreshCw />\n              새로고침\n            </>\n          ) : initial === \"article\" ? (\n            \"다시 불러오기\"\n          ) : (\n            \"응답 시연\"\n          )}\n        </Button>\n      </div>\n    </div>\n  )\n}\n",
-      "type": "registry:ui",
-      "target": "@components/sml/loading.tsx"
-    }
-  ],
-  "type": "registry:ui"
+  "files": [],
+  "meta": {
+    "replacement": "demo-loader"
+  },
+  "docs": "https://smlee.info/components/view/loader",
+  "type": "registry:block"
 }

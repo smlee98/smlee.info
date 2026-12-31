@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-bar-chart",
+  "title": "BarChart",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "항목별 크기와 증감 방향을 비교해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/bar-chart/source.tsx",
+      "content": "// Adapted from src/components/ui/chart.tsx\n\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\n\nimport type { BarChartProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function chartNumber(value: number | null | undefined) {\n  return typeof value === \"number\" && Number.isFinite(value) ? value : null\n}\n\nexport function BarMark({\n  value,\n  orientation,\n  max,\n}: Pick<BarChartProps, \"orientation\"> & { value: number | null; max: number }) {\n  const vertical = orientation === \"vertical\"\n  const v = chartNumber(value)\n  const layer = (sample: number) => ({ base: 0, end: sample })\n  const y = (sample: number) => 50 - (sample * 50) / max\n  const bar = v === null ? null : layer(v)\n  if (!bar || bar.end === bar.base) return null\n\n  const start = Math.min(y(bar.base), y(bar.end))\n  const size = Math.abs(y(bar.end) - y(bar.base))\n  return (\n    <svg\n      aria-hidden=\"true\"\n      viewBox=\"0 0 100 100\"\n      preserveAspectRatio=\"none\"\n      width=\"100%\"\n      height=\"100%\"\n    >\n      <rect\n        x={vertical ? 0 : 100 - start - size}\n        y={vertical ? start : 0}\n        width={vertical ? 100 : size}\n        height={vertical ? size : 100}\n        fill={\n          bar.end < 0\n            ? \"var(--smlee-status-error)\"\n            : \"var(--smlee-action-primary)\"\n        }\n      />\n    </svg>\n  )\n}\n\nexport function BarChart({ items, orientation, onPick }: BarChartProps) {\n  const [index, set] = useState(0),\n    max = Math.max(1, ...items.map((x) => Math.abs(x.value ?? 0)))\n  return (\n    <div className=\"smlee-bar-chart\" data-direction={orientation}>\n      {items.map(({ label, value }, i) => (\n        <ControlButton\n          variant=\"plain\"\n          key={label}\n          aria-pressed={index === i}\n          onClick={() => {\n            set(i)\n            onPick(i)\n          }}\n        >\n          <span>{label}</span>\n          <span className=\"smlee-bar-chart-bar\">\n            <BarMark value={value} orientation={orientation} max={max} />\n          </span>\n          <b>{value === null ? \"값 없음\" : (value > 0 ? \"+\" : \"\") + value}</b>\n        </ControlButton>\n      ))}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/bar-chart/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/bar-chart/props.ts",
+      "content": "export type BarChartProps = {\n  items: { label: string; value: number | null }[]\n  orientation: \"horizontal\" | \"vertical\"\n  onPick: (index: number) => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/bar-chart/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/bar-chart/style.css",
+      "content": ".smlee-bar-chart {\n  display: grid;\n  gap: 8px;\n}\n.smlee-bar-chart button {\n  display: grid;\n  grid-template-columns: minmax(42px, 1fr) minmax(36px, 5fr) minmax(54px, 1fr);\n  padding: 8px;\n  border-radius: 10px;\n  align-items: center;\n  gap: 8px;\n  border: 0;\n  background: none;\n  min-height: 48px;\n  text-align: left;\n  font-variant-numeric: tabular-nums;\n}\n.smlee-bar-chart b {\n  font-size: 14px;\n  text-align: right;\n}\n.smlee-bar-chart button:not([aria-pressed=\"true\"]):hover {\n  background: var(--smlee-surface-quiet);\n}\n.smlee-bar-chart-bar svg {\n  display: block;\n}\n.smlee-bar-chart-bar {\n  height: 22px;\n  position: relative;\n  background: linear-gradient(\n    to right,\n    transparent calc(50% - 1px),\n    var(--smlee-border-input) 50%,\n    transparent calc(50% + 1px)\n  );\n}\n.smlee-bar-chart button[aria-pressed=\"true\"] {\n  background: var(--smlee-action-selected);\n}\n.smlee-bar-chart[data-direction=\"vertical\"] {\n  display: flex;\n}\n.smlee-bar-chart[data-direction=\"vertical\"] button {\n  display: flex;\n  flex-direction: column;\n  flex: 1;\n  min-width: 0;\n}\n.smlee-bar-chart[data-direction=\"vertical\"] .smlee-bar-chart-bar {\n  height: 180px;\n  width: 22px;\n  background: linear-gradient(\n    transparent 49%,\n    var(--smlee-border-input) 50%,\n    transparent 51%\n  );\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/bar-chart/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/bar-chart/index.ts",
+      "content": "export { BarChart } from \"./source\"\nexport type { BarChartProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/bar-chart/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "bar-chart",
+    "sample": "bar-chart",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "BarChart"
+  },
+  "docs": "https://smlee.info/components/view/bar-chart",
+  "categories": [
+    "숫자와 데이터"
+  ],
+  "type": "registry:component"
+}

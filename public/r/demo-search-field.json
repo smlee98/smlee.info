@@ -3,297 +3,35 @@
   "name": "demo-search-field",
   "title": "SearchField",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "description": "검색어로 목록을 좁히고 원래 목록으로 돌아가요.",
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/input-group.json"
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-search-field.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/search-field.tsx",
-      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { Search, X } from \"lucide-react\"\n\nimport {\n  InputGroup,\n  InputGroupAddon,\n  InputGroupButton,\n  InputGroupInput,\n} from \"@/components/ui/input-group\"\n\nexport default function Example() {\n  const [search, setSearch] = useState(\"\")\n  const [query, setQuery] = useState(\"\")\n  const composing = useRef(false)\n  const input = useRef<HTMLInputElement>(null)\n  const items = [\n    \"Button\",\n    \"Toggle\",\n    \"Checkbox\",\n    \"RadioGroup\",\n    \"Switch\",\n    \"Slider\",\n    \"Rating\",\n    \"Input\",\n    \"DatePicker\",\n    \"Calendar\",\n    \"BottomTab\",\n    \"Segment\",\n    \"Tabs\",\n    \"Command\",\n  ]\n  const term = query.trim().normalize().toLowerCase()\n  const filtered = items.filter((item) => item.toLowerCase().includes(term))\n  return (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <InputGroup className=\"h-12 max-w-64\">\n        <InputGroupInput\n          ref={input}\n          type=\"search\"\n          aria-label=\"작업 검색\"\n          placeholder=\"예제 이름 검색\"\n          value={search}\n          onCompositionStart={() => {\n            composing.current = true\n          }}\n          onCompositionEnd={(event) => {\n            composing.current = false\n            setQuery(event.currentTarget.value)\n          }}\n          onChange={(event) => {\n            setSearch(event.currentTarget.value)\n            if (!composing.current) setQuery(event.currentTarget.value)\n          }}\n          className=\"[&::-webkit-search-cancel-button]:hidden\"\n        />\n        <InputGroupAddon>\n          <Search aria-hidden />\n        </InputGroupAddon>\n        <InputGroupAddon align=\"inline-end\">\n          {search && (\n            <InputGroupButton\n              type=\"button\"\n              className=\"size-11 rounded-full focus-visible:outline-offset-0 focus-visible:ring-inset\"\n              onClick={() => {\n                setSearch(\"\")\n                setQuery(\"\")\n                composing.current = false\n                input.current?.focus()\n              }}\n              aria-label=\"검색어 지우기\"\n            >\n              <X />\n            </InputGroupButton>\n          )}\n        </InputGroupAddon>\n      </InputGroup>\n      <p\n        role=\"status\"\n        className=\"px-2 text-xs font-medium text-muted-foreground tabular-nums\"\n      >\n        {filtered.length\n          ? (query.trim() ? \"검색 결과 \" : \"전체 예제 \") +\n            filtered.length +\n            \"개\"\n          : \"검색 결과가 없어요.\"}\n      </p>\n      <ul\n        aria-label=\"검색 결과\"\n        className=\"grid h-28 content-start overflow-y-auto overscroll-contain text-[15px]\"\n      >\n        {filtered.map((item) => {\n          const i = item.toLowerCase().indexOf(term)\n          return (\n            <li key={item} className=\"flex items-center gap-2 px-2 py-1.5\">\n              <span\n                aria-hidden\n                className=\"grid size-7 place-items-center rounded-lg bg-muted text-[13px]\"\n              >\n                {item[0]}\n              </span>\n              <span>\n                {item.slice(0, i)}\n                <mark className=\"rounded bg-(--ui-action,var(--primary))/15 text-foreground\">\n                  {item.slice(i, i + term.length)}\n                </mark>\n                {item.slice(i + term.length)}\n              </span>\n            </li>\n          )\n        })}\n      </ul>\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/search-field.tsx"
+      "path": "src/registry/transformed/smlee/demo-search-field.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/search-field\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"search-field\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/search-field.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/search-field.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { SearchField } from \"@/features/smlee/components/search-field\"\n\nconst records = [\n  [\"밤의 강\", \"재즈\"],\n  [\"해변에서\", \"포크\"],\n  [\"새벽 산책\", \"재즈\"],\n  [\"오후 연습\", \"클래식\"],\n  [\"작은 정원\", \"포크\"],\n]\nexport default function Example() {\n  const [value, setValue] = useState(\"\"),\n    [query, setQuery] = useState(\"\")\n  const results = records.filter((row) => row.join(\" \").includes(query.trim()))\n  return (\n    <div className=\"smlee-search-field-library\">\n      <SearchField\n        label=\"소장 음반\"\n        value={value}\n        onChange={setValue}\n        onSearch={setQuery}\n        count={results.length}\n      />\n      <ul>\n        {results.map(([title, genre]) => (\n          <li key={title}>\n            {title}\n            <small>{genre}</small>\n          </li>\n        ))}\n      </ul>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/search-field.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/ui/input-group",
-        "name": "InputGroup",
-        "props": [
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/ui/input-group",
-        "name": "InputGroupInput",
-        "props": [
-          "ref",
-          "type",
-          "aria-label",
-          "placeholder",
-          "value",
-          "onCompositionStart",
-          "onCompositionEnd",
-          "onChange",
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/ui/input-group",
-        "name": "InputGroupAddon",
-        "props": [
-          "align"
-        ]
-      },
-      {
-        "path": "@/components/ui/input-group",
-        "name": "InputGroupButton",
-        "props": [
-          "type",
-          "className",
-          "onClick",
-          "aria-label"
-        ]
-      }
-    ],
-    "api": [
-      {
-        "name": "InputGroup",
-        "path": "@/components/ui/input-group",
-        "fields": [
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "InputGroupInput",
-        "path": "@/components/ui/input-group",
-        "fields": [
-          {
-            "name": "checked",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "max",
-            "type": "string | number",
-            "optional": true
-          },
-          {
-            "name": "min",
-            "type": "string | number",
-            "optional": true
-          },
-          {
-            "name": "multiple",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "name",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "placeholder",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "readOnly",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "required",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "size",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "step",
-            "type": "string | number",
-            "optional": true
-          },
-          {
-            "name": "value",
-            "type": "string | number | readonly string[]",
-            "optional": true
-          },
-          {
-            "name": "onChange",
-            "type": "React.ChangeEventHandler<HTMLInputElement, HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "defaultChecked",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "defaultValue",
-            "type": "string | number | readonly string[]",
-            "optional": true
-          },
-          {
-            "name": "onCompositionEnd",
-            "type": "React.CompositionEventHandler<HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "onCompositionStart",
-            "type": "React.CompositionEventHandler<HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "React.HTMLInputTypeAttribute",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLInputElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "InputGroupAddon",
-        "path": "@/components/ui/input-group",
-        "fields": [
-          {
-            "name": "align",
-            "type": "\"inline-start\" | \"inline-end\" | \"block-start\" | \"block-end\" | null",
-            "optional": true,
-            "defaultValue": "\"inline-start\""
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "InputGroupButton",
-        "path": "@/components/ui/input-group",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"ghost\""
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true,
-            "defaultValue": "\"button\""
-          },
-          {
-            "name": "size",
-            "type": "\"xs\" | \"sm\" | \"icon-xs\" | \"icon-sm\" | null",
-            "optional": true,
-            "defaultValue": "\"xs\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "search-field",
+    "sample": "search-field",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/search-field",
+  "categories": [
+    "입력과 편집"
+  ],
   "type": "registry:block"
 }

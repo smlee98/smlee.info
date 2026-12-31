@@ -1,0 +1,57 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-modal",
+  "title": "Dialog",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "편집을 끝내거나 삭제 여부를 결정해요.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/modal/source.tsx",
+      "content": "// Adapted from src/components/ui/dialog.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { useState } from \"react\"\nimport { Dialog as DialogPrimitive } from \"radix-ui\"\n\nimport { ActionButton as Action } from \"@/features/smlee/components/button\"\n\nimport {\n  AlertDialog,\n  AlertDialogCancel,\n  AlertDialogContent,\n  AlertDialogDescription,\n  AlertDialogTitle,\n} from \"./alert-dialog\"\nimport type { DialogProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction DialogRoot({\n  ...props\n}: React.ComponentProps<typeof DialogPrimitive.Root>) {\n  return <DialogPrimitive.Root data-slot=\"dialog\" {...props} />\n}\n\nfunction DialogOverlay({\n  className,\n\n  ...props\n}: React.ComponentProps<typeof DialogPrimitive.Overlay> & {\n  variant?: \"opaque\" | \"blur\" | \"transparent\"\n}) {\n  return (\n    <DialogPrimitive.Overlay\n      data-slot=\"dialog-overlay\"\n      className={className ?? \"smlee-modal-overlay\"}\n\n      {...props}\n    />\n  )\n}\n\nfunction DialogContent({\n  className,\n  children,\n  showOverlay = true,\n  overlayVariant,\n  ...props\n}: React.ComponentProps<typeof DialogPrimitive.Content> & {\n  showOverlay?: boolean\n  overlayVariant?: React.ComponentProps<typeof DialogOverlay>[\"variant\"]\n}) {\n  return (\n    <>\n      {showOverlay && <DialogOverlay variant={overlayVariant} />}\n      <DialogPrimitive.Content\n        data-slot=\"dialog-content\"\n        className={className}\n        {...props}\n      >\n        {children}\n      </DialogPrimitive.Content>\n    </>\n  )\n}\n\nfunction DialogTitle({\n  className,\n  ...props\n}: React.ComponentProps<typeof DialogPrimitive.Title>) {\n  return (\n    <DialogPrimitive.Title\n      data-slot=\"dialog-title\"\n      className={className}\n      {...props}\n    />\n  )\n}\n\nexport { DialogRoot, DialogContent, DialogTitle }\n\nexport function Dialog({\n  open,\n  title,\n  children,\n  destructive,\n  onConfirm,\n  onClose,\n}: DialogProps) {\n  const [working, setWorking] = useState(false),\n    [error, setError] = useState(false)\n  async function save() {\n    setError(false)\n    setWorking(true)\n    try {\n      await onConfirm()\n      onClose()\n    } catch {\n      setError(true)\n    } finally {\n      setWorking(false)\n    }\n  }\n  const Root = destructive ? AlertDialog : DialogRoot,\n    Content = destructive ? AlertDialogContent : DialogContent,\n    Title = destructive ? AlertDialogTitle : DialogTitle\n  const cancel = (\n    <Action\n      disabled={working}\n      variant=\"secondary\"\n      onClick={destructive ? undefined : onClose}\n    >\n      취소\n    </Action>\n  )\n  return (\n    <Root\n      open={open}\n      onOpenChange={(v) => {\n        if (!v && !working) onClose()\n      }}\n    >\n      <Content\n        className=\"smlee-modal\"\n        aria-describedby={undefined}\n        onEscapeKeyDown={(e) => {\n          if (working) e.preventDefault()\n        }}\n      >\n        <Title className=\"smlee-title\">{title}</Title>\n        <div className=\"smlee-modal-body\">\n          {destructive ? (\n            <AlertDialogDescription asChild>\n              <div>{children}</div>\n            </AlertDialogDescription>\n          ) : (\n            children\n          )}\n          {error && (\n            <p role=\"alert\" className=\"smlee-error\">\n              저장하지 못했어요. 다시 시도해 주세요.\n            </p>\n          )}\n        </div>\n        <footer>\n          {destructive ? (\n            <AlertDialogCancel>{cancel}</AlertDialogCancel>\n          ) : (\n            cancel\n          )}\n          <Action variant=\"default\" disabled={working} onClick={save}>\n            {working ? \"처리 중\" : destructive ? \"삭제하기\" : \"저장하기\"}\n          </Action>\n        </footer>\n      </Content>\n    </Root>\n  )\n}\n\nexport function Layer({\n  title,\n  children,\n  onClose,\n  className,\n}: {\n  title: string\n  children: React.ReactNode\n  onClose: () => void\n  className?: string\n}) {\n  const trigger = React.useRef<HTMLElement | null>(null)\n  return (\n    <DialogRoot\n      open\n      onOpenChange={(open) => {\n        if (!open) onClose()\n      }}\n    >\n      <DialogContent\n        className={[\"smlee-layer\", className].filter(Boolean).join(\" \")}\n        aria-describedby={undefined}\n        onOpenAutoFocus={() => {\n          if (document.activeElement instanceof HTMLElement)\n            trigger.current = document.activeElement\n        }}\n        onCloseAutoFocus={(event) => {\n          if (!trigger.current?.isConnected) return\n          event.preventDefault()\n          trigger.current.focus({ preventScroll: true })\n        }}\n      >\n        <DialogTitle className=\"smlee-layer-title\">{title}</DialogTitle>\n        <div>{children}</div>\n      </DialogContent>\n    </DialogRoot>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/modal/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/modal/alert-dialog.tsx",
+      "content": "// Adapted from src/components/ui/alert-dialog.tsx\n\"use client\"\n\nimport type { ComponentProps } from \"react\"\nimport { AlertDialog as Primitive } from \"radix-ui\"\n\nconst AlertDialog = Primitive.Root\n\nfunction AlertDialogOverlay({\n  className,\n  ...props\n}: ComponentProps<typeof Primitive.Overlay>) {\n  return (\n    <Primitive.Overlay\n      data-slot=\"dialog-overlay\"\n      className={className ?? \"smlee-modal-overlay\"}\n\n      {...props}\n    />\n  )\n}\n\nfunction AlertDialogContent({\n  className,\n  ...props\n}: ComponentProps<typeof Primitive.Content>) {\n  return (\n    <>\n      <AlertDialogOverlay />\n      <Primitive.Content\n        data-slot=\"dialog-content\"\n\n        className={className}\n        {...props}\n      />\n    </>\n  )\n}\n\nfunction AlertDialogTitle({\n  className,\n  ...props\n}: ComponentProps<typeof Primitive.Title>) {\n  return <Primitive.Title className={className} {...props} />\n}\n\nfunction AlertDialogDescription({\n  className,\n  ...props\n}: ComponentProps<typeof Primitive.Description>) {\n  return <Primitive.Description className={className} {...props} />\n}\n\nfunction AlertDialogCancel({\n  children,\n  ...props\n}: ComponentProps<typeof Primitive.Cancel>) {\n  return (\n    <Primitive.Cancel {...props} asChild>\n      {children}\n    </Primitive.Cancel>\n  )\n}\n\nexport {\n  AlertDialog,\n  AlertDialogContent,\n  AlertDialogTitle,\n  AlertDialogDescription,\n  AlertDialogCancel,\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/modal/alert-dialog.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/modal/props.ts",
+      "content": "import type { ReactNode } from \"react\"\n\nexport type DialogProps = {\n  open: boolean\n  title: string\n  children: ReactNode\n  destructive?: boolean\n  onConfirm: () => Promise<void>\n  onClose: () => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/modal/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/modal/style.css",
+      "content": ".smlee-modal {\n  position: fixed;\n  z-index: 100;\n  inset: 50% auto auto 50%;\n  transform: translate(-50%, -50%);\n  margin: 0;\n  color: var(--smlee-text-primary);\n  background: var(--smlee-surface-base);\n  border: 0;\n  padding: 22px;\n  width: min(420px, calc(100% - 28px));\n  border-radius: var(--smlee-radius-panel);\n  box-shadow: var(--smlee-shadow-dialog);\n  max-height: 85dvh;\n}\n.smlee-modal[data-state=\"open\"] {\n  display: grid;\n  gap: 22px;\n  grid-template-rows: auto minmax(0, 1fr) auto;\n}\n.smlee-modal-overlay {\n  position: fixed;\n  inset: 0;\n  z-index: 99;\n  background: var(--smlee-overlay-scrim);\n  opacity: 0.46;\n}\n.smlee-modal-body {\n  overflow: auto;\n  padding: 4px;\n}\n.smlee-modal footer {\n  display: flex;\n  justify-content: flex-end;\n  gap: 8px;\n}\n.smlee-modal footer button {\n  min-height: 54px;\n}\n@media (width<480px) {\n  .smlee-modal footer {\n    flex-direction: column-reverse;\n  }\n}\n\n.smlee-layer {\n  position: fixed;\n  z-index: 100;\n  inset: 50% auto auto 50%;\n  transform: translate(-50%, -50%);\n}\n.smlee-layer-title {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/modal/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/modal/index.ts",
+      "content": "export { Dialog, Layer } from \"./source\"\nexport type { DialogProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/modal/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "modal",
+    "sample": "modal",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Dialog"
+  },
+  "docs": "https://smlee.info/components/view/modal",
+  "categories": [
+    "오버레이와 피드백"
+  ],
+  "type": "registry:component"
+}

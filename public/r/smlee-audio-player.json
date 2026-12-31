@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-audio-player",
+  "title": "AudioPlayer",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "녹음을 듣고 특정 시점으로 이동해요.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/audio-player/source.tsx",
+      "content": "// Adapted from src/components/ui/audio-player.tsx\n\"use client\"\n\nimport {\n  useEffect,\n  useId,\n  useMemo,\n  useRef,\n  useState,\n  type ComponentProps,\n} from \"react\"\nimport { Pause, Play } from \"lucide-react\"\n\nimport { ActionButton as Action } from \"@/features/smlee/components/button\"\n\nimport type { AudioPlayerProps } from \"./props\"\n\nimport \"./style.css\"\n\nconst clamp = (value: number, min: number, max: number) =>\n  Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : min\nfunction formatTime(seconds: number) {\n  const n = Math.floor(clamp(seconds, 0, Number.MAX_SAFE_INTEGER))\n  return Math.floor(n / 60) + \":\" + String(n % 60).padStart(2, \"0\")\n}\ntype WaveformProps = {\n  samples: readonly number[]\n  value?: number\n  max?: number\n  onSeek?: (time: number) => void\n  label?: string\n  formatValue?: (value: number) => string\n  step?: number\n}\nfunction Waveform({\n  samples,\n  value = 0,\n  max = 1,\n  onSeek,\n  step = 0.01,\n  label = \"재생 위치\",\n  formatValue = formatTime,\n  className,\n  ...props\n}: ComponentProps<\"div\"> & WaveformProps) {\n  const range = Number.isFinite(max) && max > 0 ? max : 0\n  const position = clamp(value, 0, range)\n  const played = range ? position / range : 0\n  const n = Math.min(samples.length, 160)\n  const cursor = played * n * 3\n  // Do not round the playhead to a seek step during continuous playback.\n  const increment = Number.isFinite(step) && step > 0 ? step : 0.01\n  const clip = useId()\n  const [preview, setPreview] = useState<number>()\n  const path = useMemo(\n    () =>\n      Array.from({ length: n }, (_, i) => {\n        const intensity = clamp(\n          samples[Math.floor((i * samples.length) / n)],\n          0,\n          1\n        )\n        const h = 1.5 + intensity * 20\n        return (\n          \"M\" +\n          (i * 3 + 1.5) +\n          \" \" +\n          ((24 - h) / 2).toFixed(2) +\n          \"v\" +\n          h.toFixed(2)\n        )\n      }).join(\" \"),\n    [samples, n]\n  )\n  return (\n    <div className={className} data-slot=\"waveform\" dir=\"ltr\" {...props}>\n      {n ? (\n        <svg\n          aria-hidden=\"true\"\n\n          viewBox={\"0 0 \" + n * 3 + \" 24\"}\n          preserveAspectRatio=\"none\"\n        >\n          <defs>\n            <clipPath id={clip}>\n              <rect x=\"0\" y=\"0\" width={cursor} height=\"24\" />\n            </clipPath>\n          </defs>\n          <path\n            d={path}\n\n            strokeWidth=\"1.55\"\n            strokeLinecap=\"round\"\n          />\n          <path\n            d={path}\n            clipPath={\"url(#\" + clip + \")\"}\n\n            strokeWidth=\"1.55\"\n            strokeLinecap=\"round\"\n          />\n          {range > 0 && (\n            <line\n              data-slot=\"waveform-playhead\"\n              x1={cursor}\n              x2={cursor}\n              y1=\"-2\"\n              y2=\"26\"\n              vectorEffect=\"non-scaling-stroke\"\n              strokeWidth=\"2\"\n              strokeLinecap=\"round\"\n            />\n          )}\n        </svg>\n      ) : (\n        <span aria-hidden=\"true\" />\n      )}\n      {onSeek && preview !== undefined && range > 0 && (\n        <span\n          data-slot=\"seek-preview\"\n          aria-hidden\n\n          style={{\n            left: \"clamp(1.25rem,\" + 100 * preview + \"%,100% - 1.25rem)\",\n          }}\n        >\n          {formatValue(range * preview)}\n        </span>\n      )}\n      {onSeek && (\n        <input\n          type=\"range\"\n          aria-label={label}\n          aria-valuetext={formatValue(position)}\n          value={position}\n          min={0}\n          max={range || 1}\n          step=\"any\"\n          disabled={!range}\n          onPointerMove={(e) => {\n            const box = e.currentTarget.getBoundingClientRect()\n            setPreview(clamp((e.clientX - box.left) / box.width, 0, 1))\n          }}\n          onPointerLeave={() => setPreview(undefined)}\n          onPointerCancel={() => setPreview(undefined)}\n          onPointerUp={(e) => {\n            if (e.pointerType === \"touch\") setPreview(undefined)\n          }}\n          onKeyDown={(event) => {\n            setPreview(undefined)\n            if (event.altKey || event.ctrlKey || event.metaKey) return\n            const direction =\n              event.key === \"ArrowRight\" || event.key === \"ArrowUp\"\n                ? 1\n                : event.key === \"ArrowLeft\" || event.key === \"ArrowDown\"\n                  ? -1\n                  : 0\n            if (!direction) return\n            event.preventDefault()\n            onSeek(clamp(position + direction * increment, 0, range))\n          }}\n          onBlur={() => setPreview(undefined)}\n          onChange={(e) => {\n            const value = e.currentTarget.valueAsNumber\n            onSeek(\n              value >= range\n                ? range\n                : clamp(Math.round(value / increment) * increment, 0, range)\n            )\n          }}\n        />\n      )}\n    </div>\n  )\n}\nexport { Waveform, formatTime }\n\nexport function AudioPlayer({\n  src,\n  duration,\n  position,\n  peaks,\n  playing,\n  onToggle,\n  onSeek,\n}: AudioPlayerProps) {\n  const audio = useRef<HTMLAudioElement>(null)\n  useEffect(() => {\n    const el = audio.current\n    if (!el) return\n    if (playing) void el.play().catch(() => {})\n    else el.pause()\n  }, [playing, src])\n  useEffect(() => {\n    if (audio.current && Math.abs(audio.current.currentTime - position) > 0.25)\n      audio.current.currentTime = position\n  }, [position, src])\n  return (\n    <div className=\"smlee-audio-player\">\n      {src && (\n        <audio\n          ref={audio}\n          src={src}\n          onLoadedMetadata={(e) => {\n            e.currentTarget.currentTime = position\n          }}\n          onTimeUpdate={(e) => onSeek(e.currentTarget.currentTime)}\n          onEnded={onToggle}\n        />\n      )}\n      <Action\n        variant=\"icon\"\n        aria-label={playing ? \"일시정지\" : \"재생\"}\n        onClick={onToggle}\n      >\n        {playing ? <Pause /> : <Play />}\n      </Action>\n      <Waveform\n        className=\"smlee-audio-player-track\"\n        samples={peaks}\n        value={position}\n        max={duration}\n        step={5}\n        onSeek={onSeek}\n      />\n      <span>\n        {formatTime(position)} / {formatTime(duration)}\n      </span>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/audio-player/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/audio-player/props.ts",
+      "content": "export type AudioPlayerProps = {\n  src: string\n  duration: number\n  position: number\n  peaks: number[]\n  playing: boolean\n  onToggle: () => void\n  onSeek: (seconds: number) => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/audio-player/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/audio-player/style.css",
+      "content": ".smlee-audio-player {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  flex-wrap: wrap;\n  font-variant-numeric: tabular-nums;\n}\n.smlee-audio-player-track {\n  position: relative;\n  flex: 1;\n  min-width: 120px;\n}\n.smlee-audio-player-track div {\n  display: flex;\n  align-items: center;\n  gap: 2px;\n  height: 48px;\n}\n.smlee-audio-player-track i {\n  flex: 1;\n  min-height: 2px;\n  border-radius: 4px;\n}\n.smlee-audio-player-track input {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  margin: 0;\n  opacity: 0;\n  cursor: pointer;\n}\n.smlee-audio-player-track:focus-within {\n  outline: 2px solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n@container (width<480px) {\n  .smlee-audio-player > span {\n    width: 100%;\n    text-align: right;\n  }\n}\n\n.smlee-audio-player-track {\n  height: 48px;\n  display: flex;\n  align-items: center;\n}\n.smlee-audio-player-track svg {\n  width: 100%;\n  height: 36px;\n  overflow: visible;\n}\n.smlee-audio-player-track path {\n  stroke: var(--smlee-border-input);\n}\n.smlee-audio-player-track :is(line, path[clip-path]) {\n  stroke: var(--smlee-action-primary);\n}\n.smlee-audio-player-track [data-slot=\"seek-preview\"] {\n  position: absolute;\n  top: -21px;\n  transform: translateX(-50%);\n  padding-inline: 6px;\n  background: var(--smlee-surface-base);\n  color: var(--smlee-text-primary);\n  font-size: 13px;\n  pointer-events: none;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/audio-player/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/audio-player/index.ts",
+      "content": "export { AudioPlayer } from \"./source\"\nexport type { AudioPlayerProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/audio-player/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "audio-player",
+    "sample": "audio-player",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "AudioPlayer"
+  },
+  "docs": "https://smlee.info/components/view/audio-player",
+  "categories": [
+    "대화와 미디어"
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-kpi",
+  "title": "KPI",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "기간별 성과와 개선 방향을 비교해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/kpi/source.tsx",
+      "content": "// Adapted from src/components/ui/card.tsx\n\"use client\"\n\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nimport type { KPIProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction Card({\n  className,\n  size = \"default\",\n  ...props\n}: React.ComponentProps<\"section\"> & { size?: \"default\" | \"sm\" }) {\n  return (\n    <section\n      data-slot=\"card\"\n      data-size={size}\n      className={cn(className)}\n      {...props}\n    />\n  )\n}\n\nfunction CardTitle({ className, ...props }: React.ComponentProps<\"span\">) {\n  return <span data-slot=\"card-title\" className={cn(className)} {...props} />\n}\n\nexport { Card, CardTitle }\n\nexport function KPI({\n  label,\n  value,\n  previous,\n  unit,\n  better,\n  period,\n}: KPIProps) {\n  const diff = value - previous,\n    improved = better === \"up\" ? diff > 0 : diff < 0\n  return (\n    <Card className=\"smlee-kpi\">\n      <CardTitle>{label}</CardTitle>\n      <strong>\n        {value.toLocaleString(\"ko-KR\")}\n        {unit}\n      </strong>\n      <span>\n        {period} 대비{\" \"}\n        <b data-good={improved}>\n          {diff === 0\n            ? \"변동 없음\"\n            : Math.abs(diff) +\n              unit +\n              (diff > 0 ? \" 증가\" : \" 감소\") +\n              \" · \" +\n              (improved ? \"개선\" : \"악화\")}\n        </b>\n      </span>\n    </Card>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/kpi/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/kpi/props.ts",
+      "content": "export type KPIProps = {\n  label: string\n  value: number\n  previous: number\n  unit: string\n  better: \"up\" | \"down\"\n  period: string\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/kpi/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/kpi/style.css",
+      "content": ".smlee-kpi {\n  display: grid;\n  gap: 8px;\n  font-variant-numeric: tabular-nums;\n}\n.smlee-kpi strong {\n  font-size: 32px;\n  line-height: 42px;\n}\n.smlee-kpi span {\n  color: var(--smlee-text-secondary);\n}\n.smlee-kpi b {\n  color: var(--smlee-status-error);\n}\n.smlee-kpi b[data-good=\"true\"] {\n  color: var(--smlee-status-success);\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/kpi/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/kpi/index.ts",
+      "content": "export { KPI } from \"./source\"\nexport type { KPIProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/kpi/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "kpi",
+    "sample": "kpi",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "KPI"
+  },
+  "docs": "https://smlee.info/components/view/kpi",
+  "categories": [
+    "숫자와 데이터"
+  ],
+  "type": "registry:component"
+}

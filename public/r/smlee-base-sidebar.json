@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-base-sidebar",
+  "title": "SMLEE 사이드바",
+  "author": "smlee98 <https://smlee.info>",
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/sidebar.tsx",
+      "content": "// Adapted from src/components/base/ui/sidebar.tsx\n\"use client\"\n\nimport type * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport function SidebarHeader({\n  className,\n  ...props\n}: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      data-slot=\"sidebar-header\"\n      data-sidebar=\"header\"\n      className={cn(\"smlee-sidebar-header\", className)}\n      {...props}\n    />\n  )\n}\n\nexport function SidebarMenu({\n  className,\n  ...props\n}: React.ComponentProps<\"ul\">) {\n  return (\n    <ul\n      data-slot=\"sidebar-menu\"\n      data-sidebar=\"menu\"\n      className={cn(\"smlee-sidebar-menu\", className)}\n      {...props}\n    />\n  )\n}\n\nexport function SidebarMenuItem({\n  className,\n  ...props\n}: React.ComponentProps<\"li\">) {\n  return (\n    <li\n      data-slot=\"sidebar-menu-item\"\n      data-sidebar=\"menu-item\"\n      className={cn(\"smlee-sidebar-menu-item\", className)}\n      {...props}\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/sidebar.tsx"
+    }
+  ],
+  "type": "registry:component"
+}

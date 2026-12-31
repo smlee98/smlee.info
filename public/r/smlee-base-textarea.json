@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-base-textarea",
+  "title": "SMLEE textarea",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "shadcn/ui를 바탕으로 만든 공통 요소예요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/primitives/textarea.tsx",
+      "content": "// Adapted from src/components/ui/textarea.tsx\nimport * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nfunction Textarea({\n  className,\n  variant,\n  ...props\n}: React.ComponentProps<\"textarea\"> & { variant?: \"plain\" | \"default\" }) {\n  return (\n    <textarea\n      data-slot=\"textarea\"\n      className={cn(variant !== \"plain\" && \"smlee-input\", className)}\n      {...props}\n    />\n  )\n}\n\nexport { Textarea }\n",
+      "type": "registry:file",
+      "target": "@features/smlee/primitives/textarea.tsx"
+    }
+  ],
+  "type": "registry:lib"
+}

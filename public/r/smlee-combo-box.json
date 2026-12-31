@@ -1,0 +1,70 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-combo-box",
+  "title": "ComboBox",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "입력한 단어로 후보를 찾고 필요하면 새 값을 추가해요.",
+  "dependencies": [
+    "lucide-react",
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/combo-box/source.tsx",
+      "content": "// Adapted from src/components/ui/autocomplete.tsx\n\"use client\"\n\nimport { useEffect, useId, useRef, useState, type KeyboardEvent } from \"react\"\nimport { Check, X } from \"lucide-react\"\n\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\n\nimport { filterItems, revealOption } from \"./filter\"\nimport { Input } from \"./input\"\nimport { Label } from \"./label\"\nimport type { ComboBoxProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function ComboBox({\n  query,\n  onQueryChange,\n  options,\n  values,\n  onChange,\n  allowCreate,\n  multiple,\n  label,\n  pending,\n}: ComboBoxProps) {\n  const [open, setOpen] = useState(false),\n    [active, setActive] = useState(0),\n    id = useId()\n  const list = useRef<HTMLDivElement>(null)\n  const composing = useRef(false)\n  useEffect(() => {\n    const node = list.current\n    const option = node?.querySelector<HTMLElement>('[data-active=\"true\"]')\n    if (node && option && open) revealOption(node, option)\n  }, [open, active, query])\n  const results = filterItems(options, query),\n    create = allowCreate && query.trim() && !options.includes(query.trim())\n  const choices = create ? [...results, query.trim()] : results\n  const close = () => {\n    setOpen(false)\n    setActive(0)\n  }\n  function select(value: string) {\n    onChange(multiple ? [...new Set([...values, value])] : [value])\n    onQueryChange(multiple ? \"\" : value)\n    close()\n  }\n  function key(event: KeyboardEvent<HTMLInputElement>) {\n    if (\n      composing.current ||\n      event.nativeEvent.isComposing ||\n      event.keyCode === 229\n    )\n      return\n    if (event.key === \"Escape\" && open) {\n      event.preventDefault()\n      close()\n      event.stopPropagation()\n      return\n    }\n    if (event.key === \"Enter\" && open) {\n      event.preventDefault()\n      if (!pending && choices[active]) select(choices[active])\n      return\n    }\n    if (event.key !== \"ArrowDown\" && event.key !== \"ArrowUp\") return\n    event.preventDefault()\n    setOpen(true)\n    const index = open ? active : -1\n    if (pending || !choices.length) return\n    const next =\n      choices[\n        event.key === \"ArrowDown\"\n          ? (index + 1) % choices.length\n          : (index < 1 ? choices.length : index) - 1\n      ]\n    setActive(choices.indexOf(next))\n  }\n  return (\n    <div\n      className=\"smlee-combo-box\"\n      onBlur={(e) => {\n        if (!e.currentTarget.contains(e.relatedTarget)) close()\n      }}\n    >\n      <Label htmlFor={id}>{label}</Label>\n      <div className=\"smlee-combo-box-field\">\n        <Input\n          id={id}\n          role=\"combobox\"\n          aria-controls={id + \"-options\"}\n          aria-expanded={open}\n          aria-autocomplete=\"list\"\n          aria-activedescendant={\n            open && choices[active] ? id + \"-\" + active : undefined\n          }\n          value={query}\n          onFocus={() => setOpen(true)}\n          onChange={(e) => {\n            onQueryChange(e.target.value)\n            setOpen(true)\n            setActive(0)\n          }}\n          onCompositionStart={() => {\n            composing.current = true\n          }}\n          onCompositionEnd={() => {\n            composing.current = false\n          }}\n          onKeyDown={key}\n        />\n        <div\n          ref={list}\n          id={id + \"-options\"}\n          role=\"listbox\"\n          aria-label={label + \" 후보\"}\n          aria-multiselectable={multiple}\n          hidden={!open}\n        >\n          {pending ? (\n            <p>찾고 있어요.</p>\n          ) : choices.length ? (\n            choices.map((item, n) => (\n              <ControlButton\n                variant=\"plain\"\n                key={item}\n                id={id + \"-\" + n}\n                role=\"option\"\n                type=\"button\"\n                tabIndex={-1}\n                aria-selected={values.includes(item)}\n                data-active={n === active}\n                onMouseDown={(e) => e.preventDefault()}\n                onClick={() => select(item)}\n              >\n                {create && n === results.length ? item + \" 추가\" : item}\n                {values.includes(item) && <Check size={18} />}\n              </ControlButton>\n            ))\n          ) : (\n            <p>일치하는 이름이 없어요.</p>\n          )}\n        </div>\n      </div>\n      {multiple && (\n        <div className=\"smlee-combo-box-tags\">\n          {values.map((v) => (\n            <ControlButton\n              variant=\"plain\"\n              type=\"button\"\n              key={v}\n              onClick={() => onChange(values.filter((x) => x !== v))}\n              aria-label={v + \" 삭제\"}\n            >\n              {v}\n              <X size={16} />\n            </ControlButton>\n          ))}\n        </div>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/combo-box/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/combo-box/filter.tsx",
+      "content": "// Adapted from src/components/ui/list-box.tsx\nexport function filterItems(items: readonly string[], query: string) {\n  const normalized = query.normalize(\"NFC\").trim().toLocaleLowerCase()\n  return items.filter((item) =>\n    item.normalize(\"NFC\").toLocaleLowerCase().includes(normalized)\n  )\n}\n\nexport function revealOption(list: HTMLElement, option: HTMLElement) {\n  const box = list.getBoundingClientRect()\n  const row = option.getBoundingClientRect()\n  if (row.bottom > box.bottom) list.scrollTop += row.bottom - box.bottom + 4\n  else if (row.top < box.top) list.scrollTop += row.top - box.top - 4\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/combo-box/filter.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/combo-box/input.tsx",
+      "content": "// Adapted from src/components/ui/input.tsx\nimport type * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nfunction Input({\n  className,\n  type,\n  variant = \"default\",\n  ...props\n}: React.ComponentProps<\"input\"> & {\n  variant?: \"default\" | \"secondary\"\n}) {\n  return (\n    <input\n      type={type}\n      data-slot=\"input\"\n      data-variant={variant}\n      className={cn(className)}\n      {...props}\n    />\n  )\n}\n\nexport { Input }\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/combo-box/input.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/combo-box/label.tsx",
+      "content": "// Adapted from src/components/ui/label.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { Label as LabelPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nfunction Label({\n  className,\n  ...props\n}: React.ComponentProps<typeof LabelPrimitive.Root>) {\n  return (\n    <LabelPrimitive.Root\n      data-slot=\"label\"\n      className={cn(className)}\n      {...props}\n    />\n  )\n}\n\nexport { Label }\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/combo-box/label.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/combo-box/props.ts",
+      "content": "export type ComboBoxProps = {\n  query: string\n  onQueryChange: (text: string) => void\n  options: string[]\n  values: string[]\n  onChange: (values: string[]) => void\n  allowCreate?: boolean\n  multiple?: boolean\n  label: string\n  pending?: boolean\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/combo-box/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/combo-box/style.css",
+      "content": ".smlee-combo-box {\n  display: grid;\n  gap: 8px;\n}\n.smlee-combo-box label {\n  font-weight: 690;\n}\n.smlee-combo-box-field {\n  position: relative;\n}\n.smlee-combo-box input {\n  width: 100%;\n  height: 46px;\n  padding: 8px 14px;\n  border: 1px solid var(--smlee-border-input);\n  color: inherit;\n  background: var(--smlee-surface-base);\n  border-radius: 14px;\n}\n.smlee-combo-box [role=\"listbox\"] {\n  position: absolute;\n  z-index: 2;\n  top: calc(100% + 8px);\n  width: 100%;\n  padding: 8px;\n  border-radius: 14px;\n  background: var(--smlee-surface-base);\n  box-shadow: var(--smlee-shadow-floating);\n  max-height: 310px;\n  overflow: auto;\n}\n.smlee-combo-box button {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 8px;\n  padding: 8px 14px;\n  min-height: 62px;\n  width: 100%;\n  background: none;\n  border: 0;\n  color: inherit;\n  cursor: pointer;\n}\n.smlee-combo-box button[data-active=\"true\"] {\n  background: var(--smlee-action-selected);\n  border-radius: 8px;\n}\n.smlee-combo-box-tags {\n  display: flex;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.smlee-combo-box-tags button {\n  min-height: 48px;\n  width: auto;\n  background: var(--smlee-surface-quiet);\n  border-radius: 14px;\n}\n.smlee-combo-box-ensemble {\n  max-width: 380px;\n  margin: auto;\n  display: grid;\n  gap: 14px;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/combo-box/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/combo-box/index.ts",
+      "content": "export { ComboBox } from \"./source\"\nexport type { ComboBoxProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/combo-box/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "combo-box",
+    "sample": "combo-box",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "ComboBox"
+  },
+  "docs": "https://smlee.info/components/view/combo-box",
+  "categories": [
+    "입력과 편집"
+  ],
+  "type": "registry:component"
+}

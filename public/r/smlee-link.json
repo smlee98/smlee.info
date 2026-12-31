@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-link",
+  "title": "Link",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "문장이나 자료에서 관련 페이지와 세부 설명으로 이동해요.",
+  "dependencies": [
+    "lucide-react",
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/link/source.tsx",
+      "content": "// Adapted from src/components/ui/button.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { useId } from \"react\"\nimport { ExternalLink } from \"lucide-react\"\nimport { Slot } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nimport type { LinkProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction Button({\n  className,\n  variant = \"link\",\n  asChild = false,\n  children,\n  ...props\n}: React.ComponentProps<\"button\"> & { asChild?: boolean; variant?: \"link\" }) {\n  const shared = {\n    \"data-slot\": \"button\",\n    \"data-variant\": variant,\n    ...props,\n    className: cn(className),\n  }\n  if (asChild) return <Slot.Root {...shared}>{children}</Slot.Root>\n  return <button {...shared}>{children}</button>\n}\nexport { Button }\n\nexport function Link({ href, children, newWindow, description }: LinkProps) {\n  const id = useId()\n  return (\n    <>\n      <Button asChild variant=\"link\" className=\"smlee-link\">\n        <a\n          href={href}\n          aria-describedby={description ? id : undefined}\n          target={newWindow ? \"_blank\" : undefined}\n          rel={newWindow ? \"noopener noreferrer\" : undefined}\n        >\n          {children}\n          {newWindow && (\n            <span>\n              새 창 <ExternalLink size={16} />\n            </span>\n          )}\n        </a>\n      </Button>\n      {description && (\n        <span id={id} className=\"smlee-link-description\">\n          {description}\n        </span>\n      )}\n    </>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/link/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/link/props.ts",
+      "content": "import type { ReactNode } from \"react\"\n\nexport type LinkProps = {\n  href: string\n  children: ReactNode\n  newWindow?: boolean\n  description?: string\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/link/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/link/style.css",
+      "content": ".smlee-link {\n  color: var(--smlee-action-primary);\n  font-weight: 620;\n  text-underline-offset: 4px;\n  text-decoration-thickness: 1px;\n  transition: color 95ms;\n}\n.smlee-link:visited {\n  text-decoration-style: double;\n}\n.smlee-link:hover {\n  text-decoration-thickness: 2px;\n}\n.smlee-link span {\n  white-space: nowrap;\n  font-size: 14px;\n  margin-left: 8px;\n}\n.smlee-link-description {\n  position: absolute;\n  clip-path: inset(50%);\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n}\n.smlee-link-exhibit {\n  max-width: 430px;\n  margin: auto;\n  display: grid;\n  gap: 14px;\n}\n.smlee-link-exhibit h3 {\n  scroll-margin-top: 22px;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/link/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/link/index.ts",
+      "content": "export { Link } from \"./source\"\nexport type { LinkProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/link/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "link",
+    "sample": "link",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Link"
+  },
+  "docs": "https://smlee.info/components/view/link",
+  "categories": [
+    "시간과 이동"
+  ],
+  "type": "registry:component"
+}

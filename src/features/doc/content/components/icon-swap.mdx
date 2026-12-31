@@ -1,89 +1,22 @@
 ---
-title: Icon Swap
-description: 스케일·블러·페이드 전환으로 아이콘을 자연스럽게 교체해요.
+title: IconSwap
+description: 상태 변화에 맞춘 기호 교체
 createdAt: 2026-05-18
-updatedAt: 2026-05-18
+updatedAt: 2026-12-30
 ---
 
-<ComponentPreview
-  name="icon-swap-demo"
-  openInV0Url="https://smlee.info/r/icon-swap.json"
-/>
+## IconSwap
 
-## 설치
-
-<CodeTabs>
-
-<TabsListInstallType />
-
-<TabsContent value="cli">
-
-처음이라면 components.json에 `@smlee` 레지스트리를 한 번만 등록하세요.
-
-```json
-{
-  "registries": {
-    "@smlee": "https://smlee.info/r/{name}.json"
-  }
-}
-```
-
-그다음 컴포넌트를 추가해요.
-
-```bash
-npx shadcn@latest add @smlee/icon-swap
-```
-
-</TabsContent>
-
-<TabsContent value="manual">
-
-<Steps>
-
-<Step>다음 의존성을 설치하세요</Step>
-
-```bash
-npm install motion
-```
-
-<Step>아래 코드를 프로젝트에 복사해 붙여넣으세요</Step>
-
-<ComponentSource name="icon-swap" title="components/icon-swap.tsx" />
-
-<Step>import 경로를 프로젝트 구조에 맞게 수정하세요</Step>
-
-</Steps>
-
-</TabsContent>
-
-</CodeTabs>
+상태 변화에 맞춘 기호 교체
 
 ## 사용법
 
-```tsx
-import { IconSwap, IconSwapItem } from "@/components/icon-swap"
+펼침 여부와 동작 방향을 기호로 읽어요. 기호가 바뀌어도 버튼 이름을 유지해요.
+
+## 예제 설치
+
+```bash
+npx shadcn@latest add https://smlee.info/r/demo-icon-swap.json
 ```
 
-```tsx
-<IconSwap>
-  <IconSwapItem key={isCopied ? "check" : "copy"}>
-    {isCopied ? <CheckIcon /> : <CopyIcon />}
-  </IconSwapItem>
-</IconSwap>
-```
-
-아이콘을 교체하고 싶은 시점에 `IconSwapItem`의 `key`를 바꿔주세요.
-
-## 구성
-
-`IconSwap`은 다음 구조로 조합해요.
-
-```text
-IconSwap
-└── IconSwapItem
-    └── {icon}
-```
-
-## 크레딧
-
-- [Emil Kowalski](https://emilkowal.ski/ui/7-practical-animation-tips#7.-use-blur-when-nothing-else-works)
+[예제와 소스 코드 보기](/components/icon-swap)

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-invoices",
+  "title": "청구 내역",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "기간별 결제 결과를 확인하고 해당 영수증을 열어요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-date-picker.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-invoices/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { DatePicker } from \"@/features/smlee/components/date-picker\"\n\nimport type { InvoicesFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function InvoicesFlow({\n  invoices,\n  onPeriod,\n  onReceipt,\n}: InvoicesFlowProps) {\n  const [range, setRange] = useState(() => {\n    const all = invoices.map((i) => i.date.getTime())\n    return all.length\n      ? [new Date(Math.min(...all)), new Date(Math.max(...all))]\n      : [new Date(), new Date()]\n  })\n  const [current, setCurrent] = useState(\"\")\n  const [pending, setPending] = useState(\"\")\n  const [error, setError] = useState(\"\")\n  const [receipt, setReceipt] = useState(\"\")\n  const selected = invoices.find((i) => i.id === current)\n  const items = invoices\n    .filter(\n      (i) =>\n        i.date.toDateString() === range[1].toDateString() ||\n        (i.date >= range[0] && i.date <= range[1])\n    )\n    .sort((a, b) => b.date.getTime() - a.date.getTime())\n  const date = (d: Date) =>\n    d.toLocaleDateString(\"ko-KR\", { dateStyle: \"medium\" })\n  const money = (n: number) => n.toLocaleString(\"ko-KR\") + \"원\"\n  async function open(id: string) {\n    if (pending) return\n    setPending(id)\n    setError(\"\")\n    try {\n      await onReceipt(id)\n      setReceipt(id)\n    } catch {\n      setError(\"영수증을 열지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      setPending(\"\")\n    }\n  }\n  return (\n    <section className=\"smlee-block-invoices\">\n      <h2>청구 내역</h2>\n      <DatePicker\n        label=\"청구 기간\"\n        start={range[0]}\n        end={range[1]}\n        range\n        onChange={(start, end) => {\n          const last = end ?? start\n          setCurrent(\"\")\n          setReceipt(\"\")\n          setRange([start, last])\n          onPeriod(start, last)\n        }}\n      />\n      {!items.length && (\n        <p role=\"status\">\n          이 기간에는 결제 내역이 없어요. 다른 기간을 골라 주세요.\n        </p>\n      )}\n      {items.map((i) => (\n        <div key={i.id}>\n          <ActionButton\n            variant=\"plain\"\n            className=\"smlee-block-invoices-row\"\n            aria-expanded={i.id === current}\n            disabled={!!pending}\n            onClick={() => {\n              setCurrent(i.id === current ? \"\" : i.id)\n              setReceipt(\"\")\n              setError(\"\")\n            }}\n          >\n            <span>{date(i.date)}</span>\n            <span>{i.status}</span>\n            <strong>{money(i.total)}</strong>\n          </ActionButton>\n          {selected?.id === i.id && (\n            <div className=\"smlee-block-invoices-detail\">\n              <h3>결제 상세</h3>\n              {i.status === \"완료\" && i.receipt ? (\n                <>\n                  {receipt === i.id ? (\n                    <div className=\"smlee-stack\">\n                      <strong>예시 영수증</strong>\n                      <p>\n                        {date(i.date)} · {money(i.total)}\n                      </p>\n                      <p>{i.receipt}</p>\n                      <ActionButton\n                        variant=\"secondary\"\n                        onClick={() => setReceipt(\"\")}\n                      >\n                        영수증 닫기\n                      </ActionButton>\n                    </div>\n                  ) : (\n                    <ActionButton\n                      variant=\"secondary\"\n                      disabled={!!pending}\n                      onClick={() => void open(i.id)}\n                    >\n                      영수증 열기\n                    </ActionButton>\n                  )}\n                </>\n              ) : (\n                <p>\n                  {i.status === \"실패\"\n                    ? \"결제가 처리되지 않았어요. 결제 수단을 확인해 주세요.\"\n                    : i.status === \"대기\"\n                      ? \"결제 결과를 기다리고 있어요.\"\n                      : \"영수증이 없어요.\"}\n                </p>\n              )}\n              {error && (\n                <p className=\"smlee-error\" role=\"alert\">\n                  {error}\n                </p>\n              )}\n            </div>\n          )}\n        </div>\n      ))}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-invoices/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-invoices/props.ts",
+      "content": "export type InvoicesFlowProps = {\n  invoices: {\n    id: string\n    date: Date\n    total: number\n    status: string\n    receipt?: string\n  }[]\n  onPeriod: (start: Date, end: Date) => void\n  onReceipt: (id: string) => Promise<void>\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-invoices/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-invoices/style.css",
+      "content": ".smlee-block-invoices {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-invoices :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-invoices :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-invoices :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-invoices) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-invoices :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-invoices) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-invoices\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-invoices-row {\n  display: grid;\n  grid-template-columns: 1fr 1fr auto;\n  align-items: center;\n  gap: var(--smlee-space-inline);\n  width: 100%;\n  min-height: var(--smlee-row-base);\n  padding: var(--smlee-space-inset);\n  border: 0;\n  border-bottom: 1px solid var(--smlee-border-divide);\n  background: transparent;\n  text-align: left;\n  font-variant-numeric: tabular-nums;\n}\n.smlee-block-invoices-row[aria-expanded=\"true\"] {\n  background: var(--smlee-action-selected);\n  color: var(--smlee-action-primary);\n}\n.smlee-block-invoices-row span:nth-child(2) {\n  font-size: var(--smlee-type-label-size);\n}\n.smlee-block-invoices-detail {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  background: var(--smlee-surface-canvas);\n  padding: var(--smlee-space-related);\n  border-radius: var(--smlee-radius-control);\n}\n@container (width < 480px) {\n  .smlee-block-invoices-row {\n    grid-template-columns: 1fr auto;\n  }\n  .smlee-block-invoices-row span:nth-child(2) {\n    grid-row: 2;\n  }\n  .smlee-block-invoices-row strong {\n    grid-row: 1/3;\n    grid-column: 2;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-invoices/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-invoices/index.ts",
+      "content": "export { InvoicesFlow } from \"./view\"\nexport type { InvoicesFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-invoices/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-invoices",
+    "sample": "block-invoices",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "InvoicesFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/invoices",
+  "categories": [
+    "요금과 지원"
+  ],
+  "type": "registry:block"
+}

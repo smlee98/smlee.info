@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-checkbox",
+  "title": "Checkbox",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "여러 항목을 독립적으로 선택하거나 한 번에 바꿔요.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/checkbox/source.tsx",
+      "content": "// Adapted from src/components/ui/checkbox.tsx\n\"use client\"\n\nimport type { ComponentProps } from \"react\"\nimport { useId } from \"react\"\nimport { Checkbox as CheckboxPrimitive } from \"radix-ui\"\n\nimport type { CheckboxProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction CheckboxControl({\n  className,\n  children,\n  asChild,\n  ...props\n}: ComponentProps<typeof CheckboxPrimitive.Root>) {\n  return (\n    <CheckboxPrimitive.Root\n      {...props}\n      asChild={asChild}\n      data-slot=\"checkbox\"\n\n      className={className}\n    >\n      {asChild ? (\n        children\n      ) : (\n        <CheckboxPrimitive.Indicator forceMount data-slot=\"checkbox-indicator\">\n          {children ?? (\n            <svg\n              aria-hidden=\"true\"\n              width=\"18\"\n              height=\"18\"\n              viewBox=\"0 0 12 12\"\n              fill=\"none\"\n              stroke=\"currentColor\"\n              strokeWidth={1.5}\n\n              strokeLinecap=\"round\"\n              strokeLinejoin=\"round\"\n            >\n              <path\n                d=\"M2.3 6.2 4.7 8.5 9.8 3.4\"\n                pathLength=\"1\"\n                strokeDasharray=\"1\"\n                data-state=\"checked\"\n              />\n              <path\n                d=\"M3 6h6\"\n                data-state=\"mixed\"\n                pathLength=\"1\"\n                strokeDasharray=\"1\"\n              />\n            </svg>\n          )}\n        </CheckboxPrimitive.Indicator>\n      )}\n    </CheckboxPrimitive.Root>\n  )\n}\n\nexport { CheckboxControl }\n\nexport function Checkbox({\n  checked,\n  mixed,\n  onChange,\n  label,\n  disabled,\n  completed,\n  description,\n  requirement,\n}: CheckboxProps) {\n  const id = useId()\n  return (\n    <label className=\"smlee-checkbox\">\n      <CheckboxControl\n        className=\"smlee-checkbox-box\"\n        checked={mixed ? \"indeterminate\" : checked}\n        disabled={disabled}\n        aria-describedby={description ? id : undefined}\n        onCheckedChange={(next) => onChange(next === true)}\n      />\n      <span>\n        {requirement && (\n          <span\n            className=\"smlee-checkbox-requirement\"\n            data-required={requirement === \"required\"}\n          >\n            {requirement === \"required\" ? \"필수\" : \"선택\"}\n          </span>\n        )}\n        <span\n          className={completed && checked ? \"smlee-checkbox-done\" : undefined}\n        >\n          {label}\n        </span>\n        {description && <small id={id}>{description}</small>}\n      </span>\n    </label>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/checkbox/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/checkbox/props.ts",
+      "content": "export type CheckboxProps = {\n  checked: boolean\n  mixed?: boolean\n  onChange: (checked: boolean) => void\n  label: string\n  requirement?: \"required\" | \"optional\"\n  disabled?: boolean\n  completed?: boolean\n  description?: string\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/checkbox/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/checkbox/style.css",
+      "content": ".smlee-checkbox {\n  position: relative;\n  display: flex;\n  align-items: flex-start;\n  gap: 12px;\n  padding: 16px 0;\n  min-height: 62px;\n  cursor: pointer;\n  color: var(--smlee-text-primary);\n}\n\n.smlee-checkbox .smlee-checkbox-box::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n}\n.smlee-checkbox-box {\n  cursor: pointer;\n  padding: 0;\n  flex: none;\n  min-height: 0;\n  width: 22px;\n  height: 22px;\n  margin-top: 2px;\n  display: grid;\n  place-items: center;\n  background: var(--smlee-surface-base);\n  border: 1.5px solid var(--smlee-border-input);\n  border-radius: 7px;\n  color: var(--smlee-action-on-primary);\n  transition:\n    background-color 130ms,\n    border-color 130ms,\n    transform 160ms var(--smlee-ease-out);\n}\n.smlee-checkbox-box [data-slot=\"checkbox-indicator\"] {\n  display: grid;\n  place-items: center;\n}\n.smlee-checkbox-box path {\n  stroke-dasharray: 1;\n  stroke-dashoffset: 1;\n  transition: stroke-dashoffset 80ms ease-out;\n}\n.smlee-checkbox-box[aria-checked=\"true\"],\n.smlee-checkbox-box[aria-checked=\"mixed\"] {\n  background: var(--smlee-action-primary);\n  border-color: transparent;\n}\n.smlee-checkbox-box[aria-checked=\"true\"] [data-state=\"checked\"],\n.smlee-checkbox-box[aria-checked=\"mixed\"] [data-state=\"mixed\"] {\n  stroke-dashoffset: 0;\n  transition: stroke-dashoffset 170ms 25ms var(--smlee-ease-out);\n}\n.smlee-checkbox:active:not(:has(:disabled)) .smlee-checkbox-box {\n  transform: scale(0.9);\n  transition-duration: 65ms;\n}\n.smlee-checkbox-box:focus-visible {\n  outline: 2px solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n.smlee-checkbox:has(:disabled) {\n  color: var(--smlee-text-secondary);\n  cursor: not-allowed;\n}\n.smlee-checkbox-requirement {\n  font-size: 13px;\n  font-weight: 620;\n  color: var(--smlee-text-secondary);\n  margin-inline-end: 8px;\n}\n.smlee-checkbox-requirement[data-required=\"true\"] {\n  font-weight: 710;\n  color: var(--smlee-action-primary);\n}\n.smlee-checkbox-done {\n  color: var(--smlee-text-secondary);\n}\n.smlee-checkbox small {\n  display: block;\n  color: var(--smlee-text-secondary);\n  font-size: 13px;\n}\n\n.smlee-checkbox-choices {\n  max-width: 390px;\n  margin: auto;\n}\n.smlee-checkbox-choices > div {\n  padding-left: 22px;\n}\n.smlee-checkbox-pills {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px;\n  margin-block: 14px;\n}\n.smlee-checkbox-pills .smlee-checkbox {\n  min-height: 48px;\n  padding: 10px 14px;\n  background: var(--smlee-surface-quiet);\n  border-radius: 14px;\n  align-items: center;\n}\n.smlee-checkbox-pills .smlee-checkbox:has([aria-checked=\"true\"]) {\n  background: var(--smlee-action-selected);\n  color: var(--smlee-action-primary);\n}\n.smlee-checkbox-pills .smlee-checkbox-box {\n  margin: 0;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/checkbox/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/checkbox/index.ts",
+      "content": "export { Checkbox, CheckboxControl } from \"./source\"\nexport type { CheckboxProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/checkbox/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "checkbox",
+    "sample": "checkbox",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Checkbox"
+  },
+  "docs": "https://smlee.info/components/view/checkbox",
+  "categories": [
+    "누르기와 선택"
+  ],
+  "type": "registry:component"
+}

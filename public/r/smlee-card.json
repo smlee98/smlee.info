@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-card",
+  "title": "Card",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "자료를 열기 전에 내용을 살펴보고 보관해요.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/card/source.tsx",
+      "content": "// Adapted from src/components/ui/card.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { Bookmark, Check, Download } from \"lucide-react\"\n\nimport { ActionButton as Action } from \"@/features/smlee/components/button\"\n\nimport type { CardProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction CardRoot({\n  className,\n  size = \"default\",\n  surface = \"plain\",\n  ...props\n}: React.ComponentProps<\"div\"> & {\n  size?: \"default\" | \"sm\"\n  surface?: \"plain\" | \"inset\"\n}) {\n  return (\n    <div\n      data-slot=\"card\"\n      data-size={size}\n      data-surface={surface}\n      className={className}\n      {...props}\n    />\n  )\n}\n\nfunction CardHeader({ className, ...props }: React.ComponentProps<\"div\">) {\n  return <div data-slot=\"card-header\" className={className} {...props} />\n}\n\nfunction CardTitle({ className, ...props }: React.ComponentProps<\"div\">) {\n  return <div data-slot=\"card-title\" className={className} {...props} />\n}\n\nfunction CardDescription({ className, ...props }: React.ComponentProps<\"div\">) {\n  return <div data-slot=\"card-description\" className={className} {...props} />\n}\n\nfunction CardContent({ className, ...props }: React.ComponentProps<\"div\">) {\n  return <div data-slot=\"card-content\" className={className} {...props} />\n}\n\nfunction CardFooter({ className, ...props }: React.ComponentProps<\"div\">) {\n  return <div data-slot=\"card-footer\" className={className} {...props} />\n}\n\nexport {\n  CardRoot,\n  CardContent,\n  CardHeader,\n  CardTitle,\n  CardDescription,\n  CardFooter,\n}\n\nexport function Card({\n  title,\n  excerpt,\n  saved,\n  onOpen,\n  onSave,\n  onSelect,\n  selected,\n  onOffline,\n  textSize = 17,\n  onTextSize,\n}: CardProps) {\n  return (\n    <CardRoot className=\"smlee-card\" data-selected={selected}>\n      <CardHeader>\n        <Action variant=\"plain\" className=\"smlee-card-title\" onClick={onOpen}>\n          {title}\n        </Action>\n        {onSelect && (\n          <Action\n            variant=\"icon\"\n            aria-label={title + \" 선택\"}\n            aria-pressed={selected}\n            onClick={onSelect}\n          >\n            <Check />\n          </Action>\n        )}\n      </CardHeader>\n      <CardDescription\n        className=\"smlee-card-description\"\n        style={{ fontSize: textSize }}\n      >\n        {excerpt}\n      </CardDescription>\n      <CardFooter>\n        <Action\n          variant=\"icon\"\n          aria-label={title + \" 저장\"}\n          aria-pressed={saved}\n          onClick={() => onSave(!saved)}\n        >\n          <Bookmark fill={saved ? \"currentColor\" : \"none\"} />\n        </Action>\n        {onOffline && (\n          <Action variant=\"icon\" aria-label=\"오프라인 보기\" onClick={onOffline}>\n            <Download />\n          </Action>\n        )}\n        {onTextSize && (\n          <Action\n            variant=\"secondary\"\n            onClick={() => onTextSize(textSize >= 23 ? 17 : textSize + 3)}\n          >\n            글자 {textSize}px\n          </Action>\n        )}\n      </CardFooter>\n    </CardRoot>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/card/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/card/props.ts",
+      "content": "export type CardProps = {\n  title: string\n  excerpt: string\n  saved: boolean\n  onOpen: () => void\n  onSave: (saved: boolean) => void\n  selected?: boolean\n  onOffline?: () => void\n  textSize?: number\n  onTextSize?: (size: number) => void\n  onSelect?: () => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/card/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/card/style.css",
+      "content": "[data-smlee] [data-slot=\"card\"][data-surface=\"inset\"] {\n  display: grid;\n  align-content: start;\n  gap: var(--smlee-space-inline);\n  min-width: 0;\n  padding: var(--smlee-space-inset);\n  background: var(--smlee-surface-canvas);\n  border-radius: var(--smlee-radius-panel);\n}\n[data-smlee]\n  [data-slot=\"card\"][data-surface=\"inset\"]\n  > [data-slot=\"card-header\"] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: var(--smlee-space-inline);\n}\n.smlee-card {\n  display: grid;\n  gap: 14px;\n  border: 1px solid var(--smlee-border-divide);\n  border-radius: var(--smlee-radius-panel);\n  padding: 22px;\n  min-width: 0;\n}\n.smlee-card[data-selected=\"true\"] {\n  border-color: var(--smlee-action-primary);\n  background: var(--smlee-action-selected);\n}\n.smlee-card > div:not(.smlee-card-description) {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.smlee-card-title {\n  color: var(--smlee-text-primary);\n  font-size: 21px;\n  line-height: 1.4;\n  min-height: 48px;\n  background: none;\n  border: none;\n  text-align: left;\n  flex: 1;\n  overflow-wrap: anywhere;\n  font-weight: 720;\n}\n.smlee-card-description {\n  margin: 0;\n  line-height: 1.6;\n  color: var(--smlee-text-secondary);\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/card/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/card/index.ts",
+      "content": "export {\n  Card,\n  CardRoot,\n  CardHeader,\n  CardTitle,\n  CardContent,\n  CardDescription,\n  CardFooter,\n} from \"./source\"\nexport type { CardProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/card/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "card",
+    "sample": "card",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Card"
+  },
+  "docs": "https://smlee.info/components/view/card",
+  "categories": [
+    "콘텐츠와 도구"
+  ],
+  "type": "registry:component"
+}

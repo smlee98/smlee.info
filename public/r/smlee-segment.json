@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-segment",
+  "title": "Segment",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "같은 자료를 서로 다른 기준으로 비교해요.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/segment/source.tsx",
+      "content": "// Adapted from src/components/ui/toggle-group.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { ToggleGroup as ToggleGroupPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nimport type { SegmentProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction ToggleGroup({\n  className,\n  orientation = \"horizontal\",\n  children,\n  ...props\n}: React.ComponentProps<typeof ToggleGroupPrimitive.Root>) {\n  return (\n    <ToggleGroupPrimitive.Root\n      data-slot=\"toggle-group\"\n      orientation={orientation}\n      data-orientation={orientation}\n      className={cn(className)}\n      {...props}\n    >\n      {children}\n    </ToggleGroupPrimitive.Root>\n  )\n}\n\nfunction ToggleGroupItem({\n  className,\n  children,\n  ...props\n}: React.ComponentProps<typeof ToggleGroupPrimitive.Item>) {\n  return (\n    <ToggleGroupPrimitive.Item\n      data-slot=\"toggle-group-item\"\n      className={cn(className)}\n      {...props}\n    >\n      {children}\n    </ToggleGroupPrimitive.Item>\n  )\n}\n\nexport { ToggleGroup, ToggleGroupItem }\n\nexport function Segment({\n  options,\n  value,\n  onChange,\n  label,\n  equalWidth,\n}: SegmentProps) {\n  return (\n    <ToggleGroup\n      type=\"single\"\n      value={value}\n      onValueChange={(next) => {\n        if (next) onChange(next)\n      }}\n      className=\"smlee-segment\"\n      role=\"radiogroup\"\n      aria-label={label}\n      data-equal={equalWidth}\n    >\n      {options.map((o, i) => (\n        <ToggleGroupItem\n          value={o.id}\n          key={o.id}\n          onKeyDown={(e) => {\n            if (![\"ArrowLeft\", \"ArrowRight\"].includes(e.key)) return\n            e.preventDefault()\n            const next =\n              (i + (e.key === \"ArrowLeft\" ? -1 : 1) + options.length) %\n              options.length\n            onChange(options[next].id)\n            e.currentTarget.parentElement\n              ?.querySelectorAll(\"button\")\n              [next]?.focus()\n          }}\n        >\n          {o.label}\n        </ToggleGroupItem>\n      ))}\n    </ToggleGroup>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/segment/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/segment/props.ts",
+      "content": "export type SegmentProps = {\n  options: { id: string; label: string }[]\n  value: string\n  onChange: (id: string) => void\n  label: string\n  equalWidth?: boolean\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/segment/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/segment/style.css",
+      "content": ".smlee-segment {\n  display: flex;\n  flex-wrap: wrap;\n  min-width: 0;\n  gap: 4px;\n  align-items: center;\n  padding: 4px;\n  border-radius: 14px;\n  background: var(--smlee-surface-quiet);\n}\n.smlee-segment button {\n  border: 0;\n  background: transparent;\n  min-height: 48px;\n  padding: 8px 14px;\n  border-radius: 10px;\n  color: var(--smlee-text-secondary);\n  cursor: pointer;\n  transition:\n    background 210ms,\n    color 210ms;\n}\n.smlee-segment button[aria-checked=\"true\"] {\n  background: var(--smlee-surface-base);\n  color: var(--smlee-action-primary);\n  font-weight: 690;\n  box-shadow: var(--smlee-shadow-floating);\n}\n.smlee-segment[data-equal=\"true\"] button {\n  flex: 1;\n}\n.smlee-segment-books {\n  max-width: 380px;\n  margin: auto;\n  display: grid;\n  gap: 14px;\n}\n.smlee-segment-books output {\n  font-size: 23px;\n  font-weight: 720;\n}\n.smlee-segment-books svg {\n  width: 100%;\n  height: auto;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/segment/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/segment/index.ts",
+      "content": "export { Segment } from \"./source\"\nexport type { SegmentProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/segment/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "segment",
+    "sample": "segment",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Segment"
+  },
+  "docs": "https://smlee.info/components/view/segment",
+  "categories": [
+    "시간과 이동"
+  ],
+  "type": "registry:component"
+}

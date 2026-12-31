@@ -1,0 +1,57 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-popover",
+  "title": "Popover",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "현재 문맥에서 옵션을 고르거나 설명을 읽어요.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/popover/source.tsx",
+      "content": "// Adapted from src/components/ui/popover.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { useRef } from \"react\"\nimport { Popover as PopoverPrimitive } from \"radix-ui\"\n\nimport { ActionButton as Action } from \"@/features/smlee/components/button\"\n\nimport { HoverCard, HoverCardContent, HoverCardTrigger } from \"./hover-card\"\nimport type { PopoverProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction PopoverRoot({\n  ...props\n}: React.ComponentProps<typeof PopoverPrimitive.Root>) {\n  return <PopoverPrimitive.Root data-slot=\"popover\" {...props} />\n}\n\nfunction PopoverTrigger({\n  ...props\n}: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {\n  return <PopoverPrimitive.Trigger data-slot=\"popover-trigger\" {...props} />\n}\n\nfunction PopoverContent({\n  className,\n  align = \"center\",\n  sideOffset = 8,\n  collisionPadding = 12,\n  ...props\n}: React.ComponentProps<typeof PopoverPrimitive.Content>) {\n  return (\n    <>\n      <PopoverPrimitive.Content\n        data-slot=\"popover-content\"\n\n        align={align}\n        sideOffset={sideOffset}\n        collisionPadding={collisionPadding}\n        className={className}\n        {...props}\n      />\n    </>\n  )\n}\n\nexport { PopoverRoot, PopoverTrigger, PopoverContent }\n\nexport function Popover({\n  open,\n  onOpen,\n  trigger,\n  content,\n  mode,\n  onSelect,\n}: PopoverProps) {\n  const button = useRef<HTMLButtonElement>(null)\n  const preview = mode === \"preview\"\n  const body = (\n    <div\n      onClick={(e) => {\n        const key = (e.target as HTMLElement).closest<HTMLElement>(\n          \"[data-choice]\"\n        )?.dataset.choice\n        if (key) {\n          onSelect?.(key)\n          onOpen(false)\n        }\n      }}\n      onKeyDown={(e) => {\n        if (e.key === \"Escape\") {\n          button.current?.focus()\n          onOpen(false)\n        }\n      }}\n    >\n      {content}\n    </div>\n  )\n  const call = (\n    <Action ref={button} variant=\"secondary\" aria-expanded={open}>\n      {trigger}\n    </Action>\n  )\n  return (\n    <div className=\"smlee-popover\">\n      {preview ? (\n        <HoverCard\n          open={open}\n          onOpenChange={onOpen}\n          openDelay={150}\n          closeDelay={200}\n        >\n          <HoverCardTrigger asChild>{call}</HoverCardTrigger>\n          <HoverCardContent className=\"smlee-popover-body\" align=\"start\">\n            {body}\n          </HoverCardContent>\n        </HoverCard>\n      ) : (\n        <PopoverRoot open={open} onOpenChange={onOpen}>\n          <PopoverTrigger asChild>{call}</PopoverTrigger>\n          <PopoverContent className=\"smlee-popover-body\" align=\"start\">\n            {body}\n          </PopoverContent>\n        </PopoverRoot>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/popover/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/popover/hover-card.tsx",
+      "content": "// Adapted from src/components/ui/hover-card.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { HoverCard as HoverCardPrimitive, Slot } from \"radix-ui\"\n\nconst HoverIntent = React.createContext<(() => void) | null>(null)\n\nfunction HoverCard({\n  open,\n  onOpenChange,\n  ...props\n}: React.ComponentProps<typeof HoverCardPrimitive.Root>) {\n  // A controlled click can open and close before Radix's focus/hover delay\n  // elapses. Once opened, accept another delayed open only on fresh input.\n  const requested = React.useRef(false)\n  const requestOpen = React.useCallback(() => {\n    requested.current = true\n  }, [])\n  React.useLayoutEffect(() => {\n    if (open) requested.current = false\n  }, [open])\n  return (\n    <HoverIntent.Provider value={open === false ? requestOpen : null}>\n      <HoverCardPrimitive.Root\n        data-slot=\"hover-card\"\n        {...props}\n        open={open}\n        onOpenChange={(next) => {\n          if (next && open === false && !requested.current) return\n          onOpenChange?.(next)\n        }}\n      />\n    </HoverIntent.Provider>\n  )\n}\n\ntype AnchorProps = React.ComponentProps<\"a\">\n\nfunction HoverCardAnchor({\n  asChild,\n  touchStart,\n  ...props\n}: AnchorProps & {\n  asChild?: boolean\n  touchStart?: AnchorProps[\"onTouchStart\"]\n}) {\n  const Anchor = asChild ? Slot.Root : \"a\"\n  return <Anchor {...props} onTouchStart={touchStart} />\n}\n\nfunction HoverCardTrigger({\n  asChild,\n  children,\n  onTouchStart,\n  onFocus,\n  onPointerEnter,\n  ...props\n}: React.ComponentProps<typeof HoverCardPrimitive.Trigger>) {\n  const requestOpen = React.useContext(HoverIntent)\n  return (\n    <HoverCardPrimitive.Trigger\n      data-slot=\"hover-card-trigger\"\n      {...props}\n      asChild\n      onFocus={(event) => {\n        onFocus?.(event)\n        if (!event.defaultPrevented) requestOpen?.()\n      }}\n      onPointerEnter={(event) => {\n        onPointerEnter?.(event)\n        if (!event.defaultPrevented && event.pointerType !== \"touch\")\n          requestOpen?.()\n      }}\n    >\n      <HoverCardAnchor asChild={asChild} touchStart={onTouchStart}>\n        {children}\n      </HoverCardAnchor>\n    </HoverCardPrimitive.Trigger>\n  )\n}\n\nfunction HoverCardContent({\n  className,\n  align = \"center\",\n  sideOffset = 4,\n  ...props\n}: React.ComponentProps<typeof HoverCardPrimitive.Content>) {\n  return (\n    <>\n      <HoverCardPrimitive.Content\n        data-slot=\"hover-card-content\"\n\n        align={align}\n        sideOffset={sideOffset}\n        className={className}\n        {...props}\n      />\n    </>\n  )\n}\n\nexport { HoverIntent, HoverCard, HoverCardTrigger, HoverCardContent }\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/popover/hover-card.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/popover/props.ts",
+      "content": "import type { ReactNode } from \"react\"\n\nexport type PopoverProps = {\n  open: boolean\n  onOpen: (value: boolean) => void\n  trigger: ReactNode\n  content: ReactNode\n  mode: \"choice\" | \"preview\"\n  onSelect?: (id: string) => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/popover/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/popover/style.css",
+      "content": ".smlee-popover {\n  position: relative;\n  width: fit-content;\n  max-width: 100%;\n}\n.smlee-popover-body {\n  position: relative;\n  z-index: 9;\n\n  width: min(264px, 90vw);\n  padding: 14px;\n  display: grid;\n  gap: 8px;\n  background: var(--smlee-surface-base);\n  box-shadow: var(--smlee-shadow-floating);\n  border-radius: 14px;\n}\n.smlee-popover-body button {\n  justify-content: flex-start;\n}\n\n.smlee-popover-body > div {\n  display: grid;\n  gap: 8px;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/popover/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/popover/index.ts",
+      "content": "export { Popover } from \"./source\"\nexport type { PopoverProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/popover/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "popover",
+    "sample": "popover",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Popover"
+  },
+  "docs": "https://smlee.info/components/view/popover",
+  "categories": [
+    "오버레이와 피드백"
+  ],
+  "type": "registry:component"
+}

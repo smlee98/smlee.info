@@ -1,121 +1,26 @@
 ---
-title: GitHub Contributions
-description: 지난 1년의 GitHub 기여 활동을 일별 그래프와 툴팁으로 보여줘요.
+title: ContributionMap
+description: 지난 1년간 활동이 집중된 날짜를 찾어요.
 createdAt: 2026-04-18
-updatedAt: 2026-05-08
+updatedAt: 2026-12-30
 ---
 
-<ComponentPreview
-  className="**:data-[slot=preview]:px-0"
-  name="github-contributions-demo"
-  openInV0Url="https://smlee.info/r/github-contributions.json"
-/>
+## ContributionMap
 
-## 특징
-
-- 캘린더 그리드·범례·연간 합계는 Kibo UI [Contribution Graph](https://www.kibo-ui.com/components/contribution-graph)를 기반으로 만들었어요.
-- 기여 데이터는 Jonathan Gruber의 [GitHub Contributions API](https://github.com/grubersjoe/github-contributions-api)에서 불러와요.
-- Next.js `unstable_cache`로 하루 동안 캐시하고, `Promise`를 클라이언트에 넘겨 React `use()`로 풀어요.
-
-## 설치
-
-<CodeTabs>
-
-<TabsListInstallType />
-
-<TabsContent value="cli">
-
-처음이라면 components.json에 `@smlee` 레지스트리를 한 번만 등록하세요.
-
-```json
-{
-  "registries": {
-    "@smlee": "https://smlee.info/r/{name}.json"
-  }
-}
-```
-
-그다음 컴포넌트를 추가해요.
-
-```bash
-npx shadcn@latest add @smlee/github-contributions
-```
-
-</TabsContent>
-
-<TabsContent value="manual">
-
-<Steps>
-
-<Step>필요한 shadcn/ui 컴포넌트를 설치하세요</Step>
-
-- https://ui.shadcn.com/docs/components/tooltip
-
-<Step>아래 코드를 프로젝트에 복사해 붙여넣으세요</Step>
-
-<ComponentSource
-  name="contribution-graph"
-  title="components/contribution-graph.tsx"
-/>
-
-<ComponentSource
-  name="github-contributions"
-  title="components/github-contributions.tsx"
-/>
-
-<ComponentSource
-  src="src/registry/components/github-contributions/lib/get-cached-contributions.ts"
-  title="lib/get-cached-contributions.tsx"
-/>
-
-<Step>import 경로를 프로젝트 구조에 맞게 수정하세요</Step>
-
-</Steps>
-
-</TabsContent>
-
-</CodeTabs>
+지난 1년간 활동이 집중된 날짜를 찾어요.
 
 ## 사용법
 
-<ComponentSource name="github-contributions-demo" collapsible="false" />
+날짜를 선택하면 기여 횟수를 읽고 월을 바꿔도 연간 합계를 유지해요.
 
-## API 레퍼런스
+## 접근성
 
-### GitHubContributions
+날짜와 횟수를 읽고 방향키로 일과 주를 오가요.
 
-<AutoTypeTable
-  path="src/features/doc/content/props.ts"
-  name="GitHubContributionsProps"
-/>
+## 예제 설치
 
-## 예시
+```bash
+npx shadcn@latest add https://smlee.info/r/demo-github-contributions.json
+```
 
-### GitHub 기본 테마
-
-<ComponentPreview
-  className="**:data-[slot=preview]:px-0"
-  name="github-contributions-default-theme"
-/>
-
-### GitHub 윈터 테마
-
-<ComponentPreview
-  className="**:data-[slot=preview]:px-0"
-  name="github-contributions-winter-theme"
-/>
-
-### GitHub 할로윈 테마
-
-<ComponentPreview
-  className="**:data-[slot=preview]:px-0"
-  name="github-contributions-halloween-theme"
-/>
-
-## 크레딧
-
-- [Kibo UI](https://www.kibo-ui.com/components/contribution-graph)
-
-## 참고 자료
-
-- [GitHub Contributions API](https://github.com/grubersjoe/github-contributions-api) by [Jonathan Gruber](https://jogruber.de)
+[예제와 소스 코드 보기](/components/github-contributions)

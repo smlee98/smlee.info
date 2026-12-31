@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-streaming-text",
+  "title": "ResponseStatus",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "답변이 도착하는 동안 읽고 원하는 지점에서 멈춰요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/streaming-text/source.tsx",
+      "content": "// Adapted from src/components/ui/chat-format.tsx\n\"use client\"\n\nimport { useEffect, useRef, type ReactNode } from \"react\"\n\nimport { ActionButton as Action } from \"@/features/smlee/components/button\"\n\nimport type { ResponseStatusProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction TextShimmer({\n  active = true,\n  children,\n  className,\n}: {\n  active?: boolean\n  children: ReactNode\n  className?: string\n}) {\n  const ref = useRef<HTMLSpanElement>(null)\n  useEffect(() => {\n    const node = ref.current\n    if (!node || !active || !node.animate) return\n    const media = window.matchMedia(\"(prefers-reduced-motion: reduce)\")\n    const scope = node.closest(\"[data-motion]\")\n    let animation: Animation | undefined\n    const update = () => {\n      animation?.cancel()\n      if (!media.matches && scope?.getAttribute(\"data-motion\") !== \"reduce\") {\n        animation = node.animate(\n          [{ backgroundPosition: \"100% 0\" }, { backgroundPosition: \"0% 0\" }],\n          { duration: 1400, iterations: 1, easing: \"linear\" }\n        )\n      }\n    }\n    update()\n    const observer = scope ? new MutationObserver(update) : undefined\n    if (scope)\n      observer?.observe(scope, {\n        attributes: true,\n        attributeFilter: [\"data-motion\"],\n      })\n    media.addEventListener(\"change\", update)\n    return () => {\n      observer?.disconnect()\n      media.removeEventListener(\"change\", update)\n      animation?.cancel()\n    }\n  }, [active])\n  return (\n    <span ref={ref} data-slot=\"text-shimmer\" className={className}>\n      {children}\n    </span>\n  )\n}\nexport { TextShimmer }\n\nexport function ResponseStatus({\n  text,\n  phase,\n  onPause,\n  onReplay,\n}: ResponseStatusProps) {\n  return (\n    <div className=\"smlee-streaming-text\">\n      <div aria-live=\"polite\" aria-atomic=\"false\">\n        <TextShimmer active={phase === \"waiting\"}>\n          {phase === \"waiting\" ? \"답변을 준비하고 있어요.\" : text}\n        </TextShimmer>\n      </div>\n      {phase === \"failed\" && (\n        <p className=\"smlee-error\">답변이 끊겼어요. 다시 읽어 주세요.</p>\n      )}\n      {phase === \"reading\" || phase === \"waiting\" ? (\n        <Action variant=\"secondary\" onClick={onPause}>\n          멈추기\n        </Action>\n      ) : (\n        <Action variant=\"secondary\" onClick={onReplay}>\n          다시 읽기\n        </Action>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/streaming-text/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/streaming-text/props.ts",
+      "content": "export type ResponseStatusProps = {\n  text: string\n  phase: \"waiting\" | \"reading\" | \"paused\" | \"done\" | \"failed\"\n  onPause: () => void\n  onReplay: () => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/streaming-text/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/streaming-text/style.css",
+      "content": ".smlee-streaming-text {\n  display: grid;\n  gap: 14px;\n  justify-items: start;\n  max-width: 680px;\n}\n.smlee-streaming-text > div {\n  line-height: 27px;\n  min-height: 82px;\n  white-space: pre-wrap;\n}\n\n[data-response=\"thinking-indicator\"][data-waiting=\"true\"]\n  .smlee-streaming-text\n  > div::after {\n  content: \"\";\n  display: inline-block;\n  margin-left: 12px;\n  border-radius: 50%;\n  width: 7px;\n  height: 7px;\n  vertical-align: middle;\n  background: var(--smlee-action-primary);\n  box-shadow:\n    11px 0 currentColor,\n    22px 0 currentColor;\n  animation: smlee-thinking 600ms infinite alternate;\n}\n@keyframes smlee-thinking {\n  to {\n    translate: 0 -3px;\n  }\n}\n[data-response=\"text-shimmer\"][data-waiting=\"true\"]\n  .smlee-streaming-text\n  > div\n  [data-slot=\"text-shimmer\"] {\n  display: inline-block;\n  width: fit-content;\n  color: var(--smlee-text-primary);\n  background: linear-gradient(\n      105deg,\n      var(--smlee-text-primary) 40%,\n      var(--smlee-action-primary) 50%,\n      var(--smlee-text-primary) 60%\n    )\n    100% 0 / 260% 100%;\n  background-clip: text;\n  -webkit-text-fill-color: transparent;\n}\n@media (forced-colors: active) {\n  [data-response=\"text-shimmer\"][data-waiting=\"true\"]\n    .smlee-streaming-text\n    > div\n    [data-slot=\"text-shimmer\"] {\n    -webkit-text-fill-color: currentColor;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/streaming-text/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/streaming-text/index.ts",
+      "content": "export { ResponseStatus } from \"./source\"\nexport type { ResponseStatusProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/streaming-text/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "streaming-text",
+    "sample": "streaming-text",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "ResponseStatus"
+  },
+  "docs": "https://smlee.info/components/view/streaming-text",
+  "categories": [
+    "대화와 미디어"
+  ],
+  "type": "registry:component"
+}

@@ -3,166 +3,35 @@
   "name": "demo-segment",
   "title": "Segment",
   "author": "smlee98 <https://smlee.info>",
+  "description": "같은 자료를 서로 다른 기준으로 비교해요.",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-segment.json"
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-segment.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/segment.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Segment, SegmentItem } from \"@/components/sml/segment\"\n\nconst periods = {\n  day: { label: \"하루\", range: \"12.23\", count: 6 },\n  week: { label: \"최근 7일\", range: \"12.17–12.23\", count: 32 },\n  month: { label: \"최근 30일\", range: \"11.24–12.23\", count: 128 },\n}\n\nexport default function Example() {\n  const [value, setValue] = useState<keyof typeof periods>(\"week\")\n  const summary = periods[value]\n  const values =\n    value === \"day\"\n      ? [1, 2, 3]\n      : value === \"week\"\n        ? [3, 5, 3, 4, 5, 6, 6]\n        : [26, 27, 21, 48, 6]\n  return (\n    <div className=\"flex flex-col items-center gap-2\">\n      <Segment\n        type=\"single\"\n        aria-label=\"기간\"\n        value={value}\n        onValueChange={(v) => {\n          if (v === \"day\" || v === \"week\" || v === \"month\") setValue(v)\n        }}\n        data-period={value}\n        className=\"w-60 max-w-full\"\n      >\n        <SegmentItem value=\"day\">일별</SegmentItem>\n        <SegmentItem className=\"flex-[1.2]\" value=\"week\">\n          주별\n        </SegmentItem>\n        <SegmentItem className=\"flex-[1.35]\" value=\"month\">\n          월별\n        </SegmentItem>\n      </Segment>\n      <div aria-hidden className=\"flex h-14 w-full items-end gap-1\">\n        {values.map((v, i) => (\n          <span\n            key={i}\n            className=\"flex-1 rounded-t-md bg-(--ui-action,var(--primary))/70\"\n            style={{ height: (v / Math.max(...values)) * 100 + \"%\" }}\n          />\n        ))}\n      </div>\n      <div\n        role=\"status\"\n        className=\"flex w-full items-baseline justify-between gap-2 tabular-nums\"\n      >\n        <span className=\"text-[15px] font-medium\">\n          <span>{summary.label}</span> 완료{\" \"}\n          <strong className=\"text-2xl\">{summary.count}</strong>건\n        </span>\n        <span className=\"text-[13px] text-muted-foreground\">\n          {summary.range}\n        </span>\n      </div>\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/segment.tsx"
+      "path": "src/registry/transformed/smlee/demo-segment.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/segment\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"segment\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/segment.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/segment.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Segment } from \"@/features/smlee/components/segment\"\n\nexport default function Example() {\n  const [range, setRange] = useState(\"하루\")\n  const values =\n    range === \"하루\"\n      ? [2, 6, 8, 7, 5]\n      : range === \"한 주\"\n        ? [12, 26, 17, 24, 19]\n        : [53, 88, 70, 95, 84]\n  return (\n    <div className=\"smlee-segment-books\">\n      <strong>도서 대출량</strong>\n      <Segment\n        label=\"집계 기간\"\n        value={range}\n        onChange={setRange}\n        equalWidth\n        options={[\"하루\", \"한 주\", \"한 달\"].map((id) => ({ id, label: id }))}\n      />\n      <output>\n        {range} 동안 {values.reduce((a, b) => a + b)}권\n      </output>\n      <svg\n        viewBox=\"0 0 300 100\"\n        role=\"img\"\n        aria-label={values.join(\", \") + \"권\"}\n      >\n        {values.map((n, i) => (\n          <rect\n            key={i}\n            x={i * 60 + 10}\n            y={100 - n}\n            width={38}\n            height={n}\n            rx={4}\n            fill=\"var(--smlee-action-primary)\"\n          />\n        ))}\n      </svg>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/segment.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/segment",
-        "name": "Segment",
-        "props": [
-          "type",
-          "aria-label",
-          "value",
-          "onValueChange",
-          "data-period",
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/sml/segment",
-        "name": "SegmentItem",
-        "props": [
-          "value",
-          "className"
-        ]
-      }
-    ],
-    "implementation": "sml-segment",
-    "api": [
-      {
-        "name": "Segment",
-        "path": "@/components/sml/segment",
-        "fields": [
-          {
-            "name": "type",
-            "type": "\"single\"",
-            "optional": false
-          },
-          {
-            "name": "value",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "defaultValue",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onValueChange",
-            "type": "((value: string) => void)",
-            "optional": true
-          },
-          {
-            "name": "rovingFocus",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "loop",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "orientation",
-            "type": "\"horizontal\" | \"vertical\"",
-            "optional": true
-          },
-          {
-            "name": "dir",
-            "type": "Direction",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "SegmentItem",
-        "path": "@/components/sml/segment",
-        "fields": [
-          {
-            "name": "value",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "segment",
+    "sample": "segment",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/segment",
+  "categories": [
+    "시간과 이동"
+  ],
   "type": "registry:block"
 }

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-tag-group",
+  "title": "TagGroup",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "여러 태그에서 필요한 항목을 찾아 순서를 바꾸거나 삭제해요.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/tag-group/source.tsx",
+      "content": "// Adapted from src/components/ui/tag-group.tsx\n\"use client\"\n\nimport { useLayoutEffect, useRef } from \"react\"\nimport { ChevronLeft, ChevronRight, Plus, X } from \"lucide-react\"\n\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\n\nimport type { TagGroupProps } from \"./props\"\nimport { Tag } from \"./tag\"\n\nimport \"./style.css\"\n\nexport function useTagRemoval(\n  items: TagGroupProps[\"tags\"],\n  onRemove: TagGroupProps[\"onRemove\"]\n) {\n  const ref = useRef<HTMLDivElement>(null)\n  const removed = useRef<{ index: number; value: string } | null>(null)\n  useLayoutEffect(() => {\n    const list = ref.current\n    const pending = removed.current\n    if (!list || !pending || items.some((item) => item.id === pending.value))\n      return\n    removed.current = null\n    if (\n      document.activeElement !== document.body &&\n      !list.contains(document.activeElement)\n    )\n      return\n    const buttons = list.querySelectorAll<HTMLButtonElement>(\"[data-remove]\")\n    const next =\n      buttons[Math.min(pending.index, buttons.length - 1)] ??\n      list.querySelector<HTMLElement>(\"button\") ??\n      list\n    next?.focus({ preventScroll: true })\n  }, [items])\n\n  function remove(index: number) {\n    const item = items[index]\n    removed.current = { index, value: item.id }\n    onRemove?.(item.id)\n  }\n  return { ref, remove }\n}\n\nexport function TagGroup({\n  tags,\n  onRemove,\n  onReorder,\n  onAdd,\n  label,\n  readOnly,\n}: TagGroupProps) {\n  const { ref: group, remove } = useTagRemoval(tags, onRemove)\n  function move(i: number, delta: number) {\n    const ids = tags.map((t) => t.id)\n    const [id] = ids.splice(i, 1)\n    ids.splice(i + delta, 0, id)\n    onReorder?.(ids)\n  }\n  return (\n    <div\n      className=\"smlee-tag-group\"\n      ref={group}\n      role=\"group\"\n      aria-label={label}\n      tabIndex={-1}\n    >\n      <strong>{label}</strong>\n      <div>\n        {tags.map((tag, i) => (\n          <Tag key={tag.id} className=\"smlee-tag-group-tag\">\n            <span>{tag.label}</span>\n            {!readOnly && onReorder && (\n              <>\n                <ControlButton\n                  variant=\"plain\"\n                  type=\"button\"\n                  aria-label={tag.label + \" 앞으로\"}\n                  disabled={i === 0}\n                  onClick={() => move(i, -1)}\n                >\n                  <ChevronLeft size={16} />\n                </ControlButton>\n                <ControlButton\n                  variant=\"plain\"\n                  type=\"button\"\n                  aria-label={tag.label + \" 뒤로\"}\n                  disabled={i === tags.length - 1}\n                  onClick={() => move(i, 1)}\n                >\n                  <ChevronRight size={16} />\n                </ControlButton>\n              </>\n            )}\n            {!readOnly && onRemove && (\n              <ControlButton\n                variant=\"plain\"\n                type=\"button\"\n                data-remove\n                aria-label={tag.label + \" 삭제\"}\n                onClick={() => remove(i)}\n                onKeyDown={(e) => {\n                  if (e.key === \"Delete\") remove(i)\n                  if (e.key === \"ArrowLeft\" || e.key === \"ArrowRight\")\n                    group.current\n                      ?.querySelectorAll<HTMLButtonElement>(\"[data-remove]\")\n                      [i + (e.key === \"ArrowLeft\" ? -1 : 1)]?.focus()\n                }}\n              >\n                <X size={18} />\n              </ControlButton>\n            )}\n          </Tag>\n        ))}\n        {!readOnly && onAdd && (\n          <ControlButton\n            variant=\"plain\"\n            type=\"button\"\n            onClick={onAdd}\n            aria-label=\"태그 추가\"\n          >\n            <Plus size={20} />\n          </ControlButton>\n        )}\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/tag-group/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/tag-group/props.ts",
+      "content": "export type TagGroupProps = {\n  tags: { id: string; label: string }[]\n  onRemove?: (id: string) => void\n  onReorder?: (ids: string[]) => void\n  onAdd?: () => void\n  label: string\n  readOnly?: boolean\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/tag-group/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/tag-group/tag.tsx",
+      "content": "// Adapted from src/components/ui/tag.tsx\nimport type * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nfunction Tag({ className, ...props }: React.ComponentProps<\"span\">) {\n  return <span data-slot=\"tag\" className={cn(className)} {...props} />\n}\n\nexport { Tag }\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/tag-group/tag.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/tag-group/style.css",
+      "content": ".smlee-tag-group {\n  display: grid;\n  gap: 14px;\n}\n.smlee-tag-group > div {\n  display: flex;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.smlee-tag-group-tag {\n  display: flex;\n  align-items: center;\n  background: var(--smlee-surface-quiet);\n  padding-left: 14px;\n  border-radius: 14px;\n  max-width: 100%;\n  overflow-wrap: anywhere;\n}\n.smlee-tag-group button {\n  min-width: 48px;\n  min-height: 48px;\n  background: none;\n  color: inherit;\n  border: 0;\n  cursor: pointer;\n}\n.smlee-tag-group button:disabled {\n  opacity: 0.45;\n  cursor: not-allowed;\n}\n.smlee-tag-group-tag span {\n  min-width: 0;\n}\n.smlee-tag-group-library {\n  max-width: 450px;\n  margin: auto;\n  display: grid;\n  gap: 14px;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/tag-group/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/tag-group/index.ts",
+      "content": "export { TagGroup } from \"./source\"\nexport type { TagGroupProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/tag-group/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "tag-group",
+    "sample": "tag-group",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "TagGroup"
+  },
+  "docs": "https://smlee.info/components/view/tag-group",
+  "categories": [
+    "입력과 편집"
+  ],
+  "type": "registry:component"
+}

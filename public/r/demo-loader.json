@@ -3,298 +3,36 @@
   "name": "demo-loader",
   "title": "Loader",
   "author": "smlee98 <https://smlee.info>",
+  "description": "준비 중인 영역과 완료 상태 연결",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-loading.json"
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-skeleton.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/loader.tsx",
-      "content": "\"use client\"\n\nimport { Waiting } from \"@/components/sml/loading\"\n\nexport default function Example(\n  props: Omit<NonNullable<React.ComponentProps<typeof Waiting>>, \"initial\"> = {}\n) {\n  return <Waiting {...props} initial=\"style\" />\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/loader.tsx"
+      "path": "src/registry/transformed/smlee/demo-loader.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/skeleton\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"loader\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/loader.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/skeleton.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { Loading } from \"@/features/smlee/components/skeleton\"\n\nexport default function Example({\n  sample,\n  effect,\n}: {\n  sample: string\n  effect?: string\n}) {\n  const [busy, set] = useState(true)\n  useEffect(() => {\n    if (!busy) return\n    const timer = setTimeout(() => set(false), 2200)\n    return () => clearTimeout(timer)\n  }, [busy])\n  const reply = sample === \"chat-loader\" || effect === \"DotLoader\"\n  return (\n    <div className=\"smlee-stack\">\n      <Loading\n        label={\n          effect === \"SearchLoader\"\n            ? \"공연 일정을 찾는 중이에요.\"\n            : reply\n              ? \"답변을 준비해요\"\n              : \"공연 정보를 읽고 있어요\"\n        }\n        busy={busy}\n        variant={\n          reply\n            ? \"reply\"\n            : sample === \"spinner\"\n              ? \"spin\"\n              : sample === \"loader\"\n                ? \"rays\"\n                : \"rows\"\n        }\n      >\n        <div style={{ minHeight: 78 }}>\n          {reply ? \"공연은 오후 7시에 시작해요.\" : \"실내악 연주회 · 오후 7시\"}\n        </div>\n      </Loading>\n      <ActionButton variant=\"secondary\" onClick={() => set(!busy)}>\n        {busy ? \"지금 보기\" : \"다시 불러오기\"}\n      </ActionButton>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/skeleton.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/loading",
-        "name": "Waiting",
-        "props": [
-          "initial"
-        ]
-      },
-      {
-        "path": "@/components/sml/skeleton",
-        "name": "Skeleton",
-        "props": [
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/ui/spinner",
-        "name": "Spinner",
-        "props": [
-          "aria-hidden"
-        ]
-      },
-      {
-        "path": "@/components/ui/chat-format",
-        "name": "Loader",
-        "props": [
-          "active",
-          "variant",
-          "label"
-        ]
-      },
-      {
-        "path": "@/components/sml/button",
-        "name": "Button",
-        "props": [
-          "variant",
-          "data-preview-playing",
-          "onClick"
-        ]
-      },
-      {
-        "path": "@/components/ui/lab-feedback",
-        "name": "LoadingDots",
-        "props": [
-          "className"
-        ]
-      }
-    ],
-    "implementation": "sml-loading",
-    "api": [
-      {
-        "name": "Waiting",
-        "path": "@/components/sml/loading",
-        "fields": [
-          {
-            "name": "initial",
-            "type": "\"article\" | \"style\" | \"short\" | \"answer\"",
-            "optional": true,
-            "defaultValue": "\"article\""
-          },
-          {
-            "name": "delay",
-            "type": "number",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Skeleton",
-        "path": "@/components/sml/skeleton",
-        "fields": [
-          {
-            "name": "ref",
-            "type": "Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Spinner",
-        "path": "@/components/ui/spinner",
-        "fields": [
-          {
-            "name": "strokeWidth",
-            "type": "string | number",
-            "optional": true,
-            "defaultValue": "2.75"
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<SVGSVGElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<SVGSVGElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Loader",
-        "path": "@/components/ui/chat-format",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"search\" | \"ring\" | \"dots\" | \"pulse\" | \"skeleton\" | \"radial\"",
-            "optional": true,
-            "defaultValue": "\"ring\""
-          },
-          {
-            "name": "label",
-            "type": "string",
-            "optional": true,
-            "defaultValue": "\"불러오는 중…\""
-          },
-          {
-            "name": "size",
-            "type": "\"sm\" | \"lg\"",
-            "optional": true,
-            "defaultValue": "\"sm\""
-          },
-          {
-            "name": "decorative",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "active",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "true"
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Button",
-        "path": "@/components/sml/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "LoadingDots",
-        "path": "@/components/ui/lab-feedback",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"inline\" | \"display\"",
-            "optional": true,
-            "defaultValue": "\"inline\""
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "skeleton",
+    "sample": "loader",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/loader",
+  "categories": [
+    "오버레이와 피드백"
+  ],
   "type": "registry:block"
 }

@@ -1,18 +1,16 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "sml-skeleton",
+  "title": "Loading",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
+  "description": "내용이 도착하기 전까지 읽을 위치를 유지해요.",
   "registryDependencies": [
-    "https://smlee.info/r/lab-feedback-style.json"
+    "https://smlee.info/r/smlee-skeleton.json"
   ],
-  "files": [
-    {
-      "path": "src/components/sml/skeleton.tsx",
-      "content": "import { cn } from \"@/lib/utils\"\n\nexport function Skeleton({ className, ...props }: React.ComponentProps<\"div\">) {\n  return (\n    <div\n      aria-hidden=\"true\"\n      data-slot=\"skeleton\"\n      data-sml-skeleton=\"\"\n      className={cn(\n        \"rounded-[10px] bg-foreground/8 [--lab-skeleton-repetitions:1]\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n",
-      "type": "registry:ui",
-      "target": "@components/sml/skeleton.tsx"
-    }
-  ],
-  "type": "registry:ui"
+  "files": [],
+  "meta": {
+    "replacement": "smlee-skeleton"
+  },
+  "docs": "https://smlee.info/components/view/skeleton",
+  "type": "registry:component"
 }

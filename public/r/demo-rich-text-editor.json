@@ -3,77 +3,35 @@
   "name": "demo-rich-text-editor",
   "title": "RichTextEditor",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "description": "문단을 편집하고 서식을 되돌리거나 원문을 확인해요.",
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/rich-text-editor.json"
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-rich-text-editor.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/rich-text-editor.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\nimport { Bold, Italic } from \"lucide-react\"\n\nimport { RichTextEditor } from \"@/components/ui/rich-text-editor\"\n\nexport default function Example() {\n  const host = useRef<HTMLDivElement>(null)\n  const [position, setPosition] = useState<{ x: number; y: number }>()\n  const [value, setValue] = useState(\n    \"다음 회의는 목요일에 열어요.\\n\\n팀에 공유할 내용을 적어 보세요.\"\n  )\n  useEffect(() => {\n    function place() {\n      const selection = window.getSelection()\n      const el = host.current\n      if (\n        !el ||\n        !selection ||\n        selection.isCollapsed ||\n        !selection.rangeCount ||\n        !el\n          .querySelector(\"[contenteditable=true]\")\n          ?.contains(selection.anchorNode)\n      ) {\n        setPosition(undefined)\n        return\n      }\n      const box = selection.getRangeAt(0).getBoundingClientRect()\n      const panel = el.getBoundingClientRect()\n      const x = Math.max(\n        48,\n        Math.min(panel.width - 48, box.left - panel.left + box.width / 2)\n      )\n      const above = box.top - panel.top - 48\n      const y = above >= 0 ? above : box.bottom - panel.top + 4\n      setPosition({ x, y })\n    }\n    document.addEventListener(\"selectionchange\", place)\n    return () => document.removeEventListener(\"selectionchange\", place)\n  }, [])\n  return (\n    <div\n      ref={host}\n      className=\"relative w-full max-w-96 [&_[contenteditable]]:text-[15px] [&_[contenteditable]]:leading-7\"\n    >\n      <RichTextEditor value={value} onValueChange={setValue} />\n      {position && (\n        <div\n          className=\"absolute z-10 flex -translate-x-1/2 rounded-xl bg-popover shadow-md ring-1 ring-border\"\n          style={{ left: position.x, top: position.y }}\n        >\n          {(\n            [\n              [\"굵게\", Bold],\n              [\"기울임\", Italic],\n            ] as const\n          ).map(([label, Icon]) => (\n            <button\n              type=\"button\"\n              key={String(label)}\n              aria-label={\"선택 영역 \" + label}\n              className=\"grid size-11 place-items-center rounded-xl focus-visible:outline-2 focus-visible:outline-ring\"\n              onMouseDown={(event) => event.preventDefault()}\n              onClick={() =>\n                host.current\n                  ?.querySelector<HTMLButtonElement>(\n                    '[aria-label=\"' + label + '\"]'\n                  )\n                  ?.click()\n              }\n            >\n              <Icon className=\"size-4\" aria-hidden />\n            </button>\n          ))}\n        </div>\n      )}\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/rich-text-editor.tsx"
+      "path": "src/registry/transformed/smlee/demo-rich-text-editor.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/rich-text-editor\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"rich-text-editor\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/rich-text-editor.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/rich-text-editor.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { RichTextEditor } from \"@/features/smlee/components/rich-text-editor\"\n\nexport default function Example() {\n  const [text, setText] = useState(\n    \"봄 정원 음악회\\n4월 23일 저녁 7시에 만나요.\"\n  )\n  return (\n    <div className=\"smlee-rich-text-editor-notice\">\n      <RichTextEditor label=\"공연 안내\" value={text} onChange={setText} />\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/rich-text-editor.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/ui/rich-text-editor",
-        "name": "RichTextEditor",
-        "props": [
-          "value",
-          "onValueChange"
-        ]
-      }
-    ],
-    "api": [
-      {
-        "name": "RichTextEditor",
-        "path": "@/components/ui/rich-text-editor",
-        "fields": [
-          {
-            "name": "value",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "onValueChange",
-            "type": "(value: string) => void",
-            "optional": false
-          },
-          {
-            "name": "label",
-            "type": "string",
-            "optional": true,
-            "defaultValue": "\"본문\""
-          },
-          {
-            "name": "readOnly",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "placeholder",
-            "type": "string",
-            "optional": true,
-            "defaultValue": "\"내용을 입력하세요.\""
-          },
-          {
-            "name": "onDocumentChange",
-            "type": "((value: RichTextDocument) => void)",
-            "optional": true
-          },
-          {
-            "name": "name",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "rich-text-editor",
+    "sample": "rich-text-editor",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/rich-text-editor",
+  "categories": [
+    "입력과 편집"
+  ],
   "type": "registry:block"
 }

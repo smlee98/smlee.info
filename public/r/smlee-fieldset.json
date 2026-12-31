@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-fieldset",
+  "title": "Field",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "관련 입력을 하나의 질문 아래 묶고 오류 위치를 찾아요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-base-label.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/fieldset/source.tsx",
+      "content": "// Adapted from src/components/ui/field.tsx\n\"use client\"\n\nimport { useId, useMemo } from \"react\"\n\nimport type { FieldProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction FieldSet({ className, ...props }: React.ComponentProps<\"fieldset\">) {\n  return <fieldset data-slot=\"field-set\" className={className} {...props} />\n}\n\nfunction FieldLegend({\n  className,\n  variant = \"legend\",\n  ...props\n}: React.ComponentProps<\"legend\"> & { variant?: \"legend\" | \"label\" }) {\n  return (\n    <legend\n      data-slot=\"field-legend\"\n      data-variant={variant}\n      className={className}\n      {...props}\n    />\n  )\n}\n\nfunction FieldDescription({ className, ...props }: React.ComponentProps<\"p\">) {\n  return <p data-slot=\"field-description\" className={className} {...props} />\n}\n\nfunction FieldError({\n  className,\n  children,\n  errors,\n  ...props\n}: React.ComponentProps<\"div\"> & {\n  errors?: Array<{ message?: string } | undefined>\n}) {\n  const content = useMemo(() => {\n    if (children) {\n      return children\n    }\n\n    if (!errors?.length) {\n      return null\n    }\n\n    const uniqueErrors = [\n      ...new Map(errors.map((error) => [error?.message, error])).values(),\n    ]\n\n    if (uniqueErrors?.length == 1) {\n      return uniqueErrors[0]?.message\n    }\n\n    return (\n      <ul>\n        {uniqueErrors.map(\n          (error, index) =>\n            error?.message && <li key={index}>{error.message}</li>\n        )}\n      </ul>\n    )\n  }, [children, errors])\n\n  if (!content) {\n    return null\n  }\n\n  return (\n    <div role=\"alert\" data-slot=\"field-error\" className={className} {...props}>\n      {content}\n    </div>\n  )\n}\n\nexport { FieldSet, FieldLegend, FieldDescription, FieldError }\n\nexport function Field({\n  legend,\n  children,\n  help,\n  error,\n  disabled,\n  required,\n  ...attributes\n}: FieldProps) {\n  const id = useId()\n  return (\n    <FieldSet\n      {...attributes}\n      className=\"smlee-fieldset\"\n      disabled={disabled}\n      aria-describedby={help || error ? id : undefined}\n    >\n      <FieldLegend>\n        {legend}\n        {required && <small>필수</small>}\n      </FieldLegend>\n      {children}\n      {(help || error) && (\n        <div id={id}>\n          {help && <FieldDescription>{help}</FieldDescription>}\n          {error && <FieldError>{error}</FieldError>}\n        </div>\n      )}\n    </FieldSet>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/fieldset/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/fieldset/props.ts",
+      "content": "import type { ReactNode } from \"react\"\n\nexport type FieldProps = {\n  [attribute: `data-${string}`]: string | boolean | number | undefined\n  legend: ReactNode\n  children: ReactNode\n  help?: string\n  error?: string\n  disabled?: boolean\n  required?: boolean\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/fieldset/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/fieldset/style.css",
+      "content": ".smlee-fieldset {\n  border: 0;\n  margin: 0;\n  min-width: 0;\n  padding: 0;\n  display: grid;\n  gap: 14px;\n}\n.smlee-fieldset legend {\n  font-weight: 720;\n  font-size: 23px;\n  margin-bottom: 14px;\n}\n.smlee-fieldset legend small {\n  margin-left: 8px;\n  font-size: 13px;\n  color: var(--smlee-text-secondary);\n}\n.smlee-fieldset :is(p, [role=\"alert\"]) {\n  margin: 0;\n  font-size: 13px;\n  color: var(--smlee-text-secondary);\n}\n.smlee-fieldset :is(p, [role=\"alert\"])[role=\"alert\"] {\n  color: var(--smlee-status-error);\n}\n.smlee-fieldset:disabled {\n  opacity: 0.65;\n}\n.smlee-fieldset-form {\n  display: grid;\n  gap: 22px;\n  max-width: 400px;\n  margin: auto;\n}\n.smlee-fieldset-form label {\n  display: grid;\n  gap: 8px;\n  font-weight: 690;\n}\n.smlee-fieldset-form input {\n  width: 100%;\n  min-width: 0;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/fieldset/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/fieldset/index.ts",
+      "content": "export { Field, FieldSet, FieldLegend } from \"./source\"\nexport type { FieldProps } from \"./props\"\nexport { Label } from \"@/features/smlee/primitives/label\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/fieldset/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "fieldset",
+    "sample": "fieldset",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Field"
+  },
+  "docs": "https://smlee.info/components/view/fieldset",
+  "categories": [
+    "입력과 편집"
+  ],
+  "type": "registry:component"
+}

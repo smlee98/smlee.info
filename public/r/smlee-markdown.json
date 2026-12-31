@@ -1,0 +1,52 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-markdown",
+  "title": "Markdown",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "구조가 있는 문서를 읽고 서식을 유지해 코드를 복사해요.",
+  "dependencies": [
+    "react-markdown",
+    "remark-gfm"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/markdown/source.tsx",
+      "content": "// Adapted from src/components/ui/chat-format.tsx\n\"use client\"\n\nimport { Children, isValidElement, useState, type ReactNode } from \"react\"\nimport ReactMarkdown from \"react-markdown\"\nimport remarkGfm from \"remark-gfm\"\n\nimport { ActionButton as Action } from \"@/features/smlee/components/button\"\n\nimport type { MarkdownProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction separateTables(markdown: string) {\n  let fence: string | undefined\n  const lines = markdown.split(\"\\n\")\n  return lines\n    .map((line, index) => {\n      const marker = line.match(/^ {0,3}(`{3,}|~{3,})/)?.[1]\n      if (fence) {\n        if (marker?.startsWith(fence) && line.trim() === marker)\n          fence = undefined\n        return line\n      }\n      if (marker) fence = marker\n      if (\n        /^\\s*\\|/.test(line) &&\n        /^\\s*\\|\\s*:?-{3,}/.test(lines[index + 1] ?? \"\") &&\n        lines[index - 1]?.trim()\n      ) {\n        return \"\\n\" + line\n      }\n      return line\n    })\n    .join(\"\\n\")\n}\n\nfunction MarkdownRoot({\n  children,\n  className,\n  onCopy,\n}: {\n  children: string\n  className?: string\n  onCopy?: (text: string, language: string) => ReactNode\n}) {\n  return (\n    <div data-slot=\"chat-markdown\" className={className}>\n      <ReactMarkdown\n        skipHtml\n        remarkPlugins={[remarkGfm]}\n        disallowedElements={[\"img\"]}\n        components={{\n          table({ children: contents }) {\n            return (\n              <div\n                className=\"smlee-markdown-table\"\n                tabIndex={0}\n                role=\"region\"\n                aria-label=\"마크다운 표\"\n              >\n                <table>{contents}</table>\n              </div>\n            )\n          },\n          pre({ children: contents }) {\n            const child = Children.toArray(contents)[0]\n            if (\n              isValidElement<{ className?: string; children?: ReactNode }>(\n                child\n              ) &&\n              typeof child.props.children === \"string\"\n            )\n              return (\n                onCopy?.(\n                  child.props.children.replace(/\\n$/, \"\"),\n                  child.props.className?.match(/language-(\\S+)/)?.[1] ?? \"코드\"\n                ) ?? <pre>{contents}</pre>\n              )\n            return <pre>{contents}</pre>\n          },\n          code({ children: contents, className: name }) {\n            return <code className={name}>{contents}</code>\n          },\n        }}\n      >\n        {separateTables(children)}\n      </ReactMarkdown>\n    </div>\n  )\n}\nexport { MarkdownRoot }\n\nexport function Markdown({\n  source,\n  summary,\n  onCopy,\n  onOpenSummary,\n}: MarkdownProps) {\n  const [notice, set] = useState(\"\")\n  return (\n    <article className=\"smlee-markdown\">\n      {summary && (\n        <details\n          onToggle={(e) => {\n            if (e.currentTarget.open) onOpenSummary?.()\n          }}\n        >\n          <summary>요약 읽기</summary>\n          {summary}\n        </details>\n      )}\n      <MarkdownRoot\n        onCopy={(text, language) => (\n          <div>\n            <div className=\"smlee-row\">\n              <strong>{language}</strong>\n              <Action\n                variant=\"secondary\"\n                onClick={async () => {\n                  try {\n                    await navigator.clipboard.writeText(text)\n                    onCopy?.(text)\n                    set(\"복사했어요.\")\n                  } catch {\n                    set(\"복사 권한을 확인해 주세요.\")\n                  }\n                }}\n              >\n                복사\n              </Action>\n            </div>\n            <pre tabIndex={0}>\n              <code>{text}</code>\n            </pre>\n          </div>\n        )}\n      >\n        {source}\n      </MarkdownRoot>\n      <output>{notice}</output>\n    </article>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/markdown/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/markdown/props.ts",
+      "content": "export type MarkdownProps = {\n  source: string\n  summary?: string\n  onCopy?: (text: string) => void\n  onOpenSummary?: () => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/markdown/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/markdown/style.css",
+      "content": ".smlee-markdown {\n  font-size: 17px;\n  line-height: 27px;\n  overflow-wrap: anywhere;\n}\n.smlee-markdown pre {\n  overflow: auto;\n  white-space: pre;\n  padding: 14px;\n  background: var(--smlee-surface-canvas);\n  border-radius: 14px;\n}\n.smlee-markdown code {\n  font: inherit;\n}\n.smlee-markdown-table {\n  overflow: auto;\n}\n.smlee-markdown table {\n  width: 100%;\n  border-collapse: collapse;\n}\n.smlee-markdown :is(th, td) {\n  text-align: left;\n  padding: 8px;\n  border-bottom: 1px solid var(--smlee-border-divide);\n}\n.smlee-markdown :is(ol, ul) {\n  padding-left: 22px;\n}\n.smlee-markdown blockquote {\n  margin: 14px 0;\n  border-left: 2px solid var(--smlee-action-primary);\n  padding-left: 14px;\n}\n.smlee-markdown summary {\n  cursor: pointer;\n  min-height: 48px;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/markdown/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/markdown/index.ts",
+      "content": "export { Markdown } from \"./source\"\nexport type { MarkdownProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/markdown/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "markdown",
+    "sample": "markdown",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Markdown"
+  },
+  "docs": "https://smlee.info/components/view/markdown",
+  "categories": [
+    "대화와 미디어"
+  ],
+  "type": "registry:component"
+}

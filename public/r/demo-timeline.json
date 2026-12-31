@@ -3,147 +3,35 @@
   "name": "demo-timeline",
   "title": "Timeline",
   "author": "smlee98 <https://smlee.info>",
+  "description": "사건의 순서를 따라가며 변경 이유를 읽어요.",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-button.json"
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-timeline.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/timeline.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Button } from \"@/components/sml/button\"\n\nconst events = [\n  {\n    day: 21,\n    title: \"요청 접수\",\n    detail: \"팀 자료실의 검색과 분류를 개선해 달라는 요청을 받았어요.\",\n  },\n  {\n    day: 22,\n    title: \"검토 완료\",\n    detail:\n      \"문서 제목과 작성자로 검색하고 분류를 바꾼 뒤에도 선택이 유지되는지 확인했어요.\",\n  },\n  {\n    day: 24,\n    title: \"변경 사항 반영\",\n    detail: \"모든 팀원이 새 검색 기능을 사용할 수 있어요.\",\n  },\n]\nexport default function Example() {\n  const [active, setActive] = useState(1)\n  return (\n    <div className=\"grid w-full max-w-80 gap-3\">\n      <strong className=\"text-lg\">자료실 개선 기록</strong>\n      <ol className=\"grid\">\n        {events.map(({ day, title, detail }, i) => (\n          <li key={day} className=\"grid grid-cols-[4.25rem_1fr] gap-x-3\">\n            {i > 0 && (\n              <span className=\"col-start-2 border-s ps-4 text-[13px] text-muted-foreground\">\n                {day - events[i - 1].day}일 뒤\n              </span>\n            )}\n            <time className=\"pt-3 text-sm font-semibold tabular-nums\">\n              12월 {day}일\n            </time>\n            <div className=\"relative border-s ps-2 before:absolute before:-start-1 before:top-5 before:size-2 before:rounded-full before:bg-foreground/30 has-aria-expanded:before:bg-primary\">\n              <Button\n                variant=\"ghost\"\n                aria-expanded={active === i}\n                onClick={() => setActive(active === i ? -1 : i)}\n              >\n                {title}\n              </Button>\n              {active === i && (\n                <p className=\"ps-4 pb-3 text-sm text-muted-foreground\">\n                  {detail}\n                </p>\n              )}\n            </div>\n          </li>\n        ))}\n      </ol>\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/timeline.tsx"
+      "path": "src/registry/transformed/smlee/demo-timeline.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/timeline\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"timeline\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/timeline.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/timeline.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Timeline } from \"@/features/smlee/components/timeline\"\n\nexport default function Example() {\n  const [open, set] = useState<string[]>([])\n  return (\n    <Timeline\n      events={[\"접수\", \"수리 검토\", \"부품 교체\", \"인도 예정\"].map(\n        (title, i) => ({\n          title,\n          id: title,\n          date: \"5월 \" + (i + 3) + \"일\",\n          detail: [\n            \"생활 자전거의 뒷바퀴가 흔들려요.\",\n            \"축을 확인한 결과 베어링 교체가 필요해요.\",\n            \"새 베어링 두 개를 장착했어요.\",\n            \"오후 4시부터 찾아가세요.\",\n          ][i],\n        })\n      )}\n      expanded={open}\n      onToggle={(id) =>\n        set(open.includes(id) ? open.filter((x) => x !== id) : [...open, id])\n      }\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/timeline.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/button",
-        "name": "Button",
-        "props": [
-          "variant",
-          "aria-expanded",
-          "onClick"
-        ]
-      },
-      {
-        "path": "@/components/ui/lab-feedback",
-        "name": "LoadingDots",
-        "props": [
-          "className"
-        ]
-      }
-    ],
-    "implementation": "sml-button",
-    "api": [
-      {
-        "name": "Button",
-        "path": "@/components/sml/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "LoadingDots",
-        "path": "@/components/ui/lab-feedback",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"inline\" | \"display\"",
-            "optional": true,
-            "defaultValue": "\"inline\""
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "timeline",
+    "sample": "timeline",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/timeline",
+  "categories": [
+    "콘텐츠와 도구"
+  ],
   "type": "registry:block"
 }

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-inbox",
+  "title": "알림함",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "읽지 않은 알림을 찾아 확인하고 일괄 처리 결과를 되돌려요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-badge.json",
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-segment.json",
+    "https://smlee.info/r/smlee-select.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-inbox/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Badge } from \"@/features/smlee/components/badge\"\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { Segment } from \"@/features/smlee/components/segment\"\nimport {\n  NativeSelect,\n  NativeSelectOption,\n} from \"@/features/smlee/components/select\"\n\nimport type { InboxFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function InboxFlow({ items, onRead, onOpen }: InboxFlowProps) {\n  const [category, setCategory] = useState(\"전체\")\n  const [only, setOnly] = useState(false)\n  const [busy, setBusy] = useState(false)\n  const [undo, setUndo] = useState<string[]>([])\n  const [error, setError] = useState(\"\")\n  const categories = [\"전체\", ...new Set(items.map((i) => i.category))]\n  const group = items.filter(\n    (i) => category === \"전체\" || i.category === category\n  )\n  const visible = group.filter((i) => !only || i.unread)\n  const unread = group.filter((i) => i.unread).map((i) => i.id)\n  async function read(ids: string[], value: boolean, bulk: boolean) {\n    if (!ids.length || busy) return\n    setBusy(true)\n    setError(\"\")\n    try {\n      await onRead(ids, value)\n      if (bulk) setUndo(value ? ids : [])\n    } catch {\n      setError(\"읽음 상태를 바꾸지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      setBusy(false)\n    }\n  }\n  return (\n    <section className=\"smlee-block-inbox\">\n      <div className=\"smlee-row\">\n        <h2>알림함</h2>\n        <Badge label=\"읽지 않은 알림\" value={unread.length} />\n      </div>\n      <div className=\"smlee-block-inbox-menu\">\n        <Segment\n          label=\"알림 분류\"\n          options={categories.map((c) => ({\n            id: c,\n            label:\n              c +\n              \" \" +\n              items.filter(\n                (i) => i.unread && (c === \"전체\" || i.category === c)\n              ).length,\n          }))}\n          value={category}\n          onChange={setCategory}\n        />\n      </div>\n      <NativeSelect\n        className=\"smlee-block-inbox-select smlee-input\"\n        aria-label=\"알림 분류\"\n        value={category}\n        onChange={(e) => setCategory(e.target.value)}\n      >\n        {categories.map((c) => (\n          <NativeSelectOption key={c}>{c}</NativeSelectOption>\n        ))}\n      </NativeSelect>\n      <div className=\"smlee-row\">\n        <ActionButton\n          variant=\"secondary\"\n          aria-pressed={only}\n          onClick={() => setOnly((v) => !v)}\n        >\n          {only ? \"전체 보기\" : \"읽지 않은 알림만\"}\n        </ActionButton>\n        <ActionButton\n          variant=\"secondary\"\n          disabled={busy || !unread.length}\n          onClick={() => void read(unread, true, true)}\n        >\n          모두 읽음\n        </ActionButton>\n        {undo.length > 0 && (\n          <ActionButton\n            variant=\"secondary\"\n            disabled={busy}\n            onClick={() => void read(undo, false, true)}\n          >\n            읽음 취소\n          </ActionButton>\n        )}\n      </div>\n      {error && (\n        <p role=\"alert\" className=\"smlee-error\">\n          {error}\n        </p>\n      )}\n      {visible.map((i) => (\n        <ActionButton\n          variant=\"plain\"\n          key={i.id}\n          className=\"smlee-block-inbox-item\"\n          data-unread={i.unread}\n          disabled={busy}\n          onClick={() => {\n            onOpen(i.id)\n            if (i.unread) void read([i.id], true, false)\n          }}\n        >\n          <span>{i.category}</span>\n          <strong>{i.subject}</strong>\n          <span>{i.unread ? \"읽지 않음\" : \"읽음\"}</span>\n        </ActionButton>\n      ))}\n      {!visible.length && (\n        <p role=\"status\">이 분류에 {only ? \"읽지 않은 \" : \"\"}알림이 없어요.</p>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-inbox/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-inbox/props.ts",
+      "content": "export type InboxFlowProps = {\n  items: { id: string; category: string; subject: string; unread: boolean }[]\n  onRead: (ids: string[], read: boolean) => Promise<void>\n  onOpen: (id: string) => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-inbox/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-inbox/style.css",
+      "content": ".smlee-block-inbox {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-inbox :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-inbox :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-inbox :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-inbox) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-inbox :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-inbox) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-inbox\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-inbox > .smlee-native-select {\n  display: none;\n}\n.smlee-block-inbox-item {\n  display: grid;\n  grid-template-columns: auto 1fr auto;\n  align-items: center;\n  gap: var(--smlee-space-inset);\n  min-height: var(--smlee-row-roomy);\n  text-align: left;\n  background: transparent;\n  border: 0;\n  border-top: 1px solid var(--smlee-border-divide);\n  padding: var(--smlee-space-inline) 0;\n}\n.smlee-block-inbox-item span {\n  font-size: var(--smlee-type-caption-size);\n  color: var(--smlee-text-secondary);\n}\n.smlee-block-inbox-item[data-unread=\"true\"] span:last-child {\n  color: var(--smlee-action-primary);\n}\n.smlee-block-inbox-item[data-unread=\"false\"] strong {\n  font-weight: 500;\n  color: var(--smlee-text-secondary);\n}\n@container (width < 480px) {\n  .smlee-block-inbox > .smlee-native-select {\n    display: inline-flex;\n  }\n  .smlee-block-inbox-menu {\n    display: none;\n  }\n  .smlee-block-inbox-item {\n    grid-template-columns: 1fr auto;\n    gap: var(--smlee-space-optical);\n  }\n  .smlee-block-inbox-item strong {\n    grid-column: 1/-1;\n    grid-row: 2;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-inbox/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-inbox/index.ts",
+      "content": "export { InboxFlow } from \"./view\"\nexport type { InboxFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-inbox/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-inbox",
+    "sample": "block-inbox",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "InboxFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/inbox",
+  "categories": [
+    "기록과 협업"
+  ],
+  "type": "registry:block"
+}

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-address",
+  "title": "주소 찾기",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "검색한 주소나 직접 입력한 주소에 상세 위치를 덧붙여요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-input.json",
+    "https://smlee.info/r/smlee-list-box.json",
+    "https://smlee.info/r/smlee-search-field.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-address/view.tsx",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\n\nimport { ActionButton, Button } from \"@/features/smlee/components/button\"\nimport { Input } from \"@/features/smlee/components/input\"\nimport { ListBox } from \"@/features/smlee/components/list-box\"\nimport { SearchField } from \"@/features/smlee/components/search-field\"\n\nimport type { AddressFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function AddressFlow({\n  onSearch,\n  onConfirm,\n  initial = \"\",\n}: AddressFlowProps) {\n  const [query, setQuery] = useState(initial)\n  const [base, setBase] = useState(\"\")\n  const [detail, setDetail] = useState(\"\")\n  const [list, setList] = useState<string[]>([])\n  const [busy, setBusy] = useState(false)\n  const [manual, setManual] = useState(false)\n  const [searched, setSearched] = useState(false)\n  const [error, setError] = useState(\"\")\n  const request = useRef(0)\n  async function search(value: string) {\n    if (!value.trim()) return\n    const n = ++request.current\n    setBusy(true)\n    setError(\"\")\n    setSearched(true)\n    setBase(\"\")\n    setList([])\n    try {\n      const found = await onSearch(value.trim())\n      if (n === request.current) {\n        setList([...new Set(found)])\n      }\n    } catch {\n      if (n === request.current)\n        setError(\"검색하지 못했어요. 다시 검색하거나 직접 입력해 주세요.\")\n    } finally {\n      if (n === request.current) setBusy(false)\n    }\n  }\n  function update(value: string) {\n    request.current++\n    setQuery(value)\n    setList([])\n    setBusy(false)\n    setSearched(false)\n    setBase(\"\")\n    setError(\"\")\n  }\n  return (\n    <section className=\"smlee-block-address\">\n      <h2>주소 찾기</h2>\n      <div className=\"smlee-block-address-layout\">\n        <div className=\"smlee-stack\">\n          {manual ? (\n            <Input label=\"기본 주소\" value={base} onChange={setBase} />\n          ) : (\n            <>\n              <SearchField\n                label=\"도로명 또는 건물명\"\n                value={query}\n                onChange={update}\n                onSearch={(v) => void search(v)}\n                pending={busy}\n                submitOnly\n              />\n              {error && (\n                <p role=\"alert\" className=\"smlee-error\">\n                  {error}\n                </p>\n              )}\n              {searched && !busy && !error && (\n                <p role=\"status\">\n                  {list.length\n                    ? list.length + \"개 주소를 찾았어요.\"\n                    : \"일치하는 주소가 없어요.\"}\n                </p>\n              )}\n              {list.length > 0 && (\n                <ListBox\n                  label=\"검색한 주소\"\n                  items={list.map((address) => ({\n                    id: address,\n                    label: address,\n                  }))}\n                  selected={base ? [base] : []}\n                  onChange={([address]) => setBase(address ?? \"\")}\n                />\n              )}\n            </>\n          )}\n          <ActionButton\n            variant=\"secondary\"\n            onClick={() => {\n              request.current++\n              setBusy(false)\n              setManual(!manual)\n              setBase(manual ? \"\" : query)\n              setError(\"\")\n            }}\n          >\n            {manual ? \"주소 검색하기\" : \"직접 입력하기\"}\n          </ActionButton>\n        </div>\n        {base.trim() && (\n          <div className=\"smlee-block-address-summary\">\n            <Input label=\"상세 위치\" value={detail} onChange={setDetail} />\n            <h3>최종 주소</h3>\n            <p>\n              {base} {detail}\n            </p>\n            <Button\n              label=\"이 주소 사용\"\n              onPress={() => onConfirm(base.trim(), detail.trim())}\n            />\n          </div>\n        )}\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-address/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-address/props.ts",
+      "content": "export type AddressFlowProps = {\n  onSearch: (query: string) => Promise<string[]>\n  onConfirm: (base: string, detail: string) => void\n  initial?: string\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-address/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-address/style.css",
+      "content": ".smlee-block-address {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-address :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-address :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-address :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-address) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-address :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-address) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-address\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-address-layout {\n  display: grid;\n  gap: var(--smlee-space-related);\n}\n.smlee-block-address-summary {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  padding: var(--smlee-space-inset);\n  background: var(--smlee-surface-canvas);\n  border-radius: var(--smlee-radius-panel);\n  align-content: start;\n}\n.smlee-block-address-layout,\n.smlee-block-address-layout > *,\n.smlee-block-address .smlee-search-field {\n  min-width: 0;\n  grid-template-columns: minmax(0, 1fr);\n}\n.smlee-block-address input {\n  width: 100%;\n  min-width: 0;\n}\n@container (width >= 790px) {\n  .smlee-block-address-layout {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-address/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-address/index.ts",
+      "content": "export { AddressFlow } from \"./view\"\nexport type { AddressFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-address/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-address",
+    "sample": "block-address",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "AddressFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/address",
+  "categories": [
+    "일정과 제출"
+  ],
+  "type": "registry:block"
+}

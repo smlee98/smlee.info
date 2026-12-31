@@ -1,0 +1,58 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-dropdown",
+  "title": "Menu",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "파일을 정렬하고 보관 상태를 바꿔요.",
+  "dependencies": [
+    "lucide-react",
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/dropdown/source.tsx",
+      "content": "// Adapted from src/components/ui/dropdown-menu.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { useEffect, useRef, useState } from \"react\"\nimport { CheckIcon, Ellipsis } from \"lucide-react\"\nimport { DropdownMenu as DropdownMenuPrimitive } from \"radix-ui\"\n\nimport { ActionButton as Action } from \"@/features/smlee/components/button\"\n\nimport {\n  ContextMenu,\n  ContextMenuCheckboxItem,\n  ContextMenuContent,\n  ContextMenuItem,\n  ContextMenuSeparator,\n  ContextMenuTrigger,\n} from \"./context\"\nimport type { MenuProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction DropdownMenu({\n  ...props\n}: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {\n  return <DropdownMenuPrimitive.Root data-slot=\"dropdown-menu\" {...props} />\n}\n\nfunction DropdownMenuTrigger({\n  ...props\n}: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {\n  return (\n    <DropdownMenuPrimitive.Trigger\n      data-slot=\"dropdown-menu-trigger\"\n      {...props}\n    />\n  )\n}\n\nfunction DropdownMenuContent({\n  className,\n  align = \"start\",\n  sideOffset = 4,\n  ...props\n}: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {\n  return (\n    <>\n      <DropdownMenuPrimitive.Content\n        data-slot=\"dropdown-menu-content\"\n        collisionPadding={12}\n\n        sideOffset={sideOffset}\n        align={align}\n        className={className}\n        {...props}\n      />\n    </>\n  )\n}\n\nfunction DropdownMenuItem({\n  className,\n  inset,\n  variant = \"default\",\n  ...props\n}: React.ComponentProps<typeof DropdownMenuPrimitive.Item> & {\n  inset?: boolean\n  variant?: \"default\" | \"destructive\"\n}) {\n  return (\n    <DropdownMenuPrimitive.Item\n      data-slot=\"dropdown-menu-item\"\n      data-inset={inset}\n      data-variant={variant}\n      className={className}\n      {...props}\n    />\n  )\n}\n\nfunction DropdownMenuCheckboxItem({\n  className,\n  children,\n  checked,\n  inset,\n  ...props\n}: React.ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem> & {\n  inset?: boolean\n}) {\n  return (\n    <DropdownMenuPrimitive.CheckboxItem\n      data-slot=\"dropdown-menu-checkbox-item\"\n      data-inset={inset}\n      className={className}\n      checked={checked}\n      {...props}\n    >\n      <span data-slot=\"dropdown-menu-checkbox-item-indicator\">\n        <DropdownMenuPrimitive.ItemIndicator>\n          <CheckIcon />\n        </DropdownMenuPrimitive.ItemIndicator>\n      </span>\n      {children}\n    </DropdownMenuPrimitive.CheckboxItem>\n  )\n}\n\nfunction DropdownMenuSeparator({\n  className,\n  ...props\n}: React.ComponentProps<typeof DropdownMenuPrimitive.Separator>) {\n  return (\n    <DropdownMenuPrimitive.Separator\n      data-slot=\"dropdown-menu-separator\"\n      className={className}\n      {...props}\n    />\n  )\n}\n\nexport {\n  DropdownMenu,\n  DropdownMenuTrigger,\n  DropdownMenuContent,\n  DropdownMenuItem,\n  DropdownMenuCheckboxItem,\n  DropdownMenuSeparator,\n}\n\nexport function Menu({\n  items,\n  label,\n  onChoose,\n  anchor,\n  disabledIds = [],\n}: MenuProps) {\n  const ref = useRef<HTMLButtonElement>(null)\n  const [context, set] = useState(false)\n  useEffect(() => {\n    if (anchor)\n      ref.current?.dispatchEvent(\n        new MouseEvent(\"contextmenu\", {\n          bubbles: true,\n          cancelable: true,\n          clientX: anchor.x,\n          clientY: anchor.y,\n        })\n      )\n  }, [anchor])\n  const menu = (secondary: boolean) => {\n    const Item = secondary ? ContextMenuItem : DropdownMenuItem,\n      Option = secondary ? ContextMenuCheckboxItem : DropdownMenuCheckboxItem,\n      Separator = secondary ? ContextMenuSeparator : DropdownMenuSeparator\n    return items.map((item, i) => {\n      const props = {\n        disabled: disabledIds.includes(item.id),\n        onSelect: () => onChoose(item.id),\n      }\n      return (\n        <div key={item.id}>\n          {i === items.length - 1 && i > 0 && <Separator />}\n          {item.checked === undefined ? (\n            <Item {...props}>{item.label}</Item>\n          ) : (\n            <Option {...props} checked={item.checked}>\n              {item.label}\n            </Option>\n          )}\n        </div>\n      )\n    })\n  }\n  return (\n    <div className=\"smlee-dropdown\" onContextMenu={(e) => e.stopPropagation()}>\n      <ContextMenu onOpenChange={set}>\n        <DropdownMenu>\n          <ContextMenuTrigger asChild>\n            <DropdownMenuTrigger asChild>\n              <Action ref={ref} aria-label={label} variant=\"icon\">\n                <Ellipsis />\n              </Action>\n            </DropdownMenuTrigger>\n          </ContextMenuTrigger>\n          <DropdownMenuContent aria-label={label}>\n            {menu(false)}\n          </DropdownMenuContent>\n        </DropdownMenu>\n        <ContextMenuContent\n          aria-label={label}\n          onCloseAutoFocus={() => ref.current?.focus()}\n        >\n          {context && menu(true)}\n        </ContextMenuContent>\n      </ContextMenu>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/dropdown/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/dropdown/context.tsx",
+      "content": "// Adapted from src/components/ui/context-menu.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { CheckIcon } from \"lucide-react\"\nimport { ContextMenu as ContextMenuPrimitive } from \"radix-ui\"\n\nfunction ContextMenu({\n  ...props\n}: React.ComponentProps<typeof ContextMenuPrimitive.Root>) {\n  return <ContextMenuPrimitive.Root data-slot=\"context-menu\" {...props} />\n}\n\nfunction ContextMenuTrigger({\n  className,\n  ...props\n}: React.ComponentProps<typeof ContextMenuPrimitive.Trigger>) {\n  return (\n    <ContextMenuPrimitive.Trigger\n      data-slot=\"context-menu-trigger\"\n      className={className}\n      {...props}\n    />\n  )\n}\n\nfunction ContextMenuContent({\n  className,\n  ...props\n}: React.ComponentProps<typeof ContextMenuPrimitive.Content> & {\n  side?: \"top\" | \"right\" | \"bottom\" | \"left\"\n}) {\n  return (\n    <>\n      <ContextMenuPrimitive.Content\n        data-slot=\"context-menu-content\"\n        collisionPadding={12}\n\n        className={className}\n        {...props}\n      />\n    </>\n  )\n}\n\nfunction ContextMenuItem({\n  className,\n  inset,\n  variant = \"default\",\n  ...props\n}: React.ComponentProps<typeof ContextMenuPrimitive.Item> & {\n  inset?: boolean\n  variant?: \"default\" | \"destructive\"\n}) {\n  return (\n    <ContextMenuPrimitive.Item\n      data-slot=\"context-menu-item\"\n      data-inset={inset}\n      data-variant={variant}\n      className={className}\n      {...props}\n    />\n  )\n}\n\nfunction ContextMenuCheckboxItem({\n  className,\n  children,\n  checked,\n  inset,\n  ...props\n}: React.ComponentProps<typeof ContextMenuPrimitive.CheckboxItem> & {\n  inset?: boolean\n}) {\n  return (\n    <ContextMenuPrimitive.CheckboxItem\n      data-slot=\"context-menu-checkbox-item\"\n      data-inset={inset}\n      className={className}\n      checked={checked}\n      {...props}\n    >\n      <span>\n        <ContextMenuPrimitive.ItemIndicator>\n          <CheckIcon />\n        </ContextMenuPrimitive.ItemIndicator>\n      </span>\n      {children}\n    </ContextMenuPrimitive.CheckboxItem>\n  )\n}\n\nfunction ContextMenuSeparator({\n  className,\n  ...props\n}: React.ComponentProps<typeof ContextMenuPrimitive.Separator>) {\n  return (\n    <ContextMenuPrimitive.Separator\n      data-slot=\"context-menu-separator\"\n      className={className}\n      {...props}\n    />\n  )\n}\n\nexport {\n  ContextMenu,\n  ContextMenuTrigger,\n  ContextMenuContent,\n  ContextMenuItem,\n  ContextMenuCheckboxItem,\n  ContextMenuSeparator,\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/dropdown/context.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/dropdown/props.ts",
+      "content": "export type MenuProps = {\n  items: { id: string; label: string; checked?: boolean }[]\n  onChoose: (id: string) => void\n  anchor?: { x: number; y: number }\n  label: string\n  disabledIds?: string[]\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/dropdown/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/dropdown/style.css",
+      "content": ".smlee-dropdown {\n  display: inline-flex;\n}\n.smlee-dropdown [role=\"menu\"] {\n  position: relative;\n  z-index: 50;\n  display: grid;\n  width: min(224px, 90vw);\n  max-height: 80vh;\n  overflow: auto;\n  background: var(--smlee-surface-base);\n  box-shadow: var(--smlee-shadow-floating);\n  border-radius: var(--smlee-radius-control);\n  padding: 8px;\n}\n.smlee-dropdown [role=\"menu\"] [role^=\"menuitem\"] {\n  display: flex;\n  gap: 8px;\n  align-items: center;\n  padding: 0 14px;\n  min-height: 48px;\n  border: 0;\n  background: none;\n  border-radius: 8px;\n}\n.smlee-dropdown [role=\"menu\"] [role^=\"menuitem\"]:is(:hover, :focus-visible) {\n  background: var(--smlee-action-selected);\n}\n.smlee-dropdown [role=\"menu\"] [role=\"separator\"] {\n  border-top: 1px solid var(--smlee-border-divide);\n}\n\n.smlee-dropdown [data-highlighted] {\n  background: var(--smlee-action-selected);\n}\n.smlee-dropdown [data-disabled] {\n  opacity: 0.55;\n}\n.smlee-dropdown [role=\"menuitemcheckbox\"] > span {\n  width: 20px;\n}\n.smlee-dropdown [role=\"menuitemcheckbox\"] svg {\n  width: 18px;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/dropdown/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/dropdown/index.ts",
+      "content": "export { Menu } from \"./source\"\nexport type { MenuProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/dropdown/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "dropdown",
+    "sample": "dropdown",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Menu"
+  },
+  "docs": "https://smlee.info/components/view/dropdown",
+  "categories": [
+    "오버레이와 피드백"
+  ],
+  "type": "registry:component"
+}

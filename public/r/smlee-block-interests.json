@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-interests",
+  "title": "관심 주제",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "관심 있는 주제를 여러 개 고르고 추천에 반영해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-checkbox.json",
+    "https://smlee.info/r/smlee-fieldset.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-interests/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton, Button } from \"@/features/smlee/components/button\"\nimport { Checkbox } from \"@/features/smlee/components/checkbox\"\nimport { Field } from \"@/features/smlee/components/fieldset\"\n\nimport type { InterestsFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function InterestsFlow({\n  topics,\n  selected,\n  onNext,\n  onSkip,\n}: InterestsFlowProps) {\n  const [ids, setIds] = useState(selected)\n  const [error, setError] = useState(\"\")\n  const [pending, setPending] = useState(false)\n  const groups = [...new Set(topics.map((t) => t.group))]\n  async function proceed() {\n    if (pending) return\n    setPending(true)\n    setError(\"\")\n    try {\n      await onNext(ids)\n    } catch {\n      setError(\"선택한 주제를 저장하지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      setPending(false)\n    }\n  }\n  return (\n    <section className=\"smlee-block-interests\">\n      <h2>어떤 이야기를 좋아하세요?</h2>\n      <p className=\"smlee-muted\">\n        여러 개를 고를 수 있어요. 나중에 바꿔도 돼요.\n      </p>\n      {groups.map((group) => (\n        <Field key={group} legend={group} disabled={pending}>\n          <div className=\"smlee-block-interests-items\">\n            {topics\n              .filter((t) => t.group === group)\n              .map((t) => (\n                <div\n                  key={t.id}\n                  className=\"smlee-block-interests-topic\"\n                  data-picked={ids.includes(t.id)}\n                >\n                  <Checkbox\n                    label={t.name}\n                    checked={ids.includes(t.id)}\n                    onChange={(checked) =>\n                      setIds((prev) =>\n                        checked\n                          ? [...prev, t.id]\n                          : prev.filter((x) => x !== t.id)\n                      )\n                    }\n                  />\n                </div>\n              ))}\n          </div>\n        </Field>\n      ))}\n      {error && (\n        <p role=\"alert\" className=\"smlee-error\">\n          {error}\n        </p>\n      )}\n      <div className=\"smlee-row\">\n        <ActionButton variant=\"secondary\" disabled={pending} onClick={onSkip}>\n          건너뛰기\n        </ActionButton>\n        <Button\n          label={ids.length + \"개 주제로 계속하기\"}\n          onPress={proceed}\n          disabled={!ids.length || pending}\n        />\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-interests/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-interests/props.ts",
+      "content": "export type InterestsFlowProps = {\n  topics: { id: string; name: string; group: string }[]\n  selected: string[]\n  onNext: (ids: string[]) => Promise<void>\n  onSkip: () => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-interests/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-interests/style.css",
+      "content": ".smlee-block-interests {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-interests :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-interests :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-interests :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-interests) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-interests :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-interests) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-interests\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-interests {\n  gap: var(--smlee-space-related);\n}\n.smlee-block-interests fieldset {\n  min-width: 0;\n  border: 0;\n  margin: 0;\n  padding: 0;\n}\n.smlee-block-interests legend {\n  font-size: inherit;\n  font-weight: 700;\n  margin-bottom: var(--smlee-space-inline);\n}\n.smlee-block-interests-items {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--smlee-space-inline);\n}\n.smlee-block-interests-topic {\n  display: flex;\n  align-items: center;\n  min-height: var(--smlee-size-target);\n  max-width: 100%;\n  padding: 0 var(--smlee-space-inset);\n  border-radius: var(--smlee-radius-control);\n  background: var(--smlee-surface-canvas);\n}\n.smlee-block-interests-topic[data-picked=\"true\"] {\n  background: var(--smlee-action-selected);\n  color: var(--smlee-action-primary);\n}\n.smlee-block-interests > .smlee-row {\n  justify-content: flex-end;\n  border-top: 1px solid var(--smlee-border-divide);\n  padding-top: var(--smlee-space-inset);\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-interests/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-interests/index.ts",
+      "content": "export { InterestsFlow } from \"./view\"\nexport type { InterestsFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-interests/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-interests",
+    "sample": "block-interests",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "InterestsFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/interests",
+  "categories": [
+    "계정과 시작"
+  ],
+  "type": "registry:block"
+}

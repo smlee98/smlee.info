@@ -1,0 +1,53 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-emoji-reaction-button",
+  "title": "Reaction",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "보낸 글에 감정을 표현하고 내 반응을 수정해요.",
+  "dependencies": [
+    "lucide-react",
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-input.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/emoji-reaction-button/source.tsx",
+      "content": "// Adapted from src/components/ui/emoji-reaction-button.tsx\n\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { Check, Plus } from \"lucide-react\"\nimport { Toggle as Primitive } from \"radix-ui\"\n\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\nimport { TextInput } from \"@/features/smlee/components/input\"\n\nimport type { ReactionProps } from \"./props\"\n\nimport \"./style.css\"\n\ntype ReactionControlProps = Omit<\n  React.ComponentProps<typeof Primitive.Root>,\n  \"children\"\n> & {\n  emoji: string\n  count: number\n}\nexport function EmojiReactionButton({\n  emoji,\n  count,\n  pressed,\n  defaultPressed = false,\n  onPressedChange,\n  className,\n  ...props\n}: ReactionControlProps) {\n  const [local, setLocal] = useState(defaultPressed)\n  const [touched, setTouched] = useState(false)\n  const selected = pressed ?? local\n  return (\n    <Primitive.Root\n      data-slot=\"emoji-reaction-button\"\n      pressed={selected}\n      onPressedChange={(next) => {\n        setTouched(true)\n        setLocal(next)\n        onPressedChange?.(next)\n      }}\n      className={className}\n      {...props}\n    >\n      <span\n        key={String(selected)}\n        aria-hidden\n        data-slot=\"reaction-mark\"\n        data-animated={touched}\n        data-on={selected}\n      >\n        {emoji}\n      </span>\n      <b key={count} data-added={selected}>\n        {count}\n      </b>\n      {selected && <Check size={15} strokeWidth={2.3} />}\n    </Primitive.Root>\n  )\n}\n\nconst choices = [\n  [\"👏\", \"박수\"],\n  [\"💙\", \"파란 하트\"],\n  [\"🎉\", \"축하\"],\n  [\"💡\", \"아이디어\"],\n  [\"👍\", \"좋아요\"],\n  [\"🎶\", \"음악\"],\n  [\"🌊\", \"물결\"],\n  [\"✨\", \"반짝임\"],\n]\nfunction name(emoji: string) {\n  return choices.find(([icon]) => icon === emoji)?.[1] ?? emoji\n}\nexport function Reaction({ reactions, onToggle, onSearch }: ReactionProps) {\n  const [open, setOpen] = useState(false),\n    [query, setQuery] = useState(\"\")\n  const trigger = useRef<HTMLButtonElement>(null),\n    id = useId()\n  const results = choices.filter(\n    ([emoji, label]) =>\n      label.includes(query.trim()) || emoji.includes(query.trim())\n  )\n  const close = () => {\n    setOpen(false)\n    trigger.current?.focus()\n  }\n  return (\n    <div\n      className=\"smlee-emoji-reaction-button\"\n      onBlur={(e) => {\n        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)\n      }}\n      onKeyDown={(e) => {\n        if (e.key === \"Escape\" && open) close()\n      }}\n    >\n      {reactions\n        .filter((r) => r.count > 0)\n        .map((r) => (\n          <EmojiReactionButton\n            key={r.emoji}\n            emoji={r.emoji}\n            count={r.count}\n            pressed={r.mine}\n            aria-label={name(r.emoji) + \" \" + r.count + \"명\"}\n            onPressedChange={() => onToggle(r.emoji)}\n          />\n        ))}\n      <ControlButton\n        variant=\"plain\"\n        type=\"button\"\n        ref={trigger}\n        aria-expanded={open}\n        aria-label=\"반응 추가\"\n        aria-controls={open ? id : undefined}\n        onClick={() => setOpen(!open)}\n      >\n        <Plus size={20} strokeWidth={1.8} />\n      </ControlButton>\n      {open && (\n        <div className=\"smlee-emoji-reaction-button-picker\" id={id}>\n          <TextInput\n            variant=\"plain\"\n            type=\"search\"\n            aria-label=\"반응 검색\"\n            placeholder=\"박수, 축하, 음악\"\n            value={query}\n            onChange={(e) => {\n              setQuery(e.target.value)\n              onSearch?.(e.target.value)\n            }}\n          />\n          <div>\n            {results.map(([emoji, label]) => (\n              <ControlButton\n                variant=\"plain\"\n                key={emoji}\n                type=\"button\"\n                aria-pressed={reactions.some(\n                  (r) => r.emoji === emoji && r.mine\n                )}\n                onClick={() => {\n                  onToggle(emoji)\n                  close()\n                }}\n              >\n                <span aria-hidden>{emoji}</span>\n                {label}\n              </ControlButton>\n            ))}\n          </div>\n          {!results.length && <p>다른 이름으로 찾아보세요.</p>}\n        </div>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/emoji-reaction-button/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/emoji-reaction-button/props.ts",
+      "content": "export type ReactionProps = {\n  reactions: { emoji: string; count: number; mine: boolean }[]\n  onToggle: (emoji: string) => void\n  onSearch?: (query: string) => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/emoji-reaction-button/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/emoji-reaction-button/style.css",
+      "content": ".smlee-emoji-reaction-button {\n  display: flex;\n  gap: 8px;\n  flex-wrap: wrap;\n  position: relative;\n}\n.smlee-emoji-reaction-button button {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  min-width: 48px;\n  min-height: 48px;\n  padding: 8px 14px;\n  border: 1px solid var(--smlee-border-divide);\n  border-radius: 24px;\n  cursor: pointer;\n  color: var(--smlee-text-primary);\n  background: var(--smlee-surface-base);\n  transition:\n    background-color 140ms,\n    border-color 160ms,\n    color 160ms;\n}\n.smlee-emoji-reaction-button button[aria-pressed=\"true\"],\n.smlee-emoji-reaction-button button[aria-expanded=\"true\"] {\n  color: var(--smlee-action-primary);\n  border-color: color-mix(\n    in srgb,\n    var(--smlee-action-primary) 40%,\n    transparent\n  );\n  background: var(--smlee-action-selected);\n}\n.smlee-emoji-reaction-button button span {\n  font-size: 21px;\n  line-height: 1.2;\n  transition: transform 160ms var(--smlee-ease-out);\n}\n.smlee-emoji-reaction-button button:active span {\n  transform: scale(0.86);\n  transition-duration: 75ms;\n}\n.smlee-emoji-reaction-button button[aria-pressed=\"true\"] span {\n  animation: smlee-reaction-symbol 230ms var(--smlee-ease-out);\n}\n.smlee-emoji-reaction-button b {\n  font-variant-numeric: tabular-nums;\n  font-size: 16px;\n  font-weight: 650;\n  animation: smlee-reaction-number 210ms var(--smlee-ease-out);\n}\n.smlee-emoji-reaction-button b[data-added=\"false\"] {\n  --rise: -5px;\n}\n.smlee-emoji-reaction-button b[data-added=\"true\"] {\n  --rise: 5px;\n}\n@keyframes smlee-reaction-number {\n  from {\n    transform: translateY(var(--rise));\n    opacity: 0.45;\n  }\n}\n@keyframes smlee-reaction-symbol {\n  from {\n    transform: rotate(-8deg) scale(0.9);\n  }\n  55% {\n    transform: rotate(3deg) scale(1.08);\n  }\n}\n.smlee-emoji-reaction-button button[aria-expanded] svg {\n  transition: transform 180ms var(--smlee-ease-out);\n}\n.smlee-emoji-reaction-button button[aria-expanded=\"true\"] svg {\n  transform: rotate(45deg);\n}\n.smlee-emoji-reaction-button-picker {\n  position: absolute;\n  z-index: 2;\n  top: calc(100% + 8px);\n  left: 0;\n  width: min(100%, 340px);\n  padding: 14px;\n  border-radius: 18px;\n  box-shadow: var(--smlee-shadow-floating);\n  background: var(--smlee-surface-base);\n  border: 1px solid var(--smlee-border-divide);\n  animation: smlee-reaction-open 190ms var(--smlee-ease-out);\n}\n@keyframes smlee-reaction-open {\n  from {\n    transform: translateY(-5px);\n    opacity: 0;\n  }\n}\n.smlee-emoji-reaction-button-picker input {\n  display: block;\n  width: 100%;\n  height: 48px;\n  border: 1px solid var(--smlee-border-input);\n  border-radius: 12px;\n  padding: 8px 14px;\n  background: var(--smlee-surface-base);\n  color: inherit;\n  font-size: 15px;\n}\n.smlee-emoji-reaction-button-picker > div {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 8px;\n  margin-top: 12px;\n}\n.smlee-emoji-reaction-button-picker button {\n  min-height: 54px;\n  padding: 4px;\n  font-size: 14px;\n  justify-content: flex-start;\n  padding-left: 10px;\n  border-radius: 12px;\n  border-color: transparent;\n}\n.smlee-emoji-reaction-button-picker button:hover {\n  background: var(--smlee-surface-quiet);\n}\n\n.smlee-emoji-reaction-button-story {\n  max-width: 400px;\n  margin: auto;\n  display: grid;\n  gap: 14px;\n  min-height: 190px;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/emoji-reaction-button/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/emoji-reaction-button/index.ts",
+      "content": "export { Reaction } from \"./source\"\nexport type { ReactionProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/emoji-reaction-button/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "emoji-reaction-button",
+    "sample": "emoji-reaction-button",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Reaction"
+  },
+  "docs": "https://smlee.info/components/view/emoji-reaction-button",
+  "categories": [
+    "누르기와 선택"
+  ],
+  "type": "registry:component"
+}

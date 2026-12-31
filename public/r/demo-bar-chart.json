@@ -3,266 +3,36 @@
   "name": "demo-bar-chart",
   "title": "BarChart",
   "author": "smlee98 <https://smlee.info>",
+  "description": "항목별 크기와 증감 방향을 비교해요.",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/chart.json",
-    "https://smlee.info/r/sml-button.json",
-    "https://smlee.info/r/sml-chart-values.json"
+    "https://smlee.info/r/smlee-bar-chart.json",
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/bar-chart.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { BarChart } from \"@/components/ui/chart\"\nimport { Button } from \"@/components/sml/button\"\nimport { ChartValues, chartValueSpace } from \"@/components/sml/chart-values\"\n\nconst data = [\n  { label: \"월\", added: 41, removed: -18 },\n  { label: \"화\", added: 58, removed: -12 },\n  { label: \"수\", added: 54, removed: -30 },\n  { label: \"목\", added: 76, removed: -48 },\n  { label: \"금\", added: 91, removed: -52 },\n]\nconst series = [\n  {\n    key: \"added\",\n    label: \"추가\",\n  },\n  { key: \"removed\", label: \"삭제\" },\n]\n\nexport default function Example({\n  stacked = false,\n  dataset = \"기본\",\n}: {\n  stacked?: boolean\n  dataset?: \"기본\" | \"빈 데이터\" | \"불러오는 중\" | \"0과 누락\"\n} = {}) {\n  const byTask = [\n    { label: \"프로젝트 문서 편집\", added: 41, removed: -18 },\n    { label: \"팀원 초대와 권한\", added: 58, removed: -12 },\n    { label: \"작업 일정 등록\", added: 54, removed: 0 },\n    { label: \"게시물 수정 요청\", added: 76, removed: null },\n  ]\n  const [selected, setSelected] = useState(\"월\")\n  const [ordered, setOrdered] = useState(false)\n  const [reference, setReference] = useState(\"화\")\n  const source =\n    dataset === \"빈 데이터\" ? [] : dataset === \"0과 누락\" ? byTask : data\n  const points = ordered\n    ? [...source].sort((a, b) => b.added - a.added)\n    : source\n  const index = points.findIndex((row) => row.label === selected)\n  const item = points[index] ?? points[0]\n  const other =\n    source.find(\n      (row) => row.label === reference && row.label !== item?.label\n    ) ?? source.find((row) => row.label !== item?.label)\n  return (\n    <div className=\"grid w-full max-w-[30rem] min-w-0 gap-3\">\n      <div className=\"grid gap-2\">\n        {item && other && dataset !== \"불러오는 중\" && (\n          <div className=\"grid gap-1\">\n            <span className=\"text-sm text-muted-foreground\">\n              {item.label} · 추가한 작업\n            </span>\n            <div className=\"flex flex-wrap items-baseline justify-between gap-2\">\n              <strong className=\"text-4xl font-semibold tabular-nums\">\n                {item.added}\n                <span className=\"ms-1 text-base\">건</span>\n              </strong>\n              <span className=\"text-sm\">\n                {other.label}보다 {Math.abs(item.added - other.added)}건{\" \"}\n                {item.added > other.added ? \"많아요\" : \"적어요\"}\n              </span>\n            </div>\n            <div className=\"grid gap-1\">\n              {[item, other].map((row, index) => (\n                <div\n                  key={row.label}\n                  className=\"grid grid-cols-[minmax(0,4rem)_1fr_2.5rem] items-center gap-2 text-sm tabular-nums\"\n                >\n                  <span className=\"truncate\">{row.label}</span>\n                  <span className=\"h-2 overflow-hidden rounded-full bg-muted\">\n                    <span\n                      className={\n                        index\n                          ? \"block h-full rounded-full bg-foreground/30\"\n                          : \"block h-full rounded-full bg-primary\"\n                      }\n                      style={{\n                        width:\n                          (row.added /\n                            Math.max(...source.map((row) => row.added))) *\n                            100 +\n                          \"%\",\n                      }}\n                    />\n                  </span>\n                  <span className=\"text-end\">{row.added}건</span>\n                </div>\n              ))}\n            </div>\n          </div>\n        )}\n        <div className=\"flex flex-wrap items-center justify-between gap-2\">\n          {other && (\n            <label className=\"text-sm\">\n              비교 기준{\" \"}\n              <select\n                className=\"min-h-11 rounded-xl bg-muted px-2\"\n                value={other.label}\n                onChange={(event) => setReference(event.target.value)}\n              >\n                {source\n                  .filter((row) => row !== item)\n                  .map((row) => (\n                    <option key={row.label} value={row.label}>\n                      {row.label}\n                    </option>\n                  ))}\n              </select>\n            </label>\n          )}\n          <Button\n            variant=\"ghost\"\n            aria-pressed={ordered}\n            onClick={() => setOrdered(!ordered)}\n          >\n            {ordered ? \"기본순\" : \"추가순\"}\n          </Button>\n        </div>\n      </div>\n      <BarChart\n        tooltip={ChartValues}\n        className={chartValueSpace}\n        stacked={stacked}\n        loading={dataset === \"불러오는 중\"}\n        data={points}\n        series={series}\n        unit=\"건\"\n        title=\"작업 증감\"\n        selectedPoint={Math.max(0, index)}\n        onPointSelect={(i) => setSelected(points[i].label)}\n      />\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/bar-chart.tsx"
+      "path": "src/registry/transformed/smlee/demo-bar-chart.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/bar-chart\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"bar-chart\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/bar-chart.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/bar-chart.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { BarChart } from \"@/features/smlee/components/bar-chart\"\nimport { ActionButton } from \"@/features/smlee/components/button\"\n\nexport default function Example() {\n  const [vertical, set] = useState(false),\n    [index, choose] = useState(0)\n  const items = [8, -3, 0, null].map((value, i) => ({\n    label: [\"종로\", \"성수\", \"연남\", \"가산\"][i],\n    value,\n  }))\n  return (\n    <div className=\"smlee-stack\">\n      <strong>지점별 재고 변화 · {items[index].label}</strong>\n      <BarChart\n        items={items}\n        orientation={vertical ? \"vertical\" : \"horizontal\"}\n        onPick={choose}\n      />\n      <ActionButton variant=\"secondary\" onClick={() => set(!vertical)}>\n        {vertical ? \"가로\" : \"세로\"}로 보기\n      </ActionButton>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/bar-chart.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/button",
-        "name": "Button",
-        "props": [
-          "variant",
-          "aria-pressed",
-          "onClick"
-        ]
-      },
-      {
-        "path": "@/components/ui/chart",
-        "name": "BarChart",
-        "props": [
-          "tooltip",
-          "className",
-          "stacked",
-          "loading",
-          "data",
-          "series",
-          "unit",
-          "title",
-          "selectedPoint",
-          "onPointSelect"
-        ]
-      },
-      {
-        "path": "@/components/ui/lab-feedback",
-        "name": "LoadingDots",
-        "props": [
-          "className"
-        ]
-      }
-    ],
-    "implementation": "sml-button",
-    "api": [
-      {
-        "name": "Button",
-        "path": "@/components/sml/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "BarChart",
-        "path": "@/components/ui/chart",
-        "fields": [
-          {
-            "name": "data",
-            "type": "readonly ChartDatum[]",
-            "optional": false
-          },
-          {
-            "name": "series",
-            "type": "readonly ChartSeries[]",
-            "optional": false
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "unit",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "locale",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "defaultActive",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "tooltip",
-            "type": "ComponentType<ChartTooltipProps>",
-            "optional": true
-          },
-          {
-            "name": "showLegend",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "plotWidth",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "formatAxisLabel",
-            "type": "((label: string) => string)",
-            "optional": true
-          },
-          {
-            "name": "selectedPoint",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "onPointSelect",
-            "type": "((index: number) => void)",
-            "optional": true
-          },
-          {
-            "name": "stacked",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "radarMax",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "innerRadius",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "interactiveLegend",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "loading",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "error",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "LoadingDots",
-        "path": "@/components/ui/lab-feedback",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"inline\" | \"display\"",
-            "optional": true,
-            "defaultValue": "\"inline\""
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "bar-chart",
+    "sample": "bar-chart",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/bar-chart",
+  "categories": [
+    "숫자와 데이터"
+  ],
   "type": "registry:block"
 }

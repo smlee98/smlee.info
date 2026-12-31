@@ -7,163 +7,6 @@
 import * as React from "react"
 
 export const Index: Record<string, any> = {
-  "haptic": {
-    name: "haptic",
-    description: "Trigger haptic feedback on mobile devices.",
-    type: "registry:lib",
-    files: [{
-      path: "src/registry/lib/haptic/haptic.ts",
-      type: "registry:lib",
-      target: "@lib/haptic.ts",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/lib/haptic/haptic.ts")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: ["utilities"],
-    meta: undefined,
-  },
-  "number-roll": {
-    name: "number-roll",
-    description: "Animated integer counter with independently rolling digits.",
-    type: "registry:component",
-    files: [{
-      path: "src/registry/transformed/components/number-roll/number-roll.tsx",
-      type: "registry:component",
-      target: "@components/number-roll.tsx",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/transformed/components/number-roll/number-roll.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: ["text-effects"],
-    meta: undefined,
-  },
-  "bookmark-button": {
-    name: "bookmark-button",
-    description: "Accessible bookmark button with tactile save feedback.",
-    type: "registry:component",
-    files: [{
-      path: "src/registry/transformed/components/bookmark-button/bookmark-button.tsx",
-      type: "registry:component",
-      target: "@components/bookmark-button.tsx",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/transformed/components/bookmark-button/bookmark-button.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: ["feedback"],
-    meta: undefined,
-  },
-  "progress-ring": {
-    name: "progress-ring",
-    description: "Circular progress indicator with a centered percentage.",
-    type: "registry:component",
-    files: [{
-      path: "src/registry/transformed/components/progress-ring/progress-ring.tsx",
-      type: "registry:component",
-      target: "@components/progress-ring.tsx",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/transformed/components/progress-ring/progress-ring.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: ["feedback"],
-    meta: undefined,
-  },
-  "thinking-indicator": {
-    name: "thinking-indicator",
-    description: "AI response preparation indicator with reduced motion support.",
-    type: "registry:component",
-    files: [{
-      path: "src/registry/transformed/components/thinking-indicator/thinking-indicator.tsx",
-      type: "registry:component",
-      target: "@components/thinking-indicator.tsx",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/transformed/components/thinking-indicator/thinking-indicator.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: ["feedback"],
-    meta: undefined,
-  },
-  "text-flip": {
-    name: "text-flip",
-    description: "Animated text that cycles through items with a smooth flip transition.",
-    type: "registry:component",
-    files: [{
-      path: "src/registry/transformed/components/text-flip/text-flip.tsx",
-      type: "registry:component",
-      target: "@components/text-flip.tsx",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/transformed/components/text-flip/text-flip.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: ["text-effects"],
-    meta: undefined,
-  },
-  "chevrons-up-down-icon": {
-    name: "chevrons-up-down-icon",
-    description: "Animated chevrons icon that morphs between up and down directions.",
-    type: "registry:component",
-    files: [{
-      path: "src/registry/transformed/components/chevrons-up-down-icon/chevrons-up-down-icon.tsx",
-      type: "registry:component",
-      target: "@components/chevrons-up-down-icon.tsx",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/transformed/components/chevrons-up-down-icon/chevrons-up-down-icon.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: ["effects"],
-    meta: undefined,
-  },
-  "copy-button": {
-    name: "copy-button",
-    description: "Copy text to clipboard with visual, haptic, and audio feedback.",
-    type: "registry:component",
-    files: [{
-      path: "src/registry/transformed/components/copy-button/copy-button.tsx",
-      type: "registry:component",
-      target: "@components/copy-button.tsx",
-    },{
-      path: "src/hooks/use-copy-to-clipboard.ts",
-      type: "registry:hook",
-      target: "@hooks/use-copy-to-clipboard.ts",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/transformed/components/copy-button/copy-button.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: ["utilities"],
-    meta: undefined,
-  },
-  "middle-truncation": {
-    name: "middle-truncation",
-    description: "Truncate text in the middle while preserving start and end.",
-    type: "registry:component",
-    files: [{
-      path: "src/registry/transformed/components/middle-truncation/middle-truncation.tsx",
-      type: "registry:component",
-      target: "@components/middle-truncation.tsx",
-    }],
-    component: React.lazy(async () => {
-      const mod = await import("@/registry/transformed/components/middle-truncation/middle-truncation.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
-      return { default: mod.default || mod[exportName] }
-    }),
-    categories: ["typography"],
-    meta: undefined,
-  },
   "contribution-graph": {
     name: "contribution-graph",
     description: "A GitHub-style contribution graph component that displays activity levels over time.",
@@ -181,314 +24,9900 @@ export const Index: Record<string, any> = {
     categories: ["data-display"],
     meta: undefined,
   },
-  "github-contributions": {
-    name: "github-contributions",
-    description: "Visualize year-long GitHub contribution activity with daily counts, tooltips, and a profile link.",
+  "separator": {
+    name: "separator",
+    description: "기존 라이브러리에서 제공하는 separator 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/separator.tsx",
+      type: "registry:ui",
+      target: "@components/ui/separator.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/separator.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "button-group": {
+    name: "button-group",
+    description: "기존 라이브러리에서 제공하는 button-group 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/button-group.tsx",
+      type: "registry:ui",
+      target: "@components/ui/button-group.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/button-group.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "lab-feedback": {
+    name: "lab-feedback",
+    description: "기존 라이브러리에서 제공하는 lab-feedback 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/lab-feedback.tsx",
+      type: "registry:ui",
+      target: "@components/ui/lab-feedback.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/lab-feedback.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "button": {
+    name: "button",
+    description: "기존 라이브러리에서 제공하는 button 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/button.tsx",
+      type: "registry:ui",
+      target: "@components/ui/button.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/button.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "close-button": {
+    name: "close-button",
+    description: "기존 라이브러리에서 제공하는 close-button 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/close-button.tsx",
+      type: "registry:ui",
+      target: "@components/ui/close-button.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/close-button.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "dropdown-menu": {
+    name: "dropdown-menu",
+    description: "기존 라이브러리에서 제공하는 dropdown-menu 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/dropdown-menu.tsx",
+      type: "registry:ui",
+      target: "@components/ui/dropdown-menu.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/dropdown-menu.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "sonner": {
+    name: "sonner",
+    description: "기존 라이브러리에서 제공하는 sonner 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/sonner.tsx",
+      type: "registry:ui",
+      target: "@components/ui/sonner.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/sonner.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "toggle": {
+    name: "toggle",
+    description: "기존 라이브러리에서 제공하는 toggle 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/toggle.tsx",
+      type: "registry:ui",
+      target: "@components/ui/toggle.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/toggle.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "toggle-group": {
+    name: "toggle-group",
+    description: "기존 라이브러리에서 제공하는 toggle-group 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/toggle-group.tsx",
+      type: "registry:ui",
+      target: "@components/ui/toggle-group.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/toggle-group.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "checkbox": {
+    name: "checkbox",
+    description: "기존 라이브러리에서 제공하는 checkbox 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/checkbox.tsx",
+      type: "registry:ui",
+      target: "@components/ui/checkbox.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/checkbox.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "label": {
+    name: "label",
+    description: "기존 라이브러리에서 제공하는 label 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/label.tsx",
+      type: "registry:ui",
+      target: "@components/ui/label.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/label.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "field": {
+    name: "field",
+    description: "기존 라이브러리에서 제공하는 field 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/field.tsx",
+      type: "registry:ui",
+      target: "@components/ui/field.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/field.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "input": {
+    name: "input",
+    description: "기존 라이브러리에서 제공하는 input 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/input.tsx",
+      type: "registry:ui",
+      target: "@components/ui/input.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/input.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "drop-zone": {
+    name: "drop-zone",
+    description: "기존 라이브러리에서 제공하는 drop-zone 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/drop-zone.tsx",
+      type: "registry:ui",
+      target: "@components/ui/drop-zone.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/drop-zone.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "textarea": {
+    name: "textarea",
+    description: "기존 라이브러리에서 제공하는 textarea 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/textarea.tsx",
+      type: "registry:ui",
+      target: "@components/ui/textarea.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/textarea.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "floating-field": {
+    name: "floating-field",
+    description: "기존 라이브러리에서 제공하는 floating-field 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/floating-field.tsx",
+      type: "registry:ui",
+      target: "@components/ui/floating-field.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/floating-field.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "input-group": {
+    name: "input-group",
+    description: "기존 라이브러리에서 제공하는 input-group 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/input-group.tsx",
+      type: "registry:ui",
+      target: "@components/ui/input-group.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/input-group.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "input-otp": {
+    name: "input-otp",
+    description: "기존 라이브러리에서 제공하는 input-otp 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/input-otp.tsx",
+      type: "registry:ui",
+      target: "@components/ui/input-otp.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/input-otp.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "number-field": {
+    name: "number-field",
+    description: "기존 라이브러리에서 제공하는 number-field 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/number-field.tsx",
+      type: "registry:ui",
+      target: "@components/ui/number-field.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/number-field.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "badge": {
+    name: "badge",
+    description: "기존 라이브러리에서 제공하는 badge 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/badge.tsx",
+      type: "registry:ui",
+      target: "@components/ui/badge.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/badge.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "number-value": {
+    name: "number-value",
+    description: "기존 라이브러리에서 제공하는 number-value 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/number-value.tsx",
+      type: "registry:ui",
+      target: "@components/ui/number-value.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/number-value.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "radio-group": {
+    name: "radio-group",
+    description: "기존 라이브러리에서 제공하는 radio-group 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/radio-group.tsx",
+      type: "registry:ui",
+      target: "@components/ui/radio-group.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/radio-group.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "calendar": {
+    name: "calendar",
+    description: "기존 라이브러리에서 제공하는 calendar 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/calendar.tsx",
+      type: "registry:ui",
+      target: "@components/ui/calendar.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/calendar.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "popover": {
+    name: "popover",
+    description: "기존 라이브러리에서 제공하는 popover 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/popover.tsx",
+      type: "registry:ui",
+      target: "@components/ui/popover.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/popover.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "select": {
+    name: "select",
+    description: "기존 라이브러리에서 제공하는 select 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/select.tsx",
+      type: "registry:ui",
+      target: "@components/ui/select.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/select.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "date-picker": {
+    name: "date-picker",
+    description: "기존 라이브러리에서 제공하는 date-picker 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/date-picker.tsx",
+      type: "registry:ui",
+      target: "@components/ui/date-picker.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/date-picker.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "accordion": {
+    name: "accordion",
+    description: "기존 라이브러리에서 제공하는 accordion 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/accordion.tsx",
+      type: "registry:ui",
+      target: "@components/ui/accordion.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/accordion.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "collapsible": {
+    name: "collapsible",
+    description: "기존 라이브러리에서 제공하는 collapsible 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/collapsible.tsx",
+      type: "registry:ui",
+      target: "@components/ui/collapsible.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/collapsible.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "breadcrumb": {
+    name: "breadcrumb",
+    description: "기존 라이브러리에서 제공하는 breadcrumb 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/breadcrumb.tsx",
+      type: "registry:ui",
+      target: "@components/ui/breadcrumb.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/breadcrumb.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "pagination": {
+    name: "pagination",
+    description: "기존 라이브러리에서 제공하는 pagination 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/pagination.tsx",
+      type: "registry:ui",
+      target: "@components/ui/pagination.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/pagination.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "tabs": {
+    name: "tabs",
+    description: "기존 라이브러리에서 제공하는 tabs 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/tabs.tsx",
+      type: "registry:ui",
+      target: "@components/ui/tabs.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/tabs.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "dialog": {
+    name: "dialog",
+    description: "기존 라이브러리에서 제공하는 dialog 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/dialog.tsx",
+      type: "registry:ui",
+      target: "@components/ui/dialog.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/dialog.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "alert-dialog": {
+    name: "alert-dialog",
+    description: "기존 라이브러리에서 제공하는 alert-dialog 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/alert-dialog.tsx",
+      type: "registry:ui",
+      target: "@components/ui/alert-dialog.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/alert-dialog.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "sheet": {
+    name: "sheet",
+    description: "기존 라이브러리에서 제공하는 sheet 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/sheet.tsx",
+      type: "registry:ui",
+      target: "@components/ui/sheet.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/sheet.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "drawer": {
+    name: "drawer",
+    description: "기존 라이브러리에서 제공하는 drawer 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/drawer.tsx",
+      type: "registry:ui",
+      target: "@components/ui/drawer.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/drawer.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "hover-card": {
+    name: "hover-card",
+    description: "기존 라이브러리에서 제공하는 hover-card 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/hover-card.tsx",
+      type: "registry:ui",
+      target: "@components/ui/hover-card.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/hover-card.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "tooltip": {
+    name: "tooltip",
+    description: "기존 라이브러리에서 제공하는 tooltip 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/tooltip.tsx",
+      type: "registry:ui",
+      target: "@components/ui/tooltip.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/tooltip.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "context-menu": {
+    name: "context-menu",
+    description: "기존 라이브러리에서 제공하는 context-menu 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/context-menu.tsx",
+      type: "registry:ui",
+      target: "@components/ui/context-menu.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/context-menu.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "list-box": {
+    name: "list-box",
+    description: "기존 라이브러리에서 제공하는 list-box 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/list-box.tsx",
+      type: "registry:ui",
+      target: "@components/ui/list-box.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/list-box.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "table": {
+    name: "table",
+    description: "기존 라이브러리에서 제공하는 table 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/table.tsx",
+      type: "registry:ui",
+      target: "@components/ui/table.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/table.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "alert": {
+    name: "alert",
+    description: "기존 라이브러리에서 제공하는 alert 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/alert.tsx",
+      type: "registry:ui",
+      target: "@components/ui/alert.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/alert.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "progress": {
+    name: "progress",
+    description: "기존 라이브러리에서 제공하는 progress 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/progress.tsx",
+      type: "registry:ui",
+      target: "@components/ui/progress.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/progress.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "scroll-shadow": {
+    name: "scroll-shadow",
+    description: "기존 라이브러리에서 제공하는 scroll-shadow 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/scroll-shadow.tsx",
+      type: "registry:ui",
+      target: "@components/ui/scroll-shadow.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/scroll-shadow.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "chat-format": {
+    name: "chat-format",
+    description: "기존 라이브러리에서 제공하는 chat-format 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/chat-format.tsx",
+      type: "registry:ui",
+      target: "@components/ui/chat-format.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/chat-format.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "spinner": {
+    name: "spinner",
+    description: "기존 라이브러리에서 제공하는 spinner 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/spinner.tsx",
+      type: "registry:ui",
+      target: "@components/ui/spinner.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/spinner.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "card": {
+    name: "card",
+    description: "기존 라이브러리에서 제공하는 card 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/card.tsx",
+      type: "registry:ui",
+      target: "@components/ui/card.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/card.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "display": {
+    name: "display",
+    description: "기존 라이브러리에서 제공하는 display 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/display.tsx",
+      type: "registry:ui",
+      target: "@components/ui/display.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/display.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "toolbar": {
+    name: "toolbar",
+    description: "기존 라이브러리에서 제공하는 toolbar 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/toolbar.tsx",
+      type: "registry:ui",
+      target: "@components/ui/toolbar.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/toolbar.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "avatar": {
+    name: "avatar",
+    description: "기존 라이브러리에서 제공하는 avatar 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/avatar.tsx",
+      type: "registry:ui",
+      target: "@components/ui/avatar.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/avatar.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "autocomplete": {
+    name: "autocomplete",
+    description: "기존 라이브러리에서 제공하는 autocomplete 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/autocomplete.tsx",
+      type: "registry:ui",
+      target: "@components/ui/autocomplete.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/autocomplete.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "native-select": {
+    name: "native-select",
+    description: "기존 라이브러리에서 제공하는 native-select 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/native-select.tsx",
+      type: "registry:ui",
+      target: "@components/ui/native-select.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/native-select.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "kbd": {
+    name: "kbd",
+    description: "기존 라이브러리에서 제공하는 kbd 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/kbd.tsx",
+      type: "registry:ui",
+      target: "@components/ui/kbd.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/kbd.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "column-resize-handle": {
+    name: "column-resize-handle",
+    description: "기존 라이브러리에서 제공하는 column-resize-handle 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/column-resize-handle.tsx",
+      type: "registry:ui",
+      target: "@components/ui/column-resize-handle.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/column-resize-handle.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "data-table": {
+    name: "data-table",
+    description: "기존 라이브러리에서 제공하는 data-table 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/data-table.tsx",
+      type: "registry:ui",
+      target: "@components/ui/data-table.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/data-table.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "color-picker": {
+    name: "color-picker",
+    description: "기존 라이브러리에서 제공하는 color-picker 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/color-picker.tsx",
+      type: "registry:ui",
+      target: "@components/ui/color-picker.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/color-picker.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "emoji-picker": {
+    name: "emoji-picker",
+    description: "기존 라이브러리에서 제공하는 emoji-picker 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/emoji-picker.tsx",
+      type: "registry:ui",
+      target: "@components/ui/emoji-picker.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/emoji-picker.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "emoji-reaction-button": {
+    name: "emoji-reaction-button",
+    description: "기존 라이브러리에서 제공하는 emoji-reaction-button 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/emoji-reaction-button.tsx",
+      type: "registry:ui",
+      target: "@components/ui/emoji-reaction-button.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/emoji-reaction-button.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "rich-text-editor": {
+    name: "rich-text-editor",
+    description: "기존 라이브러리에서 제공하는 rich-text-editor 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/rich-text-editor.tsx",
+      type: "registry:ui",
+      target: "@components/ui/rich-text-editor.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/rich-text-editor.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "command": {
+    name: "command",
+    description: "기존 라이브러리에서 제공하는 command 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/command.tsx",
+      type: "registry:ui",
+      target: "@components/ui/command.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/command.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "skeleton": {
+    name: "skeleton",
+    description: "기존 라이브러리에서 제공하는 skeleton 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/skeleton.tsx",
+      type: "registry:ui",
+      target: "@components/ui/skeleton.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/skeleton.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "sidebar": {
+    name: "sidebar",
+    description: "기존 라이브러리에서 제공하는 sidebar 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/sidebar.tsx",
+      type: "registry:ui",
+      target: "@components/ui/sidebar.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/sidebar.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "stepper": {
+    name: "stepper",
+    description: "기존 라이브러리에서 제공하는 stepper 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/stepper.tsx",
+      type: "registry:ui",
+      target: "@components/ui/stepper.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/stepper.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "resizable": {
+    name: "resizable",
+    description: "기존 라이브러리에서 제공하는 resizable 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/resizable.tsx",
+      type: "registry:ui",
+      target: "@components/ui/resizable.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/resizable.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "interactive-display": {
+    name: "interactive-display",
+    description: "기존 라이브러리에서 제공하는 interactive-display 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/interactive-display.tsx",
+      type: "registry:ui",
+      target: "@components/ui/interactive-display.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/interactive-display.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "lab-motion": {
+    name: "lab-motion",
+    description: "기존 라이브러리에서 제공하는 lab-motion 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/lab-motion.tsx",
+      type: "registry:ui",
+      target: "@components/ui/lab-motion.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/lab-motion.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "chart": {
+    name: "chart",
+    description: "기존 라이브러리에서 제공하는 chart 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/chart.tsx",
+      type: "registry:ui",
+      target: "@components/ui/chart.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/chart.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "agent-progress": {
+    name: "agent-progress",
+    description: "기존 라이브러리에서 제공하는 agent-progress 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/agent-progress.tsx",
+      type: "registry:ui",
+      target: "@components/ui/agent-progress.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/agent-progress.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "chat-content": {
+    name: "chat-content",
+    description: "기존 라이브러리에서 제공하는 chat-content 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/chat-content.tsx",
+      type: "registry:ui",
+      target: "@components/ui/chat-content.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/chat-content.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "chat-input": {
+    name: "chat-input",
+    description: "기존 라이브러리에서 제공하는 chat-input 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/chat-input.tsx",
+      type: "registry:ui",
+      target: "@components/ui/chat-input.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/chat-input.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "audio-player": {
+    name: "audio-player",
+    description: "기존 라이브러리에서 제공하는 audio-player 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/audio-player.tsx",
+      type: "registry:ui",
+      target: "@components/ui/audio-player.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/audio-player.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "voice-input": {
+    name: "voice-input",
+    description: "기존 라이브러리에서 제공하는 voice-input 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/voice-input.tsx",
+      type: "registry:ui",
+      target: "@components/ui/voice-input.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/voice-input.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "lab-text": {
+    name: "lab-text",
+    description: "기존 라이브러리에서 제공하는 lab-text 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/lab-text.tsx",
+      type: "registry:ui",
+      target: "@components/ui/lab-text.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/lab-text.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "tag-group": {
+    name: "tag-group",
+    description: "기존 라이브러리에서 제공하는 tag-group 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/tag-group.tsx",
+      type: "registry:ui",
+      target: "@components/ui/tag-group.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/tag-group.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "rating": {
+    name: "rating",
+    description: "기존 라이브러리에서 제공하는 rating 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/rating.tsx",
+      type: "registry:ui",
+      target: "@components/ui/rating.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/rating.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "surface": {
+    name: "surface",
+    description: "기존 라이브러리에서 제공하는 surface 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/surface.tsx",
+      type: "registry:ui",
+      target: "@components/ui/surface.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/surface.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "typography-text": {
+    name: "typography-text",
+    description: "기존 라이브러리에서 제공하는 typography-text 항목이에요.",
+    type: "registry:ui",
+    files: [{
+      path: "src/components/ui/typography-text.tsx",
+      type: "registry:ui",
+      target: "@components/ui/typography-text.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/components/ui/typography-text.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "smlee-base-button": {
+    name: "smlee-base-button",
+    description: "shadcn/ui를 바탕으로 만든 공통 요소예요.",
+    type: "registry:lib",
+    files: [{
+      path: "src/features/smlee/primitives/button.tsx",
+      type: "registry:file",
+      target: "@features/smlee/primitives/button.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/primitives/button.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "smlee-primitives": {
+    name: "smlee-primitives",
+    description: "키보드, 포인터와 알림을 관리해요.",
+    type: "registry:lib",
+    files: [{
+      path: "src/features/smlee/primitives/index.tsx",
+      type: "registry:file",
+      target: "@features/smlee/primitives/index.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/primitives/index.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "smlee-base-input": {
+    name: "smlee-base-input",
+    description: "shadcn/ui를 바탕으로 만든 공통 요소예요.",
+    type: "registry:lib",
+    files: [{
+      path: "src/features/smlee/primitives/input.tsx",
+      type: "registry:file",
+      target: "@features/smlee/primitives/input.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/primitives/input.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "smlee-base-kbd": {
+    name: "smlee-base-kbd",
+    description: "shadcn/ui를 바탕으로 만든 공통 요소예요.",
+    type: "registry:lib",
+    files: [{
+      path: "src/features/smlee/primitives/kbd.tsx",
+      type: "registry:file",
+      target: "@features/smlee/primitives/kbd.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/primitives/kbd.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "smlee-base-label": {
+    name: "smlee-base-label",
+    description: "shadcn/ui를 바탕으로 만든 공통 요소예요.",
+    type: "registry:lib",
+    files: [{
+      path: "src/features/smlee/primitives/label.tsx",
+      type: "registry:file",
+      target: "@features/smlee/primitives/label.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/primitives/label.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "smlee-base-native-select": {
+    name: "smlee-base-native-select",
+    description: "shadcn/ui를 바탕으로 만든 공통 요소예요.",
+    type: "registry:lib",
+    files: [{
+      path: "src/features/smlee/primitives/native-select.tsx",
+      type: "registry:file",
+      target: "@features/smlee/primitives/native-select.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/primitives/native-select.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "smlee-base-separator": {
+    name: "smlee-base-separator",
+    description: "shadcn/ui를 바탕으로 만든 공통 요소예요.",
+    type: "registry:lib",
+    files: [{
+      path: "src/features/smlee/primitives/separator.tsx",
+      type: "registry:file",
+      target: "@features/smlee/primitives/separator.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/primitives/separator.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "smlee-base-temporal": {
+    name: "smlee-base-temporal",
+    description: "shadcn/ui를 바탕으로 만든 공통 요소예요.",
+    type: "registry:lib",
+    files: [{
+      path: "src/features/smlee/primitives/temporal.tsx",
+      type: "registry:file",
+      target: "@features/smlee/primitives/temporal.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/primitives/temporal.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "smlee-base-textarea": {
+    name: "smlee-base-textarea",
+    description: "shadcn/ui를 바탕으로 만든 공통 요소예요.",
+    type: "registry:lib",
+    files: [{
+      path: "src/features/smlee/primitives/textarea.tsx",
+      type: "registry:file",
+      target: "@features/smlee/primitives/textarea.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/primitives/textarea.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "smlee-base-sidebar": {
+    name: "smlee-base-sidebar",
+    description: "",
     type: "registry:component",
     files: [{
-      path: "src/registry/transformed/components/github-contributions/github-contributions.tsx",
-      type: "registry:component",
-      target: "@components/github-contributions.tsx",
+      path: "src/features/smlee/components/sidebar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/sidebar.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/sidebar.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: undefined,
+    meta: undefined,
+  },
+  "smlee-button": {
+    name: "smlee-button",
+    description: "요청을 한 번 실행하고 처리 결과를 확인해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/button/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/button/source.tsx",
     },{
-      path: "src/registry/transformed/components/github-contributions/lib/get-cached-contributions.ts",
-      type: "registry:lib",
-      target: "@lib/get-cached-contributions.ts",
+      path: "src/features/smlee/components/button/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/button/props.ts",
+    },{
+      path: "src/features/smlee/components/button/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/button/style.css",
+    },{
+      path: "src/features/smlee/components/button/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/button/index.ts",
     }],
     component: React.lazy(async () => {
-      const mod = await import("@/registry/transformed/components/github-contributions/github-contributions.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      const mod = await import("@/features/smlee/components/button/source.tsx")
+      const exportName = "Button"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: ["data-display"],
-    meta: undefined,
+    categories: ["누르기와 선택"],
+    meta: {"owner":"button","sample":"button","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Button"},
   },
-  "icon-swap": {
-    name: "icon-swap",
-    description: "Animate icon swaps with scale, blur, and fade transitions.",
+  "smlee-toggle-button": {
+    name: "smlee-toggle-button",
+    description: "보관 여부나 현재 표시 방식을 바꿔요.",
     type: "registry:component",
     files: [{
-      path: "src/registry/transformed/components/icon-swap/icon-swap.tsx",
-      type: "registry:component",
-      target: "@components/icon-swap.tsx",
+      path: "src/features/smlee/components/toggle-button/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/toggle-button/source.tsx",
+    },{
+      path: "src/features/smlee/components/toggle-button/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/toggle-button/props.ts",
+    },{
+      path: "src/features/smlee/components/toggle-button/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/toggle-button/style.css",
+    },{
+      path: "src/features/smlee/components/toggle-button/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/toggle-button/index.ts",
     }],
     component: React.lazy(async () => {
-      const mod = await import("@/registry/transformed/components/icon-swap/icon-swap.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      const mod = await import("@/features/smlee/components/toggle-button/source.tsx")
+      const exportName = "Toggle"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: ["effects"],
-    meta: undefined,
+    categories: ["누르기와 선택"],
+    meta: {"owner":"toggle-button","sample":"toggle-button","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Toggle"},
   },
-  "dot-grid-spotlight": {
-    name: "dot-grid-spotlight",
-    description: "Interactive dot grid with a cursor-tracking spotlight effect.",
+  "smlee-emoji-reaction-button": {
+    name: "smlee-emoji-reaction-button",
+    description: "보낸 글에 감정을 표현하고 내 반응을 수정해요.",
     type: "registry:component",
     files: [{
-      path: "src/registry/transformed/components/dot-grid-spotlight/dot-grid-spotlight.tsx",
-      type: "registry:component",
-      target: "@components/dot-grid-spotlight.tsx",
+      path: "src/features/smlee/components/emoji-reaction-button/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/emoji-reaction-button/source.tsx",
+    },{
+      path: "src/features/smlee/components/emoji-reaction-button/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/emoji-reaction-button/props.ts",
+    },{
+      path: "src/features/smlee/components/emoji-reaction-button/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/emoji-reaction-button/style.css",
+    },{
+      path: "src/features/smlee/components/emoji-reaction-button/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/emoji-reaction-button/index.ts",
     }],
     component: React.lazy(async () => {
-      const mod = await import("@/registry/transformed/components/dot-grid-spotlight/dot-grid-spotlight.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      const mod = await import("@/features/smlee/components/emoji-reaction-button/source.tsx")
+      const exportName = "Reaction"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: ["effects"],
-    meta: undefined,
+    categories: ["누르기와 선택"],
+    meta: {"owner":"emoji-reaction-button","sample":"emoji-reaction-button","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Reaction"},
   },
-  "number-roll-demo": {
-    name: "number-roll-demo",
-    description: "",
-    type: "registry:example",
+  "smlee-checkbox": {
+    name: "smlee-checkbox",
+    description: "여러 항목을 독립적으로 선택하거나 한 번에 바꿔요.",
+    type: "registry:component",
     files: [{
-      path: "src/registry/examples/number-roll-demo.tsx",
-      type: "registry:example",
-      target: "",
+      path: "src/features/smlee/components/checkbox/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/checkbox/source.tsx",
+    },{
+      path: "src/features/smlee/components/checkbox/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/checkbox/props.ts",
+    },{
+      path: "src/features/smlee/components/checkbox/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/checkbox/style.css",
+    },{
+      path: "src/features/smlee/components/checkbox/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/checkbox/index.ts",
     }],
     component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/number-roll-demo.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      const mod = await import("@/features/smlee/components/checkbox/source.tsx")
+      const exportName = "Checkbox"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: undefined,
-    meta: undefined,
+    categories: ["누르기와 선택"],
+    meta: {"owner":"checkbox","sample":"checkbox","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Checkbox"},
   },
-  "bookmark-button-demo": {
-    name: "bookmark-button-demo",
-    description: "",
-    type: "registry:example",
+  "smlee-radio-group": {
+    name: "smlee-radio-group",
+    description: "여러 선택지 중 하나를 골라요.",
+    type: "registry:component",
     files: [{
-      path: "src/registry/examples/bookmark-button-demo.tsx",
-      type: "registry:example",
-      target: "",
+      path: "src/features/smlee/components/radio-group/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/radio-group/source.tsx",
+    },{
+      path: "src/features/smlee/components/radio-group/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/radio-group/props.ts",
+    },{
+      path: "src/features/smlee/components/radio-group/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/radio-group/style.css",
+    },{
+      path: "src/features/smlee/components/radio-group/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/radio-group/index.ts",
     }],
     component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/bookmark-button-demo.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      const mod = await import("@/features/smlee/components/radio-group/source.tsx")
+      const exportName = "RadioGroup"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: undefined,
-    meta: undefined,
+    categories: ["누르기와 선택"],
+    meta: {"owner":"radio-group","sample":"radio-group","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"RadioGroup"},
   },
-  "progress-ring-demo": {
-    name: "progress-ring-demo",
-    description: "",
-    type: "registry:example",
+  "smlee-switch": {
+    name: "smlee-switch",
+    description: "기능을 켜거나 끄고 변경이 적용됐는지 확인해요.",
+    type: "registry:component",
     files: [{
-      path: "src/registry/examples/progress-ring-demo.tsx",
-      type: "registry:example",
-      target: "",
+      path: "src/features/smlee/components/switch/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/switch/source.tsx",
+    },{
+      path: "src/features/smlee/components/switch/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/switch/props.ts",
+    },{
+      path: "src/features/smlee/components/switch/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/switch/style.css",
+    },{
+      path: "src/features/smlee/components/switch/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/switch/index.ts",
     }],
     component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/progress-ring-demo.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      const mod = await import("@/features/smlee/components/switch/source.tsx")
+      const exportName = "Switch"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: undefined,
-    meta: undefined,
+    categories: ["누르기와 선택"],
+    meta: {"owner":"switch","sample":"switch","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Switch"},
   },
-  "thinking-indicator-demo": {
-    name: "thinking-indicator-demo",
-    description: "",
-    type: "registry:example",
+  "smlee-slider": {
+    name: "smlee-slider",
+    description: "연속 범위에서 원하는 값을 맞추고 변화를 바로 확인해요.",
+    type: "registry:component",
     files: [{
-      path: "src/registry/examples/thinking-indicator-demo.tsx",
-      type: "registry:example",
-      target: "",
+      path: "src/features/smlee/components/slider/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/slider/source.tsx",
+    },{
+      path: "src/features/smlee/components/slider/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/slider/props.ts",
+    },{
+      path: "src/features/smlee/components/slider/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/slider/style.css",
+    },{
+      path: "src/features/smlee/components/slider/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/slider/index.ts",
     }],
     component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/thinking-indicator-demo.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      const mod = await import("@/features/smlee/components/slider/source.tsx")
+      const exportName = "Slider"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: undefined,
-    meta: undefined,
+    categories: ["누르기와 선택"],
+    meta: {"owner":"slider","sample":"slider","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Slider"},
   },
-  "text-flip-demo": {
-    name: "text-flip-demo",
-    description: "",
-    type: "registry:example",
+  "smlee-rating": {
+    name: "smlee-rating",
+    description: "경험에 대한 점수를 미리 살펴보고 확정해요.",
+    type: "registry:component",
     files: [{
-      path: "src/registry/examples/text-flip-demo.tsx",
-      type: "registry:example",
-      target: "",
+      path: "src/features/smlee/components/rating/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/rating/source.tsx",
+    },{
+      path: "src/features/smlee/components/rating/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/rating/props.ts",
+    },{
+      path: "src/features/smlee/components/rating/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/rating/style.css",
+    },{
+      path: "src/features/smlee/components/rating/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/rating/index.ts",
     }],
     component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/text-flip-demo.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      const mod = await import("@/features/smlee/components/rating/source.tsx")
+      const exportName = "Rating"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: undefined,
-    meta: undefined,
+    categories: ["누르기와 선택"],
+    meta: {"owner":"rating","sample":"rating","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Rating"},
   },
-  "copy-button-demo": {
-    name: "copy-button-demo",
-    description: "",
-    type: "registry:example",
+  "smlee-fieldset": {
+    name: "smlee-fieldset",
+    description: "관련 입력을 하나의 질문 아래 묶고 오류 위치를 찾아요.",
+    type: "registry:component",
     files: [{
-      path: "src/registry/examples/copy-button-demo.tsx",
-      type: "registry:example",
-      target: "",
+      path: "src/features/smlee/components/fieldset/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/fieldset/source.tsx",
+    },{
+      path: "src/features/smlee/components/fieldset/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/fieldset/props.ts",
+    },{
+      path: "src/features/smlee/components/fieldset/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/fieldset/style.css",
+    },{
+      path: "src/features/smlee/components/fieldset/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/fieldset/index.ts",
     }],
     component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/copy-button-demo.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      const mod = await import("@/features/smlee/components/fieldset/source.tsx")
+      const exportName = "Field"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: undefined,
-    meta: undefined,
+    categories: ["입력과 편집"],
+    meta: {"owner":"fieldset","sample":"fieldset","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Field"},
   },
-  "haptic-demo": {
-    name: "haptic-demo",
-    description: "",
-    type: "registry:example",
+  "smlee-input": {
+    name: "smlee-input",
+    description: "짧은 값이나 여러 줄의 글을 작성하고 수정해요.",
+    type: "registry:component",
     files: [{
-      path: "src/registry/examples/haptic-demo.tsx",
-      type: "registry:example",
-      target: "",
+      path: "src/features/smlee/components/input/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/input/source.tsx",
+    },{
+      path: "src/features/smlee/components/input/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/input/props.ts",
+    },{
+      path: "src/features/smlee/components/input/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/input/style.css",
+    },{
+      path: "src/features/smlee/components/input/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/input/index.ts",
     }],
     component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/haptic-demo.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      const mod = await import("@/features/smlee/components/input/source.tsx")
+      const exportName = "Input"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: undefined,
-    meta: undefined,
+    categories: ["입력과 편집"],
+    meta: {"owner":"input","sample":"input","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Input"},
   },
-  "middle-truncation-demo": {
-    name: "middle-truncation-demo",
-    description: "",
-    type: "registry:example",
+  "smlee-search-field": {
+    name: "smlee-search-field",
+    description: "검색어로 목록을 좁히고 원래 목록으로 돌아가요.",
+    type: "registry:component",
     files: [{
-      path: "src/registry/examples/middle-truncation-demo.tsx",
-      type: "registry:example",
-      target: "",
+      path: "src/features/smlee/components/search-field/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/search-field/source.tsx",
+    },{
+      path: "src/features/smlee/components/search-field/label.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/search-field/label.tsx",
+    },{
+      path: "src/features/smlee/components/search-field/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/search-field/props.ts",
+    },{
+      path: "src/features/smlee/components/search-field/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/search-field/style.css",
+    },{
+      path: "src/features/smlee/components/search-field/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/search-field/index.ts",
     }],
     component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/middle-truncation-demo.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      const mod = await import("@/features/smlee/components/search-field/source.tsx")
+      const exportName = "SearchField"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: undefined,
-    meta: undefined,
+    categories: ["입력과 편집"],
+    meta: {"owner":"search-field","sample":"search-field","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"SearchField"},
   },
-  "github-contributions-demo": {
-    name: "github-contributions-demo",
-    description: "",
-    type: "registry:example",
+  "smlee-number-field": {
+    name: "smlee-number-field",
+    description: "수량과 금액을 직접 입력하거나 한 단계씩 조절해요.",
+    type: "registry:component",
     files: [{
-      path: "src/registry/examples/github-contributions-demo.tsx",
-      type: "registry:example",
-      target: "",
+      path: "src/features/smlee/components/number-field/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/number-field/source.tsx",
+    },{
+      path: "src/features/smlee/components/number-field/input.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/number-field/input.tsx",
+    },{
+      path: "src/features/smlee/components/number-field/label.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/number-field/label.tsx",
+    },{
+      path: "src/features/smlee/components/number-field/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/number-field/props.ts",
+    },{
+      path: "src/features/smlee/components/number-field/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/number-field/style.css",
+    },{
+      path: "src/features/smlee/components/number-field/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/number-field/index.ts",
     }],
     component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/github-contributions-demo.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      const mod = await import("@/features/smlee/components/number-field/source.tsx")
+      const exportName = "NumberField"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: undefined,
-    meta: undefined,
+    categories: ["입력과 편집"],
+    meta: {"owner":"number-field","sample":"number-field","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"NumberField"},
   },
-  "github-contributions-default-theme": {
-    name: "github-contributions-default-theme",
-    description: "",
-    type: "registry:example",
+  "smlee-input-otp": {
+    name: "smlee-input-otp",
+    description: "받은 인증번호를 한 번에 입력하고 잘못된 자리를 고쳐요.",
+    type: "registry:component",
     files: [{
-      path: "src/registry/examples/github-contributions-default-theme.tsx",
-      type: "registry:example",
-      target: "",
+      path: "src/features/smlee/components/input-otp/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/input-otp/source.tsx",
+    },{
+      path: "src/features/smlee/components/input-otp/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/input-otp/props.ts",
+    },{
+      path: "src/features/smlee/components/input-otp/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/input-otp/style.css",
+    },{
+      path: "src/features/smlee/components/input-otp/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/input-otp/index.ts",
     }],
     component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/github-contributions-default-theme.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      const mod = await import("@/features/smlee/components/input-otp/source.tsx")
+      const exportName = "InputOTP"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: undefined,
-    meta: undefined,
+    categories: ["입력과 편집"],
+    meta: {"owner":"input-otp","sample":"input-otp","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"InputOTP"},
   },
-  "github-contributions-winter-theme": {
-    name: "github-contributions-winter-theme",
-    description: "",
-    type: "registry:example",
+  "smlee-select": {
+    name: "smlee-select",
+    description: "정해진 목록에서 하나를 고르고 확정 전에는 취소할 수 있어요.",
+    type: "registry:component",
     files: [{
-      path: "src/registry/examples/github-contributions-winter-theme.tsx",
-      type: "registry:example",
-      target: "",
+      path: "src/features/smlee/components/select/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/select/source.tsx",
+    },{
+      path: "src/features/smlee/components/select/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/select/props.ts",
+    },{
+      path: "src/features/smlee/components/select/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/select/style.css",
+    },{
+      path: "src/features/smlee/components/select/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/select/index.ts",
     }],
     component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/github-contributions-winter-theme.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      const mod = await import("@/features/smlee/components/select/source.tsx")
+      const exportName = "Select"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: undefined,
-    meta: undefined,
+    categories: ["입력과 편집"],
+    meta: {"owner":"select","sample":"select","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Select"},
   },
-  "github-contributions-halloween-theme": {
-    name: "github-contributions-halloween-theme",
-    description: "",
-    type: "registry:example",
+  "smlee-list-box": {
+    name: "smlee-list-box",
+    description: "목록을 훑으며 하나 이상의 항목을 선택해요.",
+    type: "registry:component",
     files: [{
-      path: "src/registry/examples/github-contributions-halloween-theme.tsx",
-      type: "registry:example",
-      target: "",
+      path: "src/features/smlee/components/list-box/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/list-box/source.tsx",
+    },{
+      path: "src/features/smlee/components/list-box/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/list-box/props.ts",
+    },{
+      path: "src/features/smlee/components/list-box/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/list-box/style.css",
+    },{
+      path: "src/features/smlee/components/list-box/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/list-box/index.ts",
     }],
     component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/github-contributions-halloween-theme.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      const mod = await import("@/features/smlee/components/list-box/source.tsx")
+      const exportName = "ListBox"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: undefined,
-    meta: undefined,
+    categories: ["입력과 편집"],
+    meta: {"owner":"list-box","sample":"list-box","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"ListBox"},
   },
-  "icon-swap-demo": {
-    name: "icon-swap-demo",
-    description: "",
-    type: "registry:example",
+  "smlee-combo-box": {
+    name: "smlee-combo-box",
+    description: "입력한 단어로 후보를 찾고 필요하면 새 값을 추가해요.",
+    type: "registry:component",
     files: [{
-      path: "src/registry/examples/icon-swap-demo.tsx",
-      type: "registry:example",
-      target: "",
+      path: "src/features/smlee/components/combo-box/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/combo-box/source.tsx",
+    },{
+      path: "src/features/smlee/components/combo-box/filter.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/combo-box/filter.tsx",
+    },{
+      path: "src/features/smlee/components/combo-box/input.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/combo-box/input.tsx",
+    },{
+      path: "src/features/smlee/components/combo-box/label.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/combo-box/label.tsx",
+    },{
+      path: "src/features/smlee/components/combo-box/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/combo-box/props.ts",
+    },{
+      path: "src/features/smlee/components/combo-box/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/combo-box/style.css",
+    },{
+      path: "src/features/smlee/components/combo-box/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/combo-box/index.ts",
     }],
     component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/icon-swap-demo.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      const mod = await import("@/features/smlee/components/combo-box/source.tsx")
+      const exportName = "ComboBox"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: undefined,
-    meta: undefined,
+    categories: ["입력과 편집"],
+    meta: {"owner":"combo-box","sample":"combo-box","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"ComboBox"},
   },
-  "dot-grid-spotlight-demo": {
-    name: "dot-grid-spotlight-demo",
-    description: "",
-    type: "registry:example",
+  "smlee-tag-group": {
+    name: "smlee-tag-group",
+    description: "여러 태그에서 필요한 항목을 찾아 순서를 바꾸거나 삭제해요.",
+    type: "registry:component",
     files: [{
-      path: "src/registry/examples/dot-grid-spotlight-demo.tsx",
-      type: "registry:example",
-      target: "",
+      path: "src/features/smlee/components/tag-group/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/tag-group/source.tsx",
+    },{
+      path: "src/features/smlee/components/tag-group/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/tag-group/props.ts",
+    },{
+      path: "src/features/smlee/components/tag-group/tag.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/tag-group/tag.tsx",
+    },{
+      path: "src/features/smlee/components/tag-group/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/tag-group/style.css",
+    },{
+      path: "src/features/smlee/components/tag-group/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/tag-group/index.ts",
     }],
     component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/dot-grid-spotlight-demo.tsx")
-      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      const mod = await import("@/features/smlee/components/tag-group/source.tsx")
+      const exportName = "TagGroup"
       return { default: mod.default || mod[exportName] }
     }),
-    categories: undefined,
-    meta: undefined,
+    categories: ["입력과 편집"],
+    meta: {"owner":"tag-group","sample":"tag-group","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"TagGroup"},
   },
-  "chevrons-up-down-icon-demo": {
-    name: "chevrons-up-down-icon-demo",
-    description: "",
-    type: "registry:example",
+  "smlee-drop-zone": {
+    name: "smlee-drop-zone",
+    description: "여러 파일을 추가하고 조건에 맞지 않는 파일만 다시 골라요.",
+    type: "registry:component",
     files: [{
-      path: "src/registry/examples/chevrons-up-down-icon-demo.tsx",
-      type: "registry:example",
-      target: "",
+      path: "src/features/smlee/components/drop-zone/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/drop-zone/source.tsx",
+    },{
+      path: "src/features/smlee/components/drop-zone/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/drop-zone/props.ts",
+    },{
+      path: "src/features/smlee/components/drop-zone/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/drop-zone/style.css",
+    },{
+      path: "src/features/smlee/components/drop-zone/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/drop-zone/index.ts",
     }],
     component: React.lazy(async () => {
-      const mod = await import("@/registry/examples/chevrons-up-down-icon-demo.tsx")
+      const mod = await import("@/features/smlee/components/drop-zone/source.tsx")
+      const exportName = "DropZone"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"drop-zone","sample":"drop-zone","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"DropZone"},
+  },
+  "smlee-rich-text-editor": {
+    name: "smlee-rich-text-editor",
+    description: "문단을 편집하고 서식을 되돌리거나 원문을 확인해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/rich-text-editor/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/rich-text-editor/source.tsx",
+    },{
+      path: "src/features/smlee/components/rich-text-editor/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/rich-text-editor/props.ts",
+    },{
+      path: "src/features/smlee/components/rich-text-editor/textarea.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/rich-text-editor/textarea.tsx",
+    },{
+      path: "src/features/smlee/components/rich-text-editor/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/rich-text-editor/style.css",
+    },{
+      path: "src/features/smlee/components/rich-text-editor/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/rich-text-editor/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/rich-text-editor/source.tsx")
+      const exportName = "RichTextEditor"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"rich-text-editor","sample":"rich-text-editor","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"RichTextEditor"},
+  },
+  "smlee-color-picker": {
+    name: "smlee-color-picker",
+    description: "색과 투명도를 조합하고 적용 전후를 대조해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/color-picker/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/color-picker/source.tsx",
+    },{
+      path: "src/features/smlee/components/color-picker/input.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/color-picker/input.tsx",
+    },{
+      path: "src/features/smlee/components/color-picker/label.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/color-picker/label.tsx",
+    },{
+      path: "src/features/smlee/components/color-picker/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/color-picker/props.ts",
+    },{
+      path: "src/features/smlee/components/color-picker/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/color-picker/style.css",
+    },{
+      path: "src/features/smlee/components/color-picker/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/color-picker/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/color-picker/source.tsx")
+      const exportName = "ColorPicker"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"color-picker","sample":"color-picker","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"ColorPicker"},
+  },
+  "smlee-calendar": {
+    name: "smlee-calendar",
+    description: "날짜를 탐색하고 하루 또는 연속된 기간을 골라요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/calendar/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/calendar/source.tsx",
+    },{
+      path: "src/features/smlee/components/calendar/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/calendar/props.ts",
+    },{
+      path: "src/features/smlee/components/calendar/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/calendar/style.css",
+    },{
+      path: "src/features/smlee/components/calendar/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/calendar/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/calendar/source.tsx")
+      const exportName = "Calendar"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"calendar","sample":"calendar","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Calendar"},
+  },
+  "smlee-date-picker": {
+    name: "smlee-date-picker",
+    description: "날짜를 직접 고치거나 달력에서 기간을 확정해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/date-picker/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/date-picker/source.tsx",
+    },{
+      path: "src/features/smlee/components/date-picker/input.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/date-picker/input.tsx",
+    },{
+      path: "src/features/smlee/components/date-picker/label.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/date-picker/label.tsx",
+    },{
+      path: "src/features/smlee/components/date-picker/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/date-picker/props.ts",
+    },{
+      path: "src/features/smlee/components/date-picker/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/date-picker/style.css",
+    },{
+      path: "src/features/smlee/components/date-picker/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/date-picker/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/date-picker/source.tsx")
+      const exportName = "DatePicker"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"date-picker","sample":"date-picker","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"DatePicker"},
+  },
+  "smlee-time-field": {
+    name: "smlee-time-field",
+    description: "허용된 시간 안에서 시와 분을 조정하고 확정해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/time-field/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/time-field/source.tsx",
+    },{
+      path: "src/features/smlee/components/time-field/input.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/time-field/input.tsx",
+    },{
+      path: "src/features/smlee/components/time-field/label.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/time-field/label.tsx",
+    },{
+      path: "src/features/smlee/components/time-field/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/time-field/props.ts",
+    },{
+      path: "src/features/smlee/components/time-field/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/time-field/style.css",
+    },{
+      path: "src/features/smlee/components/time-field/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/time-field/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/time-field/source.tsx")
+      const exportName = "TimeField"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"time-field","sample":"time-field","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"TimeField"},
+  },
+  "smlee-bottom-tab": {
+    name: "smlee-bottom-tab",
+    description: "주요 화면 사이를 이동하고 이전 탐색 위치로 돌아가요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/bottom-tab/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/bottom-tab/source.tsx",
+    },{
+      path: "src/features/smlee/components/bottom-tab/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/bottom-tab/props.ts",
+    },{
+      path: "src/features/smlee/components/bottom-tab/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/bottom-tab/style.css",
+    },{
+      path: "src/features/smlee/components/bottom-tab/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/bottom-tab/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/bottom-tab/source.tsx")
+      const exportName = "BottomTab"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"bottom-tab","sample":"bottom-tab","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"BottomTab"},
+  },
+  "smlee-segment": {
+    name: "smlee-segment",
+    description: "같은 자료를 서로 다른 기준으로 비교해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/segment/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/segment/source.tsx",
+    },{
+      path: "src/features/smlee/components/segment/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/segment/props.ts",
+    },{
+      path: "src/features/smlee/components/segment/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/segment/style.css",
+    },{
+      path: "src/features/smlee/components/segment/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/segment/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/segment/source.tsx")
+      const exportName = "Segment"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"segment","sample":"segment","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Segment"},
+  },
+  "smlee-tabs": {
+    name: "smlee-tabs",
+    description: "한 화면에서 관련 내용을 전환하며 각 섹션의 위치를 유지해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/tabs/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/tabs/source.tsx",
+    },{
+      path: "src/features/smlee/components/tabs/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/tabs/props.ts",
+    },{
+      path: "src/features/smlee/components/tabs/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/tabs/style.css",
+    },{
+      path: "src/features/smlee/components/tabs/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/tabs/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/tabs/source.tsx")
+      const exportName = "Tabs"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"tabs","sample":"tabs","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Tabs"},
+  },
+  "smlee-breadcrumbs": {
+    name: "smlee-breadcrumbs",
+    description: "현재 위치를 확인하고 상위 경로로 돌아가요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/breadcrumbs/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/breadcrumbs/source.tsx",
+    },{
+      path: "src/features/smlee/components/breadcrumbs/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/breadcrumbs/props.ts",
+    },{
+      path: "src/features/smlee/components/breadcrumbs/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/breadcrumbs/style.css",
+    },{
+      path: "src/features/smlee/components/breadcrumbs/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/breadcrumbs/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/breadcrumbs/source.tsx")
+      const exportName = "Breadcrumbs"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"breadcrumbs","sample":"breadcrumbs","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Breadcrumbs"},
+  },
+  "smlee-pagination": {
+    name: "smlee-pagination",
+    description: "목록의 원하는 페이지로 이동하고 마지막 위치를 확인해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/pagination/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/pagination/source.tsx",
+    },{
+      path: "src/features/smlee/components/pagination/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/pagination/props.ts",
+    },{
+      path: "src/features/smlee/components/pagination/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/pagination/style.css",
+    },{
+      path: "src/features/smlee/components/pagination/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/pagination/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/pagination/source.tsx")
+      const exportName = "Pagination"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"pagination","sample":"pagination","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Pagination"},
+  },
+  "smlee-stepper": {
+    name: "smlee-stepper",
+    description: "여러 단계의 진행 상태를 보고 이전 입력을 수정해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/stepper/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/stepper/source.tsx",
+    },{
+      path: "src/features/smlee/components/stepper/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/stepper/props.ts",
+    },{
+      path: "src/features/smlee/components/stepper/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/stepper/style.css",
+    },{
+      path: "src/features/smlee/components/stepper/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/stepper/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/stepper/source.tsx")
+      const exportName = "Stepper"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"stepper","sample":"stepper","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Stepper"},
+  },
+  "smlee-accordion": {
+    name: "smlee-accordion",
+    description: "필요한 설명만 펼치고 여러 항목을 함께 읽어요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/accordion/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/accordion/source.tsx",
+    },{
+      path: "src/features/smlee/components/accordion/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/accordion/props.ts",
+    },{
+      path: "src/features/smlee/components/accordion/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/accordion/style.css",
+    },{
+      path: "src/features/smlee/components/accordion/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/accordion/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/accordion/source.tsx")
+      const exportName = "Accordion"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"accordion","sample":"accordion","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Accordion"},
+  },
+  "smlee-link": {
+    name: "smlee-link",
+    description: "문장이나 자료에서 관련 페이지와 세부 설명으로 이동해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/link/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/link/source.tsx",
+    },{
+      path: "src/features/smlee/components/link/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/link/props.ts",
+    },{
+      path: "src/features/smlee/components/link/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/link/style.css",
+    },{
+      path: "src/features/smlee/components/link/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/link/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/link/source.tsx")
+      const exportName = "Link"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"link","sample":"link","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Link"},
+  },
+  "smlee-command": {
+    name: "smlee-command",
+    description: "검색어와 단축키로 원하는 기능을 찾아 실행해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/command/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/command/source.tsx",
+    },{
+      path: "src/features/smlee/components/command/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/command/props.ts",
+    },{
+      path: "src/features/smlee/components/command/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/command/style.css",
+    },{
+      path: "src/features/smlee/components/command/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/command/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/command/source.tsx")
+      const exportName = "Command"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"command","sample":"command","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Command"},
+  },
+  "smlee-dropdown": {
+    name: "smlee-dropdown",
+    description: "파일을 정렬하고 보관 상태를 바꿔요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/dropdown/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/dropdown/source.tsx",
+    },{
+      path: "src/features/smlee/components/dropdown/context.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/dropdown/context.tsx",
+    },{
+      path: "src/features/smlee/components/dropdown/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/dropdown/props.ts",
+    },{
+      path: "src/features/smlee/components/dropdown/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/dropdown/style.css",
+    },{
+      path: "src/features/smlee/components/dropdown/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/dropdown/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/dropdown/source.tsx")
+      const exportName = "Menu"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"dropdown","sample":"dropdown","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Menu"},
+  },
+  "smlee-modal": {
+    name: "smlee-modal",
+    description: "편집을 끝내거나 삭제 여부를 결정해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/modal/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/modal/source.tsx",
+    },{
+      path: "src/features/smlee/components/modal/alert-dialog.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/modal/alert-dialog.tsx",
+    },{
+      path: "src/features/smlee/components/modal/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/modal/props.ts",
+    },{
+      path: "src/features/smlee/components/modal/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/modal/style.css",
+    },{
+      path: "src/features/smlee/components/modal/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/modal/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/modal/source.tsx")
+      const exportName = "Dialog"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"modal","sample":"modal","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Dialog"},
+  },
+  "smlee-sheet": {
+    name: "smlee-sheet",
+    description: "목록을 보면서 상세 정보를 읽어요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/sheet/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/sheet/source.tsx",
+    },{
+      path: "src/features/smlee/components/sheet/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/sheet/props.ts",
+    },{
+      path: "src/features/smlee/components/sheet/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/sheet/style.css",
+    },{
+      path: "src/features/smlee/components/sheet/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/sheet/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/sheet/source.tsx")
+      const exportName = "Sheet"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"sheet","sample":"sheet","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Sheet"},
+  },
+  "smlee-popover": {
+    name: "smlee-popover",
+    description: "현재 문맥에서 옵션을 고르거나 설명을 읽어요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/popover/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/popover/source.tsx",
+    },{
+      path: "src/features/smlee/components/popover/hover-card.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/popover/hover-card.tsx",
+    },{
+      path: "src/features/smlee/components/popover/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/popover/props.ts",
+    },{
+      path: "src/features/smlee/components/popover/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/popover/style.css",
+    },{
+      path: "src/features/smlee/components/popover/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/popover/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/popover/source.tsx")
+      const exportName = "Popover"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"popover","sample":"popover","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Popover"},
+  },
+  "smlee-tooltip": {
+    name: "smlee-tooltip",
+    description: "아이콘 기능을 실행하기 전에 알아봐요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/tooltip/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/tooltip/source.tsx",
+    },{
+      path: "src/features/smlee/components/tooltip/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/tooltip/props.ts",
+    },{
+      path: "src/features/smlee/components/tooltip/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/tooltip/style.css",
+    },{
+      path: "src/features/smlee/components/tooltip/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/tooltip/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/tooltip/source.tsx")
+      const exportName = "Tooltip"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"tooltip","sample":"tooltip","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Tooltip"},
+  },
+  "smlee-toast": {
+    name: "smlee-toast",
+    description: "막 끝난 작업을 확인하고 되돌려요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/toast/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/toast/source.tsx",
+    },{
+      path: "src/features/smlee/components/toast/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/toast/props.ts",
+    },{
+      path: "src/features/smlee/components/toast/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/toast/style.css",
+    },{
+      path: "src/features/smlee/components/toast/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/toast/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/toast/source.tsx")
+      const exportName = "Toast"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"toast","sample":"toast","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Toast"},
+  },
+  "smlee-alert": {
+    name: "smlee-alert",
+    description: "지속되는 문제의 원인을 읽고 해결해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/alert/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/alert/source.tsx",
+    },{
+      path: "src/features/smlee/components/alert/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/alert/props.ts",
+    },{
+      path: "src/features/smlee/components/alert/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/alert/style.css",
+    },{
+      path: "src/features/smlee/components/alert/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/alert/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/alert/source.tsx")
+      const exportName = "Alert"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"alert","sample":"alert","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Alert"},
+  },
+  "smlee-progress-bar": {
+    name: "smlee-progress-bar",
+    description: "완료한 작업의 비율을 확인해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/progress-bar/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/progress-bar/source.tsx",
+    },{
+      path: "src/features/smlee/components/progress-bar/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/progress-bar/props.ts",
+    },{
+      path: "src/features/smlee/components/progress-bar/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/progress-bar/style.css",
+    },{
+      path: "src/features/smlee/components/progress-bar/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/progress-bar/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/progress-bar/source.tsx")
+      const exportName = "Progress"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"progress-bar","sample":"progress-bar","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Progress"},
+  },
+  "smlee-meter": {
+    name: "smlee-meter",
+    description: "남은 양과 초과량을 확인해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/meter/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/meter/source.tsx",
+    },{
+      path: "src/features/smlee/components/meter/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/meter/props.ts",
+    },{
+      path: "src/features/smlee/components/meter/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/meter/style.css",
+    },{
+      path: "src/features/smlee/components/meter/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/meter/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/meter/source.tsx")
+      const exportName = "Meter"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"meter","sample":"meter","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Meter"},
+  },
+  "smlee-skeleton": {
+    name: "smlee-skeleton",
+    description: "내용이 도착하기 전까지 읽을 위치를 유지해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/skeleton/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/skeleton/source.tsx",
+    },{
+      path: "src/features/smlee/components/skeleton/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/skeleton/props.ts",
+    },{
+      path: "src/features/smlee/components/skeleton/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/skeleton/style.css",
+    },{
+      path: "src/features/smlee/components/skeleton/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/skeleton/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/skeleton/source.tsx")
+      const exportName = "Loading"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"skeleton","sample":"skeleton","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Loading"},
+  },
+  "smlee-empty-state": {
+    name: "smlee-empty-state",
+    description: "결과가 없는 이유를 알고 다음 작업을 시작해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/empty-state/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/empty-state/source.tsx",
+    },{
+      path: "src/features/smlee/components/empty-state/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/empty-state/props.ts",
+    },{
+      path: "src/features/smlee/components/empty-state/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/empty-state/style.css",
+    },{
+      path: "src/features/smlee/components/empty-state/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/empty-state/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/empty-state/source.tsx")
+      const exportName = "EmptyState"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"empty-state","sample":"empty-state","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"EmptyState"},
+  },
+  "smlee-card": {
+    name: "smlee-card",
+    description: "자료를 열기 전에 내용을 살펴보고 보관해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/card/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/card/source.tsx",
+    },{
+      path: "src/features/smlee/components/card/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/card/props.ts",
+    },{
+      path: "src/features/smlee/components/card/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/card/style.css",
+    },{
+      path: "src/features/smlee/components/card/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/card/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/card/source.tsx")
+      const exportName = "Card"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"card","sample":"card","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Card"},
+  },
+  "smlee-resizable": {
+    name: "smlee-resizable",
+    description: "목록과 상세 사이의 공간을 조절해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/resizable/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/resizable/source.tsx",
+    },{
+      path: "src/features/smlee/components/resizable/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/resizable/props.ts",
+    },{
+      path: "src/features/smlee/components/resizable/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/resizable/style.css",
+    },{
+      path: "src/features/smlee/components/resizable/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/resizable/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/resizable/source.tsx")
+      const exportName = "Resizable"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"resizable","sample":"resizable","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Resizable"},
+  },
+  "smlee-toolbar": {
+    name: "smlee-toolbar",
+    description: "선택한 내용의 서식과 작업을 바꿔요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/toolbar/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/toolbar/source.tsx",
+    },{
+      path: "src/features/smlee/components/toolbar/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/toolbar/props.ts",
+    },{
+      path: "src/features/smlee/components/toolbar/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/toolbar/style.css",
+    },{
+      path: "src/features/smlee/components/toolbar/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/toolbar/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/toolbar/source.tsx")
+      const exportName = "Toolbar"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"toolbar","sample":"toolbar","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Toolbar"},
+  },
+  "smlee-avatar": {
+    name: "smlee-avatar",
+    description: "사진이나 이름으로 참여자를 구별해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/avatar/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/avatar/source.tsx",
+    },{
+      path: "src/features/smlee/components/avatar/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/avatar/props.ts",
+    },{
+      path: "src/features/smlee/components/avatar/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/avatar/style.css",
+    },{
+      path: "src/features/smlee/components/avatar/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/avatar/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/avatar/source.tsx")
+      const exportName = "Avatar"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"avatar","sample":"avatar","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Avatar"},
+  },
+  "smlee-badge": {
+    name: "smlee-badge",
+    description: "새 소식 수와 처리 상태를 빠르게 알아봐요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/badge/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/badge/source.tsx",
+    },{
+      path: "src/features/smlee/components/badge/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/badge/props.ts",
+    },{
+      path: "src/features/smlee/components/badge/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/badge/style.css",
+    },{
+      path: "src/features/smlee/components/badge/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/badge/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/badge/source.tsx")
+      const exportName = "Badge"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"badge","sample":"badge","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Badge"},
+  },
+  "smlee-carousel": {
+    name: "smlee-carousel",
+    description: "연속된 장면을 원하는 순서로 살펴봐요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/carousel/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/carousel/source.tsx",
+    },{
+      path: "src/features/smlee/components/carousel/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/carousel/props.ts",
+    },{
+      path: "src/features/smlee/components/carousel/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/carousel/style.css",
+    },{
+      path: "src/features/smlee/components/carousel/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/carousel/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/carousel/source.tsx")
+      const exportName = "Carousel"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"carousel","sample":"carousel","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Carousel"},
+  },
+  "smlee-list-view": {
+    name: "smlee-list-view",
+    description: "여러 사람을 찾아 필요한 대상만 골라요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/list-view/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/list-view/source.tsx",
+    },{
+      path: "src/features/smlee/components/list-view/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/list-view/props.ts",
+    },{
+      path: "src/features/smlee/components/list-view/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/list-view/style.css",
+    },{
+      path: "src/features/smlee/components/list-view/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/list-view/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/list-view/source.tsx")
+      const exportName = "ListView"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"list-view","sample":"list-view","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"ListView"},
+  },
+  "smlee-file-tree": {
+    name: "smlee-file-tree",
+    description: "폴더를 따라가 문서 위치를 확인해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/file-tree/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/file-tree/source.tsx",
+    },{
+      path: "src/features/smlee/components/file-tree/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/file-tree/props.ts",
+    },{
+      path: "src/features/smlee/components/file-tree/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/file-tree/style.css",
+    },{
+      path: "src/features/smlee/components/file-tree/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/file-tree/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/file-tree/source.tsx")
+      const exportName = "FileTree"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"file-tree","sample":"file-tree","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"FileTree"},
+  },
+  "smlee-map": {
+    name: "smlee-map",
+    description: "장소의 위치와 방문 정보를 함께 확인해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/map/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/map/source.tsx",
+    },{
+      path: "src/features/smlee/components/map/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/map/props.ts",
+    },{
+      path: "src/features/smlee/components/map/region.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/map/region.tsx",
+    },{
+      path: "src/features/smlee/components/map/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/map/style.css",
+    },{
+      path: "src/features/smlee/components/map/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/map/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/map/source.tsx")
+      const exportName = "Map"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"map","sample":"map","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Map"},
+  },
+  "smlee-timeline": {
+    name: "smlee-timeline",
+    description: "사건의 순서를 따라가며 변경 이유를 읽어요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/timeline/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/timeline/source.tsx",
+    },{
+      path: "src/features/smlee/components/timeline/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/timeline/props.ts",
+    },{
+      path: "src/features/smlee/components/timeline/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/timeline/style.css",
+    },{
+      path: "src/features/smlee/components/timeline/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/timeline/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/timeline/source.tsx")
+      const exportName = "Timeline"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"timeline","sample":"timeline","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Timeline"},
+  },
+  "smlee-number-value": {
+    name: "smlee-number-value",
+    description: "금액과 단위 변화를 정확히 읽어요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/number-value/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/number-value/source.tsx",
+    },{
+      path: "src/features/smlee/components/number-value/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/number-value/props.ts",
+    },{
+      path: "src/features/smlee/components/number-value/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/number-value/style.css",
+    },{
+      path: "src/features/smlee/components/number-value/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/number-value/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/number-value/source.tsx")
+      const exportName = "NumberDisplay"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"number-value","sample":"number-value","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"NumberDisplay"},
+  },
+  "smlee-kpi": {
+    name: "smlee-kpi",
+    description: "기간별 성과와 개선 방향을 비교해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/kpi/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/kpi/source.tsx",
+    },{
+      path: "src/features/smlee/components/kpi/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/kpi/props.ts",
+    },{
+      path: "src/features/smlee/components/kpi/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/kpi/style.css",
+    },{
+      path: "src/features/smlee/components/kpi/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/kpi/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/kpi/source.tsx")
+      const exportName = "KPI"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"kpi","sample":"kpi","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"KPI"},
+  },
+  "smlee-table": {
+    name: "smlee-table",
+    description: "기록을 정렬하고 여러 행을 골라요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/table/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/table/source.tsx",
+    },{
+      path: "src/features/smlee/components/table/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/table/props.ts",
+    },{
+      path: "src/features/smlee/components/table/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/table/style.css",
+    },{
+      path: "src/features/smlee/components/table/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/table/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/table/source.tsx")
+      const exportName = "Table"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"table","sample":"table","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Table"},
+  },
+  "smlee-data-grid": {
+    name: "smlee-data-grid",
+    description: "여러 기록의 값을 직접 편집하고 정렬해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/data-grid/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/data-grid/source.tsx",
+    },{
+      path: "src/features/smlee/components/data-grid/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/data-grid/props.ts",
+    },{
+      path: "src/features/smlee/components/data-grid/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/data-grid/style.css",
+    },{
+      path: "src/features/smlee/components/data-grid/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/data-grid/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/data-grid/source.tsx")
+      const exportName = "DataGrid"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"data-grid","sample":"data-grid","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"DataGrid"},
+  },
+  "smlee-line-chart": {
+    name: "smlee-line-chart",
+    description: "기간별 추이와 관측 누락을 구별해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/line-chart/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/line-chart/source.tsx",
+    },{
+      path: "src/features/smlee/components/line-chart/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/line-chart/props.ts",
+    },{
+      path: "src/features/smlee/components/line-chart/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/line-chart/style.css",
+    },{
+      path: "src/features/smlee/components/line-chart/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/line-chart/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/line-chart/source.tsx")
+      const exportName = "TrendChart"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"line-chart","sample":"line-chart","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"TrendChart"},
+  },
+  "smlee-bar-chart": {
+    name: "smlee-bar-chart",
+    description: "항목별 크기와 증감 방향을 비교해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/bar-chart/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/bar-chart/source.tsx",
+    },{
+      path: "src/features/smlee/components/bar-chart/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/bar-chart/props.ts",
+    },{
+      path: "src/features/smlee/components/bar-chart/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/bar-chart/style.css",
+    },{
+      path: "src/features/smlee/components/bar-chart/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/bar-chart/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/bar-chart/source.tsx")
+      const exportName = "BarChart"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"bar-chart","sample":"bar-chart","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"BarChart"},
+  },
+  "smlee-pie-chart": {
+    name: "smlee-pie-chart",
+    description: "전체에서 각 항목이 차지하는 비율을 확인해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/pie-chart/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/pie-chart/source.tsx",
+    },{
+      path: "src/features/smlee/components/pie-chart/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/pie-chart/props.ts",
+    },{
+      path: "src/features/smlee/components/pie-chart/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/pie-chart/style.css",
+    },{
+      path: "src/features/smlee/components/pie-chart/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/pie-chart/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/pie-chart/source.tsx")
+      const exportName = "ShareChart"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"pie-chart","sample":"pie-chart","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"ShareChart"},
+  },
+  "smlee-radar-chart": {
+    name: "smlee-radar-chart",
+    description: "여러 기준의 상대적 강점과 변화를 읽어요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/radar-chart/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/radar-chart/source.tsx",
+    },{
+      path: "src/features/smlee/components/radar-chart/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/radar-chart/props.ts",
+    },{
+      path: "src/features/smlee/components/radar-chart/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/radar-chart/style.css",
+    },{
+      path: "src/features/smlee/components/radar-chart/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/radar-chart/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/radar-chart/source.tsx")
+      const exportName = "RadarChart"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"radar-chart","sample":"radar-chart","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"RadarChart"},
+  },
+  "smlee-github-contributions": {
+    name: "smlee-github-contributions",
+    description: "지난 1년간 활동이 집중된 날짜를 찾어요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/github-contributions/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/github-contributions/source.tsx",
+    },{
+      path: "src/features/smlee/components/github-contributions/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/github-contributions/props.ts",
+    },{
+      path: "src/features/smlee/components/github-contributions/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/github-contributions/style.css",
+    },{
+      path: "src/features/smlee/components/github-contributions/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/github-contributions/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/github-contributions/source.tsx")
+      const exportName = "ContributionMap"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"github-contributions","sample":"github-contributions","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"ContributionMap"},
+  },
+  "smlee-agent-progress": {
+    name: "smlee-agent-progress",
+    description: "요청이 어디까지 처리됐고 무엇을 검토할지 알아봐요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/agent-progress/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/agent-progress/source.tsx",
+    },{
+      path: "src/features/smlee/components/agent-progress/collapsible.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/agent-progress/collapsible.tsx",
+    },{
+      path: "src/features/smlee/components/agent-progress/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/agent-progress/props.ts",
+    },{
+      path: "src/features/smlee/components/agent-progress/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/agent-progress/style.css",
+    },{
+      path: "src/features/smlee/components/agent-progress/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/agent-progress/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/agent-progress/source.tsx")
+      const exportName = "AgentProgress"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"agent-progress","sample":"agent-progress","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"AgentProgress"},
+  },
+  "smlee-chat-message": {
+    name: "smlee-chat-message",
+    description: "질문과 답변의 근거를 확인하고 필요한 부분을 복사해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/chat-message/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/chat-message/source.tsx",
+    },{
+      path: "src/features/smlee/components/chat-message/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/chat-message/props.ts",
+    },{
+      path: "src/features/smlee/components/chat-message/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/chat-message/style.css",
+    },{
+      path: "src/features/smlee/components/chat-message/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/chat-message/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/chat-message/source.tsx")
+      const exportName = "ChatMessage"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"chat-message","sample":"chat-message","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"ChatMessage"},
+  },
+  "smlee-markdown": {
+    name: "smlee-markdown",
+    description: "구조가 있는 문서를 읽고 서식을 유지해 코드를 복사해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/markdown/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/markdown/source.tsx",
+    },{
+      path: "src/features/smlee/components/markdown/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/markdown/props.ts",
+    },{
+      path: "src/features/smlee/components/markdown/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/markdown/style.css",
+    },{
+      path: "src/features/smlee/components/markdown/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/markdown/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/markdown/source.tsx")
+      const exportName = "Markdown"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"markdown","sample":"markdown","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"Markdown"},
+  },
+  "smlee-prompt-input": {
+    name: "smlee-prompt-input",
+    description: "질문을 편집하고 자료를 첨부해 보낸 뒤 필요하면 중지해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/prompt-input/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/prompt-input/source.tsx",
+    },{
+      path: "src/features/smlee/components/prompt-input/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/prompt-input/props.ts",
+    },{
+      path: "src/features/smlee/components/prompt-input/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/prompt-input/style.css",
+    },{
+      path: "src/features/smlee/components/prompt-input/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/prompt-input/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/prompt-input/source.tsx")
+      const exportName = "PromptInput"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"prompt-input","sample":"prompt-input","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"PromptInput"},
+  },
+  "smlee-streaming-text": {
+    name: "smlee-streaming-text",
+    description: "답변이 도착하는 동안 읽고 원하는 지점에서 멈춰요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/streaming-text/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/streaming-text/source.tsx",
+    },{
+      path: "src/features/smlee/components/streaming-text/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/streaming-text/props.ts",
+    },{
+      path: "src/features/smlee/components/streaming-text/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/streaming-text/style.css",
+    },{
+      path: "src/features/smlee/components/streaming-text/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/streaming-text/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/streaming-text/source.tsx")
+      const exportName = "ResponseStatus"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"streaming-text","sample":"streaming-text","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"ResponseStatus"},
+  },
+  "smlee-audio-player": {
+    name: "smlee-audio-player",
+    description: "녹음을 듣고 특정 시점으로 이동해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/audio-player/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/audio-player/source.tsx",
+    },{
+      path: "src/features/smlee/components/audio-player/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/audio-player/props.ts",
+    },{
+      path: "src/features/smlee/components/audio-player/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/audio-player/style.css",
+    },{
+      path: "src/features/smlee/components/audio-player/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/audio-player/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/audio-player/source.tsx")
+      const exportName = "AudioPlayer"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"audio-player","sample":"audio-player","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"AudioPlayer"},
+  },
+  "smlee-speech-input": {
+    name: "smlee-speech-input",
+    description: "음성으로 초안을 만들고 녹음을 취소하거나 확정해요.",
+    type: "registry:component",
+    files: [{
+      path: "src/features/smlee/components/speech-input/source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/speech-input/source.tsx",
+    },{
+      path: "src/features/smlee/components/speech-input/device.tsx",
+      type: "registry:file",
+      target: "@features/smlee/components/speech-input/device.tsx",
+    },{
+      path: "src/features/smlee/components/speech-input/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/speech-input/props.ts",
+    },{
+      path: "src/features/smlee/components/speech-input/style.css",
+      type: "registry:file",
+      target: "@features/smlee/components/speech-input/style.css",
+    },{
+      path: "src/features/smlee/components/speech-input/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/components/speech-input/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/components/speech-input/source.tsx")
+      const exportName = "SpeechInput"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"speech-input","sample":"speech-input","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"SpeechInput"},
+  },
+  "smlee-block-sign-in": {
+    name: "smlee-block-sign-in",
+    description: "계정으로 돌아와 하던 작업을 이어가요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-sign-in/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-sign-in/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-sign-in/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-sign-in/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-sign-in/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-sign-in/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-sign-in/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-sign-in/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-sign-in/view.tsx")
+      const exportName = "SignInFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["계정과 시작"],
+    meta: {"owner":"block-sign-in","sample":"block-sign-in","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"SignInFlow"},
+  },
+  "smlee-block-sign-up": {
+    name: "smlee-block-sign-up",
+    description: "필수 조건을 확인하고 새 계정을 만들어요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-sign-up/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-sign-up/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-sign-up/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-sign-up/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-sign-up/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-sign-up/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-sign-up/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-sign-up/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-sign-up/view.tsx")
+      const exportName = "SignUpFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["계정과 시작"],
+    meta: {"owner":"block-sign-up","sample":"block-sign-up","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"SignUpFlow"},
+  },
+  "smlee-block-verify-code": {
+    name: "smlee-block-verify-code",
+    description: "받은 인증 번호로 주소의 소유를 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-verify-code/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-verify-code/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-verify-code/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-verify-code/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-verify-code/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-verify-code/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-verify-code/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-verify-code/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-verify-code/view.tsx")
+      const exportName = "VerifyCodeFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["계정과 시작"],
+    meta: {"owner":"block-verify-code","sample":"block-verify-code","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"VerifyCodeFlow"},
+  },
+  "smlee-block-reauth": {
+    name: "smlee-block-reauth",
+    description: "작성 중인 내용을 보존하고 보호된 작업을 다시 진행해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-reauth/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-reauth/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-reauth/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-reauth/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-reauth/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-reauth/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-reauth/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-reauth/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-reauth/view.tsx")
+      const exportName = "ReauthFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["계정과 시작"],
+    meta: {"owner":"block-reauth","sample":"block-reauth","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"ReauthFlow"},
+  },
+  "smlee-block-create-workspace": {
+    name: "smlee-block-create-workspace",
+    description: "팀이 함께 쓸 작업실 주소를 정하고 역할별로 초대해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-create-workspace/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-create-workspace/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-create-workspace/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-create-workspace/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-create-workspace/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-create-workspace/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-create-workspace/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-create-workspace/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-create-workspace/view.tsx")
+      const exportName = "CreateWorkspaceFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["계정과 시작"],
+    meta: {"owner":"block-create-workspace","sample":"block-create-workspace","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"CreateWorkspaceFlow"},
+  },
+  "smlee-block-interests": {
+    name: "smlee-block-interests",
+    description: "관심 있는 주제를 여러 개 고르고 추천에 반영해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-interests/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-interests/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-interests/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-interests/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-interests/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-interests/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-interests/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-interests/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-interests/view.tsx")
+      const exportName = "InterestsFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["계정과 시작"],
+    meta: {"owner":"block-interests","sample":"block-interests","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"InterestsFlow"},
+  },
+  "smlee-block-checklist": {
+    name: "smlee-block-checklist",
+    description: "첫 설정에서 남은 일을 확인하고 완료한 항목을 다시 열어요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-checklist/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-checklist/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-checklist/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-checklist/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-checklist/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-checklist/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-checklist/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-checklist/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-checklist/view.tsx")
+      const exportName = "ChecklistFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["계정과 시작"],
+    meta: {"owner":"block-checklist","sample":"block-checklist","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"ChecklistFlow"},
+  },
+  "smlee-block-edit-profile": {
+    name: "smlee-block-edit-profile",
+    description: "이름과 사진을 고치고 공개될 내용을 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-edit-profile/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-edit-profile/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-edit-profile/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-edit-profile/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-edit-profile/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-edit-profile/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-edit-profile/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-edit-profile/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-edit-profile/view.tsx")
+      const exportName = "EditProfileFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-edit-profile","sample":"block-edit-profile","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"EditProfileFlow"},
+  },
+  "smlee-block-contacts": {
+    name: "smlee-block-contacts",
+    description: "새 메일 주소를 인증해 기본 연락처를 바꿔요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-contacts/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-contacts/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-contacts/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-contacts/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-contacts/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-contacts/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-contacts/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-contacts/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-contacts/view.tsx")
+      const exportName = "ContactsFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-contacts","sample":"block-contacts","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"ContactsFlow"},
+  },
+  "smlee-block-notifications": {
+    name: "smlee-block-notifications",
+    description: "채널마다 필요한 소식만 받도록 설정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-notifications/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-notifications/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-notifications/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-notifications/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-notifications/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-notifications/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-notifications/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-notifications/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-notifications/view.tsx")
+      const exportName = "NotificationsFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-notifications","sample":"block-notifications","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"NotificationsFlow"},
+  },
+  "smlee-block-appearance": {
+    name: "smlee-block-appearance",
+    description: "화면 모드와 강조색의 조합을 적용 전에 살펴봐요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-appearance/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-appearance/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-appearance/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-appearance/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-appearance/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-appearance/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-appearance/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-appearance/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-appearance/view.tsx")
+      const exportName = "AppearanceFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-appearance","sample":"block-appearance","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"AppearanceFlow"},
+  },
+  "smlee-block-devices": {
+    name: "smlee-block-devices",
+    description: "접속 기록을 확인하고 낯선 기기의 연결을 끝내요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-devices/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-devices/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-devices/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-devices/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-devices/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-devices/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-devices/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-devices/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-devices/view.tsx")
+      const exportName = "DevicesFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-devices","sample":"block-devices","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"DevicesFlow"},
+  },
+  "smlee-block-integrations": {
+    name: "smlee-block-integrations",
+    description: "도구에 제공할 정보와 연결을 끊을 때의 영향을 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-integrations/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-integrations/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-integrations/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-integrations/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-integrations/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-integrations/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-integrations/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-integrations/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-integrations/view.tsx")
+      const exportName = "IntegrationsFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-integrations","sample":"block-integrations","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"IntegrationsFlow"},
+  },
+  "smlee-block-delete-workspace": {
+    name: "smlee-block-delete-workspace",
+    description: "삭제 범위를 이해한 뒤 지정한 작업실만 삭제해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-delete-workspace/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-delete-workspace/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-delete-workspace/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-delete-workspace/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-delete-workspace/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-delete-workspace/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-delete-workspace/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-delete-workspace/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-delete-workspace/view.tsx")
+      const exportName = "DeleteWorkspaceFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-delete-workspace","sample":"block-delete-workspace","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"DeleteWorkspaceFlow"},
+  },
+  "smlee-block-members": {
+    name: "smlee-block-members",
+    description: "대상자를 골라 팀 역할을 한 번에 바꿔요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-members/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-members/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-members/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-members/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-members/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-members/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-members/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-members/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-members/view.tsx")
+      const exportName = "MembersFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-members","sample":"block-members","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"MembersFlow"},
+  },
+  "smlee-block-sharing": {
+    name: "smlee-block-sharing",
+    description: "자료를 공유할 사람과 각자의 접근 범위를 정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-sharing/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-sharing/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-sharing/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-sharing/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-sharing/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-sharing/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-sharing/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-sharing/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-sharing/view.tsx")
+      const exportName = "SharingFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-sharing","sample":"block-sharing","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"SharingFlow"},
+  },
+  "smlee-block-booking": {
+    name: "smlee-block-booking",
+    description: "예약 가능한 날짜와 시간대를 골라 확정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-booking/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-booking/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-booking/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-booking/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-booking/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-booking/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-booking/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-booking/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-booking/view.tsx")
+      const exportName = "BookingFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["일정과 제출"],
+    meta: {"owner":"block-booking","sample":"block-booking","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"BookingFlow"},
+  },
+  "smlee-block-schedule": {
+    name: "smlee-block-schedule",
+    description: "하루의 일정을 추가하고 겹치는 시간을 조정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-schedule/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-schedule/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-schedule/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-schedule/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-schedule/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-schedule/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-schedule/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-schedule/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-schedule/view.tsx")
+      const exportName = "ScheduleFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["일정과 제출"],
+    meta: {"owner":"block-schedule","sample":"block-schedule","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"ScheduleFlow"},
+  },
+  "smlee-block-address": {
+    name: "smlee-block-address",
+    description: "검색한 주소나 직접 입력한 주소에 상세 위치를 덧붙여요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-address/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-address/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-address/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-address/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-address/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-address/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-address/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-address/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-address/view.tsx")
+      const exportName = "AddressFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["일정과 제출"],
+    meta: {"owner":"block-address","sample":"block-address","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"AddressFlow"},
+  },
+  "smlee-block-application": {
+    name: "smlee-block-application",
+    description: "여러 단계의 신청 내용을 확인하고 오류를 고쳐 제출해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-application/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-application/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-application/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-application/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-application/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-application/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-application/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-application/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-application/view.tsx")
+      const exportName = "ApplicationFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["일정과 제출"],
+    meta: {"owner":"block-application","sample":"block-application","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"ApplicationFlow"},
+  },
+  "smlee-block-file-submit": {
+    name: "smlee-block-file-submit",
+    description: "여러 파일의 전송 결과를 확인하고 실패한 항목만 다시 보내요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-file-submit/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-file-submit/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-file-submit/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-file-submit/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-file-submit/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-file-submit/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-file-submit/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-file-submit/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-file-submit/view.tsx")
+      const exportName = "FileSubmitFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["일정과 제출"],
+    meta: {"owner":"block-file-submit","sample":"block-file-submit","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"FileSubmitFlow"},
+  },
+  "smlee-block-import-data": {
+    name: "smlee-block-import-data",
+    description: "파일 열을 필요한 항목에 연결하고 잘못된 값을 수정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-import-data/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-import-data/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-import-data/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-import-data/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-import-data/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-import-data/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-import-data/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-import-data/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-import-data/view.tsx")
+      const exportName = "ImportDataFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["일정과 제출"],
+    meta: {"owner":"block-import-data","sample":"block-import-data","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"ImportDataFlow"},
+  },
+  "smlee-block-conditions": {
+    name: "smlee-block-conditions",
+    description: "기록을 좁혀 보고 자주 쓰는 조건을 다시 불러와요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-conditions/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-conditions/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-conditions/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-conditions/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-conditions/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-conditions/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-conditions/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-conditions/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-conditions/view.tsx")
+      const exportName = "ConditionsFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["기록과 협업"],
+    meta: {"owner":"block-conditions","sample":"block-conditions","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"ConditionsFlow"},
+  },
+  "smlee-block-goal": {
+    name: "smlee-block-goal",
+    description: "목표 인원을 바꿔 남은 가입자 수를 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-goal/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-goal/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-goal/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-goal/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-goal/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-goal/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-goal/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-goal/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-goal/view.tsx")
+      const exportName = "GoalFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["기록과 협업"],
+    meta: {"owner":"block-goal","sample":"block-goal","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"GoalFlow"},
+  },
+  "smlee-block-acquisition": {
+    name: "smlee-block-acquisition",
+    description: "방문 경로별 비중과 실제 방문 수를 비교해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-acquisition/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-acquisition/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-acquisition/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-acquisition/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-acquisition/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-acquisition/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-acquisition/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-acquisition/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-acquisition/view.tsx")
+      const exportName = "AcquisitionFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["기록과 협업"],
+    meta: {"owner":"block-acquisition","sample":"block-acquisition","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"AcquisitionFlow"},
+  },
+  "smlee-block-funnel": {
+    name: "smlee-block-funnel",
+    description: "기기별 가입 단계에서 얼마나 이탈했는지 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-funnel/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-funnel/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-funnel/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-funnel/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-funnel/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-funnel/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-funnel/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-funnel/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-funnel/view.tsx")
+      const exportName = "FunnelFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["기록과 협업"],
+    meta: {"owner":"block-funnel","sample":"block-funnel","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"FunnelFlow"},
+  },
+  "smlee-block-comments": {
+    name: "smlee-block-comments",
+    description: "원문을 보며 답글을 작성하고 반응을 남겨요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-comments/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-comments/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-comments/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-comments/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-comments/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-comments/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-comments/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-comments/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-comments/view.tsx")
+      const exportName = "CommentsFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["기록과 협업"],
+    meta: {"owner":"block-comments","sample":"block-comments","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"CommentsFlow"},
+  },
+  "smlee-block-inbox": {
+    name: "smlee-block-inbox",
+    description: "읽지 않은 알림을 찾아 확인하고 일괄 처리 결과를 되돌려요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-inbox/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-inbox/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-inbox/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-inbox/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-inbox/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-inbox/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-inbox/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-inbox/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-inbox/view.tsx")
+      const exportName = "InboxFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["기록과 협업"],
+    meta: {"owner":"block-inbox","sample":"block-inbox","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"InboxFlow"},
+  },
+  "smlee-block-composer": {
+    name: "smlee-block-composer",
+    description: "모델과 첨부 자료를 확인한 뒤 질문을 보내요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-composer/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-composer/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-composer/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-composer/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-composer/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-composer/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-composer/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-composer/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-composer/view.tsx")
+      const exportName = "ComposerFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["AI 작업"],
+    meta: {"owner":"block-composer","sample":"block-composer","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"ComposerFlow"},
+  },
+  "smlee-block-execution": {
+    name: "smlee-block-execution",
+    description: "도구가 전달할 내용과 대상 범위를 확인한 후 실행 여부를 결정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-execution/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-execution/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-execution/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-execution/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-execution/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-execution/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-execution/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-execution/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-execution/view.tsx")
+      const exportName = "ExecutionFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["AI 작업"],
+    meta: {"owner":"block-execution","sample":"block-execution","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"ExecutionFlow"},
+  },
+  "smlee-block-cited-answer": {
+    name: "smlee-block-cited-answer",
+    description: "답변의 주장과 근거 문장을 직접 대조해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-cited-answer/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-cited-answer/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-cited-answer/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-cited-answer/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-cited-answer/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-cited-answer/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-cited-answer/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-cited-answer/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-cited-answer/view.tsx")
+      const exportName = "CitedAnswerFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["AI 작업"],
+    meta: {"owner":"block-cited-answer","sample":"block-cited-answer","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"CitedAnswerFlow"},
+  },
+  "smlee-block-answer-comparison": {
+    name: "smlee-block-answer-comparison",
+    description: "두 답변을 읽고 더 나은 문장을 골라 결과에 반영해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-answer-comparison/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-answer-comparison/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-answer-comparison/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-answer-comparison/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-answer-comparison/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-answer-comparison/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-answer-comparison/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-answer-comparison/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-answer-comparison/view.tsx")
+      const exportName = "AnswerComparisonFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["AI 작업"],
+    meta: {"owner":"block-answer-comparison","sample":"block-answer-comparison","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"AnswerComparisonFlow"},
+  },
+  "smlee-block-draft-review": {
+    name: "smlee-block-draft-review",
+    description: "초안에서 바뀐 표현을 확인하고 필요한 수정만 반영해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-draft-review/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-draft-review/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-draft-review/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-draft-review/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-draft-review/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-draft-review/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-draft-review/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-draft-review/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-draft-review/view.tsx")
+      const exportName = "DraftReviewFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["AI 작업"],
+    meta: {"owner":"block-draft-review","sample":"block-draft-review","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"DraftReviewFlow"},
+  },
+  "smlee-block-plans": {
+    name: "smlee-block-plans",
+    description: "결제 주기별 비용과 적용일을 확인한 뒤 요금제를 변경해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-plans/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-plans/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-plans/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-plans/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-plans/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-plans/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-plans/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-plans/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-plans/view.tsx")
+      const exportName = "PlansFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["요금과 지원"],
+    meta: {"owner":"block-plans","sample":"block-plans","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"PlansFlow"},
+  },
+  "smlee-block-payment-methods": {
+    name: "smlee-block-payment-methods",
+    description: "다음 결제에 사용할 기본 수단을 지정하고 예전 카드를 삭제해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-payment-methods/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-payment-methods/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-payment-methods/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-payment-methods/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-payment-methods/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-payment-methods/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-payment-methods/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-payment-methods/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-payment-methods/view.tsx")
+      const exportName = "PaymentMethodsFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["요금과 지원"],
+    meta: {"owner":"block-payment-methods","sample":"block-payment-methods","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"PaymentMethodsFlow"},
+  },
+  "smlee-block-invoices": {
+    name: "smlee-block-invoices",
+    description: "기간별 결제 결과를 확인하고 해당 영수증을 열어요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-invoices/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-invoices/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-invoices/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-invoices/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-invoices/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-invoices/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-invoices/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-invoices/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-invoices/view.tsx")
+      const exportName = "InvoicesFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["요금과 지원"],
+    meta: {"owner":"block-invoices","sample":"block-invoices","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"InvoicesFlow"},
+  },
+  "smlee-block-usage-limit": {
+    name: "smlee-block-usage-limit",
+    description: "남은 사용량을 파악하고 알림을 받을 기준을 정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-usage-limit/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-usage-limit/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-usage-limit/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-usage-limit/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-usage-limit/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-usage-limit/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-usage-limit/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-usage-limit/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-usage-limit/view.tsx")
+      const exportName = "UsageLimitFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["요금과 지원"],
+    meta: {"owner":"block-usage-limit","sample":"block-usage-limit","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"UsageLimitFlow"},
+  },
+  "smlee-block-service-status": {
+    name: "smlee-block-service-status",
+    description: "지연된 기능과 복구 과정을 확인하고 최신 상태를 불러와요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-service-status/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-service-status/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-service-status/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-service-status/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-service-status/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-service-status/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-service-status/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-service-status/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-service-status/view.tsx")
+      const exportName = "ServiceStatusFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["요금과 지원"],
+    meta: {"owner":"block-service-status","sample":"block-service-status","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"ServiceStatusFlow"},
+  },
+  "smlee-block-feedback": {
+    name: "smlee-block-feedback",
+    description: "사용 경험을 별점으로 평가하고 필요한 의견을 남겨요.",
+    type: "registry:block",
+    files: [{
+      path: "src/features/smlee/blocks/block-feedback/view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-feedback/view.tsx",
+    },{
+      path: "src/features/smlee/blocks/block-feedback/props.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-feedback/props.ts",
+    },{
+      path: "src/features/smlee/blocks/block-feedback/style.css",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-feedback/style.css",
+    },{
+      path: "src/features/smlee/blocks/block-feedback/index.ts",
+      type: "registry:file",
+      target: "@features/smlee/blocks/block-feedback/index.ts",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/features/smlee/blocks/block-feedback/view.tsx")
+      const exportName = "FeedbackFlow"
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["요금과 지원"],
+    meta: {"owner":"block-feedback","sample":"block-feedback","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.","exportName":"FeedbackFlow"},
+  },
+  "demo-button": {
+    name: "demo-button",
+    description: "요청을 한 번 실행하고 처리 결과를 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-button.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/button.tsx",
+    },{
+      path: "src/features/smlee/examples/button.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/button.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-button.tsx")
       const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
       return { default: mod.default || mod[exportName] }
     }),
-    categories: undefined,
-    meta: undefined,
+    categories: ["누르기와 선택"],
+    meta: {"owner":"button","sample":"button","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-button-group": {
+    name: "demo-button-group",
+    description: "관련 행동을 순서대로 묶어 실행",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-button-group.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/button-group.tsx",
+    },{
+      path: "src/features/smlee/examples/button.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/button.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-button-group.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["누르기와 선택"],
+    meta: {"owner":"button","sample":"button-group","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-close-button": {
+    name: "demo-close-button",
+    description: "현재 영역을 닫고 시작점으로 복귀",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-close-button.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/close-button.tsx",
+    },{
+      path: "src/features/smlee/examples/button.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/button.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-close-button.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["누르기와 선택"],
+    meta: {"owner":"button","sample":"close-button","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-copy-button": {
+    name: "demo-copy-button",
+    description: "지정한 내용을 복사하고 실패 시 직접 선택",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-copy-button.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/copy-button.tsx",
+    },{
+      path: "src/features/smlee/examples/button.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/button.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-copy-button.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["누르기와 선택"],
+    meta: {"owner":"button","sample":"copy-button","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-pressable-feedback": {
+    name: "demo-pressable-feedback",
+    description: "누름과 취소에 맞춘 즉각적인 표면 변화",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-pressable-feedback.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/pressable-feedback.tsx",
+    },{
+      path: "src/features/smlee/examples/button.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/button.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-pressable-feedback.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["누르기와 선택"],
+    meta: {"owner":"button","sample":"pressable-feedback","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-toggle-button": {
+    name: "demo-toggle-button",
+    description: "보관 여부나 현재 표시 방식을 바꿔요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-toggle-button.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/toggle-button.tsx",
+    },{
+      path: "src/features/smlee/examples/toggle-button.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/toggle-button.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-toggle-button.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["누르기와 선택"],
+    meta: {"owner":"toggle-button","sample":"toggle-button","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-bookmark-button": {
+    name: "demo-bookmark-button",
+    description: "보관 표시 전환과 취소",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-bookmark-button.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/bookmark-button.tsx",
+    },{
+      path: "src/features/smlee/examples/toggle-button.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/toggle-button.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-bookmark-button.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["누르기와 선택"],
+    meta: {"owner":"toggle-button","sample":"bookmark-button","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-toggle-button-group": {
+    name: "demo-toggle-button-group",
+    description: "묶음 안에서 한 개 또는 여러 개 선택",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-toggle-button-group.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/toggle-button-group.tsx",
+    },{
+      path: "src/features/smlee/examples/toggle-button.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/toggle-button.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-toggle-button-group.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["누르기와 선택"],
+    meta: {"owner":"toggle-button","sample":"toggle-button-group","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-emoji-reaction-button": {
+    name: "demo-emoji-reaction-button",
+    description: "보낸 글에 감정을 표현하고 내 반응을 수정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-emoji-reaction-button.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/emoji-reaction-button.tsx",
+    },{
+      path: "src/features/smlee/examples/emoji-reaction-button.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/emoji-reaction-button.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-emoji-reaction-button.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["누르기와 선택"],
+    meta: {"owner":"emoji-reaction-button","sample":"emoji-reaction-button","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-emoji-picker": {
+    name: "demo-emoji-picker",
+    description: "기호를 탐색하고 반응에 추가",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-emoji-picker.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/emoji-picker.tsx",
+    },{
+      path: "src/features/smlee/examples/emoji-reaction-button.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/emoji-reaction-button.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-emoji-picker.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["누르기와 선택"],
+    meta: {"owner":"emoji-reaction-button","sample":"emoji-picker","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-checkbox": {
+    name: "demo-checkbox",
+    description: "여러 항목을 독립적으로 선택하거나 한 번에 바꿔요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-checkbox.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/checkbox.tsx",
+    },{
+      path: "src/features/smlee/examples/checkbox.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/checkbox.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-checkbox.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["누르기와 선택"],
+    meta: {"owner":"checkbox","sample":"checkbox","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-checkbox-group": {
+    name: "demo-checkbox-group",
+    description: "여러 항목 선택과 부분 선택 표시",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-checkbox-group.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/checkbox-group.tsx",
+    },{
+      path: "src/features/smlee/examples/checkbox.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/checkbox.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-checkbox-group.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["누르기와 선택"],
+    meta: {"owner":"checkbox","sample":"checkbox-group","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-checkbox-button-group": {
+    name: "demo-checkbox-button-group",
+    description: "버튼 형태로 여러 선택지 전환",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-checkbox-button-group.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/checkbox-button-group.tsx",
+    },{
+      path: "src/features/smlee/examples/checkbox.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/checkbox.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-checkbox-button-group.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["누르기와 선택"],
+    meta: {"owner":"checkbox","sample":"checkbox-button-group","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-radio-group": {
+    name: "demo-radio-group",
+    description: "여러 선택지 중 하나를 골라요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-radio-group.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/radio-group.tsx",
+    },{
+      path: "src/features/smlee/examples/radio-group.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/radio-group.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-radio-group.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["누르기와 선택"],
+    meta: {"owner":"radio-group","sample":"radio-group","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-radio-button-group": {
+    name: "demo-radio-button-group",
+    description: "하나의 선택을 인접 버튼 사이에서 변경",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-radio-button-group.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/radio-button-group.tsx",
+    },{
+      path: "src/features/smlee/examples/radio-group.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/radio-group.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-radio-button-group.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["누르기와 선택"],
+    meta: {"owner":"radio-group","sample":"radio-button-group","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-switch": {
+    name: "demo-switch",
+    description: "기능을 켜거나 끄고 변경이 적용됐는지 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-switch.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/switch.tsx",
+    },{
+      path: "src/features/smlee/examples/switch.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/switch.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-switch.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["누르기와 선택"],
+    meta: {"owner":"switch","sample":"switch","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-cell-switch": {
+    name: "demo-cell-switch",
+    description: "행 전체에서 설정 켜기와 끄기",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-cell-switch.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/cell-switch.tsx",
+    },{
+      path: "src/features/smlee/examples/switch.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/switch.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-cell-switch.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["누르기와 선택"],
+    meta: {"owner":"switch","sample":"cell-switch","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-slider": {
+    name: "demo-slider",
+    description: "연속 범위에서 원하는 값을 맞추고 변화를 바로 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-slider.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/slider.tsx",
+    },{
+      path: "src/features/smlee/examples/slider.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/slider.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-slider.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["누르기와 선택"],
+    meta: {"owner":"slider","sample":"slider","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-cell-slider": {
+    name: "demo-cell-slider",
+    description: "설정 행 안에서 값 조절",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-cell-slider.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/cell-slider.tsx",
+    },{
+      path: "src/features/smlee/examples/slider.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/slider.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-cell-slider.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["누르기와 선택"],
+    meta: {"owner":"slider","sample":"cell-slider","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-rating": {
+    name: "demo-rating",
+    description: "경험에 대한 점수를 미리 살펴보고 확정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-rating.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/rating.tsx",
+    },{
+      path: "src/features/smlee/examples/rating.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/rating.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-rating.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["누르기와 선택"],
+    meta: {"owner":"rating","sample":"rating","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-fieldset": {
+    name: "demo-fieldset",
+    description: "관련 입력을 하나의 질문 아래 묶고 오류 위치를 찾아요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-fieldset.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/fieldset.tsx",
+    },{
+      path: "src/features/smlee/examples/fieldset.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/fieldset.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-fieldset.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"fieldset","sample":"fieldset","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-description": {
+    name: "demo-description",
+    description: "입력 목적과 조건을 도움말로 연결",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-description.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/description.tsx",
+    },{
+      path: "src/features/smlee/examples/fieldset.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/fieldset.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-description.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"fieldset","sample":"description","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-field-error": {
+    name: "demo-field-error",
+    description: "해당 필드에 오류를 연결",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-field-error.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/field-error.tsx",
+    },{
+      path: "src/features/smlee/examples/fieldset.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/fieldset.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-field-error.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"fieldset","sample":"field-error","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-label": {
+    name: "demo-label",
+    description: "입력에 이름을 부여하고 눌러서 초점 이동",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-label.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/label.tsx",
+    },{
+      path: "src/features/smlee/examples/fieldset.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/fieldset.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-label.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"fieldset","sample":"label","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-error-message": {
+    name: "demo-error-message",
+    description: "수정할 이유와 방법을 안내",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-error-message.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/error-message.tsx",
+    },{
+      path: "src/features/smlee/examples/fieldset.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/fieldset.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-error-message.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"fieldset","sample":"error-message","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-input": {
+    name: "demo-input",
+    description: "짧은 값이나 여러 줄의 글을 작성하고 수정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-input.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/input.tsx",
+    },{
+      path: "src/features/smlee/examples/input.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/input.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-input.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"input","sample":"input","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-input-group": {
+    name: "demo-input-group",
+    description: "입력과 접두어, 접미어, 보조 동작 결합",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-input-group.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/input-group.tsx",
+    },{
+      path: "src/features/smlee/examples/input.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/input.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-input-group.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"input","sample":"input-group","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-text-area": {
+    name: "demo-text-area",
+    description: "여러 줄 입력과 줄바꿈 유지",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-text-area.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/text-area.tsx",
+    },{
+      path: "src/features/smlee/examples/input.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/input.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-text-area.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"input","sample":"text-area","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-text-field": {
+    name: "demo-text-field",
+    description: "이름과 안내가 연결된 단일 텍스트 입력",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-text-field.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/text-field.tsx",
+    },{
+      path: "src/features/smlee/examples/input.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/input.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-text-field.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"input","sample":"text-field","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-search-field": {
+    name: "demo-search-field",
+    description: "검색어로 목록을 좁히고 원래 목록으로 돌아가요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-search-field.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/search-field.tsx",
+    },{
+      path: "src/features/smlee/examples/search-field.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/search-field.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-search-field.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"search-field","sample":"search-field","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-number-field": {
+    name: "demo-number-field",
+    description: "수량과 금액을 직접 입력하거나 한 단계씩 조절해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-number-field.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/number-field.tsx",
+    },{
+      path: "src/features/smlee/examples/number-field.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/number-field.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-number-field.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"number-field","sample":"number-field","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-number-stepper": {
+    name: "demo-number-stepper",
+    description: "정해진 간격으로 수량 증감",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-number-stepper.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/number-stepper.tsx",
+    },{
+      path: "src/features/smlee/examples/number-field.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/number-field.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-number-stepper.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"number-field","sample":"number-stepper","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-input-otp": {
+    name: "demo-input-otp",
+    description: "받은 인증번호를 한 번에 입력하고 잘못된 자리를 고쳐요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-input-otp.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/input-otp.tsx",
+    },{
+      path: "src/features/smlee/examples/input-otp.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/input-otp.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-input-otp.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"input-otp","sample":"input-otp","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-select": {
+    name: "demo-select",
+    description: "정해진 목록에서 하나를 고르고 확정 전에는 취소할 수 있어요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-select.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/select.tsx",
+    },{
+      path: "src/features/smlee/examples/select.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/select.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-select.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"select","sample":"select","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-native-select": {
+    name: "demo-native-select",
+    description: "운영체제의 기본 선택 목록 사용",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-native-select.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/native-select.tsx",
+    },{
+      path: "src/features/smlee/examples/select.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/select.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-native-select.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"select","sample":"native-select","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-inline-select": {
+    name: "demo-inline-select",
+    description: "문장 안에서 조건 바꾸기",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-inline-select.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/inline-select.tsx",
+    },{
+      path: "src/features/smlee/examples/select.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/select.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-inline-select.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"select","sample":"inline-select","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-cell-select": {
+    name: "demo-cell-select",
+    description: "설정 행에서 현재 값 확인과 교체",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-cell-select.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/cell-select.tsx",
+    },{
+      path: "src/features/smlee/examples/select.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/select.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-cell-select.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"select","sample":"cell-select","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-list-box": {
+    name: "demo-list-box",
+    description: "목록을 훑으며 하나 이상의 항목을 선택해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-list-box.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/list-box.tsx",
+    },{
+      path: "src/features/smlee/examples/list-box.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/list-box.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-list-box.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"list-box","sample":"list-box","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-combo-box": {
+    name: "demo-combo-box",
+    description: "입력한 단어로 후보를 찾고 필요하면 새 값을 추가해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-combo-box.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/combo-box.tsx",
+    },{
+      path: "src/features/smlee/examples/combo-box.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/combo-box.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-combo-box.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"combo-box","sample":"combo-box","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-autocomplete": {
+    name: "demo-autocomplete",
+    description: "입력 중 일치하는 후보로 완성",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-autocomplete.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/autocomplete.tsx",
+    },{
+      path: "src/features/smlee/examples/combo-box.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/combo-box.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-autocomplete.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"combo-box","sample":"autocomplete","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-tag-group": {
+    name: "demo-tag-group",
+    description: "여러 태그에서 필요한 항목을 찾아 순서를 바꾸거나 삭제해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-tag-group.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/tag-group.tsx",
+    },{
+      path: "src/features/smlee/examples/tag-group.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/tag-group.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-tag-group.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"tag-group","sample":"tag-group","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-drop-zone": {
+    name: "demo-drop-zone",
+    description: "여러 파일을 추가하고 조건에 맞지 않는 파일만 다시 골라요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-drop-zone.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/drop-zone.tsx",
+    },{
+      path: "src/features/smlee/examples/drop-zone.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/drop-zone.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-drop-zone.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"drop-zone","sample":"drop-zone","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-rich-text-editor": {
+    name: "demo-rich-text-editor",
+    description: "문단을 편집하고 서식을 되돌리거나 원문을 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-rich-text-editor.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/rich-text-editor.tsx",
+    },{
+      path: "src/features/smlee/examples/rich-text-editor.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/rich-text-editor.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-rich-text-editor.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"rich-text-editor","sample":"rich-text-editor","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-color-picker": {
+    name: "demo-color-picker",
+    description: "색과 투명도를 조합하고 적용 전후를 대조해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-color-picker.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/color-picker.tsx",
+    },{
+      path: "src/features/smlee/examples/color-picker.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/color-picker.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-color-picker.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"color-picker","sample":"color-picker","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-color-area": {
+    name: "demo-color-area",
+    description: "평면에서 두 색 속성을 함께 조정",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-color-area.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/color-area.tsx",
+    },{
+      path: "src/features/smlee/examples/color-picker.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/color-picker.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-color-area.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"color-picker","sample":"color-area","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-color-field": {
+    name: "demo-color-field",
+    description: "색상 코드 입력과 유효성 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-color-field.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/color-field.tsx",
+    },{
+      path: "src/features/smlee/examples/color-picker.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/color-picker.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-color-field.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"color-picker","sample":"color-field","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-color-slider": {
+    name: "demo-color-slider",
+    description: "한 축에서 색 속성 조절",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-color-slider.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/color-slider.tsx",
+    },{
+      path: "src/features/smlee/examples/color-picker.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/color-picker.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-color-slider.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"color-picker","sample":"color-slider","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-color-swatch": {
+    name: "demo-color-swatch",
+    description: "한 가지 색과 이름 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-color-swatch.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/color-swatch.tsx",
+    },{
+      path: "src/features/smlee/examples/color-picker.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/color-picker.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-color-swatch.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"color-picker","sample":"color-swatch","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-color-swatch-picker": {
+    name: "demo-color-swatch-picker",
+    description: "여러 색 견본 중 하나 선택",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-color-swatch-picker.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/color-swatch-picker.tsx",
+    },{
+      path: "src/features/smlee/examples/color-picker.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/color-picker.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-color-swatch-picker.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"color-picker","sample":"color-swatch-picker","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-cell-color-picker": {
+    name: "demo-cell-color-picker",
+    description: "설정 행에서 색 선택과 적용",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-cell-color-picker.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/cell-color-picker.tsx",
+    },{
+      path: "src/features/smlee/examples/color-picker.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/color-picker.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-cell-color-picker.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["입력과 편집"],
+    meta: {"owner":"color-picker","sample":"cell-color-picker","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-calendar": {
+    name: "demo-calendar",
+    description: "날짜를 탐색하고 하루 또는 연속된 기간을 골라요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-calendar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/calendar.tsx",
+    },{
+      path: "src/features/smlee/examples/calendar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/calendar.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-calendar.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"calendar","sample":"calendar","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-range-calendar": {
+    name: "demo-range-calendar",
+    description: "달력을 넘나드는 시작일과 종료일 선택",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-range-calendar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/range-calendar.tsx",
+    },{
+      path: "src/features/smlee/examples/calendar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/calendar.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-range-calendar.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"calendar","sample":"range-calendar","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-date-picker": {
+    name: "demo-date-picker",
+    description: "날짜를 직접 고치거나 달력에서 기간을 확정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-date-picker.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/date-picker.tsx",
+    },{
+      path: "src/features/smlee/examples/date-picker.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/date-picker.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-date-picker.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"date-picker","sample":"date-picker","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-date-field": {
+    name: "demo-date-field",
+    description: "날짜를 구간별로 직접 입력",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-date-field.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/date-field.tsx",
+    },{
+      path: "src/features/smlee/examples/date-picker.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/date-picker.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-date-field.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"date-picker","sample":"date-field","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-date-range-picker": {
+    name: "demo-date-range-picker",
+    description: "기간 입력과 달력 선택 동기화",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-date-range-picker.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/date-range-picker.tsx",
+    },{
+      path: "src/features/smlee/examples/date-picker.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/date-picker.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-date-range-picker.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"date-picker","sample":"date-range-picker","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-time-field": {
+    name: "demo-time-field",
+    description: "허용된 시간 안에서 시와 분을 조정하고 확정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-time-field.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/time-field.tsx",
+    },{
+      path: "src/features/smlee/examples/time-field.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/time-field.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-time-field.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"time-field","sample":"time-field","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-bottom-tab": {
+    name: "demo-bottom-tab",
+    description: "주요 화면 사이를 이동하고 이전 탐색 위치로 돌아가요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-bottom-tab.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/bottom-tab.tsx",
+    },{
+      path: "src/features/smlee/examples/bottom-tab.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/bottom-tab.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-bottom-tab.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"bottom-tab","sample":"bottom-tab","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-segment": {
+    name: "demo-segment",
+    description: "같은 자료를 서로 다른 기준으로 비교해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-segment.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/segment.tsx",
+    },{
+      path: "src/features/smlee/examples/segment.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/segment.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-segment.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"segment","sample":"segment","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-tabs": {
+    name: "demo-tabs",
+    description: "한 화면에서 관련 내용을 전환하며 각 섹션의 위치를 유지해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-tabs.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/tabs.tsx",
+    },{
+      path: "src/features/smlee/examples/tabs.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/tabs.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-tabs.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"tabs","sample":"tabs","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-breadcrumbs": {
+    name: "demo-breadcrumbs",
+    description: "현재 위치를 확인하고 상위 경로로 돌아가요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-breadcrumbs.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/breadcrumbs.tsx",
+    },{
+      path: "src/features/smlee/examples/breadcrumbs.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/breadcrumbs.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-breadcrumbs.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"breadcrumbs","sample":"breadcrumbs","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-pagination": {
+    name: "demo-pagination",
+    description: "목록의 원하는 페이지로 이동하고 마지막 위치를 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-pagination.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/pagination.tsx",
+    },{
+      path: "src/features/smlee/examples/pagination.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/pagination.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-pagination.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"pagination","sample":"pagination","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-stepper": {
+    name: "demo-stepper",
+    description: "여러 단계의 진행 상태를 보고 이전 입력을 수정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-stepper.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/stepper.tsx",
+    },{
+      path: "src/features/smlee/examples/stepper.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/stepper.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-stepper.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"stepper","sample":"stepper","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-accordion": {
+    name: "demo-accordion",
+    description: "필요한 설명만 펼치고 여러 항목을 함께 읽어요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-accordion.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/accordion.tsx",
+    },{
+      path: "src/features/smlee/examples/accordion.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/accordion.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-accordion.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"accordion","sample":"accordion","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-disclosure": {
+    name: "demo-disclosure",
+    description: "단일 안내 내용 펼치기와 접기",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-disclosure.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/disclosure.tsx",
+    },{
+      path: "src/features/smlee/examples/accordion.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/accordion.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-disclosure.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"accordion","sample":"disclosure","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-disclosure-group": {
+    name: "demo-disclosure-group",
+    description: "여러 설명 영역의 열림 상태 관리",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-disclosure-group.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/disclosure-group.tsx",
+    },{
+      path: "src/features/smlee/examples/accordion.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/accordion.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-disclosure-group.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"accordion","sample":"disclosure-group","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-link": {
+    name: "demo-link",
+    description: "문장이나 자료에서 관련 페이지와 세부 설명으로 이동해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-link.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/link.tsx",
+    },{
+      path: "src/features/smlee/examples/link.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/link.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-link.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"link","sample":"link","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-command": {
+    name: "demo-command",
+    description: "검색어와 단축키로 원하는 기능을 찾아 실행해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-command.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/command.tsx",
+    },{
+      path: "src/features/smlee/examples/command.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/command.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-command.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["시간과 이동"],
+    meta: {"owner":"command","sample":"command","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-dropdown": {
+    name: "demo-dropdown",
+    description: "파일을 정렬하고 보관 상태를 바꿔요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-dropdown.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/dropdown.tsx",
+    },{
+      path: "src/features/smlee/examples/dropdown.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/dropdown.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-dropdown.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"dropdown","sample":"dropdown","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-context-menu": {
+    name: "demo-context-menu",
+    description: "선택한 대상에서 가능한 명령 실행",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-context-menu.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/context-menu.tsx",
+    },{
+      path: "src/features/smlee/examples/dropdown.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/dropdown.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-context-menu.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"dropdown","sample":"context-menu","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-modal": {
+    name: "demo-modal",
+    description: "편집을 끝내거나 삭제 여부를 결정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-modal.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/modal.tsx",
+    },{
+      path: "src/features/smlee/examples/modal.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/modal.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-modal.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"modal","sample":"modal","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-alert-dialog": {
+    name: "demo-alert-dialog",
+    description: "중요한 결과를 확인하거나 취소",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-alert-dialog.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/alert-dialog.tsx",
+    },{
+      path: "src/features/smlee/examples/modal.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/modal.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-alert-dialog.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"modal","sample":"alert-dialog","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-sheet": {
+    name: "demo-sheet",
+    description: "목록을 보면서 상세 정보를 읽어요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-sheet.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/sheet.tsx",
+    },{
+      path: "src/features/smlee/examples/sheet.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/sheet.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-sheet.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"sheet","sample":"sheet","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-drawer": {
+    name: "demo-drawer",
+    description: "가장자리에서 보조 작업 영역 열기",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-drawer.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/drawer.tsx",
+    },{
+      path: "src/features/smlee/examples/sheet.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/sheet.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-drawer.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"sheet","sample":"drawer","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-popover": {
+    name: "demo-popover",
+    description: "현재 문맥에서 옵션을 고르거나 설명을 읽어요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-popover.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/popover.tsx",
+    },{
+      path: "src/features/smlee/examples/popover.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/popover.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-popover.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"popover","sample":"popover","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-hover-card": {
+    name: "demo-hover-card",
+    description: "포인터와 키보드 초점으로 보충 정보 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-hover-card.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/hover-card.tsx",
+    },{
+      path: "src/features/smlee/examples/popover.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/popover.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-hover-card.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"popover","sample":"hover-card","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-tooltip": {
+    name: "demo-tooltip",
+    description: "아이콘 기능을 실행하기 전에 알아봐요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-tooltip.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/tooltip.tsx",
+    },{
+      path: "src/features/smlee/examples/tooltip.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/tooltip.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-tooltip.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"tooltip","sample":"tooltip","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-toast": {
+    name: "demo-toast",
+    description: "막 끝난 작업을 확인하고 되돌려요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-toast.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/toast.tsx",
+    },{
+      path: "src/features/smlee/examples/toast.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/toast.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-toast.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"toast","sample":"toast","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-check-result": {
+    name: "demo-check-result",
+    description: "완료 여부를 기호로 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-check-result.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/check-result.tsx",
+    },{
+      path: "src/features/smlee/examples/toast.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/toast.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-check-result.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"toast","sample":"check-result","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-alert": {
+    name: "demo-alert",
+    description: "지속되는 문제의 원인을 읽고 해결해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-alert.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/alert.tsx",
+    },{
+      path: "src/features/smlee/examples/alert.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/alert.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-alert.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"alert","sample":"alert","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-progress-bar": {
+    name: "demo-progress-bar",
+    description: "완료한 작업의 비율을 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-progress-bar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/progress-bar.tsx",
+    },{
+      path: "src/features/smlee/examples/progress-bar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/progress-bar.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-progress-bar.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"progress-bar","sample":"progress-bar","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-progress-circle": {
+    name: "demo-progress-circle",
+    description: "원형 눈금으로 진행 비율 읽기",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-progress-circle.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/progress-circle.tsx",
+    },{
+      path: "src/features/smlee/examples/progress-bar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/progress-bar.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-progress-circle.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"progress-bar","sample":"progress-circle","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-progress-ring": {
+    name: "demo-progress-ring",
+    description: "고리 안의 수치와 진행 상태 동기화",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-progress-ring.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/progress-ring.tsx",
+    },{
+      path: "src/features/smlee/examples/progress-bar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/progress-bar.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-progress-ring.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"progress-bar","sample":"progress-ring","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-meter": {
+    name: "demo-meter",
+    description: "남은 양과 초과량을 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-meter.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/meter.tsx",
+    },{
+      path: "src/features/smlee/examples/meter.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/meter.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-meter.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"meter","sample":"meter","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-skeleton": {
+    name: "demo-skeleton",
+    description: "내용이 도착하기 전까지 읽을 위치를 유지해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-skeleton.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/skeleton.tsx",
+    },{
+      path: "src/features/smlee/examples/skeleton.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/skeleton.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-skeleton.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"skeleton","sample":"skeleton","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-spinner": {
+    name: "demo-spinner",
+    description: "완료 시점을 모르는 작업의 진행 표시",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-spinner.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/spinner.tsx",
+    },{
+      path: "src/features/smlee/examples/skeleton.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/skeleton.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-spinner.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"skeleton","sample":"spinner","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-loader": {
+    name: "demo-loader",
+    description: "준비 중인 영역과 완료 상태 연결",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-loader.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/loader.tsx",
+    },{
+      path: "src/features/smlee/examples/skeleton.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/skeleton.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-loader.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"skeleton","sample":"loader","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-chat-loader": {
+    name: "demo-chat-loader",
+    description: "새 답변을 기다리는 위치 표시",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-chat-loader.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/chat-loader.tsx",
+    },{
+      path: "src/features/smlee/examples/skeleton.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/skeleton.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-chat-loader.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"skeleton","sample":"chat-loader","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-empty-state": {
+    name: "demo-empty-state",
+    description: "결과가 없는 이유를 알고 다음 작업을 시작해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-empty-state.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/empty-state.tsx",
+    },{
+      path: "src/features/smlee/examples/empty-state.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/empty-state.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-empty-state.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["오버레이와 피드백"],
+    meta: {"owner":"empty-state","sample":"empty-state","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-card": {
+    name: "demo-card",
+    description: "자료를 열기 전에 내용을 살펴보고 보관해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-card.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/card.tsx",
+    },{
+      path: "src/features/smlee/examples/card.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/card.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-card.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"card","sample":"card","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-item-card": {
+    name: "demo-item-card",
+    description: "한 항목의 요약과 가능한 행동 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-item-card.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/item-card.tsx",
+    },{
+      path: "src/features/smlee/examples/card.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/card.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-item-card.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"card","sample":"item-card","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-item-card-group": {
+    name: "demo-item-card-group",
+    description: "여러 요약 항목 둘러보기와 선택",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-item-card-group.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/item-card-group.tsx",
+    },{
+      path: "src/features/smlee/examples/card.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/card.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-item-card-group.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"card","sample":"item-card-group","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-resizable": {
+    name: "demo-resizable",
+    description: "목록과 상세 사이의 공간을 조절해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-resizable.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/resizable.tsx",
+    },{
+      path: "src/features/smlee/examples/resizable.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/resizable.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-resizable.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"resizable","sample":"resizable","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-toolbar": {
+    name: "demo-toolbar",
+    description: "선택한 내용의 서식과 작업을 바꿔요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-toolbar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/toolbar.tsx",
+    },{
+      path: "src/features/smlee/examples/toolbar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/toolbar.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-toolbar.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"toolbar","sample":"toolbar","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-action-bar": {
+    name: "demo-action-bar",
+    description: "현재 선택에 적용할 작업 실행",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-action-bar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/action-bar.tsx",
+    },{
+      path: "src/features/smlee/examples/toolbar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/toolbar.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-action-bar.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"toolbar","sample":"action-bar","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-avatar": {
+    name: "demo-avatar",
+    description: "사진이나 이름으로 참여자를 구별해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-avatar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/avatar.tsx",
+    },{
+      path: "src/features/smlee/examples/avatar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/avatar.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-avatar.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"avatar","sample":"avatar","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-avatar-group": {
+    name: "demo-avatar-group",
+    description: "여러 참여자와 남은 인원 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-avatar-group.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/avatar-group.tsx",
+    },{
+      path: "src/features/smlee/examples/avatar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/avatar.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-avatar-group.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"avatar","sample":"avatar-group","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-badge": {
+    name: "demo-badge",
+    description: "새 소식 수와 처리 상태를 빠르게 알아봐요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-badge.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/badge.tsx",
+    },{
+      path: "src/features/smlee/examples/badge.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/badge.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-badge.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"badge","sample":"badge","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-chip": {
+    name: "demo-chip",
+    description: "짧은 속성을 구별하고 필요하면 제거",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-chip.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/chip.tsx",
+    },{
+      path: "src/features/smlee/examples/badge.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/badge.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-chip.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"badge","sample":"chip","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-carousel": {
+    name: "demo-carousel",
+    description: "연속된 장면을 원하는 순서로 살펴봐요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-carousel.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/carousel.tsx",
+    },{
+      path: "src/features/smlee/examples/carousel.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/carousel.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-carousel.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"carousel","sample":"carousel","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-list-view": {
+    name: "demo-list-view",
+    description: "여러 사람을 찾아 필요한 대상만 골라요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-list-view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/list-view.tsx",
+    },{
+      path: "src/features/smlee/examples/list-view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/list-view.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-list-view.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"list-view","sample":"list-view","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-file-tree": {
+    name: "demo-file-tree",
+    description: "폴더를 따라가 문서 위치를 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-file-tree.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/file-tree.tsx",
+    },{
+      path: "src/features/smlee/examples/file-tree.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/file-tree.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-file-tree.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"file-tree","sample":"file-tree","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-map": {
+    name: "demo-map",
+    description: "장소의 위치와 방문 정보를 함께 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-map.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/map.tsx",
+    },{
+      path: "src/features/smlee/examples/map.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/map.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-map.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"map","sample":"map","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-timeline": {
+    name: "demo-timeline",
+    description: "사건의 순서를 따라가며 변경 이유를 읽어요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-timeline.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/timeline.tsx",
+    },{
+      path: "src/features/smlee/examples/timeline.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/timeline.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-timeline.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["콘텐츠와 도구"],
+    meta: {"owner":"timeline","sample":"timeline","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-number-value": {
+    name: "demo-number-value",
+    description: "금액과 단위 변화를 정확히 읽어요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-number-value.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/number-value.tsx",
+    },{
+      path: "src/features/smlee/examples/number-value.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/number-value.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-number-value.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"number-value","sample":"number-value","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-number-roll": {
+    name: "demo-number-roll",
+    description: "자릿수에 맞춰 변한 값 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-number-roll.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/number-roll.tsx",
+    },{
+      path: "src/features/smlee/examples/number-value.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/number-value.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-number-roll.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"number-value","sample":"number-roll","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-kpi": {
+    name: "demo-kpi",
+    description: "기간별 성과와 개선 방향을 비교해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-kpi.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/kpi.tsx",
+    },{
+      path: "src/features/smlee/examples/kpi.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/kpi.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-kpi.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"kpi","sample":"kpi","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-kpi-group": {
+    name: "demo-kpi-group",
+    description: "공통 기간에 여러 지표 비교",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-kpi-group.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/kpi-group.tsx",
+    },{
+      path: "src/features/smlee/examples/kpi.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/kpi.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-kpi-group.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"kpi","sample":"kpi-group","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-trend-chip": {
+    name: "demo-trend-chip",
+    description: "기준 대비 증감 방향과 크기 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-trend-chip.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/trend-chip.tsx",
+    },{
+      path: "src/features/smlee/examples/kpi.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/kpi.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-trend-chip.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"kpi","sample":"trend-chip","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-table": {
+    name: "demo-table",
+    description: "기록을 정렬하고 여러 행을 골라요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-table.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/table.tsx",
+    },{
+      path: "src/features/smlee/examples/table.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/table.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-table.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"table","sample":"table","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-data-grid": {
+    name: "demo-data-grid",
+    description: "여러 기록의 값을 직접 편집하고 정렬해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-data-grid.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/data-grid.tsx",
+    },{
+      path: "src/features/smlee/examples/data-grid.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/data-grid.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-data-grid.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"data-grid","sample":"data-grid","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-line-chart": {
+    name: "demo-line-chart",
+    description: "기간별 추이와 관측 누락을 구별해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-line-chart.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/line-chart.tsx",
+    },{
+      path: "src/features/smlee/examples/line-chart.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/line-chart.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-line-chart.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"line-chart","sample":"line-chart","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-area-chart": {
+    name: "demo-area-chart",
+    description: "기간에 따른 값의 변화 영역 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-area-chart.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/area-chart.tsx",
+    },{
+      path: "src/features/smlee/examples/line-chart.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/line-chart.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-area-chart.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"line-chart","sample":"area-chart","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-composed-chart": {
+    name: "demo-composed-chart",
+    description: "같은 기준축의 선과 막대 비교",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-composed-chart.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/composed-chart.tsx",
+    },{
+      path: "src/features/smlee/examples/line-chart.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/line-chart.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-composed-chart.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"line-chart","sample":"composed-chart","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-chart-tooltip": {
+    name: "demo-chart-tooltip",
+    description: "선택 지점의 시리즈별 정확한 값 조회",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-chart-tooltip.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/chart-tooltip.tsx",
+    },{
+      path: "src/features/smlee/examples/line-chart.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/line-chart.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-chart-tooltip.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"line-chart","sample":"chart-tooltip","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-bar-chart": {
+    name: "demo-bar-chart",
+    description: "항목별 크기와 증감 방향을 비교해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-bar-chart.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/bar-chart.tsx",
+    },{
+      path: "src/features/smlee/examples/bar-chart.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/bar-chart.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-bar-chart.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"bar-chart","sample":"bar-chart","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-pie-chart": {
+    name: "demo-pie-chart",
+    description: "전체에서 각 항목이 차지하는 비율을 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-pie-chart.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/pie-chart.tsx",
+    },{
+      path: "src/features/smlee/examples/pie-chart.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/pie-chart.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-pie-chart.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"pie-chart","sample":"pie-chart","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-radial-chart": {
+    name: "demo-radial-chart",
+    description: "기준량에 대한 항목별 비율 비교",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-radial-chart.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/radial-chart.tsx",
+    },{
+      path: "src/features/smlee/examples/pie-chart.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/pie-chart.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-radial-chart.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"pie-chart","sample":"radial-chart","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-radar-chart": {
+    name: "demo-radar-chart",
+    description: "여러 기준의 상대적 강점과 변화를 읽어요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-radar-chart.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/radar-chart.tsx",
+    },{
+      path: "src/features/smlee/examples/radar-chart.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/radar-chart.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-radar-chart.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"radar-chart","sample":"radar-chart","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-github-contributions": {
+    name: "demo-github-contributions",
+    description: "지난 1년간 활동이 집중된 날짜를 찾어요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-github-contributions.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/github-contributions.tsx",
+    },{
+      path: "src/features/smlee/examples/github-contributions.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/github-contributions.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-github-contributions.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["숫자와 데이터"],
+    meta: {"owner":"github-contributions","sample":"github-contributions","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-agent-progress": {
+    name: "demo-agent-progress",
+    description: "요청이 어디까지 처리됐고 무엇을 검토할지 알아봐요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-agent-progress.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/agent-progress.tsx",
+    },{
+      path: "src/features/smlee/examples/agent-progress.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/agent-progress.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-agent-progress.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"agent-progress","sample":"agent-progress","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-chain-of-thought": {
+    name: "demo-chain-of-thought",
+    description: "공개된 작업 단계와 처리 상태 열람",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-chain-of-thought.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/chain-of-thought.tsx",
+    },{
+      path: "src/features/smlee/examples/agent-progress.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/agent-progress.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-chain-of-thought.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"agent-progress","sample":"chain-of-thought","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-reasoning": {
+    name: "demo-reasoning",
+    description: "공개된 풀이 요약 펼치기",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-reasoning.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/reasoning.tsx",
+    },{
+      path: "src/features/smlee/examples/agent-progress.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/agent-progress.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-reasoning.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"agent-progress","sample":"reasoning","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-chat-message": {
+    name: "demo-chat-message",
+    description: "질문과 답변의 근거를 확인하고 필요한 부분을 복사해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-chat-message.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/chat-message.tsx",
+    },{
+      path: "src/features/smlee/examples/chat-message.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/chat-message.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-chat-message.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"chat-message","sample":"chat-message","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-chat-message-actions": {
+    name: "demo-chat-message-actions",
+    description: "특정 메시지 복사와 추가 행동",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-chat-message-actions.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/chat-message-actions.tsx",
+    },{
+      path: "src/features/smlee/examples/chat-message.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/chat-message.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-chat-message-actions.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"chat-message","sample":"chat-message-actions","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-chat-source": {
+    name: "demo-chat-source",
+    description: "인용한 자료로 이동",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-chat-source.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/chat-source.tsx",
+    },{
+      path: "src/features/smlee/examples/chat-message.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/chat-message.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-chat-source.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"chat-message","sample":"chat-source","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-chat-tool": {
+    name: "demo-chat-tool",
+    description: "대화에 연결된 도구 실행 결과 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-chat-tool.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/chat-tool.tsx",
+    },{
+      path: "src/features/smlee/examples/chat-message.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/chat-message.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-chat-tool.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"chat-message","sample":"chat-tool","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-markdown": {
+    name: "demo-markdown",
+    description: "구조가 있는 문서를 읽고 서식을 유지해 코드를 복사해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-markdown.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/markdown.tsx",
+    },{
+      path: "src/features/smlee/examples/markdown.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/markdown.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-markdown.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"markdown","sample":"markdown","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-code-block": {
+    name: "demo-code-block",
+    description: "언어와 코드 확인 및 복사",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-code-block.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/code-block.tsx",
+    },{
+      path: "src/features/smlee/examples/markdown.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/markdown.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-code-block.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"markdown","sample":"code-block","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-prompt-input": {
+    name: "demo-prompt-input",
+    description: "질문을 편집하고 자료를 첨부해 보낸 뒤 필요하면 중지해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-prompt-input.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/prompt-input.tsx",
+    },{
+      path: "src/features/smlee/examples/prompt-input.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/prompt-input.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-prompt-input.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"prompt-input","sample":"prompt-input","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-chat-attachment": {
+    name: "demo-chat-attachment",
+    description: "입력에 파일 추가와 제거",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-chat-attachment.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/chat-attachment.tsx",
+    },{
+      path: "src/features/smlee/examples/prompt-input.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/prompt-input.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-chat-attachment.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"prompt-input","sample":"chat-attachment","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-model-selector": {
+    name: "demo-model-selector",
+    description: "사용할 모델 확인과 변경",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-model-selector.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/model-selector.tsx",
+    },{
+      path: "src/features/smlee/examples/prompt-input.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/prompt-input.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-model-selector.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"prompt-input","sample":"model-selector","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-prompt-suggestion": {
+    name: "demo-prompt-suggestion",
+    description: "추천 문장을 초안으로 가져오기",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-prompt-suggestion.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/prompt-suggestion.tsx",
+    },{
+      path: "src/features/smlee/examples/prompt-input.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/prompt-input.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-prompt-suggestion.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"prompt-input","sample":"prompt-suggestion","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-streaming-text": {
+    name: "demo-streaming-text",
+    description: "답변이 도착하는 동안 읽고 원하는 지점에서 멈춰요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-streaming-text.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/streaming-text.tsx",
+    },{
+      path: "src/features/smlee/examples/streaming-text.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/streaming-text.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-streaming-text.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"streaming-text","sample":"streaming-text","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-text-shimmer": {
+    name: "demo-text-shimmer",
+    description: "준비 중인 문장의 상태 표시",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-text-shimmer.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/text-shimmer.tsx",
+    },{
+      path: "src/features/smlee/examples/streaming-text.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/streaming-text.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-text-shimmer.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"streaming-text","sample":"text-shimmer","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-thinking-indicator": {
+    name: "demo-thinking-indicator",
+    description: "답변 준비와 출력 시작 구분",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-thinking-indicator.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/thinking-indicator.tsx",
+    },{
+      path: "src/features/smlee/examples/streaming-text.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/streaming-text.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-thinking-indicator.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"streaming-text","sample":"thinking-indicator","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-audio-player": {
+    name: "demo-audio-player",
+    description: "녹음을 듣고 특정 시점으로 이동해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-audio-player.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/audio-player.tsx",
+    },{
+      path: "src/features/smlee/examples/audio-player.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/audio-player.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-audio-player.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"audio-player","sample":"audio-player","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-waveform": {
+    name: "demo-waveform",
+    description: "파형에서 재생 지점 탐색",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-waveform.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/waveform.tsx",
+    },{
+      path: "src/features/smlee/examples/audio-player.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/audio-player.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-waveform.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"audio-player","sample":"waveform","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-speech-input": {
+    name: "demo-speech-input",
+    description: "음성으로 초안을 만들고 녹음을 취소하거나 확정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-speech-input.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/speech-input.tsx",
+    },{
+      path: "src/features/smlee/examples/speech-input.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/speech-input.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-speech-input.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"speech-input","sample":"speech-input","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-mic-selector": {
+    name: "demo-mic-selector",
+    description: "사용 가능한 마이크 선택",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-mic-selector.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/mic-selector.tsx",
+    },{
+      path: "src/features/smlee/examples/speech-input.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/speech-input.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-mic-selector.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"speech-input","sample":"mic-selector","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-voice-visualizer": {
+    name: "demo-voice-visualizer",
+    description: "입력 음량과 무음 상태 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-voice-visualizer.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/voice-visualizer.tsx",
+    },{
+      path: "src/features/smlee/examples/speech-input.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/speech-input.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-voice-visualizer.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["대화와 미디어"],
+    meta: {"owner":"speech-input","sample":"voice-visualizer","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-sign-in": {
+    name: "demo-block-sign-in",
+    description: "계정으로 돌아와 하던 작업을 이어가요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-sign-in.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-sign-in.tsx",
+    },{
+      path: "src/features/smlee/examples/block-sign-in.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-sign-in.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-sign-in.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["계정과 시작"],
+    meta: {"owner":"block-sign-in","sample":"block-sign-in","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-reset-password": {
+    name: "demo-block-reset-password",
+    description: "재설정 요청과 새 암호 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-reset-password.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-reset-password.tsx",
+    },{
+      path: "src/features/smlee/examples/block-sign-in.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-sign-in.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-reset-password.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["계정과 시작"],
+    meta: {"owner":"block-sign-in","sample":"block-reset-password","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-sign-up": {
+    name: "demo-block-sign-up",
+    description: "필수 조건을 확인하고 새 계정을 만들어요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-sign-up.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-sign-up.tsx",
+    },{
+      path: "src/features/smlee/examples/block-sign-up.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-sign-up.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-sign-up.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["계정과 시작"],
+    meta: {"owner":"block-sign-up","sample":"block-sign-up","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-verify-code": {
+    name: "demo-block-verify-code",
+    description: "받은 인증 번호로 주소의 소유를 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-verify-code.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-verify-code.tsx",
+    },{
+      path: "src/features/smlee/examples/block-verify-code.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-verify-code.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-verify-code.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["계정과 시작"],
+    meta: {"owner":"block-verify-code","sample":"block-verify-code","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-reauth": {
+    name: "demo-block-reauth",
+    description: "작성 중인 내용을 보존하고 보호된 작업을 다시 진행해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-reauth.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-reauth.tsx",
+    },{
+      path: "src/features/smlee/examples/block-reauth.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-reauth.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-reauth.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["계정과 시작"],
+    meta: {"owner":"block-reauth","sample":"block-reauth","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-create-workspace": {
+    name: "demo-block-create-workspace",
+    description: "팀이 함께 쓸 작업실 주소를 정하고 역할별로 초대해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-create-workspace.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-create-workspace.tsx",
+    },{
+      path: "src/features/smlee/examples/block-create-workspace.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-create-workspace.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-create-workspace.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["계정과 시작"],
+    meta: {"owner":"block-create-workspace","sample":"block-create-workspace","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-invite-team": {
+    name: "demo-block-invite-team",
+    description: "초대 대상과 권한 검토 후 초대",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-invite-team.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-invite-team.tsx",
+    },{
+      path: "src/features/smlee/examples/block-create-workspace.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-create-workspace.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-invite-team.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["계정과 시작"],
+    meta: {"owner":"block-create-workspace","sample":"block-invite-team","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-interests": {
+    name: "demo-block-interests",
+    description: "관심 있는 주제를 여러 개 고르고 추천에 반영해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-interests.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-interests.tsx",
+    },{
+      path: "src/features/smlee/examples/block-interests.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-interests.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-interests.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["계정과 시작"],
+    meta: {"owner":"block-interests","sample":"block-interests","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-checklist": {
+    name: "demo-block-checklist",
+    description: "첫 설정에서 남은 일을 확인하고 완료한 항목을 다시 열어요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-checklist.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-checklist.tsx",
+    },{
+      path: "src/features/smlee/examples/block-checklist.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-checklist.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-checklist.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["계정과 시작"],
+    meta: {"owner":"block-checklist","sample":"block-checklist","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-edit-profile": {
+    name: "demo-block-edit-profile",
+    description: "이름과 사진을 고치고 공개될 내용을 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-edit-profile.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-edit-profile.tsx",
+    },{
+      path: "src/features/smlee/examples/block-edit-profile.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-edit-profile.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-edit-profile.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-edit-profile","sample":"block-edit-profile","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-profile-photo": {
+    name: "demo-block-profile-photo",
+    description: "사진 선택과 자르기, 적용 취소",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-profile-photo.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-profile-photo.tsx",
+    },{
+      path: "src/features/smlee/examples/block-edit-profile.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-edit-profile.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-profile-photo.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-edit-profile","sample":"block-profile-photo","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-public-profile": {
+    name: "demo-block-public-profile",
+    description: "외부에 보이는 정보 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-public-profile.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-public-profile.tsx",
+    },{
+      path: "src/features/smlee/examples/block-edit-profile.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-edit-profile.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-public-profile.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-edit-profile","sample":"block-public-profile","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-form": {
+    name: "demo-form",
+    description: "여러 입력의 유효성 확인과 제출",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-form.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/form.tsx",
+    },{
+      path: "src/features/smlee/examples/block-edit-profile.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-edit-profile.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-form.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-edit-profile","sample":"form","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-contacts": {
+    name: "demo-block-contacts",
+    description: "새 메일 주소를 인증해 기본 연락처를 바꿔요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-contacts.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-contacts.tsx",
+    },{
+      path: "src/features/smlee/examples/block-contacts.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-contacts.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-contacts.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-contacts","sample":"block-contacts","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-notifications": {
+    name: "demo-block-notifications",
+    description: "채널마다 필요한 소식만 받도록 설정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-notifications.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-notifications.tsx",
+    },{
+      path: "src/features/smlee/examples/block-notifications.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-notifications.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-notifications.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-notifications","sample":"block-notifications","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-appearance": {
+    name: "demo-block-appearance",
+    description: "화면 모드와 강조색의 조합을 적용 전에 살펴봐요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-appearance.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-appearance.tsx",
+    },{
+      path: "src/features/smlee/examples/block-appearance.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-appearance.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-appearance.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-appearance","sample":"block-appearance","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-devices": {
+    name: "demo-block-devices",
+    description: "접속 기록을 확인하고 낯선 기기의 연결을 끝내요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-devices.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-devices.tsx",
+    },{
+      path: "src/features/smlee/examples/block-devices.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-devices.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-devices.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-devices","sample":"block-devices","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-integrations": {
+    name: "demo-block-integrations",
+    description: "도구에 제공할 정보와 연결을 끊을 때의 영향을 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-integrations.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-integrations.tsx",
+    },{
+      path: "src/features/smlee/examples/block-integrations.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-integrations.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-integrations.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-integrations","sample":"block-integrations","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-delete-workspace": {
+    name: "demo-block-delete-workspace",
+    description: "삭제 범위를 이해한 뒤 지정한 작업실만 삭제해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-delete-workspace.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-delete-workspace.tsx",
+    },{
+      path: "src/features/smlee/examples/block-delete-workspace.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-delete-workspace.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-delete-workspace.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-delete-workspace","sample":"block-delete-workspace","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-members": {
+    name: "demo-block-members",
+    description: "대상자를 골라 팀 역할을 한 번에 바꿔요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-members.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-members.tsx",
+    },{
+      path: "src/features/smlee/examples/block-members.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-members.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-members.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-members","sample":"block-members","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-sharing": {
+    name: "demo-block-sharing",
+    description: "자료를 공유할 사람과 각자의 접근 범위를 정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-sharing.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-sharing.tsx",
+    },{
+      path: "src/features/smlee/examples/block-sharing.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-sharing.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-sharing.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["프로필과 관리"],
+    meta: {"owner":"block-sharing","sample":"block-sharing","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-booking": {
+    name: "demo-block-booking",
+    description: "예약 가능한 날짜와 시간대를 골라 확정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-booking.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-booking.tsx",
+    },{
+      path: "src/features/smlee/examples/block-booking.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-booking.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-booking.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["일정과 제출"],
+    meta: {"owner":"block-booking","sample":"block-booking","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-schedule": {
+    name: "demo-block-schedule",
+    description: "하루의 일정을 추가하고 겹치는 시간을 조정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-schedule.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-schedule.tsx",
+    },{
+      path: "src/features/smlee/examples/block-schedule.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-schedule.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-schedule.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["일정과 제출"],
+    meta: {"owner":"block-schedule","sample":"block-schedule","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-agenda": {
+    name: "demo-agenda",
+    description: "날짜별 약속의 시간 순서 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-agenda.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/agenda.tsx",
+    },{
+      path: "src/features/smlee/examples/block-schedule.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-schedule.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-agenda.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["일정과 제출"],
+    meta: {"owner":"block-schedule","sample":"agenda","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-address": {
+    name: "demo-block-address",
+    description: "검색한 주소나 직접 입력한 주소에 상세 위치를 덧붙여요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-address.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-address.tsx",
+    },{
+      path: "src/features/smlee/examples/block-address.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-address.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-address.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["일정과 제출"],
+    meta: {"owner":"block-address","sample":"block-address","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-application": {
+    name: "demo-block-application",
+    description: "여러 단계의 신청 내용을 확인하고 오류를 고쳐 제출해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-application.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-application.tsx",
+    },{
+      path: "src/features/smlee/examples/block-application.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-application.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-application.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["일정과 제출"],
+    meta: {"owner":"block-application","sample":"block-application","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-file-submit": {
+    name: "demo-block-file-submit",
+    description: "여러 파일의 전송 결과를 확인하고 실패한 항목만 다시 보내요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-file-submit.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-file-submit.tsx",
+    },{
+      path: "src/features/smlee/examples/block-file-submit.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-file-submit.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-file-submit.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["일정과 제출"],
+    meta: {"owner":"block-file-submit","sample":"block-file-submit","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-import-data": {
+    name: "demo-block-import-data",
+    description: "파일 열을 필요한 항목에 연결하고 잘못된 값을 수정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-import-data.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-import-data.tsx",
+    },{
+      path: "src/features/smlee/examples/block-import-data.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-import-data.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-import-data.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["일정과 제출"],
+    meta: {"owner":"block-import-data","sample":"block-import-data","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-conditions": {
+    name: "demo-block-conditions",
+    description: "기록을 좁혀 보고 자주 쓰는 조건을 다시 불러와요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-conditions.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-conditions.tsx",
+    },{
+      path: "src/features/smlee/examples/block-conditions.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-conditions.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-conditions.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["기록과 협업"],
+    meta: {"owner":"block-conditions","sample":"block-conditions","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-saved-filters": {
+    name: "demo-block-saved-filters",
+    description: "조건 묶음 저장과 재적용",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-saved-filters.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-saved-filters.tsx",
+    },{
+      path: "src/features/smlee/examples/block-conditions.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-conditions.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-saved-filters.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["기록과 협업"],
+    meta: {"owner":"block-conditions","sample":"block-saved-filters","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-goal": {
+    name: "demo-block-goal",
+    description: "목표 인원을 바꿔 남은 가입자 수를 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-goal.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-goal.tsx",
+    },{
+      path: "src/features/smlee/examples/block-goal.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-goal.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-goal.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["기록과 협업"],
+    meta: {"owner":"block-goal","sample":"block-goal","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-acquisition": {
+    name: "demo-block-acquisition",
+    description: "방문 경로별 비중과 실제 방문 수를 비교해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-acquisition.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-acquisition.tsx",
+    },{
+      path: "src/features/smlee/examples/block-acquisition.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-acquisition.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-acquisition.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["기록과 협업"],
+    meta: {"owner":"block-acquisition","sample":"block-acquisition","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-funnel": {
+    name: "demo-block-funnel",
+    description: "기기별 가입 단계에서 얼마나 이탈했는지 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-funnel.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-funnel.tsx",
+    },{
+      path: "src/features/smlee/examples/block-funnel.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-funnel.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-funnel.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["기록과 협업"],
+    meta: {"owner":"block-funnel","sample":"block-funnel","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-comments": {
+    name: "demo-block-comments",
+    description: "원문을 보며 답글을 작성하고 반응을 남겨요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-comments.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-comments.tsx",
+    },{
+      path: "src/features/smlee/examples/block-comments.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-comments.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-comments.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["기록과 협업"],
+    meta: {"owner":"block-comments","sample":"block-comments","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-inbox": {
+    name: "demo-block-inbox",
+    description: "읽지 않은 알림을 찾아 확인하고 일괄 처리 결과를 되돌려요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-inbox.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-inbox.tsx",
+    },{
+      path: "src/features/smlee/examples/block-inbox.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-inbox.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-inbox.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["기록과 협업"],
+    meta: {"owner":"block-inbox","sample":"block-inbox","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-section-nav": {
+    name: "demo-block-section-nav",
+    description: "구역 사이 빠른 이동",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-section-nav.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-section-nav.tsx",
+    },{
+      path: "src/features/smlee/examples/block-inbox.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-inbox.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-section-nav.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["기록과 협업"],
+    meta: {"owner":"block-inbox","sample":"block-section-nav","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-navbar": {
+    name: "demo-navbar",
+    description: "현재 위치 확인과 상위 화면 이동",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-navbar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/navbar.tsx",
+    },{
+      path: "src/features/smlee/examples/block-inbox.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-inbox.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-navbar.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["기록과 협업"],
+    meta: {"owner":"block-inbox","sample":"navbar","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-composer": {
+    name: "demo-block-composer",
+    description: "모델과 첨부 자료를 확인한 뒤 질문을 보내요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-composer.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-composer.tsx",
+    },{
+      path: "src/features/smlee/examples/block-composer.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-composer.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-composer.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["AI 작업"],
+    meta: {"owner":"block-composer","sample":"block-composer","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-voice-query": {
+    name: "demo-block-voice-query",
+    description: "음성으로 질문을 만들고 전송 전 교정",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-voice-query.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-voice-query.tsx",
+    },{
+      path: "src/features/smlee/examples/block-composer.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-composer.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-voice-query.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["AI 작업"],
+    meta: {"owner":"block-composer","sample":"block-voice-query","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-execution": {
+    name: "demo-block-execution",
+    description: "도구가 전달할 내용과 대상 범위를 확인한 후 실행 여부를 결정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-execution.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-execution.tsx",
+    },{
+      path: "src/features/smlee/examples/block-execution.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-execution.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-execution.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["AI 작업"],
+    meta: {"owner":"block-execution","sample":"block-execution","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-tool-history": {
+    name: "demo-block-tool-history",
+    description: "도구별 실행 이력 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-tool-history.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-tool-history.tsx",
+    },{
+      path: "src/features/smlee/examples/block-execution.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-execution.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-tool-history.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["AI 작업"],
+    meta: {"owner":"block-execution","sample":"block-tool-history","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-approval-card": {
+    name: "demo-approval-card",
+    description: "실행 범위를 확인하고 승인 또는 거절",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-approval-card.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/approval-card.tsx",
+    },{
+      path: "src/features/smlee/examples/block-execution.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-execution.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-approval-card.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["AI 작업"],
+    meta: {"owner":"block-execution","sample":"approval-card","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-cited-answer": {
+    name: "demo-block-cited-answer",
+    description: "답변의 주장과 근거 문장을 직접 대조해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-cited-answer.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-cited-answer.tsx",
+    },{
+      path: "src/features/smlee/examples/block-cited-answer.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-cited-answer.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-cited-answer.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["AI 작업"],
+    meta: {"owner":"block-cited-answer","sample":"block-cited-answer","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-answer-comparison": {
+    name: "demo-block-answer-comparison",
+    description: "두 답변을 읽고 더 나은 문장을 골라 결과에 반영해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-answer-comparison.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-answer-comparison.tsx",
+    },{
+      path: "src/features/smlee/examples/block-answer-comparison.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-answer-comparison.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-answer-comparison.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["AI 작업"],
+    meta: {"owner":"block-answer-comparison","sample":"block-answer-comparison","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-draft-review": {
+    name: "demo-block-draft-review",
+    description: "초안에서 바뀐 표현을 확인하고 필요한 수정만 반영해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-draft-review.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-draft-review.tsx",
+    },{
+      path: "src/features/smlee/examples/block-draft-review.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-draft-review.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-draft-review.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["AI 작업"],
+    meta: {"owner":"block-draft-review","sample":"block-draft-review","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-plans": {
+    name: "demo-block-plans",
+    description: "결제 주기별 비용과 적용일을 확인한 뒤 요금제를 변경해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-plans.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-plans.tsx",
+    },{
+      path: "src/features/smlee/examples/block-plans.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-plans.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-plans.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["요금과 지원"],
+    meta: {"owner":"block-plans","sample":"block-plans","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-payment-methods": {
+    name: "demo-block-payment-methods",
+    description: "다음 결제에 사용할 기본 수단을 지정하고 예전 카드를 삭제해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-payment-methods.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-payment-methods.tsx",
+    },{
+      path: "src/features/smlee/examples/block-payment-methods.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-payment-methods.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-payment-methods.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["요금과 지원"],
+    meta: {"owner":"block-payment-methods","sample":"block-payment-methods","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-invoices": {
+    name: "demo-block-invoices",
+    description: "기간별 결제 결과를 확인하고 해당 영수증을 열어요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-invoices.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-invoices.tsx",
+    },{
+      path: "src/features/smlee/examples/block-invoices.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-invoices.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-invoices.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["요금과 지원"],
+    meta: {"owner":"block-invoices","sample":"block-invoices","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-usage-limit": {
+    name: "demo-block-usage-limit",
+    description: "남은 사용량을 파악하고 알림을 받을 기준을 정해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-usage-limit.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-usage-limit.tsx",
+    },{
+      path: "src/features/smlee/examples/block-usage-limit.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-usage-limit.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-usage-limit.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["요금과 지원"],
+    meta: {"owner":"block-usage-limit","sample":"block-usage-limit","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-service-status": {
+    name: "demo-block-service-status",
+    description: "지연된 기능과 복구 과정을 확인하고 최신 상태를 불러와요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-service-status.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-service-status.tsx",
+    },{
+      path: "src/features/smlee/examples/block-service-status.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-service-status.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-service-status.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["요금과 지원"],
+    meta: {"owner":"block-service-status","sample":"block-service-status","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-feedback": {
+    name: "demo-block-feedback",
+    description: "사용 경험을 별점으로 평가하고 필요한 의견을 남겨요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-feedback.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-feedback.tsx",
+    },{
+      path: "src/features/smlee/examples/block-feedback.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-feedback.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-feedback.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["요금과 지원"],
+    meta: {"owner":"block-feedback","sample":"block-feedback","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-sidebar": {
+    name: "demo-block-sidebar",
+    description: "작업실을 옮기고 즐겨 쓰는 명령으로 이동해요. 작업실마다 마지막으로 연 위치를 기억해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-sidebar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-sidebar.tsx",
+    },{
+      path: "src/features/smlee/examples/block-sidebar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-sidebar.tsx",
+    },{
+      path: "src/features/smlee/screens/block-sidebar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-sidebar.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-sidebar.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-sidebar","sample":"block-sidebar","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-workspace-switcher": {
+    name: "demo-block-workspace-switcher",
+    description: "작업 공간 선택과 전환",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-workspace-switcher.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-workspace-switcher.tsx",
+    },{
+      path: "src/features/smlee/examples/block-sidebar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-sidebar.tsx",
+    },{
+      path: "src/features/smlee/screens/block-sidebar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-sidebar.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-workspace-switcher.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-sidebar","sample":"block-workspace-switcher","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-quick-command": {
+    name: "demo-block-quick-command",
+    description: "키보드로 명령을 찾아 실행",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-quick-command.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-quick-command.tsx",
+    },{
+      path: "src/features/smlee/examples/block-sidebar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-sidebar.tsx",
+    },{
+      path: "src/features/smlee/screens/block-sidebar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-sidebar.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-quick-command.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-sidebar","sample":"block-quick-command","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-sidebar": {
+    name: "demo-sidebar",
+    description: "주요 작업 위치 사이 이동",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-sidebar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/sidebar.tsx",
+    },{
+      path: "src/features/smlee/examples/block-sidebar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-sidebar.tsx",
+    },{
+      path: "src/features/smlee/screens/block-sidebar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-sidebar.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-sidebar.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-sidebar","sample":"sidebar","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-app-layout": {
+    name: "demo-app-layout",
+    description: "탐색과 본문의 공간 배분",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-app-layout.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/app-layout.tsx",
+    },{
+      path: "src/features/smlee/examples/block-sidebar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-sidebar.tsx",
+    },{
+      path: "src/features/smlee/screens/block-sidebar.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-sidebar.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-app-layout.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-sidebar","sample":"app-layout","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-file-explorer": {
+    name: "demo-block-file-explorer",
+    description: "폴더를 열고 파일을 찾은 뒤 상위 경로로 돌아와요. 직전에 선택한 파일이 보이는 위치를 복원해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-file-explorer.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-file-explorer.tsx",
+    },{
+      path: "src/features/smlee/examples/block-file-explorer.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-file-explorer.tsx",
+    },{
+      path: "src/features/smlee/screens/block-file-explorer.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-file-explorer.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-file-explorer.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-file-explorer","sample":"block-file-explorer","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-breadcrumbs": {
+    name: "demo-block-breadcrumbs",
+    description: "현재 경로에서 상위 폴더로 이동",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-breadcrumbs.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-breadcrumbs.tsx",
+    },{
+      path: "src/features/smlee/examples/block-file-explorer.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-file-explorer.tsx",
+    },{
+      path: "src/features/smlee/screens/block-file-explorer.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-file-explorer.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-breadcrumbs.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-file-explorer","sample":"block-breadcrumbs","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-records": {
+    name: "demo-block-records",
+    description: "빈 목록에서 첫 기록을 만들고 검색이나 정렬 후에도 같은 기록을 찾아요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-records.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-records.tsx",
+    },{
+      path: "src/features/smlee/examples/block-records.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-records.tsx",
+    },{
+      path: "src/features/smlee/screens/block-records.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-records.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-records.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-records","sample":"block-records","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-first-record": {
+    name: "demo-block-first-record",
+    description: "빈 목록에 첫 항목 추가",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-first-record.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-first-record.tsx",
+    },{
+      path: "src/features/smlee/examples/block-records.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-records.tsx",
+    },{
+      path: "src/features/smlee/screens/block-records.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-records.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-first-record.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-records","sample":"block-first-record","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-notes": {
+    name: "demo-block-notes",
+    description: "문서 이력과 현재 초안을 비교해요. 저장이 충돌해도 어느 쪽을 보존할지 정할 때까지 초안을 유지해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-notes.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-notes.tsx",
+    },{
+      path: "src/features/smlee/examples/block-notes.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-notes.tsx",
+    },{
+      path: "src/features/smlee/screens/block-notes.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-notes.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-notes.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-notes","sample":"block-notes","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-history": {
+    name: "demo-block-history",
+    description: "수정 시점과 변경 내용 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-history.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-history.tsx",
+    },{
+      path: "src/features/smlee/examples/block-notes.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-notes.tsx",
+    },{
+      path: "src/features/smlee/screens/block-notes.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-notes.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-history.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-notes","sample":"block-history","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-save-conflict": {
+    name: "demo-block-save-conflict",
+    description: "충돌한 변경을 비교하고 보존할 내용 결정",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-save-conflict.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-save-conflict.tsx",
+    },{
+      path: "src/features/smlee/examples/block-notes.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-notes.tsx",
+    },{
+      path: "src/features/smlee/screens/block-notes.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-notes.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-save-conflict.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-notes","sample":"block-save-conflict","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-tasks": {
+    name: "demo-block-tasks",
+    description: "작업을 상태별로 옮기고 순서를 바꿔요. 키보드와 터치 양쪽에서 같은 결과를 얻어요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-tasks.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-tasks.tsx",
+    },{
+      path: "src/features/smlee/examples/block-tasks.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-tasks.tsx",
+    },{
+      path: "src/features/smlee/screens/block-tasks.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-tasks.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-tasks.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-tasks","sample":"block-tasks","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-kanban": {
+    name: "demo-kanban",
+    description: "상태별 작업 목록과 순서 관리",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-kanban.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/kanban.tsx",
+    },{
+      path: "src/features/smlee/examples/block-tasks.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-tasks.tsx",
+    },{
+      path: "src/features/smlee/screens/block-tasks.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-tasks.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-kanban.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-tasks","sample":"kanban","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-task-board": {
+    name: "demo-block-task-board",
+    description: "보드에서 작업의 상태와 위치 변경",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-task-board.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-task-board.tsx",
+    },{
+      path: "src/features/smlee/examples/block-tasks.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-tasks.tsx",
+    },{
+      path: "src/features/smlee/screens/block-tasks.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-tasks.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-task-board.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-tasks","sample":"block-task-board","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-analytics": {
+    name: "demo-block-analytics",
+    description: "기간을 바꿔 요약 지표와 추이를 비교해요. 모든 차트가 같은 기간을 가리키는지 확인해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-analytics.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-analytics.tsx",
+    },{
+      path: "src/features/smlee/examples/block-analytics.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-analytics.tsx",
+    },{
+      path: "src/features/smlee/screens/block-analytics.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-analytics.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-analytics.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-analytics","sample":"block-analytics","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-scenario-dashboard": {
+    name: "demo-scenario-dashboard",
+    description: "여러 지표로 프로젝트 현황 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-scenario-dashboard.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/scenario-dashboard.tsx",
+    },{
+      path: "src/features/smlee/examples/block-analytics.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-analytics.tsx",
+    },{
+      path: "src/features/smlee/screens/block-analytics.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-analytics.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-scenario-dashboard.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-analytics","sample":"scenario-dashboard","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-comparison": {
+    name: "demo-block-comparison",
+    description: "두 기간의 지표 차이 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-comparison.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-comparison.tsx",
+    },{
+      path: "src/features/smlee/examples/block-analytics.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-analytics.tsx",
+    },{
+      path: "src/features/smlee/screens/block-analytics.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-analytics.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-comparison.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-analytics","sample":"block-comparison","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-widget": {
+    name: "demo-widget",
+    description: "한 종류의 정보를 요약하고 상세로 이동",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-widget.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/widget.tsx",
+    },{
+      path: "src/features/smlee/examples/block-analytics.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-analytics.tsx",
+    },{
+      path: "src/features/smlee/screens/block-analytics.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-analytics.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-widget.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-analytics","sample":"widget","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-block-conversations": {
+    name: "demo-block-conversations",
+    description: "대화를 찾아 질문을 이어가요. 응답 도중 다른 대화로 옮겨도 내용이 섞이지 않아요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-block-conversations.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/block-conversations.tsx",
+    },{
+      path: "src/features/smlee/examples/block-conversations.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-conversations.tsx",
+    },{
+      path: "src/features/smlee/screens/block-conversations.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-conversations.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-block-conversations.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-conversations","sample":"block-conversations","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-scenario-assistant": {
+    name: "demo-scenario-assistant",
+    description: "대화 안에서 질문하고 응답 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-scenario-assistant.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/scenario-assistant.tsx",
+    },{
+      path: "src/features/smlee/examples/block-conversations.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-conversations.tsx",
+    },{
+      path: "src/features/smlee/screens/block-conversations.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-conversations.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-scenario-assistant.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-conversations","sample":"scenario-assistant","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-chat-conversation": {
+    name: "demo-chat-conversation",
+    description: "이어지는 메시지 읽기와 답변",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-chat-conversation.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/chat-conversation.tsx",
+    },{
+      path: "src/features/smlee/examples/block-conversations.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-conversations.tsx",
+    },{
+      path: "src/features/smlee/screens/block-conversations.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-conversations.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-chat-conversation.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-conversations","sample":"chat-conversation","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-chat-list-view": {
+    name: "demo-chat-list-view",
+    description: "대화 목록 탐색과 재개",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-chat-list-view.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/chat-list-view.tsx",
+    },{
+      path: "src/features/smlee/examples/block-conversations.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/block-conversations.tsx",
+    },{
+      path: "src/features/smlee/screens/block-conversations.tsx",
+      type: "registry:file",
+      target: "@features/smlee/screens/block-conversations.tsx",
+    },{
+      path: "src/features/smlee/screens/screens.css",
+      type: "registry:file",
+      target: "@features/smlee/screens/screens.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-chat-list-view.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["화면"],
+    meta: {"owner":"block-conversations","sample":"chat-list-view","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-typography": {
+    name: "demo-typography",
+    description: "제목, 값, 단축키와 긴 파일명을 한 화면에서 구분해요. 축약해도 전체 이름을 확인할 수 있어요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-typography.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/typography.tsx",
+    },{
+      path: "src/features/smlee/examples/typography.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/typography.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-typography.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["디자인 기준"],
+    meta: {"owner":"typography","sample":"typography","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-kbd": {
+    name: "demo-kbd",
+    description: "키 조합을 읽을 수 있는 형태로 표시",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-kbd.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/kbd.tsx",
+    },{
+      path: "src/features/smlee/examples/typography.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/typography.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-kbd.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["디자인 기준"],
+    meta: {"owner":"typography","sample":"kbd","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-middle-truncation": {
+    name: "demo-middle-truncation",
+    description: "긴 이름의 앞뒤를 남기고 전체 이름 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-middle-truncation.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/middle-truncation.tsx",
+    },{
+      path: "src/features/smlee/examples/typography.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/typography.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-middle-truncation.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["디자인 기준"],
+    meta: {"owner":"typography","sample":"middle-truncation","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-surface": {
+    name: "demo-surface",
+    description: "배경과 구분선으로 서로 다른 구역을 구별해요. 어두운 환경에서도 묶음의 경계가 남아요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-surface.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/surface.tsx",
+    },{
+      path: "src/features/smlee/examples/surface.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/surface.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-surface.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["디자인 기준"],
+    meta: {"owner":"surface","sample":"surface","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-separator": {
+    name: "demo-separator",
+    description: "인접한 내용의 경계 구분",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-separator.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/separator.tsx",
+    },{
+      path: "src/features/smlee/examples/surface.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/surface.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-separator.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["디자인 기준"],
+    meta: {"owner":"surface","sample":"separator","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-chevrons-up-down-icon": {
+    name: "demo-chevrons-up-down-icon",
+    description: "펼침 여부와 동작 방향을 기호로 읽어요. 기호가 바뀌어도 버튼 이름을 유지해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-chevrons-up-down-icon.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/chevrons-up-down-icon.tsx",
+    },{
+      path: "src/features/smlee/examples/chevrons-up-down-icon.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/chevrons-up-down-icon.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-chevrons-up-down-icon.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["디자인 기준"],
+    meta: {"owner":"chevrons-up-down-icon","sample":"chevrons-up-down-icon","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-icon-swap": {
+    name: "demo-icon-swap",
+    description: "상태 변화에 맞춘 기호 교체",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-icon-swap.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/icon-swap.tsx",
+    },{
+      path: "src/features/smlee/examples/chevrons-up-down-icon.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/chevrons-up-down-icon.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-icon-swap.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["디자인 기준"],
+    meta: {"owner":"chevrons-up-down-icon","sample":"icon-swap","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-text-flip": {
+    name: "demo-text-flip",
+    description: "바뀌는 문장을 처음부터 다시 읽어요. 동작을 줄이면 전체 문구를 즉시 제공해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-text-flip.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/text-flip.tsx",
+    },{
+      path: "src/features/smlee/examples/text-flip.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/text-flip.tsx",
+    },{
+      path: "src/features/smlee/examples/type-effects.css",
+      type: "registry:file",
+      target: "@features/smlee/examples/type-effects.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-text-flip.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["디자인 기준"],
+    meta: {"owner":"text-flip","sample":"text-flip","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-text-reveal": {
+    name: "demo-text-reveal",
+    description: "읽기 순서에 맞춘 문장 표시",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-text-reveal.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/text-reveal.tsx",
+    },{
+      path: "src/features/smlee/examples/text-flip.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/text-flip.tsx",
+    },{
+      path: "src/features/smlee/examples/type-effects.css",
+      type: "registry:file",
+      target: "@features/smlee/examples/type-effects.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-text-reveal.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["디자인 기준"],
+    meta: {"owner":"text-flip","sample":"text-reveal","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-text-typing": {
+    name: "demo-text-typing",
+    description: "글자 단위 표시와 전체 읽기",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-text-typing.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/text-typing.tsx",
+    },{
+      path: "src/features/smlee/examples/text-flip.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/text-flip.tsx",
+    },{
+      path: "src/features/smlee/examples/type-effects.css",
+      type: "registry:file",
+      target: "@features/smlee/examples/type-effects.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-text-typing.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["디자인 기준"],
+    meta: {"owner":"text-flip","sample":"text-typing","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-marquee": {
+    name: "demo-marquee",
+    description: "긴 문구의 이동, 정지와 정적 읽기",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-marquee.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/marquee.tsx",
+    },{
+      path: "src/features/smlee/examples/text-flip.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/text-flip.tsx",
+    },{
+      path: "src/features/smlee/examples/type-effects.css",
+      type: "registry:file",
+      target: "@features/smlee/examples/type-effects.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-marquee.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["디자인 기준"],
+    meta: {"owner":"text-flip","sample":"marquee","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-flip-card": {
+    name: "demo-flip-card",
+    description: "같은 대상의 두 면을 확인해요. 포인터 반응과 진동을 쓸 수 없어도 핵심 정보에 접근해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-flip-card.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/flip-card.tsx",
+    },{
+      path: "src/features/smlee/examples/flip-card.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/flip-card.tsx",
+    },{
+      path: "src/features/smlee/examples/surface-effects.css",
+      type: "registry:file",
+      target: "@features/smlee/examples/surface-effects.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-flip-card.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["디자인 기준"],
+    meta: {"owner":"flip-card","sample":"flip-card","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-holo-card": {
+    name: "demo-holo-card",
+    description: "시점 변화에 맞춘 표면 반응",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-holo-card.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/holo-card.tsx",
+    },{
+      path: "src/features/smlee/examples/flip-card.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/flip-card.tsx",
+    },{
+      path: "src/features/smlee/examples/surface-effects.css",
+      type: "registry:file",
+      target: "@features/smlee/examples/surface-effects.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-holo-card.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["디자인 기준"],
+    meta: {"owner":"flip-card","sample":"holo-card","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-dot-grid-spotlight": {
+    name: "demo-dot-grid-spotlight",
+    description: "가리키는 위치를 점의 밝기로 표시",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-dot-grid-spotlight.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/dot-grid-spotlight.tsx",
+    },{
+      path: "src/features/smlee/examples/flip-card.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/flip-card.tsx",
+    },{
+      path: "src/features/smlee/examples/surface-effects.css",
+      type: "registry:file",
+      target: "@features/smlee/examples/surface-effects.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-dot-grid-spotlight.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["디자인 기준"],
+    meta: {"owner":"flip-card","sample":"dot-grid-spotlight","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-haptic": {
+    name: "demo-haptic",
+    description: "지원 기기의 촉각 피드백과 대체 신호",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-haptic.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/haptic.tsx",
+    },{
+      path: "src/features/smlee/examples/flip-card.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/flip-card.tsx",
+    },{
+      path: "src/features/smlee/examples/surface-effects.css",
+      type: "registry:file",
+      target: "@features/smlee/examples/surface-effects.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-haptic.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["디자인 기준"],
+    meta: {"owner":"flip-card","sample":"haptic","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-scroll-header": {
+    name: "demo-scroll-header",
+    description: "긴 글에서 읽는 위치를 확인하고 다른 제목으로 이동해요. 고정된 영역이 제목을 가리지 않아요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-scroll-header.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/scroll-header.tsx",
+    },{
+      path: "src/features/smlee/examples/scroll-header.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/scroll-header.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-scroll-header.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["디자인 기준"],
+    meta: {"owner":"scroll-header","sample":"scroll-header","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-floating-toc": {
+    name: "demo-floating-toc",
+    description: "제목으로 이동하고 읽는 구간 확인",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-floating-toc.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/floating-toc.tsx",
+    },{
+      path: "src/features/smlee/examples/scroll-header.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/scroll-header.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-floating-toc.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["디자인 기준"],
+    meta: {"owner":"scroll-header","sample":"floating-toc","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-scroll-reveal": {
+    name: "demo-scroll-reveal",
+    description: "보이는 범위에 들어온 항목 표시",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-scroll-reveal.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/scroll-reveal.tsx",
+    },{
+      path: "src/features/smlee/examples/scroll-header.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/scroll-header.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-scroll-reveal.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["디자인 기준"],
+    meta: {"owner":"scroll-header","sample":"scroll-reveal","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-scroll-shadow": {
+    name: "demo-scroll-shadow",
+    description: "더 읽을 수 있는 방향을 경계에 표시",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-scroll-shadow.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/scroll-shadow.tsx",
+    },{
+      path: "src/features/smlee/examples/scroll-header.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/scroll-header.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-scroll-shadow.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["디자인 기준"],
+    meta: {"owner":"scroll-header","sample":"scroll-shadow","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-scenario-account": {
+    name: "demo-scenario-account",
+    description: "암호를 표시하고 숨긴 후 가입과 로그인 사이를 이동해요. 비밀 값이 다른 폼으로 넘어가지 않아야 해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-scenario-account.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/scenario-account.tsx",
+    },{
+      path: "src/features/smlee/examples/scenario-account.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/scenario-account.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-scenario-account.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["검증 시나리오"],
+    meta: {"owner":"scenario-account","sample":"scenario-account","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-scenario-preferences": {
+    name: "demo-scenario-preferences",
+    description: "알림 설정을 바꾸고 저장 전에 닫아요. 취소한 값과 확정한 값을 구별해야 해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-scenario-preferences.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/scenario-preferences.tsx",
+    },{
+      path: "src/features/smlee/examples/scenario-preferences.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/scenario-preferences.tsx",
+    },{
+      path: "src/features/smlee/examples/check.css",
+      type: "registry:file",
+      target: "@features/smlee/examples/check.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-scenario-preferences.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["검증 시나리오"],
+    meta: {"owner":"scenario-preferences","sample":"scenario-preferences","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-scenario-save": {
+    name: "demo-scenario-save",
+    description: "저장 중 재입력, 실패와 재시도를 차례로 검증해요. 초안이 유지되고 마지막 한 번만 반영돼야 해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-scenario-save.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/scenario-save.tsx",
+    },{
+      path: "src/features/smlee/examples/scenario-save.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/scenario-save.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-scenario-save.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["검증 시나리오"],
+    meta: {"owner":"scenario-save","sample":"scenario-save","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-scenario-motion": {
+    name: "demo-scenario-motion",
+    description: "재생 도중 동작 줄이기를 켜요. 이동이 끝나도 읽던 내용과 키보드 초점을 잃지 않아야 해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-scenario-motion.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/scenario-motion.tsx",
+    },{
+      path: "src/features/smlee/examples/scenario-motion.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/scenario-motion.tsx",
+    },{
+      path: "src/features/smlee/examples/check.css",
+      type: "registry:file",
+      target: "@features/smlee/examples/check.css",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-scenario-motion.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["검증 시나리오"],
+    meta: {"owner":"scenario-motion","sample":"scenario-motion","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
+  },
+  "demo-scenario-feedback": {
+    name: "demo-scenario-feedback",
+    description: "대기 중인 작업을 중단하고 다시 실행해요. 오래된 결과가 뒤늦게 나타나거나 중복 안내되지 않아야 해요.",
+    type: "registry:block",
+    files: [{
+      path: "src/registry/transformed/smlee/demo-scenario-feedback.tsx",
+      type: "registry:file",
+      target: "@features/smlee/demos/scenario-feedback.tsx",
+    },{
+      path: "src/features/smlee/examples/scenario-feedback.tsx",
+      type: "registry:file",
+      target: "@features/smlee/examples/scenario-feedback.tsx",
+    }],
+    component: React.lazy(async () => {
+      const mod = await import("@/registry/transformed/smlee/demo-scenario-feedback.tsx")
+      const exportName = Object.keys(mod).find(key => typeof mod[key] === 'function' || typeof mod[key] === 'object') || item.name
+      return { default: mod.default || mod[exportName] }
+    }),
+    categories: ["검증 시나리오"],
+    meta: {"owner":"scenario-feedback","sample":"scenario-feedback","installation":"Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."},
   },
 }

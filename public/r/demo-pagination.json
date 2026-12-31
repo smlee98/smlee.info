@@ -3,310 +3,35 @@
   "name": "demo-pagination",
   "title": "Pagination",
   "author": "smlee98 <https://smlee.info>",
+  "description": "목록의 원하는 페이지로 이동하고 마지막 위치를 확인해요.",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/pagination.json"
+    "https://smlee.info/r/smlee-pagination.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/pagination.tsx",
-      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\n\nimport {\n  Pagination,\n  PaginationContent,\n  PaginationEllipsis,\n  PaginationItem,\n  PaginationLink,\n  PaginationNext,\n  PaginationPrevious,\n} from \"@/components/ui/pagination\"\n\nconst guides = [\n  \"시작하기\",\n  \"첫 화면\",\n  \"색상 선택\",\n  \"팀 초대\",\n  \"프로필 편집\",\n  \"폴더 만들기\",\n  \"공유하기\",\n  \"접근 권한\",\n  \"내보내기\",\n  \"작업 내역\",\n  \"알림 설정\",\n  \"도움말\",\n  \"검색어 사용\",\n  \"분류하기\",\n  \"정렬 순서\",\n  \"단축키\",\n  \"저장과 복구\",\n  \"보관함\",\n  \"문서 작성\",\n  \"사진 추가\",\n  \"링크 공유\",\n  \"버전 비교\",\n  \"변경 제안\",\n  \"검토 요청\",\n  \"자동 저장\",\n  \"오프라인 편집\",\n  \"작업 기록\",\n  \"댓글 달기\",\n  \"멘션하기\",\n  \"팀과 공유\",\n  \"일정 등록\",\n  \"기간 선택\",\n  \"주간 요약\",\n  \"자료 보관\",\n  \"연결 해제\",\n  \"문의하기\",\n]\nconst size = 3\nconst last = Math.ceil(guides.length / size)\nfunction pageNumbers(current: number) {\n  if (current <= 3) return [1, 2, 3, 4, 5, null, last]\n  if (current >= last - 2)\n    return [1, null, last - 4, last - 3, last - 2, last - 1, last]\n  return [1, null, current - 1, current, current + 1, null, last]\n}\nexport default function Example() {\n  const id = useId()\n  const [page, setPage] = useState(1)\n  const link = (value: number) => ({\n    href: \"#\" + id,\n    onClick: (e: React.MouseEvent) => {\n      e.preventDefault()\n      setPage(Math.max(1, Math.min(last, value)))\n    },\n  })\n  return (\n    <div className=\"flex w-full max-w-80 flex-col items-center gap-3 tabular-nums\">\n      <div className=\"flex w-full items-center gap-2\">\n        <strong className=\"text-lg\">사용 가이드</strong>\n        <span className=\"h-1 flex-1 rounded-full bg-muted\">\n          <span\n            className=\"block h-full rounded-full bg-(--ui-action,var(--primary))\"\n            style={{ width: (page / last) * 100 + \"%\" }}\n          />\n        </span>\n      </div>\n      <ul id={id} className=\"grid w-full gap-0 px-2 text-[15px]\">\n        {guides.slice((page - 1) * size, page * size).map((item, i) => (\n          <li key={item} className=\"flex items-center gap-3 border-b py-2\">\n            <span className=\"text-xs text-muted-foreground tabular-nums\">\n              {String((page - 1) * size + i + 1).padStart(2, \"0\")}\n            </span>\n            {item}\n          </li>\n        ))}\n      </ul>\n      <Pagination>\n        <PaginationContent className=\"grid w-full grid-cols-9 gap-0 [&_a]:h-11 [&_a]:w-full [&_a]:p-0 [&_a]:text-[13px] [&_a]:focus-visible:-outline-offset-2\">\n          <PaginationItem>\n            <PaginationPrevious\n              {...link(page - 1)}\n              aria-disabled={page === 1}\n              tabIndex={page === 1 ? -1 : 0}\n            />\n          </PaginationItem>\n          {pageNumbers(page).map((i, index) => (\n            <PaginationItem key={i ?? \"gap-\" + index}>\n              {i === null ? (\n                <PaginationEllipsis className=\"grid h-10 w-full place-items-center text-muted-foreground\" />\n              ) : (\n                <PaginationLink {...link(i)} isActive={page === i}>\n                  {i}\n                </PaginationLink>\n              )}\n            </PaginationItem>\n          ))}\n          <PaginationItem>\n            <PaginationNext\n              {...link(page + 1)}\n              aria-disabled={page === last}\n              tabIndex={page === last ? -1 : 0}\n            />\n          </PaginationItem>\n        </PaginationContent>\n      </Pagination>\n      <span className=\"text-[13px] text-muted-foreground\" role=\"status\">\n        {page} / {last} 페이지\n      </span>\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/pagination.tsx"
+      "path": "src/registry/transformed/smlee/demo-pagination.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/pagination\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"pagination\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/pagination.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/pagination.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Pagination } from \"@/features/smlee/components/pagination\"\n\nexport default function Example() {\n  const [page, setPage] = useState(9)\n  return (\n    <div className=\"smlee-pagination-interviews\">\n      <strong>동네 예술가 인터뷰</strong>\n      <div aria-live=\"polite\">\n        {[\"작업실의 아침\", \"도구를 고르는 기준\", \"다음 작품을 기다리며\"].map(\n          (title, i) => (\n            <p key={title}>\n              {(page - 1) * 3 + i + 1}편 {title}\n            </p>\n          )\n        )}\n      </div>\n      <Pagination page={page} pageCount={12} onChange={setPage} />\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/pagination.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/ui/pagination",
-        "name": "Pagination",
-        "props": []
-      },
-      {
-        "path": "@/components/ui/pagination",
-        "name": "PaginationContent",
-        "props": [
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/ui/pagination",
-        "name": "PaginationItem",
-        "props": [
-          "key"
-        ]
-      },
-      {
-        "path": "@/components/ui/pagination",
-        "name": "PaginationPrevious",
-        "props": [
-          "aria-disabled",
-          "tabIndex"
-        ]
-      },
-      {
-        "path": "@/components/ui/pagination",
-        "name": "PaginationEllipsis",
-        "props": [
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/ui/pagination",
-        "name": "PaginationLink",
-        "props": [
-          "isActive"
-        ]
-      },
-      {
-        "path": "@/components/ui/pagination",
-        "name": "PaginationNext",
-        "props": [
-          "aria-disabled",
-          "tabIndex"
-        ]
-      }
-    ],
-    "api": [
-      {
-        "name": "Pagination",
-        "path": "@/components/ui/pagination",
-        "fields": [
-          {
-            "name": "ref",
-            "type": "Ref<HTMLElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "PaginationContent",
-        "path": "@/components/ui/pagination",
-        "fields": [
-          {
-            "name": "ref",
-            "type": "Ref<HTMLUListElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLUListElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "PaginationItem",
-        "path": "@/components/ui/pagination",
-        "fields": [
-          {
-            "name": "ref",
-            "type": "Ref<HTMLLIElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLLIElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "PaginationPrevious",
-        "path": "@/components/ui/pagination",
-        "fields": [
-          {
-            "name": "tabIndex",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "isActive",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLAnchorElement>",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLAnchorElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "PaginationEllipsis",
-        "path": "@/components/ui/pagination",
-        "fields": [
-          {
-            "name": "ref",
-            "type": "Ref<HTMLSpanElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLSpanElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "PaginationLink",
-        "path": "@/components/ui/pagination",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"icon\""
-          },
-          {
-            "name": "isActive",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLAnchorElement>",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLAnchorElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "PaginationNext",
-        "path": "@/components/ui/pagination",
-        "fields": [
-          {
-            "name": "tabIndex",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "isActive",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLAnchorElement>",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLAnchorElement>",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "pagination",
+    "sample": "pagination",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/pagination",
+  "categories": [
+    "시간과 이동"
+  ],
   "type": "registry:block"
 }

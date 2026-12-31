@@ -3,172 +3,35 @@
   "name": "demo-input-otp",
   "title": "InputOTP",
   "author": "smlee98 <https://smlee.info>",
+  "description": "받은 인증번호를 한 번에 입력하고 잘못된 자리를 고쳐요.",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/input-otp.json"
+    "https://smlee.info/r/smlee-input-otp.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/input-otp.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\n\nimport { InputOTP } from \"@/components/ui/input-otp\"\n\nexport default function Example({\n  length = 6,\n  disabled = false,\n}: { length?: 6 | 4; disabled?: boolean } = {}) {\n  const [code, setCode] = useState(\"\")\n  const [left, setLeft] = useState(180)\n  useEffect(() => {\n    if (disabled || left === 0) return\n    const t = setTimeout(() => setLeft(left - 1), 1000)\n    return () => clearTimeout(t)\n  }, [disabled, left])\n  return (\n    <div className=\"grid gap-2 text-[15px]\">\n      <div className=\"flex gap-1\" aria-hidden>\n        {Array.from({ length }, (_, i) => (\n          <span\n            key={i}\n            className=\"h-1 flex-1 rounded-full\"\n            style={{\n              background:\n                i < code.length\n                  ? \"var(--ui-action,var(--primary))\"\n                  : \"var(--muted)\",\n            }}\n          />\n        ))}\n      </div>\n      <label className=\"grid gap-2\">\n        {code.length === length ? \"인증 코드 입력 완료\" : \"인증 코드\"}\n        <InputOTP\n          aria-label={length + \"자리 인증 코드\"}\n          disabled={disabled || !left}\n          className=\"[&_[data-slot=input-otp-slot]]:h-11 [&_[data-slot=input-otp-slot]]:text-lg\"\n          value={code.slice(0, length)}\n          onChange={setCode}\n          maxLength={length}\n          name=\"code\"\n          placeholder={\"0\".repeat(length)}\n          pattern={\"[0-9]{\" + length + \"}\"}\n        />\n      </label>\n      <div className=\"flex items-center justify-between text-[13px] text-muted-foreground\">\n        <span className=\"tabular-nums\">\n          {left\n            ? Math.floor(left / 60) +\n              \":\" +\n              String(left % 60).padStart(2, \"0\") +\n              \" 남음\"\n            : \"인증 코드가 만료됐어요.\"}\n        </span>\n        <button\n          type=\"button\"\n          className=\"min-h-11 font-medium text-foreground\"\n          onClick={() => {\n            setLeft(180)\n            setCode(\"\")\n          }}\n          disabled={disabled}\n        >\n          다시 받기\n        </button>\n      </div>\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/input-otp.tsx"
+      "path": "src/registry/transformed/smlee/demo-input-otp.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/input-otp\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"input-otp\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/input-otp.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/input-otp.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { InputOTP } from \"@/features/smlee/components/input-otp\"\n\nexport default function Example() {\n  const [value, setValue] = useState(\"\"),\n    [error, setError] = useState(\"\"),\n    [passed, setPassed] = useState(false)\n  return (\n    <div className=\"smlee-input-otp-entry\">\n      <strong>공방 출입 확인</strong>\n      <p>\n        임시 출입 코드 <b>031 678</b>을 입력해 주세요.\n      </p>\n      <InputOTP\n        value={value}\n        length={6}\n        error={error}\n        onChange={(code) => {\n          setValue(code)\n          setError(\"\")\n          setPassed(false)\n        }}\n        onComplete={(code) => {\n          if (code === \"031678\") setPassed(true)\n          else setError(\"코드가 달라요. 마지막 자리까지 확인해 주세요.\")\n        }}\n      />\n      {passed && (\n        <output>오후 2시 예약을 확인했어요. 2층 작업실로 오세요.</output>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/input-otp.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/ui/input-otp",
-        "name": "InputOTP",
-        "props": [
-          "aria-label",
-          "disabled",
-          "className",
-          "value",
-          "onChange",
-          "maxLength",
-          "name",
-          "placeholder",
-          "pattern"
-        ]
-      }
-    ],
-    "api": [
-      {
-        "name": "InputOTP",
-        "path": "@/components/ui/input-otp",
-        "fields": [
-          {
-            "name": "inputMode",
-            "type": "\"search\" | \"text\" | \"none\" | \"tel\" | \"url\" | \"email\" | \"numeric\" | \"decimal\"",
-            "optional": true,
-            "defaultValue": "\"numeric\""
-          },
-          {
-            "name": "maxLength",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "6"
-          },
-          {
-            "name": "defaultValue",
-            "type": "string",
-            "optional": true,
-            "defaultValue": "\"\""
-          },
-          {
-            "name": "pattern",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "size",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "defaultChecked",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onPaste",
-            "type": "ClipboardEventHandler<HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "name",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "multiple",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "checked",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "min",
-            "type": "string | number",
-            "optional": true
-          },
-          {
-            "name": "max",
-            "type": "string | number",
-            "optional": true
-          },
-          {
-            "name": "placeholder",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "readOnly",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "required",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "step",
-            "type": "string | number",
-            "optional": true
-          },
-          {
-            "name": "value",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onChange",
-            "type": "((value: string) => void)",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "HTMLInputTypeAttribute",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "input-otp",
+    "sample": "input-otp",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/input-otp",
+  "categories": [
+    "입력과 편집"
+  ],
   "type": "registry:block"
 }

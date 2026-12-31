@@ -1,0 +1,52 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-payment-methods",
+  "title": "결제 수단",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "다음 결제에 사용할 기본 수단을 지정하고 예전 카드를 삭제해요.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-modal.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-payment-methods/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { CreditCard } from \"lucide-react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { Dialog } from \"@/features/smlee/components/modal\"\n\nimport type { PaymentMethodsFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function PaymentMethodsFlow({\n  cards,\n  onPrimary,\n  onRemove,\n}: PaymentMethodsFlowProps) {\n  const [target, setTarget] = useState(\"\")\n  const [pending, setPending] = useState(\"\")\n  const [feedback, setFeedback] = useState(\"\")\n  const selected = cards.find((c) => c.id === target && !c.primary)\n  async function change(id: string) {\n    if (pending) return\n    setPending(id)\n    setFeedback(\"\")\n    try {\n      await onPrimary(id)\n    } catch {\n      setFeedback(\"기본 결제 수단을 바꾸지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      setPending(\"\")\n    }\n  }\n  return (\n    <section className=\"smlee-block-payment-methods\">\n      <h2>결제 수단</h2>\n      {cards.map((card) => (\n        <div\n          className=\"smlee-block-payment-methods-card\"\n          key={card.id}\n          data-primary={card.primary}\n        >\n          <div className=\"smlee-block-payment-methods-name\">\n            <CreditCard aria-hidden size={24} />\n            <div>\n              <h3>\n                {card.brand} · {card.lastFour.slice(-4)}\n              </h3>\n              <p className=\"smlee-caption\">\n                {card.primary\n                  ? \"기본 카드 · 다른 카드를 기본으로 지정하면 삭제할 수 있어요.\"\n                  : \"등록된 카드\"}\n              </p>\n            </div>\n          </div>\n          {!card.primary && (\n            <div className=\"smlee-row\">\n              <ActionButton\n                variant=\"secondary\"\n                disabled={!!pending}\n                onClick={() => void change(card.id)}\n              >\n                기본으로 지정\n              </ActionButton>\n              <ActionButton\n                variant=\"plain\"\n                className=\"smlee-block-payment-methods-remove\"\n                disabled={!!pending}\n                onClick={() => setTarget(card.id)}\n              >\n                삭제\n              </ActionButton>\n            </div>\n          )}\n        </div>\n      ))}\n      {!cards.length && <p>등록된 결제 수단이 없어요.</p>}\n      {feedback && (\n        <p role=\"alert\" className=\"smlee-error\">\n          {feedback}\n        </p>\n      )}\n      {selected && (\n        <Dialog\n          open\n          destructive\n          title=\"이 카드를 삭제할까요?\"\n          onClose={() => setTarget(\"\")}\n          onConfirm={async () => {\n            await onRemove(selected.id)\n            setTarget(\"\")\n          }}\n        >\n          <p>\n            {selected.brand} · 끝 번호 {selected.lastFour.slice(-4)}\n          </p>\n        </Dialog>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-payment-methods/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-payment-methods/props.ts",
+      "content": "export type PaymentMethodsFlowProps = {\n  cards: { id: string; brand: string; lastFour: string; primary: boolean }[]\n  onPrimary: (id: string) => Promise<void>\n  onRemove: (id: string) => Promise<void>\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-payment-methods/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-payment-methods/style.css",
+      "content": ".smlee-block-payment-methods {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-payment-methods :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-payment-methods :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-payment-methods :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-payment-methods) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-payment-methods\n  :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-payment-methods) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-payment-methods\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-payment-methods-card {\n  display: grid;\n  gap: var(--smlee-space-inline);\n  min-height: var(--smlee-row-roomy);\n  align-items: center;\n  border-bottom: 1px solid var(--smlee-border-divide);\n  padding: var(--smlee-space-inset) 0;\n}\n.smlee-block-payment-methods-name {\n  display: flex;\n  align-items: center;\n  gap: var(--smlee-space-inset);\n}\n.smlee-block-payment-methods-name svg {\n  flex-shrink: 0;\n  color: var(--smlee-text-secondary);\n}\n.smlee-block-payment-methods-card[data-primary=\"true\"] svg,\n.smlee-block-payment-methods-card[data-primary=\"true\"] p {\n  color: var(--smlee-action-primary);\n}\n.smlee-block-payment-methods-remove {\n  border: 0;\n  background: transparent;\n  color: var(--smlee-text-secondary);\n  padding-inline: var(--smlee-space-inline);\n}\n@container (width >= 790px) {\n  .smlee-block-payment-methods-card {\n    grid-template-columns: 1fr auto;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-payment-methods/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-payment-methods/index.ts",
+      "content": "export { PaymentMethodsFlow } from \"./view\"\nexport type { PaymentMethodsFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-payment-methods/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-payment-methods",
+    "sample": "block-payment-methods",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "PaymentMethodsFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/payment-methods",
+  "categories": [
+    "요금과 지원"
+  ],
+  "type": "registry:block"
+}

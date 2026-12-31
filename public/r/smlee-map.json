@@ -1,0 +1,57 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-map",
+  "title": "Map",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "장소의 위치와 방문 정보를 함께 확인해요.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/map/source.tsx",
+      "content": "// Adapted from src/components/ui/radio-group.tsx\n\"use client\"\n\nimport type { ComponentProps } from \"react\"\nimport { RadioGroup as Primitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\nimport { ActionButton as Action } from \"@/features/smlee/components/button\"\n\nimport type { MapProps } from \"./props\"\nimport { NativeSelect, NativeSelectOption } from \"./region\"\n\nimport \"./style.css\"\n\nexport function RadioGroup({\n  className,\n  ...props\n}: ComponentProps<typeof Primitive.Root>) {\n  return (\n    <Primitive.Root\n      data-slot=\"radio-group\"\n      className={cn(\"smlee-map-area\", className)}\n      {...props}\n    />\n  )\n}\nexport function RadioGroupItem({\n  className,\n  children,\n  ...props\n}: ComponentProps<typeof Primitive.Item>) {\n  return (\n    <Primitive.Item\n      {...props}\n      data-slot=\"radio-group-item\"\n      className={cn(\"smlee-map-pin\", className)}\n    >\n      <Primitive.Indicator>{children}</Primitive.Indicator>\n    </Primitive.Item>\n  )\n}\n\nexport function Map({\n  places,\n  region,\n  selected,\n  onSelect,\n  onRegion,\n  regions,\n}: MapProps) {\n  return (\n    <div className=\"smlee-map\">\n      <NativeSelect\n        className=\"smlee-input\"\n        aria-label=\"지역\"\n        value={region}\n        onChange={(e) => onRegion(e.target.value)}\n      >\n        {regions.map((x) => (\n          <NativeSelectOption key={x}>{x}</NativeSelectOption>\n        ))}\n      </NativeSelect>\n      <RadioGroup\n        value={selected ?? \"\"}\n        onValueChange={onSelect}\n        aria-label=\"지도에서 장소 선택\"\n      >\n        <svg viewBox=\"0 0 300 220\" aria-hidden=\"true\">\n          <path\n            d=\"M0 140 Q120 180 150 90 T300 40\"\n            stroke=\"var(--smlee-border-input)\"\n            strokeWidth=\"20\"\n            fill=\"none\"\n          />\n          <path\n            d=\"M60 0 Q130 120 240 220\"\n            stroke=\"var(--smlee-surface-base)\"\n            strokeWidth=\"13\"\n            fill=\"none\"\n          />\n        </svg>\n        {places.map((p) => (\n          <RadioGroupItem\n            value={p.id}\n            key={p.id}\n            aria-label={p.name}\n            style={{ left: p.x + \"%\", top: p.y + \"%\" }}\n          >\n            {p.name}\n          </RadioGroupItem>\n        ))}\n      </RadioGroup>\n      <div className=\"smlee-stack\">\n        {places.map((p) => (\n          <Action\n            key={p.id}\n            variant=\"secondary\"\n            aria-pressed={p.id === selected}\n            onClick={() => onSelect(p.id)}\n          >\n            {p.name}\n          </Action>\n        ))}\n        {!places.length && \"다른 지역을 골라 주세요.\"}\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/map/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/map/props.ts",
+      "content": "export type MapProps = {\n  places: { id: string; name: string; x: number; y: number }[]\n  region: string\n  selected?: string\n  onSelect: (id: string) => void\n  onRegion: (id: string) => void\n  regions: string[]\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/map/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/map/region.tsx",
+      "content": "// Adapted from src/components/ui/native-select.tsx\nimport type { ComponentProps } from \"react\"\n\nexport function NativeSelect({\n  className,\n  children,\n  ...props\n}: ComponentProps<\"select\">) {\n  return (\n    <select data-slot=\"native-select\" className={className} {...props}>\n      {children}\n    </select>\n  )\n}\nexport function NativeSelectOption(props: ComponentProps<\"option\">) {\n  return <option {...props} />\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/map/region.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/map/style.css",
+      "content": ".smlee-map {\n  display: grid;\n  grid-template-columns: 2fr 1fr;\n  gap: 14px;\n}\n.smlee-map select {\n  grid-column: 1/-1;\n}\n.smlee-map-area {\n  position: relative;\n  background: var(--smlee-surface-quiet);\n  min-height: 240px;\n  overflow: hidden;\n  border-radius: 14px;\n}\n.smlee-map-area svg {\n  width: 100%;\n  height: 100%;\n}\n.smlee-map-area button {\n  position: absolute;\n  transform: translate(-50%, -50%);\n  border: none;\n  background: none;\n  min-height: 48px;\n  min-width: 48px;\n}\n.smlee-map-pin:not([aria-checked=\"true\"])::after {\n  content: \"\";\n  display: block;\n  margin: auto;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  border: 3px solid var(--smlee-surface-base);\n  background: var(--smlee-action-primary);\n  box-shadow: 0 1px 4px rgb(12 37 68 / 0.22);\n}\n.smlee-map-pin[aria-checked=\"true\"] span {\n  display: block;\n  min-height: 16px;\n  min-width: 16px;\n  background: var(--smlee-action-primary);\n  border-radius: 14px;\n  color: var(--smlee-action-on-primary);\n  padding: 6px 12px;\n  font-size: 14px;\n  font-weight: 660;\n  margin: auto;\n}\n.smlee-map button[aria-pressed=\"true\"] {\n  color: var(--smlee-action-primary);\n  background: var(--smlee-action-selected);\n  border-radius: 14px;\n}\n@container (width<480px) {\n  .smlee-map {\n    grid-template-columns: 1fr;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/map/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/map/index.ts",
+      "content": "export { Map } from \"./source\"\nexport type { MapProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/map/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "map",
+    "sample": "map",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Map"
+  },
+  "docs": "https://smlee.info/components/view/map",
+  "categories": [
+    "콘텐츠와 도구"
+  ],
+  "type": "registry:component"
+}

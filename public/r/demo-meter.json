@@ -3,233 +3,36 @@
   "name": "demo-meter",
   "title": "Meter",
   "author": "smlee98 <https://smlee.info>",
+  "description": "남은 양과 초과량을 확인해요.",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/progress.json",
-    "https://smlee.info/r/sml-button.json"
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-meter.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/meter.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Meter } from \"@/components/ui/progress\"\nimport { Button } from \"@/components/sml/button\"\n\nexport default function Example() {\n  const [used, setUsed] = useState(6)\n  const remaining = 10 - used\n  const balance =\n    remaining < 0\n      ? -remaining + \"GB 초과\"\n      : remaining === 0\n        ? \"한도 도달\"\n        : remaining + \"GB 남음\"\n  return (\n    <div className=\"grid w-full max-w-72 gap-3 text-sm\">\n      <span className=\"flex justify-between\">\n        <strong className=\"text-lg\">저장 공간</strong>\n        <span className=\"text-muted-foreground tabular-nums\">\n          <strong className=\"text-3xl text-foreground\">{used}</strong> / 10GB\n        </span>\n      </span>\n      <div className=\"relative grid gap-1\">\n        <Meter\n          min={0}\n          max={10}\n          low={7}\n          high={9}\n          optimum={1}\n          value={Math.min(10, used)}\n          className=\"h-3\"\n          aria-label=\"저장 공간\"\n          aria-valuetext={`10GB 중 ${used}GB 사용, ${balance}`}\n        />\n        <div className=\"flex justify-between text-[13px] text-muted-foreground\">\n          <span>0GB</span>\n          <span>한도 10GB</span>\n        </div>\n      </div>\n      <div className=\"mt-1 flex items-center justify-between gap-2\">\n        <span\n          className={\n            remaining <= 0\n              ? \"text-[13px] font-medium text-[var(--ui-error-text,var(--destructive))]\"\n              : remaining <= 2\n                ? \"text-[13px] font-medium text-amber-800 dark:text-amber-300\"\n                : \"text-xs text-muted-foreground\"\n          }\n        >\n          {balance}\n        </span>\n        <Button\n          variant=\"secondary\"\n\n          onClick={() => setUsed(used > 10 ? 6 : used + 2)}\n        >\n          {used > 10 ? \"초기화\" : \"2GB 추가\"}\n        </Button>\n      </div>\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/meter.tsx"
+      "path": "src/registry/transformed/smlee/demo-meter.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/meter\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"meter\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/meter.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/meter.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { Meter } from \"@/features/smlee/components/meter\"\n\nexport default function Example() {\n  const [v, set] = useState(52)\n  return (\n    <div className=\"smlee-stack\">\n      <Meter label=\"녹음 시간\" limit={60} value={v} unit=\"분\" />\n      <div className=\"smlee-row\">\n        <ActionButton onClick={() => set(v + 12)}>12분 추가</ActionButton>\n        <ActionButton variant=\"secondary\" onClick={() => set(0)}>\n          초기화\n        </ActionButton>\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/meter.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/ui/progress",
-        "name": "Meter",
-        "props": [
-          "min",
-          "max",
-          "low",
-          "high",
-          "optimum",
-          "value",
-          "className",
-          "aria-label",
-          "aria-valuetext"
-        ]
-      },
-      {
-        "path": "@/components/sml/button",
-        "name": "Button",
-        "props": [
-          "variant",
-          "onClick"
-        ]
-      },
-      {
-        "path": "@/components/ui/lab-feedback",
-        "name": "LoadingDots",
-        "props": [
-          "className"
-        ]
-      }
-    ],
-    "implementation": "sml-button",
-    "api": [
-      {
-        "name": "Meter",
-        "path": "@/components/ui/progress",
-        "fields": [
-          {
-            "name": "high",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "low",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "max",
-            "type": "string | number",
-            "optional": true
-          },
-          {
-            "name": "min",
-            "type": "string | number",
-            "optional": true
-          },
-          {
-            "name": "optimum",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "value",
-            "type": "string | number | readonly string[]",
-            "optional": true
-          },
-          {
-            "name": "defaultChecked",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "defaultValue",
-            "type": "string | number | readonly string[]",
-            "optional": true
-          },
-          {
-            "name": "onChange",
-            "type": "ChangeEventHandler<HTMLMeterElement, Element>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLMeterElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLMeterElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Button",
-        "path": "@/components/sml/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "LoadingDots",
-        "path": "@/components/ui/lab-feedback",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"inline\" | \"display\"",
-            "optional": true,
-            "defaultValue": "\"inline\""
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "meter",
+    "sample": "meter",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/meter",
+  "categories": [
+    "오버레이와 피드백"
+  ],
   "type": "registry:block"
 }

@@ -3,358 +3,38 @@
   "name": "demo-stepper",
   "title": "Stepper",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "description": "여러 단계의 진행 상태를 보고 이전 입력을 수정해요.",
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/input.json",
-    "https://smlee.info/r/stepper.json"
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-fieldset.json",
+    "https://smlee.info/r/smlee-input.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-stepper.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/stepper.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { ArrowRight, RotateCcw } from \"lucide-react\"\n\nimport { Button } from \"@/components/ui/button\"\nimport { Input } from \"@/components/ui/input\"\nimport { Stepper } from \"@/components/ui/stepper\"\n\nconst steps = [\n  { label: \"정보 입력\", hint: \"팀 이름과 사용할 주소를 입력해요.\" },\n  { label: \"검토\", hint: \"팀을 만들기 전에 입력한 내용을 확인해요.\" },\n  { label: \"완료\", hint: \"이제 팀에 멤버를 초대할 수 있어요.\" },\n]\n\nexport default function Example() {\n  const [step, setStep] = useState(\"0\")\n  const [name, setName] = useState(\"작업실\")\n  const [address, setAddress] = useState(\"studio\")\n  const validAddress = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(address)\n  const valid = name.trim() !== \"\" && validAddress\n  const index = Number(step)\n  const done = index === steps.length - 1\n  return (\n    <div className=\"grid w-full max-w-68 gap-3\">\n      <h3 className=\"text-lg font-semibold\">팀 만들기</h3>\n      <Stepper\n        aria-label=\"등록 단계\"\n        className=\"[&_li:has(svg)]:after:bg-(--ui-action,var(--primary)) [&_li:not(:last-child)]:after:absolute [&_li:not(:last-child)]:after:top-5 [&_li:not(:last-child)]:after:left-[calc(50%+19px)] [&_li:not(:last-child)]:after:h-0.5 [&_li:not(:last-child)]:after:w-[calc(100%-32px)] [&_li:not(:last-child)]:after:bg-border\"\n        value={step}\n        onValueChange={setStep}\n        steps={steps.map(({ label }, i) => ({\n          id: String(i),\n          label,\n          status: i < index ? \"complete\" : undefined,\n          disabled: i > index + 1 || (i > 0 && !valid),\n        }))}\n      />\n      {index === 0 ? (\n        <div className=\"grid gap-2 text-[14px] font-medium [&_input]:h-11\">\n          <label className=\"grid gap-1\">\n            팀 이름\n            <Input\n              value={name}\n              maxLength={32}\n              aria-invalid={!name.trim() || undefined}\n              onChange={(event) => setName(event.target.value)}\n            />\n          </label>\n          <label className=\"grid gap-1\">\n            팀 주소\n            <Input\n              value={address}\n              maxLength={32}\n              spellCheck={false}\n              autoCapitalize=\"off\"\n              aria-invalid={!validAddress || undefined}\n              onChange={(event) => setAddress(event.target.value)}\n            />\n          </label>\n        </div>\n      ) : (\n        <div className=\"grid gap-1 rounded-xl bg-muted/55 p-3 wrap-anywhere\">\n          <div className=\"flex items-center gap-2\">\n            <span className=\"grid size-10 place-items-center rounded-xl bg-(--ui-action,var(--primary)) text-(--ui-action-fg,var(--primary-foreground))\">\n              {name.trim().slice(0, 1)}\n            </span>\n            <strong className=\"text-lg font-semibold\">{name.trim()}</strong>\n          </div>\n          <span className=\"text-xs text-muted-foreground\">/{address}</span>\n        </div>\n      )}\n      {done && (\n        <p className=\"text-[15px] font-semibold\">\n          {name.trim()} 팀을 만들었어요.\n        </p>\n      )}\n      <div className=\"flex min-h-12 flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-2\">\n        <p\n          className=\"min-w-20 flex-1 text-[13px] leading-5 text-muted-foreground\"\n          role=\"status\"\n        >\n          {!name.trim()\n            ? \"팀 이름을 입력해 주세요.\"\n            : !validAddress\n              ? \"팀 주소는 영문 소문자와 숫자로 적고, 단어 사이는 -로 이어 주세요.\"\n              : steps[index].hint}\n        </p>\n        <Button\n          variant=\"secondary\"\n          size=\"default\"\n          disabled={!valid}\n          onClick={() => setStep(done ? \"0\" : String(index + 1))}\n        >\n          {done ? \"다시 편집\" : \"다음\"}\n          {done ? <RotateCcw aria-hidden /> : <ArrowRight aria-hidden />}\n        </Button>\n      </div>\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/stepper.tsx"
+      "path": "src/registry/transformed/smlee/demo-stepper.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/stepper\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"stepper\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/stepper.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/stepper.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { Label } from \"@/features/smlee/components/fieldset\"\nimport { TextInput } from \"@/features/smlee/components/input\"\nimport { Stepper } from \"@/features/smlee/components/stepper\"\n\nexport default function Example() {\n  const [current, setCurrent] = useState(\"인원\"),\n    [count, setCount] = useState(2),\n    [seats, setSeats] = useState(2),\n    [done, setDone] = useState(false)\n  const steps = [\n    { id: \"인원\", label: \"인원\", valid: count > 0 },\n    { id: \"좌석\", label: \"좌석\", valid: seats >= count },\n    { id: \"검토\", label: \"검토\", valid: seats >= count },\n  ]\n  return (\n    <div className=\"smlee-stepper-request\">\n      <strong>공연 신청</strong>\n      {done ? (\n        <>\n          <output>\n            {count}명, 좌석 {seats}개로 신청했어요.\n          </output>\n          <ActionButton variant=\"secondary\" onClick={() => setDone(false)}>\n            수정하기\n          </ActionButton>\n        </>\n      ) : (\n        <>\n          {current === \"인원\" ? (\n            <Label>\n              참석 인원\n              <TextInput\n                type=\"number\"\n                min={1}\n                max={6}\n                value={count}\n                onChange={(e) =>\n                  setCount(Math.min(6, Math.max(1, Number(e.target.value))))\n                }\n              />\n            </Label>\n          ) : current === \"좌석\" ? (\n            <Label>\n              좌석 수\n              <TextInput\n                type=\"number\"\n                min={1}\n                max={6}\n                value={seats}\n                onChange={(e) =>\n                  setSeats(Math.min(6, Math.max(1, Number(e.target.value))))\n                }\n              />\n              {seats < count && (\n                <span className=\"smlee-error\">\n                  좌석을 {count - seats}개 더 골라 주세요.\n                </span>\n              )}\n            </Label>\n          ) : (\n            <p>\n              {count}명이 좌석 {seats}개를 이용해요.\n            </p>\n          )}\n          <Stepper\n            steps={steps}\n            current={current}\n            onChange={setCurrent}\n            onFinish={() => setDone(true)}\n          />\n        </>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/stepper.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/ui/stepper",
-        "name": "Stepper",
-        "props": [
-          "aria-label",
-          "className",
-          "value",
-          "onValueChange",
-          "steps"
-        ]
-      },
-      {
-        "path": "@/components/ui/input",
-        "name": "Input",
-        "props": [
-          "value",
-          "maxLength",
-          "aria-invalid",
-          "onChange",
-          "spellCheck",
-          "autoCapitalize"
-        ]
-      },
-      {
-        "path": "@/components/ui/button",
-        "name": "Button",
-        "props": [
-          "variant",
-          "size",
-          "disabled",
-          "onClick"
-        ]
-      }
-    ],
-    "api": [
-      {
-        "name": "Stepper",
-        "path": "@/components/ui/stepper",
-        "fields": [
-          {
-            "name": "steps",
-            "type": "Step[]",
-            "optional": false
-          },
-          {
-            "name": "value",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "onValueChange",
-            "type": "((step: string) => void)",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLOListElement>",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"a\" | \"i\" | \"1\" | \"A\" | \"I\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLOListElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Input",
-        "path": "@/components/ui/input",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"default\" | \"secondary\"",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "autoComplete",
-            "type": "React.HTMLInputAutoCompleteAttribute",
-            "optional": true
-          },
-          {
-            "name": "checked",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "max",
-            "type": "string | number",
-            "optional": true
-          },
-          {
-            "name": "maxLength",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "min",
-            "type": "string | number",
-            "optional": true
-          },
-          {
-            "name": "minLength",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "multiple",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "name",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "pattern",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "placeholder",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "readOnly",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "required",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "size",
-            "type": "number",
-            "optional": true
-          },
-          {
-            "name": "step",
-            "type": "string | number",
-            "optional": true
-          },
-          {
-            "name": "value",
-            "type": "string | number | readonly string[]",
-            "optional": true
-          },
-          {
-            "name": "onChange",
-            "type": "React.ChangeEventHandler<HTMLInputElement, HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "defaultChecked",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "defaultValue",
-            "type": "string | number | readonly string[]",
-            "optional": true
-          },
-          {
-            "name": "autoCapitalize",
-            "type": "\"off\" | \"none\" | \"on\" | \"sentences\" | \"words\" | \"characters\" | (string & {})",
-            "optional": true
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "spellCheck",
-            "type": "Booleanish",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "inputMode",
-            "type": "\"search\" | \"text\" | \"none\" | \"tel\" | \"url\" | \"email\" | \"numeric\" | \"decimal\"",
-            "optional": true
-          },
-          {
-            "name": "onCompositionEnd",
-            "type": "React.CompositionEventHandler<HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "onInput",
-            "type": "React.InputEventHandler<HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLInputElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "React.HTMLInputTypeAttribute",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLInputElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Button",
-        "path": "@/components/ui/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "stepper",
+    "sample": "stepper",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/stepper",
+  "categories": [
+    "시간과 이동"
+  ],
   "type": "registry:block"
 }

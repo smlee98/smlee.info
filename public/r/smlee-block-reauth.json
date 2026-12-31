@@ -1,0 +1,53 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-reauth",
+  "title": "재인증",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "작성 중인 내용을 보존하고 보호된 작업을 다시 진행해요.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-fieldset.json",
+    "https://smlee.info/r/smlee-input.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-reauth/view.tsx",
+      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { LockKeyhole } from \"lucide-react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { Label } from \"@/features/smlee/components/fieldset\"\nimport { TextInput } from \"@/features/smlee/components/input\"\n\nimport type { ReauthFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function ReauthFlow({\n  actionName,\n  draftName,\n  onConfirm,\n  onCancel,\n}: ReauthFlowProps) {\n  const [password, setPassword] = useState(\"\")\n  const [pending, setPending] = useState(false)\n  const [error, setError] = useState(\"\")\n  const field = useRef<HTMLInputElement>(null)\n  const id = useId()\n  async function verify() {\n    if (!password || pending) return\n    setPending(true)\n    setError(\"\")\n    try {\n      await onConfirm(password)\n    } catch {\n      setPassword(\"\")\n      setError(\"비밀번호를 확인하고 다시 입력해 주세요.\")\n      field.current?.focus()\n    } finally {\n      setPending(false)\n    }\n  }\n  return (\n    <section\n      className=\"smlee-block-reauth\"\n      aria-labelledby={id}\n      onKeyDown={(e) => {\n        if (e.key === \"Escape\" && !pending) onCancel()\n      }}\n    >\n      <div className=\"smlee-block-reauth-name\">\n        <LockKeyhole aria-hidden size={24} />\n        <h2 id={id}>{actionName} 전 확인</h2>\n      </div>\n      <p>\n        <strong>{draftName}</strong>에 작성한 내용은 그대로 남아요.\n      </p>\n      <form\n        className=\"smlee-stack\"\n        onSubmit={(e) => {\n          e.preventDefault()\n          void verify()\n        }}\n      >\n        <Label className=\"smlee-label\" htmlFor={id + \"password\"}>\n          현재 비밀번호\n        </Label>\n        <TextInput\n          id={id + \"password\"}\n          autoComplete=\"current-password\"\n          ref={field}\n          type=\"password\"\n          value={password}\n          onChange={(e) => {\n            setPassword(e.target.value)\n            setError(\"\")\n          }}\n          readOnly={pending}\n          aria-invalid={!!error}\n          aria-describedby={error ? id + \"error\" : undefined}\n        />\n        {error && (\n          <p id={id + \"error\"} role=\"alert\" className=\"smlee-error\">\n            {error}\n          </p>\n        )}\n        <div className=\"smlee-block-reauth-controls\">\n          <ActionButton\n            type=\"button\"\n            variant=\"secondary\"\n            onClick={onCancel}\n            disabled={pending}\n          >\n            편집으로 돌아가기\n          </ActionButton>\n          <ActionButton type=\"submit\" disabled={!password || pending}>\n            {pending ? \"확인 중\" : \"계속하기\"}\n          </ActionButton>\n        </div>\n      </form>\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-reauth/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-reauth/props.ts",
+      "content": "export type ReauthFlowProps = {\n  actionName: string\n  draftName: string\n  onConfirm: (password: string) => Promise<void>\n  onCancel: () => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-reauth/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-reauth/style.css",
+      "content": ".smlee-block-reauth {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-reauth :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-reauth :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-reauth :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-reauth) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-reauth :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-reauth) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-reauth\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-reauth {\n  max-width: 420px;\n  margin: auto;\n  padding: var(--smlee-space-related);\n  border-radius: var(--smlee-radius-panel);\n  background: var(--smlee-surface-base);\n  box-shadow: var(--smlee-shadow-dialog);\n}\n.smlee-block-reauth-name {\n  display: flex;\n  align-items: center;\n  gap: var(--smlee-space-inline);\n}\n.smlee-block-reauth-name svg {\n  color: var(--smlee-action-primary);\n  flex-shrink: 0;\n}\n.smlee-block-reauth-controls {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: var(--smlee-space-inline);\n}\n.smlee-block-reauth-controls button {\n  min-height: var(--smlee-size-primary);\n}\n@container (width < 480px) {\n  .smlee-block-reauth {\n    padding: var(--smlee-space-inset);\n  }\n  .smlee-block-reauth-controls {\n    grid-template-columns: 1fr;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-reauth/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-reauth/index.ts",
+      "content": "export { ReauthFlow } from \"./view\"\nexport type { ReauthFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-reauth/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-reauth",
+    "sample": "block-reauth",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "ReauthFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/reauth",
+  "categories": [
+    "계정과 시작"
+  ],
+  "type": "registry:block"
+}

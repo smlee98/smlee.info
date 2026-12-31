@@ -3,109 +3,35 @@
   "name": "demo-code-block",
   "title": "CodeBlock",
   "author": "smlee98 <https://smlee.info>",
+  "description": "언어와 코드 확인 및 복사",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-markdown.json",
-    "https://smlee.info/r/sonner.json"
+    "https://smlee.info/r/smlee-markdown.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/code-block.tsx",
-      "content": "\"use client\"\n\nimport { Reading } from \"@/components/sml/markdown\"\n\nexport default function Example(\n  props: Omit<NonNullable<React.ComponentProps<typeof Reading>>, \"initial\"> = {}\n) {\n  return <Reading {...props} initial=\"code\" />\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/code-block.tsx"
+      "path": "src/registry/transformed/smlee/demo-code-block.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/markdown\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"code-block\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/code-block.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/markdown.tsx",
+      "content": "\"use client\"\n\nimport { Markdown } from \"@/features/smlee/components/markdown\"\n\nexport default function Example({ sample }: { sample: string }) {\n  const code =\n    \"```ts\\nconst visit = {\\n  title: '한강을 따라 걷는 오후 산책',\\n  route: ['공원', '선착장', '전망대', '정원', '작은 도서관'],\\n}\\n```\"\n  return (\n    <Markdown\n      source={\n        sample === \"code-block\"\n          ? code\n          : \"# 산책 실습\\n> 준비물은 물과 운동화예요.\\n1. 이동 경로를 짜요.\\n  - 가까운 쉼터를 찾아요.\\n2. 예상 시간을 적어요.\\n|구간|시간|\\n|---|---|\\n|공원에서 선착장까지|15분|\\n|선착장에서 정원까지|20분|\\n\" +\n            code\n      }\n      summary=\"산책할 장소를 순서대로 기록해요.\"\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/markdown.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/markdown",
-        "name": "Reading",
-        "props": [
-          "initial"
-        ]
-      },
-      {
-        "path": "@/components/ui/chat-format",
-        "name": "CodeBlock",
-        "props": [
-          "onCopySuccess",
-          "language",
-          "code"
-        ]
-      },
-      {
-        "path": "@/components/ui/chat-format",
-        "name": "Markdown",
-        "props": [
-          "onCopySuccess"
-        ]
-      }
-    ],
-    "implementation": "sml-markdown",
-    "api": [
-      {
-        "name": "Reading",
-        "path": "@/components/sml/markdown",
-        "fields": [
-          {
-            "name": "initial",
-            "type": "\"code\" | \"text\"",
-            "optional": true,
-            "defaultValue": "\"text\""
-          }
-        ]
-      },
-      {
-        "name": "CodeBlock",
-        "path": "@/components/ui/chat-format",
-        "fields": [
-          {
-            "name": "code",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "language",
-            "type": "string",
-            "optional": true,
-            "defaultValue": "\"text\""
-          },
-          {
-            "name": "onCopySuccess",
-            "type": "(() => void)",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Markdown",
-        "path": "@/components/ui/chat-format",
-        "fields": [
-          {
-            "name": "children",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "onCopySuccess",
-            "type": "(() => void)",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "markdown",
+    "sample": "code-block",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
-  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
+  "docs": "https://smlee.info/components/view/code-block",
+  "categories": [
+    "대화와 미디어"
+  ],
   "type": "registry:block"
 }

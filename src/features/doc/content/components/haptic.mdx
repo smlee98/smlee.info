@@ -1,77 +1,22 @@
 ---
-title: Haptic Feedback
-description: 모바일 기기에서 햅틱 피드백을 일으켜요.
+title: HapticFeedback
+description: 지원 기기의 촉각 피드백과 대체 신호
 createdAt: 2026-03-01
-updatedAt: 2026-03-03
+updatedAt: 2026-12-30
 ---
 
-<ComponentPreview className="**:data-[slot=preview]:p-0" name="haptic-demo" />
+## HapticFeedback
 
-## 특징
-
-- Android에서는 [Vibration API](https://developer.mozilla.org/docs/Web/API/Vibration_API)를, iOS에서는 체크박스 트릭을 사용해요.
-- 진동을 요청할 수 없으면 `false`를 반환해요. 요청을 보냈더라도 기기 설정에 따라 진동이 없을 수 있어요. 중요한 결과는 화면에도 표시하세요.
-- [Vercel](https://vercel.com) 모바일 앱의 햅틱 경험에서 영감을 받았어요.
-
-## 설치
-
-<CodeTabs>
-
-<TabsListInstallType />
-
-<TabsContent value="cli">
-
-처음이라면 components.json에 `@smlee` 레지스트리를 한 번만 등록하세요.
-
-```json
-{
-  "registries": {
-    "@smlee": "https://smlee.info/r/{name}.json"
-  }
-}
-```
-
-그다음 컴포넌트를 추가해요.
-
-```bash
-npx shadcn@latest add @smlee/haptic
-```
-
-</TabsContent>
-
-<TabsContent value="manual">
-
-<Steps>
-
-<Step>아래 코드를 프로젝트에 복사해 붙여넣으세요</Step>
-
-<ComponentSource name="haptic" title="lib/haptic.ts" />
-
-<Step>import 경로를 프로젝트 구조에 맞게 수정하세요</Step>
-
-</Steps>
-
-</TabsContent>
-
-</CodeTabs>
+지원 기기의 촉각 피드백과 대체 신호
 
 ## 사용법
 
-```tsx
-import { haptic } from "@/lib/haptic"
+같은 대상의 두 면을 확인해요. 포인터 반응과 진동을 쓸 수 없어도 핵심 정보에 접근해요.
+
+## 예제 설치
+
+```bash
+npx shadcn@latest add https://smlee.info/r/demo-haptic.json
 ```
 
-```tsx
-<Button onClick={() => haptic()}>Haptic</Button>
-```
-
-<Callout>
-  햅틱 피드백을 아무 곳에나 쓰지 않는 게 좋아요. 언제 쓰는 게 적절한지는 Apple
-  Human Interface Guidelines의 [Playing
-  haptics](https://developer.apple.com/design/human-interface-guidelines/playing-haptics)
-  문서를 참고하세요.
-</Callout>
-
-## API 레퍼런스
-
-<AutoTypeTable path="src/features/doc/content/props.ts" name="HapticProps" />
+[예제와 소스 코드 보기](/components/haptic)

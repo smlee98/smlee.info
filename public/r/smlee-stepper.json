@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-stepper",
+  "title": "Stepper",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "여러 단계의 진행 상태를 보고 이전 입력을 수정해요.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/stepper/source.tsx",
+      "content": "// Adapted from src/components/ui/stepper.tsx\n\"use client\"\n\nimport type { ComponentProps, ReactNode } from \"react\"\nimport { Check } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\n\nimport type { StepperProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport type Step = {\n  id: string\n  label: ReactNode\n  status?: \"complete\" | \"error\"\n  disabled?: boolean\n}\nexport function StepList({\n  steps,\n  value,\n  onValueChange,\n  className,\n  ...props\n}: ComponentProps<\"ol\"> & {\n  steps: Step[]\n  value: string\n  onValueChange?: (step: string) => void\n}) {\n  return (\n    <ol className={cn(className)} {...props}>\n      {steps.map(({ id, label, status, disabled }, index) => {\n        const state = id === value ? \"active\" : status\n        const marker = (\n          <span data-state={state}>\n            {state === \"complete\" ? (\n              <Check size={16} aria-label={index + 1 + \"단계 완료\"} />\n            ) : (\n              index + 1\n            )}\n          </span>\n        )\n        if (!onValueChange)\n          return (\n            <li\n              key={id}\n              data-slot=\"stepper-step\"\n              aria-current={id === value ? \"step\" : undefined}\n            >\n              {marker}\n              {label}\n            </li>\n          )\n        return (\n          <li key={id}>\n            <button\n              type=\"button\"\n              disabled={disabled}\n              onClick={() => onValueChange(id)}\n              data-slot=\"stepper-step\"\n              aria-current={id === value ? \"step\" : undefined}\n            >\n              {marker}\n              {label}\n            </button>\n          </li>\n        )\n      })}\n    </ol>\n  )\n}\n\nexport function Stepper({\n  steps,\n  current,\n  onChange,\n  onFinish,\n  vertical,\n  pending,\n  readOnly,\n}: StepperProps) {\n  const index = steps.findIndex((s) => s.id === current)\n  return (\n    <div\n      className=\"smlee-stepper\"\n      data-vertical={vertical}\n      data-read-only={readOnly}\n    >\n      <StepList\n        value={current}\n        onValueChange={onChange}\n        steps={steps.map((step, i) => ({\n          ...step,\n          status: i < index && step.valid ? \"complete\" : undefined,\n          disabled:\n            pending || (i > index && steps.slice(0, i).some((s) => !s.valid)),\n        }))}\n      />\n      {!readOnly && (\n        <div className=\"smlee-stepper-actions\">\n          <button\n            type=\"button\"\n            disabled={index < 1 || pending}\n            onClick={() => onChange(steps[index - 1].id)}\n          >\n            이전\n          </button>\n          <button\n            type=\"button\"\n            disabled={pending || !steps[index]?.valid}\n            onClick={() =>\n              index === steps.length - 1\n                ? onFinish()\n                : onChange(steps[index + 1].id)\n            }\n          >\n            {pending ? \"처리 중\" : index === steps.length - 1 ? \"완료\" : \"다음\"}\n          </button>\n        </div>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/stepper/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/stepper/props.ts",
+      "content": "export type StepperProps = {\n  steps: { id: string; label: string; valid: boolean }[]\n  current: string\n  pending?: boolean\n  vertical?: boolean\n} & (\n  | { readOnly: true; onChange?: never; onFinish?: never }\n  | { readOnly?: false; onChange: (id: string) => void; onFinish: () => void }\n)\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/stepper/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/stepper/style.css",
+      "content": ".smlee-stepper {\n  display: grid;\n  gap: 22px;\n}\n.smlee-stepper ol,\n.smlee-stepper-actions {\n  display: flex;\n  gap: 8px;\n  padding: 0;\n  margin: 0;\n  list-style: none;\n}\n.smlee-stepper li,\n.smlee-stepper-actions button {\n  flex: 1;\n}\n.smlee-stepper li[data-slot=\"stepper-step\"],\n.smlee-stepper button {\n  display: flex;\n  gap: 8px;\n  align-items: center;\n  justify-content: center;\n  width: 100%;\n  min-height: 62px;\n  border: 0;\n  background: none;\n  color: inherit;\n  cursor: pointer;\n}\n.smlee-stepper button:disabled {\n  opacity: 0.55;\n  cursor: not-allowed;\n}\n.smlee-stepper li[data-slot=\"stepper-step\"] {\n  cursor: default;\n  min-height: 40px;\n}\n.smlee-stepper [data-slot=\"stepper-step\"] > span {\n  width: 26px;\n  height: 26px;\n  display: grid;\n  place-items: center;\n  border-radius: 50%;\n  background: var(--smlee-surface-quiet);\n}\n.smlee-stepper [aria-current=\"step\"] {\n  color: var(--smlee-action-primary);\n  font-weight: 720;\n}\n.smlee-stepper [aria-current=\"step\"] span {\n  color: var(--smlee-action-on-primary);\n  background: var(--smlee-action-primary);\n}\n.smlee-stepper-actions button {\n  min-height: 54px;\n  border-radius: 14px;\n  background: var(--smlee-surface-quiet);\n}\n.smlee-stepper-actions button:last-child {\n  background: var(--smlee-action-primary);\n  color: var(--smlee-action-on-primary);\n}\n.smlee-stepper[data-vertical=\"true\"] ol {\n  flex-direction: column;\n}\n.smlee-stepper-request {\n  max-width: 420px;\n  margin: auto;\n  display: grid;\n  gap: 16px;\n}\n.smlee-stepper-request label {\n  display: grid;\n  gap: 8px;\n}\n@container (width < 480px) {\n  .smlee-stepper [data-slot=\"stepper-step\"] {\n    flex-direction: column;\n    font-size: 14px;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/stepper/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/stepper/index.ts",
+      "content": "export { Stepper } from \"./source\"\nexport type { StepperProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/stepper/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "stepper",
+    "sample": "stepper",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Stepper"
+  },
+  "docs": "https://smlee.info/components/view/stepper",
+  "categories": [
+    "시간과 이동"
+  ],
+  "type": "registry:component"
+}

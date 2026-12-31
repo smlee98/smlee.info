@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-goal",
+  "title": "목표 달성",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "목표 인원을 바꿔 남은 가입자 수를 확인해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-meter.json",
+    "https://smlee.info/r/smlee-number-field.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-goal/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton, Button } from \"@/features/smlee/components/button\"\nimport { Meter } from \"@/features/smlee/components/meter\"\nimport { NumberField } from \"@/features/smlee/components/number-field\"\n\nimport type { GoalFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function GoalFlow({ actual, target, onSave }: GoalFlowProps) {\n  const [goal, setGoal] = useState(target)\n  const [busy, setBusy] = useState(false)\n  const [error, setError] = useState(\"\")\n  const valid = Number.isInteger(goal) && goal > 0\n  const gap = goal - actual\n  const rate = valid ? (actual / goal) * 100 : 0\n  async function save() {\n    if (!valid || busy) return\n    setBusy(true)\n    setError(\"\")\n    try {\n      await onSave(goal)\n    } catch {\n      setError(\"목표를 저장하지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      setBusy(false)\n    }\n  }\n  return (\n    <section className=\"smlee-block-goal\">\n      <h2>가입 목표</h2>\n      <div className=\"smlee-block-goal-overview\">\n        <p>\n          누적 가입자 <strong>{actual.toLocaleString(\"ko-KR\")}명</strong>\n        </p>\n        <p className=\"smlee-block-goal-rate\">\n          {valid\n            ? rate.toLocaleString(\"ko-KR\", { maximumFractionDigits: 1 }) + \"%\"\n            : \"계산 대기\"}\n        </p>\n      </div>\n      {valid && (\n        <>\n          <Meter label=\"목표 달성\" limit={goal} value={actual} unit=\"명\" />\n          <p role=\"status\">\n            {gap > 0\n              ? gap + \"명 더 가입하면 목표에 도달해요.\"\n              : gap === 0\n                ? \"목표를 달성했어요.\"\n                : Math.abs(gap) + \"명 초과 달성했어요.\"}\n          </p>\n        </>\n      )}\n      <NumberField\n        label=\"목표 인원\"\n        value={goal}\n        min={0}\n        unit=\"명\"\n        onChange={(v) => {\n          setGoal(v)\n          setError(\"\")\n        }}\n        showStepper\n      />\n      {(!valid || error) && (\n        <p className=\"smlee-error\" role=\"alert\">\n          {error || \"목표 인원은 1명 이상으로 정해 주세요.\"}\n        </p>\n      )}\n      <div className=\"smlee-row\">\n        <ActionButton\n          variant=\"secondary\"\n          disabled={busy || goal === target}\n          onClick={() => {\n            setGoal(target)\n            setError(\"\")\n          }}\n        >\n          되돌리기\n        </ActionButton>\n        <Button\n          label=\"목표 저장\"\n          onPress={save}\n          disabled={busy || !valid || goal === target}\n        />\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-goal/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-goal/props.ts",
+      "content": "export type GoalFlowProps = {\n  actual: number\n  target: number\n  onSave: (target: number) => Promise<void>\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-goal/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-goal/style.css",
+      "content": ".smlee-block-goal {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-goal :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-goal :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-goal :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-goal) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-goal :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-goal) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-goal\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-goal {\n  max-width: 560px;\n  margin: auto;\n  gap: var(--smlee-space-related);\n}\n.smlee-block-goal-overview {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: var(--smlee-space-inline);\n  flex-wrap: wrap;\n  font-variant-numeric: tabular-nums;\n}\n.smlee-block-goal-overview strong {\n  display: block;\n  font-size: var(--smlee-type-heading-size);\n}\n.smlee-block-goal-rate {\n  color: var(--smlee-action-primary);\n  font-size: var(--smlee-type-display-size);\n  font-weight: var(--smlee-type-display-weight);\n  line-height: var(--smlee-type-display-line);\n}\n.smlee-block-goal > .smlee-row {\n  justify-content: flex-end;\n}\n@container (width < 480px) {\n  .smlee-block-goal-rate {\n    font-size: var(--smlee-type-heading-size);\n  }\n}\n.smlee-block-goal {\n  width: 100%;\n  grid-template-columns: minmax(0, 1fr);\n}\n.smlee-block-goal .smlee-number-field {\n  min-width: 0;\n  grid-template-columns: minmax(0, 1fr);\n}\n.smlee-block-goal .smlee-number-field input {\n  width: 100%;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-goal/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-goal/index.ts",
+      "content": "export { GoalFlow } from \"./view\"\nexport type { GoalFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-goal/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-goal",
+    "sample": "block-goal",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "GoalFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/goal",
+  "categories": [
+    "기록과 협업"
+  ],
+  "type": "registry:block"
+}

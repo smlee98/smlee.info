@@ -3,254 +3,36 @@
   "name": "demo-tabs",
   "title": "Tabs",
   "author": "smlee98 <https://smlee.info>",
+  "description": "한 화면에서 관련 내용을 전환하며 각 섹션의 위치를 유지해요.",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/tabs.json"
+    "https://smlee.info/r/smlee-input.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tabs.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/tabs.tsx",
-      "content": "\"use client\"\n\nimport { Tabs, TabsContent, TabsList, TabsTrigger } from \"@/components/ui/tabs\"\n\nexport default function Example({\n  variant = \"line\",\n  orientation = \"horizontal\",\n  selected = \"overview\",\n  onEdit,\n}: {\n  selected?: string\n  onEdit?: (next: { selected: string }) => void\n  variant?: \"default\" | \"line\"\n  orientation?: \"horizontal\" | \"vertical\"\n} = {}) {\n  return (\n    <Tabs\n      orientation={orientation}\n      value={onEdit ? selected : undefined}\n      defaultValue={selected}\n      onValueChange={(selected) => onEdit?.({ selected })}\n      className=\"w-full max-w-72\"\n    >\n      <TabsList\n        variant={variant}\n        aria-label=\"프로젝트 메뉴\"\n        className=\"max-w-full [&_button]:min-h-11 [&_button]:text-[15px]\"\n      >\n        <TabsTrigger value=\"overview\">홈</TabsTrigger>\n        <TabsTrigger value=\"activity\">최근 본 프로젝트</TabsTrigger>\n        <TabsTrigger value=\"people\">설정</TabsTrigger>\n      </TabsList>\n      <TabsContent\n        value=\"overview\"\n        className=\"grid min-h-20 content-start gap-1 px-2 text-[15px]/6 text-muted-foreground\"\n      >\n        <strong className=\"text-lg text-foreground\">작업 중인 프로젝트</strong>\n        팀에서 함께 수정 중인 프로젝트를 모았어요.\n      </TabsContent>\n      <TabsContent\n        value=\"activity\"\n        className=\"grid min-h-20 content-start gap-1 px-2 text-[15px]/6 text-muted-foreground\"\n      >\n        <strong className=\"text-lg text-foreground\">이번 주에 마친 작업</strong>\n        최근 일주일 동안 작업 7건을 완료했어요.\n      </TabsContent>\n      <TabsContent\n        value=\"people\"\n        className=\"grid min-h-20 content-start gap-1 px-2 text-[15px]/6 text-muted-foreground\"\n      >\n        <strong className=\"text-lg text-foreground\">팀 알림</strong>팀에 알림을\n        보낼 조건을 정해요.\n      </TabsContent>\n    </Tabs>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/tabs.tsx"
+      "path": "src/registry/transformed/smlee/demo-tabs.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/tabs\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"tabs\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/tabs.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/tabs.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { TextAreaControl } from \"@/features/smlee/components/input\"\nimport { Tabs } from \"@/features/smlee/components/tabs\"\n\nexport default function Example() {\n  const [active, setActive] = useState(\"시간\")\n  return (\n    <div className=\"smlee-tabs-visit\">\n      <strong>봄의 정원 전시</strong>\n      <Tabs\n        label=\"관람 안내\"\n        active={active}\n        onChange={setActive}\n        items={[\n          {\n            id: \"시간\",\n            label: \"관람 시간\",\n            content: <p>오전 10시부터 오후 5시까지 문을 열어요.</p>,\n          },\n          {\n            id: \"교통\",\n            label: \"대중교통으로 찾아오는 길\",\n            content: <p>숲길역 2번 출구에서 도보 8분이에요.</p>,\n          },\n          {\n            id: \"메모\",\n            label: \"메모\",\n            content: (\n              <TextAreaControl\n                aria-label=\"관람 메모\"\n                placeholder=\"보고 싶은 작품을 적어 주세요.\"\n              />\n            ),\n          },\n        ]}\n      />\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/tabs.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/ui/tabs",
-        "name": "Tabs",
-        "props": [
-          "orientation",
-          "value",
-          "defaultValue",
-          "onValueChange",
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/ui/tabs",
-        "name": "TabsList",
-        "props": [
-          "variant",
-          "aria-label",
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/ui/tabs",
-        "name": "TabsTrigger",
-        "props": [
-          "value"
-        ]
-      },
-      {
-        "path": "@/components/ui/tabs",
-        "name": "TabsContent",
-        "props": [
-          "value",
-          "className"
-        ]
-      }
-    ],
-    "api": [
-      {
-        "name": "Tabs",
-        "path": "@/components/ui/tabs",
-        "fields": [
-          {
-            "name": "orientation",
-            "type": "\"horizontal\" | \"vertical\"",
-            "optional": true,
-            "defaultValue": "\"horizontal\""
-          },
-          {
-            "name": "value",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "defaultValue",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onValueChange",
-            "type": "((value: string) => void)",
-            "optional": true
-          },
-          {
-            "name": "dir",
-            "type": "Direction",
-            "optional": true
-          },
-          {
-            "name": "activationMode",
-            "type": "\"manual\" | \"automatic\"",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "TabsList",
-        "path": "@/components/ui/tabs",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"line\" | \"default\"",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loop",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "TabsTrigger",
-        "path": "@/components/ui/tabs",
-        "fields": [
-          {
-            "name": "value",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "TabsContent",
-        "path": "@/components/ui/tabs",
-        "fields": [
-          {
-            "name": "value",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "forceMount",
-            "type": "true",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "tabs",
+    "sample": "tabs",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/tabs",
+  "categories": [
+    "시간과 이동"
+  ],
   "type": "registry:block"
 }

@@ -1,24 +1,16 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "sml-switch",
+  "title": "Switch",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "motion",
-    "radix-ui"
-  ],
+  "description": "기능을 켜거나 끄고 변경이 적용됐는지 확인해요.",
   "registryDependencies": [
-    "https://smlee.info/r/lab-forms-style.json",
-    "https://smlee.info/r/studio-primitives.json",
-    "https://smlee.info/r/use-horizontal-drag.json",
-    "https://smlee.info/r/use-touch-motion.json"
+    "https://smlee.info/r/smlee-switch.json"
   ],
-  "files": [
-    {
-      "path": "src/components/sml/switch.tsx",
-      "content": "\"use client\"\n\nimport {\n  useCallback,\n  useLayoutEffect,\n  useRef,\n  useState,\n  type ComponentProps,\n} from \"react\"\nimport { useComposedRefs } from \"motion/react\"\nimport { Switch as SwitchPrimitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\nimport { allowsMotion, useHorizontalDrag } from \"@/hooks/use-horizontal-drag\"\nimport { useTouchMotion, type TouchFrame } from \"@/hooks/use-touch-motion\"\n\nconst clamp = (n: number) => Math.min(1, Math.max(0, n))\nconst checked = (root: HTMLElement) => Number(root.dataset.state === \"checked\")\n\nfunction Switch({\n  className,\n  children,\n  asChild,\n  ref,\n  size = \"default\",\n  ...props\n}: ComponentProps<typeof SwitchPrimitive.Root> & {\n  size?: \"sm\" | \"default\" | \"lg\"\n}) {\n  const [root, setRoot] = useState<HTMLButtonElement | null>(null)\n  const control = useComposedRefs(ref, setRoot)\n  const drag = useRef({ start: 0, travel: 1, at: 0, animate: false })\n\n  const paint = useCallback(\n    (m: TouchFrame) => {\n      const node = root\n      if (!node) return\n      const x = clamp(m.x)\n      const tint = clamp(m.tint)\n      const flow = x === 1 ? 0 : Math.sin(x * Math.PI)\n      const speed = Math.min(1, Math.abs(m.velocity) / 8.5)\n      const light = 1 - (1 - clamp(m.lift)) * (1 - speed * 0.65) * (1 - flow)\n      const opacity = light * (0.32 + 0.15 * tint + 0.15 * flow)\n      const style = node.style\n      style.setProperty(\"--switch-position\", String(x))\n      style.setProperty(\"--switch-tint\", String(tint))\n      style.setProperty(\"--switch-lift\", String(light))\n      style.setProperty(\"--switch-flow\", String(flow))\n      style.setProperty(\n        \"--switch-light\",\n        36 + (x - 0.5) * 12 + Math.max(-9, Math.min(9, m.velocity)) + \"%\"\n      )\n      // Both colours are projected inside a single convex thumb.\n      for (const edge of [\"start\", \"end\"]) {\n        const amount = (tint * (1 - flow) + (edge === \"start\" ? flow : 0)) * 100\n        style.setProperty(\n          \"--switch-reflection-\" + edge,\n          `color-mix(in srgb, color-mix(in srgb, var(--switch-wash, var(--switch-off)), var(--switch-on) ${amount}%) ${opacity * 100}%, transparent)`\n        )\n      }\n    },\n    [root]\n  )\n  const motion = useTouchMotion(\"switch\", paint)\n\n  const settle = useCallback(\n    (node: HTMLElement) => {\n      if (allowsMotion(node)) motion.move(checked(node))\n      else motion.reset(checked(node))\n    },\n    [motion]\n  )\n\n  const cancel = useHorizontalDrag(root, {\n    reset() {\n      settle(root!)\n    },\n    start(_, box) {\n      const node = root!\n      const start = clamp(motion.position)\n      const direction = getComputedStyle(node).direction === \"rtl\" ? -1 : 1\n      drag.current = {\n        start,\n        at: start,\n        animate: allowsMotion(node),\n        travel: direction * Math.max(1, box.width - box.height),\n      }\n      if (drag.current.animate) motion.press()\n    },\n    move(_, delta) {\n      const { start, travel } = drag.current\n      drag.current.at = clamp(start + delta / travel)\n      if (drag.current.animate) motion.drag(drag.current.at)\n    },\n    finish(commit, velocity, age) {\n      const node = root!\n      const { animate, travel } = drag.current\n      if (animate)\n        motion.release(\n          commit\n            ? Math.max(-4.5, Math.min(4.5, (velocity * 1000) / travel)) *\n                clamp((110 - age) / 60)\n            : 0\n        )\n      if (commit && Number(drag.current.at >= 0.5) !== checked(node))\n        node.click()\n      // If the controlled parent declines, settle at Radix's actual value.\n      settle(node)\n    },\n  })\n\n  useLayoutEffect(() => {\n    if (!root) return\n    const node = root\n    motion.reset(checked(node))\n    const sync = () => {\n      cancel.current()\n      settle(node)\n    }\n    // Also follows form resets, labels and changes outside the control.\n    const observer = new MutationObserver(sync)\n    observer.observe(node, {\n      attributes: true,\n      attributeFilter: [\"data-state\", \"disabled\"],\n    })\n    return () => observer.disconnect()\n  }, [cancel, settle, root, motion])\n\n  return (\n    <SwitchPrimitive.Root\n      {...props}\n      ref={control}\n      asChild={asChild}\n      data-slot=\"switch\"\n      data-sml-switch=\"\"\n      data-lab-switch=\"\"\n      data-size={size}\n      className={cn(\n        \"peer group/switch relative inline-flex shrink-0 cursor-pointer items-center rounded-xl bg-muted outline-none ring-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-focus,var(--ring))] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:ring-1 aria-invalid:ring-destructive\",\n        className\n      )}\n    >\n      {asChild ? (\n        children\n      ) : (\n        <SwitchPrimitive.Thumb\n          data-slot=\"switch-thumb\"\n          className=\"pointer-events-none absolute block\"\n        >\n          {children}\n        </SwitchPrimitive.Thumb>\n      )}\n    </SwitchPrimitive.Root>\n  )\n}\n\nexport { Switch }\n",
-      "type": "registry:ui",
-      "target": "@components/sml/switch.tsx"
-    }
-  ],
-  "type": "registry:ui"
+  "files": [],
+  "meta": {
+    "replacement": "smlee-switch"
+  },
+  "docs": "https://smlee.info/components/view/switch",
+  "type": "registry:component"
 }

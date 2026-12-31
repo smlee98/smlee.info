@@ -1,26 +1,16 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "sml-fieldset-examples",
+  "title": "Field",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "sonner"
-  ],
+  "description": "관련 입력을 하나의 질문 아래 묶고 오류 위치를 찾아요.",
   "registryDependencies": [
-    "https://smlee.info/r/checkbox.json",
-    "https://smlee.info/r/field.json",
-    "https://smlee.info/r/input.json",
-    "https://smlee.info/r/label.json",
-    "https://smlee.info/r/sml-button.json",
-    "https://smlee.info/r/sml-switch.json",
-    "https://smlee.info/r/use-toast-options.json"
+    "https://smlee.info/r/demo-fieldset.json"
   ],
-  "files": [
-    {
-      "path": "src/components/sml/fieldset-examples.tsx",
-      "content": "\"use client\"\n\nimport { useId, useRef, useState } from \"react\"\nimport { toast } from \"sonner\"\n\nimport { useToastOptions } from \"@/hooks/use-toast-options\"\nimport { Checkbox } from \"@/components/ui/checkbox\"\nimport {\n  Field,\n  FieldDescription,\n  FieldError,\n  FieldLabel,\n  FieldLegend,\n  FieldSet,\n} from \"@/components/ui/field\"\nimport { Input } from \"@/components/ui/input\"\nimport { Label } from \"@/components/ui/label\"\nimport { Button } from \"@/components/sml/button\"\nimport { Switch } from \"@/components/sml/switch\"\n\nexport function FieldExample() {\n  const [enabled, setEnabled] = useState(true)\n  return (\n    <div className=\"grid w-full max-w-64 gap-3\">\n      <strong className=\"text-lg\">\n        {enabled ? \"새 소식을 알려드려요.\" : \"알림을 껐어요.\"}\n      </strong>\n      <label className=\"flex min-h-11 cursor-pointer items-center justify-between gap-2 text-[15px] font-medium pointer-coarse:min-h-11\">\n        알림 받기\n        <Switch checked={enabled} onCheckedChange={setEnabled} />\n      </label>\n      <FieldSet disabled={!enabled} className=\"gap-0 border-t pt-1\">\n        <FieldLegend className=\"text-[13px] font-medium text-muted-foreground\">\n          알림 채널\n        </FieldLegend>\n        {[\"앱 알림\", \"이메일\"].map((channel) => (\n          <label\n            key={channel}\n            className=\"flex min-h-11 cursor-pointer items-center gap-2.5 px-1 text-[15px] has-disabled:cursor-not-allowed pointer-coarse:min-h-11\"\n          >\n            <Checkbox disabled={!enabled} defaultChecked />\n            {channel}\n          </label>\n        ))}\n      </FieldSet>\n    </div>\n  )\n}\n\nexport function DescriptionExample() {\n  const [title, setTitle] = useState(\"디자인 시스템\")\n  const id = useId()\n  return (\n    <Field className=\"w-full max-w-64 gap-2\">\n      <FieldLabel htmlFor={id}>프로젝트 이름</FieldLabel>\n      <Input\n        className=\"h-12 text-[15px]\"\n        id={id}\n        value={title}\n        onChange={(e) => setTitle(e.currentTarget.value)}\n        aria-describedby={id + \"-hint\"}\n      />\n      <FieldDescription\n        className=\"ps-[calc(0.75rem+1px)] text-[13px] leading-5 text-pretty break-keep\"\n        id={id + \"-hint\"}\n      >\n        <span className=\"block text-[13px]\">팀 목록에 표시되는 이름</span>\n        <strong className=\"block truncate text-[16px] text-foreground\">\n          {title || \"이름 없는 프로젝트\"}\n        </strong>\n      </FieldDescription>\n    </Field>\n  )\n}\n\nexport function ErrorExample() {\n  const id = useId()\n  const [invalid, setInvalid] = useState(true)\n  function validate(name: string) {\n    const graphemes = new Intl.Segmenter(\"ko\", { granularity: \"grapheme\" })\n    setInvalid(Array.from(graphemes.segment(name.trim())).length < 3)\n  }\n  return (\n    <Field className=\"w-full max-w-64 gap-2\">\n      <FieldLabel htmlFor={id}>사용자 이름</FieldLabel>\n      <Input\n        className=\"h-12 text-[15px]\"\n        id={id}\n        defaultValue=\"sm\"\n        aria-invalid={invalid}\n        aria-describedby={invalid ? id + \"-error\" : undefined}\n        onChange={(e) => {\n          if (!(e.nativeEvent as InputEvent).isComposing)\n            validate(e.currentTarget.value)\n        }}\n        onCompositionEnd={(e) => validate(e.currentTarget.value)}\n      />\n      {invalid && (\n        <FieldError id={id + \"-error\"}>세 글자 이상 입력해 주세요.</FieldError>\n      )}\n    </Field>\n  )\n}\n\nexport function LabelExample() {\n  const [email, setEmail] = useState(\"\")\n  const id = useId()\n  return (\n    <div className=\"grid w-full max-w-64 gap-2\">\n      <span className=\"text-lg font-semibold\">초대장 보내기</span>\n      <Label\n        htmlFor={id}\n        className=\"w-fit cursor-text gap-1 text-[15px] leading-5 whitespace-nowrap\"\n      >\n        이메일\n        <span aria-hidden className=\"text-destructive\">\n          *\n        </span>\n      </Label>\n      <Input\n        className=\"h-12 text-[15px]\"\n        type=\"email\"\n        id={id}\n        required\n        placeholder=\"name@example.com\"\n        value={email}\n        onChange={(e) => setEmail(e.currentTarget.value)}\n      />\n      <output className=\"text-[14px] text-muted-foreground\">\n        {email.split(\"@\")[1]\n          ? email.split(\"@\")[1] + \" 소속으로 초대해요.\"\n          : \"초대받을 팀원의 메일 주소예요.\"}\n      </output>\n    </div>\n  )\n}\n\nexport function EmailExample() {\n  const address = useRef<HTMLInputElement>(null)\n  const id = useId()\n  const toastOptions = useToastOptions()\n  const [failed, setFailed] = useState(true)\n  return (\n    <Field className=\"w-full max-w-64 gap-2\">\n      <FieldLabel htmlFor={id}>이메일</FieldLabel>\n      <Input\n        className=\"h-12 text-[15px]\"\n        id={id}\n        type=\"email\"\n        ref={address}\n        required\n        defaultValue=\"hello@\"\n        onChange={(event) => {\n          if (!(event.nativeEvent as InputEvent).isComposing)\n            setFailed(!event.currentTarget.validity.valid)\n        }}\n        onCompositionEnd={(event) =>\n          setFailed(!event.currentTarget.validity.valid)\n        }\n        aria-invalid={failed}\n        aria-describedby={id + \"-hint\" + (failed ? \" \" + id + \"-error\" : \"\")}\n      />\n      <FieldDescription id={id + \"-hint\"} className=\"text-[13px]\">\n        초대장을 받을 이메일 주소예요.\n      </FieldDescription>\n      {failed && (\n        <FieldError id={id + \"-error\"}>\n          이메일 주소를 끝까지 입력해 주세요.\n        </FieldError>\n      )}\n      <Button\n        size=\"default\"\n        variant=\"secondary\"\n        className=\"min-h-11 justify-self-start\"\n        onClick={() => {\n          const input = address.current\n          if (!input?.value || !input.checkValidity()) {\n            input?.focus()\n            setFailed(true)\n            return\n          }\n          setFailed(false)\n          toast.success(\"이메일 주소를 확인했어요.\", toastOptions())\n        }}\n      >\n        다시 확인\n      </Button>\n    </Field>\n  )\n}\n",
-      "type": "registry:ui",
-      "target": "@components/sml/fieldset-examples.tsx"
-    }
-  ],
-  "type": "registry:ui"
+  "files": [],
+  "meta": {
+    "replacement": "demo-fieldset"
+  },
+  "docs": "https://smlee.info/components/view/fieldset",
+  "type": "registry:block"
 }

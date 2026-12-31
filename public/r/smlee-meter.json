@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-meter",
+  "title": "Meter",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "남은 양과 초과량을 확인해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/meter/source.tsx",
+      "content": "// Adapted from src/components/ui/progress.tsx\n\"use client\"\n\nimport type { MeterProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction Scale({ className, ...props }: React.ComponentProps<\"meter\">) {\n  return <meter data-slot=\"meter\" className={className} {...props} />\n}\n\nexport { Scale }\n\nexport function Meter({\n  label,\n  value,\n  limit,\n  unit,\n  warningAt = limit * 0.8,\n}: MeterProps) {\n  const excess = value > limit,\n    valid = limit > 0\n  return (\n    <div\n      className=\"smlee-meter\"\n      data-state={excess ? \"error\" : value >= warningAt ? \"warning\" : \"normal\"}\n    >\n      <div>\n        <span>{label}</span>\n        <strong>\n          {value}\n          {unit} / {limit}\n          {unit}\n        </strong>\n      </div>\n      <Scale\n        min={0}\n        max={valid ? limit : 1}\n        value={valid ? Math.min(limit, value) : 0}\n        aria-label={label}\n      />\n      <span>\n        {!valid\n          ? \"한도를 설정해 주세요\"\n          : excess\n            ? value - limit + unit + \" 초과\"\n            : limit - value + unit + \" 남음\"}\n      </span>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/meter/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/meter/props.ts",
+      "content": "export type MeterProps = {\n  label: string\n  value: number\n  limit: number\n  unit: string\n  warningAt?: number\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/meter/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/meter/style.css",
+      "content": ".smlee-meter {\n  display: grid;\n  gap: 8px;\n  --tone: var(--smlee-action-primary);\n}\n.smlee-meter[data-state=\"warning\"] {\n  --tone: var(--smlee-status-warning);\n}\n.smlee-meter[data-state=\"error\"] {\n  --tone: var(--smlee-status-error);\n}\n.smlee-meter div {\n  display: flex;\n  justify-content: space-between;\n  flex-wrap: wrap;\n}\n.smlee-meter meter {\n  width: 100%;\n  height: 24px;\n}\n.smlee-meter meter::-webkit-meter-bar {\n  background: var(--smlee-surface-quiet);\n  border: none;\n}\n.smlee-meter meter::-webkit-meter-optimum-value {\n  background: var(--tone);\n  transition: width 210ms ease-out;\n}\n.smlee-meter > span {\n  color: var(--tone);\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/meter/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/meter/index.ts",
+      "content": "export { Meter } from \"./source\"\nexport type { MeterProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/meter/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "meter",
+    "sample": "meter",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Meter"
+  },
+  "docs": "https://smlee.info/components/view/meter",
+  "categories": [
+    "오버레이와 피드백"
+  ],
+  "type": "registry:component"
+}

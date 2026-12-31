@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-radio-group",
+  "title": "RadioGroup",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "여러 선택지 중 하나를 골라요.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/radio-group/source.tsx",
+      "content": "// Adapted from src/components/ui/radio-group.tsx\n\"use client\"\n\nimport type { ComponentProps } from \"react\"\nimport { RadioGroup as Primitive } from \"radix-ui\"\n\nimport type { RadioGroupProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function RadioGroupRoot({\n  className,\n  ...props\n}: ComponentProps<typeof Primitive.Root>) {\n  return (\n    <Primitive.Root data-slot=\"radio-group\" className={className} {...props} />\n  )\n}\nexport function RadioGroupItem({\n  className,\n  ...props\n}: ComponentProps<typeof Primitive.Item>) {\n  return (\n    <Primitive.Item\n      {...props}\n      data-slot=\"radio-group-item\"\n      className={className}\n    >\n      <Primitive.Indicator forceMount data-slot=\"radio-indicator\" />\n    </Primitive.Item>\n  )\n}\n\nexport function RadioGroup({\n  label,\n  value,\n  options,\n  onChange,\n  layout = \"default\",\n  hideLabel,\n}: RadioGroupProps) {\n  return (\n    <fieldset className=\"smlee-radio-group\" data-layout={layout}>\n      <legend hidden={hideLabel}>{label}</legend>\n      <RadioGroupRoot aria-label={label} value={value} onValueChange={onChange}>\n        {options.map((o) => (\n          <label key={o.id}>\n            <RadioGroupItem\n              className=\"smlee-radio-group-mark\"\n              disabled={o.disabled}\n              aria-label={o.note ? o.label + \" · \" + o.note : o.label}\n              value={o.id}\n            />\n            <span>\n              <span>{o.label}</span>\n              {o.note && <small>{o.note}</small>}\n            </span>\n          </label>\n        ))}\n      </RadioGroupRoot>\n    </fieldset>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/radio-group/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/radio-group/props.ts",
+      "content": "export type RadioGroupProps = {\n  value: string\n  options: { id: string; label: string; note?: string; disabled?: boolean }[]\n  onChange: (id: string) => void\n  label: string\n  layout?: \"default\" | \"trailing\"\n  hideLabel?: boolean\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/radio-group/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/radio-group/style.css",
+      "content": ".smlee-radio-group {\n  border: 0;\n  padding: 0;\n  margin: 0;\n  min-width: 0;\n  color: var(--smlee-text-primary);\n}\n.smlee-radio-group legend {\n  font-weight: 720;\n  margin-bottom: 14px;\n}\n.smlee-radio-group > div {\n  display: grid;\n  gap: 8px;\n}\n.smlee-radio-group label {\n  position: relative;\n  display: flex;\n  gap: 12px;\n  align-items: center;\n  min-height: 62px;\n  cursor: pointer;\n  padding: 8px 16px;\n  border: 1px solid var(--smlee-border-divide);\n  background: var(--smlee-surface-base);\n  border-radius: 14px;\n  transition:\n    background-color 160ms,\n    border-color 160ms;\n}\n.smlee-radio-group label:has(small) {\n  min-height: 78px;\n}\n\n.smlee-radio-group-mark::before {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n}\n.smlee-radio-group-mark {\n  padding: 0;\n  cursor: pointer;\n  display: grid;\n  place-items: center;\n  width: 21px;\n  height: 21px;\n  border-radius: 50%;\n  border: 1.5px solid var(--smlee-border-input);\n  background: var(--smlee-surface-base);\n  flex: none;\n  transition:\n    border-color 150ms,\n    transform 130ms var(--smlee-ease-out);\n}\n.smlee-radio-group-mark [data-slot=\"radio-indicator\"] {\n  width: 11px;\n  height: 11px;\n  background: var(--smlee-action-primary);\n  border-radius: 50%;\n  transform: scale(0);\n  transition: transform 150ms var(--smlee-ease-out);\n}\n.smlee-radio-group-mark[aria-checked=\"true\"] {\n  border: 2px solid var(--smlee-action-primary);\n}\n.smlee-radio-group-mark[aria-checked=\"true\"] [data-slot=\"radio-indicator\"] {\n  transform: scale(1);\n}\n.smlee-radio-group-mark:focus-visible {\n  outline: 3px solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n.smlee-radio-group label:has([aria-checked=\"true\"]) {\n  background: var(--smlee-action-selected);\n  border-color: color-mix(\n    in srgb,\n    var(--smlee-action-primary) 52%,\n    transparent\n  );\n  font-weight: 690;\n}\n.smlee-radio-group label:active:not(:has(:disabled)) .smlee-radio-group-mark {\n  transform: scale(0.92);\n  transition-duration: 60ms;\n}\n.smlee-radio-group label:has(:disabled) {\n  opacity: 0.6;\n  cursor: not-allowed;\n}\n.smlee-radio-group small {\n  display: block;\n  color: var(--smlee-text-secondary);\n  font-size: 14px;\n  font-weight: 500;\n}\n.smlee-radio-group-buttons .smlee-radio-group > div {\n  display: flex;\n  gap: 0;\n}\n.smlee-radio-group-buttons label {\n  flex: 1;\n  justify-content: center;\n  border-radius: 0;\n  padding: 8px;\n}\n.smlee-radio-group-buttons label:first-child {\n  border-radius: 14px 0 0 14px;\n}\n.smlee-radio-group-buttons label:last-child {\n  border-radius: 0 14px 14px 0;\n}\n\n.smlee-radio-group-studio {\n  max-width: 390px;\n  margin: auto;\n  display: grid;\n  gap: 16px;\n}\n.smlee-radio-group-studio output {\n  display: flex;\n  justify-content: space-between;\n  align-items: baseline;\n  font-variant-numeric: tabular-nums;\n}\n.smlee-radio-group-studio output b {\n  font-size: 23px;\n}\n\n.smlee-radio-group[data-layout=\"trailing\"] label {\n  min-height: var(--smlee-row-base);\n  font-weight: 680;\n  border-color: var(--smlee-border-input);\n}\n.smlee-radio-group[data-layout=\"trailing\"] label > span {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  gap: 8px;\n  flex: 1;\n}\n.smlee-radio-group[data-layout=\"trailing\"] .smlee-radio-group-mark {\n  order: 1;\n}\n.smlee-radio-group[data-layout=\"trailing\"]\n  label:has(:checked, [aria-checked=\"true\"]),\n.smlee-radio-group[data-layout=\"trailing\"] label:hover:not(:has(:disabled)) {\n  color: var(--smlee-action-primary);\n  border-color: var(--smlee-action-primary);\n}\n.smlee-radio-group[data-layout=\"trailing\"] label:has(:disabled):has(small) {\n  color: var(--smlee-text-secondary);\n  background: transparent;\n  border-color: transparent;\n  opacity: 1;\n}\n.smlee-radio-group[data-layout=\"trailing\"]\n  label:has(:disabled):has(small)\n  > span\n  > span {\n  text-decoration: line-through;\n}\n.smlee-radio-group[data-layout=\"trailing\"]\n  label:has(small)\n  .smlee-radio-group-mark:disabled {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/radio-group/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/radio-group/index.ts",
+      "content": "export { RadioGroup } from \"./source\"\nexport type { RadioGroupProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/radio-group/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "radio-group",
+    "sample": "radio-group",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "RadioGroup"
+  },
+  "docs": "https://smlee.info/components/view/radio-group",
+  "categories": [
+    "누르기와 선택"
+  ],
+  "type": "registry:component"
+}

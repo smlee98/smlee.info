@@ -3,203 +3,36 @@
   "name": "demo-switch",
   "title": "Switch",
   "author": "smlee98 <https://smlee.info>",
+  "description": "기능을 켜거나 끄고 변경이 적용됐는지 확인해요.",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-switch-examples.json"
+    "https://smlee.info/r/smlee-checkbox.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-switch.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/switch.tsx",
-      "content": "\"use client\"\n\nimport { SwitchExample } from \"@/components/sml/switch-examples\"\n\nexport default function Example({\n  size = \"default\",\n  comments = true,\n  digest = false,\n  disabled = false,\n  ...props\n}: NonNullable<React.ComponentProps<typeof SwitchExample>> = {}) {\n  return (\n    <SwitchExample\n      {...props}\n      size={size}\n      comments={comments}\n      digest={digest}\n      disabled={disabled}\n    />\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/switch.tsx"
+      "path": "src/registry/transformed/smlee/demo-switch.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/switch\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"switch\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/switch.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/switch.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Checkbox } from \"@/features/smlee/components/checkbox\"\nimport { Switch } from \"@/features/smlee/components/switch\"\n\nexport default function Example({ sample }: { sample: string }) {\n  const [allowed, setAllowed] = useState(true),\n    [fail, setFail] = useState(false)\n  return (\n    <div className=\"smlee-switch-seats\">\n      <strong>도서관 예약 허용</strong>\n      <Switch\n        label=\"창가 7번\"\n        description={\n          sample === \"cell-switch\" ? undefined : \"오전 9시부터 오후 6시까지\"\n        }\n        checked={allowed}\n        onChange={async (value) => {\n          await new Promise((r) => setTimeout(r, 420))\n          if (fail) throw new Error()\n          setAllowed(value)\n        }}\n      />\n      {sample === \"cell-switch\" && (\n        <Switch label=\"창가 8번\" checked disabled onChange={async () => {}} />\n      )}\n      <Checkbox label=\"저장 실패 시험하기\" checked={fail} onChange={setFail} />\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/switch.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/switch-examples",
-        "name": "SwitchExample",
-        "props": [
-          "size",
-          "comments",
-          "digest",
-          "disabled"
-        ]
-      },
-      {
-        "path": "@/components/sml/switch",
-        "name": "Switch",
-        "props": [
-          "aria-label",
-          "size",
-          "disabled",
-          "checked",
-          "onCheckedChange",
-          "defaultChecked"
-        ]
-      },
-      {
-        "path": "@/components/ui/table",
-        "name": "PropertyTable",
-        "props": [
-          "subject",
-          "property",
-          "rows"
-        ]
-      }
-    ],
-    "implementation": "sml-switch-examples",
-    "api": [
-      {
-        "name": "SwitchExample",
-        "path": "@/components/sml/switch-examples",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"default\" | \"sm\" | \"lg\"",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "comments",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "true"
-          },
-          {
-            "name": "digest",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "onEdit",
-            "type": "((next: { comments: boolean; } | { digest: boolean; }) => void)",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Switch",
-        "path": "@/components/sml/switch",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"default\" | \"sm\" | \"lg\"",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "checked",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "defaultChecked",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "required",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "onCheckedChange",
-            "type": "((checked: boolean) => void)",
-            "optional": true
-          },
-          {
-            "name": "defaultValue",
-            "type": "string | number | readonly string[]",
-            "optional": true
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onChange",
-            "type": "ChangeEventHandler<HTMLButtonElement, Element>",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "name",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "value",
-            "type": "string | number | readonly string[]",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "PropertyTable",
-        "path": "@/components/ui/table",
-        "fields": [
-          {
-            "name": "subject",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "property",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "rows",
-            "type": "readonly { label: string; control: React.ReactNode; }[]",
-            "optional": false
-          }
-        ]
-      }
-    ]
+    "owner": "switch",
+    "sample": "switch",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/switch",
+  "categories": [
+    "누르기와 선택"
+  ],
   "type": "registry:block"
 }

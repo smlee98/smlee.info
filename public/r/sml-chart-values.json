@@ -1,18 +1,16 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "sml-chart-values",
+  "title": "TrendChart",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
+  "description": "기간별 추이와 관측 누락을 구별해요.",
   "registryDependencies": [
-    "https://smlee.info/r/chart.json"
+    "https://smlee.info/r/smlee-line-chart.json"
   ],
-  "files": [
-    {
-      "path": "src/components/sml/chart-values.tsx",
-      "content": "import type { ChartTooltipProps } from \"@/components/ui/chart\"\r\n\r\nexport const chartValueSpace =\r\n  \"border-0! bg-transparent! p-0! [&_figcaption]:text-sm [&_[role=group]]:pt-12 [&_[role=status]]:inset-x-2! [&_[role=status]]:top-1.5 [&_[role=status]]:max-w-full\"\r\n\r\n// The circular plots share a 292 × 160 viewBox. Position the label relative\r\n// to that plot, keeping the reserved value row above it out of the calculation.\r\nexport const chartSelectionSpace =\r\n  \"[&_[role=group]]:@container [&_[role=group]]:before:pointer-events-none [&_[role=group]]:before:absolute [&_[role=group]]:before:inset-x-0 \" +\r\n  \"[&_[role=group]]:before:top-[calc(50%+1.5rem-4.5cqw)] [&_[role=group]]:before:-translate-y-1/2 \" +\r\n  \"[&_[role=group]]:before:text-center [&_[role=group]]:before:text-[max(10px,3.4cqw)] [&_[role=group]]:before:font-semibold [&_[role=group]]:before:text-muted-foreground \" +\r\n  \"[&_[role=group]]:before:content-[var(--chart-selection)] [&_svg>text]:translate-y-[var(--chart-offset,0px)]\"\r\n\r\nexport function ChartValues({ label, items }: ChartTooltipProps) {\r\n  const difference =\r\n    items.length === 2 && items.every((item) => item.value.endsWith(\"명\"))\r\n      ? Number(items[0].value.replace(/[,명]/g, \"\")) -\r\n        Number(items[1].value.replace(/[,명]/g, \"\"))\r\n      : NaN\r\n  return (\r\n    <div className=\"flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] tabular-nums\">\r\n      <strong className=\"font-semibold\">{label}</strong>\r\n      {items.map(({ label, value, color }) => (\r\n        <span key={label} className=\"inline-flex items-center gap-1\">\r\n          <span\r\n            className=\"size-2 rounded-full\"\r\n            data-slot=\"chart-key\"\r\n            style={{ background: color }}\r\n          />\r\n          {label} <strong className=\"font-semibold\">{value}</strong>\r\n        </span>\r\n      ))}\r\n      {Number.isFinite(difference) && (\r\n        <strong className=\"font-medium\">\r\n          변화 {difference.toLocaleString(\"ko-KR\", { signDisplay: \"always\" })}명\r\n        </strong>\r\n      )}\r\n    </div>\r\n  )\r\n}\r\n",
-      "type": "registry:ui",
-      "target": "@components/sml/chart-values.tsx"
-    }
-  ],
-  "type": "registry:ui"
+  "files": [],
+  "meta": {
+    "replacement": "smlee-line-chart"
+  },
+  "docs": "https://smlee.info/components/view/line-chart",
+  "type": "registry:component"
 }

@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-list-box",
+  "title": "ListBox",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "목록을 훑으며 하나 이상의 항목을 선택해요.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/list-box/source.tsx",
+      "content": "// Adapted from src/components/ui/list-box.tsx\n\"use client\"\n\nimport { useId, useState } from \"react\"\nimport { Check } from \"lucide-react\"\n\nimport { ActionButton as Button } from \"@/features/smlee/components/button\"\n\nimport type { ListBoxProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport type ListBoxItem = {\n  value: string\n  label: string\n  description?: string\n  disabled?: boolean\n}\ntype Options = {\n  items: readonly ListBoxItem[]\n  value: readonly string[]\n  onValueChange: (value: string[]) => void\n  multiple?: boolean\n}\nexport function optionId(list: string, value: string) {\n  return list + \"-\" + encodeURIComponent(value)\n}\n\nexport function revealOption(list: HTMLElement, option: HTMLElement) {\n  const box = list.getBoundingClientRect()\n  const row = option.getBoundingClientRect()\n  if (row.bottom > box.bottom) list.scrollTop += row.bottom - box.bottom + 4\n  else if (row.top < box.top) list.scrollTop += row.top - box.top - 4\n}\n\nexport function ListBoxControl({\n  listId: itemId,\n  items,\n  value,\n  onValueChange,\n  multiple,\n  active,\n  onActivate,\n  focusable = true,\n  label,\n  emptyMessage = \"검색 결과가 없어요.\",\n}: Options & {\n  listId?: string\n  active?: string\n  onActivate?: (item: string) => void\n  focusable?: boolean\n  label: string\n  emptyMessage?: string\n}) {\n  const generated = useId()\n  const descriptionPrefix = useId()\n  const id = itemId ?? generated\n  const [focused, setFocused] = useState(\"\")\n  const selected =\n    active ??\n    (items.some((item) => item.value === focused && !item.disabled)\n      ? focused\n      : (items.find((item) => !item.disabled && value.includes(item.value))\n          ?.value ??\n        items.find((item) => !item.disabled)?.value ??\n        \"\"))\n  function choose(item: ListBoxItem) {\n    if (item.disabled) return\n    onValueChange(\n      multiple\n        ? value.includes(item.value)\n          ? value.filter((v) => v !== item.value)\n          : [...value, item.value]\n        : [item.value]\n    )\n  }\n  const enabled = items.filter((item) => !item.disabled)\n  function activate(list: HTMLElement, item: ListBoxItem) {\n    setFocused(item.value)\n    onActivate?.(item.value)\n    const option = document.getElementById(optionId(id, item.value))\n    if (option) revealOption(list, option)\n  }\n  return (\n    <div\n      id={id}\n      role=\"listbox\"\n      aria-label={label}\n      aria-multiselectable={multiple || undefined}\n      aria-activedescendant={\n        focusable && enabled.some((item) => item.value === selected)\n          ? optionId(id, selected)\n          : undefined\n      }\n      tabIndex={focusable ? 0 : undefined}\n      className=\"smlee-list-options\"\n      onKeyDown={(e) => {\n        if (e.nativeEvent.isComposing || e.keyCode === 229) return\n        const index = enabled.findIndex((x) => x.value === selected)\n        if (\n          e.key === \"ArrowDown\" ||\n          e.key === \"ArrowUp\" ||\n          e.key === \"Home\" ||\n          e.key === \"End\"\n        ) {\n          if (!enabled.length) return\n          e.preventDefault()\n          const next =\n            e.key === \"Home\"\n              ? 0\n              : e.key === \"End\"\n                ? enabled.length - 1\n                : e.key === \"ArrowDown\"\n                  ? (index + 1) % enabled.length\n                  : (index < 1 ? enabled.length : index) - 1\n          activate(e.currentTarget, enabled[next])\n        } else if (e.key === \" \" || e.key === \"Enter\") {\n          e.preventDefault()\n          if (enabled[index]) choose(enabled[index])\n        } else if (\n          e.key.length === 1 &&\n          !e.altKey &&\n          !e.ctrlKey &&\n          !e.metaKey\n        ) {\n          const next = enabled.find((x) =>\n            x.label.toLocaleLowerCase().startsWith(e.key.toLocaleLowerCase())\n          )\n          if (next) activate(e.currentTarget, next)\n        }\n      }}\n    >\n      {items.length ? (\n        items.map((item) => (\n          <Button\n            type=\"button\"\n            variant=\"plain\"\n            tabIndex={-1}\n            disabled={item.disabled}\n            key={item.value}\n            id={optionId(id, item.value)}\n            role=\"option\"\n            data-slot=\"list-box-option\"\n            data-active={selected === item.value || undefined}\n            aria-label={item.label}\n            aria-describedby={\n              item.description\n                ? optionId(descriptionPrefix, item.value)\n                : undefined\n            }\n            aria-selected={value.includes(item.value)}\n            aria-disabled={item.disabled || undefined}\n            onMouseDown={(e) => {\n              if (!focusable) e.preventDefault()\n            }}\n            onPointerMove={() => {\n              if (!item.disabled) {\n                setFocused(item.value)\n                onActivate?.(item.value)\n              }\n            }}\n            onClick={(e) => {\n              choose(item)\n              setFocused(item.value)\n              if (focusable)\n                e.currentTarget.parentElement?.focus({ preventScroll: true })\n            }}\n          >\n            <span>\n              {item.label}\n              {item.description && (\n                <span\n                  id={optionId(descriptionPrefix, item.value)}\n                  className=\"smlee-muted\"\n                >\n                  {item.description}\n                </span>\n              )}\n            </span>\n            {value.includes(item.value) && <Check size={21} aria-hidden />}\n          </Button>\n        ))\n      ) : (\n        <span className=\"smlee-muted\" role=\"status\">\n          {emptyMessage}\n        </span>\n      )}\n    </div>\n  )\n}\n\nexport function ListBox({\n  items,\n  selected,\n  onChange,\n  multiple,\n  label,\n}: ListBoxProps) {\n  return (\n    <div className=\"smlee-list-box\">\n      <strong>{label}</strong>\n      <ListBoxControl\n        label={label}\n        items={items.map(({ id, ...item }) => ({ ...item, value: id }))}\n        value={selected}\n        multiple={multiple}\n        onValueChange={onChange}\n        emptyMessage=\"선택할 항목이 없어요.\"\n      />\n      <output>{selected.length}개 선택</output>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/list-box/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/list-box/props.ts",
+      "content": "export type ListBoxProps = {\n  items: { id: string; label: string; disabled?: boolean }[]\n  selected: string[]\n  onChange: (ids: string[]) => void\n  multiple?: boolean\n  label: string\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/list-box/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/list-box/style.css",
+      "content": ".smlee-list-box {\n  display: grid;\n  gap: 14px;\n}\n.smlee-list-box button {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  min-height: 62px;\n  width: 100%;\n  text-align: left;\n  padding: 8px 14px;\n  border: 0;\n  border-bottom: 1px solid var(--smlee-border-divide);\n  background: var(--smlee-surface-base);\n  color: inherit;\n  cursor: pointer;\n}\n.smlee-list-box button[aria-selected=\"true\"] {\n  background: var(--smlee-action-selected);\n  color: var(--smlee-action-primary);\n  font-weight: 690;\n}\n.smlee-list-options:focus-visible [data-active=\"true\"] {\n  outline: 3px solid var(--smlee-border-focus);\n  outline-offset: -3px;\n}\n.smlee-list-box button:disabled {\n  opacity: 0.55;\n  cursor: not-allowed;\n}\n.smlee-list-box output {\n  font-size: 15px;\n  color: var(--smlee-text-secondary);\n}\n.smlee-list-box-works {\n  max-width: 360px;\n  margin: auto;\n}\n\n.smlee-list-options {\n  max-height: 310px;\n  overflow: auto;\n  overscroll-behavior: contain;\n}\n.smlee-list-options:has([data-active=\"true\"]):focus-visible {\n  outline: none;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/list-box/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/list-box/index.ts",
+      "content": "export { ListBox } from \"./source\"\nexport type { ListBoxProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/list-box/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "list-box",
+    "sample": "list-box",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "ListBox"
+  },
+  "docs": "https://smlee.info/components/view/list-box",
+  "categories": [
+    "입력과 편집"
+  ],
+  "type": "registry:component"
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-chat-message",
+  "title": "ChatMessage",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "질문과 답변의 근거를 확인하고 필요한 부분을 복사해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/chat-message/source.tsx",
+      "content": "// Adapted from src/components/ui/message.tsx\n\"use client\"\n\nimport type { ComponentProps } from \"react\"\nimport { useRef, useState } from \"react\"\n\nimport { ActionButton as Action } from \"@/features/smlee/components/button\"\n\nimport type { ChatMessageProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction Message({\n  className,\n  align = \"start\",\n  ...props\n}: ComponentProps<\"div\"> & { align?: \"start\" | \"end\" }) {\n  return (\n    <div\n      data-slot=\"message\"\n      data-align={align}\n      className={className}\n      {...props}\n    />\n  )\n}\nfunction MessageContent({ className, ...props }: ComponentProps<\"div\">) {\n  return <div data-slot=\"message-content\" className={className} {...props} />\n}\nfunction MessageHeader({ className, ...props }: ComponentProps<\"div\">) {\n  return <div data-slot=\"message-header\" className={className} {...props} />\n}\nexport { Message, MessageContent, MessageHeader }\n\nexport function ChatMessage({\n  id,\n  role,\n  body,\n  sources,\n  toolStatus,\n  onAction,\n  rating,\n  toolResult,\n}: ChatMessageProps) {\n  const [source, set] = useState<number | null>(null),\n    ref = useRef<HTMLButtonElement | null>(null)\n  function close() {\n    set(null)\n    ref.current?.focus()\n  }\n  return (\n    <Message\n      align={role === \"user\" ? \"end\" : \"start\"}\n      className=\"smlee-chat-message\"\n      data-role={role}\n      onKeyDown={(e) => {\n        if (e.key === \"Escape\") close()\n      }}\n    >\n      <MessageHeader>\n        <strong>{role === \"user\" ? \"내 질문\" : \"답변\"}</strong>\n      </MessageHeader>\n      <MessageContent>\n        <p>\n          {body}\n          {sources?.map((s, i) => (\n            <Action\n              variant=\"plain\"\n              key={s.title}\n              aria-label={s.title + \" 출처\"}\n              aria-expanded={source === i}\n              onClick={(e) => {\n                ref.current = e.currentTarget\n                set(source === i ? null : i)\n              }}\n            >\n              [{i + 1}]\n            </Action>\n          ))}\n        </p>\n        {source !== null && sources?.[source] && (\n          <aside>\n            <strong>{sources[source].title}</strong>\n            <p>{sources[source].excerpt}</p>\n            <Action variant=\"secondary\" onClick={close}>\n              닫기\n            </Action>\n          </aside>\n        )}\n        {toolStatus && (\n          <details>\n            <summary>{toolStatus}</summary>\n            {toolResult}\n          </details>\n        )}\n      </MessageContent>\n      {role === \"assistant\" && (\n        <div className=\"smlee-row\">\n          {[\"복사\", \"다시 생성\", \"도움돼요\", \"아쉬워요\"].map((x, i) => (\n            <Action\n              key={x}\n              variant=\"secondary\"\n              aria-pressed={\n                i > 1 ? rating === (i === 2 ? \"up\" : \"down\") : undefined\n              }\n              onClick={() => onAction(id, x)}\n            >\n              {x}\n            </Action>\n          ))}\n        </div>\n      )}\n    </Message>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/chat-message/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/chat-message/props.ts",
+      "content": "import type { ReactNode } from \"react\"\n\nexport type ChatMessageProps = {\n  id: string\n  role: \"user\" | \"assistant\"\n  body: string\n  sources?: { title: string; excerpt: string }[]\n  toolStatus?: string\n  onAction: (id: string, action: string) => void\n  rating?: \"up\" | \"down\"\n  toolResult?: ReactNode\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/chat-message/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/chat-message/style.css",
+      "content": ".smlee-chat-message {\n  display: grid;\n  gap: 8px;\n  max-width: 680px;\n  overflow-wrap: anywhere;\n}\n.smlee-chat-message[data-role=\"user\"] {\n  max-width: 80%;\n  margin-left: auto;\n  padding: 14px;\n  background: var(--smlee-surface-canvas);\n  border-radius: 14px;\n}\n.smlee-chat-message p {\n  margin: 0;\n  white-space: pre-wrap;\n}\n.smlee-chat-message p button {\n  color: var(--smlee-action-primary);\n  min-height: 48px;\n  min-width: 48px;\n  border: none;\n  background: none;\n}\n.smlee-chat-message aside {\n  padding: 14px;\n  border-left: 2px solid var(--smlee-action-primary);\n}\n.smlee-chat-message summary {\n  cursor: pointer;\n  min-height: 48px;\n}\n.smlee-chat-message button[aria-pressed=\"true\"] {\n  background: var(--smlee-action-selected);\n  color: var(--smlee-action-primary);\n}\n\n.smlee-chat-message [data-slot=\"message-content\"] {\n  display: grid;\n  gap: 8px;\n  min-width: 0;\n}\n.smlee-chat-message [data-slot=\"message-header\"] {\n  font-size: 15px;\n  color: var(--smlee-text-secondary);\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/chat-message/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/chat-message/index.ts",
+      "content": "export { ChatMessage } from \"./source\"\nexport type { ChatMessageProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/chat-message/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "chat-message",
+    "sample": "chat-message",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "ChatMessage"
+  },
+  "docs": "https://smlee.info/components/view/chat-message",
+  "categories": [
+    "대화와 미디어"
+  ],
+  "type": "registry:component"
+}

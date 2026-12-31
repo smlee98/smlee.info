@@ -3,208 +3,35 @@
   "name": "demo-combo-box",
   "title": "ComboBox",
   "author": "smlee98 <https://smlee.info>",
+  "description": "입력한 단어로 후보를 찾고 필요하면 새 값을 추가해요.",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-combo-box-examples.json"
+    "https://smlee.info/r/smlee-combo-box.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/combo-box.tsx",
-      "content": "\"use client\"\n\nexport { ComboboxExample as default } from \"@/components/sml/combo-box-examples\"\n",
-      "type": "registry:component",
-      "target": "@components/examples/combo-box.tsx"
+      "path": "src/registry/transformed/smlee/demo-combo-box.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/combo-box\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"combo-box\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/combo-box.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/combo-box.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ComboBox } from \"@/features/smlee/components/combo-box\"\n\nexport default function Example({ sample }: { sample: string }) {\n  const [query, setQuery] = useState(\"\"),\n    [values, setValues] = useState([\"피아노\"])\n  return (\n    <div className=\"smlee-combo-box-ensemble\">\n      <strong>합주 편성</strong>\n      <ComboBox\n        label=\"악기 이름\"\n        query={query}\n        onQueryChange={setQuery}\n        values={values}\n        onChange={setValues}\n        options={[\"피아노\", \"첼로\", \"플루트\", \"클라리넷\", \"바이올린\"]}\n        multiple\n        allowCreate={sample !== \"autocomplete\"}\n      />\n      <output>악기 {values.length}종</output>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/combo-box.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/ui/autocomplete",
-        "name": "Combobox",
-        "props": [
-          "label",
-          "allowsCustomValue",
-          "items",
-          "value",
-          "onValueChange"
-        ]
-      },
-      {
-        "path": "@/components/ui/autocomplete",
-        "name": "Autocomplete",
-        "props": [
-          "label",
-          "multiple",
-          "items",
-          "value",
-          "onValueChange"
-        ]
-      }
-    ],
-    "implementation": "sml-combo-box-examples",
-    "api": [
-      {
-        "name": "Combobox",
-        "path": "@/components/ui/autocomplete",
-        "fields": [
-          {
-            "name": "label",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "items",
-            "type": "readonly ListBoxItem[]",
-            "optional": false
-          },
-          {
-            "name": "value",
-            "type": "readonly string[]",
-            "optional": false
-          },
-          {
-            "name": "onValueChange",
-            "type": "(value: string[]) => void",
-            "optional": false
-          },
-          {
-            "name": "multiple",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "name",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "allowsCustomValue",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "loading",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "emptyMessage",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onQueryChange",
-            "type": "((query: string) => void)",
-            "optional": true
-          },
-          {
-            "name": "onQueryCompositionStart",
-            "type": "(() => void)",
-            "optional": true
-          },
-          {
-            "name": "filterMode",
-            "type": "\"local\" | \"remote\"",
-            "optional": true
-          },
-          {
-            "name": "aria-invalid",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "aria-describedby",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Autocomplete",
-        "path": "@/components/ui/autocomplete",
-        "fields": [
-          {
-            "name": "label",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "items",
-            "type": "readonly ListBoxItem[]",
-            "optional": false
-          },
-          {
-            "name": "value",
-            "type": "readonly string[]",
-            "optional": false
-          },
-          {
-            "name": "onValueChange",
-            "type": "(value: string[]) => void",
-            "optional": false
-          },
-          {
-            "name": "multiple",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "name",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "allowsCustomValue",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "loading",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "emptyMessage",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "onQueryChange",
-            "type": "((query: string) => void)",
-            "optional": true
-          },
-          {
-            "name": "onQueryCompositionStart",
-            "type": "(() => void)",
-            "optional": true
-          },
-          {
-            "name": "filterMode",
-            "type": "\"local\" | \"remote\"",
-            "optional": true
-          },
-          {
-            "name": "aria-invalid",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "aria-describedby",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "combo-box",
+    "sample": "combo-box",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/combo-box",
+  "categories": [
+    "입력과 편집"
+  ],
   "type": "registry:block"
 }

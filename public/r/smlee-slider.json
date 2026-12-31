@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-slider",
+  "title": "Slider",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "연속 범위에서 원하는 값을 맞추고 변화를 바로 확인해요.",
+  "dependencies": [
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/slider/source.tsx",
+      "content": "// Adapted from src/components/ui/slider.tsx\n\"use client\"\n\nimport type { ComponentProps } from \"react\"\nimport { useRef } from \"react\"\nimport { Slider as Primitive } from \"radix-ui\"\n\nimport type { SliderProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function SliderControl({\n  className,\n  value,\n  defaultValue,\n  min = 0,\n  max = 100,\n  labels,\n  formatValueText,\n  ticks,\n  ...props\n}: ComponentProps<typeof Primitive.Root> & {\n  ticks?: number\n  labels?: readonly string[]\n  formatValueText?: (value: number, index: number) => string\n}) {\n  const count = value?.length ?? defaultValue?.length ?? 1\n  return (\n    <Primitive.Root\n      data-slot=\"slider\"\n      min={min}\n      max={max}\n      value={value}\n      defaultValue={defaultValue ?? [min]}\n      data-disabled={props.disabled ? \"\" : undefined}\n      className={className}\n      {...props}\n    >\n      <Primitive.Track data-slot=\"slider-track\" className=\"smlee-slider-track\">\n        <Primitive.Range\n          data-slot=\"slider-range\"\n          className=\"smlee-slider-fill\"\n        />\n        {ticks &&\n          Number.isInteger(ticks) &&\n          ticks > 1 &&\n          ticks <= 12 &&\n          Array.from({ length: ticks + 1 }, (_, i) => (\n            <i\n              key={i}\n              aria-hidden\n              data-filled={\n                i / ticks <= ((value?.[0] ?? min) - min) / (max - min)\n              }\n              style={{ left: (i / ticks) * 100 + \"%\" }}\n            />\n          ))}\n      </Primitive.Track>\n      {Array.from({ length: count }, (_, i) => (\n        <Primitive.Thumb\n          key={i}\n          aria-label={labels?.[i]}\n          aria-valuetext={\n            value && formatValueText ? formatValueText(value[i], i) : undefined\n          }\n          data-slot=\"slider-thumb\"\n          className=\"smlee-slider-thumb\"\n        />\n      ))}\n    </Primitive.Root>\n  )\n}\n\nexport function Slider({\n  value,\n  min,\n  max,\n  step,\n  onChange,\n  onCommit,\n  format,\n  label,\n}: SliderProps) {\n  const start = useRef<number | null>(null)\n  const cancelled = useRef(false)\n  const ticks = step > 0 ? (max - min) / step : 0\n  const text = format ? format(value) : String(value)\n  function cancel() {\n    if (start.current !== null) onChange(start.current)\n    start.current = null\n    cancelled.current = true\n  }\n  return (\n    <div className=\"smlee-slider\">\n      <div>\n        <span>{label}</span>\n        <output>{text}</output>\n      </div>\n      <SliderControl\n        className=\"smlee-slider-rail\"\n        min={min}\n        max={max}\n        step={step}\n        value={[value]}\n        ticks={ticks}\n        labels={[label]}\n        formatValueText={format}\n        onPointerDownCapture={() => {\n          start.current = value\n          cancelled.current = false\n        }}\n        onPointerCancel={cancel}\n        onPointerUp={() => {\n          start.current = null\n        }}\n        onKeyDown={(event) => {\n          if (event.key === \"Escape\" && start.current !== null) {\n            event.preventDefault()\n            cancel()\n          } else if (event.key !== \"Escape\") cancelled.current = false\n        }}\n        onValueChange={([next]) => {\n          if (!cancelled.current) onChange(next)\n        }}\n        onValueCommit={([next]) => {\n          if (!cancelled.current) onCommit?.(next)\n        }}\n      />\n      <div className=\"smlee-slider-ends\">\n        <span>{format?.(min) ?? min}</span>\n        <span>{format?.(max) ?? max}</span>\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/slider/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/slider/props.ts",
+      "content": "export type SliderProps = {\n  value: number\n  min: number\n  max: number\n  step: number\n  onChange: (value: number) => void\n  onCommit?: (value: number) => void\n  format?: (value: number) => string\n  label: string\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/slider/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/slider/style.css",
+      "content": ".smlee-slider {\n  display: grid;\n  gap: 4px;\n  width: 100%;\n  color: var(--smlee-text-primary);\n}\n.smlee-slider > div {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n.smlee-slider output {\n  font-weight: 720;\n  color: var(--smlee-action-primary);\n  font-variant-numeric: tabular-nums;\n}\n.smlee-slider-rail {\n  position: relative;\n  min-height: 48px;\n  margin: 0 8px;\n  display: flex;\n  align-items: center;\n  user-select: none;\n  touch-action: none;\n  cursor: grab;\n}\n.smlee-slider-track {\n  position: relative;\n  width: 100%;\n  height: 4px;\n  background: var(--smlee-border-divide);\n  border-radius: 6px;\n  pointer-events: none;\n}\n.smlee-slider-fill {\n  position: absolute;\n  height: 100%;\n  border-radius: 6px;\n  background: var(--smlee-action-primary);\n}\n.smlee-slider-track i:first-of-type,\n.smlee-slider-track i:last-of-type {\n  display: none;\n}\n.smlee-slider-track i {\n  position: absolute;\n  top: 50%;\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  transform: translate(-50%, -50%);\n  background: var(--smlee-border-input);\n}\n.smlee-slider-track i[data-filled=\"true\"] {\n  background: var(--smlee-action-primary);\n}\n.smlee-slider-thumb {\n  display: block;\n  width: 24px;\n  height: 32px;\n  border-radius: 9px;\n  border: 0;\n  background: var(--smlee-action-primary);\n  box-shadow:\n    inset 0 1px\n      color-mix(in srgb, var(--smlee-action-on-primary) 25%, transparent),\n    0 2px 4px color-mix(in srgb, var(--smlee-overlay-scrim) 15%, transparent);\n  transition:\n    background-color 110ms,\n    transform 140ms var(--smlee-ease-out);\n}\n.smlee-slider-rail:active .smlee-slider-thumb {\n  background: var(--smlee-action-pressed);\n  transform: scale(0.94);\n}\n.smlee-slider-thumb:focus-visible {\n  outline: 3px solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n.smlee-slider-ends {\n  font-size: 13px;\n  color: var(--smlee-text-secondary);\n  font-variant-numeric: tabular-nums;\n}\n\n.smlee-slider-map {\n  max-width: 400px;\n  margin: auto;\n  display: grid;\n  gap: 16px;\n}\n.smlee-slider-map svg {\n  width: 100%;\n  height: auto;\n  background: var(--smlee-surface-canvas);\n  border-radius: 14px;\n}\n.smlee-slider-map output {\n  font-variant-numeric: tabular-nums;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/slider/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/slider/index.ts",
+      "content": "export { Slider } from \"./source\"\nexport type { SliderProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/slider/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "slider",
+    "sample": "slider",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Slider"
+  },
+  "docs": "https://smlee.info/components/view/slider",
+  "categories": [
+    "누르기와 선택"
+  ],
+  "type": "registry:component"
+}

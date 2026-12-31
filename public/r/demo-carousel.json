@@ -3,153 +3,35 @@
   "name": "demo-carousel",
   "title": "Carousel",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "description": "연속된 장면을 원하는 순서로 살펴봐요.",
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-button.json"
+    "https://smlee.info/r/smlee-carousel.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/carousel.tsx",
-      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\nimport { ChevronLeft, ChevronRight, Mountain, Trees, Waves } from \"lucide-react\"\n\nimport { Button } from \"@/components/sml/button\"\n\nconst slides = [\n  \"서울 · 산책하기\",\n  \"제주 · 바람 느끼기\",\n  \"속초 · 바다 보기\",\n].map((title, i) => {\n  const Icon = [Trees, Mountain, Waves][i]\n  const style = [\n    \"bg-blue-500/15 text-blue-800 dark:text-blue-200\",\n    \"bg-emerald-500/15 text-emerald-800 dark:text-emerald-200\",\n    \"bg-violet-500/15 text-violet-800 dark:text-violet-200\",\n  ][i]\n  const [place, action] = title.split(\" · \")\n  return {\n    id: title,\n    title,\n    thumbnail: (\n      <span className={`grid size-full place-items-center ${style}`}>\n        <Icon className=\"size-3.5\" aria-hidden />\n      </span>\n    ),\n    content: (\n      <div\n        className={`relative flex h-32 flex-col justify-center gap-1 overflow-hidden px-4 text-sm font-medium ${style}`}\n      >\n        <Icon\n          className=\"absolute -end-3 -bottom-4 size-32 rotate-12 opacity-15\"\n          strokeWidth={1.15}\n          aria-hidden\n        />\n        <span className=\"sr-only\">{title}</span>\n        <span aria-hidden className=\"text-xs\">\n          {place}\n        </span>\n        <strong aria-hidden className=\"text-xl font-semibold\">\n          {action}\n        </strong>\n      </div>\n    ),\n  }\n})\nexport default function Example({\n  pagination = \"thumbnail\",\n}: { pagination?: \"thumbnail\" | \"banner\" | \"card\" } = {}) {\n  const [active, setActive] = useState(0)\n  const [distance, setDistance] = useState(0)\n  const [dragging, setDragging] = useState(false)\n  const start = useRef<{ id: number; x: number; time: number } | null>(null)\n  function go(index: number) {\n    setActive(Math.max(0, Math.min(slides.length - 1, index)))\n  }\n  return (\n    <section\n      aria-label=\"이번 주 추천 장소\"\n      className=\"grid w-full max-w-80 gap-3\"\n    >\n      <div className=\"relative overflow-hidden rounded-[20px]\">\n        <div\n          className=\"flex cursor-grab touch-pan-y gap-2 select-none active:cursor-grabbing motion-safe:transition-transform motion-safe:duration-250 motion-safe:ease-out\"\n          style={{\n            transform:\n              \"translateX(calc(\" +\n              -active * 100 +\n              \"% - \" +\n              active * 8 +\n              \"px + \" +\n              distance +\n              \"px))\",\n            transition: dragging ? \"none\" : undefined,\n          }}\n          onPointerDown={(e) => {\n            if (!e.isPrimary || e.button !== 0) return\n            e.currentTarget.setPointerCapture(e.pointerId)\n            setDragging(true)\n            start.current = { id: e.pointerId, x: e.clientX, time: e.timeStamp }\n          }}\n          onPointerMove={(e) => {\n            const origin = start.current\n            if (!origin || origin.id !== e.pointerId) return\n            const dx = e.clientX - origin.x\n            const edge =\n              (dx > 0 && active === 0) ||\n              (dx < 0 && active === slides.length - 1)\n            setDistance(\n              Math.max(\n                -e.currentTarget.clientWidth,\n                Math.min(e.currentTarget.clientWidth, dx * (edge ? 0.24 : 1))\n              )\n            )\n          }}\n          onPointerUp={(e) => {\n            const origin = start.current\n            if (!origin || origin.id !== e.pointerId) return\n            const dx = e.clientX - origin.x\n            if (\n              Math.abs(dx) > e.currentTarget.clientWidth / 3 ||\n              (Math.abs(dx) > 32 &&\n                Math.abs(dx) / (e.timeStamp - origin.time) > 0.56)\n            )\n              go(active + (dx > 0 ? -1 : 1))\n            setDragging(false)\n            start.current = null\n            setDistance(0)\n          }}\n          onLostPointerCapture={() => {\n            setDragging(false)\n            start.current = null\n            setDistance(0)\n          }}\n          data-dragging={dragging}\n        >\n          {slides.map(({ id, content }, i) => (\n            <div\n              key={id}\n              className=\"w-full shrink-0 overflow-hidden rounded-[20px]\"\n              aria-hidden={i !== active}\n            >\n              {content}\n            </div>\n          ))}\n        </div>\n      </div>\n      <div className=\"flex items-center justify-between gap-2\">\n        <Button\n          variant=\"secondary\"\n          size=\"icon-lg\"\n          aria-label=\"이전\"\n          disabled={!active}\n          onClick={() => go(active - 1)}\n        >\n          <ChevronLeft />\n        </Button>\n        <div className=\"flex flex-wrap items-center gap-1\">\n          {slides.map(({ id, thumbnail }, i) => (\n            <Button\n              key={id}\n              aria-label={id}\n              aria-pressed={active === i}\n              size=\"icon-lg\"\n              variant={active === i ? \"secondary\" : \"ghost\"}\n              onClick={() => go(i)}\n            >\n              {pagination === \"thumbnail\" ? (\n                thumbnail\n              ) : pagination === \"card\" ? (\n                i + 1\n              ) : (\n                <span className=\"h-1 w-5 rounded-full bg-current\" />\n              )}\n            </Button>\n          ))}\n        </div>\n        <Button\n          variant=\"secondary\"\n          size=\"icon-lg\"\n          aria-label=\"다음\"\n          disabled={active === slides.length - 1}\n          onClick={() => go(active + 1)}\n        >\n          <ChevronRight />\n        </Button>\n      </div>\n    </section>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/carousel.tsx"
+      "path": "src/registry/transformed/smlee/demo-carousel.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/carousel\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"carousel\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/carousel.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/carousel.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Carousel } from \"@/features/smlee/components/carousel\"\n\nexport default function Example({\n  effect,\n}: {\n  sample: string\n  effect?: string\n}) {\n  const [index, set] = useState(0)\n  return (\n    <Carousel\n      thumbnails={effect !== \"BannerSlide\"}\n      index={index}\n      onChange={set}\n      slides={[\"성형\", \"건조\", \"초벌\", \"유약\"].map((title, i) => ({\n        id: title,\n        title,\n        content: (\n          <svg\n            key={i}\n            style={{ width: \"100%\", height: 190 }}\n            viewBox=\"0 0 240 160\"\n            role=\"img\"\n            aria-label={title + \" 단계의 그릇\"}\n          >\n            <path\n              d=\"M47 55 Q62 133 120 133 Q178 133 193 55Z\"\n              fill={\n                i === 3\n                  ? \"var(--smlee-action-primary)\"\n                  : \"var(--smlee-border-input)\"\n              }\n            />\n            <ellipse\n              cx=\"120\"\n              cy=\"55\"\n              rx=\"73\"\n              ry=\"20\"\n              fill=\"var(--smlee-surface-base)\"\n              stroke=\"var(--smlee-text-secondary)\"\n            />\n            {i > 0 && (\n              <path\n                d=\"M60 90 Q120 115 180 90\"\n                stroke=\"var(--smlee-surface-base)\"\n                strokeWidth=\"3\"\n                fill=\"none\"\n              />\n            )}\n          </svg>\n        ),\n      }))}\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/carousel.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/button",
-        "name": "Button",
-        "props": [
-          "variant",
-          "size",
-          "aria-label",
-          "disabled",
-          "onClick",
-          "key",
-          "aria-pressed"
-        ]
-      },
-      {
-        "path": "@/components/ui/lab-feedback",
-        "name": "LoadingDots",
-        "props": [
-          "className"
-        ]
-      }
-    ],
-    "implementation": "sml-button",
-    "api": [
-      {
-        "name": "Button",
-        "path": "@/components/sml/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "LoadingDots",
-        "path": "@/components/ui/lab-feedback",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"inline\" | \"display\"",
-            "optional": true,
-            "defaultValue": "\"inline\""
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "carousel",
+    "sample": "carousel",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/carousel",
+  "categories": [
+    "콘텐츠와 도구"
+  ],
   "type": "registry:block"
 }

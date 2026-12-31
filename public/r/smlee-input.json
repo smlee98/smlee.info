@@ -1,0 +1,52 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-input",
+  "title": "Input",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "짧은 값이나 여러 줄의 글을 작성하고 수정해요.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-base-textarea.json",
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/input/source.tsx",
+      "content": "// Adapted from src/components/ui/input.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { useId, useRef, useState } from \"react\"\nimport { Copy } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\nimport { Textarea } from \"@/features/smlee/primitives/textarea\"\n\nimport type { InputProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction InputControl({\n  className,\n  type,\n  variant = \"default\",\n  ...props\n}: React.ComponentProps<\"input\"> & {\n  variant?: \"default\" | \"secondary\" | \"plain\"\n}) {\n  return (\n    <input\n      type={type}\n      data-slot=\"input\"\n      data-variant={variant}\n      className={cn(\n        variant !== \"plain\" && \"smlee-input\",\n        variant === \"secondary\" && \"smlee-input-muted\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { InputControl }\n\nexport function Input({\n  label,\n  value,\n  onChange,\n  multiline,\n  prefix,\n  maxLength,\n  readOnly,\n  copyable,\n  error,\n}: InputProps) {\n  const id = useId(),\n    entry = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null),\n    [copyMessage, setCopyMessage] = useState(\"\")\n  const length = Array.from(value).length\n  const message =\n    error ||\n    (maxLength !== undefined && length > maxLength\n      ? \"글자를 \" + (length - maxLength) + \"자 줄여 주세요.\"\n      : \"\")\n  const props = {\n    id,\n    value,\n    readOnly,\n    \"aria-invalid\": !!message,\n    \"aria-describedby\": id + \"-hint\",\n    onChange: (\n      e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>\n    ) => {\n      setCopyMessage(\"\")\n      onChange(e.target.value)\n    },\n  }\n  return (\n    <div className=\"smlee-input-field\">\n      <label htmlFor={id}>{label}</label>\n      <div className=\"smlee-input-wrap\">\n        {prefix && <span>{prefix}</span>}\n        {multiline ? (\n          <Textarea\n            variant=\"plain\"\n            {...props}\n            ref={(el) => {\n              entry.current = el\n            }}\n            rows={3}\n          />\n        ) : (\n          <InputControl\n            variant=\"plain\"\n            {...props}\n            ref={(el) => {\n              entry.current = el\n            }}\n          />\n        )}\n        {copyable && (\n          <ControlButton\n            variant=\"plain\"\n            type=\"button\"\n            aria-label=\"전체 내용 복사\"\n            onClick={async () => {\n              try {\n                await navigator.clipboard.writeText((prefix ?? \"\") + value)\n                setCopyMessage(\"전체 내용을 복사했어요.\")\n              } catch {\n                entry.current?.select()\n                setCopyMessage(\"입력한 부분을 선택했어요. 직접 복사해 주세요.\")\n              }\n            }}\n          >\n            <Copy size={21} />\n          </ControlButton>\n        )}\n      </div>\n      <div id={id + \"-hint\"} className=\"smlee-input-hint\">\n        {message && <span role=\"alert\">{message}</span>}\n        {maxLength !== undefined && (\n          <small>\n            {length} / {maxLength}자\n          </small>\n        )}\n        <output>{copyMessage}</output>\n      </div>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/input/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/input/props.ts",
+      "content": "export type InputProps = {\n  value: string\n  onChange: (text: string) => void\n  label: string\n  multiline?: boolean\n  prefix?: string\n  maxLength?: number\n  readOnly?: boolean\n  copyable?: boolean\n  error?: string\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/input/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/input/style.css",
+      "content": ".smlee-input-field {\n  grid-template-columns: minmax(0, 1fr);\n  display: grid;\n  gap: 8px;\n  min-width: 0;\n}\n.smlee-input-field label {\n  font-weight: 690;\n  font-size: 15px;\n}\n.smlee-input-wrap {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  border: 1px solid var(--smlee-border-input);\n  border-radius: 14px;\n  padding: 0 14px;\n  min-height: 46px;\n}\n.smlee-input-wrap:has(:focus-visible) {\n  outline: 3px solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n.smlee-input-wrap:has([aria-invalid=\"true\"]) {\n  border-color: var(--smlee-status-error);\n}\n.smlee-input-wrap:has([readonly]) {\n  background: var(--smlee-surface-quiet);\n}\n.smlee-input-wrap input,\n.smlee-input-wrap textarea {\n  border: 0;\n  color: inherit;\n  background: none;\n  flex: 1 1 0;\n  width: 0;\n  min-width: 0;\n  outline: none;\n}\n.smlee-input-wrap textarea {\n  resize: vertical;\n  min-height: 78px;\n  padding-block: 8px;\n  field-sizing: content;\n}\n.smlee-input-wrap button {\n  border: 0;\n  background: none;\n  color: inherit;\n  min-width: 48px;\n  min-height: 48px;\n  cursor: pointer;\n}\n.smlee-input-wrap span,\n.smlee-input-hint {\n  color: var(--smlee-text-secondary);\n  font-size: 14px;\n}\n.smlee-input-hint {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px;\n}\n.smlee-input-hint span {\n  color: var(--smlee-status-error);\n}\n.smlee-input-hint small {\n  margin-left: auto;\n}\n.smlee-input-sample {\n  grid-template-columns: minmax(0, 1fr);\n  max-width: 410px;\n  margin: auto;\n  display: grid;\n  gap: 14px;\n}\n@container (width < 480px) {\n  .smlee-input-wrap:has(span) {\n    flex-wrap: wrap;\n    padding-top: 8px;\n  }\n  .smlee-input-wrap span {\n    width: 100%;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/input/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/input/index.ts",
+      "content": "export { Input, InputControl as TextInput } from \"./source\"\nexport type { InputProps } from \"./props\"\nexport { Textarea as TextAreaControl } from \"@/features/smlee/primitives/textarea\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/input/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "input",
+    "sample": "input",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Input"
+  },
+  "docs": "https://smlee.info/components/view/input",
+  "categories": [
+    "입력과 편집"
+  ],
+  "type": "registry:component"
+}

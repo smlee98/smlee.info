@@ -1,345 +1,37 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "demo-block-service-status",
-  "title": "Service Status",
+  "title": "서비스 상태",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "description": "지연된 기능과 복구 과정을 확인하고 최신 상태를 불러와요.",
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/badge.json",
-    "https://smlee.info/r/button.json",
-    "https://smlee.info/r/collapsible.json",
-    "https://smlee.info/r/display.json",
-    "https://smlee.info/r/studio-primitives.json",
-    "https://smlee.info/r/use-single-request.json"
+    "https://smlee.info/r/smlee-block-service-status.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/blocks/service-status.tsx",
-      "content": "\"use client\"\n\nimport { useId, useState } from \"react\"\nimport { Activity, ChevronDown, RefreshCw } from \"lucide-react\"\n\nimport { useSingleRequest } from \"@/hooks/use-single-request\"\nimport { Badge } from \"@/components/ui/badge\"\nimport { Button } from \"@/components/ui/button\"\nimport {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n} from \"@/components/ui/collapsible\"\nimport { Timeline } from \"@/components/ui/display\"\n\nconst incident = [\n  {\n    id: \"delay\",\n    time: \"14:05\",\n    label: \"파일 동기화 지연 확인\",\n    detail: \"큰 파일의 업로드가 늦어지고 있어요.\",\n  },\n  {\n    id: \"fix\",\n    time: \"14:12\",\n    label: \"처리 용량 확대\",\n    detail: \"대기 중인 파일을 순서대로 처리하고 있어요.\",\n  },\n  {\n    id: \"restored\",\n    time: \"14:20\",\n    label: \"동기화 정상화\",\n    detail: \"대기 중이던 파일을 모두 저장했어요.\",\n  },\n]\nconst active = {\n  time: \"14:12\",\n  title: \"파일 동기화가 늦어지고 있어요\",\n  detail:\n    \"처리 용량을 늘려 순서대로 저장하고 있어요. 파일은 다시 올리지 않아도 돼요.\",\n  services: [\n    { name: \"로그인\", delayed: false },\n    { name: \"문서 편집\", delayed: false },\n    { name: \"파일 동기화\", delayed: true },\n  ],\n  events: incident.slice(0, 2),\n}\ntype Snapshot = typeof active\n\nasync function demoRefresh(): Promise<Snapshot> {\n  await new Promise((resolve) => window.setTimeout(resolve, 450))\n  return {\n    time: \"14:20\",\n    title: \"모든 서비스가 정상이에요\",\n    detail: \"기다리던 파일도 모두 저장됐어요.\",\n    services: active.services.map((service) => ({\n      ...service,\n      delayed: false,\n    })),\n    events: incident,\n  }\n}\n\nexport default function Example({\n  initial = active,\n  onRefresh = demoRefresh,\n}: {\n  initial?: Snapshot\n  onRefresh?: () => Promise<Snapshot>\n} = {}) {\n  const id = useId()\n  const [selection, select] = useState(\n    initial.services.find((s) => s.delayed)?.name ?? \"\"\n  )\n  const [snapshot, setSnapshot] = useState(initial)\n  const [state, setState] = useState<\"idle\" | \"current\" | \"error\">(\"idle\")\n  const { pending: checking, run } = useSingleRequest()\n  async function refresh() {\n    setState(\"idle\")\n    const result = await run(onRefresh)\n    if (!result) return\n    if (!result.ok) {\n      setState(\"error\")\n      return\n    }\n    setSnapshot(result.value)\n    setState(\"current\")\n  }\n\n  return (\n    <section\n      data-block-preview=\"service-status\"\n      aria-labelledby={id}\n      className=\"mx-auto w-full max-w-[32rem] min-w-0 py-4 text-sm [&_button]:min-h-11 [&_button]:motion-safe:transition-transform [&_button]:motion-safe:active:scale-[.98] [&_input:not([type=checkbox])]:min-h-11\"\n    >\n      <header className=\"flex items-center gap-2.5\">\n        <span className=\"studio-block-icon grid\">\n          <Activity size={17} aria-hidden />\n        </span>\n        <div className=\"flex-1\">\n          <p className=\"text-xs text-muted-foreground\">\n            Studio · {onRefresh === demoRefresh ? \"예시\" : \"모니터링\"}\n          </p>\n          <h3 id={id} className=\"text-xl/7 font-semibold tracking-tight\">\n            서비스 상태\n          </h3>\n        </div>\n        <Button\n          type=\"button\"\n          size=\"icon-sm\"\n          variant=\"tertiary\"\n          aria-label=\"상태 새로고침\"\n          title=\"상태 새로고침\"\n          aria-disabled={checking}\n          onClick={refresh}\n        >\n          <RefreshCw\n            aria-hidden\n            className={checking ? \"motion-safe:animate-spin\" : undefined}\n          />\n        </Button>\n      </header>\n      <div role=\"status\" aria-atomic=\"true\" className=\"mt-5 break-keep\">\n        <p className=\"text-xs text-muted-foreground tabular-nums\">\n          {checking\n            ? \"확인 중…\"\n            : snapshot.time +\n              \" 기준\" +\n              (state === \"current\" ? \" · 최신 상태예요\" : \"\")}\n        </p>\n        <h4 className=\"mt-1 text-lg/6 font-semibold tracking-tight\">\n          {snapshot.title}\n        </h4>\n        <p className=\"mt-1.5 text-[13px]/5 text-muted-foreground\">\n          {snapshot.detail}\n        </p>\n      </div>\n      {state === \"error\" && (\n        <p role=\"alert\" className=\"mt-2 text-xs text-red-700 dark:text-red-300\">\n          새 상태를 불러오지 못했어요. 잠시 후 다시 확인해 주세요.\n        </p>\n      )}\n      <ul className=\"my-4 grid gap-1 border-y border-border py-3\">\n        {snapshot.services.map(({ name, delayed }) => {\n          return (\n            <li key={name} className=\"grid text-[15px]\">\n              <button\n                className=\"flex items-center justify-between gap-3 rounded-xl px-2 py-2 ring-ring focus-visible:ring-2 aria-pressed:bg-muted\"\n                aria-pressed={selection === name}\n                onClick={() => select(name)}\n              >\n                {name}\n                <Badge\n                  variant=\"secondary\"\n                  className={\n                    delayed\n                      ? \"bg-amber-500/12 text-amber-800 dark:text-amber-300\"\n                      : \"bg-transparent text-emerald-800 dark:text-emerald-300\"\n                  }\n                >\n                  <span\n                    aria-hidden\n                    className=\"size-1.5 rounded-full bg-current\"\n                  />\n                  {delayed ? \"지연\" : \"정상\"}\n                </Badge>\n              </button>\n            </li>\n          )\n        })}\n      </ul>\n      {selection && (\n        <p className=\"text-sm font-medium\">\n          {selection} ·{\" \"}\n          {selection === \"파일 동기화\"\n            ? snapshot.events.map((event) => event.time).join(\" → \")\n            : \"최근 장애 기록이 없어요.\"}\n        </p>\n      )}\n      {selection === \"파일 동기화\" && snapshot.events.length > 0 && (\n        <Collapsible\n          defaultOpen\n          className=\"group border-t border-border/60 pt-2\"\n        >\n          <CollapsibleTrigger asChild>\n            <Button\n              type=\"button\"\n              variant=\"ghost\"\n              size=\"sm\"\n              className=\"w-full justify-between px-1\"\n            >\n              복구 이력\n              <ChevronDown\n                className=\"transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none\"\n                aria-hidden\n              />\n            </Button>\n          </CollapsibleTrigger>\n          <CollapsibleContent className=\"px-2 pt-2 pb-1 break-keep\">\n            <Timeline\n              events={snapshot.events.slice().reverse()}\n              collapsibleDetails\n            />\n          </CollapsibleContent>\n        </Collapsible>\n      )}\n    </section>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/block-service-status.tsx"
+      "path": "src/registry/transformed/smlee/demo-block-service-status.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/block-service-status\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"block-service-status\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/block-service-status.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/block-service-status.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ServiceStatusFlow } from \"@/features/smlee/blocks/block-service-status\"\n\nexport default function Example() {\n  const [checked, setChecked] = useState(new Date(2026, 5, 17, 13, 10))\n  const [recovered, setRecovered] = useState(false)\n  const [failed, setFailed] = useState(false)\n  const services = [\n    {\n      id: \"photo\",\n      title: \"사진 업로드\",\n      state: recovered ? \"정상\" : \"지연\",\n      events: [\n        {\n          time: new Date(2026, 5, 17, 13, 5),\n          message: \"사진 처리 지연이 시작됐어요.\",\n        },\n        ...(recovered\n          ? [\n              {\n                time: new Date(2026, 5, 17, 13, 15),\n                message: \"대기 중이던 사진의 처리를 마쳤어요.\",\n              },\n            ]\n          : []),\n      ],\n    },\n    { id: \"share\", title: \"앨범 공유\", state: \"정상\", events: [] },\n  ]\n  return (\n    <ServiceStatusFlow\n      services={services}\n      checkedAt={checked}\n      onRefresh={async () => {\n        if (!failed) {\n          setFailed(true)\n          throw Error()\n        }\n        setChecked(new Date(2026, 5, 17, 13, 15))\n        setRecovered(true)\n      }}\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/block-service-status.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/ui/button",
-        "name": "Button",
-        "props": [
-          "type",
-          "size",
-          "variant",
-          "aria-label",
-          "title",
-          "aria-disabled",
-          "onClick",
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/ui/badge",
-        "name": "Badge",
-        "props": [
-          "variant",
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/ui/collapsible",
-        "name": "Collapsible",
-        "props": [
-          "defaultOpen",
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/ui/collapsible",
-        "name": "CollapsibleTrigger",
-        "props": [
-          "asChild"
-        ]
-      },
-      {
-        "path": "@/components/ui/collapsible",
-        "name": "CollapsibleContent",
-        "props": [
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/ui/display",
-        "name": "Timeline",
-        "props": [
-          "events",
-          "collapsibleDetails"
-        ]
-      }
-    ],
-    "api": [
-      {
-        "name": "Button",
-        "path": "@/components/ui/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "title",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Badge",
-        "path": "@/components/ui/badge",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"default\" | \"secondary\" | \"outline\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | \"danger\" | null",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLSpanElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLSpanElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Collapsible",
-        "path": "@/components/ui/collapsible",
-        "fields": [
-          {
-            "name": "defaultOpen",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "open",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "onOpenChange",
-            "type": "((open: boolean) => void)",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "CollapsibleTrigger",
-        "path": "@/components/ui/collapsible",
-        "fields": [
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "CollapsibleContent",
-        "path": "@/components/ui/collapsible",
-        "fields": [
-          {
-            "name": "forceMount",
-            "type": "true",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Timeline",
-        "path": "@/components/ui/display",
-        "fields": [
-          {
-            "name": "events",
-            "type": "{ id: string; time: string; label: string; detail?: ReactNode; }[]",
-            "optional": false
-          },
-          {
-            "name": "collapsibleDetails",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          }
-        ]
-      }
-    ]
+    "owner": "block-service-status",
+    "sample": "block-service-status",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/blocks/service-status",
+  "categories": [
+    "요금과 지원"
+  ],
   "type": "registry:block"
 }

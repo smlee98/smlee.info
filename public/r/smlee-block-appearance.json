@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-appearance",
+  "title": "화면 설정",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "화면 모드와 강조색의 조합을 적용 전에 살펴봐요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-color-picker.json",
+    "https://smlee.info/r/smlee-segment.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-appearance/view.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { ColorPicker } from \"@/features/smlee/components/color-picker\"\nimport { Segment } from \"@/features/smlee/components/segment\"\n\nimport type { AppearanceFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function AppearanceFlow({\n  theme,\n  accent,\n  palette,\n  onApply,\n  onReset,\n}: AppearanceFlowProps) {\n  const [mode, setMode] = useState<string>(theme)\n  const [color, setColor] = useState(accent)\n  const [saved, setSaved] = useState(false)\n  const [dark, setDark] = useState(false)\n  useEffect(() => {\n    const q = matchMedia(\"(prefers-color-scheme: dark)\")\n    const update = () => setDark(q.matches)\n    update()\n    q.addEventListener(\"change\", update)\n    return () => q.removeEventListener(\"change\", update)\n  }, [])\n  const preview = useRef<HTMLElement>(null)\n  const [background, setBackground] = useState(\"\")\n  useEffect(() => {\n    if (preview.current)\n      setBackground(\n        getComputedStyle(preview.current)\n          .getPropertyValue(\"--smlee-surface-base\")\n          .trim()\n      )\n  }, [mode, dark])\n  function lightness(hex: string) {\n    const parts = hex.slice(1).match(/../g) ?? []\n    return parts.reduce((sum, n, i) => {\n      const x = parseInt(n, 16) / 255\n      return (\n        sum +\n        (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4) *\n          [0.2126, 0.7152, 0.0722][i]\n      )\n    }, 0)\n  }\n  const [low, high] = [lightness(color), lightness(background)].sort(\n    (a, b) => a - b\n  )\n  const ratio = (high + 0.05) / (low + 0.05)\n  const valid = /^#[a-f0-9]{6}$/i.test(color) && !!background && ratio >= 4.5\n  return (\n    <section className=\"smlee-block-appearance\">\n      <div className=\"smlee-stack\">\n        <h2>화면 설정</h2>\n        <Segment\n          label=\"화면 모드\"\n          options={[\n            { id: \"light\", label: \"밝게\" },\n            { id: \"dark\", label: \"어둡게\" },\n            { id: \"system\", label: \"기기 설정\" },\n          ]}\n          value={mode}\n          onChange={(v) => {\n            setMode(v)\n            setSaved(false)\n          }}\n        />\n        <ColorPicker\n          label=\"강조색\"\n          value={color}\n          swatches={palette}\n          onChange={(v) => {\n            setColor(v)\n            setSaved(false)\n          }}\n        />\n        <p role=\"status\" className={valid ? \"smlee-muted\" : \"smlee-error\"}>\n          {valid\n            ? \"글자 대비 \" + ratio.toFixed(2) + \" 대 1\"\n            : \"밝기를 조정해 대비를 4.5 대 1 이상으로 맞춰 주세요.\"}\n        </p>\n        <div className=\"smlee-row\">\n          <ActionButton\n            variant=\"secondary\"\n            onClick={() => {\n              setColor(accent)\n              setMode(theme)\n              setSaved(false)\n              onReset()\n            }}\n          >\n            초기화\n          </ActionButton>\n          <ActionButton\n            disabled={!valid || saved}\n            onClick={() => {\n              onApply(mode, color)\n              setSaved(true)\n            }}\n          >\n            {saved ? \"적용됨\" : \"설정 적용\"}\n          </ActionButton>\n        </div>\n      </div>\n      <article\n        className=\"smlee-block-appearance-preview\"\n        ref={preview}\n        data-smlee=\"\"\n        data-mode={\n          mode === \"dark\" || (mode === \"system\" && dark) ? \"dark\" : \"light\"\n        }\n      >\n        <h3>미리보기</h3>\n        <h2>동쪽 바닷길</h2>\n        <p>해가 뜨기 전, 작은 항구에서 출발해요.</p>\n        <strong style={{ color }}>여행 기록 읽기</strong>\n        <span\n          style={{ backgroundColor: color, color: \"var(--smlee-surface-base)\" }}\n        >\n          가고 싶은 곳에 추가\n        </span>\n      </article>\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-appearance/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-appearance/props.ts",
+      "content": "export type AppearanceFlowProps = {\n  theme: \"light\" | \"dark\" | \"system\"\n  accent: string\n  palette: string[]\n  onApply: (theme: string, accent: string) => void\n  onReset: () => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-appearance/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-appearance/style.css",
+      "content": ".smlee-block-appearance {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-appearance :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-appearance :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-appearance :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-appearance) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-appearance :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-appearance) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-appearance\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-appearance-preview {\n  border-radius: var(--smlee-radius-panel);\n  display: grid;\n  gap: var(--smlee-space-inset);\n  align-content: start;\n  padding: var(--smlee-space-related);\n  background: var(--smlee-surface-base);\n  color: var(--smlee-text-primary);\n  border: 1px solid var(--smlee-border-divide);\n}\n.smlee-block-appearance-preview h3 {\n  font-size: var(--smlee-type-caption-size);\n  color: var(--smlee-text-secondary);\n}\n.smlee-block-appearance-preview span {\n  padding: var(--smlee-space-inset);\n  border-radius: var(--smlee-radius-control);\n  text-align: center;\n  font-weight: 700;\n}\n@container (width >= 790px) {\n  .smlee-block-appearance {\n    grid-template-columns: minmax(0, 1fr) 320px;\n    gap: var(--smlee-space-group);\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-appearance/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-appearance/index.ts",
+      "content": "export { AppearanceFlow } from \"./view\"\nexport type { AppearanceFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-appearance/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-appearance",
+    "sample": "block-appearance",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "AppearanceFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/appearance",
+  "categories": [
+    "프로필과 관리"
+  ],
+  "type": "registry:block"
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-bottom-tab",
+  "title": "BottomTab",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "주요 화면 사이를 이동하고 이전 탐색 위치로 돌아가요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/bottom-tab/source.tsx",
+      "content": "// Adapted from src/components/ui/button-group.tsx\n\"use client\"\n\nimport { useRef, useState } from \"react\"\n\nimport { cn } from \"@/lib/utils\"\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\n\nimport type { BottomTabProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction ButtonGroup({\n  className,\n  orientation = \"horizontal\",\n  ...props\n}: React.ComponentProps<\"div\"> & { orientation?: \"horizontal\" | \"vertical\" }) {\n  return (\n    <div\n      role=\"group\"\n      data-slot=\"button-group\"\n      data-orientation={orientation}\n      className={cn(className)}\n      {...props}\n    />\n  )\n}\n\nexport { ButtonGroup }\n\nexport function BottomTab({\n  items,\n  active,\n  onNavigate,\n  label,\n}: BottomTabProps) {\n  const [preview, setPreview] = useState<string>(),\n    drag = useRef<{ x: number; id: number } | null>(null),\n    ignore = useRef(false)\n  function target(x: number, el: HTMLElement) {\n    const box = el.getBoundingClientRect()\n    return items[Math.floor(((x - box.left) / box.width) * items.length)]?.id\n  }\n  return (\n    <nav aria-label={label}>\n      <ButtonGroup\n        className=\"smlee-bottom-tab\"\n        onPointerDown={(e) => {\n          if (e.button !== 0) return\n          ignore.current = false\n          drag.current = { x: e.clientX, id: e.pointerId }\n        }}\n        onPointerMove={(e) => {\n          if (\n            drag.current?.id !== e.pointerId ||\n            Math.abs(e.clientX - drag.current.x) < 6\n          )\n            return\n          e.currentTarget.setPointerCapture(e.pointerId)\n          setPreview(target(e.clientX, e.currentTarget))\n        }}\n        onPointerUp={(e) => {\n          if (drag.current && Math.abs(e.clientX - drag.current.x) >= 6) {\n            const next = target(e.clientX, e.currentTarget)\n            ignore.current = true\n            if (next && next !== active) onNavigate(next)\n          }\n          drag.current = null\n          setPreview(undefined)\n        }}\n        onPointerCancel={() => {\n          drag.current = null\n          setPreview(undefined)\n        }}\n        onKeyDown={(e) => {\n          ignore.current = false\n          if (e.key === \"Escape\") {\n            drag.current = null\n            ignore.current = true\n            setPreview(undefined)\n          }\n        }}\n      >\n        {items.map((item) => (\n          <ControlButton\n            variant=\"plain\"\n            type=\"button\"\n            key={item.id}\n            aria-current={active === item.id ? \"page\" : undefined}\n            data-preview={(preview ?? active) === item.id}\n            onClick={() => {\n              if (!ignore.current && item.id !== active) onNavigate(item.id)\n              ignore.current = false\n            }}\n          >\n            <span>\n              {item.icon}\n              {!!item.count && <small>{item.count}</small>}\n            </span>\n            {item.label}\n          </ControlButton>\n        ))}\n      </ButtonGroup>\n    </nav>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/bottom-tab/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/bottom-tab/props.ts",
+      "content": "import type { ReactNode } from \"react\"\n\nexport type BottomTabProps = {\n  items: { id: string; label: string; icon: ReactNode; count?: number }[]\n  active: string\n  onNavigate: (id: string) => void\n  label: string\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/bottom-tab/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/bottom-tab/style.css",
+      "content": ".smlee-bottom-tab {\n  display: flex;\n  border-top: 1px solid var(--smlee-border-divide);\n  padding-bottom: env(safe-area-inset-bottom);\n  touch-action: pan-y;\n  background: var(--smlee-surface-base);\n}\n.smlee-bottom-tab button {\n  flex: 1;\n  min-width: 48px;\n  display: grid;\n  justify-items: center;\n  gap: 4px;\n  align-content: center;\n  min-height: 62px;\n  background: none;\n  border: 0;\n  border-bottom: 2px solid transparent;\n  color: var(--smlee-text-secondary);\n  font-size: 14px;\n  cursor: pointer;\n  transition: color 210ms;\n}\n.smlee-bottom-tab button[data-preview=\"true\"] {\n  color: var(--smlee-action-primary);\n  border-color: currentColor;\n  font-weight: 690;\n}\n.smlee-bottom-tab span {\n  min-width: 42px;\n  justify-items: center;\n  position: relative;\n  display: grid;\n}\n.smlee-bottom-tab small {\n  position: absolute;\n  top: -5px;\n  left: 26px;\n  min-width: 16px;\n  padding: 0 4px;\n  color: var(--smlee-action-on-primary);\n  background: var(--smlee-action-primary);\n  font-size: 12px;\n  border-radius: 8px;\n}\n.smlee-bottom-tab-music {\n  max-width: 430px;\n  display: grid;\n  margin: auto;\n  gap: 14px;\n}\n.smlee-bottom-tab-music section {\n  min-height: 160px;\n  padding: 14px 0;\n}\n.smlee-bottom-tab-music h3 {\n  margin: 0 0 14px;\n}\n.smlee-bottom-tab-music p {\n  color: var(--smlee-text-secondary);\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/bottom-tab/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/bottom-tab/index.ts",
+      "content": "export { BottomTab } from \"./source\"\nexport type { BottomTabProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/bottom-tab/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "bottom-tab",
+    "sample": "bottom-tab",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "BottomTab"
+  },
+  "docs": "https://smlee.info/components/view/bottom-tab",
+  "categories": [
+    "시간과 이동"
+  ],
+  "type": "registry:component"
+}

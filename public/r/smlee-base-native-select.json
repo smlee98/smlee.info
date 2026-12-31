@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-base-native-select",
+  "title": "SMLEE native-select",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "shadcn/ui를 바탕으로 만든 공통 요소예요.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/primitives/native-select.tsx",
+      "content": "// Adapted from src/components/ui/native-select.tsx\nimport type { ComponentProps } from \"react\"\nimport { ChevronDown } from \"lucide-react\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport function NativeSelect({\n  className,\n  children,\n  plain,\n  ...props\n}: ComponentProps<\"select\"> & { plain?: boolean }) {\n  if (plain)\n    return (\n      <select data-slot=\"native-select\" className={className} {...props}>\n        {children}\n      </select>\n    )\n  return (\n    <span className=\"smlee-native-select\">\n      <select\n        data-slot=\"native-select\"\n        className={cn(\"smlee-input\", className)}\n        {...props}\n      >\n        {children}\n      </select>\n      <ChevronDown aria-hidden className=\"smlee-select-chevron\" />\n    </span>\n  )\n}\nexport function NativeSelectOption(props: ComponentProps<\"option\">) {\n  return <option {...props} />\n}\nexport function NativeSelectOptGroup(props: ComponentProps<\"optgroup\">) {\n  return <optgroup {...props} />\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/primitives/native-select.tsx"
+    }
+  ],
+  "type": "registry:lib"
+}

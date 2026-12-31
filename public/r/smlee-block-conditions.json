@@ -1,0 +1,54 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-conditions",
+  "title": "기록 필터",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "기록을 좁혀 보고 자주 쓰는 조건을 다시 불러와요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-fieldset.json",
+    "https://smlee.info/r/smlee-input.json",
+    "https://smlee.info/r/smlee-modal.json",
+    "https://smlee.info/r/smlee-segment.json",
+    "https://smlee.info/r/smlee-select.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-conditions/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { Field } from \"@/features/smlee/components/fieldset\"\nimport { Input } from \"@/features/smlee/components/input\"\nimport { Dialog } from \"@/features/smlee/components/modal\"\nimport { Segment } from \"@/features/smlee/components/segment\"\nimport { Select } from \"@/features/smlee/components/select\"\n\nimport type { ConditionsFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\ntype Rule = ConditionsFlowProps[\"saved\"][number][\"rules\"][number]\nexport function ConditionsFlow({\n  fields,\n  saved,\n  onApply,\n  onSave,\n  onDelete,\n}: ConditionsFlowProps) {\n  const [rules, setRules] = useState<Rule[]>([])\n  const [match, setMatch] = useState(\"모두\")\n  const [name, setName] = useState(\"\")\n  const [active, setActive] = useState(\"\")\n  const [error, setError] = useState(\"\")\n  const [remove, setRemove] = useState(\"\")\n  const [busy, setBusy] = useState(false)\n  const [applied, setApplied] = useState(\"\")\n  const field = (id: string) => fields.find((f) => f.id === id)\n  function create(id: string) {\n    const f = field(id)\n    return {\n      field: id,\n      operator: f?.operators[0] ?? \"\",\n      unit: f?.units[0] ?? \"\",\n      value: \"\",\n    }\n  }\n  const invalid = rules.map((r) =>\n    !r.value.trim() || !r.operator || !field(r.field)\n      ? \"값과 비교 조건을 선택해 주세요.\"\n      : r.unit && (!Number.isFinite(Number(r.value)) || Number(r.value) < 0)\n        ? \"0 이상의 수를 입력해 주세요.\"\n        : \"\"\n  )\n  const valid = rules.length > 0 && !invalid.some(Boolean)\n  const current = saved.find((s) => s.name === active)\n  const changed =\n    !!current &&\n    (JSON.stringify(current.rules) !== JSON.stringify(rules) ||\n      match !== current.match)\n  function update(i: number, patch: Partial<Rule>) {\n    setRules((prev) => prev.map((r, j) => (j === i ? { ...r, ...patch } : r)))\n    setError(\"\")\n  }\n  function choose(id: string) {\n    const data = saved.find((s) => s.name === id)\n    setActive(id)\n    setName(id)\n    setRules(data?.rules ?? [])\n    setMatch(data?.match ?? \"모두\")\n    setError(\"\")\n  }\n  async function save() {\n    if (!valid || busy || !name.trim()) return\n    if (saved.some((s) => s.name === name.trim() && s.name !== active)) {\n      setError(\"이미 쓰는 이름이에요. 다른 이름을 입력해 주세요.\")\n      return\n    }\n    setBusy(true)\n    setError(\"\")\n    try {\n      await onSave(name.trim(), rules, match)\n      setActive(name.trim())\n    } catch {\n      setError(\"조건을 저장하지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      setBusy(false)\n    }\n  }\n  return (\n    <section className=\"smlee-block-conditions\">\n      <h2>기록 필터</h2>\n      {saved.length > 0 && (\n        <Segment\n          label=\"저장한 필터\"\n          value={active}\n          onChange={choose}\n          options={saved.map((s) => ({\n            id: s.name,\n            label: s.name + (active === s.name && changed ? \" · 수정 중\" : \"\"),\n          }))}\n        />\n      )}\n      {rules.length > 1 && (\n        <Select\n          label=\"조건 조합\"\n          value={match}\n          options={[\"모두\", \"하나 이상\"].map((id) => ({\n            id,\n            label: id + \" 충족\",\n          }))}\n          onChange={setMatch}\n        />\n      )}\n      {rules.map((r, i) => (\n        <Field key={i} legend={\"조건 \" + (i + 1)}>\n          <Select\n            label=\"항목\"\n            value={r.field}\n            options={fields.map((f) => ({ id: f.id, label: f.label }))}\n            onChange={(id) => update(i, create(id))}\n          />\n          <Select\n            label=\"기준\"\n            value={r.operator}\n            options={(field(r.field)?.operators ?? []).map((id) => ({\n              id,\n              label: id,\n            }))}\n            onChange={(operator) => update(i, { operator })}\n          />\n          <Input\n            label=\"값\"\n            value={r.value}\n            onChange={(value) => update(i, { value })}\n            error={invalid[i] || undefined}\n          />\n          {field(r.field)?.units.length ? (\n            <Select\n              label=\"단위\"\n              value={r.unit}\n              options={(field(r.field)?.units ?? []).map((id) => ({\n                id,\n                label: id,\n              }))}\n              onChange={(unit) => update(i, { unit })}\n            />\n          ) : null}\n          <ActionButton\n            variant=\"secondary\"\n            onClick={() => setRules((prev) => prev.filter((_, n) => n !== i))}\n          >\n            제외\n          </ActionButton>\n        </Field>\n      ))}\n      <div className=\"smlee-row\">\n        <ActionButton\n          variant=\"secondary\"\n          disabled={!fields.length}\n          onClick={() => setRules((prev) => [...prev, create(fields[0].id)])}\n        >\n          조건 추가\n        </ActionButton>\n        <ActionButton\n          disabled={!valid || busy}\n          onClick={() => {\n            onApply(rules, match)\n            setApplied(rules.length + \"개 조건을 적용했어요.\")\n          }}\n        >\n          적용\n        </ActionButton>\n      </div>\n      {applied && <p role=\"status\">{applied}</p>}\n      <div className=\"smlee-block-conditions-name\">\n        <Input\n          label=\"필터 이름\"\n          value={name}\n          onChange={setName}\n          error={error || undefined}\n        />\n        <ActionButton\n          variant=\"secondary\"\n          disabled={!valid || busy || !name.trim()}\n          onClick={() => void save()}\n        >\n          저장\n        </ActionButton>\n        {active && (\n          <ActionButton variant=\"secondary\" onClick={() => setRemove(active)}>\n            삭제\n          </ActionButton>\n        )}\n      </div>\n      {remove && (\n        <Dialog\n          open\n          destructive\n          title={remove + \" 필터를 삭제할까요?\"}\n          onClose={() => setRemove(\"\")}\n          onConfirm={async () => {\n            await onDelete(remove)\n            setActive(\"\")\n            setName(\"\")\n          }}\n        >\n          <p>현재 편집 중인 조건은 유지돼요.</p>\n        </Dialog>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-conditions/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-conditions/props.ts",
+      "content": "export type ConditionsFlowProps = {\n  fields: { id: string; label: string; units: string[]; operators: string[] }[]\n  saved: {\n    name: string\n    rules: { field: string; operator: string; value: string; unit: string }[]\n    match: string\n  }[]\n  onApply: (\n    rules: { field: string; operator: string; value: string; unit: string }[],\n    match: string\n  ) => void\n  onSave: (\n    name: string,\n    rules: { field: string; operator: string; value: string; unit: string }[],\n    match: string\n  ) => Promise<void>\n  onDelete: (name: string) => Promise<void>\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-conditions/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-conditions/style.css",
+      "content": ".smlee-block-conditions {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-conditions :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-conditions :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-conditions :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-conditions) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-conditions :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-conditions) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-conditions\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-conditions fieldset,\n.smlee-block-conditions-name {\n  display: grid;\n  gap: var(--smlee-space-inline);\n  min-width: 0;\n  margin: 0;\n  align-items: end;\n}\n.smlee-block-conditions fieldset {\n  padding: var(--smlee-space-inset);\n  border: 1px solid var(--smlee-border-divide);\n  border-radius: var(--smlee-radius-control);\n}\n.smlee-block-conditions legend {\n  font-size: inherit;\n  font-weight: 700;\n}\n.smlee-block-conditions-name {\n  grid-template-columns: 1fr auto auto;\n}\n@container (width < 480px) {\n  .smlee-block-conditions-name {\n    grid-template-columns: 1fr 1fr;\n  }\n  .smlee-block-conditions-name > :first-child {\n    grid-column: 1/-1;\n  }\n}\n@container (width >= 790px) {\n  .smlee-block-conditions fieldset {\n    grid-template-columns: 1.25fr 1fr 1fr 1fr auto;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-conditions/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-conditions/index.ts",
+      "content": "export { ConditionsFlow } from \"./view\"\nexport type { ConditionsFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-conditions/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-conditions",
+    "sample": "block-conditions",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "ConditionsFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/conditions",
+  "categories": [
+    "기록과 협업"
+  ],
+  "type": "registry:block"
+}

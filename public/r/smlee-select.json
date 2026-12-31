@@ -1,0 +1,53 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-select",
+  "title": "Select",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "정해진 목록에서 하나를 고르고 확정 전에는 취소할 수 있어요.",
+  "dependencies": [
+    "lucide-react",
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-base-native-select.json",
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/select/source.tsx",
+      "content": "// Adapted from src/components/ui/select.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { useRef, useState } from \"react\"\nimport { CheckIcon, ChevronDownIcon } from \"lucide-react\"\nimport { Select as SelectPrimitive } from \"radix-ui\"\n\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\nimport {\n  NativeSelect,\n  NativeSelectOption,\n} from \"@/features/smlee/primitives/native-select\"\n\nimport type { SelectProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction SelectControl({\n  ...props\n}: React.ComponentProps<typeof SelectPrimitive.Root>) {\n  return <SelectPrimitive.Root data-slot=\"select\" {...props} />\n}\n\nfunction SelectTrigger({\n  className,\n  size = \"default\",\n  children,\n  asChild,\n  ...props\n}: React.ComponentProps<typeof SelectPrimitive.Trigger> & {\n  size?: \"sm\" | \"default\"\n}) {\n  return (\n    <SelectPrimitive.Trigger\n      data-slot=\"select-trigger\"\n      data-size={size}\n      asChild={asChild}\n      className={className}\n      {...props}\n    >\n      {asChild ? (\n        children\n      ) : (\n        <>\n          {children}\n          <SelectPrimitive.Icon asChild>\n            <ChevronDownIcon />\n          </SelectPrimitive.Icon>\n        </>\n      )}\n    </SelectPrimitive.Trigger>\n  )\n}\n\nfunction SelectContent({\n  className,\n  children,\n  position = \"item-aligned\",\n  align = \"center\",\n  sideOffset = 5,\n  ...props\n}: React.ComponentProps<typeof SelectPrimitive.Content>) {\n  return (\n    <SelectPrimitive.Content\n      data-slot=\"select-content\"\n      data-align-trigger={position === \"item-aligned\"}\n      className={className}\n      sideOffset={sideOffset}\n      position={position}\n      align={align}\n      {...props}\n    >\n      <SelectPrimitive.Viewport data-position={position}>\n        {children}\n      </SelectPrimitive.Viewport>\n    </SelectPrimitive.Content>\n  )\n}\n\nfunction SelectItem({\n  className,\n  children,\n  ...props\n}: React.ComponentProps<typeof SelectPrimitive.Item>) {\n  return (\n    <SelectPrimitive.Item\n      data-slot=\"select-item\"\n      className={className}\n      {...props}\n    >\n      <span>\n        <SelectPrimitive.ItemIndicator>\n          <CheckIcon />\n        </SelectPrimitive.ItemIndicator>\n      </span>\n      <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>\n    </SelectPrimitive.Item>\n  )\n}\n\nexport { SelectControl, SelectTrigger, SelectContent, SelectItem }\n\nexport function Select({\n  value,\n  options,\n  onChange,\n  label,\n  native,\n  inline,\n  confirm,\n}: SelectProps) {\n  const [open, setOpen] = useState(false),\n    [draft, setDraft] = useState(value),\n    trigger = useRef<HTMLButtonElement>(null),\n    keepOpen = useRef(false)\n  const selected = options.find((o) => o.id === value)?.label ?? \"선택해 주세요\"\n  function close() {\n    setOpen(false)\n    trigger.current?.focus()\n  }\n  return (\n    <div className={\"smlee-select\" + (inline ? \" smlee-select-inline\" : \"\")}>\n      {native ? (\n        <NativeSelect\n          plain\n          aria-label={label}\n          value={value}\n          onChange={(e) => onChange(e.target.value)}\n        >\n          {options.map((o) => (\n            <NativeSelectOption key={o.id} disabled={o.disabled} value={o.id}>\n              {o.label}\n            </NativeSelectOption>\n          ))}\n        </NativeSelect>\n      ) : (\n        <SelectControl\n          open={open}\n          value={confirm && open ? draft : value}\n          onOpenChange={(next) => {\n            if (!next && keepOpen.current) {\n              keepOpen.current = false\n              return\n            }\n            if (next) setDraft(value)\n            setOpen(next)\n          }}\n          onValueChange={(next) => {\n            if (confirm) {\n              keepOpen.current = true\n              setDraft(next)\n            } else onChange(next)\n          }}\n        >\n          <SelectTrigger ref={trigger} aria-label={label + \" \" + selected}>\n            {selected}\n          </SelectTrigger>\n          <SelectContent\n            position=\"popper\"\n            sideOffset={8}\n            aria-label={label}\n            className=\"smlee-select-popup\"\n            onKeyDownCapture={(e) => {\n              if (!confirm || e.key !== \"Tab\") return\n              e.preventDefault()\n              const actions =\n                e.currentTarget.querySelectorAll<HTMLButtonElement>(\n                  \".smlee-select-actions button\"\n                )\n              const index = Array.from(actions).indexOf(\n                e.target as HTMLButtonElement\n              )\n              if (index === -1) actions[e.shiftKey ? 1 : 0]?.focus()\n              else if (index === (e.shiftKey ? 0 : 1))\n                e.currentTarget\n                  .querySelector<HTMLElement>(\n                    '[data-state=\"checked\"][role=\"option\"]'\n                  )\n                  ?.focus()\n              else actions[e.shiftKey ? 0 : 1]?.focus()\n            }}\n          >\n            {options.map((o) => (\n              <SelectItem key={o.id} disabled={o.disabled} value={o.id}>\n                {o.label}\n              </SelectItem>\n            ))}\n            {confirm && (\n              <div className=\"smlee-select-actions\">\n                <ControlButton variant=\"plain\" type=\"button\" onClick={close}>\n                  취소\n                </ControlButton>\n                <ControlButton\n                  variant=\"plain\"\n                  type=\"button\"\n                  onClick={() => {\n                    onChange(draft)\n                    close()\n                  }}\n                >\n                  적용\n                </ControlButton>\n              </div>\n            )}\n          </SelectContent>\n        </SelectControl>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/select/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/select/props.ts",
+      "content": "export type SelectProps = {\n  value: string\n  options: { id: string; label: string; disabled?: boolean }[]\n  onChange: (id: string) => void\n  label: string\n  native?: boolean\n  inline?: boolean\n  confirm?: boolean\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/select/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/select/style.css",
+      "content": ".smlee-select {\n  position: relative;\n  min-width: 0;\n}\n.smlee-select button,\n.smlee-select select {\n  width: 100%;\n  min-height: 48px;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  color: inherit;\n  background: var(--smlee-surface-base);\n  border: 1px solid var(--smlee-border-input);\n  border-radius: 14px;\n  padding: 8px 14px;\n  cursor: pointer;\n}\n.smlee-select-inline {\n  display: inline-block;\n}\n.smlee-select-inline > button {\n  border: 0;\n  border-bottom: 2px solid var(--smlee-action-primary);\n  border-radius: 0;\n  color: var(--smlee-action-primary);\n  padding-inline: 4px;\n  gap: 8px;\n}\n.smlee-select-popup {\n  z-index: 4;\n  min-width: 160px;\n  width: var(--radix-select-trigger-width);\n  max-height: var(--radix-select-content-available-height);\n  overflow: auto;\n  color: var(--smlee-text-primary);\n  background: var(--smlee-surface-base);\n  box-shadow: var(--smlee-shadow-floating);\n  border-radius: 14px;\n  padding: 8px;\n}\n.smlee-select-popup [role=\"option\"] {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-direction: row-reverse;\n  cursor: pointer;\n  padding: 8px 14px;\n  border-radius: 14px;\n}\n.smlee-select-popup [role=\"option\"][data-highlighted] {\n  outline: 2px solid var(--smlee-border-focus);\n  outline-offset: -2px;\n}\n.smlee-select-popup [role=\"option\"],\n.smlee-select-popup button {\n  border: 0;\n  min-height: 62px;\n}\n.smlee-select-popup [data-state=\"checked\"] {\n  background: var(--smlee-action-selected);\n  color: var(--smlee-action-primary);\n}\n.smlee-select-popup [data-disabled] {\n  opacity: 0.55;\n  cursor: not-allowed;\n}\n.smlee-select-actions {\n  display: flex;\n  gap: 8px;\n}\n.smlee-select-actions button:last-child {\n  background: var(--smlee-action-primary);\n  color: var(--smlee-action-on-primary);\n}\n.smlee-select-example {\n  max-width: 390px;\n  margin: auto;\n  display: grid;\n  gap: 14px;\n}\n.smlee-select-example .smlee-row {\n  justify-content: space-between;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/select/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/select/index.ts",
+      "content": "export { Select } from \"./source\"\nexport type { SelectProps } from \"./props\"\nexport {\n  NativeSelect,\n  NativeSelectOption,\n  NativeSelectOptGroup,\n} from \"@/features/smlee/primitives/native-select\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/select/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "select",
+    "sample": "select",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Select"
+  },
+  "docs": "https://smlee.info/components/view/select",
+  "categories": [
+    "입력과 편집"
+  ],
+  "type": "registry:component"
+}

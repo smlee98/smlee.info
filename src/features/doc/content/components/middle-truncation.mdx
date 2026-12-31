@@ -1,133 +1,22 @@
 ---
-title: Middle Truncation
-description: 텍스트의 처음과 끝을 남기고 가운데를 줄임표로 처리해요.
+title: MiddleTruncation
+description: 긴 이름의 앞뒤를 남기고 전체 이름 확인
 createdAt: 2026-04-01
-updatedAt: 2026-04-01
+updatedAt: 2026-12-30
 ---
 
-<ComponentPreview
-  name="middle-truncation-demo"
-  openInV0Url="https://smlee.info/r/middle-truncation.json"
-/>
+## MiddleTruncation
 
-## 특징
-
-- 세 가지 잘라내기 전략을 지원해요: 끝 글자 수 고정, 최소 글자 수 보장, 균등 분할.
-- 실제로 렌더링된 텍스트 너비를 기준으로 픽셀 단위까지 정확하게 계산해요.
-- 컨테이너 크기가 바뀌면 자동으로 다시 계산해요.
-
-## 설치
-
-<CodeTabs>
-
-<TabsListInstallType />
-
-<TabsContent value="cli">
-
-처음이라면 components.json에 `@smlee` 레지스트리를 한 번만 등록하세요.
-
-```json
-{
-  "registries": {
-    "@smlee": "https://smlee.info/r/{name}.json"
-  }
-}
-```
-
-그다음 컴포넌트를 추가해요.
-
-```bash
-npx shadcn@latest add @smlee/middle-truncation
-```
-
-</TabsContent>
-
-<TabsContent value="manual">
-
-<Steps>
-
-<Step>다음 의존성을 설치하세요</Step>
-
-```bash
-npm install clsx tailwind-merge
-```
-
-<Step>cn 헬퍼를 추가하세요</Step>
-
-<ComponentSource
-  src="src/registry/lib/utils.ts"
-  title="lib/utils.ts"
-  collapsible="false"
-/>
-
-<Step>아래 코드를 프로젝트에 복사해 붙여넣으세요</Step>
-
-<ComponentSource
-  name="middle-truncation"
-  title="components/middle-truncation.tsx"
-/>
-
-<Step>import 경로를 프로젝트 구조에 맞게 수정하세요</Step>
-
-</Steps>
-
-</TabsContent>
-
-</CodeTabs>
+긴 이름의 앞뒤를 남기고 전체 이름 확인
 
 ## 사용법
 
-```tsx
-import { MiddleTruncation } from "@/components/middle-truncation"
+제목, 값, 단축키와 긴 파일명을 한 화면에서 구분해요. 축약해도 전체 이름을 확인할 수 있어요.
+
+## 예제 설치
+
+```bash
+npx shadcn@latest add https://smlee.info/r/demo-middle-truncation.json
 ```
 
-```tsx
-<MiddleTruncation>
-  /Users/smlee/Code/smlee.info/src/components/ui/button.tsx
-</MiddleTruncation>
-```
-
-## API 레퍼런스
-
-### MiddleTruncation
-
-<AutoTypeTable
-  path="src/features/doc/content/props.ts"
-  name="MiddleTruncationProps"
-/>
-
-## 예시
-
-### 끝 글자 수 고정
-
-끝에서 지정한 글자 수를 항상 그대로 남겨요.
-
-```tsx
-<MiddleTruncation end={4}>
-  FY26_Q1_Consolidated_Financial_Statements.pdf
-</MiddleTruncation>
-```
-
-### 최소 글자 수 보장
-
-텍스트를 균등하게 나누되, 끝에 최소한의 글자 수는 보장해요.
-
-```tsx
-<MiddleTruncation minEnd={12}>
-  /Users/smlee/Code/smlee.info/node_modules/shadcn/package.json
-</MiddleTruncation>
-```
-
-### 균등 분할
-
-아무 조건도 주지 않으면 가운데를 기준으로 균등하게 나눠요.
-
-```tsx
-<MiddleTruncation>
-  /Users/smlee/Code/smlee.info/src/components/ui/button.tsx
-</MiddleTruncation>
-```
-
-## 크레딧
-
-- [@pqoqubbw](https://x.com/pqoqubbw/status/2039034994581000700)
+[예제와 소스 코드 보기](/components/middle-truncation)

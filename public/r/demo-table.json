@@ -3,261 +3,35 @@
   "name": "demo-table",
   "title": "Table",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "date-fns"
-  ],
+  "description": "기록을 정렬하고 여러 행을 골라요.",
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/calendar.json",
-    "https://smlee.info/r/data-table.json",
-    "https://smlee.info/r/date-picker.json",
-    "https://smlee.info/r/sml-button.json",
-    "https://smlee.info/r/use-calendar-day.json"
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-table.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/table.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { format, parseISO, startOfDay } from \"date-fns\"\n\nimport { useCalendarDay } from \"@/hooks/use-calendar-day\"\nimport type { DateRange } from \"@/components/ui/calendar\"\nimport { DataTable } from \"@/components/ui/data-table\"\nimport { DateRangePicker } from \"@/components/ui/date-picker\"\nimport { Button } from \"@/components/sml/button\"\n\nexport default function Example({\n  metric = \"금액\",\n  selection = true,\n  pageSize = 3,\n  density = \"default\",\n  pagination = \"auto\",\n}: {\n  metric?: \"금액\" | \"변경 수\"\n  selection?: boolean\n  pageSize?: 3 | 2 | 6\n  density?: \"default\" | \"compact\" | \"relaxed\"\n  pagination?: \"auto\" | \"manual\"\n} = {}) {\n  const [range, setRange] = useState<DateRange>()\n  const [selected, setSelected] = useState<string[]>([])\n  const [page, setPage] = useState(1)\n  const [onlySelected, setOnlySelected] = useState(false)\n  const [paging, setPaging] = useState({ pagination, pageSize })\n  if (paging.pagination !== pagination || paging.pageSize !== pageSize) {\n    setPage(1)\n    setPaging({ pagination, pageSize })\n  }\n  const day = useCalendarDay()\n  const today = parseISO(day ?? \"2026-12-23\")\n  const rows = [\"검색\", \"메뉴\", \"홈\", \"프로필\", \"설정\", \"통계\"]\n    .map((name, i) => ({\n      name,\n      changes: [12, 3, 8, 19, 5, 2][i],\n      amount: [45000, 9000, 32500, 120000, 18600, 7500][i],\n      date: new Date(\n        today.getFullYear(),\n        today.getMonth(),\n        today.getDate() - i\n      ),\n    }))\n    .filter(\n      (r) =>\n        !range ||\n        (r.date >= startOfDay(range.from) &&\n          (!range.to || r.date <= startOfDay(range.to)))\n    )\n  const filtered = rows.filter((row) => selected.includes(row.name))\n  const visible = onlySelected && filtered.length ? filtered : rows\n  const summary = selection && filtered.length ? filtered : rows\n  const value = summary.reduce(\n    (sum, item) => sum + (metric === \"금액\" ? item.amount : item.changes),\n    0\n  )\n  const total = Math.max(1, Math.ceil(visible.length / pageSize))\n  const current = Math.min(page, total)\n  const limit = current * pageSize\n  const manual = pagination === \"manual\"\n  return (\n    <div\n      className={[\n        \"grid w-full max-w-lg min-w-0 gap-4 [&_td]:text-sm [&_td]:whitespace-nowrap [&_td]:tabular-nums [&_th]:text-[13px] [&_th]:whitespace-nowrap [&_thead]:bg-muted\",\n        density === \"compact\"\n          ? \"[&_td]:py-1\"\n          : density === \"relaxed\"\n            ? \"[&_td]:py-4\"\n            : \"\",\n      ].join(\" \")}\n    >\n      <div className=\"grid gap-3\">\n        <div className=\"flex flex-wrap items-center justify-between gap-2\">\n          <div className=\"grid gap-1\">\n            <span className=\"text-sm text-muted-foreground\">\n              {filtered.length\n                ? filtered.length + \"건 선택\"\n                : \"전체 \" + rows.length + \"건\"}{\" \"}\n              · {metric}\n            </span>\n            <output className=\"text-3xl font-semibold tabular-nums\">\n              {value.toLocaleString(\"ko-KR\")}\n              <span className=\"ms-1 text-base\">\n                {metric === \"금액\" ? \"원\" : \"건\"}\n              </span>\n            </output>\n          </div>\n          <DateRangePicker\n            value={range}\n            onValueChange={(next) => {\n              setRange(next)\n              setPage(1)\n              setOnlySelected(false)\n            }}\n          />\n        </div>\n        <div className=\"flex flex-wrap items-center gap-2\">\n          {filtered.length > 0 && (\n            <>\n              <Button\n                variant=\"secondary\"\n                aria-pressed={onlySelected}\n                onClick={() => {\n                  setOnlySelected(!onlySelected)\n                  setPage(1)\n                }}\n              >\n                {onlySelected ? \"모두 보기\" : \"선택만 보기\"}\n              </Button>\n              <Button\n                variant=\"ghost\"\n                onClick={() => {\n                  setSelected([])\n                  setOnlySelected(false)\n                }}\n              >\n                선택 해제\n              </Button>\n            </>\n          )}\n          {range && (\n            <Button\n              variant=\"ghost\"\n              onClick={() => {\n                setRange(undefined)\n                setSelected([])\n                setOnlySelected(false)\n                setPage(1)\n              }}\n            >\n              초기화\n            </Button>\n          )}\n        </div>\n      </div>\n      <DataTable\n        rows={day ? visible : []}\n        loading={!day}\n        page={{\n          offset: manual ? limit - pageSize : 0,\n          limit: manual ? pageSize : limit,\n        }}\n        label=\"변경 내역\"\n        rowKey={(r) => r.name}\n        columns={[\n          {\n            id: \"name\",\n            label: \"화면\",\n            width: 76,\n            render: (r) => r.name,\n            compare: (a, b) => a.name.localeCompare(b.name, \"ko\"),\n          },\n          {\n            id: \"date\",\n            label: \"수정일\",\n            width: 72,\n            render: (r) => (\n              <time\n                dateTime={format(r.date, \"yyyy-MM-dd\")}\n                className=\"tabular-nums\"\n              >\n                {format(r.date, \"MM.dd\")}\n              </time>\n            ),\n            compare: (a, b) => a.date.getTime() - b.date.getTime(),\n          },\n          {\n            id: \"metric\",\n            label: metric === \"금액\" ? \"금액 (원)\" : \"변경 수 (건)\",\n            width: 104,\n            align: \"end\",\n            render: (row) =>\n              metric === \"금액\"\n                ? row.amount.toLocaleString(\"ko-KR\")\n                : row.changes,\n            compare: (a, b) =>\n              metric === \"금액\" ? a.amount - b.amount : a.changes - b.changes,\n          },\n        ]}\n        selected={selection ? selected : undefined}\n        onSelectionChange={\n          selection\n            ? (next) => {\n                setSelected(next)\n                if (!next.length) setOnlySelected(false)\n              }\n            : undefined\n        }\n        onLoadMore={\n          !manual && current < total ? () => setPage(current + 1) : undefined\n        }\n      />\n      {manual && total > 1 && (\n        <nav\n          aria-label=\"변경 내역 페이지\"\n          className=\"flex items-center justify-center gap-2\"\n        >\n          <Button\n            size=\"sm\"\n            variant=\"ghost\"\n            disabled={current === 1}\n            onClick={() => setPage(current - 1)}\n          >\n            이전\n          </Button>\n          <span aria-live=\"polite\" className=\"text-xs tabular-nums\">\n            {current} / {total}\n          </span>\n          <Button\n            size=\"sm\"\n            variant=\"ghost\"\n            disabled={current === total}\n            onClick={() => setPage(current + 1)}\n          >\n            다음\n          </Button>\n        </nav>\n      )}\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/table.tsx"
+      "path": "src/registry/transformed/smlee/demo-table.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/table\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"table\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/table.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/table.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Table } from \"@/features/smlee/components/table\"\n\nexport default function Example() {\n  const [sort, set] = useState<\"date\" | \"amount\">(\"date\"),\n    [period, choose] = useState(\"전체\"),\n    [selected, select] = useState<string[]>([])\n  const rows = [12000, 9000, 14000, 6000].map((amount, i) => ({\n    id: String(i),\n    amount,\n    date: (i < 2 ? \"5월 \" : \"6월 \") + (i + 4) + \"일\",\n  }))\n  return (\n    <Table\n      rows={rows.filter((x) => period === \"전체\" || x.date.startsWith(period))}\n      selected={selected}\n      onSelect={select}\n      sort={sort}\n      onSort={(x) => set(x === \"amount\" ? \"amount\" : \"date\")}\n      period={period}\n      onPeriod={choose}\n    />\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/table.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/ui/date-picker",
-        "name": "DateRangePicker",
-        "props": [
-          "value",
-          "onValueChange"
-        ]
-      },
-      {
-        "path": "@/components/sml/button",
-        "name": "Button",
-        "props": [
-          "variant",
-          "aria-pressed",
-          "onClick",
-          "size",
-          "disabled"
-        ]
-      },
-      {
-        "path": "@/components/ui/data-table",
-        "name": "DataTable",
-        "props": [
-          "rows",
-          "loading",
-          "page",
-          "label",
-          "rowKey",
-          "columns",
-          "selected",
-          "onSelectionChange",
-          "onLoadMore"
-        ]
-      },
-      {
-        "path": "@/components/ui/lab-feedback",
-        "name": "LoadingDots",
-        "props": [
-          "className"
-        ]
-      }
-    ],
-    "implementation": "sml-button",
-    "api": [
-      {
-        "name": "DateRangePicker",
-        "path": "@/components/ui/date-picker",
-        "fields": [
-          {
-            "name": "value",
-            "type": "DateRange | undefined",
-            "optional": false
-          },
-          {
-            "name": "onValueChange",
-            "type": "(range: DateRange | undefined) => void",
-            "optional": false
-          },
-          {
-            "name": "defaultMonth",
-            "type": "Date",
-            "optional": true
-          },
-          {
-            "name": "label",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Button",
-        "path": "@/components/sml/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "DataTable",
-        "path": "@/components/ui/data-table",
-        "fields": [
-          {
-            "name": "rows",
-            "type": "readonly T[]",
-            "optional": false
-          },
-          {
-            "name": "columns",
-            "type": "Column<T>[]",
-            "optional": false
-          },
-          {
-            "name": "rowKey",
-            "type": "(row: T) => string",
-            "optional": false
-          },
-          {
-            "name": "label",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "empty",
-            "type": "ReactNode",
-            "optional": true,
-            "defaultValue": "\"표시할 항목이 없어요.\""
-          },
-          {
-            "name": "page",
-            "type": "{ offset: number; limit: number; }",
-            "optional": true
-          },
-          {
-            "name": "selected",
-            "type": "string[]",
-            "optional": true
-          },
-          {
-            "name": "onSelectionChange",
-            "type": "((ids: string[]) => void)",
-            "optional": true
-          },
-          {
-            "name": "onLoadMore",
-            "type": "(() => void)",
-            "optional": true
-          },
-          {
-            "name": "loading",
-            "type": "boolean",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "LoadingDots",
-        "path": "@/components/ui/lab-feedback",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"inline\" | \"display\"",
-            "optional": true,
-            "defaultValue": "\"inline\""
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "table",
+    "sample": "table",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/table",
+  "categories": [
+    "숫자와 데이터"
+  ],
   "type": "registry:block"
 }

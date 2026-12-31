@@ -1,16 +1,16 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "sml-sample-grid",
+  "title": "모바일 알림 설정",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
-  "registryDependencies": [],
-  "files": [
-    {
-      "path": "src/components/sml/sample-grid.tsx",
-      "content": "import type { ReactNode } from \"react\"\n\nexport type SampleOptions = {\n  sample?: string\n  renderLink?: (id: string) => ReactNode\n}\n\nexport function SampleGrid({\n  cards,\n  sample,\n  renderLink,\n  className,\n  \"data-slot\": slot,\n}: SampleOptions & {\n  cards: Record<string, ReactNode>\n  className: string\n  \"data-slot\"?: string\n}) {\n  if (sample) return cards[sample] ?? null\n  return (\n    <div className={className} data-slot={slot}>\n      {Object.entries(cards).map(([id, card]) => (\n        <div key={id} className=\"grid min-w-0 grid-rows-[1fr_auto] gap-1\">\n          {card}\n          {renderLink?.(id)}\n        </div>\n      ))}\n    </div>\n  )\n}\n",
-      "type": "registry:ui",
-      "target": "@components/sml/sample-grid.tsx"
-    }
+  "description": "알림 설정을 바꾸고 저장 전에 닫아요. 취소한 값과 확정한 값을 구별해야 해요.",
+  "registryDependencies": [
+    "https://smlee.info/r/demo-scenario-preferences.json"
   ],
-  "type": "registry:ui"
+  "files": [],
+  "meta": {
+    "replacement": "demo-scenario-preferences"
+  },
+  "docs": "https://smlee.info/components?component=scenario-preferences",
+  "type": "registry:block"
 }

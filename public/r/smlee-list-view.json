@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-list-view",
+  "title": "ListView",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "여러 사람을 찾아 필요한 대상만 골라요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-input.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/list-view/source.tsx",
+      "content": "// Adapted from src/components/ui/table.tsx\n\"use client\"\n\nimport React from \"react\"\n\nimport { ActionButton as Action } from \"@/features/smlee/components/button\"\nimport { TextInput } from \"@/features/smlee/components/input\"\n\nimport type { ListViewProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction Table({ className, ...props }: React.ComponentProps<\"table\">) {\n  return (\n    <div data-slot=\"table-container\">\n      <div>\n        <table data-slot=\"table\" className={className} {...props} />\n      </div>\n    </div>\n  )\n}\n\nfunction TableBody({ className, ...props }: React.ComponentProps<\"tbody\">) {\n  return <tbody data-slot=\"table-body\" className={className} {...props} />\n}\n\nfunction TableRow({ className, ...props }: React.ComponentProps<\"tr\">) {\n  return <tr data-slot=\"table-row\" className={className} {...props} />\n}\n\nfunction TableCell({ className, ...props }: React.ComponentProps<\"td\">) {\n  return <td data-slot=\"table-cell\" className={className} {...props} />\n}\n\nexport { Table, TableBody, TableRow, TableCell }\n\nexport function ListView({\n  items,\n  selected,\n  onSelect,\n  query,\n  onQuery,\n  multiple,\n}: ListViewProps) {\n  const results = items.filter((x) =>\n    (x.name + \" \" + x.role).toLowerCase().includes(query.toLowerCase().trim())\n  )\n  return (\n    <div className=\"smlee-list-view\">\n      <TextInput\n        variant=\"plain\"\n        className=\"smlee-input\"\n        type=\"search\"\n        placeholder=\"이름이나 역할 찾기\"\n        aria-label=\"이름이나 역할 찾기\"\n        value={query}\n        onChange={(e) => onQuery(e.target.value)}\n      />\n      <span role=\"status\">\n        {results.length}명 · {selected.length}명 선택\n      </span>\n      {results.length > 0 && (\n        <Table\n          aria-label=\"검색 결과\"\n          style={{ width: \"100%\", borderCollapse: \"collapse\" }}\n        >\n          <TableBody>\n            {results.map((x) => (\n              <TableRow key={x.id}>\n                <TableCell style={{ padding: 0 }}>\n                  <label>\n                    <strong>{x.name}</strong>\n                    <span>{x.role}</span>\n                    <TextInput\n                      variant=\"plain\"\n                      type={multiple ? \"checkbox\" : \"radio\"}\n                      checked={selected.includes(x.id)}\n                      onChange={(e) =>\n                        onSelect(\n                          !multiple\n                            ? [x.id]\n                            : e.target.checked\n                              ? [...selected, x.id]\n                              : selected.filter((id) => id !== x.id)\n                        )\n                      }\n                    />\n                  </label>\n                </TableCell>\n              </TableRow>\n            ))}\n          </TableBody>\n        </Table>\n      )}\n      {!results.length && (\n        <Action variant=\"secondary\" onClick={() => onQuery(\"\")}>\n          검색어 지우기\n        </Action>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/list-view/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/list-view/props.ts",
+      "content": "export type ListViewProps = {\n  items: { id: string; name: string; role: string }[]\n  selected: string[]\n  onSelect: (ids: string[]) => void\n  query: string\n  onQuery: (value: string) => void\n  multiple?: boolean\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/list-view/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/list-view/style.css",
+      "content": ".smlee-list-view {\n  display: grid;\n  gap: 8px;\n}\n.smlee-list-view label {\n  display: grid;\n  grid-template-columns: 1fr 1fr auto;\n  align-items: center;\n  min-height: 62px;\n  padding: 0 14px;\n  border-bottom: 1px solid var(--smlee-border-divide);\n  cursor: pointer;\n}\n.smlee-list-view label:has(:checked) {\n  background: var(--smlee-action-selected);\n}\n.smlee-list-view input[type=\"checkbox\"],\n.smlee-list-view input[type=\"radio\"] {\n  width: 20px;\n  height: 20px;\n}\n@container (width<480px) {\n  .smlee-list-view label {\n    grid-template-columns: 1fr auto;\n  }\n  .smlee-list-view label span {\n    grid-area: 2/1;\n  }\n  .smlee-list-view label input {\n    grid-area: 1/2/3/3;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/list-view/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/list-view/index.ts",
+      "content": "export { ListView } from \"./source\"\nexport type { ListViewProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/list-view/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "list-view",
+    "sample": "list-view",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "ListView"
+  },
+  "docs": "https://smlee.info/components/view/list-view",
+  "categories": [
+    "콘텐츠와 도구"
+  ],
+  "type": "registry:component"
+}

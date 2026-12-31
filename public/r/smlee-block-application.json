@@ -1,0 +1,52 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-application",
+  "title": "신청서",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "여러 단계의 신청 내용을 확인하고 오류를 고쳐 제출해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-drop-zone.json",
+    "https://smlee.info/r/smlee-input.json",
+    "https://smlee.info/r/smlee-stepper.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-application/view.tsx",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { DropZone } from \"@/features/smlee/components/drop-zone\"\nimport { Input } from \"@/features/smlee/components/input\"\nimport { Stepper } from \"@/features/smlee/components/stepper\"\n\nimport type { ApplicationFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function ApplicationFlow({\n  steps,\n  onValidate,\n  onSubmit,\n}: ApplicationFlowProps) {\n  const [current, setCurrent] = useState(0)\n  const [draft, setDraft] = useState<Record<string, string>>({})\n  const [files, setFiles] = useState<File[]>([])\n  const [errors, setErrors] = useState<Record<string, string>>({})\n  const [pending, setPending] = useState(false)\n  const [submitted, setSubmitted] = useState(false)\n  const [fail, setFail] = useState(\"\")\n  const [reviewing, setReviewing] = useState(false)\n  const panel = useRef<HTMLDivElement>(null)\n  const step = steps[current]\n  const review = current === steps.length\n  function go(index: number) {\n    setCurrent(index)\n    setFail(\"\")\n    requestAnimationFrame(() =>\n      panel.current\n        ?.querySelector<HTMLElement>(\"input,textarea,button\")\n        ?.focus()\n    )\n  }\n  async function next() {\n    if (pending) return\n    setPending(true)\n    setFail(\"\")\n    try {\n      const checks = review ? steps : [step]\n      for (const item of checks) {\n        const problems = await onValidate(item.id, draft, files)\n        if (Object.keys(problems).length) {\n          setErrors(problems)\n          go(steps.indexOf(item))\n          return\n        }\n      }\n      setErrors({})\n      if (review) {\n        await onSubmit(draft, files)\n        setSubmitted(true)\n      } else {\n        go(reviewing ? steps.length : current + 1)\n        setReviewing(false)\n      }\n    } catch {\n      setFail(\"요청을 처리하지 못했어요. 내용을 확인하고 다시 시도해 주세요.\")\n    } finally {\n      setPending(false)\n    }\n  }\n  if (!steps.length) return <p>작성할 신청서가 없어요.</p>\n  return (\n    <section className=\"smlee-block-application\">\n      <h2>신청서 작성</h2>\n      {submitted ? (\n        <p role=\"status\">\n          {steps.length}단계의 신청 내용과 첨부 파일 {files.length}개를\n          제출했어요.\n        </p>\n      ) : (\n        <>\n          <Stepper\n            readOnly\n            steps={[\n              ...steps.map((step, i) => ({\n                id: String(i),\n                label: step.title,\n                valid: i < current,\n              })),\n              { id: \"review\", label: \"검토\", valid: false },\n            ]}\n            current={review ? \"review\" : String(current)}\n          />\n          <div className=\"smlee-stack\" ref={panel}>\n            {review ? (\n              <>\n                {steps.map((s, i) => (\n                  <section className=\"smlee-block-application-check\" key={s.id}>\n                    <h3>{s.title}</h3>\n                    <ActionButton\n                      variant=\"secondary\"\n                      disabled={pending}\n                      onClick={() => {\n                        setReviewing(true)\n                        go(i)\n                      }}\n                    >\n                      수정\n                    </ActionButton>\n                    {s.fields.map((k) => (\n                      <p key={k}>\n                        {k} · {draft[k] || \"입력 안 함\"}\n                      </p>\n                    ))}\n                  </section>\n                ))}\n                <p>첨부 파일 {files.length}개</p>\n              </>\n            ) : (\n              <>\n                <h3>{step.title}</h3>\n                {step.fields.map((key) => (\n                  <Input\n                    key={key}\n                    label={key}\n                    value={draft[key] ?? \"\"}\n                    onChange={(v) => {\n                      setDraft((prev) => ({ ...prev, [key]: v }))\n                      setErrors((prev) => ({ ...prev, [key]: \"\" }))\n                    }}\n                    error={errors[key]}\n                    readOnly={pending}\n                  />\n                ))}\n                {current === steps.length - 1 && (\n                  <DropZone\n                    files={files}\n                    accept={[\"image/jpeg\", \"image/png\"]}\n                    maxBytes={8 * 1024 * 1024}\n                    multiple\n                    onAdd={(v) => setFiles((prev) => [...prev, ...v])}\n                    onRemove={(f) =>\n                      setFiles((prev) => prev.filter((x) => x !== f))\n                    }\n                  />\n                )}\n              </>\n            )}\n          </div>\n          {fail && (\n            <p className=\"smlee-error\" role=\"alert\">\n              {fail}\n            </p>\n          )}\n          <div className=\"smlee-row\">\n            {current > 0 && (\n              <ActionButton\n                variant=\"secondary\"\n                disabled={pending}\n                onClick={() => go(current - 1)}\n              >\n                이전\n              </ActionButton>\n            )}\n            <ActionButton disabled={pending} onClick={() => void next()}>\n              {pending\n                ? \"확인 중\"\n                : review\n                  ? \"신청하기\"\n                  : reviewing\n                    ? \"검토로 돌아가기\"\n                    : \"다음\"}\n            </ActionButton>\n          </div>\n        </>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-application/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-application/props.ts",
+      "content": "export type ApplicationFlowProps = {\n  steps: { id: string; title: string; fields: string[] }[]\n  onValidate: (\n    step: string,\n    values: Record<string, string>,\n    files: File[]\n  ) => Promise<Record<string, string>>\n  onSubmit: (values: Record<string, string>, files: File[]) => Promise<void>\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-application/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-application/style.css",
+      "content": ".smlee-block-application {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-application :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-application :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-application :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-application) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-application :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-application) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-application\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-application {\n  max-width: 640px;\n  margin: auto;\n  gap: var(--smlee-space-related);\n}\n.smlee-block-application ol {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--smlee-space-inset);\n  list-style: none;\n  margin: 0;\n  padding: 0;\n}\n.smlee-block-application li[data-slot=\"stepper-step\"] {\n  font-size: var(--smlee-type-label-size);\n  color: var(--smlee-text-secondary);\n  flex: 0 1 auto;\n  flex-direction: row;\n  width: auto;\n  display: flex;\n  align-items: center;\n  gap: var(--smlee-space-inline);\n}\n.smlee-block-application li[aria-current] {\n  color: var(--smlee-action-primary);\n  font-weight: 700;\n}\n.smlee-block-application li > span {\n  display: grid;\n  place-items: center;\n  width: 28px;\n  height: 28px;\n  border-radius: 50%;\n  background: var(--smlee-surface-quiet);\n}\n.smlee-block-application-check {\n  display: grid;\n  grid-template-columns: 1fr auto;\n  align-items: center;\n  gap: var(--smlee-space-inline);\n  padding-bottom: var(--smlee-space-inset);\n  border-bottom: 1px solid var(--smlee-border-divide);\n}\n.smlee-block-application-check p {\n  grid-column: 1/-1;\n}\n.smlee-block-application > .smlee-row {\n  justify-content: flex-end;\n}\n.smlee-block-application > .smlee-row button {\n  min-height: var(--smlee-size-primary);\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-application/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-application/index.ts",
+      "content": "export { ApplicationFlow } from \"./view\"\nexport type { ApplicationFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-application/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-application",
+    "sample": "block-application",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "ApplicationFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/application",
+  "categories": [
+    "일정과 제출"
+  ],
+  "type": "registry:block"
+}

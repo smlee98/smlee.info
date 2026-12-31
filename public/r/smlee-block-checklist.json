@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-checklist",
+  "title": "시작 체크리스트",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "첫 설정에서 남은 일을 확인하고 완료한 항목을 다시 열어요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-checkbox.json",
+    "https://smlee.info/r/smlee-progress-bar.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-checklist/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { Checkbox } from \"@/features/smlee/components/checkbox\"\nimport { Progress } from \"@/features/smlee/components/progress-bar\"\n\nimport type { ChecklistFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function ChecklistFlow({ tasks, onToggle, onOpen }: ChecklistFlowProps) {\n  const [busy, setBusy] = useState(\"\")\n  const [error, setError] = useState(\"\")\n  const done = tasks.filter((t) => t.done).length\n  const next = tasks.find((t) => !t.done)\n  async function change(id: string, done: boolean) {\n    if (busy) return\n    setBusy(id)\n    setError(\"\")\n    try {\n      await onToggle(id, done)\n    } catch {\n      setError(id)\n    } finally {\n      setBusy(\"\")\n    }\n  }\n  return (\n    <section className=\"smlee-block-checklist\">\n      <div className=\"smlee-block-checklist-summary\">\n        <h2>첫 작업 준비하기</h2>\n        {tasks.length ? (\n          <>\n            <Progress\n              value={done}\n              max={tasks.length}\n              label=\"완료한 작업\"\n              unit=\"개\"\n            />\n            <p role=\"status\">\n              {next\n                ? \"다음은 \" + next.title + \"예요.\"\n                : \"모든 준비를 마쳤어요.\"}\n            </p>\n          </>\n        ) : (\n          <p>등록된 작업이 없어요.</p>\n        )}\n      </div>\n      <div>\n        {tasks.map((t) => (\n          <div\n            className=\"smlee-block-checklist-task\"\n            key={t.id}\n            data-done={t.done}\n          >\n            <Checkbox\n              label={t.title}\n              checked={t.done}\n              disabled={!!busy}\n              onChange={(v) => void change(t.id, v)}\n            />\n            <ActionButton\n              variant=\"plain\"\n              type=\"button\"\n              disabled={!!busy}\n              onClick={() => onOpen(t.id)}\n            >\n              {t.done ? \"다시 열기\" : \"열기\"}\n            </ActionButton>\n            {error === t.id && (\n              <p role=\"alert\" className=\"smlee-error\">\n                상태를 바꾸지 못했어요. 다시 눌러 주세요.\n              </p>\n            )}\n          </div>\n        ))}\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-checklist/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-checklist/props.ts",
+      "content": "export type ChecklistFlowProps = {\n  tasks: { id: string; title: string; done: boolean }[]\n  onToggle: (id: string, done: boolean) => Promise<void>\n  onOpen: (id: string) => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-checklist/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-checklist/style.css",
+      "content": ".smlee-block-checklist {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-checklist :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-checklist :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-checklist :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-checklist) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-checklist :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-checklist) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-checklist\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-checklist-summary {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  align-content: start;\n}\n.smlee-block-checklist-task {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) auto;\n  align-items: center;\n  gap: var(--smlee-space-inline);\n  min-height: var(--smlee-row-base);\n  border-bottom: 1px solid var(--smlee-border-divide);\n}\n.smlee-block-checklist-task > button {\n  border: 0;\n  background: transparent;\n  color: var(--smlee-action-primary);\n  padding: 0 var(--smlee-space-inline);\n}\n.smlee-block-checklist-task p {\n  grid-column: 1/-1;\n}\n.smlee-block-checklist-task[data-done=\"true\"] {\n  color: var(--smlee-text-secondary);\n}\n@container (width >= 790px) {\n  .smlee-block-checklist {\n    grid-template-columns: 1fr 1.4fr;\n    gap: var(--smlee-space-section);\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-checklist/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-checklist/index.ts",
+      "content": "export { ChecklistFlow } from \"./view\"\nexport type { ChecklistFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-checklist/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-checklist",
+    "sample": "block-checklist",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "ChecklistFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/checklist",
+  "categories": [
+    "계정과 시작"
+  ],
+  "type": "registry:block"
+}

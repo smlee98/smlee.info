@@ -1,0 +1,52 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-comments",
+  "title": "댓글 스레드",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "원문을 보며 답글을 작성하고 반응을 남겨요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-avatar.json",
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-emoji-reaction-button.json",
+    "https://smlee.info/r/smlee-input.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-comments/view.tsx",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\n\nimport { Avatar } from \"@/features/smlee/components/avatar\"\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { Reaction } from \"@/features/smlee/components/emoji-reaction-button\"\nimport { Input } from \"@/features/smlee/components/input\"\n\nimport type { CommentsFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function CommentsFlow({\n  comments,\n  onReply,\n  onEdit,\n  onReact,\n}: CommentsFlowProps) {\n  const [active, setActive] = useState(\"\")\n  const [editing, setEditing] = useState(false)\n  const [text, setText] = useState(\"\")\n  const [error, setError] = useState(\"\")\n  const [pending, setPending] = useState(false)\n  const [reactions, setReactions] = useState<Record<string, string[]>>({})\n  const [open, setOpen] = useState<string[]>([])\n  const target = useRef<HTMLButtonElement | null>(null)\n  function start(id: string, edit: boolean, button: HTMLButtonElement) {\n    setActive(id)\n    setEditing(edit)\n    setText(edit ? (comments.find((c) => c.id === id)?.body ?? \"\") : \"\")\n    setError(\"\")\n    target.current = button\n  }\n  function close() {\n    setActive(\"\")\n    setText(\"\")\n    setError(\"\")\n    requestAnimationFrame(() => target.current?.focus())\n  }\n  async function send() {\n    if (!text.trim() || pending) return\n    setPending(true)\n    try {\n      await (editing ? onEdit : onReply)(active, text.trim())\n      if (!editing) setOpen((prev) => [...prev, active])\n      close()\n    } catch {\n      setError(\"저장하지 못했어요. 입력한 내용은 그대로 남아 있어요.\")\n    } finally {\n      setPending(false)\n    }\n  }\n  function render(c: CommentsFlowProps[\"comments\"][number]) {\n    const mine = reactions[c.id] ?? []\n    return (\n      <article key={c.id} className=\"smlee-block-comments-comment\">\n        <div className=\"smlee-row\">\n          <Avatar people={[{ name: c.author }]} />\n          <h3>{c.author}</h3>\n        </div>\n        <p>{c.body}</p>\n        <div className=\"smlee-row\">\n          <Reaction\n            reactions={[\"👍\", \"💡\"].map((emoji) => ({\n              emoji,\n              count: mine.includes(emoji) ? 1 : 0,\n              mine: mine.includes(emoji),\n            }))}\n            onToggle={(emoji) => {\n              setReactions((prev) => ({\n                ...prev,\n                [c.id]: mine.includes(emoji)\n                  ? mine.filter((v) => v !== emoji)\n                  : [...mine, emoji],\n              }))\n              onReact(c.id, emoji)\n            }}\n          />\n          {!c.parentId && (\n            <ActionButton\n              variant=\"plain\"\n              disabled={pending}\n              onClick={(e) => start(c.id, false, e.currentTarget)}\n            >\n              답글\n            </ActionButton>\n          )}\n          <ActionButton\n            variant=\"plain\"\n            disabled={pending}\n            onClick={(e) => start(c.id, true, e.currentTarget)}\n          >\n            수정\n          </ActionButton>\n        </div>\n        {active === c.id && (\n          <div className=\"smlee-stack\">\n            <Input\n              label={editing ? \"댓글 수정\" : c.author + \"님에게 답글\"}\n              value={text}\n              onChange={setText}\n              multiline\n              readOnly={pending}\n              error={error || undefined}\n            />\n            <div className=\"smlee-row\">\n              <ActionButton\n                variant=\"secondary\"\n                disabled={pending}\n                onClick={close}\n              >\n                취소\n              </ActionButton>\n              <ActionButton\n                disabled={!text.trim() || pending}\n                onClick={() => void send()}\n              >\n                {editing ? \"수정 저장\" : \"답글 등록\"}\n              </ActionButton>\n            </div>\n          </div>\n        )}\n      </article>\n    )\n  }\n  return (\n    <section className=\"smlee-block-comments\">\n      <h2>댓글 {comments.length}개</h2>\n      {comments\n        .filter((c) => !c.parentId)\n        .map((c) => {\n          const replies = comments.filter((x) => x.parentId === c.id)\n          return (\n            <div key={c.id}>\n              {render(c)}\n              {replies.length > 0 && (\n                <>\n                  <ActionButton\n                    variant=\"plain\"\n                    className=\"smlee-block-comments-replies\"\n                    aria-expanded={open.includes(c.id)}\n                    onClick={() =>\n                      setOpen((prev) =>\n                        prev.includes(c.id)\n                          ? prev.filter((t) => t !== c.id)\n                          : [...prev, c.id]\n                      )\n                    }\n                  >\n                    답글 {replies.length}개{\" \"}\n                    {open.includes(c.id) ? \"접기\" : \"보기\"}\n                  </ActionButton>\n                  {open.includes(c.id) && (\n                    <div className=\"smlee-block-comments-answers\">\n                      {replies.map(render)}\n                    </div>\n                  )}\n                </>\n              )}\n            </div>\n          )\n        })}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-comments/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-comments/props.ts",
+      "content": "export type CommentsFlowProps = {\n  comments: { id: string; parentId?: string; author: string; body: string }[]\n  onReply: (id: string, body: string) => Promise<void>\n  onEdit: (id: string, body: string) => Promise<void>\n  onReact: (id: string, reaction: string) => void\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-comments/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-comments/style.css",
+      "content": ".smlee-block-comments {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-comments :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-comments :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-comments :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-comments) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-comments :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-comments) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-comments\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-comments-comment {\n  display: grid;\n  gap: var(--smlee-space-inline);\n  padding-block: var(--smlee-space-inset);\n  border-bottom: 1px solid var(--smlee-border-divide);\n}\n.smlee-block-comments-comment p {\n  white-space: pre-wrap;\n}\n.smlee-block-comments-comment > .smlee-row button:not([class]),\n.smlee-block-comments-replies {\n  border: 0;\n  background: transparent;\n  color: var(--smlee-action-primary);\n  padding: 0 var(--smlee-space-inline);\n  font-size: var(--smlee-type-label-size);\n}\n.smlee-block-comments-answers {\n  margin-left: var(--smlee-space-related);\n  border-left: 2px solid var(--smlee-border-divide);\n  padding-left: var(--smlee-space-inset);\n}\n@container (width < 480px) {\n  .smlee-block-comments-answers {\n    margin-left: var(--smlee-space-inset);\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-comments/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-comments/index.ts",
+      "content": "export { CommentsFlow } from \"./view\"\nexport type { CommentsFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-comments/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-comments",
+    "sample": "block-comments",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "CommentsFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/comments",
+  "categories": [
+    "기록과 협업"
+  ],
+  "type": "registry:block"
+}

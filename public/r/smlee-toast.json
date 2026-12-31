@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-toast",
+  "title": "Toast",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "막 끝난 작업을 확인하고 되돌려요.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/toast/source.tsx",
+      "content": "// Adapted from src/components/ui/alert.tsx\n\"use client\"\n\nimport type * as React from \"react\"\nimport { useEffect, useRef, useState } from \"react\"\nimport { Check, CheckCircle2, X } from \"lucide-react\"\n\nimport { ActionButton as Action } from \"@/features/smlee/components/button\"\n\nimport type { ToastProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction Alert({\n  className,\n\n  ...props\n}: React.ComponentProps<\"div\">) {\n  return (\n    <div data-slot=\"alert\" role=\"status\" className={className} {...props} />\n  )\n}\nfunction AlertDescription({\n  className,\n  ...props\n}: React.ComponentProps<\"div\">) {\n  return <div data-slot=\"alert-description\" className={className} {...props} />\n}\nfunction AlertAction({ className, ...props }: React.ComponentProps<\"div\">) {\n  return <div data-slot=\"alert-action\" className={className} {...props} />\n}\nexport { Alert, AlertDescription, AlertAction }\n\nexport function Toast({\n  id,\n  message,\n  onDismiss,\n  onUndo,\n  duration = 4000,\n  variant,\n}: ToastProps) {\n  const [hold, pause] = useState(false),\n    [busy, set] = useState(false),\n    [error, fail] = useState(false)\n  const dismiss = useRef(onDismiss)\n  useEffect(() => {\n    dismiss.current = onDismiss\n  }, [onDismiss])\n  useEffect(() => {\n    if (hold || busy || error) return\n    const time = setTimeout(() => dismiss.current(), duration)\n    return () => clearTimeout(time)\n  }, [id, hold, busy, error, duration])\n  return (\n    <Alert\n      className=\"smlee-toast\"\n      role=\"group\"\n      aria-label=\"작업 알림\"\n      onMouseEnter={() => pause(true)}\n      onMouseLeave={() => pause(false)}\n      onFocus={() => pause(true)}\n      onBlur={(e) => {\n        if (!e.currentTarget.contains(e.relatedTarget)) pause(false)\n      }}\n    >\n      <AlertDescription role=\"status\">\n        {variant === \"result\" ? <CheckCircle2 /> : <Check />}\n        {error ? \"복원하지 못했어요\" : message}\n      </AlertDescription>\n      {onUndo && (\n        <AlertAction>\n          <Action\n            variant=\"secondary\"\n            disabled={busy}\n            onClick={async () => {\n              set(true)\n              try {\n                await onUndo()\n                onDismiss()\n              } catch {\n                fail(true)\n              } finally {\n                set(false)\n              }\n            }}\n          >\n            {busy ? \"복원 중\" : \"되돌리기\"}\n          </Action>\n        </AlertAction>\n      )}\n      <Action variant=\"icon\" aria-label=\"알림 닫기\" onClick={onDismiss}>\n        <X />\n      </Action>\n    </Alert>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/toast/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/toast/props.ts",
+      "content": "export type ToastProps = {\n  id: string\n  message: string\n  onUndo?: () => Promise<void>\n  onDismiss: () => void\n  duration?: number\n  variant?: \"check\" | \"result\"\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/toast/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/toast/style.css",
+      "content": ".smlee-toast {\n  display: flex;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 8px;\n  padding: 8px 14px;\n  max-width: 420px;\n  background: var(--smlee-surface-base);\n  box-shadow: var(--smlee-shadow-floating);\n  border-radius: 14px;\n  animation: smlee-toast-enter 210ms ease-out;\n}\n.smlee-toast [data-slot=\"alert-description\"] {\n  display: flex;\n  flex: 1;\n  gap: 8px;\n  align-items: center;\n}\n.smlee-toast [data-slot=\"alert-description\"] svg {\n  color: var(--smlee-status-success);\n  flex: none;\n}\n@keyframes smlee-toast-enter {\n  from {\n    transform: translateY(8px);\n    opacity: 0;\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/toast/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/toast/index.ts",
+      "content": "export { Toast } from \"./source\"\nexport type { ToastProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/toast/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "toast",
+    "sample": "toast",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Toast"
+  },
+  "docs": "https://smlee.info/components/view/toast",
+  "categories": [
+    "오버레이와 피드백"
+  ],
+  "type": "registry:component"
+}

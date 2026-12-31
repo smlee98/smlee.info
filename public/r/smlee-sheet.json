@@ -1,0 +1,52 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-sheet",
+  "title": "Sheet",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "목록을 보면서 상세 정보를 읽어요.",
+  "dependencies": [
+    "lucide-react",
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/sheet/source.tsx",
+      "content": "// Adapted from src/components/ui/sheet.tsx\n\"use client\"\n\nimport * as React from \"react\"\nimport { useRef } from \"react\"\nimport { X } from \"lucide-react\"\nimport { Dialog as SheetPrimitive } from \"radix-ui\"\n\nimport { ActionButton as Action } from \"@/features/smlee/components/button\"\n\nimport type { SheetProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction SheetRoot({\n  ...props\n}: React.ComponentProps<typeof SheetPrimitive.Root>) {\n  return <SheetPrimitive.Root data-slot=\"sheet\" {...props} />\n}\n\nfunction SheetOverlay({\n  className,\n  ...props\n}: React.ComponentProps<typeof SheetPrimitive.Overlay>) {\n  return (\n    <SheetPrimitive.Overlay\n      data-slot=\"sheet-overlay\"\n      className={className ?? \"smlee-sheet-overlay\"}\n\n      {...props}\n    />\n  )\n}\n\nfunction SheetContent({\n  className,\n  children,\n  side = \"right\",\n  ...props\n}: React.ComponentProps<typeof SheetPrimitive.Content> & {\n  side?: \"top\" | \"right\" | \"bottom\" | \"left\"\n}) {\n  return (\n    <>\n      <SheetOverlay data-side={side} />\n      <SheetPrimitive.Content\n        data-slot=\"sheet-content\"\n\n        data-side={side}\n        className={className}\n        {...props}\n      >\n        {children}\n      </SheetPrimitive.Content>\n    </>\n  )\n}\n\nfunction SheetTitle({\n  className,\n  ...props\n}: React.ComponentProps<typeof SheetPrimitive.Title>) {\n  return (\n    <SheetPrimitive.Title\n      data-slot=\"sheet-title\"\n      className={className}\n      {...props}\n    />\n  )\n}\n\nexport { SheetRoot, SheetContent, SheetTitle }\n\nexport function Sheet({\n  open,\n  edge,\n  height,\n  onHeight,\n  onClose,\n  children,\n}: SheetProps) {\n  const start = useRef<{ y: number; h: number } | null>(null)\n  return (\n    <SheetRoot\n      open={open}\n      onOpenChange={(v) => {\n        if (!v) onClose()\n      }}\n    >\n      <SheetContent\n        className=\"smlee-sheet\"\n        data-edge={edge}\n        side={edge}\n        aria-describedby={undefined}\n        style={{ height: edge === \"bottom\" ? height + \"dvh\" : \"100dvh\" }}\n      >\n        <header>\n          {edge === \"bottom\" && (\n            <Action\n              variant=\"plain\"\n              className=\"smlee-sheet-handle\"\n              aria-label={height > 50 ? \"접기\" : \"펼치기\"}\n              onClick={() => onHeight(height > 50 ? 40 : 85)}\n              onPointerDown={(e) => {\n                start.current = { y: e.clientY, h: height }\n                e.currentTarget.setPointerCapture(e.pointerId)\n              }}\n              onPointerMove={(e) => {\n                if (start.current)\n                  onHeight(\n                    Math.min(\n                      85,\n                      Math.max(\n                        40,\n                        start.current.h +\n                          ((start.current.y - e.clientY) * 100) / innerHeight\n                      )\n                    )\n                  )\n              }}\n              onPointerUp={(e) => {\n                if (start.current) {\n                  const moved = Math.abs(e.clientY - start.current.y) > 4\n                  start.current = null\n                  if (moved) {\n                    onHeight(height > 62 ? 85 : 40)\n                    e.currentTarget.dataset.dragged = \"yes\"\n                  }\n                }\n              }}\n              onPointerCancel={() => {\n                if (start.current) onHeight(start.current.h)\n                start.current = null\n              }}\n              onClickCapture={(e) => {\n                if (e.currentTarget.dataset.dragged) {\n                  delete e.currentTarget.dataset.dragged\n                  e.stopPropagation()\n                }\n              }}\n            />\n          )}\n          <SheetTitle>이용 정보</SheetTitle>\n          <Action variant=\"icon\" aria-label=\"닫기\" onClick={onClose}>\n            <X />\n          </Action>\n        </header>\n        <div className=\"smlee-sheet-scroll\">{children}</div>\n      </SheetContent>\n    </SheetRoot>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/sheet/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/sheet/props.ts",
+      "content": "import type { ReactNode } from \"react\"\n\nexport type SheetProps = {\n  open: boolean\n  edge: \"bottom\" | \"right\"\n  height: number\n  onHeight: (value: number) => void\n  onClose: () => void\n  children: ReactNode\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/sheet/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/sheet/style.css",
+      "content": ".smlee-sheet {\n  z-index: 100;\n  position: fixed;\n  inset: auto 0 0;\n  margin: 0 auto;\n  border: none;\n  color: var(--smlee-text-primary);\n  background: var(--smlee-surface-base);\n  width: min(620px, 100%);\n  max-width: 100%;\n  max-height: 100dvh;\n  border-radius: 24px 24px 0 0;\n  transition: height 390ms ease-out;\n  padding: 0 22px;\n}\n.smlee-sheet[data-state=\"open\"] {\n  display: grid;\n  grid-template-rows: auto minmax(0, 1fr);\n}\n.smlee-sheet[data-edge=\"right\"] {\n  inset: 0 0 0 auto;\n  margin: 0;\n  width: min(400px, 100%);\n  border-radius: 0;\n}\n.smlee-sheet header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-wrap: wrap;\n  padding: 8px 0;\n}\n.smlee-sheet-handle {\n  flex: 0 0 100%;\n  height: 48px;\n  border: 0;\n  background: none;\n  touch-action: none;\n}\n.smlee-sheet-handle:before {\n  content: \"\";\n  display: block;\n  margin: auto;\n  width: 46px;\n  height: 4px;\n  background: var(--smlee-border-input);\n  border-radius: 8px;\n}\n.smlee-sheet:has(.smlee-sheet-handle:active) {\n  transition: none;\n}\n.smlee-sheet-scroll {\n  overflow: auto;\n  padding-bottom: 22px;\n}\n.smlee-sheet-overlay {\n  position: fixed;\n  inset: 0;\n  z-index: 99;\n  background: var(--smlee-overlay-scrim);\n  opacity: 0.46;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/sheet/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/sheet/index.ts",
+      "content": "export { Sheet } from \"./source\"\nexport type { SheetProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/sheet/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "sheet",
+    "sample": "sheet",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Sheet"
+  },
+  "docs": "https://smlee.info/components/view/sheet",
+  "categories": [
+    "오버레이와 피드백"
+  ],
+  "type": "registry:component"
+}

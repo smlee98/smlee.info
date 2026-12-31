@@ -1,0 +1,52 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-notifications",
+  "title": "알림 설정",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "채널마다 필요한 소식만 받도록 설정해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-fieldset.json",
+    "https://smlee.info/r/smlee-segment.json",
+    "https://smlee.info/r/smlee-switch.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-notifications/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton, Button } from \"@/features/smlee/components/button\"\nimport { Field } from \"@/features/smlee/components/fieldset\"\nimport { Segment } from \"@/features/smlee/components/segment\"\nimport { Switch } from \"@/features/smlee/components/switch\"\n\nimport type { NotificationsFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function NotificationsFlow({\n  channels,\n  preferences,\n  onSave,\n}: NotificationsFlowProps) {\n  const [draft, setDraft] = useState(preferences)\n  const [active, setActive] = useState(channels[0]?.id ?? \"\")\n  const [busy, setBusy] = useState(false)\n  const [notice, setNotice] = useState(\"\")\n  const topics = [\n    ...new Set(\n      Object.keys(preferences)\n        .map((key) => key.split(\".\").slice(1).join(\".\"))\n        .filter(Boolean)\n    ),\n  ]\n  const changed = Object.keys(draft).filter(\n    (k) => draft[k] !== preferences[k]\n  ).length\n  async function save() {\n    if (busy || !changed) return\n    setBusy(true)\n    setNotice(\"\")\n    try {\n      await onSave(draft)\n      setNotice(\"알림 설정을 저장했어요.\")\n    } catch {\n      setNotice(\"저장하지 못했어요. 변경한 설정을 다시 저장해 주세요.\")\n    } finally {\n      setBusy(false)\n    }\n  }\n  return (\n    <section className=\"smlee-block-notifications\">\n      <h2>받을 알림</h2>\n      <div className=\"smlee-block-notifications-channels\">\n        <Segment\n          label=\"알림 채널\"\n          options={channels.map((c) => ({ id: c.id, label: c.title }))}\n          value={active}\n          onChange={setActive}\n          equalWidth\n        />\n      </div>\n      <div className=\"smlee-block-notifications-options\">\n        {channels.map((c) => (\n          <Field key={c.id} data-active={c.id === active} legend={c.title}>\n            {topics.map((topic) => {\n              const key = c.id + \".\" + topic\n              return (\n                key in draft && (\n                  <div className=\"smlee-block-notifications-setting\" key={key}>\n                    <Switch\n                      label={topic + \" · \" + c.title}\n                      checked={draft[key]}\n                      disabled={busy}\n                      onChange={async (value) => {\n                        setDraft((prev) => ({ ...prev, [key]: value }))\n                        setNotice(\"\")\n                      }}\n                    />\n                    {draft[key] !== preferences[key] && (\n                      <small>\n                        저장 전 {preferences[key] ? \"켜짐\" : \"꺼짐\"}\n                      </small>\n                    )}\n                  </div>\n                )\n              )\n            })}\n          </Field>\n        ))}\n      </div>\n      <div className=\"smlee-row\">\n        <span className=\"smlee-muted\">{changed}개 변경</span>\n        <ActionButton\n          variant=\"secondary\"\n          disabled={!changed || busy}\n          onClick={() => {\n            setDraft(preferences)\n            setNotice(\"\")\n          }}\n        >\n          되돌리기\n        </ActionButton>\n        <Button label=\"설정 저장\" onPress={save} disabled={busy || !changed} />\n      </div>\n      {notice && (\n        <p className={changed ? \"smlee-error\" : \"\"} role=\"status\">\n          {notice}\n        </p>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-notifications/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-notifications/props.ts",
+      "content": "export type NotificationsFlowProps = {\n  channels: { id: string; title: string }[]\n  preferences: Record<string, boolean>\n  onSave: (values: Record<string, boolean>) => Promise<void>\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-notifications/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-notifications/style.css",
+      "content": ".smlee-block-notifications {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-notifications :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-notifications :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-notifications :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-notifications) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-notifications\n  :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-notifications) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-notifications\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-notifications-options {\n  display: grid;\n  gap: var(--smlee-space-related);\n}\n.smlee-block-notifications-options fieldset {\n  border: 0;\n  padding: 0;\n  margin: 0;\n  min-width: 0;\n  gap: 0;\n}\n.smlee-block-notifications-options legend {\n  font-size: inherit;\n  font-weight: 700;\n  margin-bottom: var(--smlee-space-inline);\n}\n.smlee-block-notifications-setting {\n  display: grid;\n  align-content: center;\n  min-height: var(--smlee-row-base);\n  border-bottom: 1px solid var(--smlee-border-divide);\n}\n.smlee-block-notifications-setting small {\n  color: var(--smlee-action-primary);\n}\n.smlee-block-notifications > .smlee-row {\n  justify-content: flex-end;\n}\n@container (width < 790px) {\n  .smlee-block-notifications-options fieldset[data-active=\"false\"] {\n    display: none;\n  }\n}\n@container (width >= 790px) {\n  .smlee-block-notifications-channels {\n    display: none;\n  }\n  .smlee-block-notifications-options {\n    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-notifications/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-notifications/index.ts",
+      "content": "export { NotificationsFlow } from \"./view\"\nexport type { NotificationsFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-notifications/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-notifications",
+    "sample": "block-notifications",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "NotificationsFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/notifications",
+  "categories": [
+    "프로필과 관리"
+  ],
+  "type": "registry:block"
+}

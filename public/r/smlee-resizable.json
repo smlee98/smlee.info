@@ -1,0 +1,50 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-resizable",
+  "title": "Resizable",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "목록과 상세 사이의 공간을 조절해요.",
+  "dependencies": [
+    "react-resizable-panels"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/resizable/source.tsx",
+      "content": "// Adapted from src/components/ui/resizable.tsx\n\"use client\"\n\nimport { Children, useRef } from \"react\"\nimport * as ResizablePrimitive from \"react-resizable-panels\"\nimport { useGroupRef } from \"react-resizable-panels\"\n\nimport type { ResizableProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction ResizablePanelGroup({\n  className,\n  ...props\n}: ResizablePrimitive.GroupProps) {\n  return (\n    <ResizablePrimitive.Group\n      data-slot=\"resizable-panel-group\"\n      className={className}\n      {...props}\n    />\n  )\n}\n\nfunction ResizablePanel({ ...props }: ResizablePrimitive.PanelProps) {\n  return <ResizablePrimitive.Panel data-slot=\"resizable-panel\" {...props} />\n}\n\nfunction ResizableHandle({\n  className,\n  ...props\n}: ResizablePrimitive.SeparatorProps) {\n  return (\n    <ResizablePrimitive.Separator\n      data-slot=\"resizable-handle\"\n      className={className}\n      {...props}\n    ></ResizablePrimitive.Separator>\n  )\n}\n\nexport { ResizablePanelGroup, ResizablePanel, ResizableHandle }\n\nexport function Resizable({\n  ratio,\n  minFirst,\n  minSecond,\n  onResize,\n  axis,\n  children,\n}: ResizableProps) {\n  const [first, second] = Children.toArray(children),\n    group = useGroupRef(),\n    initial = useRef(ratio)\n  const change = (v: number) =>\n    group.current?.setLayout({ first: 100 * v, second: 100 * (1 - v) })\n  return (\n    <ResizablePanelGroup\n      groupRef={group}\n      className=\"smlee-resizable\"\n      data-axis={axis}\n      orientation={axis === \"x\" ? \"horizontal\" : \"vertical\"}\n      defaultLayout={{ first: ratio * 100, second: 100 - ratio * 100 }}\n      onLayoutChange={(layout) => {\n        if (Math.abs(layout.first / 100 - ratio) > 0.001)\n          onResize(layout.first / 100)\n      }}\n    >\n      <ResizablePanel id=\"first\" minSize={minFirst}>\n        {first}\n      </ResizablePanel>\n      <ResizableHandle\n        aria-label=\"영역 크기\"\n        onDoubleClick={() => change(0.5)}\n        onPointerDown={() => {\n          initial.current = ratio\n        }}\n        onPointerCancel={() => change(initial.current)}\n      />\n      <ResizablePanel id=\"second\" minSize={minSecond}>\n        {second}\n      </ResizablePanel>\n    </ResizablePanelGroup>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/resizable/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/resizable/props.ts",
+      "content": "import type { ReactNode } from \"react\"\n\nexport type ResizableProps = {\n  ratio: number\n  minFirst: number\n  minSecond: number\n  onResize: (ratio: number) => void\n  axis: \"x\" | \"y\"\n  children: ReactNode\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/resizable/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/resizable/style.css",
+      "content": ".smlee-resizable {\n  display: flex;\n  overflow: auto;\n  align-items: stretch;\n}\n.smlee-resizable > div {\n  padding: 14px;\n  background: var(--smlee-surface-canvas);\n  border-radius: 14px;\n  overflow: auto;\n  min-width: 0;\n}\n.smlee-resizable > [role=\"separator\"] {\n  flex: 0 0 48px;\n  display: grid;\n  place-items: center;\n  background: none;\n  border: none;\n  touch-action: none;\n  cursor: col-resize;\n}\n.smlee-resizable > [role=\"separator\"]:before {\n  content: \"\";\n  height: 46px;\n  width: 2px;\n  background: var(--smlee-border-input);\n}\n.smlee-resizable[data-axis=\"y\"] {\n  flex-direction: column;\n  height: 360px;\n}\n.smlee-resizable[data-axis=\"y\"] [role=\"separator\"] {\n  cursor: row-resize;\n}\n.smlee-resizable[data-axis=\"y\"] [role=\"separator\"]:before {\n  height: 2px;\n  width: 46px;\n}\n@container (width<480px) {\n  .smlee-resizable[data-axis=\"x\"] {\n    display: grid !important;\n    gap: 14px;\n  }\n  .smlee-resizable[data-axis=\"x\"] [role=\"separator\"] {\n    display: none !important;\n  }\n  .smlee-resizable > div {\n    min-width: 0 !important;\n    flex: 1 !important;\n  }\n}\n\n.smlee-resizable [role=\"separator\"] {\n  min-width: 48px;\n  flex: 0 0 48px !important;\n}\n.smlee-resizable [data-panel] {\n  min-width: 0;\n}\n.smlee-resizable[data-axis=\"y\"] {\n  height: 360px;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/resizable/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/resizable/index.ts",
+      "content": "export { Resizable } from \"./source\"\nexport type { ResizableProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/resizable/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "resizable",
+    "sample": "resizable",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Resizable"
+  },
+  "docs": "https://smlee.info/components/view/resizable",
+  "categories": [
+    "콘텐츠와 도구"
+  ],
+  "type": "registry:component"
+}

@@ -3,300 +3,36 @@
   "name": "demo-waveform",
   "title": "Waveform",
   "author": "smlee98 <https://smlee.info>",
+  "description": "파형에서 재생 지점 탐색",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-audio-player.json"
+    "https://smlee.info/r/smlee-audio-player.json",
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/waveform.tsx",
-      "content": "\"use client\"\n\nimport { Track } from \"@/components/sml/audio-player\"\n\nexport default function Example(\n  props: Omit<NonNullable<React.ComponentProps<typeof Track>>, \"initial\"> = {}\n) {\n  return <Track {...props} initial=\"wave\" />\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/waveform.tsx"
+      "path": "src/registry/transformed/smlee/demo-waveform.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/audio-player\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"waveform\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/waveform.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/audio-player.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\n\nimport { AudioPlayer } from \"@/features/smlee/components/audio-player\"\nimport { ActionButton } from \"@/features/smlee/components/button\"\n\n// Local PCM sound of moving water. The sample contains no voice recording.\nfunction waterSample() {\n  const rate = 8000\n  const count = rate * 90\n  const bytes = new ArrayBuffer(44 + count * 2)\n  const header = new DataView(bytes)\n  const write = (offset: number, text: string) => {\n    for (let i = 0; i < text.length; i++)\n      header.setUint8(offset + i, text.charCodeAt(i))\n  }\n  write(0, \"RIFF\")\n  header.setUint32(4, bytes.byteLength - 8, true)\n  write(8, \"WAVEfmt \")\n  header.setUint32(16, 16, true)\n  header.setUint16(20, 1, true)\n  header.setUint16(22, 1, true)\n  header.setUint32(24, rate, true)\n  header.setUint32(28, rate * 2, true)\n  header.setUint16(32, 2, true)\n  header.setUint16(34, 16, true)\n  write(36, \"data\")\n  header.setUint32(40, count * 2, true)\n  const pcm = new Int16Array(bytes, 44)\n  let filtered = 0\n  for (let i = 0; i < count; i++) {\n    filtered = filtered * 0.92 + (Math.random() - 0.5) * 0.08\n    const t = i / rate\n    const envelope =\n      0.18 + 0.75 * Math.abs(Math.sin(t * 0.38) * Math.cos(t * 0.09))\n    pcm[i] = filtered * envelope * 14000\n  }\n  return URL.createObjectURL(new Blob([bytes], { type: \"audio/wav\" }))\n}\n\nexport default function Example({ sample }: { sample: string }) {\n  const [position, set] = useState(0),\n    [playing, toggle] = useState(false),\n    [src, setSource] = useState(\"\")\n  useEffect(() => {\n    return () => {\n      if (src) URL.revokeObjectURL(src)\n    }\n  }, [src])\n  return (\n    <div className=\"smlee-stack\">\n      <strong>정원의 물소리 · 90초</strong>\n      <AudioPlayer\n        src={src}\n        duration={90}\n        position={position}\n        playing={playing}\n        onToggle={() => {\n          if (!src) setSource(waterSample())\n          if (position >= 90) set(0)\n          toggle(!playing)\n        }}\n        onSeek={set}\n        peaks={Array.from({ length: 64 }, (_, i) =>\n          sample === \"waveform\"\n            ? Number(\n                (\n                  0.18 +\n                  0.75 * Math.abs(Math.sin(i * 0.54) * Math.cos(i * 0.13))\n                ).toFixed(3)\n              )\n            : 0.14\n        )}\n      />\n      <ActionButton variant=\"secondary\" onClick={() => set(30)}>\n        30초부터 듣기\n      </ActionButton>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/audio-player.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/audio-player",
-        "name": "Track",
-        "props": [
-          "initial"
-        ]
-      },
-      {
-        "path": "@/components/ui/audio-player",
-        "name": "AudioPlayer",
-        "props": [
-          "className",
-          "title",
-          "description",
-          "samples",
-          "src"
-        ]
-      },
-      {
-        "path": "@/components/ui/audio-player",
-        "name": "Waveform",
-        "props": [
-          "samples",
-          "max",
-          "value",
-          "step",
-          "onSeek"
-        ]
-      },
-      {
-        "path": "@/components/sml/button",
-        "name": "Button",
-        "props": [
-          "size",
-          "variant",
-          "aria-label",
-          "onClick"
-        ]
-      },
-      {
-        "path": "@/components/ui/lab-feedback",
-        "name": "LoadingDots",
-        "props": [
-          "className"
-        ]
-      }
-    ],
-    "implementation": "sml-audio-player",
-    "api": [
-      {
-        "name": "Track",
-        "path": "@/components/sml/audio-player",
-        "fields": [
-          {
-            "name": "initial",
-            "type": "\"player\" | \"wave\"",
-            "optional": true,
-            "defaultValue": "\"player\""
-          }
-        ]
-      },
-      {
-        "name": "AudioPlayer",
-        "path": "@/components/ui/audio-player",
-        "fields": [
-          {
-            "name": "title",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "src",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "samples",
-            "type": "readonly number[]",
-            "optional": false
-          },
-          {
-            "name": "description",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Waveform",
-        "path": "@/components/ui/audio-player",
-        "fields": [
-          {
-            "name": "samples",
-            "type": "readonly number[]",
-            "optional": false
-          },
-          {
-            "name": "value",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "0"
-          },
-          {
-            "name": "max",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "1"
-          },
-          {
-            "name": "label",
-            "type": "string",
-            "optional": true,
-            "defaultValue": "\"재생 위치\""
-          },
-          {
-            "name": "step",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "0.01"
-          },
-          {
-            "name": "onSeek",
-            "type": "((time: number) => void)",
-            "optional": true
-          },
-          {
-            "name": "formatValue",
-            "type": "((value: number) => string)",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Button",
-        "path": "@/components/sml/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "LoadingDots",
-        "path": "@/components/ui/lab-feedback",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"inline\" | \"display\"",
-            "optional": true,
-            "defaultValue": "\"inline\""
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "audio-player",
+    "sample": "waveform",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/waveform",
+  "categories": [
+    "대화와 미디어"
+  ],
   "type": "registry:block"
 }

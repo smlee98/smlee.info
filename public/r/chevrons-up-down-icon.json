@@ -1,22 +1,16 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "chevrons-up-down-icon",
+  "title": "아이콘 전환",
   "author": "smlee98 <https://smlee.info>",
-  "description": "Animated chevrons icon that morphs between up and down directions.",
-  "dependencies": [
-    "motion"
+  "description": "펼침 여부와 동작 방향을 기호로 읽어요. 기호가 바뀌어도 버튼 이름을 유지해요.",
+  "registryDependencies": [
+    "https://smlee.info/r/demo-chevrons-up-down-icon.json"
   ],
-  "files": [
-    {
-      "path": "src/registry/transformed/components/chevrons-up-down-icon/chevrons-up-down-icon.tsx",
-      "content": "\"use client\"\n\nimport { useEffect, useImperativeHandle, useRef } from \"react\"\nimport { motion, useAnimation } from \"motion/react\"\n\nexport type ChevronsUpDownIconHandle = {\n  startAnimation: () => void\n  stopAnimation: () => void\n}\n\nexport type ChevronsUpDownIconProps = React.ComponentPropsWithoutRef<\"svg\"> & {\n  ref?: React.Ref<ChevronsUpDownIconHandle>\n  duration?: number\n}\n\nexport function ChevronsUpDownIcon({\n  ref,\n  duration = 0.3,\n  ...props\n}: ChevronsUpDownIconProps) {\n  const controls = useAnimation()\n  const target = useRef<\"animate\" | \"normal\">(\"normal\")\n  const seconds = Number.isFinite(duration) ? Math.max(0, duration) : 0.3\n  useEffect(() => {\n    const motionQuery = window.matchMedia(\"(prefers-reduced-motion: reduce)\")\n    const settle = () => {\n      if (motionQuery.matches || seconds === 0) {\n        controls.stop()\n        controls.set(target.current)\n      }\n    }\n    settle()\n    motionQuery.addEventListener(\"change\", settle)\n    return () => motionQuery.removeEventListener(\"change\", settle)\n  }, [seconds, controls])\n  useImperativeHandle(ref, () => {\n    const move = (next: \"animate\" | \"normal\") => {\n      target.current = next\n      if (\n        seconds === 0 ||\n        window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches\n      ) {\n        controls.stop()\n        controls.set(next)\n      } else void controls.start(next)\n    }\n    return {\n      startAnimation: () => move(\"animate\"),\n      stopAnimation: () => move(\"normal\"),\n    }\n  }, [controls, seconds])\n\n  return (\n    <svg\n      xmlns=\"http://www.w3.org/2000/svg\"\n      width=\"24\"\n      height=\"24\"\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"2\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      aria-hidden\n      {...props}\n    >\n      <motion.path\n        d=\"M7 15L12 20L17 15\"\n        variants={{\n          normal: {\n            d: \"M7 15L12 20L17 15\",\n          },\n          animate: {\n            d: \"M7 20L12 15L17 20\",\n          },\n        }}\n        initial=\"normal\"\n        animate={controls}\n        transition={{\n          duration: seconds,\n          ease: [0.24, 0.75, 0.28, 1],\n        }}\n      />\n      <motion.path\n        d=\"M7 9L12 4L17 9\"\n        variants={{\n          normal: {\n            d: \"M7 9L12 4L17 9\",\n          },\n          animate: {\n            d: \"M7 4L12 9L17 4\",\n          },\n        }}\n        initial=\"normal\"\n        animate={controls}\n        transition={{\n          duration: seconds,\n          ease: [0.24, 0.75, 0.28, 1],\n        }}\n      />\n    </svg>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/chevrons-up-down-icon.tsx"
-    }
-  ],
+  "files": [],
+  "meta": {
+    "replacement": "demo-chevrons-up-down-icon"
+  },
   "docs": "https://smlee.info/components/chevrons-up-down-icon",
-  "categories": [
-    "effects"
-  ],
-  "type": "registry:component"
+  "type": "registry:block"
 }

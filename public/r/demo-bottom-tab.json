@@ -3,60 +3,37 @@
   "name": "demo-bottom-tab",
   "title": "BottomTab",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
+  "description": "주요 화면 사이를 이동하고 이전 탐색 위치로 돌아가요.",
+  "dependencies": [
+    "lucide-react"
+  ],
   "registryDependencies": [
-    "https://smlee.info/r/sml-bottom-tab.json"
+    "https://smlee.info/r/smlee-bottom-tab.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/bottom-tab.tsx",
-      "content": "\"use client\"\n\nimport { useState, type ReactNode } from \"react\"\n\nimport { BottomTab } from \"@/components/sml/bottom-tab\"\n\nconst destinations = [\n  {\n    value: \"home\",\n    label: \"홈\",\n    icon: (\n      <Glyph>\n        <path\n          data-face=\"\"\n          d=\"M3.5 10.8a2 2 0 0 1 .7-1.53l6.5-5.5a2.03 2.03 0 0 1 2.6 0l6.5 5.5a2 2 0 0 1 .7 1.53v7.55a2.15 2.15 0 0 1-2.15 2.15h-12.7a2.15 2.15 0 0 1-2.15-2.15Z\"\n        />\n        <path data-inlay=\"\" d=\"M12 16.7v-3.1\" />\n      </Glyph>\n    ),\n  },\n  {\n    value: \"explore\",\n    label: \"검색\",\n    icon: (\n      <Glyph>\n        <circle data-face=\"\" cx=\"12\" cy=\"12\" r=\"9.2\" />\n        <path\n          data-inlay=\"\"\n          strokeWidth=\"1.3\"\n          fill=\"currentColor\"\n          d=\"m16.2 7.8-2.6 5.8-5.8 2.6 2.6-5.8Z\"\n        />\n      </Glyph>\n    ),\n  },\n  {\n    value: \"saved\",\n    label: \"저장\",\n    icon: (\n      <Glyph>\n        <path\n          data-face=\"\"\n          d=\"M4.9 6.4A3.1 3.1 0 0 1 8 3.3h8a3.1 3.1 0 0 1 3.1 3.1v13a1.11 1.11 0 0 1-1.68.97L12 17.18l-5.42 3.19a1.11 1.11 0 0 1-1.68-.97Z\"\n        />\n      </Glyph>\n    ),\n  },\n  {\n    value: \"profile\",\n    label: \"설정\",\n    icon: (\n      <Glyph>\n        <circle data-face=\"\" cx=\"12\" cy=\"7.85\" r=\"4.12\" />\n        <path\n          data-face=\"\"\n          d=\"M4.25 19.7c.12-3.11 3.53-5.26 7.75-5.26s7.63 2.15 7.75 5.26a.95.95 0 0 1-.98 1.01H5.23a.95.95 0 0 1-.98-1.01Z\"\n        />\n      </Glyph>\n    ),\n  },\n]\n\nfunction Glyph({ children }: { children: ReactNode }) {\n  return (\n    <svg\n      width=\"23\"\n      height=\"23\"\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n      strokeWidth={1.84}\n    >\n      {children}\n    </svg>\n  )\n}\n\nexport default function Example() {\n  const [value, setValue] = useState(\"home\")\n  const current = destinations.find((item) => item.value === value)!\n  return (\n    <div className=\"grid w-full max-w-[274px] min-w-0 gap-4\">\n      <div className=\"grid min-h-14 grid-cols-[1fr_auto] items-center gap-3 px-2\">\n        <div\n          key={value}\n          aria-live=\"polite\"\n          className=\"motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in motion-safe:slide-in-from-bottom-1\"\n        >\n          <p className=\"text-[13px] font-medium text-muted-foreground\">\n            {current.label}\n          </p>\n          <p className=\"text-lg font-semibold tracking-tight\">\n            {\n              {\n                home: \"최근 읽은 글\",\n                explore: \"이번 주 인기 글\",\n                saved: \"나중에 읽을 글\",\n                profile: \"읽기 환경\",\n              }[value]\n            }\n          </p>\n        </div>\n        <span className=\"flex items-center -space-x-2\" aria-hidden>\n          {value === \"profile\" ? (\n            <span className=\"font-serif text-3xl\">Aa</span>\n          ) : (\n            (value === \"saved\"\n              ? [\"#8474dc\"]\n              : value === \"explore\"\n                ? [\"#16866a\", \"#0089b9\"]\n                : [\"#247dcc\", \"#ed9864\", \"#027b69\"]\n            ).map((color, i) => (\n              <span\n                key={color}\n                style={{\n                  background:\n                    \"linear-gradient(105deg, #0003, transparent 13%, #fff3 14%, transparent 24%), linear-gradient(160deg,\" +\n                    color +\n                    \", color-mix(in srgb, \" +\n                    color +\n                    \" 70%, black))\",\n                  rotate: i * 5 - 5 + \"deg\",\n                }}\n                className=\"relative h-10 w-7 rounded-[4px] shadow-sm ring-1 ring-background before:absolute before:top-2 before:left-2 before:h-0.5 before:w-3 before:bg-white/60 after:absolute after:bottom-0.5 after:left-1 after:h-0.5 after:w-5 after:bg-white/75\"\n              />\n            ))\n          )}\n        </span>\n      </div>\n      <BottomTab\n        items={destinations}\n        value={value}\n        onValueChange={setValue}\n        label=\"작업실 내비게이션\"\n      />\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/bottom-tab.tsx"
+      "path": "src/registry/transformed/smlee/demo-bottom-tab.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/bottom-tab\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"bottom-tab\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/bottom-tab.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/bottom-tab.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { CalendarDays, Library, Music2 } from \"lucide-react\"\n\nimport { BottomTab } from \"@/features/smlee/components/bottom-tab\"\n\nexport default function Example() {\n  const [active, setActive] = useState(\"보관함\")\n  const options = [\n    { id: \"보관함\", label: \"보관함\", icon: <Library size={21} /> },\n    { id: \"공연\", label: \"공연\", icon: <CalendarDays size={21} />, count: 2 },\n    { id: \"재생\", label: \"재생\", icon: <Music2 size={21} /> },\n  ]\n  return (\n    <div className=\"smlee-bottom-tab-music\">\n      <section>\n        <h3>{active}</h3>\n        <p>\n          {active === \"보관함\"\n            ? \"내가 저장한 노래 12곡\"\n            : active === \"공연\"\n              ? \"5월 3일 피아노 독주회 · 5월 8일 실내악 공연\"\n              : \"봄비가 내리는 오후\"}\n        </p>\n      </section>\n      <BottomTab\n        label=\"음악 메뉴\"\n        active={active}\n        onNavigate={setActive}\n        items={options}\n      />\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/bottom-tab.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/bottom-tab",
-        "name": "BottomTab",
-        "props": [
-          "items",
-          "value",
-          "onValueChange",
-          "label"
-        ]
-      }
-    ],
-    "implementation": "sml-bottom-tab",
-    "api": [
-      {
-        "name": "BottomTab",
-        "path": "@/components/sml/bottom-tab",
-        "fields": [
-          {
-            "name": "items",
-            "type": "readonly { value: string; label: string; icon: ReactNode; }[]",
-            "optional": false
-          },
-          {
-            "name": "value",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "onValueChange",
-            "type": "(next: string) => void",
-            "optional": false
-          },
-          {
-            "name": "label",
-            "type": "string",
-            "optional": false
-          }
-        ]
-      }
-    ]
+    "owner": "bottom-tab",
+    "sample": "bottom-tab",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/bottom-tab",
+  "categories": [
+    "시간과 이동"
+  ],
   "type": "registry:block"
 }

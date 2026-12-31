@@ -1,0 +1,52 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-feedback",
+  "title": "의견 보내기",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "사용 경험을 별점으로 평가하고 필요한 의견을 남겨요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-fieldset.json",
+    "https://smlee.info/r/smlee-input.json",
+    "https://smlee.info/r/smlee-rating.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-feedback/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton, Button } from \"@/features/smlee/components/button\"\nimport { Label } from \"@/features/smlee/components/fieldset\"\nimport { TextAreaControl } from \"@/features/smlee/components/input\"\nimport { Rating } from \"@/features/smlee/components/rating\"\n\nimport type { FeedbackFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\nexport function FeedbackFlow({\n  subject,\n  onSubmit,\n  maxLength,\n}: FeedbackFlowProps) {\n  const [score, setScore] = useState(0)\n  const [comment, setComment] = useState(\"\")\n  const [expanded, setExpanded] = useState(false)\n  const [error, setError] = useState(\"\")\n  const [pending, setPending] = useState(false)\n  const [done, setDone] = useState(false)\n  const tooLong = comment.length > maxLength\n  async function send() {\n    if (!score || tooLong || pending) return\n    setPending(true)\n    setError(\"\")\n    try {\n      await onSubmit(score, comment.trim())\n      setDone(true)\n    } catch {\n      setError(\"의견을 보내지 못했어요. 별점과 내용은 그대로 남아 있어요.\")\n    } finally {\n      setPending(false)\n    }\n  }\n  return (\n    <section className=\"smlee-block-feedback\">\n      <h2>{subject}은 어땠나요?</h2>\n      {done ? (\n        <p role=\"status\">\n          {score}점으로 평가했어요.{\" \"}\n          {comment.trim() && \"작성한 의견도 함께 보냈어요.\"}\n        </p>\n      ) : (\n        <>\n          <Rating\n            label=\"사용 경험\"\n            value={score}\n            onChange={(v) => {\n              if (!pending) {\n                setScore(v)\n                setError(\"\")\n              }\n            }}\n            labels={[\n              \"불편했어요\",\n              \"아쉬웠어요\",\n              \"괜찮았어요\",\n              \"좋았어요\",\n              \"아주 좋았어요\",\n            ]}\n          />\n          <ActionButton\n            variant=\"plain\"\n            className=\"smlee-block-feedback-add\"\n            aria-expanded={expanded}\n            onClick={() => setExpanded((v) => !v)}\n          >\n            {expanded ? \"의견란 접기\" : \"의견도 남기기\"}\n          </ActionButton>\n          {expanded && (\n            <Label className=\"smlee-stack\">\n              의견\n              <TextAreaControl\n                readOnly={pending}\n                value={comment}\n                onChange={(e) => setComment(e.target.value)}\n                placeholder=\"기억에 남는 점을 알려 주세요.\"\n                aria-invalid={tooLong}\n              />\n              <span\n                className={\n                  tooLong ? \"smlee-error\" : \"smlee-caption smlee-muted\"\n                }\n              >\n                {comment.length} / {maxLength}자{\" \"}\n                {tooLong && \"· 글자 수를 줄여 주세요.\"}\n              </span>\n            </Label>\n          )}\n          {error && (\n            <p className=\"smlee-error\" role=\"alert\">\n              {error}\n            </p>\n          )}\n          <Button\n            label={pending ? \"보내는 중\" : \"평가 보내기\"}\n            disabled={pending || !score || tooLong}\n            onPress={send}\n          />\n        </>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-feedback/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-feedback/props.ts",
+      "content": "export type FeedbackFlowProps = {\n  subject: string\n  onSubmit: (score: number, comment: string) => Promise<void>\n  maxLength: number\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-feedback/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-feedback/style.css",
+      "content": ".smlee-block-feedback {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-feedback :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-feedback :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-feedback :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-feedback) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-feedback :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-feedback) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-feedback\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-feedback {\n  max-width: 520px;\n  margin: auto;\n  gap: var(--smlee-space-related);\n}\n.smlee-block-feedback-add {\n  border: 0;\n  background: transparent;\n  color: var(--smlee-action-primary);\n  font-weight: 700;\n  justify-self: start;\n  padding: 0;\n}\n.smlee-block-feedback textarea {\n  width: 100%;\n  min-height: 120px;\n  resize: vertical;\n  border: 1px solid var(--smlee-border-input);\n  border-radius: var(--smlee-radius-control);\n  background: var(--smlee-surface-base);\n  padding: var(--smlee-space-inset);\n}\n.smlee-block-feedback textarea[aria-invalid=\"true\"] {\n  border-color: var(--smlee-status-error);\n}\n.smlee-block-feedback > button:last-child {\n  min-height: var(--smlee-size-primary);\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-feedback/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-feedback/index.ts",
+      "content": "export { FeedbackFlow } from \"./view\"\nexport type { FeedbackFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-feedback/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-feedback",
+    "sample": "block-feedback",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "FeedbackFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/feedback",
+  "categories": [
+    "요금과 지원"
+  ],
+  "type": "registry:block"
+}

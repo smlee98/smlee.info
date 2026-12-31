@@ -1,0 +1,57 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-speech-input",
+  "title": "SpeechInput",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "음성으로 초안을 만들고 녹음을 취소하거나 확정해요.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/speech-input/source.tsx",
+      "content": "// Adapted from src/components/ui/voice-input.tsx\n\"use client\"\n\nimport type { ComponentProps } from \"react\"\nimport { Mic } from \"lucide-react\"\n\nimport { ActionButton as Action } from \"@/features/smlee/components/button\"\n\nimport { NativeSelect, NativeSelectOption } from \"./device\"\nimport type { SpeechInputProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction formatTime(seconds: number) {\n  return Math.floor(seconds / 60) + \":\" + String(seconds % 60).padStart(2, \"0\")\n}\nfunction VoiceVisualizer({\n  level = 0,\n  seconds = 0,\n  status = \"idle\",\n  statusLabel,\n  className,\n  ...props\n}: ComponentProps<\"div\"> & {\n  level?: number\n  seconds?: number | null\n  status?: \"idle\" | \"connecting\" | \"recording\"\n  statusLabel?: string\n}) {\n  const normalized = Number.isFinite(level)\n    ? Math.min(1, Math.max(level, 0))\n    : 0\n  const amplitude = status === \"recording\" ? Math.pow(normalized, 1.3) : 0\n  const values = [\n    0.3, 0.47, 0.44, 0.7, 0.62, 0.9, 0.73, 1, 0.66, 0.8, 0.51, 0.39,\n  ].map((f) => f * amplitude)\n  return (\n    <div data-slot=\"voice-visualizer\" className={className} {...props}>\n      <span data-slot=\"level-bars\" aria-hidden>\n        {values.map((sample, i) => (\n          <span\n            key={i}\n            style={{ transform: \"scaleY(\" + (0.1 + 0.9 * sample) + \")\" }}\n          />\n        ))}\n      </span>\n      <span role=\"status\">\n        {statusLabel ??\n          (status === \"connecting\"\n            ? \"연결 중…\"\n            : status === \"recording\"\n              ? \"녹음 중\"\n              : \"대기\")}\n      </span>\n      {seconds !== null && <span>{formatTime(seconds)}</span>}\n    </div>\n  )\n}\nexport { VoiceVisualizer }\n\nexport function SpeechInput({\n  devices,\n  deviceId,\n  onDevice,\n  onStart,\n  onCancel,\n  onAccept,\n  level,\n  transcript,\n  elapsed,\n  state,\n}: SpeechInputProps) {\n  const active = state === \"recording\"\n  return (\n    <div\n      className=\"smlee-speech-input\"\n      onKeyDown={(e) => {\n        if (e.key === \"Escape\" && active) onCancel()\n      }}\n    >\n      <NativeSelect\n        className=\"smlee-input\"\n        aria-label=\"마이크\"\n        value={deviceId}\n        disabled={active || !devices.length}\n        onChange={(e) => onDevice(e.target.value)}\n      >\n        {devices.map((x) => (\n          <NativeSelectOption key={x.id} value={x.id}>\n            {x.name}\n          </NativeSelectOption>\n        ))}\n      </NativeSelect>\n      {active ? (\n        <>\n          <VoiceVisualizer\n            status=\"recording\"\n            seconds={elapsed}\n            level={level}\n            className=\"smlee-speech-input-signal\"\n          />\n          <p>{transcript || \"말씀해 주세요.\"}</p>\n          <div className=\"smlee-row\">\n            <Action variant=\"secondary\" onClick={onCancel}>\n              취소\n            </Action>\n            <Action\n              variant=\"default\"\n              disabled={!transcript}\n              onClick={() => onAccept(transcript)}\n            >\n              문장 넣기\n            </Action>\n          </div>\n        </>\n      ) : state === \"denied\" || state === \"empty\" ? (\n        <p role=\"alert\">\n          {state === \"empty\"\n            ? \"연결된 마이크가 없어요.\"\n            : \"마이크 사용 권한을 확인해 주세요.\"}\n        </p>\n      ) : (\n        <Action variant=\"default\" onClick={onStart}>\n          <Mic size={20} />\n          녹음 시작\n        </Action>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/speech-input/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/speech-input/device.tsx",
+      "content": "// Adapted from src/components/ui/native-select.tsx\n\"use client\"\n\nimport type { ComponentProps } from \"react\"\nimport { ChevronDown } from \"lucide-react\"\n\nexport function NativeSelect({\n  className,\n  children,\n  ...props\n}: ComponentProps<\"select\">) {\n  return (\n    <span className=\"smlee-speech-input-device\">\n      <select data-slot=\"native-select\" className={className} {...props}>\n        {children}\n      </select>\n      <ChevronDown aria-hidden />\n    </span>\n  )\n}\nexport function NativeSelectOption(props: ComponentProps<\"option\">) {\n  return <option {...props} />\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/speech-input/device.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/speech-input/props.ts",
+      "content": "export type SpeechInputProps = {\n  devices: { id: string; name: string }[]\n  deviceId?: string\n  onDevice: (id: string) => void\n  onStart: () => void\n  onCancel: () => void\n  onAccept: (text: string) => void\n  level: number\n  transcript: string\n  elapsed: number\n  state: \"idle\" | \"recording\" | \"denied\" | \"empty\"\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/speech-input/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/speech-input/style.css",
+      "content": ".smlee-speech-input {\n  display: grid;\n  gap: 14px;\n}\n.smlee-speech-input-signal {\n  height: 48px;\n  display: flex;\n  align-items: center;\n  gap: 3px;\n}\n.smlee-speech-input-signal i {\n  width: 3px;\n  background: var(--smlee-action-primary);\n  border-radius: 3px;\n  transition: height 95ms ease-out;\n}\n.smlee-speech-input button {\n  min-height: 48px;\n}\n\n.smlee-speech-input-device {\n  display: flex;\n  position: relative;\n}\n.smlee-speech-input-device select {\n  appearance: none;\n  padding-right: 44px;\n}\n.smlee-speech-input-device svg {\n  position: absolute;\n  pointer-events: none;\n  right: 14px;\n  top: 12px;\n  width: 20px;\n}\n.smlee-speech-input-signal {\n  gap: 8px;\n}\n.smlee-speech-input-signal [data-slot=\"level-bars\"] {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n}\n.smlee-speech-input-signal [data-slot=\"level-bars\"] span {\n  height: 36px;\n  width: 3px;\n  background: var(--smlee-action-primary);\n  border-radius: 2px;\n  transition: transform 95ms ease-out;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/speech-input/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/speech-input/index.ts",
+      "content": "export { SpeechInput } from \"./source\"\nexport type { SpeechInputProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/speech-input/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "speech-input",
+    "sample": "speech-input",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "SpeechInput"
+  },
+  "docs": "https://smlee.info/components/view/speech-input",
+  "categories": [
+    "대화와 미디어"
+  ],
+  "type": "registry:component"
+}

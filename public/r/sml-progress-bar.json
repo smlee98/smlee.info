@@ -1,23 +1,16 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "sml-progress-bar",
+  "title": "Progress",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
+  "description": "완료한 작업의 비율을 확인해요.",
   "registryDependencies": [
-    "https://smlee.info/r/lab-feedback.json",
-    "https://smlee.info/r/progress.json",
-    "https://smlee.info/r/sml-button.json",
-    "https://smlee.info/r/sml-segment.json",
-    "https://smlee.info/r/studio-primitives.json",
-    "https://smlee.info/r/use-single-request.json"
+    "https://smlee.info/r/smlee-progress-bar.json"
   ],
-  "files": [
-    {
-      "path": "src/components/sml/progress-bar.tsx",
-      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\n\nimport { useSingleRequest } from \"@/hooks/use-single-request\"\nimport { useAnimatedValue } from \"@/components/ui/lab-feedback\"\nimport { Progress, ProgressCircle } from \"@/components/ui/progress\"\nimport { Button } from \"@/components/sml/button\"\nimport { Segment, SegmentItem } from \"@/components/sml/segment\"\n\nexport function FileProgress({\n  initial = \"line\",\n  percent,\n  color,\n  weight = 4,\n  start = 60,\n  size = 8,\n  indeterminate = false,\n  onEdit,\n  onTransfer,\n}: {\n  initial?: \"line\" | \"circle\" | \"ring\"\n  percent?: number\n  color?: string\n  weight?: 4 | 2 | 6\n  start?: 60 | 0 | 20 | 40 | 80 | 100\n  size?: number\n  indeterminate?: boolean\n  onTransfer?: (next: number) => Promise<void>\n  onEdit?: (next: { start: number; indeterminate: boolean }) => void\n} = {}) {\n  const [local, setValue] = useState<number | null>(\n    indeterminate ? null : (percent ?? start)\n  )\n  const [shape, setShape] = useState(initial === \"line\" ? \"line\" : \"circle\")\n  const [paused, setPaused] = useState(false)\n  const value = onEdit ? (indeterminate ? null : (percent ?? start)) : local\n  const node = useRef<HTMLDivElement>(null)\n  const sample = useAnimatedValue(value ?? 0, 900, undefined, node)\n  const { pending, run } = useSingleRequest()\n  const [failedAt, setFailedAt] = useState<number | null | undefined>()\n  const failed = failedAt === value\n  async function advance() {\n    const next = value === 100 ? null : Math.min(100, (value ?? 0) + 20)\n    const result = await run(() =>\n      next === null ? undefined : onTransfer?.(next)\n    )\n    if (!result) return\n    if (!result.ok) {\n      setFailedAt(value)\n      return\n    }\n    setFailedAt(undefined)\n    if (onEdit) onEdit({ start: next ?? start, indeterminate: next === null })\n    else setValue(next)\n  }\n  const figure = value === null ? \"준비 중\" : Math.round(sample) + \"%\"\n  const circle = shape === \"circle\"\n  return (\n    <div\n      ref={node}\n      style={{ \"--ui-action\": color } as React.CSSProperties}\n      className=\"grid w-full max-w-72 gap-4 text-sm\"\n    >\n      <div className=\"flex items-center justify-between gap-2\">\n        <strong className=\"text-lg\">여행 사진.zip</strong>\n        <span role=\"status\" className=\"text-[13px] text-muted-foreground\">\n          {value === 100 ? \"업로드 완료\" : paused ? \"일시 정지\" : \"업로드\"}\n        </span>\n      </div>\n      <div className=\"grid min-h-24 place-items-center\">\n        {circle ? (\n          <ProgressCircle\n            value={value === null ? null : sample}\n            size={size > 12 ? size : 88}\n            strokeWidth={weight}\n            aria-label=\"업로드\"\n            aria-valuenow={value ?? undefined}\n            indicatorClassName=\"motion-safe:transition-none!\"\n          >\n            <span className=\"text-lg font-semibold\">{figure}</span>\n          </ProgressCircle>\n        ) : (\n          <div className=\"grid w-full gap-2\">\n            <span className=\"text-3xl font-semibold tabular-nums\">\n              {figure}\n            </span>\n            <Progress\n              style={{ height: size <= 12 ? size : 8 }}\n              value={value === null ? null : sample}\n              aria-label=\"업로드\"\n              aria-valuenow={value ?? undefined}\n              indicatorClassName=\"motion-safe:transition-none!\"\n            />\n          </div>\n        )}\n      </div>\n      <Segment\n        className=\"w-full\"\n        aria-label=\"진행 표시\"\n        type=\"single\"\n        value={shape}\n        onValueChange={(next) => {\n          if (next) setShape(next)\n        }}\n      >\n        <SegmentItem value=\"line\">막대</SegmentItem>\n        <SegmentItem value=\"circle\">원형</SegmentItem>\n      </Segment>\n      {failed && (\n        <p\n          className=\"text-xs text-[var(--ui-error-text,var(--destructive))]\"\n          role=\"alert\"\n        >\n          전송이 멈췄어요. 이어서 다시 시도해 주세요.\n        </p>\n      )}\n      <div className=\"flex flex-wrap gap-2\">\n        {value !== 100 && (\n          <Button variant=\"secondary\" onClick={() => setPaused(!paused)}>\n            {paused ? \"재개\" : \"일시 정지\"}\n          </Button>\n        )}\n        <Button disabled={paused} loading={pending} onClick={advance}>\n          {failed ? \"재시도\" : value === 100 ? \"다시 시작\" : \"20% 더 전송\"}\n        </Button>\n      </div>\n      {initial === \"ring\" && (\n        <label className=\"grid gap-2\">\n          진행률\n          <input\n            type=\"range\"\n            min={0}\n            max={100}\n            value={value ?? 0}\n            disabled={paused || pending}\n            onChange={(e) => {\n              const next = Number(e.target.value)\n              if (onEdit) onEdit({ start: next, indeterminate: false })\n              else setValue(next)\n            }}\n            className=\"accent-primary\"\n          />\n        </label>\n      )}\n    </div>\n  )\n}\n",
-      "type": "registry:ui",
-      "target": "@components/sml/progress-bar.tsx"
-    }
-  ],
-  "type": "registry:ui"
+  "files": [],
+  "meta": {
+    "replacement": "smlee-progress-bar"
+  },
+  "docs": "https://smlee.info/components/view/progress-bar",
+  "type": "registry:component"
 }

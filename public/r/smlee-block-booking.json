@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-booking",
+  "title": "예약 시간",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "예약 가능한 날짜와 시간대를 골라 확정해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-calendar.json",
+    "https://smlee.info/r/smlee-radio-group.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-booking/view.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useRef, useState } from \"react\"\n\nimport { ActionButton, Button } from \"@/features/smlee/components/button\"\nimport { Calendar } from \"@/features/smlee/components/calendar\"\nimport { RadioGroup } from \"@/features/smlee/components/radio-group\"\n\nimport type { BookingFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\ntype Slot = Awaited<ReturnType<BookingFlowProps[\"loadSlots\"]>>[number]\nexport function BookingFlow({\n  loadSlots,\n  timeZone,\n  onBook,\n  closedWeekdays = [],\n}: BookingFlowProps) {\n  const [today] = useState(() => {\n    const parts = new Intl.DateTimeFormat(\"en-US\", {\n      timeZone,\n      year: \"numeric\",\n      month: \"numeric\",\n      day: \"numeric\",\n    }).formatToParts(new Date())\n    const read = (type: string) =>\n      Number(parts.find((part) => part.type === type)?.value)\n    return new Date(read(\"year\"), read(\"month\") - 1, read(\"day\"))\n  })\n  const [day, setDay] = useState(() => {\n    for (let offset = 1; offset <= 7; offset++) {\n      const candidate = new Date(\n        today.getFullYear(),\n        today.getMonth(),\n        today.getDate() + offset\n      )\n      if (!closedWeekdays.includes(candidate.getDay())) return candidate\n    }\n    return today\n  })\n  const [month, setMonth] = useState(day)\n  const [slots, setSlots] = useState<Slot[]>([])\n  const [selected, setSelected] = useState(\"\")\n  const [error, setError] = useState(\"\")\n  const [pending, setPending] = useState(false)\n  const [loading, setLoading] = useState(true)\n  const [confirmed, setConfirmed] = useState(\"\")\n  const [revision, setRevision] = useState(0)\n  const closed = closedWeekdays.includes(day.getDay())\n  const load = useRef(loadSlots)\n  useEffect(() => {\n    load.current = loadSlots\n  }, [loadSlots])\n  function reset() {\n    setLoading(true)\n    setSlots([])\n    setError(\"\")\n    setSelected(\"\")\n    setConfirmed(\"\")\n  }\n  useEffect(() => {\n    if (closed) return\n    const controller = new AbortController()\n    load\n      .current(day, controller.signal)\n      .then((items) => {\n        if (!controller.signal.aborted) setSlots(items)\n      })\n      .catch(() => {\n        if (!controller.signal.aborted)\n          setError(\"가능한 시간을 불러오지 못했어요.\")\n      })\n      .finally(() => {\n        if (!controller.signal.aborted) setLoading(false)\n      })\n    return () => controller.abort()\n  }, [day, revision, closed])\n  const time = new Intl.DateTimeFormat(\"ko-KR\", {\n    timeZone,\n    hour: \"2-digit\",\n    minute: \"2-digit\",\n    hourCycle: \"h23\",\n  })\n  const slot = slots.find((s) => s.id === selected)\n  async function book() {\n    if (!slot?.available || pending) return\n    setPending(true)\n    setError(\"\")\n    try {\n      if (await onBook(slot.id)) setConfirmed(time.format(slot.start))\n      else {\n        setSlots((prev) =>\n          prev.map((s) =>\n            s.id === slot.id\n              ? { ...s, available: false, reason: \"다른 예약으로 마감\" }\n              : s\n          )\n        )\n        setSelected(\"\")\n        setError(\"방금 마감됐어요. 다른 시간을 골라 주세요.\")\n      }\n    } catch {\n      setError(\"예약을 확인하지 못했어요. 다시 시도해 주세요.\")\n    } finally {\n      setPending(false)\n    }\n  }\n  return (\n    <section className=\"smlee-block-booking\">\n      <h2>예약 가능한 시간</h2>\n      <div className=\"smlee-block-booking-layout\">\n        <Calendar\n          label=\"예약 날짜\"\n          month={month}\n          start={day}\n          onMonthChange={setMonth}\n          onSelect={(v) => {\n            if (!pending) {\n              reset()\n              setDay(new Date(v))\n              setMonth(v)\n            }\n          }}\n          disabled={(date) =>\n            pending || date < today || closedWeekdays.includes(date.getDay())\n          }\n          disabledReason={(date) =>\n            date < today\n              ? \"지난 날짜\"\n              : closedWeekdays.includes(date.getDay())\n                ? \"휴무일\"\n                : \"예약 확인 중\"\n          }\n        />\n        <div className=\"smlee-stack\">\n          <h3>\n            {day.toLocaleDateString(\"ko-KR\", {\n              month: \"long\",\n              day: \"numeric\",\n              weekday: \"long\",\n            })}\n          </h3>\n          {closed ? (\n            <p role=\"status\">휴무일이에요. 다른 날짜를 골라 주세요.</p>\n          ) : loading ? (\n            <p role=\"status\">빈 시간을 찾고 있어요.</p>\n          ) : confirmed ? (\n            <p role=\"status\">{confirmed}에 예약했어요.</p>\n          ) : (\n            <>\n              {slots.length > 0 && (\n                <RadioGroup\n                  label=\"예약 시간\"\n                  hideLabel\n                  layout=\"trailing\"\n                  value={selected}\n                  options={slots.map((s) => ({\n                    id: s.id,\n                    label: time.format(s.start),\n                    note: s.available ? undefined : s.reason || \"마감\",\n                    disabled: pending || !s.available,\n                  }))}\n                  onChange={(id) => {\n                    setSelected(id)\n                    setError(\"\")\n                  }}\n                />\n              )}\n              {!slots.length && !error && (\n                <p>이날은 예약할 수 없어요. 다른 날짜를 골라 주세요.</p>\n              )}\n              {error && (\n                <p role=\"alert\" className=\"smlee-error\">\n                  {error}\n                </p>\n              )}\n              {!slots.length && error && (\n                <ActionButton\n                  variant=\"secondary\"\n                  onClick={() => {\n                    reset()\n                    setRevision((v) => v + 1)\n                  }}\n                >\n                  다시 불러오기\n                </ActionButton>\n              )}\n              {slots.length > 0 && (\n                <Button\n                  label={\n                    slot\n                      ? time.format(slot.start) + \" 예약하기\"\n                      : \"시간을 골라 주세요\"\n                  }\n                  onPress={book}\n                  disabled={pending || !slot}\n                />\n              )}\n            </>\n          )}\n        </div>\n      </div>\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-booking/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-booking/props.ts",
+      "content": "export type BookingFlowProps = {\n  loadSlots: (\n    date: Date,\n    signal: AbortSignal\n  ) => Promise<\n    { id: string; start: Date; available: boolean; reason?: string }[]\n  >\n  closedWeekdays?: readonly number[]\n  timeZone: string\n  onBook: (id: string) => Promise<boolean>\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-booking/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-booking/style.css",
+      "content": ".smlee-block-booking {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-booking :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-booking :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-booking :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-booking) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-booking :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-booking) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-booking\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-booking-layout {\n  display: grid;\n  gap: var(--smlee-space-group);\n  align-items: start;\n}\n.smlee-block-booking-layout h3 {\n  display: flex;\n  align-items: center;\n  min-height: 48px;\n}\n@container (width >= 660px) {\n  .smlee-block-booking-layout {\n    grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr);\n  }\n}\n.smlee-block-booking .smlee-button-main:disabled {\n  color: var(--smlee-text-secondary);\n  background: var(--smlee-surface-quiet);\n  opacity: 1;\n  box-shadow: none;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-booking/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-booking/index.ts",
+      "content": "export { BookingFlow } from \"./view\"\nexport type { BookingFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-booking/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-booking",
+    "sample": "block-booking",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "BookingFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/booking",
+  "categories": [
+    "일정과 제출"
+  ],
+  "type": "registry:block"
+}

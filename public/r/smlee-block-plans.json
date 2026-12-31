@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-block-plans",
+  "title": "요금제 선택",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "결제 주기별 비용과 적용일을 확인한 뒤 요금제를 변경해요.",
+  "dependencies": [],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-fieldset.json",
+    "https://smlee.info/r/smlee-segment.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/blocks/block-plans/view.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton, Button } from \"@/features/smlee/components/button\"\nimport { Field } from \"@/features/smlee/components/fieldset\"\nimport { Segment } from \"@/features/smlee/components/segment\"\n\nimport type { PlansFlowProps } from \"./props\"\n\nimport \"./style.css\"\n\ntype Quote = Awaited<ReturnType<PlansFlowProps[\"onQuote\"]>>\nexport function PlansFlow({\n  plans,\n  currentId,\n  onQuote,\n  onChange,\n}: PlansFlowProps) {\n  const [annual, setAnnual] = useState(false)\n  const [id, setId] = useState(currentId)\n  const [quote, setQuote] = useState<Quote | null>(null)\n  const [pending, setPending] = useState(false)\n  const [error, setError] = useState(\"\")\n  const [completed, setCompleted] = useState(false)\n  const selected = plans.find((p) => p.id === id)\n  const money = (n: number) =>\n    n.toLocaleString(\"ko-KR\", { maximumFractionDigits: 0 }) + \"원\"\n  function clear() {\n    setQuote(null)\n    setError(\"\")\n    setCompleted(false)\n  }\n  async function check() {\n    if (!selected || pending) return\n    setPending(true)\n    clear()\n    try {\n      setQuote(await onQuote(id, annual))\n    } catch {\n      setError(\"청구 금액을 확인하지 못했어요. 다시 조회해 주세요.\")\n    } finally {\n      setPending(false)\n    }\n  }\n  async function confirm() {\n    if (pending || !quote || completed) return\n    setPending(true)\n    try {\n      await onChange(id, annual)\n      setCompleted(true)\n      setError(\"\")\n    } catch {\n      setError(\"요금제를 변경하지 못했어요. 금액을 다시 확인해 주세요.\")\n      setQuote(null)\n    } finally {\n      setPending(false)\n    }\n  }\n  return (\n    <section className=\"smlee-block-plans\">\n      <h2>요금제 선택</h2>\n      <Field legend=\"요금제 선택\" disabled={pending}>\n        <Segment\n          label=\"결제 주기\"\n          options={[\n            { id: \"monthly\", label: \"월간\" },\n            { id: \"annual\", label: \"연간\" },\n          ]}\n          value={annual ? \"annual\" : \"monthly\"}\n          onChange={(v) => {\n            setAnnual(v === \"annual\")\n            clear()\n          }}\n        />\n        <div className=\"smlee-block-plans-options\">\n          {plans.map((p) => (\n            <ActionButton\n              variant=\"plain\"\n              key={p.id}\n              className=\"smlee-block-plans-plan\"\n              aria-pressed={p.id === id}\n              onClick={() => {\n                setId(p.id)\n                clear()\n              }}\n            >\n              <span>\n                {p.name} {p.id === currentId && \"· 이용 중\"}\n              </span>\n              <strong>{money(annual ? p.annual : p.monthly)}</strong>\n              <span>\n                {annual\n                  ? \"연간 총액 · 월 \" + money(p.annual / 12)\n                  : \"월간 청구액\"}\n              </span>\n              {p.benefits.map((item) => (\n                <span key={item}>{item}</span>\n              ))}\n            </ActionButton>\n          ))}\n        </div>\n      </Field>\n      {error && (\n        <p role=\"alert\" className=\"smlee-error\">\n          {error}\n        </p>\n      )}\n      {quote && selected ? (\n        <section className=\"smlee-block-plans-quote\">\n          <h3>\n            {selected.name} · {annual ? \"연간\" : \"월간\"}\n          </h3>\n          <p>적용일 {quote.effective.toLocaleDateString(\"ko-KR\")}</p>\n          <p>\n            청구 예정액 <strong>{money(quote.total)}</strong>\n          </p>\n          {completed ? (\n            <p role=\"status\">변경일에 새 요금제가 적용돼요.</p>\n          ) : (\n            <div className=\"smlee-row\">\n              <ActionButton\n                variant=\"secondary\"\n                disabled={pending}\n                onClick={clear}\n              >\n                취소\n              </ActionButton>\n              <Button\n                label=\"요금제 변경\"\n                disabled={pending}\n                onPress={confirm}\n              />\n            </div>\n          )}\n        </section>\n      ) : (\n        <Button\n          label={pending ? \"조회 중\" : \"청구 금액 확인\"}\n          disabled={!selected || pending}\n          onPress={check}\n        />\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-plans/view.tsx"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-plans/props.ts",
+      "content": "export type PlansFlowProps = {\n  plans: {\n    id: string\n    name: string\n    monthly: number\n    annual: number\n    benefits: string[]\n  }[]\n  currentId: string\n  onQuote: (\n    id: string,\n    annual: boolean\n  ) => Promise<{ total: number; effective: Date }>\n  onChange: (id: string, annual: boolean) => Promise<void>\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-plans/props.ts"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-plans/style.css",
+      "content": ".smlee-block-plans {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  min-width: 0;\n  max-width: 100%;\n  color: var(--smlee-text-primary);\n  overflow-wrap: anywhere;\n  word-break: keep-all;\n}\n.smlee-block-plans :where(h2, h3, p, ul, ol, dl, dd, figure) {\n  margin: 0;\n}\n.smlee-block-plans :where(h2) {\n  font-size: var(--smlee-type-title-size);\n  line-height: var(--smlee-type-title-line);\n  letter-spacing: var(--smlee-type-title-tracking);\n  font-weight: var(--smlee-type-title-weight);\n}\n.smlee-block-plans :where(h3) {\n  font-size: var(--smlee-type-body-size);\n  font-weight: 700;\n}\n:where(.smlee-block-plans) :where(button, input, textarea, select) {\n  min-width: 0;\n  max-width: 100%;\n  font: inherit;\n}\n.smlee-block-plans :where(button:not([role=\"checkbox\"], [role=\"radio\"])) {\n  cursor: pointer;\n  min-height: var(--smlee-size-target);\n}\n:where(.smlee-block-plans) :where(button:disabled) {\n  cursor: not-allowed;\n  opacity: var(--smlee-alpha-disabled);\n}\n.smlee-block-plans\n  :where(\n    button:focus-visible,\n    input:focus-visible,\n    select:focus-visible,\n    textarea:focus-visible,\n    summary:focus-visible\n  ) {\n  outline: var(--smlee-stroke-focus) solid var(--smlee-border-focus);\n  outline-offset: 3px;\n}\n\n.smlee-block-plans fieldset {\n  border: 0;\n  min-width: 0;\n  margin: 0;\n  padding: 0;\n  display: grid;\n  gap: var(--smlee-space-related);\n}\n.smlee-block-plans legend {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n}\n.smlee-block-plans-options {\n  display: grid;\n  gap: var(--smlee-space-inset);\n}\n.smlee-block-plans-plan {\n  display: grid;\n  gap: var(--smlee-space-inline);\n  padding: var(--smlee-space-related);\n  border: 1px solid var(--smlee-border-divide);\n  border-radius: var(--smlee-radius-control);\n  background: var(--smlee-surface-base);\n  text-align: left;\n}\n.smlee-block-plans-plan strong {\n  font-size: var(--smlee-type-heading-size);\n  font-variant-numeric: tabular-nums;\n}\n.smlee-block-plans-plan span:not(:first-child) {\n  color: var(--smlee-text-secondary);\n  font-size: var(--smlee-type-label-size);\n}\n.smlee-block-plans-plan[aria-pressed=\"true\"] {\n  border-color: var(--smlee-action-primary);\n  box-shadow: inset 0 0 0 1px var(--smlee-action-primary);\n  background: var(--smlee-action-selected);\n}\n.smlee-block-plans-quote {\n  display: grid;\n  gap: var(--smlee-space-inset);\n  border-top: 1px solid var(--smlee-border-divide);\n  padding-top: var(--smlee-space-inset);\n}\n.smlee-block-plans-quote strong {\n  font-size: var(--smlee-type-title-size);\n}\n@container (width >= 480px) {\n  .smlee-block-plans-options {\n    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-plans/style.css"
+    },
+    {
+      "path": "src/features/smlee/blocks/block-plans/index.ts",
+      "content": "export { PlansFlow } from \"./view\"\nexport type { PlansFlowProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/blocks/block-plans/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "block-plans",
+    "sample": "block-plans",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "PlansFlow"
+  },
+  "docs": "https://smlee.info/components/blocks/plans",
+  "categories": [
+    "요금과 지원"
+  ],
+  "type": "registry:block"
+}

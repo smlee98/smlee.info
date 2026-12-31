@@ -1,0 +1,58 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-agent-progress",
+  "title": "AgentProgress",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "요청이 어디까지 처리됐고 무엇을 검토할지 알아봐요.",
+  "dependencies": [
+    "lucide-react",
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/agent-progress/source.tsx",
+      "content": "// Adapted from src/components/ui/agent-progress.tsx\n\"use client\"\n\nimport type { ComponentProps, ReactNode } from \"react\"\nimport {\n  Check,\n  ChevronDown,\n  Circle,\n  CircleAlert,\n  CirclePause,\n  LoaderCircle,\n} from \"lucide-react\"\n\nimport { ActionButton as Action } from \"@/features/smlee/components/button\"\n\nimport {\n  Collapsible,\n  CollapsibleContent,\n  CollapsibleTrigger,\n} from \"./collapsible\"\nimport type { AgentProgressProps } from \"./props\"\n\nimport \"./style.css\"\n\ntype WorkStatus = \"pending\" | \"running\" | \"complete\" | \"error\" | \"stopped\"\nconst labels = {\n  pending: \"대기\",\n  running: \"진행 중\",\n  complete: \"완료\",\n  error: \"오류\",\n  stopped: \"중단\",\n}\nconst icons = {\n  pending: Circle,\n  running: LoaderCircle,\n  complete: Check,\n  error: CircleAlert,\n  stopped: CirclePause,\n}\nfunction WorkStatusIcon({ status }: { status: WorkStatus }) {\n  const Icon = icons[status]\n  return <Icon aria-hidden=\"true\" data-status={status} />\n}\nfunction WorkDisclosure({\n  label,\n  status,\n  children,\n  defaultOpen,\n  showStatus = false,\n  className,\n  ...props\n}: ComponentProps<typeof Collapsible> & {\n  label: ReactNode\n  showStatus?: boolean\n  status?: WorkStatus\n}) {\n  return (\n    <Collapsible\n      data-slot=\"work-disclosure\"\n      className={className}\n      defaultOpen={defaultOpen}\n      {...props}\n    >\n      <CollapsibleTrigger>\n        {status && <WorkStatusIcon status={status} />}\n        <span>\n          {label}\n          {status && (\n            <span\n              className={showStatus ? \"smlee-agent-progress-label\" : \"sr-only\"}\n            >\n              {\" \"}\n              · {labels[status]}\n            </span>\n          )}\n        </span>\n        <ChevronDown\n          aria-hidden=\"true\"\n          className=\"smlee-agent-progress-arrow\"\n        />\n      </CollapsibleTrigger>\n      <CollapsibleContent className=\"smlee-agent-progress-detail\">\n        <div>{children}</div>\n      </CollapsibleContent>\n    </Collapsible>\n  )\n}\nexport { WorkDisclosure }\n\nexport function AgentProgress({\n  steps,\n  onStop,\n  onRetry,\n  onReview,\n  phase,\n}: AgentProgressProps) {\n  return (\n    <section className=\"smlee-agent-progress\">\n      <ol>\n        {steps.map((s) => (\n          <li key={s.id}>\n            <WorkDisclosure\n              label={s.title}\n              showStatus\n              status={\n                s.status === \"done\"\n                  ? \"complete\"\n                  : s.status === \"running\"\n                    ? \"running\"\n                    : s.status === \"failed\"\n                      ? \"error\"\n                      : \"pending\"\n              }\n            >\n              {s.summary && <p>{s.summary}</p>}\n            </WorkDisclosure>\n            {s.status === \"failed\" && (\n              <Action variant=\"secondary\" onClick={() => onRetry(s.id)}>\n                다시 시도\n              </Action>\n            )}\n          </li>\n        ))}\n      </ol>\n      {phase === \"running\" ? (\n        <Action variant=\"secondary\" onClick={onStop}>\n          중단\n        </Action>\n      ) : phase === \"review\" ? (\n        <Action variant=\"default\" onClick={onReview}>\n          검토 요청\n        </Action>\n      ) : phase === \"stopped\" ? (\n        <Action\n          variant=\"secondary\"\n          onClick={() =>\n            onRetry(steps.find((x) => x.status !== \"done\")?.id ?? \"\")\n          }\n        >\n          이어서 진행\n        </Action>\n      ) : (\n        <strong role=\"status\">검토 요청을 보냈어요.</strong>\n      )}\n    </section>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/agent-progress/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/agent-progress/collapsible.tsx",
+      "content": "// Adapted from src/components/ui/collapsible.tsx\n\"use client\"\n\nimport { Collapsible as CollapsiblePrimitive } from \"radix-ui\"\n\nfunction Collapsible(\n  props: React.ComponentProps<typeof CollapsiblePrimitive.Root>\n) {\n  return <CollapsiblePrimitive.Root data-slot=\"collapsible\" {...props} />\n}\nfunction CollapsibleTrigger(\n  props: React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleTrigger>\n) {\n  return (\n    <CollapsiblePrimitive.CollapsibleTrigger\n      data-slot=\"collapsible-trigger\"\n      {...props}\n    />\n  )\n}\nfunction CollapsibleContent(\n  props: React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleContent>\n) {\n  return (\n    <CollapsiblePrimitive.CollapsibleContent\n      data-slot=\"collapsible-content\"\n      {...props}\n    />\n  )\n}\nexport { Collapsible, CollapsibleContent, CollapsibleTrigger }\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/agent-progress/collapsible.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/agent-progress/props.ts",
+      "content": "export type AgentProgressProps = {\n  steps: { id: string; title: string; status: string; summary?: string }[]\n  onStop: () => void\n  onRetry: (id: string) => void\n  onReview: () => void\n  phase: \"running\" | \"stopped\" | \"review\" | \"done\"\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/agent-progress/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/agent-progress/style.css",
+      "content": ".smlee-agent-progress ol {\n  list-style: none;\n  padding: 0;\n  margin: 0 0 14px;\n}\n.smlee-agent-progress li {\n  padding: 8px 0;\n  border-bottom: 1px solid var(--smlee-border-divide);\n}\n.smlee-agent-progress summary {\n  display: flex;\n  gap: 8px;\n  align-items: center;\n  min-height: 48px;\n  cursor: pointer;\n}\n.smlee-agent-progress svg {\n  width: 21px;\n  color: var(--smlee-action-primary);\n}\n.smlee-agent-progress summary span {\n  margin-left: auto;\n  color: var(--smlee-text-secondary);\n  font-size: 13px;\n}\n.smlee-agent-progress p {\n  padding-left: 32px;\n  color: var(--smlee-text-secondary);\n}\n\n.smlee-agent-progress [data-slot=\"collapsible-trigger\"] {\n  display: flex;\n  gap: 8px;\n  width: 100%;\n  min-height: 48px;\n  align-items: center;\n  text-align: left;\n  background: none;\n  border: 0;\n  color: inherit;\n}\n.smlee-agent-progress-label {\n  font-size: 13px;\n  color: var(--smlee-text-secondary);\n}\n.smlee-agent-progress-arrow {\n  margin-left: auto;\n  transition: transform 210ms ease-out;\n}\n.smlee-agent-progress [data-state=\"open\"] .smlee-agent-progress-arrow {\n  transform: rotate(180deg);\n}\n.smlee-agent-progress [data-status=\"running\"] {\n  animation: smlee-agent-progress-spin 1s linear infinite;\n}\n@keyframes smlee-agent-progress-spin {\n  to {\n    transform: rotate(1turn);\n  }\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/agent-progress/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/agent-progress/index.ts",
+      "content": "export { AgentProgress } from \"./source\"\nexport type { AgentProgressProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/agent-progress/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "agent-progress",
+    "sample": "agent-progress",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "AgentProgress"
+  },
+  "docs": "https://smlee.info/components/view/agent-progress",
+  "categories": [
+    "대화와 미디어"
+  ],
+  "type": "registry:component"
+}

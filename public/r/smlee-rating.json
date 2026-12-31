@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-rating",
+  "title": "Rating",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "경험에 대한 점수를 미리 살펴보고 확정해요.",
+  "dependencies": [
+    "lucide-react",
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/rating/source.tsx",
+      "content": "// Adapted from src/components/ui/rating.tsx\n\"use client\"\n\nimport { useState } from \"react\"\nimport { Star } from \"lucide-react\"\nimport { RadioGroup } from \"radix-ui\"\n\nimport type { RatingProps } from \"./props\"\n\nimport \"./style.css\"\n\ntype RatingControlProps = Omit<\n  React.ComponentProps<typeof RadioGroup.Root>,\n  \"value\" | \"defaultValue\" | \"onValueChange\" | \"children\"\n> & {\n  value?: number\n  defaultValue?: number\n  onValueChange?: (value: number) => void\n  max?: number\n  readOnly?: boolean\n  labels?: string[]\n  onPreviewChange?: (value: number) => void\n}\nexport function RatingControl({\n  value,\n  defaultValue = 0,\n  max = 5,\n  onValueChange,\n  readOnly,\n  labels,\n  onPreviewChange,\n  className,\n  disabled,\n  ...props\n}: RatingControlProps) {\n  const [preview, setPreview] = useState<number>()\n  const [local, setLocal] = useState(defaultValue)\n  const current = value ?? local\n  const stars = Array.from({ length: max }, (_, i) => i + 1)\n  const hovered = disabled || readOnly ? undefined : preview\n  function star(n: number) {\n    return (\n      <Star\n        aria-hidden\n        strokeWidth={1.8}\n        size={29}\n        fill={n <= current ? \"currentColor\" : \"none\"}\n      />\n    )\n  }\n  return (\n    <RadioGroup.Root\n      data-slot=\"rating\"\n      aria-label=\"평점\"\n      orientation=\"horizontal\"\n      value={value == null ? undefined : String(value)}\n      defaultValue={String(defaultValue)}\n      onValueChange={(next) => {\n        setLocal(Number(next))\n        setPreview(undefined)\n        onPreviewChange?.(0)\n        onValueChange?.(Number(next))\n      }}\n      disabled={disabled}\n      className={className}\n      {...props}\n    >\n      {stars.map((n) => (\n        <RadioGroup.Item\n          key={n}\n          value={String(n)}\n          aria-label={n + \"점\" + (labels?.[n - 1] ? \" \" + labels[n - 1] : \"\")}\n          data-filled={n <= current}\n          data-preview={n <= (hovered ?? 0)}\n          onPointerEnter={(e) => {\n            if (!disabled && e.pointerType === \"mouse\") {\n              setPreview(n)\n              onPreviewChange?.(n)\n            }\n          }}\n          onPointerLeave={() => {\n            setPreview(undefined)\n            onPreviewChange?.(0)\n          }}\n          onKeyDown={() => {\n            setPreview(undefined)\n            onPreviewChange?.(0)\n          }}\n          onPointerCancel={() => {\n            setPreview(undefined)\n            onPreviewChange?.(0)\n          }}\n          className=\"smlee-rating-star\"\n        >\n          {star(n)}\n        </RadioGroup.Item>\n      ))}\n    </RadioGroup.Root>\n  )\n}\n\nexport function Rating({\n  label,\n  value,\n  onChange,\n  max = 5,\n  labels,\n  readOnly,\n  count,\n}: RatingProps) {\n  const [hover, setHover] = useState(0)\n  return (\n    <div className=\"smlee-rating\">\n      <strong>{label}</strong>\n      {readOnly ? (\n        <div className=\"smlee-rating-average\">\n          <Star size={16} fill=\"currentColor\" />\n          {value}점 / {max}점 {count != null && \"(\" + count + \"명)\"}\n        </div>\n      ) : (\n        <>\n          <RatingControl\n            className=\"smlee-rating-stars\"\n            value={value}\n            max={max}\n            labels={labels}\n            aria-label={label}\n            onValueChange={onChange}\n            onPreviewChange={setHover}\n          />\n          <output>\n            {hover && hover !== value\n              ? \"미리보기 \" + hover + \"점\"\n              : value\n                ? value + \"점 \" + (labels?.[value - 1] ?? \"\")\n                : \"점수를 골라 주세요.\"}\n          </output>\n        </>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/rating/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/rating/props.ts",
+      "content": "export type RatingProps = {\n  value: number\n  max?: number\n  onChange: (value: number) => void\n  labels?: string[]\n  readOnly?: boolean\n  label: string\n  count?: number\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/rating/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/rating/style.css",
+      "content": ".smlee-rating {\n  display: grid;\n  gap: 8px;\n  color: var(--smlee-text-primary);\n}\n.smlee-rating-stars {\n  display: flex;\n  flex-wrap: wrap;\n}\n.smlee-rating button {\n  background: none;\n  padding: 0;\n  border: 0;\n  position: relative;\n  display: grid;\n  place-items: center;\n  width: 48px;\n  height: 48px;\n  cursor: pointer;\n  color: var(--smlee-border-input);\n  border-radius: 12px;\n  transition: color 110ms;\n}\n.smlee-rating-stars input {\n  position: absolute;\n  opacity: 0;\n  width: 1px;\n  height: 1px;\n}\n.smlee-rating button:focus-visible {\n  outline: 3px solid var(--smlee-border-focus);\n  outline-offset: 2px;\n}\n.smlee-rating button[data-filled=\"true\"],\n.smlee-rating button[data-preview=\"true\"]:not([data-filled=\"true\"]),\n.smlee-rating-average {\n  color: var(--smlee-action-primary);\n}\n.smlee-rating button svg {\n  transition:\n    transform 165ms var(--smlee-ease-out),\n    fill 135ms var(--smlee-ease-out);\n}\n.smlee-rating button[data-preview=\"true\"]:not([data-filled=\"true\"]) svg {\n  fill: var(--smlee-action-selected);\n}\n.smlee-rating button:active svg {\n  transform: scale(0.85);\n  transition-duration: 60ms;\n}\n.smlee-rating button[aria-checked=\"true\"] svg {\n  animation: smlee-rating-star 230ms var(--smlee-ease-out);\n}\n@keyframes smlee-rating-star {\n  from {\n    transform: scale(0.86);\n  }\n  55% {\n    transform: scale(1.08);\n  }\n}\n.smlee-rating output {\n  font-size: 15px;\n  color: var(--smlee-text-secondary);\n  font-weight: 540;\n  min-height: 24px;\n}\n.smlee-rating-average {\n  display: flex;\n  gap: 8px;\n  align-items: center;\n}\n\n.smlee-rating-lesson {\n  max-width: 360px;\n  margin: auto;\n  display: grid;\n  gap: 16px;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/rating/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/rating/index.ts",
+      "content": "export { Rating } from \"./source\"\nexport type { RatingProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/rating/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "rating",
+    "sample": "rating",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Rating"
+  },
+  "docs": "https://smlee.info/components/view/rating",
+  "categories": [
+    "누르기와 선택"
+  ],
+  "type": "registry:component"
+}

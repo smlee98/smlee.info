@@ -3,292 +3,35 @@
   "name": "demo-text-shimmer",
   "title": "TextShimmer",
   "author": "smlee98 <https://smlee.info>",
+  "description": "준비 중인 문장의 상태 표시",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-streaming-text.json"
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-streaming-text.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/text-shimmer.tsx",
-      "content": "\"use client\"\n\nimport { Response } from \"@/components/sml/streaming-text\"\n\nexport default function Example(\n  props: Omit<\n    NonNullable<React.ComponentProps<typeof Response>>,\n    \"initial\"\n  > = {}\n) {\n  return <Response {...props} initial=\"shimmer\" />\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/text-shimmer.tsx"
+      "path": "src/registry/transformed/smlee/demo-text-shimmer.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/streaming-text\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"text-shimmer\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/text-shimmer.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/streaming-text.tsx",
+      "content": "\"use client\"\n\nimport { useEffect, useState } from \"react\"\n\nimport { ResponseStatus } from \"@/features/smlee/components/streaming-text\"\n\nexport default function Example({ sample }: { sample: string }) {\n  const [i, set] = useState(0),\n    [paused, pause] = useState(false)\n  const words = [\n    \"도착한 뒤\",\n    \" 2번 출구에서\",\n    \" 시내버스를 타세요.\",\n    \" 강변 정류장에서\",\n    \" 5분만 걸으면\",\n    \" 미술관이 나와요.\",\n  ]\n  useEffect(() => {\n    if (paused || i >= words.length) return\n    const t = setTimeout(() => set(i + 1), i === 0 ? 1500 : 450)\n    return () => clearTimeout(t)\n  }, [paused, i, words.length])\n  return (\n    <div\n      className=\"smlee-stack\"\n      data-response={sample}\n      data-waiting={!i && !paused}\n    >\n      <strong>\n        {sample === \"thinking-indicator\"\n          ? \"경로 찾기\"\n          : sample === \"text-shimmer\"\n            ? \"안내문 준비\"\n            : \"환승 안내\"}\n      </strong>\n      <ResponseStatus\n        text={words.slice(0, i).join(\"\")}\n        phase={\n          paused\n            ? \"paused\"\n            : i === 0\n              ? \"waiting\"\n              : i >= words.length\n                ? \"done\"\n                : \"reading\"\n        }\n        onPause={() => pause(true)}\n        onReplay={() => {\n          set(0)\n          pause(false)\n        }}\n      />\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/streaming-text.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/streaming-text",
-        "name": "Response",
-        "props": [
-          "initial"
-        ]
-      },
-      {
-        "path": "@/components/ui/lab-text",
-        "name": "StreamingText",
-        "props": [
-          "text"
-        ]
-      },
-      {
-        "path": "@/components/ui/chat-format",
-        "name": "Loader",
-        "props": [
-          "variant",
-          "decorative"
-        ]
-      },
-      {
-        "path": "@/components/ui/chat-format",
-        "name": "TextShimmer",
-        "props": [
-          "active"
-        ]
-      },
-      {
-        "path": "@/components/sml/button",
-        "name": "Button",
-        "props": [
-          "type",
-          "ref",
-          "disabled",
-          "variant",
-          "onClick"
-        ]
-      },
-      {
-        "path": "@/components/ui/lab-feedback",
-        "name": "LoadingDots",
-        "props": [
-          "className"
-        ]
-      }
-    ],
-    "implementation": "sml-streaming-text",
-    "api": [
-      {
-        "name": "Response",
-        "path": "@/components/sml/streaming-text",
-        "fields": [
-          {
-            "name": "initial",
-            "type": "\"stream\" | \"thinking\" | \"shimmer\"",
-            "optional": true,
-            "defaultValue": "\"stream\""
-          },
-          {
-            "name": "speed",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "1"
-          },
-          {
-            "name": "pace",
-            "type": "\"차분하게\" | \"빠르게\"",
-            "optional": true,
-            "defaultValue": "\"차분하게\""
-          },
-          {
-            "name": "label",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "chunks",
-            "type": "string[]",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "StreamingText",
-        "path": "@/components/ui/lab-text",
-        "fields": [
-          {
-            "name": "text",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "initialSequence",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          }
-        ]
-      },
-      {
-        "name": "Loader",
-        "path": "@/components/ui/chat-format",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"search\" | \"ring\" | \"dots\" | \"pulse\" | \"skeleton\" | \"radial\"",
-            "optional": true,
-            "defaultValue": "\"ring\""
-          },
-          {
-            "name": "label",
-            "type": "string",
-            "optional": true,
-            "defaultValue": "\"불러오는 중…\""
-          },
-          {
-            "name": "size",
-            "type": "\"sm\" | \"lg\"",
-            "optional": true,
-            "defaultValue": "\"sm\""
-          },
-          {
-            "name": "decorative",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "active",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "true"
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "TextShimmer",
-        "path": "@/components/ui/chat-format",
-        "fields": [
-          {
-            "name": "children",
-            "type": "ReactNode",
-            "optional": false
-          },
-          {
-            "name": "active",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "true"
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Button",
-        "path": "@/components/sml/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "LoadingDots",
-        "path": "@/components/ui/lab-feedback",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"inline\" | \"display\"",
-            "optional": true,
-            "defaultValue": "\"inline\""
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "streaming-text",
+    "sample": "text-shimmer",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/text-shimmer",
+  "categories": [
+    "대화와 미디어"
+  ],
   "type": "registry:block"
 }

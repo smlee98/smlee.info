@@ -1,0 +1,51 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-accordion",
+  "title": "Accordion",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "필요한 설명만 펼치고 여러 항목을 함께 읽어요.",
+  "dependencies": [
+    "lucide-react",
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/accordion/source.tsx",
+      "content": "// Adapted from src/components/ui/accordion.tsx\n\"use client\"\n\nimport type { ComponentProps } from \"react\"\nimport { ChevronDown } from \"lucide-react\"\nimport { Accordion as Primitive } from \"radix-ui\"\n\nimport type { AccordionProps } from \"./props\"\n\nimport \"./style.css\"\n\nconst AccordionRoot = Primitive.Root\nfunction AccordionItem({\n  className,\n  appearance = \"list\",\n  ...props\n}: ComponentProps<typeof Primitive.Item> & { appearance?: \"box\" | \"list\" }) {\n  return (\n    <Primitive.Item\n      data-slot=\"accordion-item\"\n      data-appearance={appearance}\n      className={className}\n      {...props}\n    />\n  )\n}\nfunction AccordionTrigger({\n  onClick,\n  className,\n  children,\n  ...props\n}: ComponentProps<typeof Primitive.Trigger>) {\n  return (\n    <Primitive.Header asChild>\n      <h2>\n        <Primitive.Trigger\n          data-slot=\"accordion-trigger\"\n          onClick={onClick}\n          className={className}\n          {...props}\n        >\n          {children}\n          <ChevronDown aria-hidden data-slot=\"accordion-arrow\" size={21} />\n        </Primitive.Trigger>\n      </h2>\n    </Primitive.Header>\n  )\n}\nfunction AccordionContent({\n  onAnimationEnd,\n  className,\n  children,\n  ...props\n}: ComponentProps<typeof Primitive.Content>) {\n  return (\n    <Primitive.Content\n      data-slot=\"accordion-content\"\n      onAnimationEnd={(event) => {\n        if (event.target === event.currentTarget)\n          event.currentTarget.style.removeProperty(\"--accordion-from\")\n        onAnimationEnd?.(event)\n      }}\n      className={className}\n      {...props}\n    >\n      <div data-slot=\"accordion-body\">{children}</div>\n    </Primitive.Content>\n  )\n}\nexport { AccordionRoot, AccordionItem, AccordionTrigger, AccordionContent }\n\nexport function Accordion({ items, open, onChange, multiple }: AccordionProps) {\n  const contracts = items.map((item) => (\n    <AccordionItem key={item.id} value={item.id}>\n      <AccordionTrigger>{item.title}</AccordionTrigger>\n      <AccordionContent\n        className=\"smlee-accordion-fold\"\n        forceMount\n        inert={!open.includes(item.id)}\n      >\n        {item.content}\n      </AccordionContent>\n    </AccordionItem>\n  ))\n  return multiple ? (\n    <AccordionRoot\n      className=\"smlee-accordion\"\n      type=\"multiple\"\n      value={open}\n      onValueChange={onChange}\n    >\n      {contracts}\n    </AccordionRoot>\n  ) : (\n    <AccordionRoot\n      className=\"smlee-accordion\"\n      type=\"single\"\n      collapsible\n      value={open[0] ?? \"\"}\n      onValueChange={(next) => onChange(next ? [next] : [])}\n    >\n      {contracts}\n    </AccordionRoot>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/accordion/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/accordion/props.ts",
+      "content": "import type { ReactNode } from \"react\"\n\nexport type AccordionProps = {\n  items: { id: string; title: string; content: ReactNode }[]\n  open: string[]\n  onChange: (ids: string[]) => void\n  multiple?: boolean\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/accordion/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/accordion/style.css",
+      "content": ".smlee-accordion [data-slot=\"accordion-item\"] {\n  border-bottom: 1px solid var(--smlee-border-divide);\n}\n.smlee-accordion h2 {\n  margin: 0;\n}\n.smlee-accordion button {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  width: 100%;\n  min-height: 62px;\n  gap: 14px;\n  background: none;\n  color: inherit;\n  border: 0;\n  padding: 8px 0;\n  cursor: pointer;\n  text-align: left;\n  font-size: 17px;\n  font-weight: 690;\n}\n.smlee-accordion button svg {\n  flex: none;\n  transition: transform 210ms var(--smlee-ease-out);\n}\n.smlee-accordion [aria-expanded=\"true\"] svg {\n  transform: rotate(180deg);\n}\n.smlee-accordion-fold {\n  display: grid;\n  grid-template-rows: 0fr;\n  transition: grid-template-rows 210ms var(--smlee-ease-out);\n}\n.smlee-accordion-fold[data-state=\"open\"] {\n  grid-template-rows: 1fr;\n}\n.smlee-accordion-fold > div {\n  overflow: hidden;\n  color: var(--smlee-text-secondary);\n}\n.smlee-accordion-fold p {\n  padding-bottom: 22px;\n  margin: 0;\n}\n.smlee-accordion-ticket {\n  max-width: 420px;\n  margin: auto;\n  display: grid;\n  gap: 14px;\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/accordion/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/accordion/index.ts",
+      "content": "export { Accordion } from \"./source\"\nexport type { AccordionProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/accordion/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "accordion",
+    "sample": "accordion",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "Accordion"
+  },
+  "docs": "https://smlee.info/components/view/accordion",
+  "categories": [
+    "시간과 이동"
+  ],
+  "type": "registry:component"
+}

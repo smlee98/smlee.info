@@ -1,322 +1,39 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "demo-toggle-button",
-  "title": "ToggleButton",
+  "title": "Toggle",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
+  "description": "보관 여부나 현재 표시 방식을 바꿔요.",
+  "dependencies": [
+    "lucide-react"
+  ],
   "registryDependencies": [
-    "https://smlee.info/r/sml-toggle-button-examples.json"
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-toggle-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/toggle-button.tsx",
-      "content": "\"use client\"\n\nimport { ToggleExample } from \"@/components/sml/toggle-button-examples\"\n\nexport default function Example({\n  variant = \"default\",\n  size = \"default\",\n  pressed = false,\n  disabled = false,\n  ...props\n}: NonNullable<React.ComponentProps<typeof ToggleExample>> = {}) {\n  return (\n    <ToggleExample\n      {...props}\n      variant={variant}\n      size={size}\n      pressed={pressed}\n      disabled={disabled}\n    />\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/toggle-button.tsx"
+      "path": "src/registry/transformed/smlee/demo-toggle-button.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/toggle-button\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"toggle-button\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/toggle-button.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/toggle-button.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { Bookmark, Heart, ThumbsUp } from \"lucide-react\"\n\nimport { Toggle } from \"@/features/smlee/components/toggle-button\"\n\nexport default function Example({\n  sample,\n  effect,\n}: {\n  sample: string\n  effect?: string\n}) {\n  const [saved, setSaved] = useState(false),\n    [mode, setMode] = useState(\"한 줄\"),\n    [notes, setNotes] = useState<string[]>([])\n  const group = sample === \"toggle-button-group\"\n  const melody = [\"도\", \"레\", \"미\", \"솔\", \"솔\", \"미\", \"레\", \"도\"]\n  return (\n    <div className=\"smlee-toggle-button-list\">\n      <div className=\"smlee-row\">\n        <strong>봄바람 연습곡</strong>\n        <Toggle\n          label={\n            effect === \"GoodClick\"\n              ? \"추천\"\n              : sample === \"toggle-button\"\n                ? \"좋아요\"\n                : \"보관\"\n          }\n          pressed={saved}\n          onChange={setSaved}\n          icon={\n            effect === \"GoodClick\" ? (\n              <ThumbsUp size={21} />\n            ) : sample !== \"toggle-button\" ? (\n              <Bookmark size={21} />\n            ) : (\n              <Heart size={21} />\n            )\n          }\n        />\n      </div>\n      <div\n        className=\"smlee-row\"\n        role=\"group\"\n        aria-label=\"악보 배열\"\n        onKeyDown={(e) => {\n          if (![\"ArrowLeft\", \"ArrowRight\"].includes(e.key)) return\n          const buttons = [...e.currentTarget.querySelectorAll(\"button\")]\n          buttons[\n            (buttons.indexOf(e.target as HTMLButtonElement) +\n              (e.key === \"ArrowLeft\" ? -1 : 1) +\n              buttons.length) %\n              buttons.length\n          ]?.focus()\n        }}\n      >\n        {[\"한 줄\", \"두 줄\"].map((label) => (\n          <Toggle\n            key={label}\n            label={label}\n            pressed={mode === label}\n            onChange={() => setMode(label)}\n          />\n        ))}\n      </div>\n      <div className=\"smlee-toggle-button-score\">\n        {(mode === \"한 줄\"\n          ? [melody]\n          : [melody.slice(0, 4), melody.slice(4)]\n        ).map((phrase, row) => (\n          <svg\n            key={row}\n            viewBox=\"0 0 336 96\"\n            role=\"img\"\n            aria-label={phrase.join(\" \")}\n          >\n            {[26, 34, 42, 50, 58].map((y) => (\n              <path\n                key={y}\n                d={\"M8 \" + y + \"H328\"}\n                stroke=\"var(--smlee-border-input)\"\n                strokeWidth=\"1\"\n                opacity=\".55\"\n              />\n            ))}\n            {phrase.map((note, i) => {\n              const x = ((i + 0.5) * 336) / phrase.length\n              const y = 66 - [\"도\", \"레\", \"미\", \"파\", \"솔\"].indexOf(note) * 4\n              return (\n                <g\n                  key={i}\n                  transform={\"translate(\" + x + \" \" + y + \")\"}\n                  fill=\"var(--smlee-action-primary)\"\n                >\n                  {note === \"도\" && <path d=\"M-9 0H9\" stroke=\"currentColor\" />}\n                  <ellipse rx=\"6\" ry=\"4\" transform=\"rotate(-20)\" />\n                  <path d=\"M5 0V-24\" stroke=\"currentColor\" strokeWidth=\"1.6\" />\n                  <text\n                    y={88 - y}\n                    textAnchor=\"middle\"\n                    fontSize=\"13\"\n                    fill=\"var(--smlee-text-secondary)\"\n                  >\n                    {note}\n                  </text>\n                </g>\n              )\n            })}\n          </svg>\n        ))}\n        {notes.map((x) => (\n          <small key={x}>\n            {x === \"박자\"\n              ? \"한 마디씩 천천히 연주해요.\"\n              : \"첫 음에서 숨을 고르세요.\"}\n          </small>\n        ))}\n      </div>\n      {group && (\n        <div className=\"smlee-row\">\n          {[\"박자\", \"호흡\"].map((label) => (\n            <Toggle\n              key={label}\n              label={label}\n              pressed={notes.includes(label)}\n              onChange={(on) =>\n                setNotes(\n                  on ? [...notes, label] : notes.filter((n) => n !== label)\n                )\n              }\n            />\n          ))}\n        </div>\n      )}\n      <output>\n        {saved\n          ? sample !== \"toggle-button\"\n            ? \"내 악보함에 보관했어요.\"\n            : effect === \"GoodClick\"\n              ? \"이 곡을 추천했어요.\"\n              : \"좋아하는 곡 1개\"\n          : \"악보를 연습해 보세요.\"}\n      </output>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/toggle-button.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/toggle-button-examples",
-        "name": "ToggleExample",
-        "props": [
-          "variant",
-          "size",
-          "pressed",
-          "disabled"
-        ]
-      },
-      {
-        "path": "@/components/ui/toggle",
-        "name": "Toggle",
-        "props": [
-          "size",
-          "disabled",
-          "pressed",
-          "defaultPressed",
-          "onPressedChange",
-          "variant",
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/ui/toggle-group",
-        "name": "ToggleGroup",
-        "props": [
-          "type",
-          "aria-label",
-          "value",
-          "onValueChange",
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/ui/toggle-group",
-        "name": "ToggleGroupItem",
-        "props": [
-          "value",
-          "aria-label"
-        ]
-      }
-    ],
-    "implementation": "sml-toggle-button-examples",
-    "api": [
-      {
-        "name": "ToggleExample",
-        "path": "@/components/sml/toggle-button-examples",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"default\" | \"outline\"",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"sm\" | \"lg\"",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "pressed",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "onEdit",
-            "type": "((next: { pressed: boolean; }) => void)",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Toggle",
-        "path": "@/components/ui/toggle",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"default\" | \"outline\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"sm\" | \"lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "pressed",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "defaultPressed",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "onPressedChange",
-            "type": "((pressed: boolean) => void)",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "ToggleGroup",
-        "path": "@/components/ui/toggle-group",
-        "fields": [
-          {
-            "name": "type",
-            "type": "\"single\" | \"multiple\"",
-            "optional": false
-          },
-          {
-            "name": "orientation",
-            "type": "\"horizontal\" | \"vertical\"",
-            "optional": true,
-            "defaultValue": "\"horizontal\""
-          },
-          {
-            "name": "spacing",
-            "type": "number",
-            "optional": true,
-            "defaultValue": "0"
-          },
-          {
-            "name": "value",
-            "type": "string | string[]",
-            "optional": true
-          },
-          {
-            "name": "defaultValue",
-            "type": "string | string[]",
-            "optional": true
-          },
-          {
-            "name": "onValueChange",
-            "type": "((value: string) => void) | ((value: string[]) => void)",
-            "optional": true
-          },
-          {
-            "name": "rovingFocus",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "loop",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "dir",
-            "type": "Direction",
-            "optional": true
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "variant",
-            "type": "\"default\" | \"outline\" | null",
-            "optional": true
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"sm\" | \"lg\" | null",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "ToggleGroupItem",
-        "path": "@/components/ui/toggle-group",
-        "fields": [
-          {
-            "name": "value",
-            "type": "string",
-            "optional": false
-          },
-          {
-            "name": "variant",
-            "type": "\"default\" | \"outline\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"sm\" | \"lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "toggle-button",
+    "sample": "toggle-button",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/toggle-button",
+  "categories": [
+    "누르기와 선택"
+  ],
   "type": "registry:block"
 }

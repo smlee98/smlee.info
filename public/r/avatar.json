@@ -1,19 +1,19 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "avatar",
+  "title": "avatar",
   "author": "smlee98 <https://smlee.info>",
+  "description": "기존 라이브러리에서 제공하는 avatar 항목이에요.",
   "dependencies": [
     "radix-ui"
   ],
-  "registryDependencies": [
-    "https://smlee.info/r/studio-primitives.json"
-  ],
+  "registryDependencies": [],
   "files": [
     {
       "path": "src/components/ui/avatar.tsx",
       "content": "\"use client\"\n\nimport { Children } from \"react\"\nimport { Avatar as Primitive } from \"radix-ui\"\n\nimport { cn } from \"@/lib/utils\"\n\nexport function Avatar({\n  size = \"default\",\n  className,\n  ...props\n}: React.ComponentProps<typeof Primitive.Root> & {\n  size?: \"sm\" | \"default\" | \"lg\"\n}) {\n  return (\n    <Primitive.Root\n      data-slot=\"avatar\"\n      data-size={size}\n      className={cn(\n        \"relative inline-flex size-10 shrink-0 overflow-hidden rounded-full align-middle text-sm font-medium select-none data-[size=lg]:size-14 data-[size=lg]:text-lg data-[size=sm]:size-7 data-[size=sm]:text-xs\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\nexport function AvatarFallback({\n  className,\n  ...props\n}: React.ComponentProps<typeof Primitive.Fallback>) {\n  return (\n    <Primitive.Fallback\n      data-slot=\"avatar-fallback\"\n      className={cn(\n        \"grid size-full place-items-center rounded-[inherit] bg-secondary leading-none text-secondary-foreground\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\nexport function AvatarImage({\n  className,\n  ...props\n}: React.ComponentProps<typeof Primitive.Image>) {\n  return (\n    <Primitive.Image\n      data-slot=\"avatar-image\"\n      className={cn(\"size-full object-cover\", className)}\n      {...props}\n    />\n  )\n}\nexport function AvatarGroupCount({\n  className,\n  ...props\n}: React.ComponentProps<\"span\">) {\n  return (\n    <span\n      data-slot=\"avatar-group-count\"\n      className={cn(\n        \"grid size-10 place-items-center rounded-full bg-muted text-xs font-medium tabular-nums\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\nexport function AvatarGroup({\n  className,\n  children,\n  max,\n  ...props\n}: { max?: number } & (\n  | (React.ComponentProps<\"div\"> & { as?: \"div\" })\n  | (React.ComponentProps<\"span\"> & { as: \"span\" })\n)) {\n  const items = Children.toArray(children)\n  const visible =\n    max !== undefined && Number.isFinite(max)\n      ? Math.min(items.length, Math.max(0, Math.floor(max)))\n      : items.length\n  const hidden = items.length - visible\n  const body = (\n    <>\n      {items.slice(0, visible)}\n      {hidden > 0 && (\n        <AvatarGroupCount aria-label={\"외 \" + hidden + \"명\"}>\n          +{hidden}\n        </AvatarGroupCount>\n      )}\n    </>\n  )\n  const classes = cn(\n    \"isolate flex items-center -space-x-2.5 *:ring-2 *:ring-[color:var(--ui-avatar-surface,var(--background))]\",\n    className\n  )\n  if (props.as === \"span\") {\n    const { as: Tag, ...rest } = props\n    return (\n      <Tag data-slot=\"avatar-group\" className={classes} {...rest}>\n        {body}\n      </Tag>\n    )\n  }\n  const { as: Tag = \"div\", ...rest } = props\n  return (\n    <Tag data-slot=\"avatar-group\" className={classes} {...rest}>\n      {body}\n    </Tag>\n  )\n}\n",
       "type": "registry:ui",
-      "target": "@ui/avatar.tsx"
+      "target": "@components/ui/avatar.tsx"
     }
   ],
   "type": "registry:ui"

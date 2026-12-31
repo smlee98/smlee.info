@@ -3,290 +3,36 @@
   "name": "demo-alert",
   "title": "Alert",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "description": "지속되는 문제의 원인을 읽고 해결해요.",
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/alert.json",
-    "https://smlee.info/r/sml-button.json"
+    "https://smlee.info/r/smlee-alert.json",
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/alert.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\nimport { CloudOff } from \"lucide-react\"\n\nimport {\n  Alert,\n  AlertAction,\n  AlertDescription,\n  AlertTitle,\n} from \"@/components/ui/alert\"\nimport { Button } from \"@/components/sml/button\"\n\nexport default function Example() {\n  const [connected, setConnected] = useState(false)\n  return (\n    <div className=\"grid w-full max-w-80 gap-3\">\n      <div className=\"flex items-center justify-between gap-2\">\n        <strong className=\"text-lg\">공유 문서</strong>\n        {connected && (\n          <Button variant=\"ghost\" onClick={() => setConnected(false)}>\n            연결 끊기\n          </Button>\n        )}\n      </div>\n      <p role=\"status\" className=\"text-sm text-muted-foreground\">\n        {connected\n          ? \"모든 변경 사항을 저장했어요.\"\n          : \"저장하지 못한 변경 사항 1건\"}\n      </p>\n      {!connected && (\n        <Alert className=\"rounded-2xl bg-muted/65 p-4\">\n          <CloudOff aria-hidden />\n          <div role=\"alert\" className=\"row-span-2 min-w-0 space-y-1\">\n            <AlertTitle>연결이 끊겼어요</AlertTitle>\n            <AlertDescription>다시 연결하면 이어서 저장해요.</AlertDescription>\n          </div>\n          <AlertAction>\n            <Button onClick={() => setConnected(true)}>재시도</Button>\n          </AlertAction>\n        </Alert>\n      )}\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/alert.tsx"
+      "path": "src/registry/transformed/smlee/demo-alert.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/alert\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"alert\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/alert.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/alert.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { Alert } from \"@/features/smlee/components/alert\"\nimport { ActionButton } from \"@/features/smlee/components/button\"\n\nexport default function Example() {\n  const [attempt, set] = useState(0)\n  return (\n    <div className=\"smlee-stack\">\n      <strong>정원 인터뷰.wav</strong>\n      {attempt < 2 ? (\n        <Alert\n          tone=\"error\"\n          title=\"전송이 멈췄어요\"\n          detail=\"네트워크 연결이 끊어졌어요.\"\n          onRetry={async () => {\n            await new Promise((r) => setTimeout(r, 450))\n            set(attempt + 1)\n            if (!attempt) throw Error()\n          }}\n        />\n      ) : (\n        <ActionButton variant=\"secondary\" onClick={() => set(0)}>\n          전송 완료 · 다시 살펴보기\n        </ActionButton>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/alert.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/button",
-        "name": "Button",
-        "props": [
-          "variant",
-          "onClick"
-        ]
-      },
-      {
-        "path": "@/components/ui/alert",
-        "name": "Alert",
-        "props": [
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/ui/alert",
-        "name": "AlertTitle",
-        "props": []
-      },
-      {
-        "path": "@/components/ui/alert",
-        "name": "AlertDescription",
-        "props": []
-      },
-      {
-        "path": "@/components/ui/alert",
-        "name": "AlertAction",
-        "props": []
-      },
-      {
-        "path": "@/components/ui/lab-feedback",
-        "name": "LoadingDots",
-        "props": [
-          "className"
-        ]
-      }
-    ],
-    "implementation": "sml-button",
-    "api": [
-      {
-        "name": "Button",
-        "path": "@/components/sml/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Alert",
-        "path": "@/components/ui/alert",
-        "fields": [
-          {
-            "name": "id",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "role",
-            "type": "React.AriaRole",
-            "optional": true
-          },
-          {
-            "name": "variant",
-            "type": "\"default\" | \"destructive\" | \"success\" | \"warning\" | \"info\" | null",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "AlertTitle",
-        "path": "@/components/ui/alert",
-        "fields": [
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "AlertDescription",
-        "path": "@/components/ui/alert",
-        "fields": [
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "AlertAction",
-        "path": "@/components/ui/alert",
-        "fields": [
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLDivElement>",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLDivElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "LoadingDots",
-        "path": "@/components/ui/lab-feedback",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"inline\" | \"display\"",
-            "optional": true,
-            "defaultValue": "\"inline\""
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "alert",
+    "sample": "alert",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/alert",
+  "categories": [
+    "오버레이와 피드백"
+  ],
   "type": "registry:block"
 }

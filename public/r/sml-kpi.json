@@ -1,20 +1,16 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "sml-kpi",
+  "title": "KPI",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [],
+  "description": "기간별 성과와 개선 방향을 비교해요.",
   "registryDependencies": [
-    "https://smlee.info/r/number-value.json",
-    "https://smlee.info/r/sml-segment.json",
-    "https://smlee.info/r/studio-primitives.json"
+    "https://smlee.info/r/smlee-kpi.json"
   ],
-  "files": [
-    {
-      "path": "src/components/sml/kpi.tsx",
-      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { TrendChip } from \"@/components/ui/number-value\"\nimport {\n  Segment as ToggleGroup,\n  SegmentItem as ToggleGroupItem,\n} from \"@/components/sml/segment\"\n\nconst periods = {\n  month: [\n    {\n      label: \"방문\",\n      unit: \"회\",\n      series: [1890, 2260, 1910, 2180],\n      previous: 7331,\n    },\n    { label: \"저장\", unit: \"건\", series: [57, 63, 48, 65], previous: 239 },\n  ],\n  week: [\n    {\n      label: \"방문\",\n      unit: \"회\",\n      series: [305, 262, 388, 302, 271, 352, 300],\n      previous: 2080,\n    },\n    {\n      label: \"저장\",\n      unit: \"건\",\n      series: [10, 7, 8, 12, 13, 9, 6],\n      previous: 63,\n    },\n  ],\n}\nexport function Metrics({\n  initial = \"visit\",\n  baseline = \"지난달\",\n}: {\n  initial?: \"visit\" | \"group\" | \"trend\"\n  baseline?: \"지난달\" | \"0회\"\n} = {}) {\n  const [detail, setDetail] = useState(initial === \"trend\")\n  const [period, setPeriod] = useState<keyof typeof periods>(\"month\")\n  const [active, setActive] = useState(initial === \"trend\" ? 1 : 0)\n  const month = period === \"month\",\n    metrics = periods[period],\n    metric = metrics[active]\n  const title =\n    metric.label +\n    \" · \" +\n    (month ? \"주별\" : \"일별\") +\n    \" 추이 (\" +\n    metric.unit +\n    \")\"\n  return (\n    <div className=\"@container/kpi grid w-full max-w-80 min-w-0 grid-cols-[minmax(0,1fr)] gap-3\">\n      <ToggleGroup\n        className=\"w-full\"\n        type=\"single\"\n\n        value={period}\n        aria-label=\"지표 기간\"\n        onValueChange={(next) => {\n          if (next === \"week\" || next === \"month\") setPeriod(next)\n        }}\n      >\n        <ToggleGroupItem value=\"month\">이번 달</ToggleGroupItem>\n        <ToggleGroupItem value=\"week\">이번 주</ToggleGroupItem>\n      </ToggleGroup>\n      <div\n        role=\"group\"\n        aria-label=\"추이 지표\"\n        className=\"grid grid-cols-2 gap-2\"\n      >\n        {metrics.map((item, index) => {\n          const sum = item.series.reduce((a, b) => a + b, 0)\n          const previous = baseline === \"0회\" ? 0 : item.previous\n          return (\n            <button\n              key={item.label}\n              type=\"button\"\n              className=\"grid min-w-0 justify-items-start gap-1 rounded-2xl p-2 text-left focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-muted @[260px]/kpi:p-3\"\n              aria-label={item.label + \" 추이\"}\n              aria-pressed={active === index}\n              onClick={() => {\n                setDetail(active !== index || !detail)\n                setActive(index)\n              }}\n            >\n              <span className=\"text-sm text-muted-foreground\">\n                {item.label}\n              </span>\n              <strong className=\"text-xl tabular-nums @[260px]/kpi:text-2xl\">\n                {sum.toLocaleString(\"ko-KR\")}\n                <span className=\"text-sm\">{item.unit}</span>\n              </strong>\n              {previous > 0 && (\n                <TrendChip value={(sum - previous) / previous} />\n              )}\n            </button>\n          )\n        })}\n      </div>\n      {detail && (\n        <p role=\"status\" className=\"text-sm tabular-nums\">\n          {month ? \"지난달\" : \"지난주\"}{\" \"}\n          {baseline === \"0회\"\n            ? \"비교 기준이 없어요.\"\n            : metric.previous.toLocaleString(\"ko-KR\") +\n              metric.unit +\n              \" · \" +\n              (\n                metric.series.reduce((a, b) => a + b, 0) - metric.previous\n              ).toLocaleString(\"ko-KR\", { signDisplay: \"always\" }) +\n              metric.unit}\n        </p>\n      )}\n      <figure className=\"px-1 text-xs text-muted-foreground\">\n        <figcaption aria-live=\"polite\" className=\"mb-2\">\n          {title}\n        </figcaption>\n        <ol className=\"flex gap-1 @[270px]/kpi:gap-2\">\n          {metric.series.map((v, index) => (\n            <li\n              key={index}\n              className=\"flex min-w-0 flex-1 flex-col items-center gap-1 tabular-nums\"\n            >\n              <span className=\"flex h-9 w-full items-end\">\n                <span\n                  aria-hidden\n                  className=\"w-full rounded-t-[4px] bg-[var(--ui-action,var(--primary))]/60\"\n                  style={{\n                    height: (v / Math.max(...metric.series)) * 100 + \"%\",\n                  }}\n                />\n              </span>\n              <span>{month ? index + 1 + \"주\" : \"월화수목금토일\"[index]}</span>\n              <span className=\"font-medium text-foreground max-[359px]:text-[11px]\">\n                {v}\n                {metric.unit}\n              </span>\n            </li>\n          ))}\n        </ol>\n      </figure>\n    </div>\n  )\n}\n",
-      "type": "registry:ui",
-      "target": "@components/sml/kpi.tsx"
-    }
-  ],
-  "type": "registry:ui"
+  "files": [],
+  "meta": {
+    "replacement": "smlee-kpi"
+  },
+  "docs": "https://smlee.info/components/view/kpi",
+  "type": "registry:component"
 }

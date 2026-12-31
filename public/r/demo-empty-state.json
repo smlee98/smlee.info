@@ -3,183 +3,36 @@
   "name": "demo-empty-state",
   "title": "EmptyState",
   "author": "smlee98 <https://smlee.info>",
-  "dependencies": [
-    "lucide-react"
-  ],
+  "description": "결과가 없는 이유를 알고 다음 작업을 시작해요.",
+  "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/display.json",
-    "https://smlee.info/r/sml-button.json"
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-empty-state.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/empty-state.tsx",
-      "content": "\"use client\"\n\nimport { useLayoutEffect, useRef, useState } from \"react\"\nimport { FilePlus, Search } from \"lucide-react\"\n\nimport { ItemCard } from \"@/components/ui/display\"\nimport { Button } from \"@/components/sml/button\"\n\nconst docs = [\n  { title: \"디자인 가이드\", description: \"팀 자료실\" },\n  { title: \"화면 점검 목록\", description: \"프로젝트 문서\" },\n]\nexport default function Example({\n  initialDocuments = docs,\n}: { initialDocuments?: typeof docs } = {}) {\n  const [documents, setDocuments] = useState(initialDocuments)\n  const [filtered, setFiltered] = useState(true)\n  const action = useRef<HTMLButtonElement>(null)\n  const search = useRef<HTMLInputElement>(null)\n  const restore = useRef(false)\n  useLayoutEffect(() => {\n    if (restore.current) {\n      restore.current = false\n      ;(action.current ?? search.current)?.focus({ preventScroll: true })\n    }\n  }, [filtered])\n  function filter(value: boolean) {\n    restore.current = true\n    setFiltered(value)\n  }\n  const [query, setQuery] = useState(\"회의록\")\n  const matches = documents.filter(\n    (doc) => !filtered || doc.title.includes(query)\n  )\n  return (\n    <div className=\"grid w-full max-w-80 gap-4\">\n      <div className=\"flex items-center justify-between gap-2\">\n        <strong className=\"text-lg\">내 문서</strong>\n        {documents.length > 0 && (\n          <Button\n            variant=\"ghost\"\n            onClick={() => {\n              setDocuments([])\n              setFiltered(false)\n            }}\n          >\n            비우기\n          </Button>\n        )}\n      </div>\n      {documents.length > 0 && (\n        <label className=\"flex min-h-11 items-center gap-2 rounded-xl bg-muted px-3\">\n          <Search aria-hidden className=\"size-4\" />\n          <input\n            ref={search}\n            aria-label=\"문서 검색\"\n            className=\"min-w-0 flex-1 bg-transparent text-sm\"\n            placeholder=\"문서 검색\"\n            value={filtered ? query : \"\"}\n            onChange={(e) => {\n              setQuery(e.target.value)\n              setFiltered(!!e.target.value)\n            }}\n          />\n        </label>\n      )}\n      <div className=\"grid gap-2\">\n        {matches.length ? (\n          matches.map((doc) => <ItemCard key={doc.title} {...doc} />)\n        ) : (\n          <div className=\"grid justify-items-start gap-2 py-3\">\n            <p role=\"status\" className=\"text-base font-semibold\">\n              {documents.length\n                ? \"조건에 맞는 문서가 없어요\"\n                : \"아직 문서가 없어요\"}\n            </p>\n            <Button\n              ref={action}\n              onClick={() => {\n                if (!documents.length)\n                  setDocuments([\n                    { title: \"제목 없는 문서\", description: \"내 문서\" },\n                  ])\n                filter(false)\n              }}\n            >\n              {documents.length ? (\n                \"필터 지우기\"\n              ) : (\n                <>\n                  <FilePlus />\n                  문서 만들기\n                </>\n              )}\n            </Button>\n          </div>\n        )}\n      </div>\n    </div>\n  )\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/empty-state.tsx"
+      "path": "src/registry/transformed/smlee/demo-empty-state.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/empty-state\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"empty-state\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/empty-state.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/empty-state.tsx",
+      "content": "\"use client\"\n\nimport { useRef, useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { EmptyState } from \"@/features/smlee/components/empty-state\"\n\nexport default function Example() {\n  const [empty, set] = useState(true),\n    heading = useRef<HTMLHeadingElement>(null)\n  return (\n    <div className=\"smlee-stack\">\n      <h3 ref={heading} tabIndex={-1}>\n        지난주 강의 · {empty ? 0 : 8}개\n      </h3>\n      {empty ? (\n        <EmptyState\n          reason=\"filtered\"\n          title=\"야간 강의가 없어요\"\n          detail=\"시간 조건을 풀면 지난주 강의 8개를 볼 수 있어요.\"\n          action=\"시간 조건 지우기\"\n          onAction={() => {\n            set(false)\n            heading.current?.focus()\n          }}\n        />\n      ) : (\n        <>\n          <ol>\n            {[\n              \"라디오 제작\",\n              \"야외 스케치\",\n              \"사진 인화\",\n              \"얼굴 그리기\",\n              \"한지 공예\",\n              \"연극 읽기\",\n              \"공간 디자인\",\n              \"기초 연주\",\n            ].map((name) => (\n              <li key={name}>{name}</li>\n            ))}\n          </ol>\n          <ActionButton variant=\"secondary\" onClick={() => set(true)}>\n            야간 강의만 보기\n          </ActionButton>\n        </>\n      )}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/empty-state.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/button",
-        "name": "Button",
-        "props": [
-          "variant",
-          "onClick",
-          "ref"
-        ]
-      },
-      {
-        "path": "@/components/ui/display",
-        "name": "ItemCard",
-        "props": [
-          "key"
-        ]
-      },
-      {
-        "path": "@/components/ui/lab-feedback",
-        "name": "LoadingDots",
-        "props": [
-          "className"
-        ]
-      }
-    ],
-    "implementation": "sml-button",
-    "api": [
-      {
-        "name": "Button",
-        "path": "@/components/sml/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "ItemCard",
-        "path": "@/components/ui/display",
-        "fields": [
-          {
-            "name": "title",
-            "type": "ReactNode",
-            "optional": false
-          },
-          {
-            "name": "description",
-            "type": "ReactNode",
-            "optional": false
-          },
-          {
-            "name": "media",
-            "type": "ReactNode",
-            "optional": true
-          },
-          {
-            "name": "action",
-            "type": "ReactNode",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "LoadingDots",
-        "path": "@/components/ui/lab-feedback",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"inline\" | \"display\"",
-            "optional": true,
-            "defaultValue": "\"inline\""
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "empty-state",
+    "sample": "empty-state",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
+  "docs": "https://smlee.info/components/view/empty-state",
+  "categories": [
+    "오버레이와 피드백"
+  ],
   "type": "registry:block"
 }

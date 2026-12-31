@@ -1,0 +1,52 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "smlee-file-tree",
+  "title": "FileTree",
+  "author": "smlee98 <https://smlee.info>",
+  "description": "폴더를 따라가 문서 위치를 확인해요.",
+  "dependencies": [
+    "lucide-react",
+    "radix-ui"
+  ],
+  "registryDependencies": [
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-tokens.json"
+  ],
+  "files": [
+    {
+      "path": "src/features/smlee/components/file-tree/source.tsx",
+      "content": "// Adapted from src/components/ui/collapsible.tsx\n\"use client\"\n\nimport { ChevronRight, FileText, Folder } from \"lucide-react\"\nimport { Collapsible as CollapsiblePrimitive } from \"radix-ui\"\n\nimport { ActionButton as ControlButton } from \"@/features/smlee/components/button\"\n\nimport type { FileTreeProps } from \"./props\"\n\nimport \"./style.css\"\n\nfunction Collapsible(\n  props: React.ComponentProps<typeof CollapsiblePrimitive.Root>\n) {\n  return <CollapsiblePrimitive.Root data-slot=\"collapsible\" {...props} />\n}\n\nfunction CollapsibleTrigger(\n  props: React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleTrigger>\n) {\n  return (\n    <CollapsiblePrimitive.CollapsibleTrigger\n      data-slot=\"collapsible-trigger\"\n      {...props}\n    />\n  )\n}\n\nfunction CollapsibleContent(\n  props: React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleContent>\n) {\n  return (\n    <CollapsiblePrimitive.CollapsibleContent\n      data-slot=\"collapsible-content\"\n      {...props}\n    />\n  )\n}\n\nexport { Collapsible, CollapsibleContent, CollapsibleTrigger }\n\nexport function FileTree({\n  nodes,\n  expanded,\n  selected,\n  onExpand,\n  onSelect,\n}: FileTreeProps) {\n  const rows: { id: string; folder: boolean }[] = []\n  function branch(parent: string | null, depth: number): React.ReactNode {\n    return nodes\n      .filter((node) => node.parent === parent)\n      .map((node) => {\n        const folder = nodes.some((x) => x.parent === node.id)\n        rows.push({ id: node.id, folder })\n        const props = {\n          role: \"treeitem\",\n          \"aria-level\": depth,\n          \"aria-selected\": selected === node.id,\n          style: { paddingLeft: (depth - 1) * 14 + 8 },\n        }\n        if (!folder)\n          return (\n            <ControlButton\n              variant=\"plain\"\n              key={node.id}\n              {...props}\n              onClick={() => onSelect(node.id)}\n            >\n              <FileText size={18} />\n              {node.name}\n            </ControlButton>\n          )\n        const open = expanded.includes(node.id)\n        return (\n          <Collapsible\n            key={node.id}\n            role=\"none\"\n            open={open}\n            onOpenChange={() => toggle(node.id)}\n          >\n            <CollapsibleTrigger {...props}>\n              <ChevronRight size={16} />\n              <Folder size={18} />\n              {node.name}\n            </CollapsibleTrigger>\n            <CollapsibleContent role=\"group\">\n              {open && branch(node.id, depth + 1)}\n            </CollapsibleContent>\n          </Collapsible>\n        )\n      })\n  }\n  const path: string[] = []\n  let item = nodes.find((x) => x.id === selected)\n  while (item && path.length < nodes.length) {\n    path.unshift(item.name)\n    const parent = item.parent\n    item = nodes.find((x) => x.id === parent)\n  }\n  function toggle(id: string) {\n    onExpand(\n      expanded.includes(id)\n        ? expanded.filter((x) => x !== id)\n        : [...expanded, id]\n    )\n  }\n  return (\n    <div className=\"smlee-file-tree\">\n      <div\n        role=\"tree\"\n        aria-label=\"자료\"\n        onKeyDown={(e) => {\n          const buttons = [\n              ...e.currentTarget.querySelectorAll<HTMLButtonElement>(\"button\"),\n            ],\n            i = buttons.indexOf(document.activeElement as HTMLButtonElement),\n            row = rows[i]\n          if (!row) return\n          if (e.key === \"ArrowDown\" || e.key === \"ArrowUp\") {\n            e.preventDefault()\n            buttons[i + (e.key === \"ArrowDown\" ? 1 : -1)]?.focus()\n          }\n          if (e.key === \"ArrowRight\" && row.folder) {\n            if (expanded.includes(row.id)) buttons[i + 1]?.focus()\n            else toggle(row.id)\n          }\n          if (e.key === \"ArrowLeft\") {\n            if (row.folder && expanded.includes(row.id)) toggle(row.id)\n            else\n              buttons[\n                rows.findIndex(\n                  (x) => x.id === nodes.find((n) => n.id === row.id)?.parent\n                )\n              ]?.focus()\n          }\n        }}\n      >\n        {branch(null, 1)}\n      </div>\n      <output>{path.join(\" / \")}</output>\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/file-tree/source.tsx"
+    },
+    {
+      "path": "src/features/smlee/components/file-tree/props.ts",
+      "content": "export type FileTreeProps = {\n  nodes: { id: string; parent: string | null; name: string }[]\n  expanded: string[]\n  selected?: string\n  onExpand: (ids: string[]) => void\n  onSelect: (id: string) => void\n  mode?: \"open\" | \"choose\"\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/file-tree/props.ts"
+    },
+    {
+      "path": "src/features/smlee/components/file-tree/style.css",
+      "content": ".smlee-file-tree button {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-height: 48px;\n  width: 100%;\n  background: none;\n  border: none;\n  text-align: left;\n  overflow-wrap: anywhere;\n}\n.smlee-file-tree button[aria-expanded=\"true\"] svg:first-child {\n  transform: rotate(90deg);\n}\n.smlee-file-tree button[aria-selected=\"true\"] {\n  background: var(--smlee-action-selected);\n  color: var(--smlee-action-primary);\n}\n.smlee-file-tree output {\n  display: block;\n  padding: 14px;\n  color: var(--smlee-text-secondary);\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/file-tree/style.css"
+    },
+    {
+      "path": "src/features/smlee/components/file-tree/index.ts",
+      "content": "export { FileTree } from \"./source\"\nexport type { FileTreeProps } from \"./props\"\n",
+      "type": "registry:file",
+      "target": "@features/smlee/components/file-tree/index.ts"
+    }
+  ],
+  "meta": {
+    "owner": "file-tree",
+    "sample": "file-tree",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요.",
+    "exportName": "FileTree"
+  },
+  "docs": "https://smlee.info/components/view/file-tree",
+  "categories": [
+    "콘텐츠와 도구"
+  ],
+  "type": "registry:component"
+}

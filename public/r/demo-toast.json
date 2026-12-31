@@ -3,206 +3,36 @@
   "name": "demo-toast",
   "title": "Toast",
   "author": "smlee98 <https://smlee.info>",
+  "description": "막 끝난 작업을 확인하고 되돌려요.",
   "dependencies": [],
   "registryDependencies": [
-    "https://smlee.info/r/sml-toast.json",
-    "https://smlee.info/r/sonner.json"
+    "https://smlee.info/r/smlee-button.json",
+    "https://smlee.info/r/smlee-primitives.json",
+    "https://smlee.info/r/smlee-toast.json",
+    "https://smlee.info/r/smlee-tokens.json"
   ],
   "files": [
     {
-      "path": "src/features/system/examples/toast.tsx",
-      "content": "\"use client\"\n\nimport { SaveNotice } from \"@/components/sml/toast\"\n\nexport default function Example({\n  position = \"bottom-center\",\n  ...props\n}: Omit<NonNullable<React.ComponentProps<typeof SaveNotice>>, \"initial\"> = {}) {\n  return <SaveNotice {...props} position={position} />\n}\n",
-      "type": "registry:component",
-      "target": "@components/examples/toast.tsx"
+      "path": "src/registry/transformed/smlee/demo-toast.tsx",
+      "content": "\"use client\"\n\nimport type { ComponentType } from \"react\"\n\nimport Example from \"@/features/smlee/examples/toast\"\nimport { ReduceMotion } from \"@/features/smlee/primitives\"\n\nimport \"@/features/smlee/foundations/base.css\"\n\nconst Sample: ComponentType<{ sample: string }> = Example\ntype Appearance = {\n  mode?: \"light\" | \"dark\"\n  accent?: \"blue\" | \"ocean\" | \"indigo\"\n  motion?: \"full\" | \"reduce\"\n}\nexport default function Demo({ mode, accent, motion }: Appearance = {}) {\n  return (\n    <ReduceMotion.Provider value={motion === \"reduce\"}>\n      <div\n        data-smlee\n        data-mode={mode}\n        data-accent={accent}\n        data-motion={motion}\n        style={{ containerType: \"inline-size\" }}\n      >\n        <Sample sample=\"toast\" />\n      </div>\n    </ReduceMotion.Provider>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/demos/toast.tsx"
+    },
+    {
+      "path": "src/features/smlee/examples/toast.tsx",
+      "content": "\"use client\"\n\nimport { useState } from \"react\"\n\nimport { ActionButton } from \"@/features/smlee/components/button\"\nimport { Toast } from \"@/features/smlee/components/toast\"\n\nexport default function Example({\n  sample,\n  effect,\n}: {\n  sample: string\n  effect?: string\n}) {\n  const [archived, set] = useState<string[]>([]),\n    [alerts, notify] = useState<string[]>([])\n  function undo(name: string) {\n    notify((list) => list.filter((item) => item !== name))\n    set((a) => a.filter((x) => x !== name))\n  }\n  return (\n    <div className=\"smlee-stack\">\n      {[\"발표 원고\", \"회의록\"].map((name) => (\n        <div className=\"smlee-row\" key={name}>\n          <span style={{ flex: 1 }}>{name}</span>\n          <ActionButton\n            variant=\"secondary\"\n            onClick={() => {\n              if (archived.includes(name)) undo(name)\n              else {\n                set((a) => [...a, name])\n                notify((a) => [...a.filter((x) => x !== name), name])\n              }\n            }}\n          >\n            {archived.includes(name) ? \"복원\" : \"보관\"}\n          </ActionButton>\n        </div>\n      ))}\n      {alerts.map((name) => (\n        <Toast\n          key={name}\n          id={name}\n          message={name + (name === \"회의록\" ? \"을\" : \"를\") + \" 보관했어요.\"}\n          variant={\n            sample === \"check-result\" && effect !== \"CheckPop\"\n              ? \"result\"\n              : \"check\"\n          }\n          onDismiss={() => notify((a) => a.filter((x) => x !== name))}\n          onUndo={async () => undo(name)}\n        />\n      ))}\n    </div>\n  )\n}\n",
+      "type": "registry:file",
+      "target": "@features/smlee/examples/toast.tsx"
     }
   ],
   "meta": {
-    "usage": [
-      {
-        "path": "@/components/sml/toast",
-        "name": "SaveNotice",
-        "props": [
-          "position"
-        ]
-      },
-      {
-        "path": "@/components/ui/lab-feedback",
-        "name": "CheckResult",
-        "props": [
-          "variant",
-          "key"
-        ]
-      },
-      {
-        "path": "@/components/sml/button",
-        "name": "Button",
-        "props": [
-          "variant",
-          "loading",
-          "onClick",
-          "className"
-        ]
-      },
-      {
-        "path": "@/components/ui/lab-feedback",
-        "name": "LoadingDots",
-        "props": [
-          "className"
-        ]
-      }
-    ],
-    "implementation": "sml-toast",
-    "api": [
-      {
-        "name": "SaveNotice",
-        "path": "@/components/sml/toast",
-        "fields": [
-          {
-            "name": "position",
-            "type": "\"bottom-center\" | \"top-center\"",
-            "optional": true,
-            "defaultValue": "\"bottom-center\""
-          },
-          {
-            "name": "variant",
-            "type": "\"pop\" | \"ring\"",
-            "optional": true,
-            "defaultValue": "\"ring\""
-          },
-          {
-            "name": "initial",
-            "type": "\"save\" | \"check\"",
-            "optional": true,
-            "defaultValue": "\"save\""
-          }
-        ]
-      },
-      {
-        "name": "CheckResult",
-        "path": "@/components/ui/lab-feedback",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"pop\" | \"ring\"",
-            "optional": true,
-            "defaultValue": "\"pop\""
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "Button",
-        "path": "@/components/sml/button",
-        "fields": [
-          {
-            "name": "variant",
-            "type": "\"link\" | \"default\" | \"secondary\" | \"tertiary\" | \"outline\" | \"ghost\" | \"destructive\" | \"destructive-soft\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "size",
-            "type": "\"default\" | \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null",
-            "optional": true,
-            "defaultValue": "\"default\""
-          },
-          {
-            "name": "loading",
-            "type": "boolean | null",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "asChild",
-            "type": "boolean",
-            "optional": true,
-            "defaultValue": "false"
-          },
-          {
-            "name": "style",
-            "type": "React.CSSProperties",
-            "optional": true
-          },
-          {
-            "name": "onFocus",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onBlur",
-            "type": "React.FocusEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onKeyDown",
-            "type": "React.KeyboardEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerDown",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "onPointerCancel",
-            "type": "React.PointerEventHandler<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "ref",
-            "type": "React.Ref<HTMLButtonElement>",
-            "optional": true
-          },
-          {
-            "name": "disabled",
-            "type": "boolean",
-            "optional": true
-          },
-          {
-            "name": "type",
-            "type": "\"button\" | \"submit\" | \"reset\"",
-            "optional": true
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          },
-          {
-            "name": "children",
-            "type": "React.ReactNode",
-            "optional": true
-          },
-          {
-            "name": "onClick",
-            "type": "React.MouseEventHandler<HTMLButtonElement>",
-            "optional": true
-          }
-        ]
-      },
-      {
-        "name": "LoadingDots",
-        "path": "@/components/ui/lab-feedback",
-        "fields": [
-          {
-            "name": "size",
-            "type": "\"inline\" | \"display\"",
-            "optional": true,
-            "defaultValue": "\"inline\""
-          },
-          {
-            "name": "className",
-            "type": "string",
-            "optional": true
-          }
-        ]
-      }
-    ]
+    "owner": "toast",
+    "sample": "toast",
+    "installation": "Wanted Sans를 준비하고 @/features/smlee/foundations/base.css를 불러오세요. data-smlee가 있는 영역에서 사용해요."
   },
-  "docs": "공통 레이아웃에 @/components/ui/sonner의 <Toaster position=\"bottom-center\" />를 한 번만 넣으세요. 이미 Sonner를 쓰고 있다면 추가하지 않아도 돼요.",
+  "docs": "https://smlee.info/components/view/toast",
+  "categories": [
+    "오버레이와 피드백"
+  ],
   "type": "registry:block"
 }
