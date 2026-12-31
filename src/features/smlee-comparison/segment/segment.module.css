@@ -1,0 +1,183 @@
+.group {
+  --motion: on;
+  --position: var(--animated-position, var(--selected));
+  --lift: 0;
+  --stretch: 1;
+  --step: calc((100% - 8px) / var(--count));
+  position: relative;
+  display: flex;
+  width: 100%;
+  padding-inline: 4px;
+  min-height: 44px;
+  align-items: stretch;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.group::before {
+  content: "";
+  position: absolute;
+  inset: 2px 0;
+  border-radius: 999px;
+  background: var(--soft);
+}
+
+.item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1 0 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 3px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  letter-spacing: -0.3px;
+  cursor: pointer;
+}
+
+.item span {
+  --distance: max(
+    var(--index) - var(--position),
+    var(--position) - var(--index)
+  );
+  --near: max(0, 1 - var(--distance) * 1.7);
+  color: color-mix(
+    in srgb,
+    var(--muted),
+    var(--ink) calc(10% + var(--near) * 90%)
+  );
+  font-weight: calc(500 + var(--near) * 150);
+  scale: calc(1 + var(--near) * var(--lift) * 0.14);
+  pointer-events: none;
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.group[data-pointer] .item:focus-visible {
+  outline: none;
+}
+
+.group[aria-disabled] {
+  opacity: 0.5;
+}
+
+.item:disabled {
+  cursor: not-allowed;
+}
+
+.thumb {
+  position: absolute;
+  top: 50%;
+  left: calc(4px + var(--step) * (var(--position) + 0.5));
+  width: calc(var(--step) * (1 + var(--lift) * 0.15) * var(--stretch));
+  height: calc(
+    (100% - 10px) * (1 + var(--lift) * 0.34) * (1 - (var(--stretch) - 1) * 0.5)
+  );
+  translate: -50% -50%;
+  border-radius: 999px;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--paper) 92%, var(--ink));
+  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+}
+
+.thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  @media (forced-colors: none) {
+    @media not all and (prefers-reduced-transparency: reduce) {
+      :where([data-contrast="false"]) .thumb {
+        background: color-mix(
+          in srgb,
+          var(--paper) calc(100% - var(--lift) * 100%),
+          transparent
+        );
+      }
+
+      :where([data-contrast="false"]) .thumb::after {
+        opacity: var(--lift);
+        background:
+          linear-gradient(
+            180deg,
+            rgb(255 255 255 / 24%),
+            transparent 52%,
+            rgb(255 255 255 / 15%)
+          ),
+          color-mix(in srgb, var(--paper) 68%, transparent);
+        backdrop-filter: blur(0.4px) saturate(1.8) brightness(1.06);
+        box-shadow:
+          inset 0 1.5px 1px rgb(255 255 255 / 95%),
+          inset 0 -1px 1px rgb(255 255 255 / 85%),
+          inset 0 2px 4px rgb(40 55 80 / 17%),
+          inset 0 0 0 1px color-mix(in srgb, var(--ink) 15%, transparent),
+          0 6px 18px rgb(0 0 0 / 12%);
+      }
+    }
+  }
+}
+
+:where([data-motion-off="true"]) .group {
+  --motion: off;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group {
+    --motion: off;
+  }
+}
+
+:where([data-contrast="true"]) .thumb {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :where([data-contrast="false"]) .thumb {
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+}
+
+@media (forced-colors: active) {
+  .group::before {
+    border: 1px solid ButtonText;
+  }
+
+  .thumb {
+    forced-color-adjust: none;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .thumb::after {
+    border: 2px dashed ButtonText;
+    opacity: max(
+      var(--lift),
+      var(--selected) - var(--position),
+      var(--position) - var(--selected)
+    );
+  }
+
+  .item[aria-checked="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .item[aria-checked="true"] span {
+    color: HighlightText;
+  }
+}
