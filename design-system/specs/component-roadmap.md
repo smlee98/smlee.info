@@ -1,0 +1,44 @@
+# 컴포넌트 그룹별 설계와 진행 현황
+
+[설계 목록](./README.md) · [전체 단계와 승인 조건](../../renewal.md)
+
+현재 2단계에서는 [컴포넌트 목록](/components)에서 미리보기를 조작하고, 상세 화면에서 사용 예시와 코드를 확인해요. **기본 조작부터 피드백까지 다섯 그룹의 화면 23개를 확인했어요.**
+
+전체 69개 중 46개 화면이 남았어요. 여러 줄 입력인 `text-area`는 기존 `input`의 하위 예시예요. 한 줄 입력과 편집 방식이 달라 별도 화면으로 분리했어요. Link는 Button 상세의 링크 예시로 함께 살펴봐요. 현재 **23개 화면**을 볼 수 있고, 전체 계획은 **69개 컴포넌트, 69개 화면**이에요.
+
+## 그룹별로 확인해요
+
+`/components?q=피드백`처럼 검색창에 그룹 이름을 그대로 입력하면 그 그룹의 미리보기만 볼 수 있어요. [피드백 그룹 6개 보기](/components?q=피드백)
+
+같은 그룹에 속한 항목을 한 번에 살펴봐요. 각 컴포넌트마다 목록의 미리보기, 상세 예시와 명세를 준비하고 키보드·터치, 좁은 화면, 밝은 화면과 어두운 화면에서 검수해요. 그룹별로 피드백을 반영한 뒤 다음 그룹으로 넘어가요.
+
+- **입력**에서는 [한 줄 입력](./components/input.md), [여러 줄 입력](./components/text-area.md), [선택 목록](./components/select.md), [인증번호 입력](./components/input-otp.md)을 확인했어요. 네 자리 인증번호는 좁은 화면에서도 각 칸이 정사각형을 유지해요.
+- **탐색**에서는 [탭](./components/tabs.md), [하단 탭](./components/bottom-tab.md), [경로 표시](./components/breadcrumbs.md), [페이지 이동](./components/pagination.md), [단계 표시](./components/stepper.md), [아코디언](./components/accordion.md), [명령 메뉴](./components/command.md)를 확인했어요.
+- **피드백**에서는 [토스트](./components/toast.md), [알림](./components/alert.md), [진행률](./components/progress-bar.md), [측정값](./components/meter.md), [스켈레톤](./components/skeleton.md), [빈 상태](./components/empty-state.md)를 확인했어요.
+- 다음은 **오버레이** 그룹이에요. 모달, 시트, 드롭다운, 팝오버, 툴팁을 함께 살펴볼 예정이에요.
+
+## 13개 그룹
+
+기존 69개 항목은 그대로 다뤄요. `text-area`는 따로 열고 `link`는 `button` 안에서 확인해요.
+
+| 순서 | 그룹          | 상세 화면 주소의 마지막 부분                                                                                                              | 화면 수 | 상태      |
+| ---- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------: | --------- |
+| 01   | 기본 조작     | `button` · `switch` · `slider`                                                                                                            |       3 | 확인 완료 |
+| 02   | 선택          | `checkbox` · `radio-group` · `segment`                                                                                                    |       3 | 확인 완료 |
+| 03   | 입력          | `input` · `text-area` · `select` · `input-otp`                                                                                            |       4 | 확인 완료 |
+| 04   | 탐색          | `tabs` · `bottom-tab` · `breadcrumbs` · `pagination` · `stepper` · `accordion` · `command`                                                |       7 | 확인 완료 |
+| 05   | 피드백        | `toast` · `alert` · `progress-bar` · `meter` · `skeleton` · `empty-state`                                                                 |       6 | 확인 완료 |
+| 06   | 오버레이      | `modal` · `sheet` · `dropdown` · `popover` · `tooltip`                                                                                    |       5 | 예정      |
+| 07   | 정보 표현     | `avatar` · `badge` · `card` · `list-view` · `timeline` · `carousel` · `file-tree`                                                         |       7 | 제안      |
+| 08   | 도구와 반응   | `toggle-button` · `emoji-reaction-button` · `rating` · `toolbar` · `resizable`                                                            |       5 | 제안      |
+| 09   | 폼과 편집     | `fieldset` · `search-field` · `number-field` · `list-box` · `combo-box` · `tag-group` · `drop-zone` · `color-picker` · `rich-text-editor` |       9 | 제안      |
+| 10   | 날짜와 시간   | `calendar` · `date-picker` · `time-field`                                                                                                 |       3 | 제안      |
+| 11   | 숫자와 표     | `number-value` · `kpi` · `table` · `data-grid`                                                                                            |       4 | 제안      |
+| 12   | 차트와 지도   | `line-chart` · `bar-chart` · `pie-chart` · `radar-chart` · `github-contributions` · `map`                                                 |       6 | 제안      |
+| 13   | 대화와 미디어 | `chat-message` · `markdown` · `streaming-text` · `prompt-input` · `agent-progress` · `speech-input` · `audio-player`                      |       7 | 제안      |
+
+## 컴포넌트 설계 이후
+
+1. 블록 39개와 조합 화면 7개에서 어떤 컴포넌트를 함께 쓰는지 정리해요. 첫 입력부터 결과까지의 흐름, 오류에서 돌아오는 방법, 뒤로 가기와 초점 복원도 설계해요.
+2. 전체 명세와 설치·교체 계획을 대조해 누락된 항목과 위험을 정리해요. 구현 범위를 검토하고 승인을 받은 뒤 3단계로 넘어가요.
+3. 승인한 범위의 컴포넌트와 설치본을 구현하고 실제 사용처에서 동작을 검수해요. 각 그룹에서 정한 기준을 실제 사용처와 대조해 `/foundation`의 15개 주제를 보강해요.

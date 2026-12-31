@@ -29,9 +29,10 @@
 | ---------------------------------------- | -------------------------------------------------------------------- |
 | `src/app/`                               | 화면과 공개 라우트                                                   |
 | `src/features/`                          | 프로필과 경력, 블로그와 MDX 원본, PDF, 컴포넌트 갤러리와 디자인 기준 |
-| `src/components/`                        | 사이트 공용 화면과 UI 원본, SML 컴포넌트                             |
+| `src/components/`                        | 사이트 공용 화면과 UI 원본                                           |
+| `src/features/smlee/`                    | SMLEE의 컴포넌트, 블록, 디자인 기준과 예제                           |
 | `src/registry/`, `src/scripts/`          | 공개 컴포넌트와 설치용 레지스트리 생성 도구                          |
-| [디자인 시스템](design-system/README.md) | 디자인 기준과 브라우저 검수 방법                                     |
+| [디자인 시스템](DESIGN.md)               | 디자인 기준과 브라우저 검수 방법                                     |
 | [브랜드 필름](apps/brand-film/README.md) | V5 영상 제작과 홈 재생 검수                                          |
 
 `registry.json`, `public/r/`, `src/registry/__index__.tsx`, `src/registry/transformed/`는 `yarn registry:build`로 갱신해요. 홈페이지에서 재생하는 영상은 `public/brand-film/v5/`에 있어요.

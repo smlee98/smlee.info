@@ -1,75 +1,101 @@
-# Design
+# SMLEE 디자인 시스템
 
-## Source of truth
+## 디자인 기준
 
-상태: 적용 중 · 2026-12-24 · 범위: `/components`, 컴포넌트·블록 상세, `/foundations`, 설치되는 공통 UI.
+`/foundation`에서 그림과 제목을 골라 색상, 글자, 모션 등 15개 주제의 예시를 직접 조작해요. 디자인 토큰 문서에서는 26개 예시를 검색하고 이름과 값을 복사할 수 있어요.
 
-[검수 목록](design-system/docs/components/REFERENCE.md)은 구성 범위와 공식 문서, [적용 보고서](design-system/docs/components/SHOWCASE.md)는 구현 범위와 검증 기록이다. 실제 수치는 [제품 토큰](src/styles/primitives.css)과 [쇼케이스 스타일](src/styles/system.css)에서 관리한다.
+디자인 기준 초안에 피드백 그룹까지 확인한 값을 반영했어요. 색상 문서에서 버튼의 Fill과 Weak를 비교하고, 피드백 문서에서 북마크 삭제를 취소하거나 예약 대기를 신청해 보세요. [주제별 문서와 확인 방법](./design-system/specs/foundations.md)
 
-## Brand
+## 컴포넌트 메뉴
 
-**작은 행동의 결과가 보이는 컴포넌트 전시.** 첫 화면에서 읽을 것은 사용법이 아니라 ‘변경사항 저장’이다. 빈 면, 균형 잡힌 글자, 필요한 곳에만 쓰는 파랑으로 행동을 드러낸다. 프레임은 움직이지 않는다.
+`/components`에서 기본 조작, 선택, 입력, 탐색, 피드백 다섯 그룹의 미리보기 23개를 직접 조작해요. 각 카드에는 영어 이름을 쓰고 다음 줄에 쓰임을 한글 한 문장으로 설명해요. 설명은 한 줄에 들어가도록 짧게 써요. 한글 이름이나 ‘음량’, ‘단일 선택’, ‘인증번호’, ‘현재 위치’ 같은 표현으로 검색할 수 있어요. 이름이나 설명을 누르면 상세 문서가 열려요.
 
-## Product goals
+피드백 그룹까지 전체 69개 중 23개 화면을 확인했어요. 다음은 오버레이 그룹 5개예요. Textarea는 별도 화면으로 구성하고 Link는 Button에 합쳐 전체 계획은 69개 화면이에요. [그룹별 진행 현황](./design-system/specs/component-roadmap.md)
 
-목록에서 직접 조작하고, 같은 종류를 비교한 뒤, 상세에서 코드를 가져간다. 갤러리를 떠난 뒤에도 같은 컴포넌트는 같은 방식으로 반응해야 한다.
+| 경로                            | 살펴볼 내용                                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `/components/view/button`       | Fill과 Weak에 다섯 가지 색상을 적용한 열 가지 조합을 비교해요. 버튼을 누르면 쓰임을 볼 수 있어요. |
+| `/components/view/switch`       | 설정 이름을 누르거나 손잡이를 끌어 알림음과 진동을 바꿔요.                                        |
+| `/components/view/slider`       | 음량을 1%, 5%, 10%씩 조절하고 설정 이름 옆에서 현재 값을 확인해요.                                |
+| `/components/view/checkbox`     | 알림 채널을 하나씩 고르고 ‘전체 선택’의 가로선과 체크 표시를 비교해요.                            |
+| `/components/view/radio-group`  | 배송 방법을 하나만 고르고 배송 기간과 비용을 비교해요.                                            |
+| `/components/view/segment`      | 독서 상태를 바꾸면 같은 목록에서 해당하는 책만 보여요.                                            |
+| `/components/view/input`        | 한 줄로 입력하고 지우기 버튼과 입력값 안내를 확인해요.                                            |
+| `/components/view/text-area`    | 여러 줄로 작성하며 글자 수 제한과 읽기 전용 상태를 살펴봐요.                                      |
+| `/components/view/select`       | 항목을 선택하고 다음 선택지가 달라지는 과정을 확인해요.                                           |
+| `/components/view/input-otp`    | 예시 숫자를 입력하거나 붙여넣어 자리 수와 오류 안내를 확인해요.                                   |
+| `/components/view/tabs`         | 밑줄형과 채움형 탭을 비교하고 방향키로 내용을 바꿔요.                                             |
+| `/components/view/bottom-tab`   | 아이콘을 누르거나 선택 표시를 끌어 주요 화면을 바꿔요.                                            |
+| `/components/view/breadcrumbs`  | 현재 위치를 확인하고 말줄임표로 숨은 경로를 펼쳐요.                                               |
+| `/components/view/pagination`   | 원하는 페이지를 열고 처음과 마지막에 쓸 수 있는 버튼을 비교해요.                                  |
+| `/components/view/stepper`      | 진행 중인 단계를 확인하고 이전에 작성한 내용을 수정해요.                                          |
+| `/components/view/button#link`  | 버튼과 링크의 쓰임을 비교해요.                                                                    |
+| `/components/view/accordion`    | 제목을 눌러 내용을 열고 닫거나 여러 항목을 함께 펼쳐요.                                           |
+| `/components/view/command`      | 검색어로 명령을 찾고 방향키와 Enter로 실행해요.                                                   |
+| `/components/view/toast`        | 작업 결과를 확인하고 실행을 취소해요.                                                             |
+| `/components/view/alert`        | 안내를 읽고 다음 행동을 선택해요.                                                                 |
+| `/components/view/progress-bar` | 작업의 진행률과 완료 상태를 확인해요.                                                             |
+| `/components/view/meter`        | 남은 용량과 한도를 넘은 값을 살펴봐요.                                                            |
+| `/components/view/skeleton`     | 불러오기 전후의 이미지와 글 위치를 비교해요.                                                      |
+| `/components/view/empty-state`  | 빈 목록에 글을 담고 검색어나 조건을 지워요.                                                       |
+| `/block-preview/booking`        | 독립 미리보기에서 예약 가능 시간과 마감된 시간을 확인해요.                                        |
 
-## Personas and jobs
+이전 주소 `/components/link`와 `/components/view/link`는 `/components/view/button#link`로 이동해요. `/components/checkbox`처럼 항목 이름을 바로 붙인 주소는 각각의 상세 문서로 이동해요. `/components/textarea`와 `/components/view/textarea`는 `/components/view/text-area`로 이동해요. 기존 블록과 나머지 등록된 메뉴 주소는 목록으로 임시 이동해요(HTTP 307).
 
-- 처음 방문한 사람은 ‘보관 → 되돌리기’처럼 짧은 장면으로 결과를 이해한다.
-- 디자이너는 색상, 입력 상태, 움직임을 비교한다. 설정을 열어도 예제의 자리가 바뀌지 않는다.
-- 개발자는 영문 이름으로 찾아 실제 컴포넌트와 예제의 차이를 확인하고 설치한다.
+## 프로젝트에서 쓰기
 
-## Information architecture
+`yarn dev`로 프로젝트를 실행해요.
 
-[전시 유형](src/features/system/data/showcase.ts)은 컴포넌트 → 블록 → 템플릿 순으로 확장한다. 개별 UI의 상태·키보드 조작·반응형·설치 예제를 검증한 뒤, 하나의 과업을 해결하는 블록을 만들고 여러 블록을 연결해 화면 템플릿을 만든다. 준비 중인 탭은 비활성화하고 직접 주소에서 미리 볼 수 있다. 공개할 때는 해당 항목의 `ready`만 바꾼다.
+### shadcn/ui 원본을 복사하는 규칙
 
-인터랙션을 별도 탭에 반복하지 않는다. 단독으로 쓰는 동작은 컴포넌트로, 같은 기능의 변형은 관련 예제로 연결한다.
+1. 먼저 `src/components/ui`와 `src/components/base/ui`에서 대응하는 shadcn/ui 원본을 찾아요. 원본과 외부 라이브러리는 수정하거나 삭제하지 않아요.
+2. 대응하는 원본 파일을 작업 폴더로 그대로 복사해요. 사본 안에서 구조와 접근성 동작을 유지하면서 디자인 토큰, 상태, 공개 속성과 동작을 조정해요. 여러 화면에서 같은 사본을 쓰면 공통 요소로 두고 가져와요.
+3. 모든 공개 컴포넌트는 사본인 `source.tsx` 안에 구현해요. `index.ts`가 여기서 공개 함수를 직접 내보내요. 대응하는 전용 원본이 없으면 가장 가까운 원본을 복사해 확장해요. 보조 요소도 설치된 원본 사본을 사용해요.
+4. 블록과 조합 화면은 `@/features/smlee/components`의 공개 컴포넌트만 조합해요. 배치와 데이터, 화면의 상태와 이벤트를 연결해요. 폼이나 제목 같은 의미 구조와 아이콘은 블록에 둘 수 있어요. 새로운 컨트롤이나 표현이 필요하면 먼저 컴포넌트 사본에 옵션을 추가해요.
 
-컴포넌트 탭에서 필터가 없을 때 저장·알림·하단 탐색·수량·완료 표시·일자별 추이를 먼저 보여준다. 같은 항목을 아래에 반복하지 않는다. 홈에서는 별도로 선정한 6개만 보여주되 같은 목록과 미리보기 프레임을 공유한다. 홈의 체험 상태는 상세 페이지의 설정과 분리한다. 검색·분류에서는 원래 그룹으로 복귀한다. 한국어 캡션과 영문 이름을 한 쌍으로 두고, 소스·설치 안내는 상세로 보낸다. 등급이나 구현 출처로 나누지 않는다.
+예를 들어 `src/components/ui/button.tsx`를 복사한 `src/features/smlee/components/button/source.tsx`에서 `Button`과 `ActionButton`을 제공해요. 예약 블록은 날짜를 고를 때 `Calendar`를, 예약을 확정할 때 `Button`을 사용해요.
 
-## Design principles
+각 사본의 첫 줄에서 원본 경로를 확인할 수 있어요. `src/scripts/ui-integrity.test.ts`는 설치된 원본의 변경을, `src/scripts/smlee-registry.test.ts`는 컴포넌트 내보내기와 블록의 의존성, 배포 파일의 일치를 확인해요.
 
-- 조작 전, 누르는 중, 놓은 뒤를 나눠 본다. 전시 면보다 예제가 먼저 보여야 한다.
-- [Apple의 인터랙션 강연](https://developer.apple.com/videos/play/wwdc2018/803/)을 참고해 도중에 반대로 입력해도 현재 위치에서 방향을 바꾸도록 한다. 히트 영역은 움직이지 않는다.
-- [토스의 디자인 시스템](https://toss.tech/article/toss-design-system)과 [인터랙션 디자인](https://toss.tech/article/1st_interaction_designer)을 참고해 화면 장식보다 입력과 결과 사이의 관계를 먼저 설계한다.
-- [HeroUI](https://heroui.com/en/docs/react/components)는 기능 범위와 분류의 참고점이다. 프로젝트의 shadcn/ui 조합 방식과 Radix의 키보드 조작을 유지한다.
-- [assistant-ui](https://www.assistant-ui.com/elements)는 [AI 그룹](design-system/docs/components/intelligence.md)의 대화 흐름과 정보 배치를 참고한다. 입력과 본문을 먼저 보여 주고, 진행 과정과 출처는 필요할 때 펼친다. 색·타이포그래피·모션은 다른 그룹과 같은 제품 토큰을 쓴다.
+홈과 블로그를 포함한 사이트의 공통 레이아웃은 최대 너비 72rem을 써요. 컴포넌트 메뉴는 사이트의 밝은 화면과 어두운 화면 설정을 따라요. Wanted Sans 단일 글꼴 규칙은 SMLEE 컴포넌트와 디자인 기준에 적용해요.
 
-## Visual language
+`src/features/smlee` 안에서 다음 역할을 나눠요.
 
-밝은 면에는 가는 경계, 떠 있는 면에만 거리감이 보이는 그림자를 준다. 기본 컨트롤 40px, 조밀한 도구 32px, 큰 행동 56px을 출발점으로 삼고 문맥에 맞게 조정한다. 곡률은 컨트롤 12px, 표면 18px, 떠 있는 패널 20px이다. 파랑 선택 표시는 #0084FF, 밝은 테마의 흰 글자용 채움은 #0666CF로 분리한다. 오류·성공·데이터의 의미색은 팔레트로 덮지 않는다.
+- `foundations/tokens.json`에서 기존 컴포넌트에 쓰는 원색, 역할, 수치와 사용 기준을 관리해요. `yarn tsx src/scripts/smlee-tokens.mts`로 CSS 변수를 갱신해요.
+- `foundations/base.css`는 `data-smlee` 영역에 적용해요. 프로젝트에서 제공하는 Wanted Sans를 본문, 숫자, 코드에 함께 써요. 외부 프로젝트에서는 Wanted Sans를 불러오고 `--font-wanted-sans`로 연결해요.
+- `primitives`가 드래그, 초점 복귀, 동작 줄이기와 상태 알림을 제공해요.
+- `components`와 `blocks`의 각 폴더에서 `index.ts`로 공개하는 컴포넌트와 타입을 확인할 수 있어요. `props.ts`는 입력과 콜백을 정의해요. 컴포넌트는 `source.tsx`, 블록은 `view.tsx`를 읽으면 돼요. `style.css`는 같은 폴더의 스타일을 담아요.
+- `screens`는 블록을 하나의 업무 흐름으로 연결해요. `examples`에서 전달하는 예시 데이터와 응답은 실제 계정이나 결제, 예약을 변경하지 않아요. 서비스에 연결할 때는 호스트가 데이터를 제공하고 성공과 실패를 콜백으로 알려 줘요.
+- `catalog`에는 기존 항목과 경로, 사용 기준이 있어요. `docs`는 독립 블록 미리보기를 지원해요.
 
-## Components
+```tsx
+import { Button } from "@/features/smlee/components/button"
 
-제품은 `src/components/ui`, 시연 상태와 예시는 `src/features/system/examples`, 목록과 배치는 `gallery.tsx`와 `groups.ts`가 소유한다. 정적 요소는 읽을 문맥을 제공하고, 선택은 바뀐 위치를 보여주며, 요청은 실제 완료와 실패를 구분한다.
+import "@/features/smlee/foundations/base.css"
 
-컴포넌트 목록은 테두리 없는 중립색 배경에 예제를 가로·세로 중앙 정렬한다. 같은 행은 가장 큰 예제에 맞춰 미리보기 높이와 제목 시작선을 공유한다. 차트·표·대화에 필요한 높이는 다른 행에 적용하지 않는다.
+export function ExportAction({ save }: { save: () => Promise<void> }) {
+  return (
+    <div data-smlee="" data-mode="light">
+      <Button label="사진 저장" onPress={save} />
+    </div>
+  )
+}
+```
 
-## Accessibility
+이 예제는 클라이언트 컴포넌트에서 사용해요. `data-mode`로 밝은 화면과 어두운 화면을 지정해요. `data-motion="reduce"` 또는 기기의 동작 줄이기 설정을 적용하면 움직임이 없어도 결과를 확인할 수 있어요.
 
-탭 이동만으로도 설정과 상세에 접근하게 한다. 키보드 초점은 남기고 숨은 입력과 보이는 슬롯의 중복 외곽선은 피한다. 닫힌 패널은 초점을 돌려준다. 색이나 애니메이션 없이도 상태를 읽을 수 있어야 한다. 시스템과 페이지의 모션 감소 설정, 좁은 폭, 포털의 테마를 함께 검증한다.
+## 설치와 확인
 
-## Responsive behavior
+상세 문서의 **코드 보기**에서 현재 설정을 반영한 프로젝트 예제를 복사할 수 있어요. 예제는 `src/features/smlee-comparison`의 비교용 사본을 사용해요. 새 컴포넌트의 구현과 설치 안내는 전체 명세 검토와 승인 이후에 진행해요.
 
-전시 영역 폭 968px 이상은 3열, 624px 이상은 2열, 나머지는 1열이다. 넓은 예제는 여유가 있을 때 두 칸을 쓴다. 터치에서는 호버에만 의존하지 않는다. 표 안의 가로 스크롤과 페이지 전체의 넘침은 구분한다.
+기존 설치용 소스는 `src/features/smlee`에, 배포 파일은 `public/r`에 보관해요.
 
-## Interaction states
+재사용할 항목을 변경했다면 `yarn registry:build`로 생성물을 갱신하고 `yarn registry:validate`로 의존 관계와 형식을 확인해요. `yarn check-types`, `yarn lint`, `yarn test:run`으로 타입, 코드 규칙, 토큰의 명도 대비, 공개 경로와 설치 파일을 검사해요.
 
-- 누름은 95ms, 복귀는 190ms가 기본이다. 면과 내용만 줄이고 일반 버튼은 0.982, 작은 아이콘은 0.94를 기준으로 한다. 밖에서 놓으면 실행하지 않는다.
-- 스위치는 손잡이, 탭은 선택선, 체크박스는 체크 경로만 반응한다. 최초 표시나 외부 값 동기화를 사용자 입력처럼 강조하지 않는다.
-- 작은 패널은 실제 배치 기준점에서 열고 170ms 진입과 100ms 종료를 기준으로 한다. 시트는 공간 전체의 이동을 보여준다.
-- 저장·삭제처럼 한 번만 확인하면 되는 결과는 실행을 마친 예제에서 하단 중앙 Toast로 알려요. 선택값·진행률·오류와 되돌리기는 그 자리에 남기고, 완료 상태 자체가 시연인 경우 같은 결과를 다시 알리지 않아요.
-- 저장은 중복 입력을 바로 막되 빠른 응답에 로더를 강제로 보여주지 않는다. 실패하면 입력을 보존한다. 재생과 반복은 사용자가 시작하고 중지할 수 있게 한다.
+브라우저에서는 다음 흐름을 확인해요.
 
-## Content voice
-
-행동은 ‘보관’, 결과는 ‘저장했어요’, 실패는 원인과 다음 행동을 가까이 둔다. 캡션은 사용자가 실제로 바꿀 대상을 가리킨다. 정적 요소에 조작을 암시하는 문구를 쓰지 않는다.
-
-## Implementation constraints
-
-공통 스타일은 설치 결과에도 포함한다. 전시 배경·배치·고정 검색·가상 응답은 제품 코드에 넣지 않는다. 예제마다 지연 로딩 경계를 유지하고, 레퍼런스 캡처는 배포하지 않는다. 등록과 검수는 [적용 보고서](design-system/docs/components/SHOWCASE.md)를 따른다.
-
-## Open questions
-
-실기기 터치와 화면 읽기 조합, 배포 환경의 초기 번들 비용은 별도 확인 대상이다. 개발 서버의 측정값으로 대체하지 않는다.
+1. 검색창에서 한글과 영문으로 찾아보고 상세 화면에서 돌아왔을 때 검색어가 남는지 확인해요.
+2. 키보드로 조작한 뒤 버튼은 ‘비활성’을 선택하고, 스위치는 ‘알림 받기’를 꺼요. 슬라이더는 ‘음소거’를 켜요. 각 예시에서 입력이 막히는지 확인해요.
+3. 좁은 화면과 넓은 화면, 밝은 테마와 어두운 테마에서 긴 문장과 숫자, 입력 오류가 읽히는지 확인해요.
+4. 옵션을 바꾸고 ‘코드 보기’에서 화면에 표시된 예제와 복사한 코드를 비교해요.
+5. 체크박스와 라디오의 항목 이름을 연달아 눌러도 글자가 선택되지 않는지 확인해요. 설명 본문과 예제 코드는 드래그해 복사할 수 있어요.
