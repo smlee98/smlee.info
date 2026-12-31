@@ -1,0 +1,163 @@
+.rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  --star-size: 26px;
+  --star-edge: color-mix(in srgb, var(--warning) 68%, var(--warning-text));
+  --star-empty: color-mix(in srgb, var(--muted) 55%, var(--control-track));
+}
+
+.group,
+.stars {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  justify-content: center;
+  align-items: center;
+}
+
+.star {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 48px;
+  min-width: 0;
+  height: 48px;
+}
+
+.star .mark {
+  position: absolute;
+}
+
+.item {
+  width: 50%;
+  min-width: 0;
+  height: 100%;
+  border-radius: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  user-select: none;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  scroll-margin-block: 96px;
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.mark {
+  display: block;
+  position: relative;
+  width: var(--star-size);
+  height: var(--star-size);
+  transition: transform 160ms ease-out;
+  pointer-events: none;
+}
+
+.mark svg {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.base {
+  fill: transparent;
+  stroke: var(--star-empty);
+}
+
+.outline {
+  fill: transparent;
+  stroke: var(--warning-text);
+}
+
+.fill {
+  fill: var(--warning);
+  stroke: var(--star-edge);
+}
+
+.star:has(.item:active) .mark {
+  transform: scale(0.94);
+}
+
+.result {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.result strong,
+.summary strong {
+  font-weight: 650;
+  font-size: 1rem;
+}
+
+.result span,
+.count {
+  color: color-mix(in srgb, var(--muted) 76%, var(--ink));
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.rating[data-compact="true"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 0;
+  --star-size: 24px;
+}
+
+.rating[data-compact="true"] .star {
+  width: 44px;
+  height: 44px;
+}
+
+.summary {
+  --star-size: 18px;
+  gap: 6px 10px;
+}
+
+.stars {
+  gap: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark {
+    transition: none;
+  }
+
+  .star:has(.item:active) .mark {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .fill {
+    fill: Highlight;
+    stroke: Highlight;
+    forced-color-adjust: none;
+  }
+  .base {
+    stroke: CanvasText;
+  }
+  .outline {
+    stroke: Highlight;
+  }
+  .item:focus-visible {
+    outline-color: Highlight;
+  }
+}
