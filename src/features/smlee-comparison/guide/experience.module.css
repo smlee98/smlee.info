@@ -86,7 +86,7 @@
   color: var(--muted);
 }
 .message[data-error="true"] {
-  color: var(--error);
+  color: var(--danger-text);
 }
 .message + button {
   max-width: 100%;
@@ -99,11 +99,4 @@
   .volume > button {
     border: 1px solid ButtonText;
   }
-}
-
-.inlineLink {
-  color: var(--guide-link);
-  font-weight: 550;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }

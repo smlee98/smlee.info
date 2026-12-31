@@ -1,37 +1,15 @@
 "use client"
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import type { Route } from "next"
 import Link from "next/link"
 import { ArrowLeft, ArrowRight, Menu, X } from "lucide-react"
 
+import { siteColorStyle } from "../color-tokens"
 import styles from "./guide.module.css"
-import { getPalette, roles } from "./palette"
 import { TopicArt } from "./topic-art"
 import { base, documents, topics, type DocumentId } from "./topics"
 
-const light = getPalette("light", false)
-const dark = getPalette("dark", false)
-const palette = {
-  ...Object.fromEntries(
-    roles.map(([key]) => [
-      "--" + key,
-      "light-dark(" + light[key] + ", " + dark[key] + ")",
-    ])
-  ),
-  "--guide-link":
-    "light-dark(" +
-    getPalette("light", true).primary +
-    ", " +
-    getPalette("dark", true).primary +
-    ")",
-} as CSSProperties
 type Document<T extends string> = {
   title: string
   href: Route<T>
@@ -177,7 +155,11 @@ export function DocumentShell<T extends string>({
   }
 
   return (
-    <div data-slot="layout-wide" className={styles.guide} style={palette}>
+    <div
+      data-slot="layout-wide"
+      className={styles.guide}
+      style={siteColorStyle}
+    >
       <aside className={styles.sidebar}>
         <Navigation<T> root={root} groups={groups} page={page} />
       </aside>

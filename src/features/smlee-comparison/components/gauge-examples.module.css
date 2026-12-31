@@ -34,12 +34,12 @@
 }
 
 .meter:has([data-state="over"]) .row:last-child {
-  color: light-dark(#c52838, #ff7884);
+  color: var(--danger-meter-text);
 }
 
 .meter:has([data-state="full"]) .row:last-child,
 .meter:has([data-state="warning"]) .row:last-child {
-  color: light-dark(#875900, #ffce4d);
+  color: var(--warning-meter-text);
 }
 
 @container (max-width: 16rem) {

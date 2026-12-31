@@ -1,21 +1,20 @@
 .track {
-  composes: danger from "./tones.module.css";
   position: relative;
   height: 12px;
   width: 100%;
   border-radius: 4px;
   overflow: clip;
-  background: light-dark(#d3d9e2, #495363);
+  background: var(--control-track);
   --bar: var(--primary);
 }
 
 .track[data-state="full"],
 .track[data-state="warning"] {
-  --bar: light-dark(#ffb800, #ffc533);
+  --bar: var(--warning);
 }
 
 .track[data-state="over"] {
-  --bar: var(--danger-fill);
+  --bar: var(--danger);
 }
 
 .fill {

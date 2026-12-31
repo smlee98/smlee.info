@@ -14,11 +14,11 @@
 }
 
 .surface [data-slot="switch"][data-sample] {
-  --fill: light-dark(#d3d9e2, #495363);
+  --fill: var(--control-track);
 }
 
 .surface [data-slot="slider"][data-sample] {
-  --track: light-dark(#d3d9e2, #495363);
+  --track: var(--control-track);
 }
 
 @media (prefers-contrast: more) {

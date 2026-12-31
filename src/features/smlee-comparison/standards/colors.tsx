@@ -8,7 +8,7 @@ const roles = [
   ["paper", "배경"],
   ["ink", "본문"],
   ["muted", "보조 글자"],
-  ["error", "오류"],
+  ["danger-text", "위험"],
   ["primary", "주요 동작"],
   ["on-primary", "버튼 글자"],
   ["soft", "선택 배경"],

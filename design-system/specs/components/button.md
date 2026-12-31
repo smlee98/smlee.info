@@ -15,7 +15,7 @@
 
 ## 상세 문서에서 비교하는 옵션
 
-`/components/view/button`에서는 스타일(`variant`)과 색상(`color`)을 조합해요. Fill(`fill`)과 Weak(`weak`)에 Primary(`primary`), Dark(`dark`), Success(`success`), Danger(`danger`), Light(`light`)를 각각 적용해요. Fill Primary는 기본형 A의 파랑을 써요. Dark는 짙은 회색, Success는 녹색, Danger는 빨간색으로 표시하고 Light는 파란 배경 위에 놓아요. Success는 승인이나 완료를 나타내는 색상이에요. Fill은 #008459에 흰 글자를 쓰고 Weak는 옅은 녹색 바탕에 진한 녹색 글자를 써요. 색상 `color="success"`와 처리 결과 `status="success"`는 각각 지정해요.
+`/components/view/button`에서는 스타일(`variant`)과 색상(`color`)을 조합해요. Fill(`fill`)과 Weak(`weak`)에 Primary(`primary`), Dark(`dark`), Success(`success`), Danger(`danger`), Light(`light`)를 각각 적용해요. Fill Primary는 기본형 A의 파랑을 써요. Dark는 짙은 회색, Success는 녹색, Danger는 빨간색으로 표시하고 Light는 파란 배경 위에 놓아요. 성공을 강조할 때는 Success를 써요. Fill은 #008459에 흰 글자를 쓰고 Weak는 옅은 녹색 바탕에 진한 녹색 글자를 써요. 색상 `color="success"`와 처리 결과 `status="success"`는 각각 지정해요.
 
 ‘기본’에서 버튼을 누르면 언제 쓰는지 알려줘요. ‘로딩’은 `loading`으로 버튼 너비를 유지하며 진행을 표시하고, ‘비활성’은 `disabled`로 입력을 막아요. [링크](./link.md)에서는 문서와 새 탭, 같은 페이지의 위치로 이동해요. 버튼 조합에서는 보조 동작에 Weak Dark, 주요 동작에 Fill Primary를 써요.
 

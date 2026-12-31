@@ -28,7 +28,7 @@ const examples: GuideToken[] = [
   {
     category: "글자",
     name: "body-size",
-    label: "본문 설명 크기",
+    label: "본문 글자 크기",
     base: "font-14",
     value: "14px",
   },
@@ -49,21 +49,21 @@ const examples: GuideToken[] = [
   {
     category: "간격과 형태",
     name: "button-height-sm",
-    label: "작은 버튼 면 높이",
+    label: "작은 버튼 높이",
     base: "size-36",
     value: "36px",
   },
   {
     category: "간격과 형태",
     name: "button-height-md",
-    label: "중간 버튼 면 높이",
+    label: "중간 버튼 높이",
     base: "size-44",
     value: "44px",
   },
   {
     category: "간격과 형태",
     name: "button-height",
-    label: "큰 버튼 면 높이",
+    label: "큰 버튼 높이",
     base: "size-56",
     value: "56px",
   },

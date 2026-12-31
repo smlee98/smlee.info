@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { curves, rhythms } from "../state"
-import { getGuideColors, getPalette, roles } from "./palette"
+import { getGuideColors, getPalette } from "./palette"
 import { getTokens, searchTokens } from "./token-data"
 
 describe("디자인 토큰", () => {
@@ -19,11 +19,34 @@ describe("디자인 토큰", () => {
         getGuideColors(theme, contrast).map(({ name }) => name)
       )
       const palette = getPalette(theme, contrast)
-      for (const [name] of roles) {
+      for (const [name, key] of Object.entries({
+        primary: "primary",
+        "on-primary": "on-primary",
+        background: "paper",
+        surface: "soft",
+        border: "rail",
+        text: "ink",
+        "text-secondary": "muted",
+        success: "success",
+        warning: "warning",
+        danger: "danger",
+      } as const)) {
         expect(colors.find((token) => token.name === name)?.value).toBe(
-          palette[name]
+          palette[key]
         )
       }
+      expect(colors.map((token) => token.name)).toEqual([
+        "primary",
+        "on-primary",
+        "background",
+        "surface",
+        "border",
+        "text",
+        "text-secondary",
+        "success",
+        "warning",
+        "danger",
+      ])
       expect(colors[0]).toMatchObject({ name: "primary", base, value })
       expect(colors[1].base).toBe(colors[2].base)
       expect(new Set(tokens.map((token) => token.name)).size).toBe(
@@ -54,12 +77,12 @@ describe("디자인 토큰", () => {
 
   const tokens = getTokens("light", false)
   it.each([
-    ["  주요   동작 ", ["primary"]],
+    ["  강조색 ", ["primary", "on-primary"]],
     ["--PRIMARY 색상", ["primary"]],
     ["blue-500", ["primary"]],
     ["#0084ff", ["primary"]],
     ["0084FF", ["primary"]],
-    ["white", ["on-primary", "paper"]],
+    ["white", ["on-primary", "background"]],
     ["모션 200ms", ["press-ms", "release-ms"]],
     ["간격 12px", ["button-gap"]],
     ["없는 토큰", []],

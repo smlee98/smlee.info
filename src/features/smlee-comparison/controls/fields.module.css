@@ -51,7 +51,7 @@
 
 .field[aria-invalid="true"],
 .otp:has([aria-invalid="true"]) .digit {
-  --edge: var(--error);
+  --edge: var(--danger-text);
 }
 
 .field:focus,
@@ -65,7 +65,7 @@
 
 .field[aria-invalid="true"]:focus,
 .otp:has([aria-invalid="true"]) .digit[data-active] {
-  --edge: var(--error);
+  --edge: var(--danger-text);
 }
 
 .trigger {
@@ -106,9 +106,9 @@
   max-height: var(--radix-select-content-available-height);
   overflow: hidden;
   border-radius: 14px;
-  border: 1px solid light-dark(#e6e9ef, #495363);
-  background: light-dark(#fff, #1c222b);
-  color: light-dark(#3b4453, #f1f3f7);
+  border: 1px solid var(--rail);
+  background: var(--paper);
+  color: var(--ink);
   font:
     500 1rem/1.5 var(--font-wanted-sans),
     sans-serif;
@@ -140,11 +140,11 @@
 }
 
 .item[data-highlighted] {
-  background: light-dark(#f1f3f7, #2f3742);
+  background: var(--soft);
 }
 
 .item[data-state="checked"] {
-  color: light-dark(#0056b3, #97ceff);
+  color: var(--guide-link);
   font-weight: 600;
 }
 
@@ -160,12 +160,12 @@
 .label {
   padding: 8px 12px;
   font-size: 0.875rem;
-  color: light-dark(#697383, #b4bcc7);
+  color: var(--muted);
 }
 
 .separator {
   height: 1px;
-  background: light-dark(#e6e9ef, #495363);
+  background: var(--rail);
 }
 
 .scroll {

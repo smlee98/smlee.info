@@ -13,14 +13,14 @@ const stylesByWeight = [
 ] as const
 
 const colors = [
+  ["primary", "Primary", "글을 발행할 때", "초안을 저장할 때"],
+  ["dark", "Dark", "변경한 설정을 적용할 때", "설정을 초기화할 때"],
   [
-    "primary",
-    "Primary",
-    "글을 저장하는 주요 동작에",
-    "초안을 임시 저장하는 보조 동작에",
+    "success",
+    "Success",
+    "결제 완료를 알리고 영수증 보기를 안내할 때",
+    "예약 완료 화면에서 내역 확인을 안내할 때",
   ],
-  ["dark", "Dark", "브랜드 색 없이 설정을 확인할 때", "선택을 미룰 때"],
-  ["success", "Success", "검토한 요청을 승인할 때", "승인 내역을 확인할 때"],
   ["danger", "Danger", "파일을 영구 삭제할 때", "목록에서 항목을 제거할 때"],
   [
     "light",
@@ -117,7 +117,7 @@ function Variants() {
                   disabled={disabled}
                   onClick={() =>
                     setHint(
-                      `${name} ${label}는 ${variant === "fill" ? strong : subtle} 써요.`
+                      `${name} ${label} · ${variant === "fill" ? strong : subtle} 써요.`
                     )
                   }
                 >

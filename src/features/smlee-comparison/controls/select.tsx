@@ -4,6 +4,7 @@ import * as React from "react"
 import { Check, ChevronDown, ChevronUp } from "lucide-react"
 import { Select as SelectPrimitive } from "radix-ui"
 
+import { siteColorStyle } from "../color-tokens"
 import styles from "./fields.module.css"
 import { cn } from "./utils"
 
@@ -50,6 +51,7 @@ function SelectContent({
   sideOffset = 6,
   collisionPadding = 12,
   onKeyDown,
+  style,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
   function moveFocus(event: React.KeyboardEvent<HTMLDivElement>) {
@@ -89,6 +91,7 @@ function SelectContent({
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         onKeyDown={moveFocus}
+        style={{ ...siteColorStyle, ...style }}
         {...props}
       >
         <SelectPrimitive.ScrollUpButton className={styles.scroll}>

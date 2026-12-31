@@ -8,10 +8,10 @@ import {
 import { Check, Copy } from "lucide-react"
 import { useTheme } from "next-themes"
 
+import { colorStyle, getPalette, type Theme } from "../color-tokens"
 import { ToggleGroup, ToggleGroupItem } from "../controls"
 import { curves } from "../state"
 import styles from "./color.module.css"
-import { getPalette, roles, type Theme } from "./palette"
 
 const contrastQuery = "(prefers-contrast: more)"
 function subscribeContrast(notify: () => void) {
@@ -42,7 +42,7 @@ export function useAppearance() {
   const palette = getPalette(theme, contrast)
 
   const style = {
-    ...Object.fromEntries(roles.map(([role]) => ["--" + role, palette[role]])),
+    ...colorStyle(palette),
     "--sample-ink": palette.primary,
     "--sample-fg": palette["on-primary"],
     "--switch-curve": curves["3"],

@@ -129,7 +129,6 @@
 }
 
 .action {
-  composes: danger from "./tones.module.css";
   min-inline-size: min(112px, 100%);
   min-block-size: 56px;
   --sample-ink: var(--primary);
@@ -164,15 +163,15 @@
 }
 
 .action[data-color="success"] {
-  --sample-ink: #008459;
+  --sample-ink: var(--success);
   --sample-fg: white;
-  --overlay: #00774f;
+  --overlay: var(--success-pressed);
 }
 
 .action[data-color="danger"] {
-  --sample-ink: var(--danger-fill);
+  --sample-ink: var(--danger);
   --sample-fg: white;
-  --overlay: #cf293b;
+  --overlay: var(--danger-pressed);
 }
 
 .action[data-color="light"] {
@@ -195,13 +194,13 @@
 
 .action[data-variant="weak"][data-color="success"] {
   --sample-ink: light-dark(rgb(0 158 105 / 12%), rgb(80 220 161 / 13%));
-  --sample-fg: light-dark(#066b47, #70e0b1);
+  --sample-fg: var(--success-weak-text);
   --overlay: light-dark(rgb(0 158 105 / 18%), rgb(80 220 161 / 20%));
 }
 
 .action[data-variant="weak"][data-color="danger"] {
   --sample-ink: rgb(251 136 144 / 15%);
-  --sample-fg: light-dark(#c51f2c, var(--error));
+  --sample-fg: var(--danger-weak-text);
   --overlay: rgb(251 136 144 / 20%);
 }
 
@@ -213,13 +212,13 @@
 
 @media (prefers-contrast: more) {
   .action[data-variant="fill"][data-color="danger"] {
-    --sample-ink: var(--error);
+    --sample-ink: var(--danger-text);
     --sample-fg: var(--paper);
-    --overlay: var(--error);
+    --overlay: var(--danger-text);
   }
 
   .action[data-variant="weak"][data-color="danger"] {
-    --sample-fg: var(--error);
+    --sample-fg: var(--danger-text);
   }
 }
 

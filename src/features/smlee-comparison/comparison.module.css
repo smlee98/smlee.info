@@ -8,7 +8,7 @@
   --muted: #697383;
   --soft: #f1f3f7;
   --rail: #e6e9ef;
-  --error: #b52235;
+  --danger-text: #b52235;
   --action: var(--ink);
   --on-action: var(--paper);
   --long-width: 260px;
@@ -29,7 +29,7 @@
   --on-primary: #1c222b;
   --soft: #2f3742;
   --rail: #495363;
-  --error: #ffabb5;
+  --danger-text: #ffabb5;
 }
 .root[data-contrast="true"] {
   --primary: #0056b3;
@@ -148,7 +148,7 @@
   font-size: 0.8125rem;
 }
 .samples .feedback[data-error="true"] {
-  color: var(--error);
+  color: var(--danger-text);
 }
 .setting {
   justify-content: center;
