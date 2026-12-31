@@ -8,12 +8,9 @@ import {
   useSyncExternalStore,
   type CSSProperties,
 } from "react"
-import type { Route } from "next"
-import Link from "next/link"
 import { RotateCcw } from "lucide-react"
 
 import { Button } from "../controls/button"
-import { minimumLift } from "../controls/lens"
 import { Slider } from "../controls/slider"
 import { Switch } from "../controls/switch"
 import { ToggleGroup, ToggleGroupItem } from "../controls/toggle-group"
@@ -29,7 +26,6 @@ import {
 } from "../state"
 import { useAppearance } from "./article-tools"
 import common from "./article.module.css"
-import { FeedbackExamples } from "./feedback-examples"
 import styles from "./interaction.module.css"
 
 function preference(query: string) {
@@ -76,31 +72,6 @@ function Option({
   )
 }
 
-function Rules({
-  items,
-}: {
-  items: [string, string, Route<`/components/view/${string}`>?][]
-}) {
-  return (
-    <dl className={common.rules}>
-      {items.map(([term, detail, href]) => (
-        <div key={term}>
-          <dt>
-            {href ? (
-              <Link className={common.link} href={href}>
-                {term}
-              </Link>
-            ) : (
-              term
-            )}
-          </dt>
-          <dd>{detail}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
 const timings = [
   ["press", "누름 시간", 200],
   ["release", "복원 시간", 400],
@@ -124,8 +95,7 @@ export function MotionArticle() {
       <section>
         <h2 id="example">누름과 복원</h2>
         <p>
-          버튼을 누른 채 잠시 기다렸다가 놓아 보세요. 손을 뗀 순간 횟수가
-          바뀌고, 버튼이 원래 크기로 돌아와요.
+          누르는 순간과 손을 뗀 순간을 구분해요. 횟수는 손을 뗄 때 올라가요.
         </p>
         <div className={common.demo} data-contrast={contrast}>
           <div
@@ -223,46 +193,17 @@ export function MotionArticle() {
         </div>
       </section>
       <section>
-        <h2 id="rules">시간과 곡선</h2>
+        <h2 id="rules">움직임의 속도</h2>
         <p>
-          복원 시간을 400ms로 늘린 뒤 기본값과 비교해 보세요. 움직임이 길어져도
-          다음 입력은 바로 받아요.
+          누를 때는 바로 반응하고 놓을 때는 자연스럽게 돌아와요. 복원이 끝나기
+          전에도 다음 입력을 받아요.
         </p>
-        <Rules
-          items={[
-            [
-              "버튼을 누를 때",
-              "안쪽 면만 96%로 줄여요. 누름과 복원은 각각 200ms, 기본 곡선은 ease예요.",
-            ],
-            [
-              "스위치를 놓을 때",
-              "손잡이는 22px를 이동해요. 400ms 동안 목표를 살짝 넘어갔다 돌아오고, 트랙 색은 300ms에 걸쳐 바뀌어요.",
-            ],
-            [
-              "음량을 바꿀 때",
-              "끌어가는 동안 숫자와 채움 끝이 손잡이를 따라가요. 값은 5%씩 바뀌어요.",
-            ],
-            [
-              "탭을 바꿀 때",
-              "일반 탭은 밑줄로 현재 위치를 알려요. 하단 탭과 분할 선택은 누르거나 끌 때 선택 표시가 손가락을 따라가요.",
-            ],
-            [
-              "알림이 쌓일 때",
-              "새 토스트는 화면 하단에 나타나고 앞선 알림은 위로 포개져요. 마우스를 올리거나 초점을 옮기면 펼쳐져요.",
-            ],
-          ]}
-        />
       </section>
       <section>
         <h2 id="check">동작 줄이기</h2>
         <p>
-          예시에서 ‘동작 줄이기’를 켜고 다시 눌러 보세요. 버튼의 크기는
-          그대로이고 안쪽에 2px 선이 나타나요. 키보드로는 Space를 누른 채
-          유지하면 확인할 수 있어요.
-        </p>
-        <p>
-          진행률은 중간 움직임을 건너뛰고 새 값으로 바뀌어요. 불러오는 중인
-          자리도 깜빡임 없이 그대로 표시해요.
+          움직임을 줄여도 입력을 받았다는 신호는 남겨요. 예를 들어 크기 대신
+          테두리로 누른 상태를 보여줘요.
         </p>
       </section>
     </div>
@@ -334,8 +275,8 @@ export function StateArticle() {
       <section>
         <h2 id="example">선택과 누름</h2>
         <p>
-          선택한 기간을 길게 눌러 보세요. 선택 표시는 떠오르지만 손을 떼도
-          기간은 그대로예요. 다른 항목으로 끌어 놓으면 선택이 바뀌어요.
+          누름은 손을 떼면 끝나고, 선택은 다른 값을 고를 때까지 유지돼요. 선택한
+          기간을 길게 눌러 보세요.
         </p>
         <div
           className={common.demo}
@@ -355,58 +296,17 @@ export function StateArticle() {
       </section>
       <section>
         <h2 id="rules">상태의 조합</h2>
-        <Rules
-          items={[
-            [
-              "선택됨",
-              "알림음이 켜지면 손잡이가 오른쪽에 머물고 트랙은 파란색으로 채워져요.",
-            ],
-            [
-              "선택됨 + 누름",
-              "누르고 있는 동안 손잡이가 떠올라요. 바뀐 값은 손을 뗄 때 확정해요.",
-            ],
-            [
-              "선택됨 + 비활성",
-              "선택 위치를 유지하고 불투명도를 50%로 낮춰요. 조작과 키보드 초점은 막아요.",
-            ],
-            [
-              "키보드 초점",
-              "Tab으로 이동하면 초점선이 나타나요. 스위치는 Space로, 기간은 방향키로 바꿔요.",
-            ],
-          ]}
-        />
-      </section>
-      <section>
-        <h2 id="input">선택과 입력 상태</h2>
-        <Rules
-          items={[
-            [
-              "Checkbox",
-              "여러 항목을 함께 고를 때 써요. 일부만 선택하면 전체 선택에 가로선을 표시해요.",
-              "/components/view/checkbox",
-            ],
-            [
-              "Radio Group",
-              "하나만 고를 때 써요. 두 선택 방식 모두 이름을 눌러 값을 바꿀 수 있어요.",
-              "/components/view/radio-group",
-            ],
-            [
-              "Input",
-              "읽기 전용은 초점을 옮겨 내용을 복사할 수 있어요. 비활성 입력은 초점도 받지 않아요. 잘못 입력하면 값은 남겨 두고 고칠 내용을 아래에 알려요.",
-              "/components/view/input",
-            ],
-          ]}
-        />
+        <p>
+          선택한 값은 그대로 보여주면서 지금 조작할 수 있는지 구분해요. 예를
+          들어 읽기 전용이면 내용을 복사할 수 있고, 비활성 상태라면 초점도 받지
+          않아요.
+        </p>
       </section>
       <section>
         <h2 id="check">취소와 복원</h2>
         <p>
-          기간을 끌다가 Esc를 누르거나 영역 밖에서 놓으면 처음 선택으로
-          돌아와요. 두 항목의 정중앙에서 놓으면 뒤쪽 항목을 선택해요.
-        </p>
-        <p>
-          스위치는 22px를 이동해요. 손잡이를 정중앙인 11px까지 끌었다 놓으면
-          처음 상태가 유지돼요.
+          선택을 바꾸다 취소하면 처음 값으로 돌아가요. 기간을 끌다가 영역 밖에서
+          놓아 보세요.
         </p>
       </section>
     </div>
@@ -424,10 +324,7 @@ export function GlassArticle() {
     <div className={common.article} style={contrast ? style : undefined}>
       <section>
         <h2 id="example">손잡이 조작</h2>
-        <p>
-          알림음 스위치와 음량 손잡이를 눌러 보세요. 손잡이 안으로 트랙이
-          비치고, 빠르게 끌수록 가로로 늘어나요.
-        </p>
+        <p>음량을 조절해 보세요. 손잡이가 떠올라도 막대의 색은 그대로예요.</p>
         <div
           className={common.demo}
           data-contrast={contrast}
@@ -450,56 +347,18 @@ export function GlassArticle() {
             </span>
           </div>
         </div>
-        <p>
-          짧게 눌러도 손잡이가 최소 {minimumLift}ms 동안 떠 있어요. 놓으면 원래
-          비율을 되찾고 흰색으로 돌아와요.
-        </p>
       </section>
       <section>
         <h2 id="rules">적용 범위</h2>
-        <Rules
-          items={[
-            [
-              "스위치와 음량",
-              "손잡이에만 적용해요. 음량 막대의 채운 부분은 조작 중에도 단색을 유지해요.",
-            ],
-            [
-              "분할 선택",
-              "같은 화면에서 보기를 바꿔요. 평소에는 선택한 항목을 단색으로 표시하고 누르거나 끌 때만 선택 표시가 유리처럼 떠올라요.",
-            ],
-            [
-              "하단 탭",
-              "화면을 이동할 때 써요. 기본 배경 위에서 현재 탭의 아이콘과 이름을 주색으로 강조해요. 조작 중에도 선택 표시에만 유리 효과를 써요.",
-            ],
-            [
-              "일반 탭",
-              "선택한 탭에 밑줄을 그려요. 누르거나 끌 때도 단색을 유지해요.",
-            ],
-            [
-              "읽는 영역",
-              "본문, 표, 카드와 진행률 표시에는 단색 배경을 써요. 내용이 겹쳐 읽기 어려워지는 일을 막아요.",
-            ],
-          ]}
-        />
-        <div className={styles.links}>
-          <Link className={common.link} href="/components/view/segment">
-            Segment
-          </Link>
-          <Link className={common.link} href="/components/view/bottom-tab">
-            Bottom Tab
-          </Link>
-          <Link className={common.link} href="/components/view/tabs">
-            Tabs
-          </Link>
-        </div>
+        <p>
+          손잡이와 분할 선택의 표시에는 조작 중에만 유리 효과를 써요. 하단 탭은
+          기본 배경 위에 현재 위치를 강조색으로 강조하고, 누르거나 끌 때만 선택
+          표시가 떠올라요. 일반 탭은 밑줄형과 채움형 모두 단색을 유지해요.
+        </p>
       </section>
       <section>
         <h2 id="check">효과 줄이기</h2>
-        <p>
-          ‘동작 줄이기’를 켜고 다시 끌어 보세요. 유리 효과 없이 위치와 값이
-          바뀌어요. 기기에서 투명도 줄이기나 강제 색상을 사용해도 단색으로
-          표시해요.
-        </p>
+        <p>동작이나 투명도를 줄여도 선택한 위치와 값은 분명하게 보여요.</p>
       </section>
     </div>
   )
@@ -532,12 +391,11 @@ export function FeedbackArticle() {
             : "알림음을 바꿔 보세요."
   return (
     <div className={common.article} style={contrast ? style : undefined}>
-      <FeedbackExamples />
       <section>
         <h2 id="save">저장과 재시도</h2>
         <p>
-          알림음을 바꾸고 ‘다음 저장 실패’를 켠 뒤 저장해 보세요. 이 예시에서만
-          실패를 재현하고, 다음 시도는 정상적으로 처리해요.
+          알림음을 바꾸고 ‘다음 저장 실패’를 켜 보세요. 저장에 실패해도 바꾼
+          값으로 다시 시도할 수 있어요.
         </p>
         <div className={common.demo} data-contrast={contrast}>
           <div
@@ -590,25 +448,26 @@ export function FeedbackArticle() {
             </div>
           </div>
         </div>
-        <Rules
-          items={[
-            [
-              "저장 중",
-              "버튼의 너비와 초점을 유지하고 같은 요청이 반복되지 않게 해요. 점 세 개가 150ms씩 늦게 움직여요.",
-            ],
-            [
-              "저장 완료",
-              "같은 위치에 350ms 동안 체크를 그려요. 결과를 문장으로도 알려요.",
-            ],
-            [
-              "저장 실패",
-              "실패한 작업과 다음 행동을 함께 알려요. 입력한 값은 그대로 두고 버튼을 ‘다시 저장’으로 바꿔요.",
-            ],
-          ]}
-        />
-        <p className={common.note}>
-          예시에서는 저장에 {saveDelay}ms가 걸려요. 실제 화면에서는 요청이
-          끝나면 결과를 보여줘요.
+      </section>
+      <section>
+        <h2 id="example">바로 반응하기</h2>
+        <p>
+          누르는 순간에는 입력을 받았다는 신호를 보내요. 저장이 끝난 뒤에야
+          성공을 알려요.
+        </p>
+      </section>
+      <section>
+        <h2 id="progress">기다리는 동안</h2>
+        <p>
+          전체 분량을 알면 진행률을 보여줘요. 모르면 ‘저장 중이에요’처럼 지금
+          하는 일을 알려요.
+        </p>
+      </section>
+      <section>
+        <h2 id="loading">결과와 복구</h2>
+        <p>
+          확인만 하면 되는 알림은 잠시 후 사라져도 돼요. 수정할 내용이 있다면
+          해결할 때까지 안내를 남겨요.
         </p>
       </section>
     </div>

@@ -7,7 +7,7 @@ const art = {
       <path d="M0 60H320M0 120H320" stroke="#70B8F9" strokeWidth="1.5" />
       <g fontSize="34" fontWeight="750" letterSpacing="-1.3">
         <text x="20" y="42" fill="#337EC4">
-          --paper
+          --text
         </text>
         <text x="20" y="102" fill="#0049AA">
           --primary

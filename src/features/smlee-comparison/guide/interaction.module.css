@@ -105,47 +105,7 @@
   font-size: 0.9375rem;
 }
 .message[data-error="true"] {
-  color: var(--error);
-}
-.bookmarks,
-.links {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.bookmarks {
-  justify-content: space-between;
-  max-width: 480px;
-  margin-inline: auto;
-  width: 100%;
-}
-.bookmarks .links {
-  min-inline-size: min(100%, 168px);
-}
-.links > a + a {
-  margin-inline-start: 12px;
-}
-.inlineLink {
-  color: var(--guide-link);
-  font-weight: 550;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.compare {
-  display: grid;
-  align-items: center;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px;
-}
-.placeholder {
-  display: grid;
-  gap: 12px;
-}
-@container (max-width: 32rem) {
-  .compare {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  color: var(--danger-text);
 }
 @container (max-width:30rem) {
   .controls {

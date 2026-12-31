@@ -122,10 +122,7 @@ export function TokensArticle() {
     <div className={shared.article}>
       <section>
         <h2 id="structure">기본 토큰과 의미 토큰</h2>
-        <p>
-          기본 토큰은 색이나 크기처럼 정해진 값에 붙인 이름이에요. 의미 토큰은
-          그 값을 어디에 쓰는지 알려줘요.
-        </p>
+        <p>기본 토큰은 값의 이름이고, 의미 토큰은 쓰임을 나타내요.</p>
         {tools}
         <div className={styles.mapping} style={style}>
           <div>
@@ -151,8 +148,7 @@ export function TokensArticle() {
           </div>
         </div>
         <p>
-          화면 밝기를 바꿔 보세요. 주요 동작을 뜻하는 <code>primary</code>는
-          그대로이고, 연결된 파랑만 바뀌어요.
+          화면 밝기에 따라 <code>primary</code>에 연결된 파랑이 바뀌어요.
         </p>
       </section>
       <section>
@@ -193,9 +189,8 @@ export function TokensArticle() {
           </dl>
         </div>
         <p>
-          모서리도 같은 방식으로 정해요. 버튼의 모서리를 뜻하는{" "}
-          <code>{radius.name}</code>은 <code>{radius.base}</code>에 연결해{" "}
-          {radius.value}로 둥글게 그려요.
+          버튼 모서리는 <code>{radius.name}</code>으로 정해요. 기본값은{" "}
+          {radius.value}예요.
         </p>
         <Link className={styles.link} href={documents.color.href}>
           색상과 글자 대비 살펴보기 <ArrowRight size={16} aria-hidden />
@@ -203,10 +198,7 @@ export function TokensArticle() {
       </section>
       <section>
         <h2 id="reference">토큰 찾기</h2>
-        <p>
-          이름이나 값을 눌러 복사해 보세요. 글자, 간격, 모션의 이름은 사용법을
-          설명하기 위한 예시예요.
-        </p>
+        <p>이름이나 값을 눌러 복사해요.</p>
         <TokenList tokens={tokens} />
       </section>
     </div>

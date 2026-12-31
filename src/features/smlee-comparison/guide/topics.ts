@@ -13,7 +13,7 @@ export const documents = {
   color: {
     href: `${base}/color`,
     title: "색상",
-    lead: "같은 역할에는 같은 색을 써요. 화면이 어두워져도 각 색이 맡은 역할은 그대로예요.",
+    lead: "강조할 곳에만 색을 쓰고, 같은 의미에는 같은 색을 써요.",
     sections: [
       { id: "usage", title: "색상 사용법" },
       { id: "roles", title: "역할별 색상" },
@@ -86,7 +86,7 @@ export const documents = {
     lead: "누르는 순간부터 손을 뗀 뒤까지, 움직임으로 입력에 반응해요.",
     sections: [
       { id: "example", title: "누름과 복원" },
-      { id: "rules", title: "시간과 곡선" },
+      { id: "rules", title: "움직임의 속도" },
       { id: "check", title: "동작 줄이기" },
     ],
   },
@@ -97,7 +97,6 @@ export const documents = {
     sections: [
       { id: "example", title: "선택과 누름" },
       { id: "rules", title: "상태의 조합" },
-      { id: "input", title: "선택과 입력 상태" },
       { id: "check", title: "취소와 복원" },
     ],
   },
@@ -114,12 +113,12 @@ export const documents = {
   feedback: {
     href: `${base}/feedback`,
     title: "피드백",
-    lead: "알려야 할 내용과 사용자가 다음에 할 일에 맞춰 피드백을 골라요.",
+    lead: "입력을 받은 순간부터 결과를 확인할 때까지 지금 어떤 일이 일어나는지 알려요.",
     sections: [
-      { id: "example", title: "알림과 안내" },
-      { id: "progress", title: "진행률과 한도" },
-      { id: "loading", title: "불러오는 중과 빈 상태" },
       { id: "save", title: "저장과 재시도" },
+      { id: "example", title: "바로 반응하기" },
+      { id: "progress", title: "기다리는 동안" },
+      { id: "loading", title: "결과와 복구" },
     ],
   },
   accessibility: {
