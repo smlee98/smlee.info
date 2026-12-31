@@ -1,0 +1,66 @@
+.stage,
+.preview {
+  width: min(100%, 380px);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  position: relative;
+  gap: 16px;
+}
+
+.preview {
+  max-width: 230px;
+  gap: 0;
+  container-type: inline-size;
+}
+
+.tools,
+.row {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.row {
+  width: 100%;
+  justify-content: space-between;
+  font-weight: 550;
+}
+
+.preview [data-slot="alert"] {
+  padding: 12px;
+  gap: 8px;
+}
+@container (width < 11rem) {
+  .preview [data-slot="alert"] {
+    padding: 10px;
+    gap: 6px;
+  }
+}
+
+@container (width < 18rem) {
+  .tools:has([data-size="sm"]) {
+    gap: 4px;
+    width: 100%;
+  }
+
+  .tools:has([data-size="sm"]) button {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@container (width < 10rem) {
+  .tools:has([data-size="sm"]) {
+    flex-direction: column;
+  }
+
+  .tools:has([data-size="sm"]) button {
+    width: 100%;
+    flex: auto;
+  }
+}

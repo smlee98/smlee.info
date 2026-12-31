@@ -1,0 +1,79 @@
+.progress,
+.meter {
+  display: grid;
+  width: min(100%, 320px);
+  min-width: 0;
+  gap: 10px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 10px;
+  font-weight: 550;
+  font-size: 0.9375rem;
+}
+
+.row strong {
+  font-weight: 650;
+}
+
+.progress > button,
+.row > button {
+  justify-self: end;
+  min-width: min(80px, 100%);
+}
+
+.meter .row:last-child {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.meter:has([data-state="over"]) .row:last-child {
+  color: light-dark(#c52838, #ff7884);
+}
+
+.meter:has([data-state="full"]) .row:last-child,
+.meter:has([data-state="warning"]) .row:last-child {
+  color: light-dark(#875900, #ffce4d);
+}
+
+@container (max-width: 16rem) {
+  .progress,
+  .meter {
+    gap: 4px;
+  }
+  .row {
+    gap: 0 4px;
+    font-size: 0.875rem;
+  }
+  .meter .row:last-child {
+    font-size: 0.8125rem;
+  }
+}
+
+.limit {
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: end;
+}
+
+.meter[data-compact] .row {
+  gap: 2px 4px;
+}
+.meter[data-compact] .row:last-child > button {
+  min-width: 44px;
+}
+@container (max-width: 14rem) {
+  .meter[data-compact] .row:first-child > span,
+  .meter[data-compact] .row:last-child > span {
+    display: none;
+  }
+  .meter[data-compact] .row:last-child {
+    justify-content: end;
+  }
+}

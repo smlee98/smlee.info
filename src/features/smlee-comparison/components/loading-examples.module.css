@@ -1,0 +1,164 @@
+.demo {
+  display: grid;
+  width: min(100%, 22rem);
+  gap: 16px;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.compact {
+  gap: 0;
+}
+
+.compact [data-slot="empty-icon"] {
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.compact [data-slot="empty-title"] {
+  line-height: 1.3;
+  font-size: 0.9375rem;
+  word-break: keep-all;
+}
+
+.compact button {
+  margin-top: 6px;
+}
+
+.reading {
+  width: min(100%, 13rem);
+  container-type: inline-size;
+  padding: 0;
+  gap: 12px;
+  text-align: left;
+  color: var(--ink);
+  --soft: transparent;
+}
+
+.reading .thumbnail {
+  width: min(3rem, 30%);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.reading [data-slot="skeleton"] {
+  background: light-dark(#cfd7e2, #485463);
+}
+
+.reading .lines {
+  grid-template-rows: 1.25rem 1.125rem;
+}
+
+@container (max-width: 6rem) {
+  .reading .lines span {
+    font-size: 0.75rem;
+  }
+}
+
+.reading .lines span {
+  white-space: nowrap;
+}
+
+.reading .lines .shortDate {
+  display: none;
+}
+
+@container (max-width: 5.5rem) {
+  .reading .lines .shortDate {
+    display: block;
+  }
+  .reading .lines .date {
+    display: none;
+  }
+}
+
+.rows,
+.results {
+  display: grid;
+  width: 100%;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  gap: 10px;
+}
+
+.rows li,
+.results li {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  background: var(--paper);
+  border-radius: 12px;
+  gap: 12px;
+  min-width: 0;
+}
+
+.thumbnail {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 8px;
+}
+
+.lines {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-rows: 1.5rem 1.25rem;
+  gap: 4px;
+  align-items: center;
+}
+
+.lines strong {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.lines span {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.lines [data-slot="skeleton"] {
+  height: 0.875rem;
+  width: 72%;
+}
+
+.lines [data-slot="skeleton"]:last-child {
+  height: 0.625rem;
+  width: 48%;
+}
+
+.demo [data-slot="empty"] {
+  background: var(--paper);
+  border-radius: 14px;
+  padding: 24px 12px;
+}
+
+.conditions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 8px;
+}
+
+@media (max-width: 27rem) {
+  .demo .rows li {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .demo .thumbnail {
+    width: 36px;
+    height: 36px;
+  }
+
+  .demo .lines {
+    grid-template-rows: 3rem 1.25rem;
+  }
+  .demo .lines strong {
+    line-height: 1.4;
+  }
+}
