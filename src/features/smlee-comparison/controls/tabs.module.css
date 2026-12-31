@@ -1,0 +1,143 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  min-width: 0;
+}
+.list {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  align-items: stretch;
+  color: var(--muted);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.list[data-variant="line"] {
+  box-shadow: inset 0 -1px var(--rail);
+}
+.list[data-variant="default"] {
+  padding: 4px;
+  background: light-dark(#dfe4eb, #3b4453);
+  border-radius: 14px;
+}
+.trigger {
+  flex: 1 1 0;
+  position: relative;
+  min-height: 44px;
+  min-width: 0;
+  padding: 8px 4px;
+  border-radius: 10px;
+  text-align: center;
+  color: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  font-weight: 550;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  transition:
+    color 180ms ease,
+    transform 180ms ease;
+}
+.trigger[data-state="active"] {
+  color: var(--ink);
+  font-weight: 650;
+}
+.trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.trigger[data-pressed] {
+  transform: scale(0.96);
+}
+.list .trigger:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+.indicator {
+  position: absolute;
+  left: var(--start, 0px);
+  right: var(--end, 100%);
+  pointer-events: none;
+  z-index: -1;
+}
+.list[data-variant="line"] .indicator {
+  bottom: 0;
+  height: 2px;
+  background: var(--ink);
+}
+.list[data-variant="default"] .indicator {
+  inset-block: 4px;
+  right: auto;
+  width: var(--length, 0px);
+  background: var(--paper);
+  border-radius: 10px;
+}
+.list[data-ready] .indicator {
+  --start-duration: 240ms;
+  --end-duration: 440ms;
+  transition-property: left, right, top, bottom;
+  transition-duration: var(--start-duration), var(--end-duration);
+  transition-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+}
+.list[data-ready][data-forward="true"] .indicator {
+  --start-duration: 440ms;
+  --end-duration: 240ms;
+}
+.list[data-variant="default"][data-ready] .indicator {
+  transition-duration: 200ms;
+}
+.content[data-state="inactive"] {
+  display: none;
+}
+.content:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.root[data-orientation="vertical"] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+.list[data-orientation="vertical"] {
+  flex-direction: column;
+}
+.list[data-orientation="vertical"] .indicator {
+  top: var(--start, 0px);
+  bottom: var(--end, 100%);
+  height: auto;
+}
+.list[data-orientation="vertical"][data-variant="line"] {
+  box-shadow: inset -1px 0 var(--rail);
+}
+.list[data-orientation="vertical"][data-variant="line"] .indicator {
+  width: 2px;
+  right: 0;
+  left: auto;
+}
+.list[data-orientation="vertical"][data-variant="default"] .indicator {
+  inset-inline: 4px;
+  width: auto;
+  bottom: auto;
+  height: var(--length, 0px);
+}
+.list[data-dragging] .indicator {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .list[data-variant="default"][data-ready] .indicator,
+  .list[data-ready] .indicator,
+  .trigger {
+    transition: none;
+  }
+  .trigger[data-pressed] {
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .trigger[data-state="active"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
