@@ -135,7 +135,7 @@
   --sample-fg: var(--on-primary);
 }
 
-.action[data-size="md"] {
+.action:is([data-size="md"], [data-size="icon"]) {
   min-inline-size: min(96px, 100%);
   min-block-size: 44px;
   --face-height: 44px;
@@ -146,7 +146,7 @@
   line-height: 1.5rem;
 }
 
-.action[data-size="sm"] {
+.action:is([data-size="sm"], [data-size="icon-sm"]) {
   min-inline-size: min(80px, 100%);
   min-block-size: 44px;
   --face-height: 36px;
@@ -155,6 +155,61 @@
   --icon-size: 16px;
   font-size: 0.875rem;
   line-height: 1.25rem;
+}
+
+.button[data-size^="icon"] {
+  --face-height: 44px;
+  --padding-block: 0;
+  --padding-inline: 0;
+  --icon-size: 18px;
+  --radius: 12px;
+  flex: none;
+  inline-size: max(44px, var(--face-height));
+  block-size: max(44px, var(--face-height));
+  min-inline-size: max(44px, var(--face-height));
+  min-block-size: max(44px, var(--face-height));
+  padding: 0;
+  border-radius: var(--radius);
+}
+
+.button[data-size="icon-sm"] {
+  --face-height: 36px;
+  --radius: 10px;
+  --icon-size: 16px;
+}
+
+.button[data-size="icon-lg"] {
+  --face-height: 56px;
+  --radius: 14px;
+  --icon-size: 20px;
+}
+
+.button[data-size^="icon"] .face,
+.iconFace {
+  flex: none;
+  inline-size: var(--face-height);
+  block-size: var(--face-height);
+}
+
+.iconFace {
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+}
+
+.iconFace > svg {
+  inline-size: var(--icon-size);
+  block-size: var(--icon-size);
+}
+
+.tool[data-size^="icon"]:enabled:hover {
+  background: transparent;
+}
+
+@media (hover: hover) {
+  .tool[data-size^="icon"]:enabled:hover:not([aria-pressed="true"]) .iconFace {
+    background: var(--soft);
+  }
 }
 
 .action[data-color="dark"] {
@@ -347,7 +402,7 @@
 }
 
 :where([data-direction="1"], .action)
-  .content:has([data-part="progress"])
+  .content:has([data-part="progress"]):has(> :not(.icon))
   > .icon {
   position: absolute;
   inset: 0;
@@ -357,7 +412,7 @@
 
 :where([data-direction="1"], .action)
   .content:has([data-part="progress"])
-  > :last-child {
+  > :last-child:not(.icon) {
   opacity: 0;
 }
 

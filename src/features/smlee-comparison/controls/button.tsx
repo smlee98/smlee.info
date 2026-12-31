@@ -97,12 +97,13 @@ function Button({
     asChild?: boolean
     direction?: Direction
     status?: Status
-    size?: "sm" | "md" | "lg"
+    size?: "sm" | "md" | "lg" | "icon-sm" | "icon" | "icon-lg"
     color?: "primary" | "dark" | "success" | "danger" | "light"
     loading?: boolean
   }) {
   const Comp = asChild ? Slot.Root : "button"
   const action = variant !== "tool" && variant !== "short" && variant !== "long"
+  const iconOnly = size === "icon-sm" || size === "icon" || size === "icon-lg"
   const busy = loading || status === "saving"
   const blocked = disabled || busy || props["aria-disabled"] === true
   const gesture = useGesture<HTMLButtonElement>(blocked, direction)
@@ -150,21 +151,68 @@ function Button({
       )
     }
   }
-  const iconStatus = impact ? "idle" : loading ? "saving" : status
+  const iconStatus = impact && !iconOnly ? "idle" : loading ? "saving" : status
   const iconDirection = action ? "1" : direction
+  const slot =
+    asChild &&
+    iconOnly &&
+    React.isValidElement<{ children?: React.ReactNode }>(children)
+      ? children
+      : null
+  const content = slot ? slot.props.children : children
+  const statusIcon = (
+    <span className={styles.icon} aria-hidden="true">
+      <SaveIcon status={iconStatus} direction={iconDirection} />
+    </span>
+  )
+  const label = (
+    <span className={action ? styles.label : undefined}>{content}</span>
+  )
+  const face = (
+    <span className={styles.face}>
+      <span className={styles.content}>
+        {iconOnly ? (
+          iconStatus === "idle" ? (
+            label
+          ) : (
+            statusIcon
+          )
+        ) : (
+          <>
+            {iconDirection !== "1" || iconStatus !== "idle" ? statusIcon : null}
+            {label}
+          </>
+        )}
+      </span>
+    </span>
+  )
+  let rendered = variant === "tool" || asChild ? children : face
+  if (iconOnly) {
+    const iconContent =
+      variant === "tool" ? (
+        <span className={styles.iconFace} data-part="icon-face">
+          {busy ? statusIcon : content}
+        </span>
+      ) : (
+        face
+      )
+    rendered = slot
+      ? React.cloneElement(slot, undefined, iconContent)
+      : iconContent
+  }
   return (
     <Comp
       data-slot="button"
       data-variant={variant}
       data-color={variant === "fill" || variant === "weak" ? color : undefined}
-      data-size={action ? size : undefined}
+      data-size={action || iconOnly ? size : undefined}
       data-status={loading ? "saving" : status}
       data-pressed={(held && !blocked) || undefined}
       data-impact={impact || undefined}
       className={cn(buttonVariants({ variant, className }))}
       {...props}
       disabled={disabled}
-      aria-busy={loading || props["aria-busy"]}
+      aria-busy={loading || (iconOnly && busy) || props["aria-busy"]}
       aria-disabled={blocked || undefined}
       onPointerDown={(event) => {
         if (blocked) {
@@ -235,22 +283,7 @@ function Button({
         if (!event.defaultPrevented) onClick?.(event)
       }}
     >
-      {variant === "tool" || asChild ? (
-        children
-      ) : (
-        <span className={styles.face}>
-          <span className={styles.content}>
-            {iconDirection === "1" && iconStatus === "idle" ? null : (
-              <span className={styles.icon} aria-hidden="true">
-                <SaveIcon status={iconStatus} direction={iconDirection} />
-              </span>
-            )}
-            <span className={action ? styles.label : undefined}>
-              {children}
-            </span>
-          </span>
-        </span>
-      )}
+      {rendered}
     </Comp>
   )
 }

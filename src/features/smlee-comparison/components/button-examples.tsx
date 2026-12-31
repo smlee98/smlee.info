@@ -1,6 +1,7 @@
 "use client"
 
 import { Fragment, useEffect, useRef, useState } from "react"
+import { Save } from "lucide-react"
 
 import { Button, ToggleGroup, ToggleGroupItem } from "../controls"
 import styles from "./button-examples.module.css"
@@ -34,6 +35,9 @@ const sizes = [
   ["sm", "Small", 36],
   ["md", "Medium", 44],
   ["lg", "Large", 56],
+  ["icon-sm", "Icon Small", "36×36"],
+  ["icon", "Icon Medium", "44×44"],
+  ["icon-lg", "Icon Large", "56×56"],
 ] as const
 
 const imports = `import { Button } from "@/features/smlee-comparison/controls"
@@ -46,7 +50,7 @@ function buttonSource(
 ) {
   return `"use client"
 
-${imports}
+${layout === "sizes" ? 'import { Save } from "lucide-react"\n' : ""}${imports}
 import styles from "@/features/smlee-comparison/components/button-examples.module.css"
 
 export function ${name}() {
@@ -145,8 +149,8 @@ function Sizes() {
     sizes.map(
       ([size, name, height]) =>
         `        <div className={styles.example}>
-          <Button type="button" direction="1" variant="fill" color="primary" size="${size}">
-            저장
+          <Button type="button" direction="1" variant="fill" color="primary" size="${size}"${size.startsWith("icon") ? ' aria-label="저장"' : ""}>
+            ${size.startsWith("icon") ? "<Save size={20} aria-hidden />" : "저장"}
           </Button>
           <span>${name} · ${height}px</span>
         </div>`
@@ -164,8 +168,13 @@ function Sizes() {
               variant="fill"
               color="primary"
               size={size}
+              aria-label={size.startsWith("icon") ? "저장" : undefined}
             >
-              저장
+              {size.startsWith("icon") ? (
+                <Save size={20} aria-hidden />
+              ) : (
+                "저장"
+              )}
             </Button>
             <span>
               {name} · {height}px
@@ -295,6 +304,9 @@ export function ButtonExamples() {
       <LinkExamples />
       <section>
         <h2 id="size">크기</h2>
+        <p>
+          아이콘만 보여줄 때는 버튼에 ‘저장’처럼 동작을 설명하는 이름을 붙여요.
+        </p>
         <Sizes />
         <p>
           목록 안에서는 작은 버튼을, 화면 하단의 주요 동작에는 큰 버튼을 써요.

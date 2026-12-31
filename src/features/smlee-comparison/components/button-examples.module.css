@@ -70,6 +70,7 @@
 .sizes {
   display: grid;
   width: 100%;
+  max-width: 560px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
   gap: 28px 10px;
@@ -83,10 +84,6 @@
   .hint {
     min-block-size: 3.4em;
   }
-}
-
-.sizes {
-  max-width: 480px;
 }
 
 .example {
@@ -122,20 +119,25 @@
   margin-top: 20px;
 }
 
-@container (max-width: 27rem) {
+@container (max-width: 32rem) {
   .sizes {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, auto);
+    grid-auto-flow: column;
+    row-gap: 20px;
   }
 
   .sizes .example {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: center;
+    align-self: stretch;
+    grid-template-rows: 1fr auto;
+    align-items: end;
   }
 }
 
 @container (max-width: 16rem) {
-  .sizes .example {
+  .sizes {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-flow: row;
   }
 }
