@@ -15,7 +15,7 @@
 | `checked`, `defaultChecked`        | 기본값은 미선택이에요. 호출부에서 값을 관리할 때는 `checked`에 `true`, `false`, `"indeterminate"` 중 하나를 전달해요. 초기값만 지정할 때는 `defaultChecked`를 써요. |
 | `onCheckedChange`                  | 항목을 누르면 새 값을 받아 목록에 반영해요. ‘전체 선택’은 하위 항목 수로 상태를 계산해요. 일부만 선택했을 때 누르면 모두 선택해요.                                  |
 | `id`, `disabled`                   | 항목 이름의 `htmlFor`를 고유한 `id`에 연결해요. 비활성 항목은 기존 선택을 유지하고 입력을 막아요.                                                                   |
-| `name`, `required`, `aria-invalid` | 폼에서 제출할 이름과 필수 여부를 지정해요. 값에 문제가 있으면 오류색으로 경계를 표시하고 원인을 문장으로 알려줘요.                                                  |
+| `name`, `required`, `aria-invalid` | 폼에서 제출할 이름과 필수 여부를 지정해요. 값에 문제가 있으면 위험 색상(`danger`)으로 경계를 표시하고 원인을 문장으로 알려줘요.                                     |
 
 표시는 20×20px이고 모서리는 6px, 조작 영역은 44×44px이에요. 미선택 테두리는 1.5px로 밝은 화면에서 #B4BCC7, 어두운 화면에서 #828B9B예요. 선택하면 `primary`로 채우고 `on-primary`로 체크를 그려요. 일부 선택은 가로선과 `aria-checked="mixed"`로 알려요.
 
