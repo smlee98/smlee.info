@@ -1,0 +1,26 @@
+.fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  color: var(--ink);
+  text-align: start;
+}
+.fieldset legend {
+  padding: 0;
+  margin-bottom: 12px;
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-weight: 650;
+}
+.fieldset p {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--muted) 70%, var(--ink));
+  word-break: keep-all;
+}
+.fieldset [role="alert"] {
+  color: var(--danger-text);
+}

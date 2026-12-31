@@ -1,0 +1,76 @@
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 340px);
+  min-width: 0;
+  gap: 12px;
+  color: var(--ink);
+  text-align: start;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.form strong,
+.form label {
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.form p,
+.albums span {
+  color: color-mix(in srgb, var(--muted) 70%, var(--ink));
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.form output,
+.albums li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.form > button {
+  justify-self: start;
+}
+.choice {
+  display: flex;
+  gap: 0;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  min-height: 44px;
+}
+.choice [data-slot="checkbox"] {
+  margin-inline-start: -12px;
+}
+.choice:has(:disabled) {
+  cursor: not-allowed;
+  color: var(--muted);
+}
+.form:has(.choice) {
+  width: min(100%, 260px);
+  padding-inline-start: 12px;
+  gap: 2px;
+}
+.form:has(.choice) legend {
+  margin-bottom: 6px;
+}
+
+.albums {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rail);
+}
+.albums li {
+  padding: 2px 0;
+}
+.albums strong {
+  font-size: 0.9375rem;
+}
+.albums span {
+  font-size: 0.875rem;
+}
