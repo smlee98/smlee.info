@@ -1,0 +1,39 @@
+.block {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--rail);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--soft) 60%, var(--paper));
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 14px 4px;
+  border-bottom: 1px solid var(--rail);
+  font-size: 0.8125rem;
+  color: color-mix(in srgb, var(--muted) 75%, var(--ink));
+  overflow-wrap: anywhere;
+}
+
+.status {
+  margin-inline-start: auto;
+}
+
+.header > span:first-child {
+  flex: none;
+  max-width: 40%;
+}
+
+.block pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border-radius: 0 0 11px 11px;
+}
+
+.block pre:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}

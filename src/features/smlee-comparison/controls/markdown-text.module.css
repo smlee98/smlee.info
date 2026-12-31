@@ -1,0 +1,177 @@
+.markdown {
+  display: flow-root;
+  min-width: 0;
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.75;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.markdown :is(h1, h2, h3, h4, h5, h6) {
+  margin-block: 2rem 1rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+  border: 0;
+  padding: 0;
+}
+.markdown h1 {
+  font-size: 1.875rem;
+}
+.markdown h2 {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+.markdown h3 {
+  font-size: 1.25rem;
+}
+.markdown h4 {
+  font-size: 1.125rem;
+}
+.markdown h5 {
+  font-size: 1rem;
+}
+.markdown h6 {
+  font-size: 0.875rem;
+}
+.markdown p,
+.markdown ul,
+.markdown ol,
+.markdown blockquote,
+.markdown figure,
+.markdown hr,
+.table {
+  margin-block: 1.25rem;
+}
+.markdown hr {
+  border: 0;
+  border-block-start: 1px solid var(--rail);
+}
+.markdown a {
+  color: var(--guide-link);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.markdown strong {
+  font-weight: 600;
+}
+.markdown em {
+  font-style: italic;
+}
+.markdown ul,
+.markdown ol {
+  padding-inline-start: 1.5rem;
+  line-height: 1.5;
+}
+.markdown ul {
+  list-style: disc;
+}
+.markdown ol {
+  list-style: decimal;
+}
+.markdown li + li {
+  margin-block-start: 0.5rem;
+}
+.markdown li :is(ul, ol) {
+  margin-block: 0.5rem;
+}
+.markdown li:global(.task-list-item) {
+  list-style: none;
+}
+.markdown input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  margin-inline: -1.5rem 0.5rem;
+  vertical-align: -0.125em;
+  opacity: 1;
+  appearance: none;
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  background: var(--paper);
+}
+.markdown input[type="checkbox"]:checked {
+  background: var(--guide-link);
+  border-color: var(--guide-link);
+}
+.markdown input[type="checkbox"]:checked::before {
+  content: "";
+  display: block;
+  width: 0.35rem;
+  height: 0.65rem;
+  margin: 0.05rem auto 0;
+  border: solid var(--paper);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+@media (forced-colors: active) {
+  .markdown input[type="checkbox"] {
+    appearance: auto;
+  }
+}
+.markdown blockquote {
+  border-inline-start: 2px solid var(--rail);
+  padding-inline-start: min(1.5rem, 6vw);
+  font-style: italic;
+}
+.markdown code {
+  font-family: ui-monospace, Consolas, monospace;
+  background: var(--soft);
+  border-radius: 4px;
+  padding: 0.15em 0.35em;
+  font-size: 0.875em;
+}
+.table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.table:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.markdown pre {
+  white-space: pre;
+}
+.markdown pre code {
+  background: transparent;
+  padding: 0;
+}
+.table table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow-wrap: normal;
+  border: 1px solid var(--rail);
+  border-radius: 8px;
+}
+.table th,
+.table td {
+  padding: 0.5rem clamp(8px, 3vw, 1rem);
+  border-bottom: 1px solid var(--rail);
+}
+.table :is(th, td):not([align]) {
+  text-align: start;
+}
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.table th {
+  background: var(--soft);
+  font-weight: 600;
+}
+.table th:first-child {
+  border-start-start-radius: 8px;
+}
+.table th:last-child {
+  border-start-end-radius: 8px;
+}
+.markdown > :first-child,
+.markdown blockquote > :first-child {
+  margin-block-start: 0;
+}
+.markdown > :last-child,
+.markdown blockquote > :last-child {
+  margin-block-end: 0;
+}
