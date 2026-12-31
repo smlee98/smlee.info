@@ -1,0 +1,112 @@
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  width: min(100%, 360px);
+  min-width: 0;
+}
+
+.fields:has([data-slot="input-otp"][maxlength="4"]) {
+  max-width: calc(192px + 3 * clamp(4px, 2cqi, 8px));
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.field label,
+.clear {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.field:has(:disabled) label {
+  color: var(--muted);
+  cursor: default;
+}
+
+.hint {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: 12px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.hint[data-invalid="true"] {
+  color: var(--error);
+}
+
+.count {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: auto;
+}
+
+.hint[data-invalid="true"] .count {
+  color: inherit;
+}
+
+.withClear {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+
+.withClear > * {
+  grid-area: 1 / 1;
+}
+
+.withClear input {
+  padding-inline-end: 48px;
+}
+
+.clear {
+  display: grid;
+  place-items: center;
+  justify-self: end;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.clear:hover {
+  color: var(--ink);
+}
+
+.clear:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+}
+
+.clear svg {
+  pointer-events: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sample {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
