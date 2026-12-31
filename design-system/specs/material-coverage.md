@@ -78,19 +78,19 @@
 
 ### 오버레이와 피드백
 
-| 컴포넌트                                                           | 제안                                                                                               |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
-| [dropdown](../../src/features/smlee/examples/dropdown.tsx)         | 메뉴가 버튼에서 펼쳐지는 경우에만 배경을 별도 검토해요. 항목 이름과 선택 표시는 선명하게 유지해요. |
-| [modal](../../src/features/smlee/examples/modal.tsx)               | 결정할 내용과 실행 버튼이 잘 읽히도록 본문 면을 유지해요.                                          |
-| [sheet](../../src/features/smlee/examples/sheet.tsx)               | 내용의 길이와 열리는 높이에 따라 배경을 검토해요. 긴 내용은 단색 면에 놓아요.                      |
-| [popover](../../src/features/smlee/examples/popover.tsx)           | 짧은 선택 메뉴와 긴 설명을 구분해 배경을 검토해요.                                                 |
-| [tooltip](../../src/features/smlee/examples/tooltip.tsx)           | 작은 설명 글자와 배경 사이의 대비를 우선해요.                                                      |
-| [toast](../../src/features/smlee/examples/toast.tsx)               | 결과 문구와 되돌리기 버튼을 즉시 구분할 수 있게 해요.                                              |
-| [alert](../../src/features/smlee/examples/alert.tsx)               | 오류 원인과 해결 방법을 읽기 쉬운 면에 놓아요.                                                     |
-| [progress-bar](../../src/features/smlee/examples/progress-bar.tsx) | 완료 비율을 단색 막대와 숫자로 보여줘요. 조절 손잡이는 두지 않아요.                                |
-| [meter](../../src/features/smlee/examples/meter.tsx)               | 남은 양과 초과량을 막대와 수치로 구별해요.                                                         |
-| [skeleton](../../src/features/smlee/examples/skeleton.tsx)         | 내용이 들어올 자리를 옅은 단색 면으로 표시해요.                                                    |
-| [empty-state](../../src/features/smlee/examples/empty-state.tsx)   | 빈 이유와 다음 행동이 먼저 읽히도록 여백을 둬요.                                                   |
+| 컴포넌트                                                           | 제안                                                                |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| [dropdown](../../src/features/smlee/examples/dropdown.tsx)         | 항목 이름과 선택 표시가 잘 보이도록 메뉴 배경을 단색으로 유지해요.  |
+| [modal](../../src/features/smlee/examples/modal.tsx)               | 결정할 내용과 실행 버튼을 단색 면에 놓고 배경을 어둡게 해요.        |
+| [sheet](../../src/features/smlee/examples/sheet.tsx)               | 아래나 옆에서 열리는 시트의 본문을 단색 면에 놓아요.                |
+| [popover](../../src/features/smlee/examples/popover.tsx)           | 버튼 가까이에서 설명과 옵션을 읽을 수 있도록 단색 배경을 써요.      |
+| [tooltip](../../src/features/smlee/examples/tooltip.tsx)           | 짧은 설명은 글자와 대비되는 단색 배경에 놓아요.                     |
+| [toast](../../src/features/smlee/examples/toast.tsx)               | 결과 문구와 되돌리기 버튼을 즉시 구분할 수 있게 해요.               |
+| [alert](../../src/features/smlee/examples/alert.tsx)               | 오류 원인과 해결 방법을 읽기 쉬운 면에 놓아요.                      |
+| [progress-bar](../../src/features/smlee/examples/progress-bar.tsx) | 완료 비율을 단색 막대와 숫자로 보여줘요. 조절 손잡이는 두지 않아요. |
+| [meter](../../src/features/smlee/examples/meter.tsx)               | 남은 양과 초과량을 막대와 수치로 구별해요.                          |
+| [skeleton](../../src/features/smlee/examples/skeleton.tsx)         | 내용이 들어올 자리를 옅은 단색 면으로 표시해요.                     |
+| [empty-state](../../src/features/smlee/examples/empty-state.tsx)   | 빈 이유와 다음 행동이 먼저 읽히도록 여백을 둬요.                    |
 
 ### 콘텐츠와 도구
 

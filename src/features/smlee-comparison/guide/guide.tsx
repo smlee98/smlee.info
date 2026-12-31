@@ -140,6 +140,22 @@ export function DocumentShell<T extends string>({
   children,
 }: NavigationProps<T> & { children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const sidebar = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const panel = sidebar.current
+    const current = panel?.querySelector('[aria-current="page"]')
+    if (!panel || !current || !panel.clientHeight) return
+
+    // Keep the active link in view without shifting the document or its anchor.
+    const bounds = panel.getBoundingClientRect()
+    const link = current.getBoundingClientRect()
+    if (link.bottom > bounds.bottom) {
+      panel.scrollTop += link.bottom - bounds.bottom + 8
+    } else if (link.top < bounds.top) {
+      panel.scrollTop += link.top - bounds.top - 8
+    }
+  }, [page?.href])
 
   function openMenu() {
     const panel = dialog.current
@@ -160,7 +176,7 @@ export function DocumentShell<T extends string>({
       className={styles.guide}
       style={siteColorStyle}
     >
-      <aside className={styles.sidebar}>
+      <aside ref={sidebar} className={styles.sidebar}>
         <Navigation<T> root={root} groups={groups} page={page} />
       </aside>
       <article className={styles.article} data-overview={!page || undefined}>

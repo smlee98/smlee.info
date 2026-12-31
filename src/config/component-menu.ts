@@ -18,6 +18,10 @@ export const componentGroups = [
     title: "피드백",
     ids: ["toast", "alert", "progress-bar", "meter", "skeleton", "empty-state"],
   },
+  {
+    title: "오버레이",
+    ids: ["modal", "sheet", "dropdown", "popover", "tooltip"],
+  },
 ] as const
 
 export type ComponentId = (typeof componentGroups)[number]["ids"][number]
@@ -239,6 +243,61 @@ export const catalog = {
     description: "목록이 비어 있는 이유와 여기에서 할 수 있는 일을 알려줘요.",
     href: "/components/view/empty-state",
     keywords: ["빈 목록", "검색 결과 없음", "빈 화면", "엠프티", "조건 해제"],
+  },
+  modal: {
+    title: "Modal",
+    name: "모달",
+    caption: "중요한 결정을 확인해요.",
+    description:
+      "작업을 진행하기 전에 내용을 함께 살펴보고 확인하거나 취소할 때 써요.",
+    href: "/components/view/modal",
+    keywords: [
+      "대화상자",
+      "다이얼로그",
+      "dialog",
+      "alert-dialog",
+      "AlertDialog",
+      "삭제 확인",
+    ],
+  },
+  sheet: {
+    title: "Sheet",
+    name: "시트",
+    caption: "화면 끝에서 내용을 펼쳐요.",
+    description: "현재 화면을 유지하면서 아래나 옆에서 내용을 펼쳐 볼 때 써요.",
+    href: "/components/view/sheet",
+    keywords: ["하단 시트", "바텀 시트", "bottom sheet", "drawer", "서랍"],
+  },
+  dropdown: {
+    title: "Dropdown",
+    name: "드롭다운",
+    caption: "할 수 있는 작업을 보여줘요.",
+    description: "선택한 항목에서 바로 실행할 작업을 메뉴로 보여줄 때 써요.",
+    href: "/components/view/dropdown",
+    keywords: [
+      "메뉴",
+      "dropdown menu",
+      "context-menu",
+      "ContextMenu",
+      "상황별 메뉴",
+      "우클릭",
+    ],
+  },
+  popover: {
+    title: "Popover",
+    name: "팝오버",
+    caption: "관련 정보를 곁에 보여줘요.",
+    description: "버튼 가까이에서 설명을 읽거나 간단한 옵션을 바꿀 때 써요.",
+    href: "/components/view/popover",
+    keywords: ["추가 정보", "미리보기", "hover-card", "HoverCard", "호버 카드"],
+  },
+  tooltip: {
+    title: "Tooltip",
+    name: "툴팁",
+    caption: "아이콘의 기능을 알려줘요.",
+    description: "아이콘이나 버튼의 기능을 짧게 설명할 때 써요.",
+    href: "/components/view/tooltip",
+    keywords: ["도구 설명", "아이콘 설명", "tool tip"],
   },
 } as const
 

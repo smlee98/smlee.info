@@ -8,9 +8,9 @@
 
 ## 컴포넌트 메뉴
 
-`/components`에서 기본 조작, 선택, 입력, 탐색, 피드백 다섯 그룹의 미리보기 23개를 직접 조작해요. 각 카드에는 영어 이름을 쓰고 다음 줄에 쓰임을 한글 한 문장으로 설명해요. 설명은 한 줄에 들어가도록 짧게 써요. 한글 이름이나 ‘음량’, ‘단일 선택’, ‘인증번호’, ‘현재 위치’ 같은 표현으로 검색할 수 있어요. 이름이나 설명을 누르면 상세 문서가 열려요.
+`/components`에서 기본 조작, 선택, 입력, 탐색, 피드백, 오버레이 여섯 그룹의 미리보기 28개를 직접 조작해요. 각 카드에는 영어 이름을 쓰고 다음 줄에 쓰임을 한글 한 문장으로 설명해요. 설명은 한 줄에 들어가도록 짧게 써요. 한글 이름이나 ‘음량’, ‘단일 선택’, ‘인증번호’, ‘현재 위치’ 같은 표현으로 검색할 수 있어요. 이름이나 설명을 누르면 상세 문서가 열려요.
 
-피드백 그룹까지 전체 69개 중 23개 화면을 확인했어요. 다음은 오버레이 그룹 5개예요. Textarea는 별도 화면으로 구성하고 Link는 Button에 합쳐 전체 계획은 69개 화면이에요. [그룹별 진행 현황](./design-system/specs/component-roadmap.md)
+피드백 그룹까지 전체 69개 중 23개 화면을 확인했어요. [오버레이 그룹 5개](/components?q=오버레이)를 검토하고 있어요. Textarea는 별도 화면으로 구성하고 Link는 Button에 합쳐 전체 계획은 69개 화면이에요. [그룹별 진행 현황](./design-system/specs/component-roadmap.md)
 
 | 경로                            | 살펴볼 내용                                                                                       |
 | ------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -38,9 +38,14 @@
 | `/components/view/meter`        | 남은 용량과 한도를 넘은 값을 살펴봐요.                                                            |
 | `/components/view/skeleton`     | 불러오기 전후의 이미지와 글 위치를 비교해요.                                                      |
 | `/components/view/empty-state`  | 빈 목록에 글을 담고 검색어나 조건을 지워요.                                                       |
+| `/components/view/modal`        | 내용을 편집한 뒤 저장하거나 삭제를 취소해요.                                                      |
+| `/components/view/sheet`        | 하단 시트의 높이를 조절하고 옆에서 열리는 시트와 비교해요.                                        |
+| `/components/view/dropdown`     | 항목별 작업을 실행하고 정렬 기준을 바꿔요.                                                        |
+| `/components/view/popover`      | 버튼 주변의 설명을 읽고 옵션을 바꿔요.                                                            |
+| `/components/view/tooltip`      | 아이콘에 초점을 옮겨 설명이 표시되는 위치를 확인해요.                                             |
 | `/block-preview/booking`        | 독립 미리보기에서 예약 가능 시간과 마감된 시간을 확인해요.                                        |
 
-이전 주소 `/components/link`와 `/components/view/link`는 `/components/view/button#link`로 이동해요. `/components/checkbox`처럼 항목 이름을 바로 붙인 주소는 각각의 상세 문서로 이동해요. `/components/textarea`와 `/components/view/textarea`는 `/components/view/text-area`로 이동해요. 기존 블록과 나머지 등록된 메뉴 주소는 목록으로 임시 이동해요(HTTP 307).
+이전 주소 `/components/link`와 `/components/view/link`는 `/components/view/button#link`로 이동해요. `/components/checkbox`처럼 항목 이름을 바로 붙인 주소는 각각의 상세 문서로 이동해요. `/components/textarea`와 `/components/view/textarea`는 `/components/view/text-area`로 이동해요. 기존 `alert-dialog`, `drawer`, `context-menu`, `hover-card` 주소는 각각 모달, 시트, 드롭다운, 팝오버의 세 번째 예시로 연결해요. 기존 블록과 나머지 등록된 메뉴 주소는 목록으로 임시 이동해요(HTTP 307).
 
 ## 프로젝트에서 쓰기
 

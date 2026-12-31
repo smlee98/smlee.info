@@ -20,7 +20,7 @@ import {
 } from "lucide-react"
 import { useTheme } from "next-themes"
 
-import { catalog, componentIds } from "@/config/component-menu"
+import { catalog, componentGroups, componentIds } from "@/config/component-menu"
 import { trackEvent } from "@/lib/events"
 import { useClickSound } from "@/hooks/soundcn/use-click-sound"
 import {
@@ -87,15 +87,17 @@ const MENU_LINKS: CommandLinkItem[] = [
   },
 ]
 
-const COMPONENT_LINKS = componentIds.map<CommandLinkItem>((id) => {
-  const { title, name, href, keywords } = catalog[id]
-  return {
-    title: `${title} · ${name}`,
-    href,
-    kind: "component",
-    keywords: ["component", "컴포넌트", title, name, ...keywords],
-  }
-})
+const COMPONENT_LINKS = componentGroups.flatMap(({ title: group, ids }) =>
+  ids.map<CommandLinkItem>((id) => {
+    const { title, name, href, keywords } = catalog[id]
+    return {
+      title: `${title} · ${name}`,
+      href,
+      kind: "component",
+      keywords: ["component", "컴포넌트", group, title, name, ...keywords],
+    }
+  })
+)
 
 const PORTFOLIO_LINKS: CommandLinkItem[] = [
   {
@@ -256,11 +258,14 @@ export default function CommandMenu({
   const term = query.trim()
   const componentMatch =
     term &&
-    componentIds.some((id) =>
-      [catalog[id].title, catalog[id].name, ...catalog[id].keywords].some(
-        (keyword) => normalize(keyword) === normalize(term)
-      )
-    )
+    (componentGroups.some(
+      ({ title }) => normalize(title) === normalize(term)
+    ) ||
+      componentIds.some((id) =>
+        [catalog[id].title, catalog[id].name, ...catalog[id].keywords].some(
+          (keyword) => normalize(keyword) === normalize(term)
+        )
+      ))
   const openResults = () =>
     handleOpenLink("/components?" + new URLSearchParams({ q: term }))
   return (

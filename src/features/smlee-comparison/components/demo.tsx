@@ -24,9 +24,15 @@ import { Segment } from "../segment/toggle-group"
 import { saveDelay } from "../state"
 import styles from "./demo.module.css"
 import { AccordionPreview, CommandPreview } from "./discovery-examples"
+import {
+  DropdownPreview,
+  PopoverPreview,
+  TooltipPreview,
+} from "./floating-examples"
 import { MeterPreview, ProgressBarPreview } from "./gauge-examples"
 import { EmptyStatePreview, SkeletonPreview } from "./loading-examples"
 import { AlertPreview, ToastPreview } from "./notice-examples"
+import { ModalPreview, SheetPreview } from "./panel-examples"
 import { BreadcrumbsPreview, PaginationPreview } from "./path-examples"
 import { PreviewSurface } from "./specimen"
 import { StepperPreview } from "./stepper-examples"
@@ -206,6 +212,16 @@ function Preview({ id }: { id: ComponentId }) {
       return <SkeletonPreview />
     case "empty-state":
       return <EmptyStatePreview />
+    case "modal":
+      return <ModalPreview />
+    case "sheet":
+      return <SheetPreview />
+    case "dropdown":
+      return <DropdownPreview />
+    case "popover":
+      return <PopoverPreview />
+    case "tooltip":
+      return <TooltipPreview />
   }
 }
 

@@ -4,7 +4,7 @@
 
 현재 2단계에서는 [컴포넌트 목록](/components)에서 미리보기를 조작하고, 상세 화면에서 사용 예시와 코드를 확인해요. **기본 조작부터 피드백까지 다섯 그룹의 화면 23개를 확인했어요.**
 
-전체 69개 중 46개 화면이 남았어요. 여러 줄 입력인 `text-area`는 기존 `input`의 하위 예시예요. 한 줄 입력과 편집 방식이 달라 별도 화면으로 분리했어요. Link는 Button 상세의 링크 예시로 함께 살펴봐요. 현재 **23개 화면**을 볼 수 있고, 전체 계획은 **69개 컴포넌트, 69개 화면**이에요.
+오버레이 5개를 검토하고 있어요. 전체 69개 중 41개 화면을 더 준비할 예정이에요. 여러 줄 입력인 `text-area`는 기존 `input`의 하위 예시예요. 한 줄 입력과 편집 방식이 달라 별도 화면으로 분리했어요. Link는 Button 상세의 링크 예시로 함께 살펴봐요. 현재 **28개 화면**을 볼 수 있고, 전체 계획은 **69개 컴포넌트, 69개 화면**이에요.
 
 ## 그룹별로 확인해요
 
@@ -15,7 +15,7 @@
 - **입력**에서는 [한 줄 입력](./components/input.md), [여러 줄 입력](./components/text-area.md), [선택 목록](./components/select.md), [인증번호 입력](./components/input-otp.md)을 확인했어요. 네 자리 인증번호는 좁은 화면에서도 각 칸이 정사각형을 유지해요.
 - **탐색**에서는 [탭](./components/tabs.md), [하단 탭](./components/bottom-tab.md), [경로 표시](./components/breadcrumbs.md), [페이지 이동](./components/pagination.md), [단계 표시](./components/stepper.md), [아코디언](./components/accordion.md), [명령 메뉴](./components/command.md)를 확인했어요.
 - **피드백**에서는 [토스트](./components/toast.md), [알림](./components/alert.md), [진행률](./components/progress-bar.md), [측정값](./components/meter.md), [스켈레톤](./components/skeleton.md), [빈 상태](./components/empty-state.md)를 확인했어요.
-- 다음은 **오버레이** 그룹이에요. 모달, 시트, 드롭다운, 팝오버, 툴팁을 함께 살펴볼 예정이에요.
+- **[오버레이](/components?q=오버레이)**에서는 [모달](./components/modal.md) · [시트](./components/sheet.md) · [드롭다운](./components/dropdown.md) · [팝오버](./components/popover.md) · [툴팁](./components/tooltip.md)의 열기와 닫기, 초점 복귀를 확인해요.
 
 ## 13개 그룹
 
@@ -28,7 +28,7 @@
 | 03   | 입력          | `input` · `text-area` · `select` · `input-otp`                                                                                            |       4 | 확인 완료 |
 | 04   | 탐색          | `tabs` · `bottom-tab` · `breadcrumbs` · `pagination` · `stepper` · `accordion` · `command`                                                |       7 | 확인 완료 |
 | 05   | 피드백        | `toast` · `alert` · `progress-bar` · `meter` · `skeleton` · `empty-state`                                                                 |       6 | 확인 완료 |
-| 06   | 오버레이      | `modal` · `sheet` · `dropdown` · `popover` · `tooltip`                                                                                    |       5 | 예정      |
+| 06   | 오버레이      | `modal` · `sheet` · `dropdown` · `popover` · `tooltip`                                                                                    |       5 | 검토 중   |
 | 07   | 정보 표현     | `avatar` · `badge` · `card` · `list-view` · `timeline` · `carousel` · `file-tree`                                                         |       7 | 제안      |
 | 08   | 도구와 반응   | `toggle-button` · `emoji-reaction-button` · `rating` · `toolbar` · `resizable`                                                            |       5 | 제안      |
 | 09   | 폼과 편집     | `fieldset` · `search-field` · `number-field` · `list-box` · `combo-box` · `tag-group` · `drop-zone` · `color-picker` · `rich-text-editor` |       9 | 제안      |

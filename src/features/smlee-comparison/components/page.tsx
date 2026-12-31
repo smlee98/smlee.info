@@ -29,10 +29,16 @@ import {
   SelectExamples,
   TextareaExamples,
 } from "./field-examples"
+import {
+  DropdownExamples,
+  PopoverExamples,
+  TooltipExamples,
+} from "./floating-examples"
 import { MeterExamples, ProgressBarExamples } from "./gauge-examples"
 import { EmptyStateExamples, SkeletonExamples } from "./loading-examples"
 import { AlertExamples, ToastExamples } from "./notice-examples"
 import styles from "./page.module.css"
+import { ModalExamples, SheetExamples } from "./panel-examples"
 import { BreadcrumbsExamples, PaginationExamples } from "./path-examples"
 import { SliderExamples, SwitchExamples } from "./settings-examples"
 import { StepperExamples } from "./stepper-examples"
@@ -188,6 +194,35 @@ const sections = {
     { id: "navigation", title: "조건 해제하기" },
     inputSection,
   ],
+  modal: [
+    { id: "example", title: "기본 확인" },
+    { id: "usage", title: "내용 편집" },
+    { id: "navigation", title: "삭제 확인" },
+    inputSection,
+  ],
+  sheet: [
+    { id: "example", title: "하단 시트" },
+    { id: "usage", title: "높이 조절" },
+    { id: "navigation", title: "옆에서 열기" },
+    inputSection,
+  ],
+  dropdown: [
+    { id: "example", title: "작업 메뉴" },
+    { id: "usage", title: "정렬 기준" },
+    { id: "navigation", title: "상황별 메뉴" },
+    inputSection,
+  ],
+  popover: [
+    { id: "example", title: "추가 정보" },
+    { id: "usage", title: "옵션 변경" },
+    { id: "navigation", title: "미리보기" },
+    inputSection,
+  ],
+  tooltip: [
+    { id: "example", title: "아이콘 설명" },
+    { id: "usage", title: "표시 위치" },
+    inputSection,
+  ],
 }
 
 const feedbackIds = new Set<ComponentId>(
@@ -340,6 +375,36 @@ const usage = {
     input:
       "버튼을 누르거나 Enter나 Space로 실행해요. 검색어를 지우면 입력창으로 초점이 돌아가요.",
     guide: documents.feedback,
+  },
+  modal: {
+    Examples: ModalExamples,
+    input:
+      "Enter나 Space로 열고 Tab으로 다음 항목에 초점을 옮겨요. Esc로 닫으면 열었던 버튼으로 돌아가요.",
+    guide: documents.accessibility,
+  },
+  sheet: {
+    Examples: SheetExamples,
+    input:
+      "하단 시트는 아래로 쓸어 닫아요. 자료실 보기에서는 손잡이를 끌거나 위아래 방향키로 높이를 바꿔요. Esc로 닫아요.",
+    guide: documents.accessibility,
+  },
+  dropdown: {
+    Examples: DropdownExamples,
+    input:
+      "메뉴를 열고 방향키로 항목을 고른 뒤 Enter나 Space로 실행해요. 파일 이름을 길게 누르면 상황별 메뉴가 열려요.",
+    guide: documents.accessibility,
+  },
+  popover: {
+    Examples: PopoverExamples,
+    input:
+      "버튼을 누르거나 Enter로 열어요. Tab으로 옵션에 초점을 옮기고 Esc로 닫으면 버튼으로 돌아가요.",
+    guide: documents.accessibility,
+  },
+  tooltip: {
+    Examples: TooltipExamples,
+    input:
+      "아이콘에 포인터를 올리거나 Tab으로 초점을 옮겨 설명을 읽어요. 터치 화면에서는 길게 눌러요. Esc로 닫아요.",
+    guide: documents.accessibility,
   },
 }
 
