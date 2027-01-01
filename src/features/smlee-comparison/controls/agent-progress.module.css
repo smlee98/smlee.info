@@ -1,0 +1,140 @@
+.panel {
+  width: min(100%, 440px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--paper);
+  border: 1px solid var(--rail);
+  border-radius: 16px;
+  padding: 16px;
+  gap: 12px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.header strong {
+  font-size: 1rem;
+  font-weight: 650;
+}
+.header > span {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.panel [data-slot="progress"] {
+  height: 5px;
+}
+.steps {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.trigger {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 16px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 500;
+  border-radius: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+.trigger:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.trigger:hover:enabled {
+  background: var(--soft);
+}
+.steps li[data-state="done"] .trigger,
+.steps li[data-state="running"] .trigger,
+.steps li[data-state="approval"] .trigger,
+.steps li[data-state="failed"] .trigger {
+  color: var(--ink);
+}
+.steps li[data-state="done"] svg:first-child {
+  color: var(--success);
+}
+.steps li[data-state="running"] svg:first-child,
+.steps li[data-state="approval"] svg:first-child {
+  color: var(--guide-link);
+}
+.steps li[data-state="failed"] svg:first-child,
+.notice[data-error="true"] {
+  color: var(--danger-text);
+}
+.steps li[data-state="running"] svg:first-child {
+  animation: spin 1.2s linear infinite;
+}
+.chevron {
+  color: var(--muted);
+  transition: transform 160ms ease;
+}
+.trigger[data-state="open"] .chevron {
+  transform: rotate(180deg);
+}
+.detail {
+  padding: 0 12px 10px 24px;
+  font-size: 0.875rem;
+  font-weight: 450;
+  color: var(--muted);
+}
+.actions {
+  border-top: 1px solid var(--rail);
+  padding-top: 10px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: end;
+  flex-wrap: wrap;
+}
+.notice {
+  width: 100%;
+  font-size: 0.875rem;
+  font-weight: 450;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.panel[data-compact="true"] {
+  gap: 8px;
+  padding: 12px 14px;
+}
+.panel[data-compact="true"] .header strong {
+  font-size: 0.9375rem;
+}
+.panel[data-compact="true"] .trigger {
+  grid-template-columns: 16px minmax(0, 1fr);
+  min-height: 26px;
+  font-size: 0.875rem;
+  gap: 6px;
+}
+.panel[data-compact="true"] .trigger svg:first-child {
+  animation: none;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .steps li[data-state="running"] svg:first-child {
+    animation: none;
+  }
+  .chevron {
+    transition: none;
+  }
+}
