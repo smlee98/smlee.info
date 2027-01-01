@@ -1,9 +1,19 @@
 "use client"
 
-import { Fragment, useEffect, useRef, useState } from "react"
-import { Save } from "lucide-react"
+import { Fragment, useEffect, useId, useRef, useState } from "react"
+import { Save, SlidersHorizontal } from "lucide-react"
 
-import { Button, ToggleGroup, ToggleGroupItem } from "../controls"
+import {
+  Button,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  ToggleGroup,
+  ToggleGroupItem,
+} from "../controls"
 import styles from "./button-examples.module.css"
 import { LinkExamples } from "./link-examples"
 import { Specimen } from "./specimen"
@@ -16,12 +26,7 @@ const stylesByWeight = [
 const colors = [
   ["primary", "Primary", "글을 발행할 때", "초안을 저장할 때"],
   ["dark", "Dark", "변경한 설정을 적용할 때", "설정을 초기화할 때"],
-  [
-    "success",
-    "Success",
-    "결제 완료를 알리고 영수증 보기를 안내할 때",
-    "예약 완료 화면에서 내역 확인을 안내할 때",
-  ],
+  ["success", "Success", "결제 후 영수증을 볼 때", "예약 내역을 확인할 때"],
   ["danger", "Danger", "파일을 영구 삭제할 때", "목록에서 항목을 제거할 때"],
   [
     "light",
@@ -42,6 +47,203 @@ const sizes = [
 
 const imports = `import { Button } from "@/features/smlee-comparison/controls"
 import { PreviewSurface } from "@/features/smlee-comparison/components/specimen"`
+
+const defaults = {
+  label: "저장",
+  variant: "fill",
+  color: "primary",
+  size: "lg",
+  state: "default",
+} as const
+
+type ButtonOptions = {
+  label: string
+  variant: (typeof stylesByWeight)[number][0]
+  color: (typeof colors)[number][0]
+  size: "sm" | "md" | "lg"
+  state: "default" | "loading" | "disabled"
+}
+
+function basicSource({ variant, color, size, state, label }: ButtonOptions) {
+  const flag = state === "default" ? "" : " " + state
+  const button = `<Button type="button" variant="${variant}" color="${color}" size="${size}"${flag}>
+        {${JSON.stringify(label)}}
+      </Button>`
+  const example =
+    color === "light"
+      ? `<div style={{ background: "#004a9f", padding: 16, borderRadius: 18 }}>
+        ${button.replaceAll("\n", "\n  ")}
+      </div>`
+      : button
+  return `"use client"
+
+${imports}
+
+export function Example() {
+  return (
+    <PreviewSurface>
+      ${example}
+    </PreviewSurface>
+  )
+}`
+}
+
+function BasicButton() {
+  const [options, setOptions] = useState<ButtonOptions>(defaults)
+  const [expanded, setExpanded] = useState(false)
+  const [confirmed, setConfirmed] = useState(false)
+  const panel = useId()
+  const labelInput = useRef<HTMLInputElement>(null)
+  const keyboardOpen = useRef(false)
+  const { variant, color, size, state } = options
+  const label = options.label.trim() || defaults.label
+
+  useEffect(() => {
+    if (!confirmed) return
+    const timer = window.setTimeout(() => setConfirmed(false), 1400)
+    return () => window.clearTimeout(timer)
+  }, [confirmed])
+
+  useEffect(() => {
+    if (expanded && keyboardOpen.current) labelInput.current?.focus()
+  }, [expanded])
+
+  function change(next: Partial<ButtonOptions>) {
+    setConfirmed(false)
+    setOptions((current) => ({ ...current, ...next }))
+  }
+
+  return (
+    <Specimen
+      source={basicSource({ ...options, label })}
+      tools={
+        <button
+          className={styles.optionsButton}
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={panel}
+          onClick={(event) => {
+            keyboardOpen.current = event.detail === 0
+            setExpanded(!expanded)
+          }}
+        >
+          <SlidersHorizontal size={16} aria-hidden />
+          옵션 조절
+        </button>
+      }
+    >
+      <div className={styles.basic}>
+        <div className={styles.preview} data-light={color === "light"}>
+          <Button
+            type="button"
+            variant={variant}
+            color={color}
+            size={size}
+            loading={state === "loading"}
+            disabled={state === "disabled"}
+            status={confirmed ? "success" : "idle"}
+            onClick={() => setConfirmed(true)}
+          >
+            {label}
+          </Button>
+        </div>
+        <div id={panel} hidden={!expanded} className={styles.options}>
+          <label className={styles.label}>
+            문구
+            <Input
+              ref={labelInput}
+              aria-label="버튼 문구"
+              value={options.label}
+              placeholder={defaults.label}
+              maxLength={40}
+              onChange={(event) => change({ label: event.target.value })}
+            />
+          </label>
+          <div>
+            <span>스타일</span>
+            <ToggleGroup
+              type="single"
+              aria-label="버튼 스타일"
+              value={variant}
+              onValueChange={(value) => {
+                if (value === "fill" || value === "weak")
+                  change({ variant: value })
+              }}
+            >
+              {stylesByWeight.map(([value, name]) => (
+                <ToggleGroupItem key={value} value={value}>
+                  {name}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
+          <div>
+            <span>색상</span>
+            <Select
+              value={color}
+              onValueChange={(value) => {
+                const match = colors.find(([key]) => key === value)
+                if (match) change({ color: match[0] })
+              }}
+            >
+              <SelectTrigger aria-label="버튼 색상">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {colors.map(([value, name]) => (
+                  <SelectItem key={value} value={value}>
+                    {name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <span>크기</span>
+            <Select
+              value={size}
+              onValueChange={(value) => {
+                if (value === "sm" || value === "md" || value === "lg")
+                  change({ size: value })
+              }}
+            >
+              <SelectTrigger aria-label="버튼 크기">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {sizes.slice(0, 3).map(([value, name]) => (
+                  <SelectItem key={value} value={value}>
+                    {name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <span>상태</span>
+            <ToggleGroup
+              type="single"
+              aria-label="버튼 상태"
+              value={state}
+              onValueChange={(value) => {
+                if (
+                  value === "default" ||
+                  value === "loading" ||
+                  value === "disabled"
+                )
+                  change({ state: value })
+              }}
+            >
+              <ToggleGroupItem value="default">기본</ToggleGroupItem>
+              <ToggleGroupItem value="loading">로딩</ToggleGroupItem>
+              <ToggleGroupItem value="disabled">비활성</ToggleGroupItem>
+            </ToggleGroup>
+          </div>
+        </div>
+      </div>
+    </Specimen>
+  )
+}
 
 function buttonSource(
   name: string,
@@ -66,9 +268,7 @@ ${examples.join("\n")}
 
 function Variants() {
   const [state, setState] = useState("default")
-  const [hint, setHint] = useState(
-    "각 버튼을 눌러 어떤 동작에 어울리는지 확인해 보세요."
-  )
+  const [hint, setHint] = useState<string>()
   const loading = state === "loading"
   const disabled = state === "disabled"
   const flag = loading ? " loading" : disabled ? " disabled" : ""
@@ -88,6 +288,13 @@ function Variants() {
 
   return (
     <>
+      <p role="status" className={styles.hint}>
+        {loading
+          ? "로딩 중에는 버튼을 다시 누를 수 없어요."
+          : disabled
+            ? "필수 항목을 채울 때까지 버튼을 비활성화해요."
+            : (hint ?? "버튼을 눌러 어울리는 동작을 확인해 보세요.")}
+      </p>
       <Specimen
         source={source}
         tools={
@@ -96,7 +303,10 @@ function Variants() {
             aria-label="버튼 상태"
             value={state}
             onValueChange={(value) => {
-              if (value) setState(value)
+              if (value) {
+                setState(value)
+                setHint(undefined)
+              }
             }}
           >
             <ToggleGroupItem value="default">기본</ToggleGroupItem>
@@ -132,13 +342,6 @@ function Variants() {
           ))}
         </div>
       </Specimen>
-      <p role="status" className={styles.hint}>
-        {loading
-          ? "로딩은 요청을 처리하는 동안 보여줘요. 처리가 끝날 때까지 다시 누를 수 없어요."
-          : disabled
-            ? "비활성은 필수 항목을 채우기 전처럼 아직 실행할 수 없는 동작에 써요."
-            : hint}
-      </p>
     </>
   )
 }
@@ -294,32 +497,27 @@ export function ButtonExamples() {
   return (
     <>
       <section>
+        <h2 id="basic">기본 사용법</h2>
+        <BasicButton />
+      </section>
+      <section>
         <h2 id="example">스타일과 색상</h2>
-        <p>
-          Fill은 진한 색으로 주요 동작을 강조해요. Weak는 옅은 색으로 보조
-          동작을 보여줘요.
-        </p>
         <Variants />
       </section>
       <LinkExamples />
       <section>
         <h2 id="size">크기</h2>
         <p>
-          아이콘만 보여줄 때는 버튼에 ‘저장’처럼 동작을 설명하는 이름을 붙여요.
+          작은 버튼도 터치 영역을 44px 이상 확보해요. 아이콘만 쓸 때는 동작을
+          설명하는 이름을 붙여요.
         </p>
         <Sizes />
-        <p>
-          목록 안에서는 작은 버튼을, 화면 하단의 주요 동작에는 큰 버튼을 써요.
-          작은 버튼도 손가락으로 누를 수 있도록 높이 44px의 터치 영역을
-          확보해요.
-        </p>
       </section>
       <section>
         <h2 id="usage">버튼 조합</h2>
         <NotificationChoice />
         <p>
-          선택지가 두 개라면 ‘알림 받기’처럼 결과를 알려주는 문구를 써요.
-          ‘나중에’는 옆에 두고 배경색을 옅게 해요.
+          버튼 이름은 ‘확인’보다 ‘알림 받기’처럼 누른 결과를 알 수 있게 써요.
         </p>
       </section>
     </>

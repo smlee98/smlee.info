@@ -1,0 +1,113 @@
+.criteria > div,
+.property {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+  align-items: baseline;
+  column-gap: 24px;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--rail);
+}
+
+.criteria > div:first-child {
+  padding-top: 0;
+}
+
+.criteria dt {
+  font-weight: 600;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 24px;
+}
+
+.links svg {
+  flex: none;
+}
+
+.properties {
+  margin-top: 48px;
+  scroll-margin-block-start: calc(var(--header-height) + 24px);
+}
+
+.properties summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--guide-title);
+  border-radius: 4px;
+}
+
+.properties summary::-webkit-details-marker {
+  display: none;
+}
+
+.properties summary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.properties summary h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  margin: 0;
+  padding-block: 0 14px;
+}
+
+.properties summary svg {
+  color: var(--muted);
+  flex: none;
+}
+
+.properties[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.properties summary:hover svg {
+  color: var(--guide-link);
+}
+
+.property {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  line-height: 1.6;
+  font-size: 0.9375rem;
+}
+
+.property dt,
+.property dd {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.property dt code {
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.type,
+.defaultValue {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.defaultValue {
+  font-weight: 550;
+}
+
+.type {
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+@container (width < 28rem) {
+  .criteria > div,
+  .property {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+  }
+}

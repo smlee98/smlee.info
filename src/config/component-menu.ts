@@ -186,8 +186,7 @@ export const catalog = {
     title: "Input OTP",
     name: "인증번호 입력",
     caption: "인증번호를 입력해요.",
-    description:
-      "정해진 자리 수의 인증번호를 한 자리씩 확인하며 입력할 때 써요.",
+    description: "정해진 자리 수의 인증번호를 입력할 때 써요.",
     href: "/components/view/input-otp",
     keywords: ["otp", "input-otp", "인증 코드", "일회용 비밀번호", "인증번호"],
   },
@@ -195,7 +194,7 @@ export const catalog = {
     title: "Tabs",
     name: "탭",
     caption: "내용을 전환해요.",
-    description: "같은 화면에서 주제별로 나뉜 내용을 하나씩 보여줄 때 써요.",
+    description: "한 화면에서 관련 내용을 주제별로 나눠 보여줄 때 써요.",
     href: "/components/view/tabs",
     keywords: ["탭 전환", "탭 메뉴", "밑줄형", "채움형", "tab"],
   },
@@ -211,8 +210,7 @@ export const catalog = {
     title: "Breadcrumbs",
     name: "경로 표시",
     caption: "현재 위치를 보여줘요.",
-    description:
-      "지금 보고 있는 페이지의 위치를 알려주고 상위 경로로 이동할 때 써요.",
+    description: "현재 위치를 확인하고 상위 경로로 이동할 때 써요.",
     href: "/components/view/breadcrumbs",
     keywords: [
       "브레드크럼",
@@ -234,8 +232,7 @@ export const catalog = {
     title: "Stepper",
     name: "단계 표시",
     caption: "진행 단계를 보여줘요.",
-    description:
-      "신청이나 예약처럼 순서가 있는 작업에서 현재 단계와 남은 단계를 보여줄 때 써요.",
+    description: "순서가 있는 작업에서 현재 단계와 남은 단계를 보여줘요.",
     href: "/components/view/stepper",
     keywords: ["스테퍼", "단계별 진행", "이전 단계", "단계 이동", "진행 순서"],
   },
@@ -282,8 +279,7 @@ export const catalog = {
     title: "Progress Bar",
     name: "진행률",
     caption: "진행률을 알려줘요.",
-    description:
-      "완료한 작업의 비율을 막대로 보여줘요. 끝을 알 수 없을 때는 진행 중이라는 사실만 알려줘요.",
+    description: "작업이 얼마나 끝났는지 막대로 보여줘요.",
     href: "/components/view/progress-bar",
     keywords: ["진행 바", "프로그레스", "로딩", "진행 상태"],
   },
@@ -291,7 +287,7 @@ export const catalog = {
     title: "Meter",
     name: "측정값",
     caption: "한도를 보여줘요.",
-    description: "정해진 범위에서 현재 값이 어디에 있는지 알려줘요.",
+    description: "사용량처럼 현재 값과 한도를 비교할 때 써요.",
     href: "/components/view/meter",
     keywords: ["미터", "사용량", "용량", "한도", "게이지"],
   },
@@ -316,8 +312,7 @@ export const catalog = {
     title: "Modal",
     name: "모달",
     caption: "중요한 결정을 확인해요.",
-    description:
-      "작업을 진행하기 전에 내용을 함께 살펴보고 확인하거나 취소할 때 써요.",
+    description: "작업을 진행하기 전에 내용을 확인하거나 취소할 때 써요.",
     href: "/components/view/modal",
     keywords: [
       "대화상자",
@@ -425,8 +420,7 @@ export const catalog = {
     title: "Timeline",
     name: "타임라인",
     caption: "변경 이력을 순서대로 봐요.",
-    description:
-      "시간 순서대로 사건을 살펴보고 변경 이유와 진행 상태를 확인할 때 써요.",
+    description: "사건을 시간순으로 살펴보고 진행 상태를 확인할 때 써요.",
     href: "/components/view/timeline",
     keywords: ["이력", "진행 상태", "시간 순서"],
   },
@@ -434,8 +428,7 @@ export const catalog = {
     title: "Carousel",
     name: "캐러셀",
     caption: "그림이나 글을 넘겨 봐요.",
-    description:
-      "그림이나 글을 한 장씩 넘기며 현재 순서와 제목을 확인할 때 써요.",
+    description: "그림이나 글을 한 장씩 넘겨 볼 때 써요.",
     href: "/components/view/carousel",
     keywords: ["슬라이드", "풍경 넘기기", "일러스트", "미리보기", "갤러리"],
   },
@@ -524,7 +517,7 @@ export const catalog = {
     title: "Search Field",
     name: "검색 필드",
     caption: "검색어로 목록을 좁혀요.",
-    description: "제목이나 장르를 검색해 원하는 항목을 찾을 때 써요.",
+    description: "검색어로 목록에서 원하는 항목을 찾을 때 써요.",
     href: "/components/view/search-field",
     keywords: ["검색창", "검색어", "검색 결과", "search-field"],
   },
@@ -555,8 +548,7 @@ export const catalog = {
     title: "Tag Group",
     name: "태그 묶음",
     caption: "태그를 추가하고 편집해요.",
-    description:
-      "여러 주제를 짧은 이름으로 추가하고 수정하거나 삭제할 때 써요.",
+    description: "항목에 짧은 이름을 붙여 주제별로 구분할 때 써요.",
     href: "/components/view/tag-group",
     keywords: ["태그", "키워드", "tag-group"],
   },
@@ -592,7 +584,7 @@ export const catalog = {
     title: "Rich Text Editor",
     name: "문서 편집",
     caption: "마크다운으로 글을 써요.",
-    description: "마크다운 문법으로 작성한 글을 미리볼 때 써요.",
+    description: "마크다운으로 글을 쓰고 미리보기에서 서식을 확인할 때 써요.",
     href: "/components/view/rich-text-editor",
     keywords: [
       "글 편집",
@@ -616,8 +608,7 @@ export const catalog = {
     title: "Date Picker",
     name: "날짜 입력",
     caption: "날짜를 입력하거나 골라요.",
-    description:
-      "날짜를 직접 입력하거나 달력을 열어 방문일과 숙박 기간을 정해요.",
+    description: "날짜를 직접 입력하거나 달력에서 선택할 때 써요.",
     href: "/components/view/date-picker",
     keywords: [
       "달력",
@@ -631,7 +622,7 @@ export const catalog = {
     title: "Time Field",
     name: "시간 입력",
     caption: "시와 분을 조절해요.",
-    description: "알림이나 예약 시간을 시와 분으로 나눠 입력해요.",
+    description: "시간을 시와 분으로 나눠 입력할 때 써요.",
     href: "/components/view/time-field",
     keywords: ["시각", "오전", "오후", "24시간", "time-field"],
   },
@@ -657,8 +648,7 @@ export const catalog = {
     title: "KPI",
     name: "핵심 지표",
     caption: "이전 기간과 수치를 비교해요.",
-    description:
-      "방문 수나 평균 대기 시간처럼 기간별로 달라진 지표를 비교해요.",
+    description: "현재 지표를 이전 기간의 값과 비교할 때 써요.",
     href: "/components/view/kpi",
     keywords: ["지표", "증감", "변화량", "추세", "kpi-group", "trend-chip"],
   },
@@ -666,8 +656,7 @@ export const catalog = {
     title: "Table",
     name: "표",
     caption: "행을 선택하고 정렬해요.",
-    description:
-      "구매 내역처럼 여러 항목을 열별로 정렬하고 선택한 행의 합계를 확인해요.",
+    description: "여러 항목을 행과 열로 나눠 비교하고 정렬할 때 써요.",
     href: "/components/view/table",
     keywords: ["테이블", "행 선택", "열 정렬", "합계", "구매 내역"],
   },
@@ -675,8 +664,7 @@ export const catalog = {
     title: "Data Grid",
     name: "데이터 그리드",
     caption: "표에서 셀을 바로 편집해요.",
-    description:
-      "표에서 원하는 셀로 이동해 내용을 편집하고 변경 사항을 확정하거나 취소해요.",
+    description: "표에서 셀을 직접 편집하고 변경 내용을 확인할 때 써요.",
     href: "/components/view/data-grid",
     keywords: [
       "그리드",
@@ -691,8 +679,7 @@ export const catalog = {
     title: "Line Chart",
     name: "선 차트",
     caption: "시간에 따른 변화를 보여줘요.",
-    description:
-      "요일별 방문자와 신청 건수를 비교하고 기록이 없는 날과 0건인 날을 구분해요.",
+    description: "시간에 따라 값이 어떻게 달라지는지 보여줄 때 써요.",
     href: "/components/view/line-chart",
     keywords: [
       "추이",
@@ -734,8 +721,7 @@ export const catalog = {
     title: "Radar Chart",
     name: "레이더 차트",
     caption: "여러 항목의 점수를 비교해요.",
-    description:
-      "여러 항목의 점수를 같은 기준으로 비교하고 목표에 미치지 못한 항목을 확인해요.",
+    description: "여러 평가 항목의 점수를 같은 기준으로 비교할 때 써요.",
     href: "/components/view/radar-chart",
     keywords: ["방사형", "평가", "점수", "오각형", "레이더"],
   },
@@ -743,8 +729,7 @@ export const catalog = {
     title: "GitHub Contributions",
     name: "깃허브 활동",
     caption: "날짜별 활동량을 보여줘요.",
-    description:
-      "한 해의 활동을 날짜별로 살펴보고, 활동이 없는 날과 기록을 불러오지 못한 날을 구분해요.",
+    description: "한 해의 활동을 날짜별로 살펴볼 때 써요.",
     href: "/components/view/github-contributions",
     keywords: ["깃허브", "기여", "잔디", "활동량", "히트맵", "ContributionMap"],
   },
@@ -752,8 +737,7 @@ export const catalog = {
     title: "Map",
     name: "지도",
     caption: "지도에서 장소를 찾아요.",
-    description:
-      "지도와 장소 목록을 오가며 위치를 확인하고, 지역을 바꿔 가까운 장소를 살펴봐요.",
+    description: "지도에서 원하는 장소와 위치를 찾을 때 써요.",
     href: "/components/view/map",
     keywords: ["지도", "장소", "위치", "지역", "핀"],
   },
@@ -779,8 +763,7 @@ export const catalog = {
     title: "Markdown",
     name: "마크다운",
     caption: "글에 서식을 입혀 보여줘요.",
-    description:
-      "제목과 목록으로 글을 정리하고, 표와 코드가 포함된 문서를 읽어요.",
+    description: "메시지나 문서에 담긴 마크다운을 읽을 때 써요.",
     href: "/components/view/markdown",
     keywords: [
       "문서",
@@ -848,8 +831,7 @@ export const catalog = {
     title: "Speech Input",
     name: "음성 입력",
     caption: "목소리를 녹음해요.",
-    description:
-      "마이크 없이 샘플을 녹음하고 다시 들어 보세요. 직접 녹음하려면 마이크를 연결해요.",
+    description: "마이크 없이 샘플 음성으로 녹음과 재생을 체험할 수 있어요.",
     href: "/components/view/speech-input",
     keywords: [
       "음성",
