@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type KeyboardEvent } from "react"
+import { useRef, useState, type KeyboardEvent } from "react"
 import {
   ArrowDown,
   ArrowUp,
@@ -33,6 +33,7 @@ import {
   CommandShortcut,
   matching,
 } from "../controls/command"
+import { SearchEmpty } from "../controls/empty-state"
 import styles from "./discovery-examples.module.css"
 import { Specimen } from "./specimen"
 
@@ -132,17 +133,12 @@ export function AccordionExamples() {
       </section>
       <section>
         <h2 id="usage">여러 항목 펼치기</h2>
-        <p>
-          모임 장소와 준비물을 함께 확인해 보세요. 한 항목을 접어도 다른 항목은
-          그대로 열려 있어요.
-        </p>
+        <p>한 항목을 접어도 다른 항목은 그대로 열려 있어요.</p>
         <Disclosure kind="multiple" />
       </section>
       <section>
         <h2 id="disabled">비활성 항목</h2>
-        <p>
-          참가자 명단은 신청이 끝나면 공개해요. 그전에는 명단을 열 수 없어요.
-        </p>
+        <p>참가자 명단은 신청이 끝나면 공개해요.</p>
         <Disclosure kind="disabled" />
       </section>
     </>
@@ -168,6 +164,7 @@ function ReadingPalette() {
         : posts
   const ordered = descending ? visible : [...visible].reverse()
   const [query, setQuery] = useState("")
+  const savedCommand = useRef<HTMLDivElement>(null)
   function change(next: boolean) {
     setOpen(next)
     setQuery("")
@@ -214,7 +211,11 @@ function ReadingPalette() {
             ) {
               event.preventDefault()
               event.stopPropagation()
-              if (!event.repeat) choose(views[1])
+              if (!event.repeat) {
+                setQuery("")
+                // Wait for the filtered command to return before selecting it.
+                requestAnimationFrame(() => savedCommand.current?.click())
+              }
             }
           }}
         >
@@ -230,6 +231,7 @@ function ReadingPalette() {
             <CommandGroup heading="글 목록" data-action="view">
               {views.map((name, index) => (
                 <CommandItem
+                  ref={name === views[1] ? savedCommand : undefined}
                   value={name}
                   key={name}
                   onMouseDown={(event) => event.preventDefault()}
@@ -375,7 +377,9 @@ export function NoteCommands({ mode }: { mode: CommandMode }) {
           onClear={query ? () => setQuery("") : undefined}
         />
         <CommandList>
-          <CommandEmpty />
+          <CommandEmpty>
+            <SearchEmpty description="‘별표’나 ‘작성일’로 검색해 보세요." />
+          </CommandEmpty>
           <CommandGroup heading="노트 편집">
             {actions.map(({ key, Icon, enabled, update, keywords }) => (
               <CommandItem
@@ -403,6 +407,7 @@ function CommandExample({ mode }: { mode: CommandMode }) {
 import { useState } from "react"
 import { Pin, Star, CalendarDays } from "lucide-react"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, matching } from "${path}/controls/command"
+import { SearchEmpty } from "${path}/controls/empty-state"
 ${imports}
 
 export function NoteCommands() {
@@ -437,7 +442,7 @@ export function NoteCommands() {
             <CommandInput value={query} onValueChange={setQuery}
               placeholder="명령 검색" onClear={query ? () => setQuery("") : undefined} />
             <CommandList>
-              <CommandEmpty />
+              <CommandEmpty><SearchEmpty description="‘별표’나 ‘작성일’로 검색해 보세요." /></CommandEmpty>
               <CommandGroup heading="노트 편집">
                 {actions.map(({ key, Icon, enabled, update, keywords }) => (
                   <CommandItem key={key} value={key} keywords={keywords}
@@ -473,23 +478,19 @@ export function CommandExamples() {
       </section>
       <section>
         <h2 id="usage">검색 결과가 없을 때</h2>
-        <p>
-          검색어를 지우면 모든 명령이 다시 보여요. 지우기 버튼을 누른 뒤 바로 새
-          검색어를 입력할 수 있어요.
-        </p>
+        <p>검색어를 지우면 모든 명령이 다시 보이고 입력창에 초점이 남아요.</p>
         <CommandExample mode="empty" />
       </section>
       <section>
         <h2 id="navigation">명령 팔레트</h2>
         <p>
-          ‘글 보기 변경’을 눌러 목록이나 정렬을 선택해요. 검색창에서 Ctrl +
-          Enter를 누르면 저장한 글이 보여요. 체크 표시로 적용된 항목을 확인하고
-          Esc를 누르거나 바깥을 눌러 닫아요.
+          검색창에서 Ctrl + Enter를 누르면 저장한 글이 보여요. Esc를 누르거나
+          바깥을 눌러 닫아요.
         </p>
         <Specimen
           source={`"use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Search, ArrowDown, ArrowUp, BookOpen, Bookmark, History, Check } from "lucide-react"
 import { Button } from "${path}/controls/button"
 import {
@@ -517,6 +518,7 @@ function ReadingPalette() {
         : posts
   const ordered = descending ? visible : [...visible].reverse()
   const [query, setQuery] = useState("")
+  const savedCommand = useRef<HTMLDivElement>(null)
   function change(next: boolean) {
     setOpen(next)
     setQuery("")
@@ -525,7 +527,6 @@ function ReadingPalette() {
     if (name === "최신순" || name === "오래된 순")
       setDescending(name === "최신순")
     else setView(name)
-
   }
   return (
     <div className={styles.palette}>
@@ -560,7 +561,11 @@ function ReadingPalette() {
             ) {
               event.preventDefault()
               event.stopPropagation()
-              if (!event.repeat) choose(views[1])
+              if (!event.repeat) {
+                setQuery("")
+                // 검색 결과에 명령이 다시 나타나면 선택해요.
+                requestAnimationFrame(() => savedCommand.current?.click())
+              }
             }
           }}
         >
@@ -576,6 +581,7 @@ function ReadingPalette() {
             <CommandGroup heading="글 목록" data-action="view">
               {views.map((name, index) => (
                 <CommandItem
+                  ref={name === views[1] ? savedCommand : undefined}
                   value={name}
                   key={name}
                   onMouseDown={(event) => event.preventDefault()}

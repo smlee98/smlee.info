@@ -149,43 +149,59 @@
 
 @supports (backdrop-filter: blur(1px)) {
   @media (forced-colors: none) {
-    @media not all and (prefers-reduced-transparency: reduce) {
-      :where([data-contrast="false"]) .list[data-surface="glass"] {
-        background: color-mix(in srgb, var(--paper) 58%, transparent);
-        backdrop-filter: blur(14px) saturate(1.45);
-        box-shadow:
-          inset 0 1px 2px rgb(255 255 255 / 78%),
-          inset 0 -1px 1px rgb(255 255 255 / 48%),
-          inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent),
-          0 4px 16px rgb(0 0 0 / 9%);
-      }
-
-      :where([data-contrast="false"]) .indicator::before {
-        opacity: var(--lift);
-        background:
-          radial-gradient(
-            ellipse at 40% 0%,
-            rgb(255 255 255 / 30%),
-            transparent 68%
-          ),
-          color-mix(in srgb, var(--paper) 68%, transparent);
-        backdrop-filter: blur(0.4px) saturate(1.8) brightness(1.06);
-        box-shadow:
-          inset 0 1.5px 1px rgb(255 255 255 / 95%),
-          inset 0 -1px 1px rgb(255 255 255 / 85%),
-          inset 0 2px 4px rgb(40 55 80 / 17%),
-          inset 0 0 0 1px color-mix(in srgb, var(--ink) 15%, transparent),
-          0 6px 18px rgb(0 0 0 / 12%);
-      }
-
-      :where([data-contrast="false"]) .indicator {
-        background: color-mix(
-          in srgb,
-          var(--soft) calc(100% - var(--lift) * 100%),
-          transparent
-        );
-      }
+    :where([data-contrast="false"]) .list[data-surface="glass"] {
+      background: color-mix(in srgb, var(--paper) 58%, transparent);
+      backdrop-filter: blur(14px) saturate(1.45);
+      box-shadow:
+        inset 0 1px 2px rgb(255 255 255 / 78%),
+        inset 0 -1px 1px rgb(255 255 255 / 48%),
+        inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent),
+        0 4px 16px rgb(0 0 0 / 9%);
     }
+
+    :where([data-contrast="false"]) .indicator::before {
+      opacity: var(--lift);
+      background:
+        radial-gradient(
+          ellipse at 40% 0%,
+          rgb(255 255 255 / 30%),
+          transparent 68%
+        ),
+        color-mix(in srgb, var(--paper) 68%, transparent);
+      backdrop-filter: blur(0.4px) saturate(1.8) brightness(1.06);
+      box-shadow:
+        inset 0 1.5px 1px rgb(255 255 255 / 95%),
+        inset 0 -1px 1px rgb(255 255 255 / 85%),
+        inset 0 2px 4px rgb(40 55 80 / 17%),
+        inset 0 0 0 1px color-mix(in srgb, var(--ink) 15%, transparent),
+        0 6px 18px rgb(0 0 0 / 12%);
+    }
+
+    :where([data-contrast="false"]) .indicator {
+      background: color-mix(
+        in srgb,
+        var(--soft) calc(100% - var(--lift) * 100%),
+        transparent
+      );
+    }
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :where([data-contrast="false"]) .list[data-surface="glass"] {
+    background: var(--paper);
+    backdrop-filter: none;
+    box-shadow:
+      inset 0 0 0 1px var(--rail),
+      0 4px 16px rgb(0 0 0 / 5%);
+  }
+
+  :where([data-contrast="false"]) .indicator {
+    background: var(--soft);
+  }
+
+  :where([data-contrast="false"]) .indicator::before {
+    opacity: 0;
   }
 }
 

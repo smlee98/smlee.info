@@ -18,6 +18,7 @@ import styles from "./field-examples.module.css"
 import { Specimen } from "./specimen"
 
 const path = "@/features/smlee-comparison"
+const segmenter = new Intl.Segmenter("ko", { granularity: "grapheme" })
 
 function source(name: string, controls: string, body: string) {
   const hooks = ["useId", "useState", "useRef"].filter(
@@ -30,6 +31,7 @@ ${body.includes("CircleX") ? 'import { CircleX } from "lucide-react"\n' : ""}imp
 import { PreviewSurface } from "${path}/components/specimen"
 import { Field } from "${path}/components/field-examples"
 import styles from "${path}/components/field-examples.module.css"
+${body.includes("segmenter.") ? '\nconst segmenter = new Intl.Segmenter("ko", { granularity: "grapheme" })\n' : ""}
 
 export function ${name}() {
   const id = useId()
@@ -143,7 +145,7 @@ function NicknameExample() {
   const id = useId()
   const [name, setName] = useState("")
   const [checked, setChecked] = useState(false)
-  const length = Array.from(name.trim()).length
+  const length = Array.from(segmenter.segment(name.trim())).length
   const invalid = checked && (length < 2 || length > 12)
   const hint = invalid
     ? length < 2
@@ -155,7 +157,7 @@ function NicknameExample() {
     "Input",
     `  const [name, setName] = useState(${JSON.stringify(name)})
   const [checked, setChecked] = useState(${checked})
-  const length = Array.from(name.trim()).length
+  const length = Array.from(segmenter.segment(name.trim())).length
   const invalid = checked && (length < 2 || length > 12)
   const hint = invalid
     ? length < 2
@@ -202,6 +204,9 @@ function RestrictedFields({ multiline = false }: { multiline?: boolean }) {
     ? "다음 모임은 토요일 오전 10시에 시작해요."
     : "SMLEE-0427"
   const label = multiline ? "모임 안내" : "예약 번호"
+  const readOnlyHint = multiline
+    ? "읽기 전용 · 내용을 복사할 수 있어요."
+    : "읽기 전용 · 복사 가능"
   const hint = multiline
     ? "모임에 참여하면 메모를 남길 수 있어요."
     : "예약이 확정되면 좌석 번호를 볼 수 있어요."
@@ -213,7 +218,7 @@ function RestrictedFields({ multiline = false }: { multiline?: boolean }) {
     `  return (
     <PreviewSurface>
       <div className={styles.fields}>
-        <Field id={id} label="${label}" hint="읽기 전용 · 내용을 복사할 수 있어요.">
+        <Field id={id} label="${label}" hint="${readOnlyHint}">
           <${type} id={id} aria-describedby={id + "-help"}
             value="${value}" readOnly${multiline ? " rows={2}" : ""} />
         </Field>
@@ -228,11 +233,7 @@ function RestrictedFields({ multiline = false }: { multiline?: boolean }) {
   return (
     <Specimen source={code}>
       <div className={styles.fields}>
-        <Field
-          id={id}
-          label={label}
-          hint="읽기 전용 · 내용을 복사할 수 있어요."
-        >
+        <Field id={id} label={label} hint={readOnlyHint}>
           <Control
             id={id}
             aria-describedby={id + "-help"}
@@ -259,10 +260,7 @@ export function InputExamples() {
     <>
       <section>
         <h2 id="example">한 줄 입력</h2>
-        <p>
-          검색어를 바꿔 보세요. 지우기 버튼을 누르면 바로 새 검색어를 입력할 수
-          있어요.
-        </p>
+        <p>검색어를 지워도 입력칸에 초점이 남아요.</p>
         <SearchExample />
       </section>
       <section>
@@ -275,10 +273,7 @@ export function InputExamples() {
       </section>
       <section>
         <h2 id="disabled">읽기 전용과 비활성</h2>
-        <p>
-          읽기 전용인 예약 번호는 선택해 복사할 수 있어요. 비활성인 좌석 번호는
-          Tab으로 건너뛰어요.
-        </p>
+        <p>Tab으로 이동하면 비활성인 좌석 번호는 건너뛰어요.</p>
         <RestrictedFields />
       </section>
     </>
@@ -289,7 +284,7 @@ function TextExample({ limited = false }: { limited?: boolean }) {
   const id = useId()
   const [value, setValue] = useState(limited ? "동네 산책을 좋아해요." : "")
   const limit = 40
-  const count = Array.from(value).length
+  const count = limited ? Array.from(segmenter.segment(value)).length : 0
   const invalid = limited && count > limit
   const hint = limited
     ? invalid
@@ -307,7 +302,7 @@ function TextExample({ limited = false }: { limited?: boolean }) {
 ${
   limited
     ? `  const limit = ${limit}
-  const count = Array.from(value).length
+  const count = Array.from(segmenter.segment(value)).length
   const invalid = count > limit
   const hint = invalid
     ? (count - limit) + "자 줄여 주세요."
@@ -357,23 +352,15 @@ export function TextareaExamples() {
     <>
       <section>
         <h2 id="example">여러 줄 입력</h2>
-        <p>배송 요청 사항을 입력하고 Enter를 눌러 줄을 바꿔 보세요.</p>
         <TextExample />
       </section>
       <section>
         <h2 id="usage">글자 수 제한</h2>
-        <p>
-          소개 글은 40자까지 쓸 수 있어요. 긴 글을 붙여 넣어도 내용은 그대로
-          두고 줄일 글자 수를 알려줘요.
-        </p>
+        <p>긴 글을 붙여 넣어도 자르지 않고 줄여야 할 글자 수를 알려줘요.</p>
         <TextExample limited />
       </section>
       <section>
         <h2 id="disabled">읽기 전용과 비활성</h2>
-        <p>
-          모임 안내는 내용을 선택해 복사할 수 있어요. 참여 메모는 모임에
-          참여하기 전까지 비활성으로 표시해요.
-        </p>
         <RestrictedFields multiline />
       </section>
     </>
@@ -408,10 +395,10 @@ function TimeExample({ unavailable = false }: { unavailable?: boolean }) {
         </Field>
 ${
   unavailable
-    ? `        <Field id={id + "-staff"} label="담당자" hint="담당자는 예약 후 자동으로 배정돼요.">
+    ? `        <Field id={id + "-staff"} label="담당자">
           <Select disabled>
-            <SelectTrigger id={id + "-staff"} aria-describedby={id + "-staff-help"}>
-              <SelectValue placeholder="자동 배정" />
+            <SelectTrigger id={id + "-staff"} >
+              <SelectValue placeholder="예약 후 자동 배정" />
             </SelectTrigger>
           </Select>
         </Field>
@@ -444,17 +431,10 @@ ${
           </Select>
         </Field>
         {unavailable && (
-          <Field
-            id={id + "-staff"}
-            label="담당자"
-            hint="담당자는 예약 후 자동으로 배정돼요."
-          >
+          <Field id={id + "-staff"} label="담당자">
             <Select disabled>
-              <SelectTrigger
-                id={id + "-staff"}
-                aria-describedby={id + "-staff-help"}
-              >
-                <SelectValue placeholder="자동 배정" />
+              <SelectTrigger id={id + "-staff"}>
+                <SelectValue placeholder="예약 후 자동 배정" />
               </SelectTrigger>
             </Select>
           </Field>
@@ -500,7 +480,7 @@ function LocationExample() {
         </Field>
         <Field id={id + "-district"} label="구">
           <Select value={district} onValueChange={setDistrict} disabled={!city}>
-            <SelectTrigger id={id + "-district"}>
+            <SelectTrigger id={id + "-district"} className={styles.district}>
               <SelectValue placeholder={city ? "구를 선택해 주세요." : "도시를 먼저 선택해 주세요."} />
             </SelectTrigger>
             <SelectContent>
@@ -539,7 +519,7 @@ function LocationExample() {
         </Field>
         <Field id={id + "-district"} label="구">
           <Select value={district} onValueChange={setDistrict} disabled={!city}>
-            <SelectTrigger id={id + "-district"}>
+            <SelectTrigger id={id + "-district"} className={styles.district}>
               <SelectValue
                 placeholder={
                   city ? "구를 선택해 주세요." : "도시를 먼저 선택해 주세요."
@@ -565,18 +545,11 @@ export function SelectExamples() {
     <>
       <section>
         <h2 id="example">목록에서 선택</h2>
-        <p>
-          방문 시간을 하나 고르면 선택한 시간이 입력칸에 표시돼요. 다시 열어
-          다른 시간으로 바꿀 수 있어요.
-        </p>
         <TimeExample />
       </section>
       <section>
         <h2 id="usage">선택에 따른 변화</h2>
-        <p>
-          도시를 먼저 고르면 해당 지역의 구가 나타나요. 도시를 바꾸면 이전에
-          고른 구는 초기화돼요.
-        </p>
+        <p>도시를 바꾸면 이전에 고른 구는 초기화돼요.</p>
         <LocationExample />
       </section>
       <section>
@@ -600,7 +573,7 @@ function CodeExample({ short = false }: { short?: boolean }) {
   const complete = value.length === length
   const invalid = short && complete && value !== sample
   const hint = invalid
-    ? "예시 번호와 달라요. 숫자를 다시 확인해 주세요."
+    ? "예시 번호를 다시 확인해 주세요."
     : complete
       ? short
         ? "예시 번호와 일치해요."
@@ -617,7 +590,7 @@ ${
   short
     ? `  const invalid = complete && value !== sample
   const hint = invalid
-    ? "예시 번호와 달라요. 숫자를 다시 확인해 주세요."
+    ? "예시 번호를 다시 확인해 주세요."
     : complete
       ? "예시 번호와 일치해요."
       : "숫자 " + (4 - value.length) + "자리를 더 입력해 주세요."
@@ -781,10 +754,6 @@ export function OTPExamples() {
       </section>
       <section>
         <h2 id="disabled">비활성 상태</h2>
-        <p>
-          입력 시간이 지나면 인증번호를 입력할 수 없어요. 새 예시를 시작하면 빈
-          입력칸이 다시 열려요.
-        </p>
         <ExpiredCode />
       </section>
     </>

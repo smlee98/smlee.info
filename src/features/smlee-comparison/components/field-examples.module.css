@@ -34,6 +34,16 @@
   cursor: default;
 }
 
+.district:disabled {
+  --edge: color-mix(in srgb, var(--muted) 22%, var(--paper));
+  background: color-mix(in srgb, var(--paper), var(--soft));
+  opacity: 1;
+}
+
+.district:disabled svg {
+  opacity: 0.5;
+}
+
 .hint {
   display: flex;
   flex-wrap: wrap;

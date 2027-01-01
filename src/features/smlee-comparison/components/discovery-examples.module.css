@@ -19,8 +19,29 @@
   justify-items: center;
 }
 
-.palette .note {
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 12px;
   width: 100%;
+}
+
+.note > strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.note > span {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.actions .note {
+  margin-block-end: 12px;
 }
 
 .posts {

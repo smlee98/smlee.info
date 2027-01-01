@@ -30,6 +30,7 @@ function InputOTP({
   onFocus,
   onPaste,
   onClick,
+  onKeyDown,
   disabled,
   readOnly,
   ...props
@@ -69,6 +70,28 @@ function InputOTP({
         value={displayed}
         disabled={disabled}
         readOnly={readOnly}
+        onKeyDown={(event) => {
+          onKeyDown?.(event)
+          const input = event.currentTarget
+          const start = input.selectionStart
+          if (
+            event.defaultPrevented ||
+            event.nativeEvent.isComposing ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.altKey ||
+            disabled ||
+            readOnly ||
+            !/^[0-9]$/.test(event.key) ||
+            displayed.length !== maxLength ||
+            start === null ||
+            start !== input.selectionEnd ||
+            start >= maxLength
+          )
+            return
+          // Let native typing replace the highlighted digit at the length limit.
+          input.setSelectionRange(start, start + 1)
+        }}
         onChange={(event) => {
           const input = event.currentTarget
           const raw = input.value

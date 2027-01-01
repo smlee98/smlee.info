@@ -14,7 +14,11 @@ const path = "@/features/smlee-comparison"
 const trails = {
   document: {
     items: ["문서", "디자인", "색상"],
-    contents: ["문서 모음", "디자인 기준", "주요 동작은 파란색으로 표시해요."],
+    contents: [
+      "문서 24개",
+      "디자인 문서 6개",
+      "주요 동작은 파란색으로 표시해요.",
+    ],
   },
   folder: {
     items: ["내 파일", "사진", "여행", "제주", "바다"],
@@ -151,10 +155,7 @@ export function BreadcrumbsExamples() {
     <>
       <section>
         <h2 id="example">현재 위치</h2>
-        <p>
-          문서에서 색상 기준까지 들어온 경로예요. 상위 항목을 누르면 그 위치의
-          내용을 볼 수 있어요.
-        </p>
+        <p>상위 항목을 누르면 해당 위치로 이동해요.</p>
         <PathExample kind="document" />
       </section>
       <section>
@@ -168,8 +169,7 @@ export function BreadcrumbsExamples() {
       <section>
         <h2 id="navigation">상위 경로로 이동</h2>
         <p>
-          ‘도서관’을 누르면 첫 단계로 이동해요. ‘이전 위치로’를 누르면 방금 보던
-          분류로 돌아와요.
+          상위 분류로 이동한 뒤 ‘이전 위치로’를 누르면 보던 분류로 돌아와요.
         </p>
         <PathExample kind="library" />
       </section>
@@ -257,10 +257,6 @@ export function PaginationExamples() {
     <>
       <section>
         <h2 id="example">페이지 이동</h2>
-        <p>
-          페이지 번호나 양쪽 화살표를 누르면 최근 글 목록이 바뀌어요. 현재
-          페이지는 파란색으로 표시해요.
-        </p>
         <PagesExample kind="recent" />
       </section>
       <section>
@@ -273,10 +269,7 @@ export function PaginationExamples() {
       </section>
       <section>
         <h2 id="disabled">처음과 마지막 페이지</h2>
-        <p>
-          첫 페이지에서는 이전 화살표가 비활성 상태예요. 마지막 페이지로
-          이동하면 다음 화살표가 비활성화돼요.
-        </p>
+        <p>더 이동할 수 없는 방향의 화살표는 비활성화해요.</p>
         <PagesExample kind="bookmarks" />
       </section>
     </>

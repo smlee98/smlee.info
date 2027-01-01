@@ -17,6 +17,8 @@ import {
 import { useLens } from "./lens"
 import { cn } from "./utils"
 
+const labelTapTolerance = 8
+
 function Switch({
   className,
   sample = false,
@@ -64,7 +66,7 @@ function Switch({
       function within(e: PointerEvent) {
         const distance = Math.hypot(e.clientX - origin.x, e.clientY - origin.y)
         return (
-          (e.pointerType !== "touch" || distance <= 4) &&
+          (e.pointerType !== "touch" || distance <= labelTapTolerance) &&
           inside(label.getBoundingClientRect(), e.clientX, e.clientY)
         )
       }

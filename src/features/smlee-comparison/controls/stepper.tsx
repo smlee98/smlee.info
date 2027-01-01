@@ -32,35 +32,55 @@ function Stepper({
   const [visited, setVisited] = React.useState(0)
   const [finished, setFinished] = React.useState(false)
   const heading = React.useRef<HTMLHeadingElement>(null)
-  const moved = React.useRef(false)
+  const activeStep = React.useRef<HTMLButtonElement>(null)
+  const activeContent = React.useRef<HTMLDivElement>(null)
+  const moved = React.useRef<"keyboard" | "pointer" | null>(null)
   const id = React.useId()
   const last = current === steps.length - 1
   const ready = steps[current]?.ready !== false
+  const hideHeading = !finished && steps[current]?.hideHeading
 
   React.useLayoutEffect(() => {
-    if (moved.current) heading.current?.focus({ preventScroll: true })
-    moved.current = false
-  }, [current, finished])
+    if (!moved.current) return
+    const keyboard = moved.current === "keyboard"
+    moved.current = null
+    if (keyboard && hideHeading) {
+      const fields = activeContent.current?.querySelectorAll<HTMLElement>(
+        "input:not([type=hidden]), textarea, select"
+      )
+      const field = Array.from(fields ?? []).find(
+        (element) =>
+          !element.matches(":disabled, [readonly], [aria-disabled=true]") &&
+          !element.closest("[inert]") &&
+          element.getClientRects().length &&
+          getComputedStyle(element).visibility === "visible"
+      )
+      const target = field ?? activeStep.current
+      target?.focus()
+      return
+    }
+    heading.current?.focus({ preventScroll: true })
+  }, [current, finished, hideHeading])
 
-  function move(index: number) {
+  function move(index: number, event: React.MouseEvent<HTMLButtonElement>) {
     if (index < 0 || index >= steps.length || (index === current && !finished))
       return
-    moved.current = true
+    moved.current = event.detail === 0 ? "keyboard" : "pointer"
     setCurrent(index)
     setVisited((previous) => Math.max(index, previous))
     setFinished(false)
   }
 
-  function next() {
+  function next(event: React.MouseEvent<HTMLButtonElement>) {
     if (!ready) return
     if (last) {
-      moved.current = true
+      moved.current = event.detail === 0 ? "keyboard" : "pointer"
       setFinished(true)
-    } else move(current + 1)
+    } else move(current + 1, event)
   }
 
-  function reset() {
-    moved.current = true
+  function reset(event: React.MouseEvent<HTMLButtonElement>) {
+    moved.current = event.detail === 0 ? "keyboard" : "pointer"
     setCurrent(0)
     setVisited(0)
     setFinished(false)
@@ -84,6 +104,7 @@ function Stepper({
           return (
             <li key={name}>
               <Button
+                ref={active ? activeStep : undefined}
                 type="button"
                 variant="tool"
                 data-slot="stepper-step"
@@ -96,7 +117,7 @@ function Stepper({
                   name + (complete ? " 완료" : active ? " 현재 단계" : " 대기")
                 }
                 disabled={!compact && locked}
-                onClick={() => move(index)}
+                onClick={(event) => move(index, event)}
               >
                 <span className={styles.marker} aria-hidden>
                   {complete ? <Check size={16} strokeWidth={2.5} /> : index + 1}
@@ -114,18 +135,18 @@ function Stepper({
               tabIndex={-1}
               ref={heading}
               id={id}
-              className={
-                !finished && steps[current].hideHeading
-                  ? "sr-only"
-                  : styles.heading
-              }
+              className={hideHeading ? "sr-only" : styles.heading}
             >
               {finished ? "완료" : steps[current].label}
             </h3>
             {finished
               ? summary
               : steps.map(({ label: name, content }, index) => (
-                  <div key={name} hidden={current !== index}>
+                  <div
+                    key={name}
+                    hidden={current !== index}
+                    ref={current === index ? activeContent : undefined}
+                  >
                     {content}
                   </div>
                 ))}
@@ -151,7 +172,7 @@ function Stepper({
                   direction="1"
                   size="md"
                   disabled={current === 0}
-                  onClick={() => move(current - 1)}
+                  onClick={(event) => move(current - 1, event)}
                 >
                   이전
                 </Button>

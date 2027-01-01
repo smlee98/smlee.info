@@ -168,10 +168,7 @@ export function SwitchExamples() {
     <>
       <section>
         <h2 id="example">기본 사용법</h2>
-        <p>
-          설정 이름이나 스위치를 누르면 바로 바뀌어요. 알림음과 진동은 따로
-          설정할 수 있어요.
-        </p>
+        <p>설정 이름을 눌러도 바로 바뀌어요.</p>
         <SoundSettings />
       </section>
       <section>
@@ -328,7 +325,7 @@ export function SliderExamples() {
     <>
       <section>
         <h2 id="example">음량 조절</h2>
-        <p>손잡이를 끌거나 막대를 눌러 음량을 0%부터 100%까지 조절해요.</p>
+        <p>손잡이를 끌거나 막대의 원하는 지점을 누르세요.</p>
         <VolumeExample mode="basic" />
       </section>
       <section>
@@ -338,10 +335,7 @@ export function SliderExamples() {
       </section>
       <section>
         <h2 id="disabled">비활성 상태</h2>
-        <p>
-          음소거가 켜져 있으면 음량을 바꿀 수 없어요. 음소거를 풀면 이전
-          음량으로 돌아가요.
-        </p>
+        <p>음소거를 풀면 이전 음량으로 돌아가요.</p>
         <VolumeExample mode="mute" />
       </section>
     </>

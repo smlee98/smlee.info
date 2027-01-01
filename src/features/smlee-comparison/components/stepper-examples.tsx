@@ -78,7 +78,8 @@ function FormExample({ kind }: { kind: keyof typeof examples }) {
         />
         {!values[index].trim() && (
           <span id={id + index + "-hint"}>
-            다음 단계로 가려면 입력해 주세요.
+            {name}
+            {name === "장소" ? "를" : "을"} 입력해 주세요.
           </span>
         )}
       </div>
@@ -118,7 +119,7 @@ export function StepperExample() {
             setValues((current) => current.map((item, i) => i === index ? value : item))
           }} />
         {!values[index].trim() && (
-          <span id={id + index + "-hint"}>다음 단계로 가려면 입력해 주세요.</span>
+          <span id={id + index + "-hint"}>{name}{name === "장소" ? "를" : "을"} 입력해 주세요.</span>
         )}
       </div>
     ),
@@ -126,7 +127,7 @@ export function StepperExample() {
   return (
     <PreviewSurface>
       <Stepper label="${label}"
-        steps={[...steps, { label: "확인", content: summary }]}
+        steps={[...steps, { label: "확인", content: summary, hideHeading: true }]}
         summary={summary} onReset={() => setValues(initial)} />
     </PreviewSurface>
   )
@@ -135,7 +136,10 @@ export function StepperExample() {
     <Specimen source={source}>
       <Stepper
         label={label}
-        steps={[...steps, { label: "확인", content: summary }]}
+        steps={[
+          ...steps,
+          { label: "확인", content: summary, hideHeading: true },
+        ]}
         summary={summary}
         onReset={() => setValues(initial)}
       />
@@ -148,10 +152,6 @@ export function StepperExamples() {
     <>
       <section>
         <h2 id="example">단계별 진행</h2>
-        <p>
-          이름과 모임을 확인하고 다음 단계로 넘어가요. 완료한 단계에는 체크가
-          표시돼요.
-        </p>
         <FormExample kind="signup" />
       </section>
       <section>
@@ -164,10 +164,6 @@ export function StepperExamples() {
       </section>
       <section>
         <h2 id="disabled">이동할 수 없는 단계</h2>
-        <p>
-          이름이 비어 있으면 다음 단계로 이동할 수 없어요. 이름을 입력하면 다음
-          버튼을 사용할 수 있어요.
-        </p>
         <FormExample kind="required" />
       </section>
     </>

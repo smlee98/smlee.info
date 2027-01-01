@@ -138,10 +138,7 @@ export function CheckboxExamples() {
     <>
       <section>
         <h2 id="example">여러 항목 선택</h2>
-        <p>
-          관심 분야를 여러 개 고를 수 있어요. 항목 이름을 눌러도 선택이
-          바뀌어요.
-        </p>
+        <p>항목 이름을 눌러도 선택이 바뀌어요.</p>
         <CheckList kind="topics" />
       </section>
       <section>
@@ -154,10 +151,7 @@ export function CheckboxExamples() {
       </section>
       <section>
         <h2 id="disabled">비활성 상태</h2>
-        <p>
-          원본 사진은 항상 백업해요. 촬영 정보와 위치 정보는 따로 고를 수
-          있어요.
-        </p>
+        <p>원본 사진은 항상 백업해요.</p>
         <CheckList kind="backup" />
       </section>
     </>
@@ -245,10 +239,6 @@ export function RadioExamples() {
     <>
       <section>
         <h2 id="example">하나만 선택</h2>
-        <p>
-          배송지를 한 곳만 고를 때 써요. 다른 항목을 누르면 이전 선택이
-          해제돼요.
-        </p>
         <RadioList
           title="배송지"
           options={[{ label: "집" }, { label: "회사" }, { label: "기숙사" }]}
@@ -262,21 +252,17 @@ export function RadioExamples() {
           options={[
             {
               label: "일반 배송",
-              description: "2~3일 안에 도착해요. 배송비는 무료예요.",
+              description: "2~3일 이내 도착 · 무료",
             },
             {
               label: "빠른 배송",
-              description: "내일 도착해요. 배송비는 3,000원이에요.",
+              description: "내일 도착 · 3,000원",
             },
           ]}
         />
       </section>
       <section>
         <h2 id="disabled">비활성 상태</h2>
-        <p>
-          예약이 마감된 시간은 선택할 수 없어요. 남은 시간 중 하나를 골라
-          보세요.
-        </p>
         <RadioList
           title="방문 시간"
           options={[
@@ -324,7 +310,7 @@ function ReadingList() {
         </div>
         <ul className={styles.results} aria-live="polite">
           {visible.map(([title, status]) => (
-            <li key={title}><span>{title}</span><span>{status}</span></li>
+            <li key={title}><span>{title}</span>{filter === "전체" && <span>{status}</span>}</li>
           ))}
         </ul>
       </div>
@@ -346,7 +332,7 @@ function ReadingList() {
           {visible.map(([title, status]) => (
             <li key={title}>
               <span>{title}</span>
-              <span>{status}</span>
+              {filter === "전체" && <span>{status}</span>}
             </li>
           ))}
         </ul>
@@ -457,26 +443,17 @@ export function SegmentExamples() {
     <>
       <section>
         <h2 id="example">보기 전환</h2>
-        <p>
-          읽는 중인 책과 다 읽은 책을 한 목록에서 골라 볼 수 있어요. 항목을
-          누르거나 선택 표시를 끌어 보세요.
-        </p>
+        <p>선택 표시를 끌어서도 목록을 바꿀 수 있어요.</p>
         <ReadingList />
       </section>
       <section>
         <h2 id="usage">선택지 구성</h2>
-        <p>
-          같은 기준으로 비교할 수 있는 항목을 짧게 적어요. 기간을 바꾸면 그동안
-          책을 읽은 시간이 표시돼요.
-        </p>
+        <p>선택지는 같은 기준으로 비교할 수 있게 짧게 적어요.</p>
         <ReadingTime />
       </section>
       <section>
         <h2 id="disabled">비활성 상태</h2>
-        <p>
-          원본 비율을 유지할 때는 사진 비율을 바꿀 수 없어요. 스위치를 끄면
-          원하는 비율을 선택할 수 있어요.
-        </p>
+        <p>사진 비율을 바꾸려면 ‘원본 비율 유지’를 꺼 주세요.</p>
         <PictureSize />
       </section>
     </>

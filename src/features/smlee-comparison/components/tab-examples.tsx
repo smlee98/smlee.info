@@ -108,13 +108,16 @@ type TabItem = {
 
 function TabExample({ kind }: { kind: keyof typeof tabs }) {
   const { label, variant, items } = tabs[kind]
-  const [value, setValue] = useState<string>(items[0].name)
-  const choices: readonly TabItem[] = items
+  const choices = items.map((item: TabItem) => ({
+    ...item,
+    value: item.name.replaceAll(" ", "-"),
+  }))
+  const [value, setValue] = useState(choices[0].value)
   const source = `${imports}
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "${base}/controls/tabs"
 
 export function TabExample() {
-  const items = ${JSON.stringify(items)}
+  const items = ${JSON.stringify(choices)}
   const [value, setValue] = useState("${value}")
   return (
     <PreviewSurface>
@@ -122,13 +125,13 @@ export function TabExample() {
         <Tabs value={value} onValueChange={setValue}>
           <TabsList variant="${variant}" aria-label="${label}">
             {items.map((item) => (
-              <TabsTrigger key={item.name} value={item.name}${kind === "booking" ? " disabled={item.disabled}" : ""}>
+              <TabsTrigger key={item.value} value={item.value}${kind === "booking" ? " disabled={item.disabled}" : ""}>
                 {item.name}
               </TabsTrigger>
             ))}
           </TabsList>
-          {items.map(({ name, rows }) => (
-            <TabsContent key={name} value={name}>
+          {items.map(({ value, rows }) => (
+            <TabsContent key={value} value={value}>
               <ul className={styles.rows}>
                 {rows.map(([title, detail]) => (
                   <li key={title}><span>{title}</span><span>{detail}</span></li>
@@ -146,14 +149,14 @@ export function TabExample() {
       <div className={styles.examples}>
         <Tabs value={value} onValueChange={setValue}>
           <TabsList variant={variant} aria-label={label}>
-            {choices.map(({ name, disabled }) => (
-              <TabsTrigger key={name} value={name} disabled={disabled}>
+            {choices.map(({ name, value, disabled }) => (
+              <TabsTrigger key={value} value={value} disabled={disabled}>
                 {name}
               </TabsTrigger>
             ))}
           </TabsList>
-          {choices.map(({ name, rows }) => (
-            <TabsContent key={name} value={name}>
+          {choices.map(({ value, rows }) => (
+            <TabsContent key={value} value={value}>
               <ul className={styles.rows}>
                 {rows.map(([title, detail]) => (
                   <li key={title}>
@@ -175,18 +178,12 @@ export function TabsExamples() {
     <>
       <section>
         <h2 id="example">밑줄형</h2>
-        <p>
-          책을 읽은 상태에 따라 목록을 나눠요. 탭을 바꾸면 밑줄이 먼저 늘어나고
-          뒤쪽이 따라와요.
-        </p>
+        <p>탭을 바꾸면 밑줄 앞쪽이 먼저 늘어나고 뒤쪽이 따라와요.</p>
         <TabExample kind="reading" />
       </section>
       <section>
         <h2 id="usage">채움형</h2>
-        <p>
-          같은 기록을 주간이나 월간으로 비교해요. 선택 표시를 끌면 같은 크기로
-          부드럽게 이동해요.
-        </p>
+        <p>선택 표시를 끌어도 너비가 유지돼요.</p>
         <TabExample kind="time" />
       </section>
       <section>
@@ -296,10 +293,7 @@ export function BottomTabExamples() {
     <>
       <section>
         <h2 id="example">아이콘과 이름</h2>
-        <p>
-          홈, 검색, 내 정보를 오가며 살펴보세요. 각 화면에서 저장한 상태는 다른
-          탭에 다녀와도 유지돼요.
-        </p>
+        <p>다른 탭에 다녀와도 각 화면의 저장 상태는 유지돼요.</p>
         <BottomExample kind="books" />
       </section>
       <section>
