@@ -51,12 +51,15 @@ function SourceCode({ source }: { source: string }) {
         ) : (
           <Copy size={16} aria-hidden />
         )}
-        {result === "copied" ? "복사했어요" : "복사"}
+        복사
       </button>
       <pre>
         <code ref={code}>{source}</code>
       </pre>
-      <span role="status" className={styles.notice}>
+      <span
+        role="status"
+        className={result === "selected" ? styles.notice : "sr-only"}
+      >
         {result === "copied"
           ? "코드를 복사했어요."
           : result === "selected"

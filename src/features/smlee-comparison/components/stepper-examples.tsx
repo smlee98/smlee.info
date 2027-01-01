@@ -63,7 +63,9 @@ function FormExample({ kind }: { kind: keyof typeof examples }) {
         <label htmlFor={id + index}>{name} 입력</label>
         <Input
           id={id + index}
-          aria-describedby={id + index + "-hint"}
+          aria-describedby={
+            values[index].trim() ? undefined : id + index + "-hint"
+          }
           value={values[index]}
           autoComplete="off"
           required
@@ -74,11 +76,11 @@ function FormExample({ kind }: { kind: keyof typeof examples }) {
             )
           }}
         />
-        <span id={id + index + "-hint"}>
-          {values[index].trim()
-            ? "수정하거나 다음 단계로 이동해요."
-            : "다음 단계로 가려면 입력해 주세요."}
-        </span>
+        {!values[index].trim() && (
+          <span id={id + index + "-hint"}>
+            다음 단계로 가려면 입력해 주세요.
+          </span>
+        )}
       </div>
     ),
   }))
@@ -109,15 +111,15 @@ export function StepperExample() {
     content: (
       <div className={styles.field}>
         <label htmlFor={id + index}>{name} 입력</label>
-        <Input id={id + index} aria-describedby={id + index + "-hint"}
+        <Input id={id + index} aria-describedby={values[index].trim() ? undefined : id + index + "-hint"}
           value={values[index]} autoComplete="off" required
           onChange={(event) => {
             const value = event.target.value
             setValues((current) => current.map((item, i) => i === index ? value : item))
           }} />
-        <span id={id + index + "-hint"}>
-          {values[index].trim() ? "수정하거나 다음 단계로 이동해요." : "다음 단계로 가려면 입력해 주세요."}
-        </span>
+        {!values[index].trim() && (
+          <span id={id + index + "-hint"}>다음 단계로 가려면 입력해 주세요.</span>
+        )}
       </div>
     ),
   }))

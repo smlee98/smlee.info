@@ -404,11 +404,11 @@ import { Bell } from "lucide-react"`,
   return (
     <PreviewSurface>
       <div className={styles.example}>
-        <div className={styles.notification} role="status" aria-label={"읽지 않은 알림 " + count + "개"}>
+        <div className={styles.notification} role="status">
           <Bell size={28} aria-hidden />
           <Badge count={count} tone="danger" aria-hidden />
+          <span className="sr-only">읽지 않은 알림 {count}개</span>
         </div>
-        ${range ? "<span className={styles.statusText}>읽지 않은 알림 {count}개</span>" : ""}
         <div className={styles.actions}>
           ${range ? '<Button type="button" variant="weak" size="sm" onClick={() => setCount(count + 1)}>1개 추가</Button>' : ""}
           <Button type="button" variant="weak" size="sm" color="dark" onClick={read}>
@@ -421,17 +421,11 @@ import { Bell } from "lucide-react"`,
   )
   const preview = (
     <div className={styles.example}>
-      <div
-        className={styles.notification}
-        role="status"
-        aria-label={"읽지 않은 알림 " + count + "개"}
-      >
+      <div className={styles.notification} role="status">
         <Bell size={28} aria-hidden />
         <Badge count={count} tone="danger" aria-hidden />
+        <span className="sr-only">읽지 않은 알림 {count}개</span>
       </div>
-      {range && (
-        <span className={styles.statusText}>읽지 않은 알림 {count}개</span>
-      )}
       <div className={styles.actions}>
         {range && (
           <Button
@@ -487,9 +481,7 @@ export function BadgeExamples() {
       </section>
       <section>
         <h2 id="navigation">표시 한도</h2>
-        <p>
-          알림이 99개를 넘으면 99+로 표시해요. 실제 개수는 아래에서 확인해요.
-        </p>
+        <p>1개를 추가해 보세요. 알림이 99개를 넘으면 99+로 표시해요.</p>
         <Notifications initial={99} range />
       </section>
     </>

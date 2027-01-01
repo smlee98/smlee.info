@@ -80,13 +80,7 @@ const menuImport = `import { DropdownMenu, DropdownMenuTrigger, DropdownMenuCont
 const contextImport = `import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem, ContextMenuSeparator } from "${root}/controls/context-menu"`
 const popoverImport = `import { Popover, PopoverTrigger, PopoverContent, PopoverTitle, PopoverDescription } from "${root}/controls/popover"`
 
-function FileMenu({
-  compact = false,
-  context = false,
-}: {
-  compact?: boolean
-  context?: boolean
-}) {
+function FileMenu({ context = false }: { context?: boolean }) {
   const [open, setOpen] = useState(false)
   const [pinned, setPinned] = useState(false)
   const [archived, setArchived] = useState(false)
@@ -125,12 +119,12 @@ function FileMenu({
     <span className={styles.name}>
       <FileText size={20} aria-hidden />
       <span>{title}</span>
-      {pinned && <Pin size={16} aria-label="고정됨" />}
-      {archived && <Archive size={16} aria-label="보관됨" />}
+      {pinned && <Pin size={16} aria-hidden />}
+      {archived && <Archive size={16} aria-hidden />}
     </span>
   )
   const menu = (
-    <div className={styles.stack}>
+    <>
       <div className={styles.file}>
         {context ? (
           <ContextMenu>
@@ -166,14 +160,11 @@ function FileMenu({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      {!compact && (
-        <span className={styles.result} role="status">
-          {archived ? "보관함" : pinned ? "상단에 고정됨" : "내 파일"}
-        </span>
-      )}
-    </div>
+      <span className="sr-only" role="status">
+        {archived ? "보관함" : pinned ? "상단에 고정됨" : "내 파일"}
+      </span>
+    </>
   )
-  if (compact) return menu
   const code = source(
     context ? "FileContext" : "FileActions",
     `import { Archive, ArchiveRestore, Ellipsis, FileText, Pin, PinOff } from "lucide-react"
@@ -200,34 +191,34 @@ ${context ? contextImport : ""}`,
   }
   const file = <span className={styles.name}>
     <FileText size={20} aria-hidden /><span>{title}</span>
-    {pinned && <Pin size={16} aria-label="고정됨" />}
-    {archived && <Archive size={16} aria-label="보관됨" />}
+    {pinned && <Pin size={16} aria-hidden />}
+    {archived && <Archive size={16} aria-hidden />}
   </span>
   return <PreviewSurface>
-    <div className={styles.stack}>
-      <div className={styles.file}>
-        ${
-          context
-            ? `<ContextMenu>
-          <ContextMenuTrigger className={styles.name}>{file}</ContextMenuTrigger>
-          <ContextMenuContent aria-label={title + " 작업"}
-            onCloseAutoFocus={event => { event.preventDefault(); trigger.current?.focus() }}>
-            {items(ContextMenuItem, ContextMenuSeparator)}
-          </ContextMenuContent>
-        </ContextMenu>`
-            : "{file}"
-        }
-        <DropdownMenu open={open} onOpenChange={setOpen}>
-          <DropdownMenuTrigger asChild>
-            <Button ref={trigger} type="button" aria-label={title + " 메뉴"} onClick={() => setOpen(!open)}>
-              <Ellipsis size={20} aria-hidden />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">{items(DropdownMenuItem, DropdownMenuSeparator)}</DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-      <span className={styles.result} role="status">{archived ? "보관함" : pinned ? "상단에 고정됨" : "내 파일"}</span>
+    <div className={styles.file}>
+      ${
+        context
+          ? `<ContextMenu>
+        <ContextMenuTrigger className={styles.name}>{file}</ContextMenuTrigger>
+        <ContextMenuContent aria-label={title + " 작업"}
+          onCloseAutoFocus={event => { event.preventDefault(); trigger.current?.focus() }}>
+          {items(ContextMenuItem, ContextMenuSeparator)}
+        </ContextMenuContent>
+      </ContextMenu>`
+          : "{file}"
+      }
+      <DropdownMenu open={open} onOpenChange={setOpen}>
+        <DropdownMenuTrigger asChild>
+          <Button ref={trigger} type="button" aria-label={title + " 메뉴"} onClick={() => setOpen(!open)}>
+            <Ellipsis size={20} aria-hidden />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">{items(DropdownMenuItem, DropdownMenuSeparator)}</DropdownMenuContent>
+      </DropdownMenu>
     </div>
+    <span className="sr-only" role="status">
+      {archived ? "보관함" : pinned ? "상단에 고정됨" : "내 파일"}
+    </span>
   </PreviewSurface>`
   )
   return <Specimen source={code}>{menu}</Specimen>
@@ -538,32 +529,15 @@ const actions = {
   bookmark: {
     icon: Bookmark,
     label: "북마크",
-    active: "저장됨",
-    inactive: "저장 전",
     side: "top",
   },
   bell: {
     icon: Bell,
     label: "알림",
-    active: "알림 켜짐",
-    inactive: "알림 꺼짐",
     side: "bottom",
   },
-  repeat: {
-    icon: Repeat,
-    label: "반복 재생",
-    active: "반복 재생",
-    inactive: "한 번만 재생",
-    side: "top",
-  },
 } as const
-function Hint({
-  kind,
-  compact = false,
-}: {
-  kind: keyof typeof actions
-  compact?: boolean
-}) {
+function Hint({ kind }: { kind: keyof typeof actions }) {
   const [active, setActive] = useState(false)
   const { icon: Icon, label, side } = actions[kind]
   const content = (
@@ -579,16 +553,10 @@ function Hint({
           </TooltipTrigger>
           <TooltipContent side={side}>{label}</TooltipContent>
         </Tooltip>
-        {!compact && (
-          <span className={styles.result} role="status">
-            {active ? actions[kind].active : actions[kind].inactive}
-          </span>
-        )}
       </div>
     </TooltipProvider>
   )
-  if (compact) return content
-  const icon = { bookmark: "Bookmark", bell: "Bell", repeat: "Repeat" }[kind]
+  const icon = { bookmark: "Bookmark", bell: "Bell" }[kind]
   const code = source(
     icon + "Hint",
     `import { ${icon} } from "lucide-react"
@@ -604,7 +572,6 @@ import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from "${root
           </TooltipTrigger>
           <TooltipContent side="${side}">${label}</TooltipContent>
         </Tooltip>
-        <span className={styles.result} role="status">{active ? "${actions[kind].active}" : "${actions[kind].inactive}"}</span>
       </div>
     </TooltipProvider>
   </PreviewSurface>`

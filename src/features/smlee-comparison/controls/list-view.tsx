@@ -142,15 +142,12 @@ export function ListView({
             {rows}
           </RadioGroup>
         ))}
-      {!compact && (
+      {!compact && (multiple || hidden > 0) && (
         <div className={styles.summary}>
           <span role={results.length ? "status" : undefined}>
-            {multiple
-              ? chosen.length + "개 선택"
-              : chosen[0]
-                ? chosen[0].name + " · " + chosen[0].description
-                : "선택한 항목이 없어요."}
-            {hidden > 0 && " · 검색 결과 밖 " + hidden + "개"}
+            {multiple && chosen.length + "개 선택"}
+            {hidden > 0 &&
+              (multiple ? " · " : "") + "검색 결과 밖 " + hidden + "개"}
           </span>
           {multiple && (
             <Button

@@ -41,6 +41,7 @@ export function Field({
   id,
   label,
   hint,
+  hideHint,
   invalid,
   count,
   children,
@@ -48,6 +49,7 @@ export function Field({
   id: string
   label: string
   hint?: ReactNode
+  hideHint?: boolean
   invalid?: boolean
   count?: string
   children: ReactNode
@@ -57,8 +59,17 @@ export function Field({
       <label htmlFor={id}>{label}</label>
       {children}
       {hint && (
-        <div id={id + "-help"} className={styles.hint} data-invalid={invalid}>
-          <span role="status">{hint}</span>
+        <div
+          id={id + "-help"}
+          className={hideHint && !count ? "sr-only" : styles.hint}
+          data-invalid={invalid}
+        >
+          <span
+            role="status"
+            className={hideHint && count ? "sr-only" : undefined}
+          >
+            {hint}
+          </span>
           {count && <span className={styles.count}>{count}</span>}
         </div>
       )}
@@ -306,7 +317,7 @@ ${
 }  return (
     <PreviewSurface>
       <div className={styles.fields}>
-        <Field id={id} label="${label}"${limited ? ' hint={hint} invalid={invalid} count={count + " / " + limit}' : ` hint="${hint}"`}>
+        <Field id={id} label="${label}"${limited ? ' hint={hint} hideHint={!invalid} invalid={invalid} count={count + " / " + limit}' : ` hint="${hint}"`}>
           <Textarea id={id} rows={3} aria-describedby={id + "-help"}${limited ? " aria-invalid={invalid}" : ""}
             placeholder="${placeholder}" value={value}
             onChange={(event) => setValue(event.target.value)} />
@@ -322,6 +333,7 @@ ${
           id={id}
           label={label}
           hint={hint}
+          hideHint={limited && !invalid}
           invalid={invalid}
           count={limited ? count + " / " + limit : undefined}
         >
@@ -617,7 +629,7 @@ ${
 }  return (
     <PreviewSurface>
       <div className={styles.fields}>
-        <Field id={id} label="인증번호" hint={hint}${short ? " invalid={invalid}" : ""}>
+        <Field id={id} label="인증번호" hint={hint}${short ? " hideHint={!complete} invalid={invalid}" : " hideHint"}>
           <InputOTP ref={input} id={id} maxLength={${length}} autoComplete="off"
             aria-describedby={id + "-help"}${short ? " aria-invalid={invalid}" : ""}
             value={value} onChange={setValue} />
@@ -636,7 +648,13 @@ ${
   return (
     <Specimen source={code}>
       <div className={styles.fields}>
-        <Field id={id} label="인증번호" hint={hint} invalid={invalid}>
+        <Field
+          id={id}
+          label="인증번호"
+          hint={hint}
+          hideHint={!short || !complete}
+          invalid={invalid}
+        >
           <InputOTP
             ref={input}
             id={id}
