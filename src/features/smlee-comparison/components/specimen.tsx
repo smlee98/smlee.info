@@ -1,9 +1,10 @@
 "use client"
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react"
+import { useId, useRef, useState, type ReactNode } from "react"
 import { Check, ChevronDown, CodeXml, Copy } from "lucide-react"
 
 import { colorStyle, getPalette, siteColorStyle } from "../color-tokens"
+import { useCopyText } from "../controls/copy-button"
 import { useContrastPreference } from "../guide/article-tools"
 import article from "../guide/article.module.css"
 import styles from "./specimen.module.css"
@@ -30,23 +31,7 @@ export function PreviewSurface({ children }: { children: ReactNode }) {
 
 function SourceCode({ source }: { source: string }) {
   const code = useRef<HTMLElement>(null)
-  const [result, setResult] = useState<"copied" | "selected">()
-
-  useEffect(() => {
-    if (!result) return
-    const timer = window.setTimeout(() => setResult(undefined), 2400)
-    return () => window.clearTimeout(timer)
-  }, [result, source])
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(source)
-      setResult("copied")
-    } catch {
-      if (code.current) window.getSelection()?.selectAllChildren(code.current)
-      setResult("selected")
-    }
-  }
+  const { copy, result } = useCopyText(source, code)
 
   return (
     <div className={styles.snippet}>
@@ -64,13 +49,15 @@ function SourceCode({ source }: { source: string }) {
       </pre>
       <span
         role="status"
-        className={result === "selected" ? styles.notice : "sr-only"}
+        className={result && result !== "copied" ? styles.notice : "sr-only"}
       >
         {result === "copied"
           ? "코드를 복사했어요."
           : result === "selected"
             ? "선택한 코드를 직접 복사해 주세요."
-            : ""}
+            : result === "failed"
+              ? "코드를 직접 선택해 복사해 주세요."
+              : ""}
       </span>
     </div>
   )

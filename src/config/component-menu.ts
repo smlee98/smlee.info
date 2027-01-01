@@ -1,7 +1,10 @@
 export const componentGroups = [
-  { title: "기본 조작", ids: ["button", "switch", "slider"] },
+  { title: "기본 조작", ids: ["button", "copy-button", "switch", "slider"] },
   { title: "선택", ids: ["checkbox", "radio-group", "segment"] },
-  { title: "입력", ids: ["input", "text-area", "select", "input-otp"] },
+  {
+    title: "입력",
+    ids: ["input", "password-field", "text-area", "select", "input-otp"],
+  },
   {
     title: "탐색",
     ids: [
@@ -16,7 +19,15 @@ export const componentGroups = [
   },
   {
     title: "피드백",
-    ids: ["toast", "alert", "progress-bar", "meter", "skeleton", "empty-state"],
+    ids: [
+      "toast",
+      "alert",
+      "progress-bar",
+      "meter",
+      "spinner",
+      "skeleton",
+      "empty-state",
+    ],
   },
   {
     title: "오버레이",
@@ -110,6 +121,22 @@ export const catalog = {
       "다른 위치로 이동해요.",
     ],
   },
+  "copy-button": {
+    title: "Copy Button",
+    name: "복사 버튼",
+    caption: "내용을 복사해요.",
+    description: "링크나 코드, 답변을 한 번에 복사할 때 써요.",
+    href: "/components/view/copy-button",
+    keywords: [
+      "복사하기",
+      "클립보드",
+      "링크 복사",
+      "코드 복사",
+      "답변 복사",
+      "clipboard",
+      "copy-button",
+    ],
+  },
   switch: {
     title: "Switch",
     name: "스위치",
@@ -165,6 +192,21 @@ export const catalog = {
     description: "이름이나 별명처럼 짧은 내용을 한 줄로 입력할 때 써요.",
     href: "/components/view/input",
     keywords: ["인풋", "한 줄 입력", "텍스트 필드", "이름", "text field"],
+  },
+  "password-field": {
+    title: "Password Field",
+    name: "비밀번호 입력",
+    caption: "비밀번호를 입력해요.",
+    description: "비밀번호를 가려 두고 입력한 내용을 필요할 때만 확인해요.",
+    href: "/components/view/password-field",
+    keywords: [
+      "암호",
+      "비밀번호 보기",
+      "비밀번호 숨기기",
+      "로그인",
+      "password input",
+      "password-field",
+    ],
   },
   "text-area": {
     title: "Textarea",
@@ -290,6 +332,22 @@ export const catalog = {
     description: "사용량처럼 현재 값과 한도를 비교할 때 써요.",
     href: "/components/view/meter",
     keywords: ["미터", "사용량", "용량", "한도", "게이지"],
+  },
+  spinner: {
+    title: "Spinner",
+    name: "스피너",
+    caption: "기다리는 동안 보여줘요.",
+    description: "작업이 언제 끝날지 모를 때 작은 영역에 대기 표시를 보여줘요.",
+    href: "/components/view/spinner",
+    keywords: [
+      "대기",
+      "로딩",
+      "불러오기",
+      "loading indicator",
+      "loader",
+      "점 세 개",
+      "원형",
+    ],
   },
   skeleton: {
     title: "Skeleton",

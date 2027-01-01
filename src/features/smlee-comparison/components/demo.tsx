@@ -28,6 +28,7 @@ import {
   TimelinePreview,
 } from "./collection-examples"
 import { AgentProgressPreview, PromptInputPreview } from "./composer-examples"
+import { CopyButtonPreview } from "./copy-button-examples"
 import { DataGridPreview } from "./data-grid-examples"
 import { DatePickerPreview } from "./date-picker-examples"
 import styles from "./demo.module.css"
@@ -62,6 +63,7 @@ import { KPIPreview, NumberValuePreview } from "./metric-examples"
 import { AlertPreview, ToastPreview } from "./notice-examples"
 import { ComboBoxPreview, TagGroupPreview } from "./option-examples"
 import { ModalPreview, SheetPreview } from "./panel-examples"
+import { PasswordFieldPreview } from "./password-field-examples"
 import { BreadcrumbsPreview, PaginationPreview } from "./path-examples"
 import { PieChartPreview, RadarChartPreview } from "./polar-examples"
 import { RatingPreview } from "./rating-examples"
@@ -70,6 +72,7 @@ import {
   ToggleButtonPreview,
 } from "./reaction-examples"
 import { PreviewSurface } from "./specimen"
+import { SpinnerPreview } from "./spinner-examples"
 import { StepperPreview } from "./stepper-examples"
 import { BottomTabPreview, TabsPreview } from "./tab-examples"
 import { TablePreview } from "./table-examples"
@@ -125,6 +128,8 @@ function Preview({ id }: { id: ComponentId }) {
           저장
         </Button>
       )
+    case "copy-button":
+      return <CopyButtonPreview />
     case "switch":
       return <Switch aria-label="알림음" direction="1" sample defaultChecked />
     case "slider":
@@ -153,6 +158,8 @@ function Preview({ id }: { id: ComponentId }) {
           autoComplete="off"
         />
       )
+    case "password-field":
+      return <PasswordFieldPreview />
     case "text-area":
       return (
         <Textarea
@@ -201,6 +208,8 @@ function Preview({ id }: { id: ComponentId }) {
       return <ProgressBarPreview />
     case "meter":
       return <MeterPreview />
+    case "spinner":
+      return <SpinnerPreview />
     case "skeleton":
       return <SkeletonPreview />
     case "empty-state":

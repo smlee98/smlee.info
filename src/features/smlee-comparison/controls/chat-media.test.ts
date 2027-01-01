@@ -20,16 +20,16 @@ describe("대화와 미디어", () => {
     ])
   })
 
-  it("전체 68개 화면은 각각 하나의 메뉴 항목과 고유한 주소를 가져요", () => {
+  it("전체 71개 화면은 각각 하나의 메뉴 항목과 고유한 주소를 가져요", () => {
     const ids = componentGroups.flatMap(({ ids }) => [...ids])
-    expect(ids).toHaveLength(68)
-    expect(new Set(ids).size).toBe(68)
+    expect(ids).toHaveLength(71)
+    expect(new Set(ids).size).toBe(71)
     expect([...ids].sort()).toEqual(Object.keys(catalog).sort())
     const paths = ids.map((id) => {
       expect(isComponentId(id)).toBe(true)
       expect(catalog[id].href).toBe("/components/view/" + id)
       return catalog[id].href
     })
-    expect(new Set(paths).size).toBe(68)
+    expect(new Set(paths).size).toBe(71)
   })
 })

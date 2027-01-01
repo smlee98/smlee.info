@@ -3,6 +3,148 @@ import type { ComponentId } from "@/config/component-menu"
 import type { DetailGuide } from "./detail-guide-data"
 
 export const controlGuides = {
+  "copy-button": {
+    criteria: [
+      [
+        "복사할 내용",
+        "복사 버튼을 주소나 코드 옆에 두고, 화면을 읽어 주는 도구에서도 대상을 알 수 있도록 ‘주소 복사’처럼 이름을 붙여요.",
+      ],
+      [
+        "직접 복사해야 할 때",
+        "성공하면 아이콘을 잠시 체크로 바꿔요. 복사가 차단되면 원문을 선택하고 직접 복사하는 방법을 안내해요.",
+      ],
+    ],
+    related: "button",
+    topic: "feedback",
+    properties: [
+      {
+        name: "text",
+        type: "string",
+        description: "클립보드에 쓸 원문이에요. 비어 있으면 버튼을 잠가요.",
+      },
+      {
+        name: "label",
+        type: "string",
+        description: "복사 대상과 동작을 함께 알려주는 버튼 이름이에요.",
+      },
+      {
+        name: "targetRef",
+        type: "RefObject<HTMLElement | null>",
+        defaultValue: "undefined",
+        description: "복사가 막혔을 때 선택할 원문 요소를 연결해요.",
+      },
+      {
+        name: "size",
+        type: '"icon-sm" | "icon" | "icon-lg"',
+        defaultValue: '"icon"',
+        description: "함께 놓는 입력칸이나 글의 크기에 맞춰요.",
+      },
+      {
+        name: "disabled",
+        type: "boolean",
+        defaultValue: "false",
+        description: "복사할 수 없는 동안 버튼을 잠가요.",
+      },
+    ],
+  },
+  "password-field": {
+    criteria: [
+      [
+        "기존 비밀번호와 새 비밀번호",
+        "로그인할 때는 저장된 비밀번호를 채울 수 있게 하고, 가입하거나 비밀번호를 바꿀 때는 새 비밀번호임을 알려요.",
+      ],
+      [
+        "입력 조건",
+        "필요한 길이나 조건을 미리 알려요. 잘못 입력했을 때는 고칠 부분을 짚고 입력값과 표시 방식을 유지해요.",
+      ],
+    ],
+    related: "input",
+    topic: "validation",
+    properties: [
+      {
+        name: "autoComplete",
+        type: '"current-password" | "new-password"',
+        defaultValue: '"current-password"',
+        description: "기존 비밀번호를 입력하는지 새로 정하는지 구분해요.",
+      },
+      {
+        name: "value",
+        type: "string",
+        defaultValue: "undefined",
+        description: "입력한 값을 외부에서 관리할 때 써요.",
+      },
+      {
+        name: "defaultValue",
+        type: "string",
+        defaultValue: "undefined",
+        description: "처음 표시할 값을 정해요. value와 함께 쓰지 않아요.",
+      },
+      {
+        name: "onChange",
+        type: "ChangeEventHandler<HTMLInputElement>",
+        defaultValue: "undefined",
+        description: "내용이 바뀌면 입력 이벤트를 전달해요.",
+      },
+      {
+        name: "error",
+        type: "string",
+        defaultValue: "undefined",
+        description: "입력칸 아래에 고칠 내용을 보여줘요.",
+      },
+      {
+        name: "readOnly",
+        type: "boolean",
+        defaultValue: "false",
+        description: "내용을 바꿀 수 없게 해요.",
+      },
+      {
+        name: "disabled",
+        type: "boolean",
+        defaultValue: "false",
+        description: "입력과 표시 전환을 모두 잠가요.",
+      },
+    ],
+  },
+  spinner: {
+    criteria: [
+      [
+        "작은 영역에서 기다릴 때",
+        "입력값을 확인하거나 결과를 불러오는 자리에 놓아요. 완료한 양을 알 수 있으면 진행률을 보여줘요.",
+      ],
+      [
+        "잠깐 나타나는 표시",
+        "빠른 응답에는 표시가 깜빡이지 않게 잠시 기다려요. 표시가 사라져도 주변 내용이 움직이지 않도록 자리를 확보해요.",
+      ],
+    ],
+    related: "progress-bar",
+    topic: "motion",
+    properties: [
+      {
+        name: "variant",
+        type: '"ring" | "dots"',
+        defaultValue: '"ring"',
+        description: "회전하는 원호와 순서대로 움직이는 점 중에서 골라요.",
+      },
+      {
+        name: "size",
+        type: '"sm" | "md" | "lg"',
+        defaultValue: '"md"',
+        description: "작은 입력칸부터 독립된 결과 영역까지 크기를 맞춰요.",
+      },
+      {
+        name: "delay",
+        type: "number",
+        defaultValue: "0",
+        description: "표시하기 전 기다리는 시간이에요. 밀리초로 지정해요.",
+      },
+      {
+        name: "aria-label",
+        type: "string",
+        defaultValue: '"불러오는 중"',
+        description: "화면을 읽어 주는 도구에 어떤 작업을 기다리는지 알려요.",
+      },
+    ],
+  },
   switch: {
     criteria: [
       [

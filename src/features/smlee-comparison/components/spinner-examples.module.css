@@ -1,0 +1,53 @@
+.sizes {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(16px, 6cqi, 36px);
+  min-height: 92px;
+}
+.field {
+  position: relative;
+  width: min(100%, 20rem);
+}
+.field input {
+  padding-right: 48px;
+}
+.indicator {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--success-text);
+  pointer-events: none;
+}
+.field svg {
+  display: block;
+}
+.panel {
+  display: grid;
+  width: min(100%, 20rem);
+  gap: 12px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.row strong {
+  font-weight: 600;
+}
+.result {
+  display: grid;
+  min-height: 68px;
+  place-items: center;
+  padding: 12px;
+  background: var(--paper);
+  border-radius: 12px;
+}
+.result time {
+  font-variant-numeric: tabular-nums;
+  font-size: 1.25rem;
+  font-weight: 650;
+}

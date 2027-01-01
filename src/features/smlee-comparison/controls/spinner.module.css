@@ -1,0 +1,79 @@
+.spinner {
+  display: inline-block;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  color: var(--primary);
+  vertical-align: middle;
+}
+.spinner[data-size="sm"] {
+  width: 18px;
+  height: 18px;
+}
+.spinner[data-size="lg"] {
+  width: 42px;
+  height: 42px;
+}
+.spinner[data-delayed] {
+  animation: appear 0s backwards;
+}
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+.spinner[data-variant="ring"] g {
+  transform-origin: center;
+  animation: turn 880ms linear infinite;
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.spinner[data-variant="dots"] circle {
+  animation: pulse 960ms ease-in-out infinite;
+}
+.spinner[data-variant="dots"] circle:nth-child(2) {
+  animation-delay: -800ms;
+}
+.spinner[data-variant="dots"] circle:nth-child(3) {
+  animation-delay: -640ms;
+}
+@keyframes pulse {
+  0%,
+  66%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.44;
+  }
+  33% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner[data-variant] g,
+  .spinner[data-variant] circle {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .spinner {
+    color: CanvasText;
+  }
+  .spinner[data-variant="ring"] circle {
+    stroke: GrayText;
+  }
+  .spinner[data-variant="ring"] path {
+    stroke: CanvasText;
+  }
+}
+
+:global([inert]) .spinner[data-variant] g,
+:global([inert]) .spinner[data-variant] circle {
+  animation-play-state: paused;
+}

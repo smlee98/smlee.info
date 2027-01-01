@@ -1,0 +1,73 @@
+.link,
+.panel {
+  width: min(100%, 360px);
+  min-width: 0;
+}
+
+.row,
+.header,
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 46px;
+  align-items: center;
+}
+
+.link [data-slot="copy-button"],
+.panel [data-slot="copy-button"] {
+  display: contents;
+}
+
+.row [data-slot="button"],
+.panel [data-slot="button"] {
+  grid-area: 1 / 2;
+}
+
+.link [role="status"],
+.panel [role="status"] {
+  grid-column: 1 / -1;
+}
+
+.link [role="status"]:not(:empty) {
+  margin-top: 8px;
+}
+
+.panel [role="status"]:not(:empty) {
+  padding-bottom: 10px;
+}
+
+.row input {
+  grid-area: 1 / 1 / 2 / -1;
+  padding-inline-end: 48px;
+  font-size: 0.9375rem;
+}
+
+.panel {
+  border: 1px solid var(--rail);
+  border-radius: 14px;
+  background: var(--paper);
+  line-height: 1.65;
+}
+
+.header,
+.actions {
+  padding-inline: 14px 4px;
+}
+
+.header {
+  border-bottom: 1px solid var(--rail);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.panel pre,
+.panel p {
+  margin: 0;
+  padding: 14px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.panel p {
+  padding-bottom: 0;
+  word-break: keep-all;
+}

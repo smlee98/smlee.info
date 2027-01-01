@@ -31,6 +31,7 @@ import {
   TimelineExamples,
 } from "./collection-examples"
 import { AgentProgressExamples, PromptInputExamples } from "./composer-examples"
+import { CopyButtonExamples } from "./copy-button-examples"
 import { DataGridExamples } from "./data-grid-examples"
 import { DatePickerExamples } from "./date-picker-examples"
 import { Demo } from "./demo"
@@ -82,6 +83,7 @@ import { AlertExamples, ToastExamples } from "./notice-examples"
 import { ComboBoxExamples, TagGroupExamples } from "./option-examples"
 import styles from "./page.module.css"
 import { ModalExamples, SheetExamples } from "./panel-examples"
+import { PasswordFieldExamples } from "./password-field-examples"
 import { BreadcrumbsExamples, PaginationExamples } from "./path-examples"
 import { PieChartExamples, RadarChartExamples } from "./polar-examples"
 import { RatingExamples } from "./rating-examples"
@@ -90,6 +92,7 @@ import {
   ToggleButtonExamples,
 } from "./reaction-examples"
 import { SliderExamples, SwitchExamples } from "./settings-examples"
+import { SpinnerExamples } from "./spinner-examples"
 import { StepperExamples } from "./stepper-examples"
 import { BottomTabExamples, TabsExamples } from "./tab-examples"
 import { TableExamples } from "./table-examples"
@@ -114,6 +117,11 @@ const sections = {
     { id: "link", title: "링크" },
     { id: "size", title: "크기" },
     { id: "usage", title: "버튼 조합" },
+  ],
+  "copy-button": [
+    { id: "example", title: "링크 복사" },
+    { id: "usage", title: "코드 복사" },
+    { id: "navigation", title: "답변 복사" },
   ],
   switch: [
     { id: "example", title: "기본 사용법" },
@@ -144,6 +152,11 @@ const sections = {
     { id: "example", title: "한 줄 입력" },
     { id: "usage", title: "입력값 확인" },
     readOnlySection,
+  ],
+  "password-field": [
+    { id: "example", title: "비밀번호 표시" },
+    { id: "usage", title: "새 비밀번호 입력" },
+    { id: "navigation", title: "읽기 전용과 비활성" },
   ],
   "text-area": [
     { id: "example", title: "여러 줄 입력" },
@@ -214,6 +227,11 @@ const sections = {
     { id: "example", title: "사용량과 남은 용량" },
     { id: "usage", title: "기준에 따른 구간" },
     { id: "navigation", title: "한도를 넘었을 때" },
+  ],
+  spinner: [
+    { id: "example", title: "모양과 크기" },
+    { id: "usage", title: "입력 중 자동 저장" },
+    { id: "navigation", title: "결과만 새로고침" },
   ],
   skeleton: [
     { id: "example", title: "이미지와 글" },
@@ -493,6 +511,12 @@ const usage = {
       "Enter 또는 Space로 실행해요. 버튼을 누른 채 밖으로 이동해 손을 떼면 실행을 취소할 수 있어요.",
     guide: documents.feedback,
   },
+  "copy-button": {
+    Examples: CopyButtonExamples,
+    input:
+      "Tab으로 복사 버튼에 이동한 뒤 Enter나 Space를 눌러요. 복사가 차단되면 선택된 내용을 Ctrl+C 또는 ⌘C로 복사해요.",
+    guide: documents.feedback,
+  },
   switch: {
     Examples: SwitchExamples,
     input:
@@ -526,6 +550,12 @@ const usage = {
     input:
       "Tab으로 지우기 버튼에 초점을 옮긴 뒤 Enter나 Space를 누르면 내용이 지워지고 입력칸으로 초점이 돌아가요.",
     guide: documents.feedback,
+  },
+  "password-field": {
+    Examples: PasswordFieldExamples,
+    input:
+      "눈 모양 버튼을 누르거나 Tab으로 이동해 Enter나 Space를 눌러요. 비밀번호를 보거나 가려도 입력한 내용과 커서 위치는 유지돼요.",
+    guide: documents.validation,
   },
   "text-area": {
     Examples: TextareaExamples,
@@ -605,6 +635,12 @@ const usage = {
     Examples: MeterExamples,
     input: "사용량을 바꾸는 버튼에 초점을 맞추고 Enter나 Space를 눌러요.",
     guide: documents.feedback,
+  },
+  spinner: {
+    Examples: SpinnerExamples,
+    input:
+      "대기 표시에는 초점이 가지 않아요. Tab으로 입력칸이나 새로고침 버튼에 이동해요. 기기에서 동작 줄이기를 켜면 회전과 점의 움직임이 멈춰요.",
+    guide: documents.motion,
   },
   skeleton: {
     Examples: SkeletonExamples,

@@ -6,8 +6,8 @@ import { isTopicId } from "../guide/topics"
 import { guides, type DetailGuide } from "./detail-guide-data"
 
 describe("컴포넌트 상세의 사용 기준과 속성", () => {
-  it("전체 68개 상세 화면에 사용 기준과 속성 정보가 있어요", () => {
-    expect(Object.keys(guides)).toHaveLength(68)
+  it("전체 71개 상세 화면에 사용 기준과 속성 정보가 있어요", () => {
+    expect(Object.keys(guides)).toHaveLength(71)
     expect(Object.keys(guides).sort()).toEqual([...componentIds].sort())
   })
 

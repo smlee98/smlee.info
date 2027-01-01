@@ -1,46 +1,18 @@
 "use client"
 
-import {
-  isValidElement,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react"
+import { isValidElement, useRef, type ReactNode } from "react"
 import { Check, Copy } from "lucide-react"
 
 import { Button } from "./button"
+import { useCopyText } from "./copy-button"
 import styles from "./markdown-code.module.css"
 
 export function MarkdownCode({ children }: { children: ReactNode }) {
   const pre = useRef<HTMLPreElement>(null)
-  const [result, setResult] = useState<"copied" | "selected" | "failed">()
+  const { copy, result } = useCopyText(undefined, pre)
   const language = isValidElement<{ className?: string }>(children)
     ? children.props.className?.match(/(?:^|\s)language-(\S+)/)?.[1]
     : undefined
-
-  useEffect(() => {
-    if (!result) return
-    const timer = window.setTimeout(() => setResult(undefined), 2400)
-    return () => window.clearTimeout(timer)
-  }, [result])
-
-  async function copy() {
-    const code = pre.current?.querySelector("code")
-    if (!code) return
-    try {
-      await navigator.clipboard.writeText(code.textContent ?? "")
-      setResult("copied")
-    } catch {
-      const selection = window.getSelection()
-      if (selection) {
-        selection.selectAllChildren(code)
-        setResult("selected")
-      } else {
-        setResult("failed")
-      }
-    }
-  }
 
   return (
     <figure className={styles.block}>
