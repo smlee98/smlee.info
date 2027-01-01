@@ -293,6 +293,27 @@
   margin-top: 20px;
 }
 
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 16px;
+  inline-size: 100%;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.actions > p {
+  display: grid;
+  place-items: center;
+  min-block-size: 2.25rem;
+  color: var(--guide-title);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 @container (16rem < width <= 32rem) {
   .sizes {
     grid-template-columns: repeat(2, minmax(0, 1fr));

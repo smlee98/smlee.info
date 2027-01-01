@@ -13,6 +13,8 @@
 | 비교용 사본 | [버튼](../../../src/features/smlee-comparison/controls/button.tsx)이 눌림과 결과 표시를, [입력 처리](../../../src/features/smlee-comparison/controls/gesture.ts)가 취소를, [지역 스타일](../../../src/features/smlee-comparison/controls/controls.module.css)이 면과 움직임을 담당해요. |
 | 제품용 제안 | 공식 원문을 다시 검증해 `src/features/smlee/components/button/source.tsx`에 새로 복사하고 같은 폴더의 `index.ts`에서 공개해요. 현재 [레지스트리](../../../registry.json)의 `smlee-button`과 `/components/view/button`을 유지하는 안이에요.                                              |
 
+작업 버튼 묶음은 같은 리비전의 `button-group.json`에서 `registry/radix-nova/ui/button-group.tsx`를 복사했어요. 수정 전 사본은 2,388바이트이고 원본과 SHA-256 값이 같아요. [ButtonGroup과 SplitButton](../../../src/features/smlee-comparison/controls/button-group.tsx)은 [그룹 스타일](../../../src/features/smlee-comparison/controls/button-group.module.css)과 기존 Button, Dropdown을 함께 써요.
+
 ## 상세 문서에서 비교하는 옵션
 
 [기본 사용법](/components/view/button#basic)에서 ‘옵션 조절’을 열어 문구, 스타일, 색상, 크기와 상태를 바꿔요. 처음에는 ‘저장’ 버튼에 Fill, Primary, Large를 적용해요. 문구를 비우면 ‘저장’이 보여요. ‘코드 보기’에서 선택한 설정으로 같은 버튼을 만드는 예제 코드를 확인해요.
@@ -22,6 +24,10 @@
 [스타일과 색상](/components/view/button#example)에서 ‘기본’을 선택하고 버튼을 누르면 언제 쓰는지 알려줘요. ‘로딩’은 `loading`으로 버튼 너비를 유지하며 진행을 표시하고, ‘비활성’은 `disabled`로 입력을 막아요. [링크](./link.md)에서는 문서와 새 탭, 같은 페이지의 위치로 이동해요. 버튼 조합에서는 보조 동작에 Weak Dark, 주요 동작에 Fill Primary를 써요.
 
 같은 ‘저장’ 문구로 `sm`(36px), `md`(44px), `lg`(56px)의 높이를 비교해요. 작은 버튼의 터치 영역도 44px 이상이에요. 이 옵션은 비교용 사본에서 검토하는 시안이에요. 아래 표에는 초기 제품 제안을 기록했어요.
+
+[작업 버튼 묶음](/components/view/button#group)에서 ‘이전’과 ‘다음’으로 하루씩 이동해요. ‘오늘’을 누르면 현재 날짜로 돌아와요. `ButtonGroup`에 `aria-label`로 작업 이름을 붙이고 `orientation`으로 방향을 정해요. 기본 방향은 `horizontal`이에요. Tab으로 버튼을 하나씩 이동하고 Enter나 Space로 실행해요.
+
+[분할 버튼](/components/view/button#split)의 `SplitButton`은 `children`으로 기본 동작의 이름을 표시하고 `onClick`으로 실행해요. 화살표에는 `menuLabel`로 이름을 붙여요. `actions`에 각 항목의 `label`과 `onSelect`를 전달하면 다른 저장 방식을 고를 수 있어요. 화살표에서 아래 방향키를 누르면 메뉴가 열리고 Esc로 닫으면 화살표로 초점이 돌아와요. `disabled`는 두 버튼 모두에 적용해요.
 
 ## 공개 인터페이스 제안
 

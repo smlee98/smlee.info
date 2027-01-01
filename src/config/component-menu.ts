@@ -108,6 +108,12 @@ export const catalog = {
     description: "저장이나 전송처럼 한 번 눌러 실행하는 동작에 써요.",
     href: "/components/view/button",
     keywords: [
+      "버튼 그룹",
+      "작업 버튼 묶음",
+      "분할 버튼",
+      "button group",
+      "button-group",
+      "split button",
       "저장",
       "전송",
       "실행",
@@ -506,6 +512,10 @@ export const catalog = {
     description: "북마크처럼 같은 버튼을 눌러 선택하거나 해제할 때 써요.",
     href: "/components/view/toggle-button",
     keywords: [
+      "필터 칩",
+      "필터 선택",
+      "조건 해제",
+      "filter chip",
       "토글",
       "즐겨찾기",
       "북마크",

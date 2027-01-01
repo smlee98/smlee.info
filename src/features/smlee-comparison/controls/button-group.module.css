@@ -1,0 +1,79 @@
+.group {
+  display: inline-flex;
+  max-inline-size: 100%;
+  gap: 1px;
+  isolation: isolate;
+}
+
+.horizontal {
+  flex-direction: row;
+}
+
+.vertical {
+  flex-direction: column;
+}
+
+.group > button[data-variant] {
+  position: relative;
+  min-inline-size: 44px;
+  flex: 1 1 auto;
+}
+
+.group > button:focus-visible {
+  z-index: 1;
+}
+
+.group > button[data-size="icon"] {
+  flex: none;
+}
+
+.group > button[data-variant][data-size="md"] {
+  --padding-inline: 20px;
+}
+
+.horizontal > button:not(:first-child) {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.horizontal > button:not(:last-child) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.vertical > button:not(:first-child) {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+.vertical > button:not(:last-child) {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.horizontal > button:not(:last-child)::after,
+.vertical > button:not(:last-child)::after {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+  background: color-mix(in srgb, var(--muted) 34%, transparent);
+}
+
+.horizontal > button:not(:last-child)::after {
+  inset-block: 0;
+  inset-inline-end: -1px;
+  inline-size: 1px;
+}
+
+.vertical > button:not(:last-child)::after {
+  inset-inline: 0;
+  inset-block-end: -1px;
+  block-size: 1px;
+}
+
+@media (forced-colors: active) {
+  .group > button:not(:last-child)::after {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+}

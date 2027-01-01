@@ -14,6 +14,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "../controls"
+import { ButtonGroup, SplitButton } from "../controls/button-group"
 import styles from "./button-examples.module.css"
 import { LinkExamples } from "./link-examples"
 import { Specimen } from "./specimen"
@@ -493,6 +494,152 @@ function NotificationChoice() {
   )
 }
 
+const groupSource = `"use client"
+
+import { useState } from "react"
+${imports}
+import { ButtonGroup } from "@/features/smlee-comparison/controls/button-group"
+import styles from "@/features/smlee-comparison/components/button-examples.module.css"
+
+export function DayNavigation() {
+  const [day, setDay] = useState(() => new Date())
+
+  function move(delta: number) {
+    setDay((current) => {
+      const next = new Date(current)
+      next.setDate(next.getDate() + delta)
+      return next
+    })
+  }
+
+  return (
+    <PreviewSurface>
+      <div className={styles.actions}>
+        <p role="status" suppressHydrationWarning>
+          {day.toLocaleDateString("ko-KR", { dateStyle: "full" })}
+        </p>
+        <ButtonGroup aria-label="날짜 이동">
+          <Button type="button" variant="weak" color="dark" size="md" onClick={() => move(-1)}>
+            이전
+          </Button>
+          <Button type="button" variant="weak" color="dark" size="md" onClick={() => setDay(new Date())}>
+            오늘
+          </Button>
+          <Button type="button" variant="weak" color="dark" size="md" onClick={() => move(1)}>
+            다음
+          </Button>
+        </ButtonGroup>
+      </div>
+    </PreviewSurface>
+  )
+}`
+
+function DayNavigation() {
+  const [day, setDay] = useState(() => new Date())
+
+  function move(delta: number) {
+    setDay((current) => {
+      const next = new Date(current)
+      next.setDate(next.getDate() + delta)
+      return next
+    })
+  }
+
+  return (
+    <Specimen source={groupSource}>
+      <div className={styles.actions}>
+        <p role="status" suppressHydrationWarning>
+          {day.toLocaleDateString("ko-KR", { dateStyle: "full" })}
+        </p>
+        <ButtonGroup aria-label="날짜 이동">
+          <Button
+            type="button"
+            variant="weak"
+            color="dark"
+            size="md"
+            onClick={() => move(-1)}
+          >
+            이전
+          </Button>
+          <Button
+            type="button"
+            variant="weak"
+            color="dark"
+            size="md"
+            onClick={() => setDay(new Date())}
+          >
+            오늘
+          </Button>
+          <Button
+            type="button"
+            variant="weak"
+            color="dark"
+            size="md"
+            onClick={() => move(1)}
+          >
+            다음
+          </Button>
+        </ButtonGroup>
+      </div>
+    </Specimen>
+  )
+}
+
+const splitSource = `"use client"
+
+import { useState } from "react"
+import { PreviewSurface } from "@/features/smlee-comparison/components/specimen"
+import { SplitButton } from "@/features/smlee-comparison/controls/button-group"
+import styles from "@/features/smlee-comparison/components/button-examples.module.css"
+
+export function SaveDraft() {
+  const [message, setMessage] = useState("")
+  return (
+    <PreviewSurface>
+      <div className={styles.actions}>
+        <p role="status">{message || "봄의 기록"}</p>
+        <SplitButton
+          menuLabel="다른 저장 방식"
+          onClick={() => setMessage("초안을 저장했어요.")}
+          actions={[
+            { label: "사본으로 저장", onSelect: () => setMessage("사본을 만들었어요.") },
+            { label: "보관함에 저장", onSelect: () => setMessage("보관함에 저장했어요.") },
+          ]}
+        >
+          저장
+        </SplitButton>
+      </div>
+    </PreviewSurface>
+  )
+}`
+
+function SaveDraft() {
+  const [message, setMessage] = useState("")
+  return (
+    <Specimen source={splitSource}>
+      <div className={styles.actions}>
+        <p role="status">{message || "봄의 기록"}</p>
+        <SplitButton
+          menuLabel="다른 저장 방식"
+          onClick={() => setMessage("초안을 저장했어요.")}
+          actions={[
+            {
+              label: "사본으로 저장",
+              onSelect: () => setMessage("사본을 만들었어요."),
+            },
+            {
+              label: "보관함에 저장",
+              onSelect: () => setMessage("보관함에 저장했어요."),
+            },
+          ]}
+        >
+          저장
+        </SplitButton>
+      </div>
+    </Specimen>
+  )
+}
+
 export function ButtonExamples() {
   return (
     <>
@@ -519,6 +666,18 @@ export function ButtonExamples() {
         <p>
           버튼 이름은 ‘확인’보다 ‘알림 받기’처럼 누른 결과를 알 수 있게 써요.
         </p>
+      </section>
+      <section>
+        <h2 id="group">작업 버튼 묶음</h2>
+        <p>하루씩 이동하거나 ‘오늘’을 눌러 바로 돌아와요.</p>
+        <DayNavigation />
+      </section>
+      <section>
+        <h2 id="split">분할 버튼</h2>
+        <p>
+          ‘저장’은 초안을 저장해요. 화살표를 누르면 다른 방식을 고를 수 있어요.
+        </p>
+        <SaveDraft />
       </section>
     </>
   )

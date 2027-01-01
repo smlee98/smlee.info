@@ -117,6 +117,8 @@ const sections = {
     { id: "link", title: "링크" },
     { id: "size", title: "크기" },
     { id: "usage", title: "버튼 조합" },
+    { id: "group", title: "작업 버튼 묶음" },
+    { id: "split", title: "분할 버튼" },
   ],
   "copy-button": [
     { id: "example", title: "링크 복사" },
@@ -304,6 +306,7 @@ const sections = {
   ],
   "toggle-button": [
     { id: "example", title: "선택과 해제" },
+    { id: "filter", title: "필터 선택과 해제" },
     { id: "navigation", title: "비활성 상태" },
   ],
   "emoji-reaction-button": [
@@ -508,7 +511,7 @@ const usage = {
   button: {
     Examples: ButtonExamples,
     input:
-      "Enter 또는 Space로 실행해요. 버튼을 누른 채 밖으로 이동해 손을 떼면 실행을 취소할 수 있어요.",
+      "Enter 또는 Space로 실행해요. 분할 버튼에서는 화살표로 메뉴를 열고, 방향키로 작업을 고른 뒤 Enter로 실행해요. Esc로 메뉴를 닫아요.",
     guide: documents.feedback,
   },
   "copy-button": {
