@@ -320,7 +320,10 @@ export function SpeechInput({
 
   function accept() {
     if (sample) {
-      setDraft((text) => [text.trim(), transcript].filter(Boolean).join("\n"))
+      setDraft((text) => {
+        const separator = text && !text.endsWith("\n") ? "\n" : ""
+        return text + separator + transcript
+      })
       onAccept?.(transcript)
       reset()
     } else if (recording) {

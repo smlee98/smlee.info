@@ -46,7 +46,7 @@ function InputGroupTextarea({
   const ref = React.useRef<HTMLTextAreaElement>(null)
   React.useLayoutEffect(() => {
     const textarea = ref.current
-    if (!textarea) return
+    if (!textarea || CSS.supports("field-sizing", "content")) return
     function resize() {
       if (!textarea) return
       textarea.style.height = "auto"
@@ -90,6 +90,7 @@ export function PromptInput({
     message: string
   }>()
   const picker = React.useRef<HTMLInputElement>(null)
+  const sendButton = React.useRef<HTMLButtonElement>(null)
   const form = React.useRef<HTMLFormElement>(null)
   const active = React.useRef<AbortController | null>(null)
   const composing = React.useRef(false)
@@ -119,6 +120,7 @@ export function PromptInput({
         request.signal
       )
       if (request.signal.aborted) return
+      if (document.activeElement === sendButton.current) focusInput()
       setText("")
       setFiles([])
       setResult({ kind: "answer", message: answer })
@@ -244,6 +246,7 @@ export function PromptInput({
             </Select>
           )}
           <Button
+            ref={sendButton}
             className={styles.send}
             type="button"
             variant="fill"

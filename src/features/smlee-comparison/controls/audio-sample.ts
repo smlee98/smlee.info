@@ -41,10 +41,14 @@ export function rainSample() {
   return new Blob([buffer], { type: "audio/wav" })
 }
 
-export function formatTime(seconds: number) {
-  const whole = Number.isFinite(seconds) ? Math.max(0, Math.floor(seconds)) : 0
-  const minutes = Math.floor(whole / 60)
+export function formatTime(seconds: number, showTenths = false) {
+  const value = Number.isFinite(seconds) ? Math.max(0, seconds) : 0
+  const elapsed = showTenths ? Math.round(value * 10) / 10 : Math.floor(value)
+  const minutes = Math.floor(elapsed / 60)
+  const remainder = (elapsed % 60).toFixed(showTenths ? 1 : 0)
   return (
-    String(minutes).padStart(2, "0") + ":" + String(whole % 60).padStart(2, "0")
+    String(minutes).padStart(2, "0") +
+    ":" +
+    remainder.padStart(showTenths ? 4 : 2, "0")
   )
 }

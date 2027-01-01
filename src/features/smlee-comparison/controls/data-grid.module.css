@@ -34,6 +34,12 @@
   vertical-align: middle;
 }
 
+.table [data-slot="badge"] {
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .table tr > :first-child {
   position: sticky;
   left: 0;
@@ -104,8 +110,13 @@
   }
 
   .table.table:has([data-column="selection"]) {
-    --name-width: min(46cqi, 9rem);
-    min-width: calc(var(--name-width) + 48px + min(52cqi, 7.5rem));
+    --name-width: max(80px, 100% - 136px);
+    min-width: 216px;
+  }
+
+  .table [data-column="name"],
+  .table [data-column="status"] {
+    padding-inline: 5px;
   }
 
   .table th {
@@ -113,6 +124,10 @@
   }
 
   .table [data-slot="badge"] {
+    font-size: min(0.8125rem, 6cqi);
+  }
+
+  .error {
     font-size: min(0.8125rem, 6cqi);
   }
 

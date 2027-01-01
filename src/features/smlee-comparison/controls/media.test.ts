@@ -9,6 +9,15 @@ import { SpeechInput } from "./speech-input"
 import { voiceSample } from "./voice-sample"
 
 describe("오디오 재생과 음성 입력", () => {
+  it("1초보다 짧은 녹음은 재생 위치와 길이를 0.1초 단위로 구분해요", () => {
+    const html = renderToStaticMarkup(
+      createElement(AudioPlayer, { duration: 0.37 })
+    )
+    expect(html).toContain("00:00.0")
+    expect(html).toContain("00:00.4")
+    expect(formatTime(0.37)).toBe("00:00")
+  })
+
   it("음성 샘플은 녹음한 분량까지만 재생할 수 있어요", async () => {
     const file = readFileSync("public/smlee/samples/voice-memo.wav")
     const data = await new Blob([file]).arrayBuffer()

@@ -98,7 +98,10 @@ export function GitHubContributions({
     chosen ??
     inMonth.at(-1) ??
     cells.at(-1)
-  const detail = cells.find((day) => day?.date === hover)
+  const detail =
+    hover === chosen?.date
+      ? undefined
+      : cells.find((day) => day?.date === hover)
   const total = inMonth.reduce((sum, day) => sum + (day?.count ?? 0), 0)
   const firstIndex = cells.findIndex(Boolean)
   useLayoutEffect(() => {

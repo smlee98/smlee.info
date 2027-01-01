@@ -75,6 +75,9 @@ function Playback({
   const [ready, setReady] = React.useState(false)
   const bars = peaks ?? (source ? undefined : samplePeaks)
   const fraction = total ? Math.min(1, time / total) : 0
+  const showTenths = total > 0 && total < 1
+  const elapsedLabel = formatTime(time, showTenths)
+  const durationLabel = total ? formatTime(total, showTenths) : "–:––"
 
   React.useEffect(() => {
     const player = audio.current
@@ -175,7 +178,7 @@ function Playback({
               className={styles.thumb}
               data-slot="slider-thumb"
               aria-label="재생 위치"
-              aria-valuetext={formatTime(time) + " / " + formatTime(total)}
+              aria-valuetext={elapsedLabel + " / " + durationLabel}
               onKeyDown={(event) => {
                 const player = audio.current
                 if (!player || !ready) return
@@ -189,9 +192,11 @@ function Playback({
                   case "End":
                     target = total
                     break
+                  case "ArrowDown":
                   case "ArrowLeft":
                     target = position(player) - 1
                     break
+                  case "ArrowUp":
                   case "ArrowRight":
                     target = position(player) + 1
                     break
@@ -204,8 +209,8 @@ function Playback({
             />
           </SliderPrimitive.Root>
           <div className={styles.times}>
-            <span>{formatTime(time)}</span>
-            <span>{total ? formatTime(total) : "–:––"}</span>
+            <span>{elapsedLabel}</span>
+            <span>{durationLabel}</span>
           </div>
         </div>
         {speed && (

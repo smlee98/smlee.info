@@ -132,6 +132,9 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.speed[data-slot="select-trigger"] > [data-slot="select-value"] {
+  white-space: nowrap;
+}
 .error {
   grid-column: 1 / -1;
   color: var(--danger-text);
@@ -151,6 +154,16 @@
   }
   .timeline:has(+ .speed) {
     grid-column: 2 / -1;
+  }
+}
+@container (width < calc(8.75rem + 48px)) {
+  .title:has(~ .row .speed) {
+    grid-column: 1 / -1;
+  }
+  .speed[data-slot="select-trigger"] {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    justify-self: end;
   }
 }
 @container (width < 190px) {
