@@ -7,11 +7,20 @@
   font-weight: 550;
 }
 
+.choices:has(> .option):not(:has(> .selectAll)) {
+  width: fit-content;
+  max-width: min(100%, 360px);
+}
+
 .option {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   margin-inline-start: -8px;
+}
+
+.choices:not(:has(> .selectAll)) > .option {
+  margin-inline-start: -12px;
 }
 
 .option label,

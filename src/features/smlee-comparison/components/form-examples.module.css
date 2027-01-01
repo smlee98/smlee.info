@@ -59,6 +59,11 @@
   padding-inline-start: 12px;
   gap: 2px;
 }
+.form:has(.choice):not(:has(p)) {
+  width: fit-content;
+  max-width: 100%;
+  padding-inline-end: 12px;
+}
 .form:has(.choice) legend {
   margin-bottom: 6px;
 }
