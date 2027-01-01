@@ -1,0 +1,75 @@
+.value {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.value:not([data-size="inline"]) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  container-type: inline-size;
+  color: var(--ink);
+  font-family: var(--font-wanted-sans), sans-serif;
+  text-align: center;
+}
+.value:not([data-size="inline"]) .amount {
+  display: inline-block;
+  font-size: min(3rem, 12cqi, 140cqi / var(--letters));
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+}
+.value[data-size="medium"] .amount {
+  font-size: min(2rem, 12cqi, 140cqi / var(--letters));
+}
+.value:not([data-size="inline"]) .unit {
+  margin-inline-start: 0.4em;
+  font-size: min(1rem, 6.5cqi);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+}
+.digits {
+  font-variant-numeric: tabular-nums;
+}
+.window {
+  display: inline-block;
+  overflow: clip;
+  block-size: 1.25em;
+  vertical-align: top;
+  line-height: 1.25;
+}
+.reel {
+  display: flex;
+  flex-direction: column;
+  animation: move calc(var(--duration) * 1ms) cubic-bezier(0.2, 0.75, 0.2, 1)
+    both;
+}
+.reel[data-down="true"] {
+  flex-direction: column-reverse;
+  animation-name: moveDown;
+}
+@keyframes moveDown {
+  from {
+    transform: translateY(-1.25em);
+  }
+}
+@keyframes move {
+  to {
+    transform: translateY(calc(-1.25em * var(--steps)));
+  }
+}
+.sr {
+  user-select: none;
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel {
+    animation: none;
+  }
+  .reel > span:not(:last-child) {
+    display: none;
+  }
+}
