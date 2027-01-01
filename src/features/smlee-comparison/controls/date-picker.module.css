@@ -1,0 +1,111 @@
+.picker {
+  width: min(100%, 336px);
+  min-width: 0;
+  container-type: inline-size;
+  font-family: var(--font-wanted-sans), sans-serif;
+  text-align: start;
+  color: var(--ink);
+}
+.picker:has([data-range="true"]) {
+  width: min(100%, 420px);
+}
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.fields[data-range="true"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  container-type: inline-size;
+  font-size: 0.875rem;
+  font-weight: 550;
+}
+.field input {
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  font-size: min(1rem, (100cqi - 68px) / 6.8);
+}
+.input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+}
+.input > * {
+  grid-area: 1 / 1;
+}
+.field:last-child input {
+  padding-inline-end: 50px;
+}
+.trigger.trigger {
+  justify-self: end;
+  margin-inline-end: 3px;
+  color: var(--muted);
+}
+.trigger[data-state="open"] {
+  color: var(--guide-link);
+}
+.input:has(.trigger[data-state="open"]) input {
+  border-color: var(--primary);
+}
+.error {
+  margin-block-start: 8px;
+  color: var(--danger-text);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.panel.panel {
+  width: 362px;
+  max-width: min(100vw - 24px, var(--radix-popover-content-available-width));
+  padding: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 12px;
+}
+.panel[data-range="true"] {
+  --calendar-row-size: clamp(
+    36px,
+    (var(--radix-popover-content-available-height) - 146px) / 6,
+    48px
+  );
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 6px;
+  padding-block: 8px;
+  overflow: hidden;
+}
+.calendarWindow {
+  width: 100%;
+  min-height: 0;
+  display: grid;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+@container (max-width: 375px) {
+  .fields[data-range="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 230px) {
+  .field input {
+    padding-inline-start: 10px;
+    font-size: min(1rem, (100cqi - 60px) / 6.8);
+  }
+  .field:last-child input {
+    padding-inline-end: 46px;
+  }
+}
