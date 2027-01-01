@@ -88,14 +88,12 @@ export function ComboBoxExamples() {
       </section>
       <section>
         <h2 id="usage">검색 결과가 없을 때</h2>
-        <p>‘오보에’는 목록에 없어요. 검색어를 지우고 다른 악기를 찾아보세요.</p>
+        <p>‘첼로’로 바꿔 보세요.</p>
         <ComboExample defaultQuery="오보에" />
       </section>
       <section>
         <h2 id="navigation">여러 악기 추가</h2>
-        <p>
-          피아노에 첼로를 더해 보세요. 목록에 없는 악기도 직접 추가할 수 있어요.
-        </p>
+        <p>목록에 없는 악기도 직접 추가할 수 있어요.</p>
         <ComboExample multiple allowCreate />
       </section>
     </>

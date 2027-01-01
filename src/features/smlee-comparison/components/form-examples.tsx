@@ -79,7 +79,7 @@ export function ArtworkForm() {
       >
         <Fieldset
           legend="작품 등록"
-          help="제목은 세 글자 이상, 제작 연도는 네 자리로 입력해 주세요."
+          help="제목 3자 이상 · 제작 연도 4자리"
         >
           <label htmlFor={id + "-title"}>작품 제목</label>
           <Input
@@ -198,7 +198,7 @@ export function PrintQuantity() {
           max={1200}
           unit="부"
         />
-        <p>1~1,200부까지 한 부씩 조절해요.</p>
+        <p>1~1,200부 · 1부 단위</p>
         <output>
           인쇄 비용{" "}
           <strong>{(quantity * 400).toLocaleString("ko-KR")}원</strong>
@@ -333,10 +333,7 @@ export function ArtworkForm() {
         setSubmitted(true)
       }}
     >
-      <Fieldset
-        legend="작품 등록"
-        help="제목은 세 글자 이상, 제작 연도는 네 자리로 입력해 주세요."
-      >
+      <Fieldset legend="작품 등록" help="제목 3자 이상 · 제작 연도 4자리">
         <label htmlFor={id + "-title"}>작품 제목</label>
         <Input
           id={id + "-title"}
@@ -388,26 +385,20 @@ export function FieldsetExamples() {
     <>
       <section>
         <h2 id="example">입력 항목 묶기</h2>
-        <p>‘알림 받기’ 아래에서 새 댓글과 답글 알림을 각각 선택해 보세요.</p>
         <Demo name="NotificationForm">
           <NotificationForm />
         </Demo>
       </section>
       <section>
         <h2 id="usage">도움말과 오류</h2>
-        <p>
-          빈칸으로 확인한 뒤 제목만 채워 보세요. 제목의 오류만 사라지고 제작
-          연도의 오류는 남아요.
-        </p>
+        <p>빈칸으로 확인한 뒤 제목만 세 글자 이상 입력해 보세요.</p>
         <Demo name="ArtworkForm">
           <ArtworkForm />
         </Demo>
       </section>
       <section>
         <h2 id="navigation">그룹 비활성화</h2>
-        <p>
-          알림 설정을 바꿀 수 없는 이유를 알려주고 기존 선택은 그대로 보여줘요.
-        </p>
+        <p>수정할 수 없어도 기존 선택은 그대로 보여줘요.</p>
         <Demo name="NotificationForm" disabled>
           <NotificationForm disabled />
         </Demo>
@@ -482,20 +473,14 @@ export function SearchFieldExamples() {
       </section>
       <section>
         <h2 id="usage">검색어 지우기</h2>
-        <p>
-          검색어 오른쪽의 지우기 버튼을 누르면 전체 음반이 다시 보이고 입력 칸에
-          커서가 돌아와요.
-        </p>
+        <p>검색어를 지우면 전체 음반이 보이고 입력칸에 초점이 돌아와요.</p>
         <Demo name="AlbumSearch" initial="클래식">
           <AlbumSearch initial="클래식" />
         </Demo>
       </section>
       <section>
         <h2 id="navigation">검색 결과가 없을 때</h2>
-        <p>
-          ‘포크’를 입력하고 Enter를 눌러 보세요. 이 예시에서는 Enter를 누를 때
-          검색해요.
-        </p>
+        <p>‘포크’를 입력하고 Enter를 눌러 검색해 보세요.</p>
         <Demo name="AlbumSearch" initial="힙합" submitOnly>
           <AlbumSearch initial="힙합" submitOnly />
         </Demo>
@@ -523,7 +508,7 @@ export function PrintQuantity({
       />
       {showDetails && (
         <>
-          <p>1~1,200부까지 한 부씩 조절해요.</p>
+          <p>1~1,200부 · 1부 단위</p>
           <output>
             인쇄 비용{" "}
             <strong>{(quantity * 400).toLocaleString("ko-KR")}원</strong>
@@ -586,10 +571,7 @@ export function NumberFieldExamples() {
     <>
       <section>
         <h2 id="example">수량 조절</h2>
-        <p>
-          더하기 버튼을 눌러 99부에서 100부로 늘려 보세요. 1,200부에 도달하면 더
-          늘릴 수 없어요.
-        </p>
+        <p>한 부를 더해 99가 100으로 바뀌는 모습을 확인해 보세요.</p>
         <Demo name="PrintQuantity">
           <PrintQuantity />
         </Demo>
@@ -606,10 +588,7 @@ export function NumberFieldExamples() {
       </section>
       <section>
         <h2 id="navigation">소수점 단위</h2>
-        <p>
-          무게를 0.5kg씩 바꿔 보세요. 1.2kg처럼 간격에 맞지 않는 값을 입력하면
-          수정할 수 있도록 안내해요.
-        </p>
+        <p>1.2kg을 입력해 간격이 맞지 않을 때의 안내를 확인해 보세요.</p>
         <Demo name="ParcelWeight">
           <ParcelWeight />
         </Demo>

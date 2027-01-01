@@ -103,12 +103,11 @@ export function ToggleButtonExamples() {
     <>
       <section>
         <h2 id="example">선택과 해제</h2>
-        <p>북마크를 누르면 기호가 채워져요. 다시 누르면 해제돼요.</p>
         <BookmarkExample />
       </section>
       <section>
         <h2 id="navigation">비활성 상태</h2>
-        <p>공유 글은 현재 선택을 보여주고 변경은 막아요.</p>
+        <p>공유 글의 북마크는 바꿀 수 없어요.</p>
         <DisabledExample />
       </section>
     </>
@@ -157,10 +156,7 @@ export function EmojiReactionButtonExamples() {
     <>
       <section>
         <h2 id="example">반응 남기기</h2>
-        <p>
-          박수를 누르면 3명에서 4명으로 늘어요. 내 반응에는 파란 테두리가
-          생겨요.
-        </p>
+        <p>파란 테두리는 내가 남긴 반응이에요.</p>
         <Reactions mode="basic" />
       </section>
       <section>

@@ -133,9 +133,7 @@ export function RatingExamples() {
       </section>
       <section>
         <h2 id="usage">평균 별점</h2>
-        <p>
-          수강생 18명의 평균은 4.2점이에요. 마지막 별의 왼쪽 20%까지 채워져요.
-        </p>
+        <p>평균의 소수 부분만큼 마지막 별을 채워요.</p>
         <Specimen source={averageCode}>
           <div className={styles.evaluation}>
             <strong>온라인 피아노 수업</strong>
@@ -145,10 +143,6 @@ export function RatingExamples() {
       </section>
       <section>
         <h2 id="navigation">다시 평가하기</h2>
-        <p>
-          별점을 고른 뒤 ‘초기화’를 누르면 선택이 지워져요. 다른 점수를 다시
-          고를 수 있어요.
-        </p>
         <Evaluation reset />
       </section>
     </>

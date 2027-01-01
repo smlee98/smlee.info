@@ -294,7 +294,7 @@ export function ColorPicker({
           </div>
           {!valid && (
             <span role="alert" id={id + "-error"}>
-              # 뒤에 16진수 여섯 자리를 입력해 주세요.
+              # 뒤에 16진수 6자리를 입력해 주세요.
             </span>
           )}
         </div>

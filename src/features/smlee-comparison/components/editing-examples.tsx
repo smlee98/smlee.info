@@ -65,7 +65,7 @@ export function DropZoneExamples() {
         {...common}
         id="example"
         title="파일 선택"
-        description="5MB 이하의 PDF 파일을 선택하거나 끌어 놓으세요. 제거 버튼을 누르고 삭제를 확인하면 목록에서만 지워져요."
+        description="삭제해도 선택 목록에서만 지워져요. 원본 파일은 남아요."
       >
         <DropZone />
       </Example>
@@ -73,7 +73,7 @@ export function DropZoneExamples() {
         {...common}
         id="usage"
         title="여러 파일 추가"
-        description="예시 파일 두 개에 한 개를 더 추가해 보세요. 전체 삭제를 누르면 목록에서 지울 파일 수를 확인할 수 있어요."
+        description="전체 삭제를 누르면 지울 파일 수를 먼저 확인할 수 있어요."
         props={
           'multiple accept={["pdf", "txt"]} initialFiles={[{ name: "전시 안내.pdf", size: 524288 }, { name: "작품 목록.txt", size: 4096 }]}'
         }
@@ -91,7 +91,7 @@ export function DropZoneExamples() {
         {...common}
         id="navigation"
         title="허용 조건과 오류"
-        description="형식이나 용량이 맞지 않는 파일은 이름 아래에 이유가 표시돼요. 전체 삭제를 누르면 오류가 있는 파일도 개수에 포함돼요."
+        description="전체 삭제에는 오류가 있는 파일도 포함돼요."
         props={
           'multiple accept={["txt"]} maxBytes={1024 * 1024} initialFiles={[{ name: "소개.txt", size: 2048 }, { name: "사진.jpg", size: 524288 }, { name: "기록.txt", size: 2097152 }]}'
         }
@@ -173,7 +173,7 @@ export function ColorPickerExamples() {
       <ColorExample
         id="example"
         title="색상 선택"
-        description="현재 색을 눌러 선택기를 열어요. 색상 막대에서 색을 고르고 넓은 면에서 채도와 밝기를 조절해요. 초기화를 누르면 처음 색으로 돌아가요."
+        description="현재 색을 누른 뒤 막대에서 색상을, 넓은 면에서 채도와 밝기를 조절해요."
         mode="color"
       />
       <ColorExample
@@ -185,7 +185,7 @@ export function ColorPickerExamples() {
       <ColorExample
         id="navigation"
         title="불투명도와 적용"
-        description="색과 불투명도를 바꾼 뒤 적용을 누르면 새 색이 저장돼요. 취소를 누르면 이전 색으로 돌아가요."
+        description="색과 불투명도는 ‘적용’을 눌러야 저장돼요."
         mode="opacity"
       />
     </>
@@ -250,7 +250,7 @@ export function RichTextEditorExamples() {
       <MarkdownExample
         id="usage"
         title="미리보기와 실행 취소"
-        description="작성으로 돌아가 공연 날짜를 바꿔 보세요. 실행 취소를 누르면 이전 날짜로 돌아가요."
+        description="작성 모드에서 공연 날짜를 바꾸고 실행 취소를 눌러 보세요."
         initialPreview
         initial={
           "## 공연 일정\n\n> **5월 12일** 저녁 7시에 입장해요.\n\n- [x] 티켓 예매\n- [ ] 공연장 위치 확인"
@@ -259,7 +259,7 @@ export function RichTextEditorExamples() {
       <MarkdownExample
         id="navigation"
         title="읽기 전용"
-        description="서식이 적용된 문서를 읽고 필요한 문장을 복사할 수 있어요."
+        description="읽기 전용이어도 문장을 선택해 복사할 수 있어요."
         readOnly
         initial={
           "## 공연 안내\n\n공연장 문은 시작 **30분 전**에 열려요.\n\n| 일정 | 시간 |\n| --- | --- |\n| 입장 | 오후 6시 30분 |\n| 공연 시작 | 오후 7시 |\n\n> 입구에서 예매 내역을 보여 주세요."

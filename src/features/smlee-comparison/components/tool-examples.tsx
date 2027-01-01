@@ -291,15 +291,11 @@ export function ToolbarExamples() {
       </section>
       <section>
         <h2 id="usage">문단 정렬</h2>
-        <p>왼쪽, 가운데, 오른쪽 중 한 가지를 골라 문단을 정렬해요.</p>
         <Alignment />
       </section>
       <section>
         <h2 id="navigation">실행 취소와 다시 실행</h2>
-        <p>
-          화살표를 눌러 문장이 바뀌는 과정을 살펴보세요. 처음과 마지막
-          기록에서는 더 이동할 수 없는 쪽의 버튼이 꺼져요.
-        </p>
+        <p>실행 기록이 있는 방향으로만 이동할 수 있어요.</p>
         <History />
       </section>
     </>
@@ -398,10 +394,7 @@ export function ResizableExamples() {
     <>
       <section>
         <h2 id="example">가로 분할</h2>
-        <p>
-          곡을 고르고 분할선을 옮겨 목록과 상세 영역의 너비를 조절해요. 좁은
-          화면에서는 위아래로 나뉘어요.
-        </p>
+        <p>분할선으로 너비를 조절해요. 좁은 화면에서는 위아래로 나뉘어요.</p>
         <Split />
       </section>
       <section>

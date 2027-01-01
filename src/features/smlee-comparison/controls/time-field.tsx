@@ -89,8 +89,8 @@ function TimeField({
     if (total === undefined) {
       message =
         hourCycle === 12
-          ? "시는 1부터 12까지, 분은 0부터 59까지 입력해 주세요."
-          : "시는 0부터 23까지, 분은 0부터 59까지 입력해 주세요."
+          ? "시는 1~12, 분은 0~59로 입력해 주세요."
+          : "시는 0~23, 분은 0~59로 입력해 주세요."
     } else if (total < first || total > last) {
       message = min + "부터 " + max + "까지 입력해 주세요."
     } else if ((total % 60) % minuteStep !== 0) {

@@ -54,7 +54,7 @@ function ComboBox({
   const empty = pending ? (
     <span role="status">찾고 있어요.</span>
   ) : (
-    <SearchEmpty description="다른 검색어를 입력해 보세요." />
+    <SearchEmpty />
   )
 
   React.useLayoutEffect(() => {

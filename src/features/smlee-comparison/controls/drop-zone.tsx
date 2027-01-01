@@ -83,7 +83,7 @@ export function DropZone({
   const [entries, setEntries] = useState(
     () => inspect(initialFiles, [], accept, maxBytes, limit, 0).next
   )
-  const [message, setMessage] = useState("")
+  const [notice, setNotice] = useState({ message: "", visible: false })
   const valid = entries.filter((entry) => !entry.error)
   const types = accept.map((type) => type.toUpperCase()).join("·")
 
@@ -100,8 +100,9 @@ export function DropZone({
     counter.current += next.length
     setEntries(!multiple && !added ? [...valid, ...next] : next)
     const rejected = next.filter((entry) => entry.error).length
-    setMessage(
-      [
+    setNotice({
+      visible: duplicates > 0 || rejected > 0,
+      message: [
         added && (showCount ? added + "개 추가" : "파일을 추가했어요."),
         duplicates &&
           (showCount ? duplicates + "개 중복" : "이미 추가한 파일이에요."),
@@ -109,13 +110,16 @@ export function DropZone({
           (showCount ? rejected + "개 제외" : "파일을 추가할 수 없어요."),
       ]
         .filter(Boolean)
-        .join(" · ")
-    )
+        .join(" · "),
+    })
   }
 
   function remove(index: number) {
     setEntries(entries.filter((_, i) => i !== index))
-    setMessage(entries[index].file.name + " 파일을 목록에서 지웠어요.")
+    setNotice({
+      message: entries[index].file.name + " 파일을 목록에서 지웠어요.",
+      visible: false,
+    })
     const buttons = rows.current?.querySelectorAll("button")
     const neighbor = buttons?.[index + 1] ?? buttons?.[index - 1]
     ;(neighbor ?? target.current)?.focus()
@@ -123,7 +127,7 @@ export function DropZone({
 
   function clear() {
     setEntries([])
-    setMessage("파일을 모두 지웠어요.")
+    setNotice({ message: "파일을 모두 지웠어요.", visible: false })
     target.current?.focus()
   }
 
@@ -163,7 +167,7 @@ export function DropZone({
         }}
       >
         <strong>
-          {dragging ? "여기에 파일을 놓으세요" : "파일을 놓거나 선택하세요"}
+          {dragging ? "여기에 파일을 놓으세요" : "파일을 여기에 끌어 놓으세요."}
         </strong>
         <span id={id}>
           {types} · {formatSize(maxBytes)} 이하 · 최대 {limit}개
@@ -201,8 +205,11 @@ export function DropZone({
           )}
         </div>
       )}
-      <span role="status" className={styles.notice}>
-        {message}
+      <span
+        role="status"
+        className={notice.visible ? styles.notice : "sr-only"}
+      >
+        {notice.message}
       </span>
       {entries.length > 0 && (
         <ul ref={rows} className={styles.files}>

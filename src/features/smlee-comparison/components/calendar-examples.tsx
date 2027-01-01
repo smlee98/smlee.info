@@ -80,10 +80,7 @@ export function CalendarExamples() {
     <>
       <section>
         <h2 id="example">날짜 선택</h2>
-        <p>
-          방문할 날짜를 골라 보세요. 달력 위의 연도와 월을 누르면 다른 달로 바로
-          이동할 수 있어요.
-        </p>
+        <p>연도와 월을 누르면 다른 달로 바로 이동해요.</p>
         <SingleExample />
       </section>
       <section>

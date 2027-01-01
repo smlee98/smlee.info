@@ -1,10 +1,11 @@
 "use client"
 
 import { useState } from "react"
-import { format } from "date-fns"
+import { differenceInCalendarDays, format } from "date-fns"
 
 import type { DateRange } from "../controls/calendar"
 import { DatePicker } from "../controls/date-picker"
+import styles from "./date-picker-examples.module.css"
 import { Specimen } from "./specimen"
 
 const initialDate = () => new Date(2027, 0, 15)
@@ -14,19 +15,15 @@ function dateSource(date?: Date) {
   return date ? `parseISO("${format(date, "yyyy-MM-dd")}")` : "undefined"
 }
 
-function exampleCode(
-  type: "Date" | "DateRange",
-  initial: string,
-  props: string
-) {
+function exampleCode(initial: string, props: string) {
   return `"use client"
 
 import { useState } from "react"
 ${initial === "undefined" ? "" : 'import { parseISO } from "date-fns"\n'}import { DatePicker } from "${base}/controls/date-picker"
-${type === "DateRange" ? 'import type { DateRange } from "' + base + '/controls/calendar"\n' : ""}import { PreviewSurface } from "${base}/components/specimen"
+import { PreviewSurface } from "${base}/components/specimen"
 
 export function Example() {
-  const [value, setValue] = useState<${type} | undefined>(${initial})
+  const [value, setValue] = useState<Date | undefined>(${initial})
   return (
     <PreviewSurface>
       <DatePicker ${props} value={value} onChange={setValue} />
@@ -43,7 +40,7 @@ export function DatePickerPreview() {
 function VisitDate() {
   const [value, setValue] = useState<Date | undefined>(initialDate)
   return (
-    <Specimen source={exampleCode("Date", dateSource(value), 'label="방문일"')}>
+    <Specimen source={exampleCode(dateSource(value), 'label="방문일"')}>
       <DatePicker label="방문일" value={value} onChange={setValue} />
     </Specimen>
   )
@@ -54,22 +51,48 @@ function StayDates() {
     from: new Date(2027, 0, 15),
     to: new Date(2027, 0, 17),
   })
+  const nights = value?.to && differenceInCalendarDays(value.to, value.from)
+  const initial = value
+    ? `{ from: ${dateSource(value.from)}, to: ${dateSource(value.to)} }`
+    : "undefined"
+  const source = `"use client"
+
+import { useState } from "react"
+import { differenceInCalendarDays, parseISO } from "date-fns"
+import type { DateRange } from "${base}/controls/calendar"
+import { DatePicker } from "${base}/controls/date-picker"
+import { PreviewSurface } from "${base}/components/specimen"
+import styles from "${base}/components/date-picker-examples.module.css"
+
+export function Example() {
+  const [value, setValue] = useState<DateRange | undefined>(${initial})
+  const nights = value?.to && differenceInCalendarDays(value.to, value.from)
   return (
-    <Specimen
-      source={exampleCode(
-        "DateRange",
-        value
-          ? `{ from: ${dateSource(value.from)}, to: ${dateSource(value.to)} }`
-          : "undefined",
-        'mode="range" label="숙박 기간"'
-      )}
-    >
-      <DatePicker
-        mode="range"
-        label="숙박 기간"
-        value={value}
-        onChange={setValue}
-      />
+    <PreviewSurface>
+      <div className={styles.stay}>
+        <DatePicker mode="range" label="숙박 기간" value={value} onChange={setValue} />
+        {nights !== undefined && (
+          <output>{nights === 0 ? "당일" : nights + "박 " + (nights + 1) + "일"}</output>
+        )}
+      </div>
+    </PreviewSurface>
+  )
+}`
+  return (
+    <Specimen source={source}>
+      <div className={styles.stay}>
+        <DatePicker
+          mode="range"
+          label="숙박 기간"
+          value={value}
+          onChange={setValue}
+        />
+        {nights !== undefined && (
+          <output>
+            {nights === 0 ? "당일" : nights + "박 " + (nights + 1) + "일"}
+          </output>
+        )}
+      </div>
     </Specimen>
   )
 }
@@ -79,7 +102,6 @@ function BookingDate() {
   return (
     <Specimen
       source={exampleCode(
-        "Date",
         dateSource(value),
         'label="예약일" min={new Date(2028, 1, 1)} max={new Date(2028, 1, 29)}'
       )}
@@ -100,17 +122,14 @@ export function DatePickerExamples() {
     <>
       <section>
         <h2 id="example">날짜 입력</h2>
-        <p>
-          방문일에 20270120을 입력하고 Enter를 눌러 보세요. 달력에서도 날짜를
-          고를 수 있어요.
-        </p>
+        <p>방문일에 20270120을 입력하고 Enter를 눌러 보세요.</p>
         <VisitDate />
       </section>
       <section>
         <h2 id="usage">기간 선택</h2>
         <p>
-          달력에서 숙박 시작일과 종료일을 고르고 적용을 눌러요. 취소를 누르면
-          기존 날짜가 유지돼요.
+          1월 15일부터 18일까지 고른 뒤 ‘적용’을 누르면 숙박 일수가 바뀌어요.
+          취소하면 이전 기간이 유지돼요.
         </p>
         <StayDates />
       </section>

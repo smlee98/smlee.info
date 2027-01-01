@@ -62,7 +62,7 @@ function DatePicker(props: DatePickerProps) {
     if (range && (!text.from.trim() || !text.to.trim()))
       return { error: "시작일과 종료일을 모두 입력해 주세요." }
     if (!from || (range && !to))
-      return { error: "실제 날짜를 YYYY-MM-DD 형식으로 입력해 주세요." }
+      return { error: "날짜를 확인해 주세요. 예시 2028-02-29" }
     if (to && from > to)
       return { error: "종료일은 시작일과 같거나 이후여야 해요." }
     if (outside(from) || (to && outside(to)))

@@ -197,7 +197,6 @@ function TagGroup({
                   </button>
                   <ConfirmDelete
                     title={`‘${tag}’ 태그를 삭제할까요?`}
-                    description="이 태그가 목록에서 사라져요."
                     onConfirm={() => remove(index)}
                   >
                     <button

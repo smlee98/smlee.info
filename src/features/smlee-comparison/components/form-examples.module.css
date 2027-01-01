@@ -24,6 +24,10 @@
   line-height: 1.5;
 }
 
+.form > [data-slot="number-field"]:has([aria-invalid="true"]) + p {
+  display: none;
+}
+
 .form output,
 .albums li {
   display: flex;

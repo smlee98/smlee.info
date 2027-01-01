@@ -239,7 +239,7 @@ function Rating({
         ))}
       </RadioGroupPrimitive.Root>
       <div className={styles.result} role="status" aria-atomic="true">
-        <strong>{display}</strong>
+        <strong className={score ? undefined : "sr-only"}>{display}</strong>
         {!compact && description && <span>{description}</span>}
       </div>
     </div>

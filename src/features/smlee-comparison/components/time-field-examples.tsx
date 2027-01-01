@@ -74,17 +74,12 @@ export function TimeFieldExamples() {
     <>
       <section>
         <h2 id="example">오전과 오후</h2>
-        <p>
-          알림 시간을 바꿔 보세요. 오전 12시는 자정이고 오후 12시는 정오예요.
-        </p>
+        <p>오전 12시는 자정이고 오후 12시는 정오예요.</p>
         <TimeExample label="알림 시간" initial="09:30" hourCycle={12} />
       </section>
       <section>
         <h2 id="usage">24시간 표기</h2>
-        <p>
-          출발 시각을 14시 5분에서 14시 20분으로 바꿔 보세요. 분을 누르고 20을
-          입력해요.
-        </p>
+        <p>분을 누르고 20을 입력해 보세요.</p>
         <TimeExample label="출발 시각" initial="14:05" />
       </section>
       <section>

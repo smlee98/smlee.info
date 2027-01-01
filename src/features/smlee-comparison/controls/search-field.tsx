@@ -73,7 +73,11 @@ function SearchField({
           </button>
         )}
       </div>
-      {count > 0 && <span role="status">검색 결과 {count}개</span>}
+      {count > 0 && (
+        <span role="status" className="sr-only">
+          검색 결과 {count}개
+        </span>
+      )}
     </div>
   )
 }

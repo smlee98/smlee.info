@@ -181,7 +181,7 @@ function ReactionBar({
               })}
             </div>
             {!matches.length && (
-              <SearchEmpty description="다른 반응을 검색해 보세요." />
+              <SearchEmpty description="‘축하’처럼 이름으로 찾아보세요." />
             )}
             <Button
               type="button"
