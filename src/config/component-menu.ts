@@ -70,6 +70,18 @@ export const componentGroups = [
       "map",
     ],
   },
+  {
+    title: "대화와 미디어",
+    ids: [
+      "chat-message",
+      "markdown",
+      "streaming-text",
+      "prompt-input",
+      "agent-progress",
+      "speech-input",
+      "audio-player",
+    ],
+  },
 ] as const
 
 export type ComponentId = (typeof componentGroups)[number]["ids"][number]
@@ -744,6 +756,119 @@ export const catalog = {
       "지도와 장소 목록을 오가며 위치를 확인하고, 지역을 바꿔 가까운 장소를 살펴봐요.",
     href: "/components/view/map",
     keywords: ["지도", "장소", "위치", "지역", "핀"],
+  },
+  "chat-message": {
+    title: "Chat Message",
+    name: "대화 메시지",
+    caption: "질문과 답변을 주고받아요.",
+    description:
+      "답변을 인용하거나 복사하고, 같은 질문에 대한 여러 답변을 비교해요.",
+    href: "/components/view/chat-message",
+    keywords: [
+      "채팅",
+      "말풍선",
+      "답변",
+      "인용",
+      "복사",
+      "ChatMessage",
+      "chat-message-actions",
+      "chat-source",
+    ],
+  },
+  markdown: {
+    title: "Markdown",
+    name: "마크다운",
+    caption: "글에 서식을 입혀 보여줘요.",
+    description:
+      "제목과 목록으로 글을 정리하고, 표와 코드가 포함된 문서를 읽어요.",
+    href: "/components/view/markdown",
+    keywords: [
+      "문서",
+      "표",
+      "인용문",
+      "코드",
+      "코드 블록",
+      "Markdown Text",
+      "code-block",
+    ],
+  },
+  "streaming-text": {
+    title: "Streaming Text",
+    name: "실시간 답변",
+    caption: "답변이 한 단어씩 나타나요.",
+    description: "답변이 나타나는 속도를 바꾸고, 중지한 곳부터 이어서 읽어요.",
+    href: "/components/view/streaming-text",
+    keywords: [
+      "스트리밍",
+      "응답",
+      "답변 중지",
+      "이어쓰기",
+      "StreamingText",
+      "text-shimmer",
+      "thinking-indicator",
+    ],
+  },
+  "prompt-input": {
+    title: "Prompt Input",
+    name: "메시지 입력",
+    caption: "메시지와 파일을 보내요.",
+    description: "메시지를 쓰고 파일을 첨부하거나 진행 중인 응답을 중지해요.",
+    href: "/components/view/prompt-input",
+    keywords: [
+      "프롬프트",
+      "입력창",
+      "전송",
+      "첨부",
+      "답변 방식",
+      "PromptInput",
+      "chat-attachment",
+      "model-selector",
+      "prompt-suggestion",
+    ],
+  },
+  "agent-progress": {
+    title: "Agent Progress",
+    name: "작업 진행 상황",
+    caption: "작업 단계를 확인해요.",
+    description:
+      "단계별 세부 내용을 확인하고, 실행을 승인하거나 실패한 단계부터 다시 시도해요.",
+    href: "/components/view/agent-progress",
+    keywords: [
+      "진행률",
+      "작업 단계",
+      "승인",
+      "재시도",
+      "AgentProgress",
+      "chain-of-thought",
+      "reasoning",
+      "chat-tool",
+    ],
+  },
+  "speech-input": {
+    title: "Speech Input",
+    name: "음성 입력",
+    caption: "목소리를 녹음해요.",
+    description:
+      "마이크 없이 샘플을 녹음하고 다시 들어 보세요. 직접 녹음하려면 마이크를 연결해요.",
+    href: "/components/view/speech-input",
+    keywords: [
+      "음성",
+      "녹음",
+      "마이크",
+      "받아쓰기",
+      "SpeechInput",
+      "mic-selector",
+      "voice-visualizer",
+    ],
+  },
+  "audio-player": {
+    title: "Audio Player",
+    name: "오디오 재생",
+    caption: "재생 위치를 조절해요.",
+    description:
+      "기기에 있는 오디오 파일을 재생하고, 듣고 싶은 구간과 재생 속도를 조절해요.",
+    href: "/components/view/audio-player",
+    keywords: ["오디오", "음원", "배속", "파형", "AudioPlayer", "waveform"],
   },
 } as const
 

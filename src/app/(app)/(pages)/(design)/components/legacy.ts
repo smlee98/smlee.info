@@ -11,6 +11,23 @@ const retired = new Set([
   ...entries.map(({ path }) => path),
 ])
 
+const mediaRoutes = new Map([
+  ["chat-message-actions", "chat-message#example"],
+  ["chat-source", "chat-message#usage"],
+  ["chat-tool", "agent-progress#example"],
+  ["chain-of-thought", "agent-progress#example"],
+  ["reasoning", "agent-progress#example"],
+  ["chat-attachment", "prompt-input#usage"],
+  ["model-selector", "prompt-input#navigation"],
+  ["prompt-suggestion", "prompt-input#example"],
+  ["text-shimmer", "streaming-text#example"],
+  ["thinking-indicator", "streaming-text#example"],
+  ["waveform", "audio-player#example"],
+  ["voice-visualizer", "speech-input#example"],
+  ["mic-selector", "speech-input#navigation"],
+  ["code-block", "markdown#navigation"],
+])
+
 export function redirectLegacy(path: string): never {
   if (path === "/components/textarea" || path === "/components/view/textarea") {
     redirect(catalog["text-area"].href)
@@ -118,6 +135,9 @@ export function redirectLegacy(path: string): never {
           : "navigation"
     redirect(`${catalog[owner].href}#${section}`)
   }
+  const media = path.match(/^\/components\/(?:view\/)?([^/]+)$/)
+  const target = media && mediaRoutes.get(media[1])
+  if (target) redirect(`/components/view/${target}`)
   if (!retired.has(path)) notFound()
   redirect("/components")
 }

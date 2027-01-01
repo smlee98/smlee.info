@@ -30,6 +30,7 @@ import {
   ListViewExamples,
   TimelineExamples,
 } from "./collection-examples"
+import { AgentProgressExamples, PromptInputExamples } from "./composer-examples"
 import { DataGridExamples } from "./data-grid-examples"
 import { DatePickerExamples } from "./date-picker-examples"
 import { Demo } from "./demo"
@@ -64,6 +65,12 @@ import {
 } from "./identity-examples"
 import { EmptyStateExamples, SkeletonExamples } from "./loading-examples"
 import { MapExamples } from "./map-examples"
+import { AudioPlayerExamples, SpeechInputExamples } from "./media-examples"
+import {
+  ChatMessageExamples,
+  MarkdownExamples,
+  StreamingTextExamples,
+} from "./message-examples"
 import { KPIExamples, NumberValueExamples } from "./metric-examples"
 import { AlertExamples, ToastExamples } from "./notice-examples"
 import { ComboBoxExamples, TagGroupExamples } from "./option-examples"
@@ -459,6 +466,48 @@ const sections = {
     { id: "navigation", title: "지역별 장소" },
     inputSection,
   ],
+  "chat-message": [
+    { id: "example", title: "질문과 답변" },
+    { id: "usage", title: "인용 답변" },
+    { id: "navigation", title: "답변 비교" },
+    inputSection,
+  ],
+  markdown: [
+    { id: "example", title: "제목과 목록" },
+    { id: "usage", title: "인용과 표" },
+    { id: "navigation", title: "코드 블록" },
+    inputSection,
+  ],
+  "streaming-text": [
+    { id: "example", title: "문장 이어 쓰기" },
+    { id: "usage", title: "표시 속도" },
+    { id: "navigation", title: "여러 문단" },
+    inputSection,
+  ],
+  "prompt-input": [
+    { id: "example", title: "메시지 작성" },
+    { id: "usage", title: "파일 첨부" },
+    { id: "navigation", title: "응답 중지" },
+    inputSection,
+  ],
+  "agent-progress": [
+    { id: "example", title: "작업 단계" },
+    { id: "usage", title: "실행 승인" },
+    { id: "navigation", title: "다시 시도" },
+    inputSection,
+  ],
+  "speech-input": [
+    { id: "example", title: "음성 메모" },
+    { id: "usage", title: "받아쓰기" },
+    { id: "navigation", title: "마이크 연결" },
+    inputSection,
+  ],
+  "audio-player": [
+    { id: "example", title: "재생과 탐색" },
+    { id: "usage", title: "재생 속도" },
+    { id: "navigation", title: "내 오디오 듣기" },
+    inputSection,
+  ],
 }
 
 const feedbackIds = new Set<ComponentId>(
@@ -483,6 +532,9 @@ const dataIds = new Set<ComponentId>(
 )
 const chartIds = new Set<ComponentId>(
   componentGroups.find(({ title }) => title === "차트와 지도")?.ids
+)
+const mediaIds = new Set<ComponentId>(
+  componentGroups.find(({ title }) => title === "대화와 미디어")?.ids
 )
 
 const groups = componentGroups.map(({ title, ids }) => ({
@@ -860,6 +912,48 @@ const usage = {
       "지도에서 표시를 누르거나 목록에서 장소를 선택해요. Tab으로 항목을 옮기고 Enter나 Space로 선택해요.",
     guide: documents.accessibility,
   },
+  "chat-message": {
+    Examples: ChatMessageExamples,
+    input:
+      "Tab으로 답변 아래의 버튼에 이동해요. Enter나 Space로 복사하고 평가하거나, 화살표 버튼으로 다른 답변을 확인해요.",
+    guide: documents.accessibility,
+  },
+  markdown: {
+    Examples: MarkdownExamples,
+    input:
+      "Tab으로 표와 코드 블록에 이동해요. 긴 내용은 좌우 방향키로 살펴보고, 복사 버튼으로 코드만 가져와요.",
+    guide: documents.accessibility,
+  },
+  "streaming-text": {
+    Examples: StreamingTextExamples,
+    input:
+      "다시 보기를 누르면 문장이 한 단어씩 나타나요. 중지와 계속을 같은 버튼에서 조작해요. 속도 선택에서는 방향키로 두 속도를 오가요.",
+    guide: documents.accessibility,
+  },
+  "prompt-input": {
+    Examples: PromptInputExamples,
+    input:
+      "Enter로 메시지를 보내고 Shift와 Enter를 함께 눌러 줄을 바꿔요. 파일을 첨부하거나 응답 중지 버튼을 눌러 답변 생성을 멈춰요.",
+    guide: documents.accessibility,
+  },
+  "agent-progress": {
+    Examples: AgentProgressExamples,
+    input:
+      "단계를 눌러 세부 내용을 펼치거나 접어요. 승인 요청을 확인하고, 실패한 단계는 다시 시도할 수 있어요.",
+    guide: documents.accessibility,
+  },
+  "speech-input": {
+    Examples: SpeechInputExamples,
+    input:
+      "‘샘플로 녹음’을 누르면 마이크 없이 체험할 수 있어요. 녹음 중이나 다시 듣는 동안 Esc로 취소해요. 직접 녹음하려면 마이크 연결 예시에서 사용 권한을 허용해요.",
+    guide: documents.accessibility,
+  },
+  "audio-player": {
+    Examples: AudioPlayerExamples,
+    input:
+      "재생 버튼을 누르고 재생 위치를 옮겨요. 탐색 막대에 초점을 두고 방향키로 이동하거나 재생 속도를 바꿔요.",
+    guide: documents.accessibility,
+  },
 }
 
 function normalize(text: string) {
@@ -933,6 +1027,7 @@ function Gallery({ query = "" }: { query?: string }) {
               data-dates={dateIds.has(id) || undefined}
               data-numbers={dataIds.has(id) || undefined}
               data-charts={chartIds.has(id) || undefined}
+              data-media={mediaIds.has(id) || undefined}
             >
               <Demo id={id} />
             </div>

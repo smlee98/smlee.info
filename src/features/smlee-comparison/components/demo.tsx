@@ -27,6 +27,7 @@ import {
   ListViewPreview,
   TimelinePreview,
 } from "./collection-examples"
+import { AgentProgressPreview, PromptInputPreview } from "./composer-examples"
 import { DataGridPreview } from "./data-grid-examples"
 import { DatePickerPreview } from "./date-picker-examples"
 import styles from "./demo.module.css"
@@ -51,6 +52,12 @@ import { GitHubContributionsPreview } from "./github-contributions-examples"
 import { AvatarPreview, BadgePreview, CardPreview } from "./identity-examples"
 import { EmptyStatePreview, SkeletonPreview } from "./loading-examples"
 import { MapPreview } from "./map-examples"
+import { AudioPlayerPreview, SpeechInputPreview } from "./media-examples"
+import {
+  ChatMessagePreview,
+  MarkdownPreview,
+  StreamingTextPreview,
+} from "./message-examples"
 import { KPIPreview, NumberValuePreview } from "./metric-examples"
 import { AlertPreview, ToastPreview } from "./notice-examples"
 import { ComboBoxPreview, TagGroupPreview } from "./option-examples"
@@ -274,6 +281,20 @@ function Preview({ id }: { id: ComponentId }) {
       return <GitHubContributionsPreview />
     case "map":
       return <MapPreview />
+    case "chat-message":
+      return <ChatMessagePreview />
+    case "markdown":
+      return <MarkdownPreview />
+    case "streaming-text":
+      return <StreamingTextPreview />
+    case "prompt-input":
+      return <PromptInputPreview />
+    case "agent-progress":
+      return <AgentProgressPreview />
+    case "speech-input":
+      return <SpeechInputPreview />
+    case "audio-player":
+      return <AudioPlayerPreview />
   }
 }
 

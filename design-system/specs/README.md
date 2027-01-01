@@ -27,9 +27,9 @@
 
 ## 2.3 컴포넌트 메뉴와 개별 명세
 
-`/components`에서 기본 조작, 선택, 입력, 탐색, 피드백, 오버레이, 정보 표현, 도구와 반응, 폼과 편집, 날짜와 시간, 숫자와 표, 차트와 지도 열두 그룹의 미리보기 61개를 검색해요. 미리보기에는 회색 1px 테두리를 둘러 배경과 구분해요. 카드를 누르면 상세 문서에서 직접 조작하고 사용법과 키보드·터치 동작을 확인할 수 있어요.
+`/components`에서 기본 조작, 선택, 입력, 탐색, 피드백, 오버레이, 정보 표현, 도구와 반응, 폼과 편집, 날짜와 시간, 숫자와 표, 차트와 지도, 대화와 미디어 열세 그룹의 미리보기 68개를 검색해요. 미리보기에는 회색 1px 테두리를 둘러 배경과 구분해요. 카드를 누르면 상세 문서에서 직접 조작하고 사용법과 키보드·터치 동작을 확인할 수 있어요.
 
-숫자와 표 그룹까지 전체 68개 화면 중 55개를 확인했어요. [차트와 지도 그룹 6개](/components?q=차트와%20지도)를 검토하고 있어요. 앞으로 7개 화면을 더 준비해요. Textarea는 독립 화면으로 두고 링크는 버튼 상세에서 확인해요. 목록 선택은 List View에 합쳐 69개 항목을 68개 화면으로 구성해요. [13개 그룹의 진행 현황](./component-roadmap.md)
+차트와 지도 그룹까지 전체 68개 화면 중 61개를 확인했어요. [대화와 미디어 그룹 7개](/components?q=대화와%20미디어)를 검토하고 있어요. Textarea는 독립 화면으로 두고 링크는 버튼 상세에서 확인해요. 목록 선택은 List View에 합쳐 69개 항목을 68개 화면으로 구성해요. [13개 그룹의 진행 현황](./component-roadmap.md)
 
 - `/components/view/button`에서 Fill과 Weak에 다섯 가지 색상을 적용한 열 가지 조합을 비교해요. ‘기본’에서 버튼을 눌러 쓰임을 확인하고 ‘로딩’과 ‘비활성’으로 바꿔 보세요. 링크와 세 가지 크기, 버튼 조합도 살펴볼 수 있어요.
 - `/components/view/switch`에서 설정 이름을 누르거나 손잡이를 끌어 보세요. ‘방해 금지’에는 설명을 덧붙였어요. ‘알림 받기’를 끄면 알림음과 진동을 바꿀 수 없어요.
@@ -102,6 +102,8 @@
 - 날짜와 시간 · [달력](./components/calendar.md) · [날짜 입력](./components/date-picker.md) · [시간 입력](./components/time-field.md)
 - 숫자와 표 · [숫자 표시](./components/number-value.md) · [핵심 지표](./components/kpi.md) · [표](./components/table.md) · [데이터 그리드](./components/data-grid.md)
 - 차트와 지도 · [선 차트](./components/line-chart.md) · [막대 차트](./components/bar-chart.md) · [원형 차트](./components/pie-chart.md) · [레이더 차트](./components/radar-chart.md) · [활동 기록](./components/github-contributions.md) · [지도](./components/map.md)
+
+- 대화와 미디어 · [대화 메시지](./components/chat-message.md) · [마크다운](./components/markdown.md) · [실시간 답변](./components/streaming-text.md) · [메시지 입력](./components/prompt-input.md) · [작업 단계](./components/agent-progress.md) · [음성 입력](./components/speech-input.md) · [오디오 재생](./components/audio-player.md)
 
 ## 설계 항목과 진행 상태
 

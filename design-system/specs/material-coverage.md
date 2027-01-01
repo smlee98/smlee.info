@@ -124,12 +124,12 @@
 
 ### 대화와 미디어
 
-| 컴포넌트                                                               | 제안                                                                        |
-| ---------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| [agent-progress](../../src/features/smlee/examples/agent-progress.tsx) | 처리 단계와 검토할 내용을 기호와 문구로 나타내요.                           |
-| [chat-message](../../src/features/smlee/examples/chat-message.tsx)     | 질문과 답변, 인용과 복사 동작을 구별해요.                                   |
-| [markdown](../../src/features/smlee/examples/markdown.tsx)             | 본문과 코드의 글자 대비를 유지해요.                                         |
-| [prompt-input](../../src/features/smlee/examples/prompt-input.tsx)     | 작성 영역과 첨부, 전송, 중지 버튼을 구별해요.                               |
-| [streaming-text](../../src/features/smlee/examples/streaming-text.tsx) | 읽고 있는 문장과 중지 동작이 선명하게 보이도록 해요.                        |
-| [audio-player](../../src/features/smlee/examples/audio-player.tsx)     | 재생 위치는 단색으로 표시하고 탐색 손잡이는 조작 방식에 따라 따로 검토해요. |
-| [speech-input](../../src/features/smlee/examples/speech-input.tsx)     | 녹음 상태와 취소·확정 동작을 명확하게 구별해요.                             |
+| 컴포넌트                                                               | 제안                                                                                                                                  |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| [chat-message](../../src/features/smlee/examples/chat-message.tsx)     | 질문과 답변을 정렬과 말풍선으로 구별해요. [설계 명세](./components/chat-message.md)                                                   |
+| [markdown](../../src/features/smlee/examples/markdown.tsx)             | 문서 편집기의 미리보기와 같은 글자 크기와 간격을 써요. [설계 명세](./components/markdown.md)                                          |
+| [streaming-text](../../src/features/smlee/examples/streaming-text.tsx) | 새로 나타난 단어는 강조색에서 본문색으로 바뀌어요. [설계 명세](./components/streaming-text.md)                                        |
+| [prompt-input](../../src/features/smlee/examples/prompt-input.tsx)     | 첨부와 전송은 아이콘으로 구분해요. 전송 버튼은 응답을 기다리는 동안 중지 버튼으로 바뀌어요. [설계 명세](./components/prompt-input.md) |
+| [agent-progress](../../src/features/smlee/examples/agent-progress.tsx) | 진행률과 단계별 상태를 막대, 기호와 문구로 표시해요. [설계 명세](./components/agent-progress.md)                                      |
+| [speech-input](../../src/features/smlee/examples/speech-input.tsx)     | 녹음 중에는 경과 시간과 입력 신호를 표시해요. [설계 명세](./components/speech-input.md)                                               |
+| [audio-player](../../src/features/smlee/examples/audio-player.tsx)     | 파형을 단색으로 표시하고 재생한 구간을 구분해요. [설계 명세](./components/audio-player.md)                                            |
