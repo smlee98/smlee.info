@@ -1,0 +1,212 @@
+.input {
+  display: grid;
+  min-width: 0;
+  width: min(100%, 440px);
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--rail);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  container-type: inline-size;
+}
+.input[data-compact] {
+  gap: 8px;
+  padding: 14px;
+}
+.row,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.row {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.actions {
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 8px;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 160ms,
+    transform 160ms;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  scroll-margin-block: 90px;
+}
+.row .button {
+  width: 44px;
+  padding: 0;
+}
+.row .start {
+  width: auto;
+  gap: 10px;
+  color: var(--ink);
+  background: transparent;
+  white-space: nowrap;
+}
+.mic {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--primary);
+  color: var(--on-primary);
+  transition: background-color 160ms;
+}
+.fallback {
+  justify-self: start;
+}
+.button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.button:active {
+  transform: scale(0.95);
+}
+.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.secondary {
+  background: var(--soft);
+  color: var(--ink);
+}
+.cancel {
+  background: var(--danger);
+  color: white;
+}
+@media (hover: hover) {
+  .button:where(:not(.start)):hover {
+    background: color-mix(in srgb, var(--paper) 15%, var(--primary));
+  }
+  .secondary:hover {
+    background: color-mix(in srgb, var(--ink) 8%, var(--soft));
+  }
+  .cancel:hover {
+    background: var(--danger-pressed);
+  }
+  .start:hover .mic {
+    background: color-mix(in srgb, var(--paper) 15%, var(--primary));
+  }
+}
+.live {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+}
+.live > span > span {
+  transition: height 95ms ease-out;
+}
+.time,
+.limit,
+.status,
+.error {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--muted);
+}
+.limit {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+.time {
+  color: var(--ink);
+  letter-spacing: 0;
+}
+.sample {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+.error {
+  color: var(--danger-text);
+  overflow-wrap: anywhere;
+}
+.transcript {
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.input [data-slot="audio-player"] {
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  gap: 8px 12px;
+}
+.input [data-slot="textarea"] {
+  field-sizing: content;
+  min-height: max(80px, 3rem + 24px);
+  max-height: 14rem;
+}
+@container (width < 230px) {
+  .row {
+    gap: 8px;
+  }
+  .row:has(.live) {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 2px 8px;
+  }
+  .row:has(.live) .button {
+    grid-row: 1 / 3;
+  }
+  .row:has(.live) .button:last-child {
+    grid-column: 3;
+  }
+  .time {
+    grid-column: 2;
+    text-align: center;
+    font-size: clamp(13px, 7cqi, 0.875rem);
+  }
+  .live {
+    height: 30px;
+  }
+}
+@container (width < 190px) {
+  .row {
+    flex-wrap: wrap;
+  }
+  .limit {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .mic,
+  .live > span > span {
+    transition: none;
+  }
+  .button:active {
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .button {
+    border: 1px solid ButtonText;
+  }
+}
