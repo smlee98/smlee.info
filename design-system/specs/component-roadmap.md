@@ -2,9 +2,9 @@
 
 [설계 목록](./README.md) · [전체 단계와 승인 조건](../../renewal.md)
 
-현재 2단계에서는 [컴포넌트 목록](/components)에서 미리보기를 둘러보고, 카드를 눌러 상세 화면에서 예시를 조작하고 코드를 확인해요. **기본 조작부터 차트와 지도까지 열두 그룹의 화면 61개를 확인했어요.**
+**13개 그룹의 상세 화면 68개와 예시 204개를 검토했어요.** [컴포넌트 목록](/components)에서 모양을 비교하고, 상세 화면에서 예시를 조작하거나 코드를 확인할 수 있어요. 사용 기준과 키보드·터치 동작을 먼저 안내하고 속성과 기본값은 아래에서 펼쳐 볼 수 있어요.
 
-대화와 미디어 7개를 검토하고 있어요. 열세 그룹의 화면을 모두 준비했어요. 여러 줄 입력인 `text-area`는 기존 `input`의 하위 예시예요. 한 줄 입력과 편집 방식이 달라 별도 화면으로 분리했어요. Link는 Button 상세의 링크 예시로 함께 살펴봐요. **69개 컴포넌트를 68개 화면**에서 볼 수 있어요.
+여러 줄 입력은 한 줄 입력과 편집 방식이 달라 Text Area 화면으로 분리했어요. Link는 Button에서, 목록 선택은 List View에서 다뤄요.
 
 ## 그룹별로 확인해요
 
@@ -26,7 +26,7 @@
 
 ## 13개 그룹
 
-기존 69개 항목은 그대로 다뤄요. `text-area`는 따로 열고 `link`는 `button` 안에서, 목록 선택은 `list-view` 안에서 확인해요.
+아래 상태는 목록과 상세 예시의 검토 결과예요. 독립 설치본은 설치·교체 계획에 따라 별도로 검증해요.
 
 | 순서 | 그룹          | 상세 화면 주소의 마지막 부분                                                                                                 | 화면 수 | 상태      |
 | ---- | ------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------: | --------- |
@@ -42,7 +42,7 @@
 | 10   | 날짜와 시간   | `calendar` · `date-picker` · `time-field`                                                                                    |       3 | 확인 완료 |
 | 11   | 숫자와 표     | `number-value` · `kpi` · `table` · `data-grid`                                                                               |       4 | 확인 완료 |
 | 12   | 차트와 지도   | `line-chart` · `bar-chart` · `pie-chart` · `radar-chart` · `github-contributions` · `map`                                    |       6 | 확인 완료 |
-| 13   | 대화와 미디어 | `chat-message` · `markdown` · `streaming-text` · `prompt-input` · `agent-progress` · `speech-input` · `audio-player`         |       7 | 검토 중   |
+| 13   | 대화와 미디어 | `chat-message` · `markdown` · `streaming-text` · `prompt-input` · `agent-progress` · `speech-input` · `audio-player`         |       7 | 확인 완료 |
 
 13번째 **대화와 미디어** 그룹은 [assistant-ui Elements](https://www.assistant-ui.com/elements)를 주요 참고 자료로 삼아요. 마크다운 표시는 09 **폼과 편집**의 [Rich Text Editor](./components/rich-text-editor.md)에서 [Markdown Text](https://www.assistant-ui.com/elements/markdown-text)를 먼저 참고해요. 대화의 답변과 마크다운 문서도 같은 `MarkdownText`로 제목, 본문, 인용문과 표를 표시해요.
 
