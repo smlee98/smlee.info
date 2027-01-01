@@ -26,7 +26,11 @@ function numberFormat(digits?: number, currency?: string) {
   })
 }
 
-function format(value: number, digits?: number, currency?: string) {
+export function formatNumber(
+  value: number,
+  digits?: number,
+  currency?: string
+) {
   return numberFormat(digits, currency).format(value)
 }
 
@@ -165,17 +169,18 @@ export function NumberValue({
 }: NumberValueProps) {
   const target = value != null && Number.isFinite(value) ? value : null
   const display = useDisplay(target, motion)
-  const label = target === null ? "값 없음" : format(target, digits, currency)
+  const label =
+    target === null ? "값 없음" : formatNumber(target, digits, currency)
   const text =
     motion === "none" || display.value === null || display.value === target
       ? label
-      : format(display.value, digits, currency)
+      : formatNumber(display.value, digits, currency)
   const previous =
     motion === "none" ||
     display.previous === null ||
     display.previous === display.value
       ? text
-      : format(display.previous, digits, currency)
+      : formatNumber(display.previous, digits, currency)
   const suffix = target === null ? "" : unit
   const moving = motion !== "none" && previous !== text
   return (

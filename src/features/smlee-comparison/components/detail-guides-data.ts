@@ -204,6 +204,12 @@ export const dataGuides = {
     related: "number-value",
     topic: "data-visualization",
     properties: [
+      property(
+        "trend",
+        "readonly { label: string; value: number }[]",
+        "날짜와 값을 시간순으로 넣어요. 두 점부터 추이선을 표시하며 마지막 값은 현재값과 맞춰요.",
+        "undefined"
+      ),
       property("label", "string", "방문자 수처럼 지표의 이름을 정해요."),
       property("value", "number", "현재 기간의 수치예요."),
       property(

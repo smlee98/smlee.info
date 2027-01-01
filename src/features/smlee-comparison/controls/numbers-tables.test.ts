@@ -49,6 +49,45 @@ describe("Number Value", () => {
 })
 
 describe("KPI", () => {
+  it("추이선의 각 날짜와 값을 읽고 같은 값도 수평선으로 표시해요", () => {
+    const trend = ["첫날", "둘째 날"].map((label) => ({ label, value: 3.2 }))
+    const html = renderToStaticMarkup(
+      createElement(KPI, {
+        label: "대기 시간",
+        value: 3.2,
+        previous: 4,
+        digits: 1,
+        unit: "분",
+        period: "지난주",
+        better: "down",
+        trend,
+      })
+    )
+    expect(html).toContain('data-slot="sparkline"')
+    expect(html).toContain('aria-label="첫날, 3.2분"')
+    expect(html).toContain('aria-label="둘째 날, 3.2분"')
+    expect(html).not.toMatch(/NaN|Infinity/)
+    expect(html.match(/tabindex="0"/g)).toHaveLength(1)
+  })
+  it.each([{ values: [] }, { values: [3] }, { values: [3, Number.NaN] }])(
+    "추이를 그릴 수 없으면 현재 지표만 표시해요 (%j)",
+    ({ values }) => {
+      const html = renderToStaticMarkup(
+        createElement(KPI, {
+          label: "대기 시간",
+          value: 3,
+          previous: 4,
+          unit: "분",
+          period: "지난주",
+          better: "down",
+          trend: values.map((value, i) => ({ label: String(i + 1), value })),
+        })
+      )
+      expect(html).not.toContain('data-slot="sparkline"')
+      expect(content(html)).toContain("지난주 대비")
+    }
+  )
+
   const metric = (value: number, previous: number, digits = 0) =>
     renderToStaticMarkup(
       createElement(KPI, {

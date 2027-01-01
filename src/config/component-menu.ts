@@ -718,7 +718,17 @@ export const catalog = {
     caption: "이전 기간과 수치를 비교해요.",
     description: "현재 지표를 이전 기간의 값과 비교할 때 써요.",
     href: "/components/view/kpi",
-    keywords: ["지표", "증감", "변화량", "추세", "kpi-group", "trend-chip"],
+    keywords: [
+      "지표",
+      "추이선",
+      "스파크라인",
+      "sparkline",
+      "증감",
+      "변화량",
+      "추세",
+      "kpi-group",
+      "trend-chip",
+    ],
   },
   table: {
     title: "Table",

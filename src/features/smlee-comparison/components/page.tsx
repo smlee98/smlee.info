@@ -393,6 +393,7 @@ const sections = {
     { id: "example", title: "기간 비교" },
     { id: "usage", title: "증감 기준" },
     { id: "navigation", title: "지표 묶음" },
+    { id: "sparkline", title: "작은 추이선" },
   ],
   table: [
     { id: "example", title: "열 정렬" },
@@ -825,7 +826,7 @@ const usage = {
   kpi: {
     Examples: KPIExamples,
     input:
-      "Tab으로 조회 기간에 초점을 맞추고 좌우 방향키로 주간과 월간을 오가요.",
+      "Tab으로 조회 기간에 초점을 맞추고 좌우 방향키로 주간과 월간을 오가요. 추이선에서는 방향키로 날짜를 옮기고 Esc로 최근 값에 돌아와요.",
     guide: documents.accessibility,
   },
   table: {

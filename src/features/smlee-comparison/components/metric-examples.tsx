@@ -225,6 +225,35 @@ import styles from "${base}/components/metric-examples.module.css"`,
   )
 }
 
+const visitors = [1080, 1040, 950, 1030, 1160, 1130, 1090, 1200, 1180, 1240]
+const daily = visitors.map((value, i) => ({
+  label: "6월 " + (i + 1) + "일",
+  value,
+}))
+
+function DailyVisitors() {
+  const source = code(
+    `import { KPI } from "${base}/controls/kpi"`,
+    `const visits = [${visitors.join(", ")}]
+  const daily = visits.map((value, i) => ({ label: "6월 " + (i + 1) + "일", value }))`,
+    `<KPI label="방문자 수" unit="명" better="up" period="첫날"
+        value={visits[visits.length - 1]} previous={visits[0]} trend={daily} />`
+  )
+  return (
+    <Specimen source={source}>
+      <KPI
+        label="방문자 수"
+        unit="명"
+        better="up"
+        period="첫날"
+        value={visitors[visitors.length - 1]}
+        previous={visitors[0]}
+        trend={daily}
+      />
+    </Specimen>
+  )
+}
+
 export function KPIExamples() {
   return (
     <>
@@ -241,6 +270,14 @@ export function KPIExamples() {
         <h2 id="navigation">지표 묶음</h2>
         <p>이전 값이 0이면 증감률 대신 늘어난 건수를 보여줘요.</p>
         <Metrics />
+      </section>
+      <section>
+        <h2 id="sparkline">작은 추이선</h2>
+        <p>
+          선을 가리키거나 누르면 그날의 방문자 수와 첫날 대비 증감량을 볼 수
+          있어요.
+        </p>
+        <DailyVisitors />
       </section>
     </>
   )
