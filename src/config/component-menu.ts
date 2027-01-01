@@ -827,6 +827,11 @@ export const catalog = {
       "답변을 인용하거나 복사하고, 같은 질문에 대한 여러 답변을 비교해요.",
     href: "/components/view/chat-message",
     keywords: [
+      "출처",
+      "인용 출처",
+      "원문",
+      "inline citation",
+      "sources",
       "채팅",
       "말풍선",
       "답변",
@@ -876,6 +881,10 @@ export const catalog = {
     description: "메시지를 쓰고 파일을 첨부하거나 진행 중인 응답을 중지해요.",
     href: "/components/view/prompt-input",
     keywords: [
+      "추천 질문",
+      "후속 질문",
+      "prompt suggestion",
+      "follow-up",
       "프롬프트",
       "입력창",
       "전송",

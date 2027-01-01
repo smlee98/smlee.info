@@ -10,14 +10,30 @@ const base = "@/features/smlee-comparison"
 const prompt = { suggestion: "전시 관람 순서를 알려 주세요." }
 const attachment = { initialText: "이 문서를 요약해 주세요." }
 const reply = { initialText: "전시 소개를 써 주세요.", chooseMode: true }
+const exhibitionAnswers = {
+  "관람 시간은 얼마나 걸리나요?":
+    "두 전시를 천천히 둘러보려면 한 시간 정도 잡아 주세요.",
+  "쉬어 갈 곳이 있나요?": "2층 사진전 입구에 벤치가 있어요.",
+}
+const followUp = {
+  initialAnswer:
+    "첫 전시는 1층에서 시작해요. 계단을 따라 2층으로 올라가면 사진전까지 이어서 볼 수 있어요.",
+  followUps: Object.keys(exhibitionAnswers),
+}
 
-function sendMessage({ mode }: { mode: string }, signal: AbortSignal) {
+function sendMessage(
+  { mode, text }: { mode: string; text: string },
+  signal: AbortSignal,
+  answers?: Record<string, string>
+) {
   return new Promise<string>((resolve) => {
     const timer = window.setTimeout(() => {
       resolve(
-        mode === "자세히"
-          ? "배경과 예시를 함께 정리할게요."
-          : "핵심만 정리할게요."
+        answers && Object.hasOwn(answers, text)
+          ? answers[text]
+          : mode === "자세히"
+            ? "배경과 예시를 함께 정리할게요."
+            : "핵심만 정리할게요."
       )
     }, 2500)
     signal.addEventListener("abort", () => window.clearTimeout(timer), {
@@ -29,8 +45,14 @@ function sendMessage({ mode }: { mode: string }, signal: AbortSignal) {
 function PromptExample({
   settings,
 }: {
-  settings: typeof prompt | typeof attachment | typeof reply
+  settings: typeof prompt | typeof attachment | typeof reply | typeof followUp
 }) {
+  const answers = settings === followUp ? exhibitionAnswers : undefined
+  const followUpAnswers = answers
+    ? `const answers: Record<string, string> = ${JSON.stringify(answers)}
+          if (Object.hasOwn(answers, text)) return answers[text]
+          `
+    : ""
   const source = `"use client"
 
 import { PromptInput } from "${base}/controls/prompt-input"
@@ -42,7 +64,7 @@ export function Example() {
     <PreviewSurface>
       <PromptInput
         {...settings}
-        onSend={async ({mode}, signal) => {
+        onSend={async ({mode${answers ? ", text" : ""}}, signal) => {
           await new Promise<void>(resolve => {
             const timer = window.setTimeout(resolve, 2500)
             signal.addEventListener("abort", () => {
@@ -50,7 +72,7 @@ export function Example() {
               resolve()
             }, {once: true})
           })
-          return mode === "자세히" ? "배경과 예시를 함께 정리할게요." : "핵심만 정리할게요."
+          ${followUpAnswers}return mode === "자세히" ? "배경과 예시를 함께 정리할게요." : "핵심만 정리할게요."
         }}
       />
     </PreviewSurface>
@@ -58,7 +80,10 @@ export function Example() {
 }`
   return (
     <Specimen source={source}>
-      <PromptInput {...settings} onSend={sendMessage} />
+      <PromptInput
+        {...settings}
+        onSend={(message, signal) => sendMessage(message, signal, answers)}
+      />
     </Specimen>
   )
 }
@@ -93,6 +118,11 @@ export function PromptInputExamples() {
           네모 버튼으로 응답을 중지하면 메시지와 첨부 파일을 바꿀 수 있어요.
         </p>
         <PromptExample settings={reply} />
+      </section>
+      <section>
+        <h2 id="follow-up">후속 질문</h2>
+        <p>질문을 고르면 입력칸에 초안이 채워져요. 내용을 고친 뒤 보내세요.</p>
+        <PromptExample settings={followUp} />
       </section>
     </>
   )

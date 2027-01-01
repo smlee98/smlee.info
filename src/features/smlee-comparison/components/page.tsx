@@ -439,6 +439,7 @@ const sections = {
     { id: "example", title: "질문과 답변" },
     { id: "usage", title: "인용 답변" },
     { id: "navigation", title: "답변 비교" },
+    { id: "sources", title: "답변의 출처" },
   ],
   markdown: [
     { id: "example", title: "제목과 목록" },
@@ -454,6 +455,7 @@ const sections = {
     { id: "example", title: "메시지 작성" },
     { id: "usage", title: "파일 첨부" },
     { id: "navigation", title: "응답 중지" },
+    { id: "follow-up", title: "후속 질문" },
   ],
   "agent-progress": [
     { id: "example", title: "작업 단계" },
@@ -878,7 +880,7 @@ const usage = {
   "chat-message": {
     Examples: ChatMessageExamples,
     input:
-      "Tab으로 답변 아래의 버튼에 초점을 옮겨요. Enter나 Space로 복사하거나 평가해요. ‘이전 답변’과 ‘다음 답변’으로 답변을 바꿔요.",
+      "Tab으로 답변 아래의 버튼에 초점을 옮겨요. Enter나 Space로 복사하거나 평가해요. ‘이전 답변’과 ‘다음 답변’으로 답변을 바꿔요. 출처 번호를 눌러 원문 정보를 보고 Esc로 닫아요.",
     guide: documents.accessibility,
   },
   markdown: {
@@ -895,7 +897,8 @@ const usage = {
   },
   "prompt-input": {
     Examples: PromptInputExamples,
-    input: "Enter로 메시지를 보내고 Shift와 Enter를 함께 눌러 줄을 바꿔요.",
+    input:
+      "Enter로 메시지를 보내고 Shift와 Enter를 함께 눌러 줄을 바꿔요. 추천 질문을 누르면 내용을 고친 뒤 보낼 수 있어요.",
     guide: documents.accessibility,
   },
   "agent-progress": {

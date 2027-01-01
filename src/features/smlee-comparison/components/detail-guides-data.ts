@@ -575,6 +575,18 @@ export const dataGuides = {
       ),
       property("initialText", "string", "처음에 보여줄 초안이에요.", '""'),
       property(
+        "initialAnswer",
+        "string",
+        "처음부터 보여줄 답변이에요.",
+        "undefined"
+      ),
+      property(
+        "followUps",
+        "readonly string[]",
+        "답변 다음에 제안할 질문이에요. 고른 질문은 보내기 전에 고칠 수 있어요.",
+        "undefined"
+      ),
+      property(
         "suggestion",
         "string",
         "한 번 눌러 입력할 수 있는 질문을 제안해요.",

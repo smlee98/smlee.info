@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState, type ComponentProps } from "react"
+import { useRef, useState, type ComponentProps } from "react"
 import {
   Check,
   ChevronLeft,
@@ -12,6 +12,8 @@ import {
 
 import { Button } from "./button"
 import styles from "./chat-message.module.css"
+import { Citation, Sources, type ChatSource } from "./citation"
+import { useCopyText } from "./copy-button"
 import { MarkdownText } from "./markdown-text"
 
 function ItemGroup(props: ComponentProps<"div">) {
@@ -40,6 +42,7 @@ function ItemActions(props: ComponentProps<"div">) {
 type ChatMessageProps = {
   question: string
   replies: readonly [string, ...string[]]
+  sources?: readonly ChatSource[]
   quote?: string
   compact?: boolean
 }
@@ -47,6 +50,7 @@ type ChatMessageProps = {
 export function ChatMessage({
   question,
   replies,
+  sources,
   quote,
   compact = false,
 }: ChatMessageProps) {
@@ -54,19 +58,12 @@ export function ChatMessage({
   const [ratings, setRatings] = useState<
     Record<number, "up" | "down" | undefined>
   >({})
-  const [status, setStatus] = useState("")
   const content = useRef<HTMLDivElement>(null)
   const previous = useRef<HTMLButtonElement>(null)
   const following = useRef<HTMLButtonElement>(null)
-  const copyRequest = useRef(0)
   const current = Math.min(index, replies.length - 1)
   const rating = ratings[current]
-
-  useEffect(() => {
-    if (!status) return
-    const timer = window.setTimeout(() => setStatus(""), 2400)
-    return () => window.clearTimeout(timer)
-  }, [status])
+  const { copy, result } = useCopyText(replies[current], content)
 
   function rate(value: "up" | "down") {
     setRatings({ ...ratings, [current]: rating === value ? undefined : value })
@@ -75,28 +72,7 @@ export function ChatMessage({
   function move(next: number) {
     if (next === 0) following.current?.focus()
     if (next === replies.length - 1) previous.current?.focus()
-    copyRequest.current++
     setIndex(next)
-    setStatus("")
-  }
-
-  async function copy() {
-    const request = ++copyRequest.current
-    const answer = content.current
-    try {
-      await navigator.clipboard.writeText(replies[current])
-      if (request !== copyRequest.current || answer !== content.current) return
-      setStatus("답변을 복사했어요.")
-    } catch {
-      if (request !== copyRequest.current || answer !== content.current) return
-      const selection = window.getSelection()
-      if (selection && content.current) {
-        selection.selectAllChildren(content.current)
-        setStatus("선택한 답변을 직접 복사해 주세요.")
-      } else {
-        setStatus("답변을 직접 선택해 복사해 주세요.")
-      }
-    }
   }
 
   return (
@@ -117,8 +93,21 @@ export function ChatMessage({
           <span className="sr-only">답변</span>
           <ItemContent aria-live="polite">
             <div key={replies[current]} ref={content}>
-              <MarkdownText value={replies[current]} />
+              <MarkdownText
+                value={replies[current]}
+                renderCitation={
+                  sources?.length
+                    ? (number) => {
+                        const source = sources[number - 1]
+                        return (
+                          source && <Citation number={number} source={source} />
+                        )
+                      }
+                    : undefined
+                }
+              />
             </div>
+            {sources?.length ? <Sources sources={sources} /> : null}
           </ItemContent>
           <ItemActions>
             <Button
@@ -128,7 +117,7 @@ export function ChatMessage({
               title="답변 복사"
               onClick={copy}
             >
-              {status === "답변을 복사했어요." ? (
+              {result === "copied" ? (
                 <Check aria-hidden className={styles.checked} />
               ) : (
                 <Copy aria-hidden />
@@ -189,12 +178,12 @@ export function ChatMessage({
           <span
             role="status"
             className={
-              status && status !== "답변을 복사했어요."
-                ? styles.copyStatus
-                : "sr-only"
+              result && result !== "copied" ? styles.copyStatus : "sr-only"
             }
           >
-            {status}
+            {result === "copied" && "답변을 복사했어요."}
+            {result === "selected" && "선택한 답변을 직접 복사해 주세요."}
+            {result === "failed" && "답변을 직접 선택해 복사해 주세요."}
           </span>
         </Item>
       </ItemGroup>

@@ -213,6 +213,13 @@ export const guides = {
           "마크다운 답변을 하나 이상 넣어요. 두 개부터 이전·다음 버튼이 보여요.",
       },
       {
+        name: "sources",
+        type: "readonly { title: string; excerpt: string; href: string }[]",
+        defaultValue: "undefined",
+        description:
+          "답변의 [1], [2]에 대응하는 출처를 순서대로 넣어요. 같은 번호는 같은 자료를 열어요.",
+      },
+      {
         name: "quote",
         type: "string",
         defaultValue: "undefined",

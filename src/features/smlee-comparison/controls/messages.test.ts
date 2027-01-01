@@ -8,6 +8,7 @@ import {
 } from "../components/message-examples"
 import { ChatMessage } from "./chat-message"
 import { MarkdownText } from "./markdown-text"
+import { PromptInput } from "./prompt-input"
 import { StreamingText } from "./streaming-text"
 
 describe("대화 메시지", () => {
@@ -43,6 +44,72 @@ describe("대화 메시지", () => {
     expect(html).toContain('aria-label="답변 복사"')
     expect(html).toContain('aria-pressed="false"')
     expect(html).not.toContain("다음 답변")
+  })
+
+  it("같은 출처를 여러 번 인용해도 링크는 한 번만 보여줘요", () => {
+    const html = renderToStaticMarkup(
+      createElement(ChatMessage, {
+        question: "아이콘 크기는?",
+        replies: ["**작은 버튼**은 16px이에요.[1] 선 굵기는 2예요.[1]"],
+        sources: [
+          {
+            title: "아이콘 크기",
+            excerpt: "작은 버튼은 16px이에요.",
+            href: "/foundation/icons#rules",
+          },
+        ],
+      })
+    )
+    expect(html.match(/aria-label="1번 출처 · 아이콘 크기"/g)).toHaveLength(2)
+    expect(html.match(/href="\/foundation\/icons#rules"/g)).toHaveLength(1)
+    expect(html).toContain("<strong>작은 버튼</strong>")
+  })
+
+  it("코드와 링크의 숫자, 목록에 없는 번호는 인용 버튼으로 바꾸지 않아요", () => {
+    const html = renderToStaticMarkup(
+      createElement(ChatMessage, {
+        question: "어떤 자료인가요?",
+        replies: ["`[1]` [자료 [1]](/foundation) [2]"],
+        sources: [
+          { title: "자료", excerpt: "내용", href: "javascript:void(0)" },
+        ],
+      })
+    )
+    expect(html).toContain("<code>[1]</code>")
+    expect(html).toContain(">자료 [1]</a>")
+    expect(html).toContain("[2]")
+    expect(html).not.toContain("번 출처")
+    expect(html).not.toContain("javascript:")
+  })
+})
+
+describe("후속 질문", () => {
+  const props = {
+    initialAnswer: "사진전은 2층에서 열려요.",
+    followUps: ["입장료는 얼마인가요?", "몇 시에 시작하나요?"],
+    onSend: async () => "답변",
+  }
+
+  it("답변과 입력칸 사이에 질문을 보여줘요", () => {
+    const html = renderToStaticMarkup(createElement(PromptInput, props))
+    expect(html.indexOf(props.initialAnswer)).toBeLessThan(
+      html.indexOf(props.followUps[0])
+    )
+    expect(html.indexOf(props.followUps[1])).toBeLessThan(
+      html.indexOf("<textarea")
+    )
+    expect(html).toContain('aria-label="후속 질문"')
+  })
+
+  it("초안이 있으면 입력값을 유지하고 후속 질문은 숨겨요", () => {
+    const html = renderToStaticMarkup(
+      createElement(PromptInput, {
+        ...props,
+        initialText: "전시는 몇 층인가요?",
+      })
+    )
+    expect(html).toContain("전시는 몇 층인가요?")
+    expect(html).not.toContain("입장료는 얼마인가요?")
   })
 })
 

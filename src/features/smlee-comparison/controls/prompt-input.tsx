@@ -23,6 +23,8 @@ type PromptMessage = {
 type PromptInputProps = {
   initialText?: string
   suggestion?: string
+  initialAnswer?: string
+  followUps?: readonly string[]
   chooseMode?: boolean
   onSend: (message: PromptMessage, signal: AbortSignal) => Promise<string>
 }
@@ -78,6 +80,8 @@ function InputGroupTextarea({
 export function PromptInput({
   initialText = "",
   suggestion,
+  initialAnswer,
+  followUps,
   chooseMode,
   onSend,
 }: PromptInputProps) {
@@ -85,10 +89,11 @@ export function PromptInput({
   const [files, setFiles] = React.useState<File[]>([])
   const [mode, setMode] = React.useState<PromptMessage["mode"]>("간단히")
   const [busy, setBusy] = React.useState(false)
-  const [result, setResult] = React.useState<{
-    kind: "stopped" | "answer" | "error"
-    message: string
-  }>()
+  const [result, setResult] = React.useState<
+    | { kind: "answer"; message: string; question?: string }
+    | { kind: "stopped" | "error"; message: string }
+    | undefined
+  >(initialAnswer ? { kind: "answer", message: initialAnswer } : undefined)
   const picker = React.useRef<HTMLInputElement>(null)
   const sendButton = React.useRef<HTMLButtonElement>(null)
   const form = React.useRef<HTMLFormElement>(null)
@@ -97,8 +102,18 @@ export function PromptInput({
   const id = React.useId()
   React.useEffect(() => () => active.current?.abort(), [])
   const canSend = !!text.trim() || files.length > 0
+  const answer =
+    result?.kind === "answer" && followUps?.length ? result : undefined
+  const questions = followUps?.filter(
+    (question) => question !== answer?.question
+  )
   function focusInput() {
     form.current?.querySelector("textarea")?.focus()
+  }
+  function draft(question: string) {
+    if (busy || text || files.length) return
+    setText(question)
+    focusInput()
   }
   function stop() {
     active.current?.abort()
@@ -123,7 +138,7 @@ export function PromptInput({
       if (document.activeElement === sendButton.current) focusInput()
       setText("")
       setFiles([])
-      setResult({ kind: "answer", message: answer })
+      setResult({ kind: "answer", message: answer, question: text.trim() })
     } catch {
       if (request.signal.aborted) return
       setResult({
@@ -154,6 +169,27 @@ export function PromptInput({
       onSubmit={send}
       aria-label="메시지 작성"
     >
+      {answer && (
+        <div className={styles.answer} role="status">
+          {answer.message}
+        </div>
+      )}
+      {answer && !!questions?.length && !text && !files.length && (
+        <div className={styles.suggestions} role="group" aria-label="후속 질문">
+          {questions.map((question) => (
+            <Button
+              key={question}
+              type="button"
+              variant="weak"
+              color="dark"
+              size="sm"
+              onClick={() => draft(question)}
+            >
+              {question}
+            </Button>
+          ))}
+        </div>
+      )}
       <div
         data-slot="input-group"
         role="group"
@@ -264,16 +300,13 @@ export function PromptInput({
           </Button>
         </InputGroupAddon>
       </div>
-      {suggestion && !busy && !text && !files.length && (
+      {suggestion && !answer && !busy && !text && !files.length && (
         <Button
           type="button"
           color="dark"
           variant="weak"
           size="sm"
-          onClick={() => {
-            setText(suggestion)
-            focusInput()
-          }}
+          onClick={() => draft(suggestion)}
         >
           {suggestion}
         </Button>
@@ -288,7 +321,7 @@ export function PromptInput({
         }
         data-error={result?.kind === "error"}
       >
-        {busy ? "답변을 준비하고 있어요." : result?.message}
+        {busy ? "답변을 준비하고 있어요." : answer ? null : result?.message}
       </div>
     </form>
   )

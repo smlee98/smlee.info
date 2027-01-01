@@ -69,6 +69,27 @@ export function ChatMessageExamples() {
       "노을을 보며 더 걷고 싶다면 물빛광장을 지나 **국회의사당**까지 이어서 걸어 보세요. 약 50분 걸려요.",
     ] as const,
   }
+  const cited = {
+    question:
+      "작은 버튼에 글자와 아이콘을 같이 넣을 때 크기를 어떻게 맞추나요?",
+    replies: [
+      "버튼 안의 아이콘은 **16px**로 맞춰요.[1] 항목 이름도 16px로 쓰고 보조 설명은 14px로 줄여요.[2] 아이콘은 크기를 줄여도 선 굵기 2를 유지해요.[1]",
+    ] as const,
+    sources: [
+      {
+        title: "아이콘 크기",
+        excerpt:
+          "작은 버튼은 16px, 중간 버튼은 18px, 큰 버튼은 20px로 맞춰요. 선 굵기는 모두 2예요.",
+        href: "/foundation/icons#rules",
+      },
+      {
+        title: "글자 위계",
+        excerpt:
+          "항목 이름은 16px에 줄 높이 24px, 보조 설명은 14px에 줄 높이 20px을 사용해요.",
+        href: "/foundation/typography#rules",
+      },
+    ],
+  }
   return (
     <>
       <section>
@@ -89,6 +110,13 @@ export function ChatMessageExamples() {
         <p>답변을 바꿔도 각 답변에 남긴 평가는 따로 유지돼요.</p>
         <Specimen source={source("ChatMessage", versions)}>
           <ChatMessage {...versions} />
+        </Specimen>
+      </section>
+      <section>
+        <h2 id="sources">답변의 출처</h2>
+        <p>문장 옆 번호를 누르면 해당 근거를 읽고 원문으로 이동할 수 있어요.</p>
+        <Specimen source={source("ChatMessage", cited)}>
+          <ChatMessage {...cited} />
         </Specimen>
       </section>
     </>
