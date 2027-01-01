@@ -17,6 +17,7 @@ import shared from "../guide/article.module.css"
 import { DocumentShell } from "../guide/guide"
 import { documents } from "../guide/topics"
 import { ButtonExamples } from "./button-examples"
+import { CalendarExamples } from "./calendar-examples"
 import { CarouselExamples } from "./carousel-examples"
 import {
   CheckboxExamples,
@@ -28,6 +29,7 @@ import {
   ListViewExamples,
   TimelineExamples,
 } from "./collection-examples"
+import { DatePickerExamples } from "./date-picker-examples"
 import { Demo } from "./demo"
 import { AccordionExamples, CommandExamples } from "./discovery-examples"
 import {
@@ -71,6 +73,7 @@ import {
 import { SliderExamples, SwitchExamples } from "./settings-examples"
 import { StepperExamples } from "./stepper-examples"
 import { BottomTabExamples, TabsExamples } from "./tab-examples"
+import { TimeFieldExamples } from "./time-field-examples"
 import { ResizableExamples, ToolbarExamples } from "./tool-examples"
 
 const root = {
@@ -371,6 +374,24 @@ const sections = {
     { id: "navigation", title: "읽기 전용" },
     inputSection,
   ],
+  calendar: [
+    { id: "example", title: "날짜 선택" },
+    { id: "usage", title: "기간 선택" },
+    { id: "navigation", title: "선택할 수 없는 날짜" },
+    inputSection,
+  ],
+  "date-picker": [
+    { id: "example", title: "날짜 입력" },
+    { id: "usage", title: "기간 선택" },
+    { id: "navigation", title: "입력 범위와 오류" },
+    inputSection,
+  ],
+  "time-field": [
+    { id: "example", title: "오전과 오후" },
+    { id: "usage", title: "24시간 표기" },
+    { id: "navigation", title: "시간 범위와 간격" },
+    inputSection,
+  ],
 }
 
 const feedbackIds = new Set<ComponentId>(
@@ -386,6 +407,9 @@ const toolIds = new Set<ComponentId>(
 
 const formIds = new Set<ComponentId>(
   componentGroups.find(({ title }) => title === "폼과 편집")?.ids
+)
+const dateIds = new Set<ComponentId>(
+  componentGroups.find(({ title }) => title === "날짜와 시간")?.ids
 )
 
 const groups = componentGroups.map(({ title, ids }) => ({
@@ -685,6 +709,24 @@ const usage = {
       "문장을 선택한 뒤 서식 버튼을 눌러요. Ctrl 또는 Command와 Z를 함께 누르면 실행을 취소해요. Shift를 함께 누르면 다시 실행해요.",
     guide: documents.accessibility,
   },
+  calendar: {
+    Examples: CalendarExamples,
+    input:
+      "방향키로 날짜를 옮기고 Enter나 Space로 선택해요. Page Up과 Page Down으로 월을, Shift를 함께 눌러 연도를 바꿔요.",
+    guide: documents.accessibility,
+  },
+  "date-picker": {
+    Examples: DatePickerExamples,
+    input:
+      "연도부터 숫자 여덟 자리를 입력하고 Enter로 확정해요. 달력 버튼을 누르면 날짜를 고를 수 있어요. Esc로 달력을 닫아요.",
+    guide: documents.accessibility,
+  },
+  "time-field": {
+    Examples: TimeFieldExamples,
+    input:
+      "시나 분을 눌러 숫자를 입력해요. 좌우 방향키로 자리를 옮기고 위아래 방향키로 값을 조절해요. Enter로 확정하고 Esc로 되돌려요.",
+    guide: documents.accessibility,
+  },
 }
 
 function normalize(text: string) {
@@ -755,6 +797,7 @@ function Gallery({ query = "" }: { query?: string }) {
               data-information={informationIds.has(id) || undefined}
               data-tools={toolIds.has(id) || undefined}
               data-forms={formIds.has(id) || undefined}
+              data-dates={dateIds.has(id) || undefined}
             >
               <Demo id={id} />
             </div>

@@ -2,9 +2,9 @@
 
 [설계 목록](./README.md) · [전체 단계와 승인 조건](../../renewal.md)
 
-현재 2단계에서는 [컴포넌트 목록](/components)에서 미리보기를 둘러보고, 카드를 눌러 상세 화면에서 예시를 조작하고 코드를 확인해요. **기본 조작부터 도구와 반응까지 여덟 그룹의 화면 40개를 확인했어요.**
+현재 2단계에서는 [컴포넌트 목록](/components)에서 미리보기를 둘러보고, 카드를 눌러 상세 화면에서 예시를 조작하고 코드를 확인해요. **기본 조작부터 폼과 편집까지 아홉 그룹의 화면 48개를 확인했어요.**
 
-폼과 편집 8개를 검토하고 있어요. 전체 68개 화면 중 20개 화면을 더 준비할 예정이에요. 여러 줄 입력인 `text-area`는 기존 `input`의 하위 예시예요. 한 줄 입력과 편집 방식이 달라 별도 화면으로 분리했어요. Link는 Button 상세의 링크 예시로 함께 살펴봐요. 현재 **48개 화면**을 볼 수 있고, 전체 계획은 **69개 컴포넌트, 68개 화면**이에요.
+날짜와 시간 3개를 검토하고 있어요. 전체 68개 화면 중 17개 화면을 더 준비할 예정이에요. 여러 줄 입력인 `text-area`는 기존 `input`의 하위 예시예요. 한 줄 입력과 편집 방식이 달라 별도 화면으로 분리했어요. Link는 Button 상세의 링크 예시로 함께 살펴봐요. 현재 **51개 화면**을 볼 수 있고, 전체 계획은 **69개 컴포넌트, 68개 화면**이에요.
 
 ## 그룹별로 확인해요
 
@@ -19,6 +19,7 @@
 - **[정보 표현](/components?q=정보%20표현)**에서는 [아바타](./components/avatar.md) · [배지](./components/badge.md) · [카드](./components/card.md) · [목록](./components/list-view.md) · [타임라인](./components/timeline.md) · [캐러셀](./components/carousel.md) · [파일 트리](./components/file-tree.md)의 표시 방식과 선택 동작을 확인했어요.
 - **[도구와 반응](/components?q=도구와%20반응)**에서는 [토글 버튼](./components/toggle-button.md) · [이모지 반응 버튼](./components/emoji-reaction-button.md) · [별점](./components/rating.md) · [도구 모음](./components/toolbar.md) · [크기 조절](./components/resizable.md)의 입력과 상태 변화를 확인했어요.
 - **[폼과 편집](/components?q=폼과%20편집)**에서는 [입력 묶음](./components/fieldset.md) · [검색 필드](./components/search-field.md) · [숫자 입력](./components/number-field.md) · [검색 선택](./components/combo-box.md) · [태그 묶음](./components/tag-group.md) · [파일 추가](./components/drop-zone.md) · [색상 선택](./components/color-picker.md) · [문서 편집](./components/rich-text-editor.md)의 입력과 오류 복구를 확인해요.
+- **[날짜와 시간](/components?q=날짜와%20시간)**에서는 [달력](./components/calendar.md) · [날짜 입력](./components/date-picker.md) · [시간 입력](./components/time-field.md)의 단일 날짜와 기간 선택, 입력 오류, 시간 형식과 간격을 살펴봐요.
 
 ## 13개 그룹
 
@@ -34,8 +35,8 @@
 | 06   | 오버레이      | `modal` · `sheet` · `dropdown` · `popover` · `tooltip`                                                                       |       5 | 확인 완료 |
 | 07   | 정보 표현     | `avatar` · `badge` · `card` · `list-view` · `timeline` · `carousel` · `file-tree`                                            |       7 | 확인 완료 |
 | 08   | 도구와 반응   | `toggle-button` · `emoji-reaction-button` · `rating` · `toolbar` · `resizable`                                               |       5 | 확인 완료 |
-| 09   | 폼과 편집     | `fieldset` · `search-field` · `number-field` · `combo-box` · `tag-group` · `drop-zone` · `color-picker` · `rich-text-editor` |       8 | 검토 중   |
-| 10   | 날짜와 시간   | `calendar` · `date-picker` · `time-field`                                                                                    |       3 | 제안      |
+| 09   | 폼과 편집     | `fieldset` · `search-field` · `number-field` · `combo-box` · `tag-group` · `drop-zone` · `color-picker` · `rich-text-editor` |       8 | 확인 완료 |
+| 10   | 날짜와 시간   | `calendar` · `date-picker` · `time-field`                                                                                    |       3 | 검토 중   |
 | 11   | 숫자와 표     | `number-value` · `kpi` · `table` · `data-grid`                                                                               |       4 | 제안      |
 | 12   | 차트와 지도   | `line-chart` · `bar-chart` · `pie-chart` · `radar-chart` · `github-contributions` · `map`                                    |       6 | 제안      |
 | 13   | 대화와 미디어 | `chat-message` · `markdown` · `streaming-text` · `prompt-input` · `agent-progress` · `speech-input` · `audio-player`         |       7 | 제안      |

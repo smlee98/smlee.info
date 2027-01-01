@@ -8,9 +8,9 @@
 
 ## 컴포넌트 메뉴
 
-`/components`에서 기본 조작, 선택, 입력, 탐색, 피드백, 오버레이, 정보 표현, 도구와 반응, 폼과 편집 아홉 그룹의 미리보기 48개를 둘러봐요. 각 카드에는 영어 이름을 쓰고 다음 줄에 쓰임을 한글 한 문장으로 설명해요. 설명은 한 줄에 들어가도록 짧게 써요. 한글 이름이나 ‘음량’, ‘단일 선택’, ‘인증번호’, ‘현재 위치’ 같은 표현으로 검색할 수 있어요. 카드 어디를 눌러도 상세 문서가 열려요. 예시는 상세 화면에서 조작해요.
+`/components`에서 기본 조작, 선택, 입력, 탐색, 피드백, 오버레이, 정보 표현, 도구와 반응, 폼과 편집, 날짜와 시간 열 그룹의 미리보기 51개를 둘러봐요. 각 카드에는 영어 이름을 쓰고 다음 줄에 쓰임을 한글 한 문장으로 설명해요. 설명은 한 줄에 들어가도록 짧게 써요. 한글 이름이나 ‘음량’, ‘단일 선택’, ‘인증번호’, ‘현재 위치’ 같은 표현으로 검색할 수 있어요. 카드 어디를 눌러도 상세 문서가 열려요. 예시는 상세 화면에서 조작해요.
 
-도구와 반응 그룹까지 전체 68개 화면 중 40개를 확인했어요. [폼과 편집 그룹 8개](/components?q=폼과%20편집)를 검토하고 있어요. Textarea는 별도 화면으로 구성하고 Link는 Button에, 목록 선택은 List View에 합쳐 69개 항목을 68개 화면으로 구성해요. [그룹별 진행 현황](./design-system/specs/component-roadmap.md)
+폼과 편집 그룹까지 전체 68개 화면 중 48개를 확인했어요. [날짜와 시간 그룹 3개](/components?q=날짜와%20시간)를 검토하고 있어요. 앞으로 17개 화면을 더 준비해요. Textarea는 별도 화면으로 구성하고 Link는 Button에, 목록 선택은 List View에 합쳐 69개 항목을 68개 화면으로 구성해요. [그룹별 진행 현황](./design-system/specs/component-roadmap.md)
 
 | 경로                                     | 살펴볼 내용                                                                                       |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -63,6 +63,9 @@
 | `/components/view/drop-zone`             | 파일을 선택하거나 끌어 놓고 허용 조건을 확인해요.                                                 |
 | `/components/view/color-picker`          | 채도와 밝기, 색조와 불투명도를 조절해요.                                                          |
 | `/components/view/rich-text-editor`      | 글자와 문단의 서식을 바꾸고 실행을 취소하거나 다시 실행해요.                                      |
+| `/components/view/calendar`              | 날짜나 기간을 고르고 선택할 수 없는 날을 확인해요.                                                |
+| `/components/view/date-picker`           | 날짜를 직접 입력하거나 달력에서 고르고 입력 오류를 수정해요.                                      |
+| `/components/view/time-field`            | 오전과 오후, 24시간 형식을 비교하고 허용 범위와 간격에 맞춰 시간을 입력해요.                      |
 | `/block-preview/booking`                 | 독립 미리보기에서 예약 가능 시간과 마감된 시간을 확인해요.                                        |
 
 이전 주소 `/components/link`와 `/components/view/link`는 `/components/view/button#link`로 이동해요. `/components/checkbox`처럼 항목 이름을 바로 붙인 주소는 각각의 상세 문서로 이동해요. `/components/textarea`와 `/components/view/textarea`는 `/components/view/text-area`로 이동해요. 기존 `alert-dialog`, `drawer`, `context-menu`, `hover-card` 주소는 각각 모달, 시트, 드롭다운, 팝오버의 세 번째 예시로 연결해요. 기존 `avatar-group`, `chip`, `item-card`, `item-card-group` 주소는 각각 참여자 모음, 상태 표시, 문서 미리보기, 카드 선택으로 연결해요. 기존 `bookmark-button`, `toggle-button-group`, `emoji-picker`, `action-bar` 주소는 각각 선택과 해제, 분할 선택의 보기 전환, 반응 추가, 실행 취소와 다시 실행으로 연결해요. 입력 묶음의 이전 주소 `label`, `description`, `field-error`, `error-message`는 도움말과 오류로 연결해요. `number-stepper`는 수량 조절로, `autocomplete`는 검색과 선택으로 연결해요. `color-area`는 색상 선택, `color-slider`는 불투명도와 적용, `color-field`, `color-swatch`, `color-swatch-picker`는 색상 코드와 표본으로 이동해요. 이전 `list-box` 주소는 목록에서 한 명을 선택하는 예시로 연결해요. 기존 블록과 나머지 등록된 메뉴 주소는 목록으로 임시 이동해요(HTTP 307).

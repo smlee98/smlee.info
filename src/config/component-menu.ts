@@ -57,6 +57,7 @@ export const componentGroups = [
       "rich-text-editor",
     ],
   },
+  { title: "날짜와 시간", ids: ["calendar", "date-picker", "time-field"] },
 ] as const
 
 export type ComponentId = (typeof componentGroups)[number]["ids"][number]
@@ -578,6 +579,37 @@ export const catalog = {
       "Markdown",
       "rich-text-editor",
     ],
+  },
+  calendar: {
+    title: "Calendar",
+    name: "달력",
+    caption: "날짜나 기간을 골라요.",
+    description: "달력에서 하루를 고르거나 시작일과 종료일을 선택해요.",
+    href: "/components/view/calendar",
+    keywords: ["캘린더", "날짜 선택", "기간 선택", "range-calendar"],
+  },
+  "date-picker": {
+    title: "Date Picker",
+    name: "날짜 입력",
+    caption: "날짜를 입력하거나 골라요.",
+    description:
+      "날짜를 직접 입력하거나 달력을 열어 방문일과 숙박 기간을 정해요.",
+    href: "/components/view/date-picker",
+    keywords: [
+      "달력",
+      "날짜 선택",
+      "기간 선택",
+      "date-field",
+      "date-range-picker",
+    ],
+  },
+  "time-field": {
+    title: "Time Field",
+    name: "시간 입력",
+    caption: "시와 분을 조절해요.",
+    description: "알림이나 예약 시간을 시와 분으로 나눠 입력해요.",
+    href: "/components/view/time-field",
+    keywords: ["시각", "오전", "오후", "24시간", "time-field"],
   },
 } as const
 

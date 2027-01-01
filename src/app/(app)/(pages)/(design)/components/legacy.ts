@@ -79,6 +79,16 @@ export function redirectLegacy(path: string): never {
       redirect(`${catalog[owner].href}#${section}`)
     }
   }
+  const temporal = path.match(
+    /^\/components\/(?:view\/)?(range-calendar|date-field|date-range-picker)$/
+  )
+  if (temporal) {
+    const owner = entries.find(({ slug }) => slug === temporal[1])?.owner
+    if (owner && isComponentId(owner)) {
+      const section = temporal[1] === "date-field" ? "example" : "usage"
+      redirect(`${catalog[owner].href}#${section}`)
+    }
+  }
   if (!retired.has(path)) notFound()
   redirect("/components")
 }

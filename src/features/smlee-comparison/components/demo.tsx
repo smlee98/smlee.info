@@ -19,12 +19,14 @@ import {
   Textarea,
 } from "../controls"
 import { Segment } from "../segment/toggle-group"
+import { CalendarPreview } from "./calendar-examples"
 import { CarouselPreview } from "./carousel-examples"
 import {
   FileTreePreview,
   ListViewPreview,
   TimelinePreview,
 } from "./collection-examples"
+import { DatePickerPreview } from "./date-picker-examples"
 import styles from "./demo.module.css"
 import { AccordionPreview, CommandPreview } from "./discovery-examples"
 import {
@@ -57,6 +59,7 @@ import {
 import { PreviewSurface } from "./specimen"
 import { StepperPreview } from "./stepper-examples"
 import { BottomTabPreview, TabsPreview } from "./tab-examples"
+import { TimeFieldPreview } from "./time-field-examples"
 import { ResizablePreview, ToolbarPreview } from "./tool-examples"
 
 function CheckboxPreview() {
@@ -238,6 +241,12 @@ function Preview({ id }: { id: ComponentId }) {
       return <ColorPickerPreview />
     case "rich-text-editor":
       return <RichTextEditorPreview />
+    case "calendar":
+      return <CalendarPreview />
+    case "date-picker":
+      return <DatePickerPreview />
+    case "time-field":
+      return <TimeFieldPreview />
   }
 }
 

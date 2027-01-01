@@ -64,9 +64,9 @@
 
 | 컴포넌트                                                         | 제안                                                                                                              |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| [calendar](../../src/features/smlee/examples/calendar.tsx)       | 오늘과 선택한 날짜, 기간을 단색 표시로 구분해요.                                                                  |
-| [date-picker](../../src/features/smlee/examples/date-picker.tsx) | 날짜 입력과 달력 선택을 같은 기준으로 읽을 수 있게 해요.                                                          |
-| [time-field](../../src/features/smlee/examples/time-field.tsx)   | 시·분과 선택한 자리가 구별되도록 숫자를 선명하게 보여줘요.                                                        |
+| [calendar](../../src/features/smlee/examples/calendar.tsx)       | 오늘과 선택한 날짜, 기간을 단색 표시로 구분해요. [설계 명세](./components/calendar.md)                            |
+| [date-picker](../../src/features/smlee/examples/date-picker.tsx) | 날짜 입력과 달력 선택을 같은 기준으로 읽을 수 있게 해요. [설계 명세](./components/date-picker.md)                 |
+| [time-field](../../src/features/smlee/examples/time-field.tsx)   | 시·분과 선택한 자리가 구별되도록 숫자를 선명하게 보여줘요. [설계 명세](./components/time-field.md)                |
 | [bottom-tab](../../src/features/smlee/examples/bottom-tab.tsx)   | **기본 배경으로 정했어요.** 끌 때도 바탕은 단색이에요. 선택 표시만 유리로 떠오르고 놓으면 평평한 캡슐로 돌아와요. |
 | [segment](../../src/features/smlee/examples/segment.tsx)         | **조작 중에만 선택 표시를 유리로 보여줘요.** 단색 바탕과 글자의 가독성을 유지해요.                                |
 | [tabs](../../src/features/smlee/examples/tabs.tsx)               | 선택한 탭은 밑줄이나 단색으로 채운 배경으로 구분해요. [탭 명세](./components/tabs.md)                             |
