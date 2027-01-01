@@ -1,0 +1,273 @@
+.calendar {
+  --calendar-muted: light-dark(
+    color-mix(in srgb, var(--muted) 70%, var(--ink)),
+    var(--muted)
+  );
+  --calendar-selected: light-dark(
+    color-mix(in srgb, var(--primary) 55%, var(--guide-link)),
+    var(--primary)
+  );
+  width: min(100%, 336px);
+  min-width: 0;
+  container-type: inline-size;
+  font-family: var(--font-wanted-sans), sans-serif;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  user-select: none;
+}
+.header {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+}
+.title,
+.months button,
+.cancel,
+.day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  scroll-margin-block: 90px;
+}
+.title,
+.year {
+  min-height: 44px;
+  font-size: min(1.125rem, 8.5cqi);
+  line-height: 1.35;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.title {
+  gap: 4px;
+  border-radius: 10px;
+  margin-inline: auto;
+  padding-inline: 6px;
+}
+.title svg {
+  flex: none;
+  color: var(--muted);
+}
+.grid {
+  --cell-size: min(48px, 100cqi / 7, var(--calendar-row-size, 48px));
+  --circle: min(40px, var(--cell-size) - 2px);
+  --band: color-mix(in srgb, var(--primary) 15%, var(--paper));
+}
+.weekdays,
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: center;
+}
+.weekdays {
+  font-size: min(0.8125rem, 7cqi);
+  font-weight: 550;
+  color: var(--calendar-muted);
+  height: 30px;
+}
+.week {
+  height: var(--cell-size);
+  font-size: min(1rem, 8cqi);
+  line-height: 1;
+  font-weight: 500;
+}
+.week > div {
+  position: relative;
+}
+.week > div[data-range]::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: var(--circle);
+  translate: 0 -50%;
+  background: var(--band);
+}
+.week > div[data-range="start"]::before {
+  inset-inline-start: 50%;
+}
+.week > div[data-range="end"]::before {
+  inset-inline-end: 50%;
+}
+.week > div[data-preview]::before {
+  background: color-mix(in srgb, var(--primary) 9%, var(--paper));
+}
+.day {
+  width: 100%;
+  height: var(--cell-size);
+  position: relative;
+  background: transparent;
+}
+.day > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: var(--circle);
+  height: var(--circle);
+  transition:
+    scale 130ms ease-out,
+    background-color 130ms ease-out;
+}
+.day[data-outside] {
+  color: var(--calendar-muted);
+}
+.day[aria-current="date"] > span {
+  color: var(--guide-link);
+  font-weight: 700;
+}
+.day[aria-current="date"] > span::after {
+  content: "";
+  position: absolute;
+  bottom: 11%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.day[aria-disabled="true"] {
+  cursor: not-allowed;
+  color: var(--muted);
+  opacity: 0.56;
+}
+.day[aria-disabled="true"] > span {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.day[data-selected] > span,
+.months button[aria-pressed="true"] {
+  background: var(--calendar-selected);
+  color: var(--on-primary);
+  font-weight: 650;
+}
+.week
+  > div[data-preview]:is([data-range="start"], [data-range="end"])
+  .day:not([data-selected])
+  > span {
+  background: var(--band);
+  color: var(--guide-link);
+}
+.day:focus-visible {
+  outline: none;
+}
+.day:focus-visible > span,
+.title:focus-visible,
+.months button:focus-visible,
+.cancel:focus-visible,
+.year input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.day:not([aria-disabled]):active > span {
+  scale: 0.92;
+}
+@media (hover: hover) {
+  .title:hover,
+  .months button:not([aria-pressed="true"]):enabled:hover,
+  .cancel:hover,
+  .day:not([aria-disabled], [data-selected]):hover > span {
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+  }
+}
+.picker {
+  display: grid;
+  gap: 10px;
+}
+.year {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.year input {
+  outline: none;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rail);
+  border-radius: 9px;
+  width: min(6ch, 74%);
+  height: 40px;
+  text-align: center;
+  font: inherit;
+}
+.year input[aria-invalid="true"] {
+  border-color: var(--danger-text);
+}
+.months {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.months button,
+.cancel {
+  min-height: 44px;
+  border-radius: 12px;
+  font-weight: 550;
+  font-size: min(1rem, 9cqi);
+}
+.months button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.cancel {
+  color: var(--calendar-muted);
+}
+.error {
+  display: block;
+  margin-block-start: 8px;
+  font-size: 0.875rem;
+  color: var(--danger-text);
+  word-break: keep-all;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  overflow: hidden;
+}
+:global([inert]) .grid {
+  overflow: clip;
+  height: calc(30px + 2 * var(--cell-size));
+}
+@container (max-width: 230px) {
+  .title {
+    gap: 2px;
+    padding-inline: 0;
+  }
+  .title svg {
+    width: 13px;
+  }
+  .day[aria-current="date"] > span::after {
+    bottom: 6%;
+    width: 3px;
+    height: 3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .day > span {
+    transition: none;
+  }
+  .day:not([aria-disabled]):active > span {
+    scale: none;
+  }
+}
+@media (forced-colors: active) {
+  .day[data-selected] > span,
+  .months button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .week > div[data-range]::before {
+    border-block: 1px solid Highlight;
+  }
+}
