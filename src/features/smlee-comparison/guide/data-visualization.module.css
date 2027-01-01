@@ -1,0 +1,23 @@
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 24px;
+  font-weight: 600;
+}
+
+.values > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--rail);
+}
+
+.values dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}

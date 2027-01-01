@@ -1,0 +1,55 @@
+.form,
+.summary {
+  margin-inline: auto;
+  width: min(100%, 380px);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 12px;
+}
+
+.label,
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.label,
+.error {
+  grid-column: 1 / -1;
+}
+
+.label label,
+.summary strong {
+  font-weight: 600;
+}
+
+.label span,
+.error {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.label span {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--danger-text);
+}
+
+@container (width < 16rem) {
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .error {
+    grid-row: 3;
+  }
+}

@@ -23,27 +23,15 @@
   justify-content: center;
 }
 .volume > button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
   flex: none;
-  border-radius: 12px;
-  background: var(--soft);
-}
-.volume > button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.volume > button:hover:not(:disabled) {
-  color: var(--guide-link);
 }
 .volume [data-slot="slider"] {
   min-width: 0;
 }
-.volume[data-area="true"] [data-slot="slider-thumb"]::after {
+.volume[data-area="true"] [data-slot="slider-thumb"]::after,
+.volume[data-area="true"] > button:not(:focus-visible) {
   outline: 1px dashed var(--guide-link);
-  border-radius: 8px;
+  outline-offset: 2px;
 }
 .area {
   min-height: 44px;
@@ -54,9 +42,8 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.theme p {
-  color: var(--muted);
-  font-size: 0.875rem;
+.theme [data-slot="alert"] {
+  margin-top: 16px;
 }
 .themeFooter {
   margin-top: 20px;
@@ -80,16 +67,13 @@
   flex: none;
 }
 .message {
-  margin-block: 12px;
-  min-height: 3em;
+  margin-top: 12px;
   font-size: 0.875rem;
-  color: var(--muted);
-}
-.message[data-error="true"] {
   color: var(--danger-text);
 }
-.message + button {
+.save {
   max-width: 100%;
+  margin-top: 16px;
 }
 @media (forced-colors: active) {
   .swatch span {

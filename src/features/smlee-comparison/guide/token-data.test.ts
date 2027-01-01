@@ -57,10 +57,12 @@ describe("디자인 토큰", () => {
 
   it("글자, 간격과 형태, 모션은 테마와 기기 설정을 바꿔도 같은 값을 써요", () => {
     const fixed = getTokens("light", false).filter(
-      (token) => token.category !== "색상"
+      (token) => !token.category.endsWith("색상")
     )
     expect(
-      getTokens("dark", true).filter((token) => token.category !== "색상")
+      getTokens("dark", true).filter(
+        (token) => !token.category.endsWith("색상")
+      )
     ).toEqual(fixed)
     expect(fixed).toEqual(
       expect.arrayContaining([
@@ -79,12 +81,20 @@ describe("디자인 토큰", () => {
   it.each([
     ["  강조색 ", ["primary", "on-primary"]],
     ["--PRIMARY 색상", ["primary"]],
+    ["--ink", ["text"]],
+    ["background --paper", ["background"]],
+    ["--soft", ["surface"]],
+    ["--rail", ["border"]],
+    ["--muted", ["text-secondary"]],
+    ["모션 450ms", ["number-roll"]],
+    ["위험 weak", ["danger-weak-text"]],
     ["blue-500", ["primary"]],
     ["#0084ff", ["primary"]],
     ["0084FF", ["primary"]],
     ["white", ["on-primary", "background"]],
     ["모션 200ms", ["press-ms", "release-ms"]],
-    ["간격 12px", ["button-gap"]],
+    ["간격 12px", ["button-gap", "button-radius-md"]],
+    ["버튼 사이 간격 12px", ["button-gap"]],
     ["없는 토큰", []],
   ] as const)("검색어 %s에 맞는 토큰을 찾아요", (query, names) => {
     expect(searchTokens(tokens, query).map((token) => token.name)).toEqual(
@@ -97,4 +107,21 @@ describe("디자인 토큰", () => {
     expect(searchTokens(tokens, "  \t ")).toEqual(tokens)
     expect(searchTokens([], "primary")).toEqual([])
   })
+
+  it.each(["light", "dark"] as const)(
+    "복사할 색상 변수와 실제 값이 일치해요 (%s)",
+    (theme) => {
+      const palette = getPalette(theme, false)
+      const tokens = getTokens(theme, false)
+      expect(tokens).toHaveLength(32)
+      for (const token of tokens.filter(({ category }) =>
+        category.endsWith("색상")
+      )) {
+        expect(token.variable).toMatch(/^--/)
+        expect(palette[token.variable!.slice(2) as keyof typeof palette]).toBe(
+          token.value
+        )
+      }
+    }
+  )
 })

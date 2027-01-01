@@ -168,6 +168,39 @@ const art = {
       <rect x="91" y="124" width="66" height="10" rx="5" fill="#F6C9DD" />
     </>
   ),
+  "data-visualization": (
+    <>
+      <rect width="320" height="180" fill="#C0F1F1" />
+      <path d="M0 46H320M0 90H320M0 134H320" stroke="#7DD5D9" />
+      <g fill="#34AEBC">
+        <rect x="39" y="92" width="34" height="42" rx="5" />
+        <rect x="91" y="66" width="34" height="68" rx="5" />
+        <rect x="195" y="100" width="34" height="34" rx="5" />
+        <rect x="247" y="42" width="34" height="92" rx="5" />
+      </g>
+      <path
+        d="M56 92L108 66L160 134L212 100L264 42"
+        stroke="#005960"
+        strokeWidth="5"
+        strokeLinejoin="round"
+        fill="none"
+      />
+      <g fill="#005960">
+        <circle cx="56" cy="92" r="6" />
+        <circle cx="108" cy="66" r="6" />
+        <circle cx="212" cy="100" r="6" />
+        <circle cx="264" cy="42" r="6" />
+      </g>
+      <circle
+        cx="160"
+        cy="134"
+        r="10"
+        fill="#C0F1F1"
+        stroke="#005960"
+        strokeWidth="5"
+      />
+    </>
+  ),
   motion: (
     <>
       <rect width="320" height="180" fill="#0D3842" />
@@ -260,6 +293,49 @@ const art = {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+    </>
+  ),
+  validation: (
+    <>
+      <rect width="320" height="180" fill="#FFDFCA" />
+      <rect
+        x="48"
+        y="42"
+        width="224"
+        height="72"
+        rx="15"
+        fill="#FFF7F1"
+        stroke="#BD4038"
+        strokeWidth="3"
+      />
+      <text
+        x="70"
+        y="91"
+        fill="#8F3028"
+        fontSize="36"
+        fontWeight="650"
+        letterSpacing="-1"
+      >
+        5명
+      </text>
+      <path d="M132 61V95" stroke="#BD4038" strokeWidth="3" />
+      <circle cx="235" cy="78" r="18" fill="#BD4038" />
+      <path
+        d="M235 69V80M235 87V87.5"
+        stroke="#FFF7F1"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      <text
+        x="49"
+        y="143"
+        fill="#982D27"
+        fontSize="21"
+        fontWeight="630"
+        letterSpacing="-.6"
+      >
+        최대 4명까지 가능해요.
+      </text>
     </>
   ),
   accessibility: (

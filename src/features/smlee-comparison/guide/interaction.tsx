@@ -8,11 +8,17 @@ import {
   useSyncExternalStore,
   type CSSProperties,
 } from "react"
-import { RotateCcw } from "lucide-react"
+import { Bookmark, Minus, Plus, RotateCcw } from "lucide-react"
 
+import { Alert, AlertDescription, AlertTitle } from "../controls/alert"
 import { Button } from "../controls/button"
+import { Input } from "../controls/input"
+import { NumberValue } from "../controls/number-value"
+import { ProgressBar } from "../controls/progress-bar"
 import { Slider } from "../controls/slider"
 import { Switch } from "../controls/switch"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../controls/tabs"
+import { ToggleButton } from "../controls/toggle-button"
 import { ToggleGroup, ToggleGroupItem } from "../controls/toggle-group"
 import { Segment } from "../segment/toggle-group"
 import {
@@ -81,6 +87,8 @@ const curveNames = { "1": "기본", "2": "부드럽게", "3": "탄력 있게" } 
 export function MotionArticle() {
   const [rhythm, setRhythm] = useState<Rhythm>(rhythms["1"])
   const [count, setCount] = useState(0)
+  const [books, setBooks] = useState(12)
+  const [bookmarked, setBookmarked] = useState(false)
   const [less, setLess] = useState(false)
   const systemReduced = useReducedMotion()
   const reduced = systemReduced || less
@@ -95,7 +103,8 @@ export function MotionArticle() {
       <section>
         <h2 id="example">누름과 복원</h2>
         <p>
-          누르는 순간과 손을 뗀 순간을 구분해요. 횟수는 손을 뗄 때 올라가요.
+          버튼을 누른 채 밖으로 나가 손을 떼면 실행을 취소해요. 버튼 안에서 손을
+          떼면 횟수가 올라가요.
         </p>
         <div className={common.demo} data-contrast={contrast}>
           <div
@@ -133,6 +142,8 @@ export function MotionArticle() {
               onClick={() => {
                 setRhythm(rhythms["1"])
                 setCount(0)
+                setBooks(12)
+                setBookmarked(false)
                 setLess(false)
               }}
             >
@@ -195,16 +206,57 @@ export function MotionArticle() {
       <section>
         <h2 id="rules">움직임의 속도</h2>
         <p>
-          누를 때는 바로 반응하고 놓을 때는 자연스럽게 돌아와요. 복원이 끝나기
-          전에도 다음 입력을 받아요.
+          숫자가 늘면 위로, 줄면 아래로 450ms 동안 움직여요. 움직이는 중에도
+          값을 바꿀 수 있어요.
         </p>
+        <div className={common.demo} data-contrast={contrast}>
+          <div className={styles.stepper} data-reduced={reduced}>
+            <Button
+              variant="weak"
+              color="dark"
+              size="icon"
+              aria-label="읽은 책 한 권 줄이기"
+              disabled={books === 0}
+              onClick={() => setBooks((n) => n - 1)}
+            >
+              <Minus aria-hidden />
+            </Button>
+            <div role="status" aria-atomic="true">
+              <span className={common.note}>읽은 책</span>
+              <NumberValue
+                value={books}
+                unit="권"
+                size="medium"
+                motion={reduced ? "none" : "roll"}
+              />
+            </div>
+            <Button
+              variant="weak"
+              color="dark"
+              size="icon"
+              aria-label="읽은 책 한 권 늘리기"
+              onClick={() => setBooks((n) => n + 1)}
+            >
+              <Plus aria-hidden />
+            </Button>
+          </div>
+        </div>
       </section>
       <section>
         <h2 id="check">동작 줄이기</h2>
         <p>
-          움직임을 줄여도 입력을 받았다는 신호는 남겨요. 예를 들어 크기 대신
-          테두리로 누른 상태를 보여줘요.
+          북마크를 선택하면 아이콘만 잠깐 커져요. 위에서 ‘동작 줄이기’를 켜면
+          크기는 그대로 두고 아이콘을 채워요.
         </p>
+        <div className={styles.bookmark} data-reduced={reduced}>
+          <ToggleButton
+            icon={<Bookmark />}
+            pressed={bookmarked}
+            onPressedChange={setBookmarked}
+          >
+            북마크
+          </ToggleButton>
+        </div>
       </section>
     </div>
   )
@@ -227,7 +279,6 @@ function Selection({
     <div className={styles.selection}>
       <div className={styles.setting}>
         <label htmlFor={id}>알림음</label>
-        <span aria-hidden="true">{enabled ? "켜짐" : "꺼짐"}</span>
         <Switch
           id={id}
           sample
@@ -288,7 +339,7 @@ export function StateArticle() {
           </div>
           <div className={styles.lock}>
             <Option label="입력 잠그기" checked={locked} onChange={setLocked} />
-            <span className={common.note} role="status">
+            <span className="sr-only" role="status">
               {locked ? "현재 선택을 유지해요." : "값을 변경할 수 있어요."}
             </span>
           </div>
@@ -297,16 +348,25 @@ export function StateArticle() {
       <section>
         <h2 id="rules">상태의 조합</h2>
         <p>
-          선택한 값은 그대로 보여주면서 지금 조작할 수 있는지 구분해요. 예를
-          들어 읽기 전용이면 내용을 복사할 수 있고, 비활성 상태라면 초점도 받지
-          않아요.
+          읽기 전용인 값은 선택해 복사할 수 있어요. Tab으로 이동하면 비활성
+          입력란은 건너뛰어요.
         </p>
+        <div className={styles.fields}>
+          <label>
+            읽기 전용
+            <Input readOnly value="예약번호 1284" />
+          </label>
+          <label>
+            비활성
+            <Input disabled value="예약번호 1284" />
+          </label>
+        </div>
       </section>
       <section>
         <h2 id="check">취소와 복원</h2>
         <p>
-          선택을 바꾸다 취소하면 처음 값으로 돌아가요. 기간을 끌다가 영역 밖에서
-          놓아 보세요.
+          다른 기간으로 끌다가 Esc를 누르거나 영역 밖에서 놓아 보세요. 처음
+          선택한 기간이 그대로 남아요.
         </p>
       </section>
     </div>
@@ -343,7 +403,7 @@ export function GlassArticle() {
             <span className={common.note} role="status">
               {suppressed
                 ? "단색으로 표시해요."
-                : "누르면 유리 효과가 나타나요."}
+                : "누르는 동안만 유리 효과가 보여요."}
             </span>
           </div>
         </div>
@@ -351,22 +411,34 @@ export function GlassArticle() {
       <section>
         <h2 id="rules">적용 범위</h2>
         <p>
-          손잡이와 분할 선택의 표시에는 조작 중에만 유리 효과를 써요. 하단 탭은
-          기본 배경 위에 현재 위치를 강조색으로 강조하고, 누르거나 끌 때만 선택
-          표시가 떠올라요. 일반 탭은 밑줄형과 채움형 모두 단색을 유지해요.
+          하단 탭은 기본 배경 위에 선택한 아이콘과 글자를 강조색으로 표시해요.
+          누르거나 끌 때만 선택 표시가 떠올라요.
         </p>
+        <p>일반 탭은 밑줄형과 채움형 모두 단색을 유지해요. 탭을 끌어 보세요.</p>
+        <Tabs defaultValue="recent" className={styles.tabs}>
+          <TabsList aria-label="읽은 글">
+            <TabsTrigger value="recent">최근 글</TabsTrigger>
+            <TabsTrigger value="saved">저장한 글</TabsTrigger>
+          </TabsList>
+          <TabsContent value="recent">아침 산책 기록</TabsContent>
+          <TabsContent value="saved">동네 도서관 안내</TabsContent>
+        </Tabs>
       </section>
       <section>
         <h2 id="check">효과 줄이기</h2>
-        <p>동작이나 투명도를 줄여도 선택한 위치와 값은 분명하게 보여요.</p>
+        <p>동작이나 투명도를 줄이면 손잡이와 선택 표시를 단색으로 보여줘요.</p>
       </section>
     </div>
   )
 }
 
 export function FeedbackArticle() {
-  const [state, dispatch] = useReducer(reduce, undefined, () => initialState())
-  const { status, pending, settings, saved, failNext } = state
+  const [state, dispatch] = useReducer(reduce, undefined, () => ({
+    ...initialState(),
+    failNext: true,
+  }))
+  const { status, pending, settings, saved } = state
+  const [files, setFiles] = useState(1)
   const { contrast, style } = useAppearance()
   const reduced = useReducedMotion()
   const changed = saved.enabled !== settings.enabled
@@ -381,21 +453,19 @@ export function FeedbackArticle() {
   }, [pending])
   const message =
     status === "error"
-      ? "저장하지 못했어요. 변경한 값은 그대로예요. 다시 저장해 주세요."
+      ? "연결이 끊겨 저장하지 못했어요. 바꾼 설정은 그대로예요."
       : status === "saving"
         ? "저장 중이에요."
         : status === "success"
           ? "알림 설정을 저장했어요."
-          : changed
-            ? "저장할 변경 사항이 있어요."
-            : "알림음을 바꿔 보세요."
+          : ""
   return (
     <div className={common.article} style={contrast ? style : undefined}>
       <section>
         <h2 id="save">저장과 재시도</h2>
         <p>
-          알림음을 바꾸고 ‘다음 저장 실패’를 켜 보세요. 저장에 실패해도 바꾼
-          값으로 다시 시도할 수 있어요.
+          알림음을 바꾸고 저장해 보세요. 첫 저장에 실패해도 바꾼 설정으로 다시
+          시도할 수 있어요.
         </p>
         <div className={common.demo} data-contrast={contrast}>
           <div
@@ -405,32 +475,25 @@ export function FeedbackArticle() {
           >
             <div className={styles.setting}>
               <label htmlFor={id}>알림음</label>
-              <span aria-hidden="true">
-                {settings.enabled ? "켜짐" : "꺼짐"}
-              </span>
               <Switch
                 id={id}
                 sample
                 direction="1"
                 checked={settings.enabled}
                 disabled={!!pending}
-                onCheckedChange={(value) =>
+                onCheckedChange={(value) => {
                   dispatch({ type: "enabled", value })
-                }
+                  dispatch({ type: "failNext", value: true })
+                }}
               />
             </div>
-            <Option
-              label="다음 저장 실패"
-              checked={failNext}
-              disabled={!!pending}
-              onChange={(value) => dispatch({ type: "failNext", value })}
-            />
             <div className={styles.save}>
               <Button
                 type="button"
                 direction="1"
                 variant="long"
                 status={status}
+                aria-busy={!!pending}
                 disabled={!changed && status === "idle"}
                 aria-disabled={!changed && status === "success"}
                 onClick={() => dispatch({ type: "save", source: "long" })}
@@ -440,8 +503,7 @@ export function FeedbackArticle() {
               <p
                 role="status"
                 aria-atomic="true"
-                className={styles.message}
-                data-error={status === "error"}
+                className={status === "error" ? styles.message : "sr-only"}
               >
                 {message}
               </p>
@@ -452,23 +514,40 @@ export function FeedbackArticle() {
       <section>
         <h2 id="example">바로 반응하기</h2>
         <p>
-          누르는 순간에는 입력을 받았다는 신호를 보내요. 저장이 끝난 뒤에야
-          성공을 알려요.
+          버튼을 누르면 면이 작아지고, 저장이 끝나면 체크 표시가 나타나요.
+          결과가 분명하면 같은 안내를 한 번 더 띄우지 않아요.
         </p>
       </section>
       <section>
         <h2 id="progress">기다리는 동안</h2>
         <p>
-          전체 분량을 알면 진행률을 보여줘요. 모르면 ‘저장 중이에요’처럼 지금
-          하는 일을 알려요.
+          사진 네 장 중 한 장을 보내면 25%예요. 전체 분량을 모를 때는 ‘사진 확인
+          중’처럼 작업 이름을 알려요.
         </p>
+        <div className={common.demo}>
+          <div className={styles.transfer}>
+            <ProgressBar label="사진 전송" value={files} max={4} />
+            <Button
+              variant="weak"
+              color="dark"
+              size="sm"
+              onClick={() => setFiles((n) => (n === 4 ? 0 : n + 1))}
+            >
+              {files === 4 ? "다시 시작" : "다음 사진"}
+            </Button>
+          </div>
+        </div>
       </section>
       <section>
         <h2 id="loading">결과와 복구</h2>
         <p>
-          확인만 하면 되는 알림은 잠시 후 사라져도 돼요. 수정할 내용이 있다면
-          해결할 때까지 안내를 남겨요.
+          전송이 끝났다는 알림은 잠시 보여줘요. 파일을 다시 골라야 한다면 원인과
+          해결 방법을 해당 파일 가까이에 남겨요.
         </p>
+        <Alert variant="danger" role="group">
+          <AlertTitle>사진을 보낼 수 없어요</AlertTitle>
+          <AlertDescription>10MB 이하의 사진을 선택해 주세요.</AlertDescription>
+        </Alert>
       </section>
     </div>
   )

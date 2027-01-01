@@ -1,9 +1,10 @@
 "use client"
 
 import { useId, useState, type ReactNode } from "react"
-import { ArrowLeft, Check, House, type LucideIcon } from "lucide-react"
+import { ArrowLeft, Check, House, Save, type LucideIcon } from "lucide-react"
 
 import { Slider, Switch } from "../controls"
+import { NumberValue } from "../controls/number-value"
 import { useAppearance } from "./article-tools"
 import common from "./article.module.css"
 import styles from "./visual.module.css"
@@ -143,9 +144,32 @@ export function TypographyArticle() {
           ]}
         />
         <p>
-          제목의 자간은 −0.4px, 나머지는 −0.3px로 맞춰요. 숫자는 자릿수마다 같은
-          너비를 써요.
+          제목의 자간은 −0.4px, 나머지는 −0.3px로 맞춰요. 수량은 오른쪽에 맞추고
+          단위와 소수 자릿수를 통일해요.
         </p>
+        <Demo>
+          <dl className={styles.quantities}>
+            {(
+              [
+                ["사과", 2],
+                ["배", 1.5],
+                ["귤", 12.5],
+              ] as const
+            ).map(([name, value]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>
+                  <NumberValue
+                    value={value}
+                    unit="kg"
+                    digits={1}
+                    size="inline"
+                  />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Demo>
       </section>
       <section>
         <h2 id="check">긴 문장과 확대</h2>
@@ -176,9 +200,7 @@ export function IconsArticle() {
     <div className={common.article}>
       <section>
         <h2 id="example">아이콘 살펴보기</h2>
-        <p>
-          아이콘의 크기가 달라도 누를 수 있는 영역은 최소 44×44px로 확보해요.
-        </p>
+        <p>작은 아이콘 버튼은 36px로 보여도 44×44px까지 누를 수 있어요.</p>
         <Options
           label="아이콘 표시"
           values={["아이콘만", "조작 영역 보기"]}
@@ -199,6 +221,16 @@ export function IconsArticle() {
               </figure>
             ))}
           </div>
+          {show && (
+            <div className={styles.target}>
+              <span aria-hidden>
+                <span>
+                  <Save size={16} />
+                </span>
+              </span>
+              <p>16px 아이콘을 36px 버튼에 넣고, 사방에 4px씩 더 확보해요.</p>
+            </div>
+          )}
         </Demo>
       </section>
       <section>
@@ -214,8 +246,8 @@ export function IconsArticle() {
       <section>
         <h2 id="check">이름과 조작 영역</h2>
         <p>
-          아이콘만 보일 때는 ‘돌아가기’처럼 행동을 이름으로 알려요. 글자를 함께
-          쓰면 8px 간격을 두고, 보조 기술에는 같은 뜻을 한 번만 전달해요.
+          아이콘만 보일 때는 ‘돌아가기’처럼 행동을 이름으로 알려요. 글자와
+          아이콘을 함께 쓰면 보조 기술에는 글자만 읽어 줘요.
         </p>
       </section>
     </div>
@@ -250,6 +282,8 @@ export function SpacingArticle() {
         <Rules
           rows={[
             ["아이콘과 글자", "8px 간격으로 한 덩어리처럼 보여요."],
+            ["모달 제목과 설명", "8px 간격으로 내용을 이어 읽게 해요."],
+            ["설명과 버튼", "24px를 띄워 본문과 다음 행동을 구분해요."],
             [
               "항목 이름과 조작부",
               "긴 이름도 조작부와 겹치지 않도록 12px 이상 띄워요.",
@@ -337,8 +371,8 @@ export function LayoutArticle() {
       <section>
         <h2 id="check">긴 항목 이름</h2>
         <p>
-          이름이 길면 남은 공간에서 줄을 바꾸고 행 높이를 늘려요. 조작부와의
-          간격은 12px 이상 유지해요.
+          ‘긴 이름’을 고르고 너비를 줄여 보세요. 이름은 여러 줄로 바뀌고
+          스위치는 오른쪽에 남아요. 두 요소 사이는 12px 이상 띄워요.
         </p>
       </section>
     </div>
@@ -378,7 +412,7 @@ export function RadiusArticle() {
       </section>
       <section>
         <h2 id="rules">크기별 반경</h2>
-        <p>기본 패널을 놓을 공간의 너비를 기준으로 정해요.</p>
+        <p>기본 패널의 반경은 놓을 공간의 너비에 맞춰요.</p>
         <Rules
           rows={[
             ["641px 이상", "40px"],
@@ -386,6 +420,10 @@ export function RadiusArticle() {
             ["420px 이하", "20px"],
           ]}
         />
+        <p>
+          버튼은 크기에 따라 10px, 12px, 14px로 둥글게 해요. 모달은 네 모서리를
+          22px로 맞추고 하단 시트는 위쪽만 24px로 둥글게 해요.
+        </p>
       </section>
       <section>
         <h2 id="check">둥근 손잡이</h2>
@@ -452,15 +490,16 @@ export function SurfaceArticle() {
         <Rules
           rows={[
             ["기본 배경", "밝은 화면은 #FFFFFF, 어두운 화면은 #1C222B를 써요."],
-            ["구분선", "같은 색의 면을 나눌 때는 1px 선을 써요."],
+            ["카드와 목록", "같은 색의 면을 나눌 때는 1px 선을 써요."],
+            ["모달과 시트", "배경을 어둡게 하고 떠 있는 면에 그림자를 더해요."],
           ]}
         />
       </section>
       <section>
         <h2 id="check">깊이와 그림자</h2>
         <p>
-          움직이는 요소가 바탕에서 떠 있는 것처럼 보일 때 그림자를 더해요.
-          손잡이처럼 작은 요소에는 번짐을 줄여 경계를 또렷하게 유지해요.
+          손잡이의 그림자를 숨겨 보세요. 밝은 배경 위에서는 막대 밖으로 나온
+          손잡이의 경계가 흐려져요.
         </p>
       </section>
     </div>

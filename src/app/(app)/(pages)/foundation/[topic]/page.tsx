@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation"
 
 import { ColorArticle } from "@/features/smlee-comparison/guide/color"
+import { DataVisualizationArticle } from "@/features/smlee-comparison/guide/data-visualization"
 import {
   AccessibilityArticle,
   ThemeArticle,
@@ -19,6 +20,7 @@ import {
   isTopicId,
   topics,
 } from "@/features/smlee-comparison/guide/topics"
+import { ValidationArticle } from "@/features/smlee-comparison/guide/validation"
 import {
   IconsArticle,
   LayoutArticle,
@@ -38,10 +40,12 @@ const articles = {
   layout: LayoutArticle,
   radius: RadiusArticle,
   surface: SurfaceArticle,
+  "data-visualization": DataVisualizationArticle,
   motion: MotionArticle,
   state: StateArticle,
   glass: GlassArticle,
   feedback: FeedbackArticle,
+  validation: ValidationArticle,
   accessibility: AccessibilityArticle,
   theme: ThemeArticle,
   writing: WritingArticle,

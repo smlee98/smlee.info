@@ -11,6 +11,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "../controls"
+import { Alert, AlertDescription, AlertTitle } from "../controls/alert"
 import { saveDelay } from "../state"
 import { useAppearance } from "./article-tools"
 import shared from "./article.module.css"
@@ -33,8 +34,8 @@ export function AccessibilityArticle() {
       <section>
         <h2 id="example">키보드로 조작하기</h2>
         <p>
-          Tab으로 초점을 옮기고 방향키로 음량을 조절해 보세요. 양옆의 버튼으로도
-          같은 값을 바꿀 수 있어요.
+          Tab으로 음량에 초점을 맞춰 보세요. 방향키로 5%씩 조절하고 Home과 End로
+          최솟값과 최댓값에 이동해요.
         </p>
         <div className={shared.demo} data-direction="1" data-reduced="false">
           <div className={styles.setting}>
@@ -52,14 +53,17 @@ export function AccessibilityArticle() {
             <span>{volume}%</span>
           </div>
           <div className={styles.volume} data-area={showArea}>
-            <button
+            <Button
               type="button"
+              variant="weak"
+              color="dark"
+              size="icon-sm"
               aria-label="음량 5% 낮추기"
               onClick={() => setVolume(volume - 5)}
               disabled={volume === 0}
             >
               <Minus size={20} aria-hidden />
-            </button>
+            </Button>
             <Slider
               sample
               direction="1"
@@ -69,14 +73,17 @@ export function AccessibilityArticle() {
               step={5}
               onValueChange={([value]) => setVolume(value)}
             />
-            <button
+            <Button
               type="button"
+              variant="weak"
+              color="dark"
+              size="icon-sm"
               aria-label="음량 5% 높이기"
               onClick={() => setVolume(volume + 5)}
               disabled={volume === 100}
             >
               <Plus size={20} aria-hidden />
-            </button>
+            </Button>
           </div>
           <button
             className={styles.area}
@@ -93,13 +100,13 @@ export function AccessibilityArticle() {
         <dl className={shared.rules}>
           <div>
             <dt>터치 영역</dt>
-            <dd>작은 요소도 최소 44×44px의 조작 영역을 확보해요.</dd>
+            <dd>36px 버튼도 44×44px 안에서는 누를 수 있어요.</dd>
           </div>
           <div>
             <dt>키보드 초점</dt>
             <dd>
-              현재 위치를 2px 선으로 표시해요. 창을 닫으면 열었던 곳으로 초점이
-              돌아와요.
+              초점을 2px 선으로 표시해요. 삭제를 취소하면 삭제 버튼으로,
+              확정하면 다음 항목으로 초점을 옮겨요.
             </dd>
           </div>
           <div>
@@ -113,8 +120,8 @@ export function AccessibilityArticle() {
       <section>
         <h2 id="check">보조 설정</h2>
         <p>
-          글자를 200%로 키워도 내용이 겹치지 않게 해요. 동작 줄이기를 켜면 크기
-          변화 대신 선이나 색으로 눌림을 알려요.
+          글자를 200%로 키웠을 때 버튼 이름과 값이 모두 보이는지 확인해요.
+          동작을 줄여도 북마크를 선택하면 아이콘이 채워져요.
         </p>
       </section>
     </div>
@@ -134,11 +141,15 @@ export function ThemeArticle() {
       <section>
         <h2 id="example">테마 비교</h2>
         <p>
-          밝은 화면과 어두운 화면에서 배경과 글자색이 어떻게 달라지는지 비교해
-          보세요.
+          알림음을 켜고 화면 밝기를 바꿔 보세요. 선택은 유지되고 배경과 글자색이
+          함께 바뀌어요.
         </p>
         {tools}
-        <div className={shared.demo} style={style} data-contrast={contrast}>
+        <div
+          className={shared.demo}
+          style={{ ...style, colorScheme: theme }}
+          data-contrast={contrast}
+        >
           <div data-direction="1" data-reduced="false" className={styles.theme}>
             <div className={styles.setting}>
               <label htmlFor={id}>알림음</label>
@@ -150,11 +161,12 @@ export function ThemeArticle() {
                 onCheckedChange={setEnabled}
               />
             </div>
-            <p>
-              {enabled
-                ? "새 댓글이 달리면 소리가 나요."
-                : "새 댓글이 달려도 소리가 나지 않아요."}
-            </p>
+            <Alert variant="warning" role="group">
+              <AlertTitle>방해 금지 시간</AlertTitle>
+              <AlertDescription>
+                밤 10시부터 오전 8시까지는 소리가 나지 않아요.
+              </AlertDescription>
+            </Alert>
             <div className={styles.themeFooter}>
               <div>
                 <span>버튼 글자 대비</span>
@@ -175,8 +187,9 @@ export function ThemeArticle() {
       <section>
         <h2 id="rules">역할별 색상</h2>
         <p>
-          배경과 글자색은 한 쌍으로 바꿔요. 기본 배경에는 <code>text</code>를,
-          강조색 위에는 <code>on-primary</code>를 써요.
+          기본 배경에는 <code>text</code>를, 강조색 위에는{" "}
+          <code>on-primary</code>를 써요. 주의 안내는 아이콘과 제목을 함께
+          보여줘요.
         </p>
         <dl className={shared.rules}>
           {colors.map(({ name, value }) => (
@@ -194,10 +207,7 @@ export function ThemeArticle() {
       </section>
       <section>
         <h2 id="check">설정 유지</h2>
-        <p>
-          테마가 바뀌어도 사용자가 선택한 값은 유지해요. 예시에서 알림음을 켜고
-          화면 밝기를 바꿔 보세요.
-        </p>
+        <p>테마를 바꿔도 선택한 값과 입력 중인 내용, 키보드 초점은 유지해요.</p>
         <Link className={shared.link} href={`${documents.color.href}#contrast`}>
           글자 대비 살펴보기 <ArrowRight size={16} aria-hidden />
         </Link>
@@ -246,8 +256,8 @@ export function WritingArticle() {
       <section>
         <h2 id="example">문구 바꾸기</h2>
         <p>
-          저장에 실패했을 때 두 문구가 다음 행동을 얼마나 구체적으로 알려주는지
-          비교해 보세요.
+          첫 저장에 실패하면 문구를 바꿔 보세요. 같은 상황에서 무엇을 다시
+          시도할 수 있는지 비교해요.
         </p>
         <ToggleGroup
           type="single"
@@ -277,8 +287,7 @@ export function WritingArticle() {
             />
           </div>
           <p
-            className={styles.message}
-            data-error={status === "error"}
+            className={status === "error" ? styles.message : "sr-only"}
             role="status"
             aria-atomic="true"
           >
@@ -286,8 +295,11 @@ export function WritingArticle() {
           </p>
           <Button
             type="button"
+            className={styles.save}
             variant="long"
             direction="1"
+            aria-busy={saving}
+            aria-disabled={status === "success"}
             status={
               saving
                 ? "saving"
@@ -302,7 +314,6 @@ export function WritingArticle() {
             {label}
           </Button>
         </div>
-        <p className={shared.note}>첫 저장은 실패하고 다시 누르면 저장돼요.</p>
       </section>
       <section>
         <h2 id="rules">행동을 담은 문장</h2>
@@ -316,15 +327,15 @@ export function WritingArticle() {
           </div>
           <div>
             <dt>결과</dt>
-            <dd>‘알림 설정을 저장했어요’처럼 무엇이 바뀌었는지 알려요.</dd>
+            <dd>체크 표시로 저장 결과가 보이면 같은 문장을 반복하지 않아요.</dd>
           </div>
         </dl>
       </section>
       <section>
         <h2 id="check">오류 안내</h2>
         <p>
-          이유와 해결 방법을 함께 알려요. 예를 들어 ‘닉네임을 두 글자 이상
-          입력해 주세요’라고 쓰면 바로 고칠 수 있어요.
+          입력 조건을 알려주면 바로 고칠 수 있어요. ‘닉네임을 두 글자 이상
+          입력해 주세요’처럼 필요한 글자 수를 알려요.
         </p>
       </section>
     </div>

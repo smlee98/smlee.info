@@ -98,6 +98,44 @@
 .preview dd {
   color: var(--muted);
 }
+.states {
+  display: grid;
+  gap: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--rail);
+  border-radius: 20px;
+  padding: clamp(16px, 5cqi, 36px);
+}
+.states > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 2fr));
+  align-items: center;
+  gap: 8px;
+}
+.states dd {
+  border-radius: 12px;
+  text-align: center;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5;
+  padding: 10px;
+}
+.states dd:first-of-type {
+  color: white;
+  background: var(--success);
+}
+.states dd:last-of-type {
+  background: light-dark(rgb(0 158 105 / 12%), rgb(80 220 161 / 13%));
+  color: var(--success-weak-text);
+}
+.states > div:last-child dd:first-of-type {
+  background: var(--danger);
+}
+.states > div:last-child dd:last-of-type {
+  background: rgb(251 136 144 / 15%);
+  color: var(--danger-weak-text);
+}
 .visuallyHidden {
   position: absolute;
   width: 1px;
@@ -167,10 +205,12 @@
 }
 
 .notice {
-  min-height: 1.5em;
   margin-top: 8px;
   color: var(--guide-link);
   font-size: 0.875rem;
+}
+.notice:empty {
+  margin: 0;
 }
 
 .ratios {
@@ -205,6 +245,12 @@
 }
 
 @container (max-width: 18rem) {
+  .states > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .states dt {
+    grid-column: 1/-1;
+  }
   .role {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;

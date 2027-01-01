@@ -35,7 +35,10 @@ function RoleList({ colors }: { colors: ReturnType<typeof getGuideColors> }) {
           )
         })}
       </dl>
-      <p className={styles.notice} role="status">
+      <p
+        className={result?.copied ? styles.visuallyHidden : styles.notice}
+        role="status"
+      >
         {result &&
           (result.copied
             ? result.kind === "name"
@@ -70,6 +73,22 @@ export function ColorArticle() {
             ))}
           </dl>
         </div>
+        <p>
+          성공이나 위험을 강조할 때는 진한 배경을 써요. 보조 동작은 옅은 배경에
+          같은 계열의 글자색을 써요.
+        </p>
+        <dl className={styles.states} style={{ ...style, colorScheme: theme }}>
+          <div>
+            <dt>성공</dt>
+            <dd>예약 완료</dd>
+            <dd>예약 내역 보기</dd>
+          </div>
+          <div>
+            <dt>위험</dt>
+            <dd>영구 삭제</dd>
+            <dd>목록에서 제거</dd>
+          </div>
+        </dl>
       </section>
       <section>
         <h2 id="roles">역할별 색상</h2>
@@ -95,9 +114,11 @@ export function ColorArticle() {
           </div>
         </dl>
         <p>
-          {ratios.rest < 4.5
+          {ratios.rest < 4.5 && ratios.pressed < 4.5
             ? "두 상태 모두 기준보다 낮아요."
-            : "두 상태 모두 기준을 충족해요."}
+            : ratios.pressed < 4.5
+              ? "가리키거나 누를 때는 기준보다 낮아요."
+              : "두 상태 모두 기준을 충족해요."}
         </p>
       </section>
     </div>

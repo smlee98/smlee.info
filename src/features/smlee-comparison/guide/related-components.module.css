@@ -1,0 +1,37 @@
+.related {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rail);
+}
+
+.related h3 {
+  color: var(--guide-title);
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-top: 4px;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--guide-link);
+  font-size: 0.9375rem;
+  font-weight: 550;
+}
+
+.links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.links svg {
+  flex: none;
+}

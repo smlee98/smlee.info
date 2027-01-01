@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Menu, X } from "lucide-react"
 
 import { siteColorStyle } from "../color-tokens"
 import styles from "./guide.module.css"
+import { RelatedComponents } from "./related-components"
 import { TopicArt } from "./topic-art"
 import { base, documents, topics, type DocumentId } from "./topics"
 
@@ -235,15 +236,27 @@ const guideRoot = {
   label: "개요",
   lead: "SMLEE의 색과 글자, 움직임을 살펴보고 화면에 어떻게 적용하는지 알아보세요.",
 } as const
-const guideGroups = [
-  { title: "", items: topics.slice(0, 1).map((id) => documents[id]) },
+export const guideGroups = [
+  { title: "", ids: ["tokens"] },
   {
     title: "시각 디자인",
-    items: topics.slice(1, 8).map((id) => documents[id]),
+    ids: [
+      "color",
+      "typography",
+      "icons",
+      "spacing",
+      "layout",
+      "radius",
+      "surface",
+      "data-visualization",
+    ],
   },
-  { title: "인터랙션", items: topics.slice(8, 12).map((id) => documents[id]) },
-  { title: "사용자 경험", items: topics.slice(12).map((id) => documents[id]) },
-]
+  { title: "인터랙션", ids: ["motion", "state", "glass", "feedback"] },
+  {
+    title: "사용자 경험",
+    ids: ["validation", "accessibility", "theme", "writing"],
+  },
+] satisfies { title: string; ids: DocumentId[] }[]
 
 export function Guide({
   page,
@@ -255,11 +268,17 @@ export function Guide({
   return (
     <DocumentShell<(typeof documents)[DocumentId]["href"]>
       root={guideRoot}
-      groups={guideGroups}
+      groups={guideGroups.map(({ title, ids }) => ({
+        title,
+        items: ids.map((id) => documents[id]),
+      }))}
       page={page && documents[page]}
     >
       {page ? (
-        children
+        <>
+          {children}
+          <RelatedComponents topic={page} />
+        </>
       ) : (
         <div className={styles.gallery}>
           {topics.map((id) => (

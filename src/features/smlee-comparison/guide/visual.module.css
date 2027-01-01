@@ -47,6 +47,51 @@
   color: var(--muted);
   font-size: 0.875rem;
 }
+.quantities {
+  max-width: 20rem;
+  margin-inline: auto;
+}
+.quantities > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-block: 10px;
+}
+.quantities > div + div {
+  border-top: 1px solid var(--rail);
+}
+.quantities dd {
+  font-weight: 600;
+}
+.target {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rail);
+  font-size: 0.9375rem;
+}
+.target > span,
+.target > span > span {
+  display: grid;
+  place-items: center;
+}
+.target > span {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  outline: 1px dashed var(--guide-link);
+}
+.target > span > span {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--guide-link);
+  background: color-mix(in srgb, var(--primary) 13%, transparent);
+}
 .icons {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));

@@ -80,6 +80,16 @@ export const documents = {
       { id: "check", title: "깊이와 그림자" },
     ],
   },
+  "data-visualization": {
+    href: `${base}/data-visualization`,
+    title: "데이터 시각화",
+    lead: "값이 0인 날과 기록이 없는 날을 구분하고, 숫자와 단위를 함께 보여줘요.",
+    sections: [
+      { id: "example", title: "0과 누락된 값" },
+      { id: "rules", title: "단위와 자릿수" },
+      { id: "check", title: "색과 모양으로 구분하기" },
+    ],
+  },
   motion: {
     href: `${base}/motion`,
     title: "모션",
@@ -119,6 +129,16 @@ export const documents = {
       { id: "example", title: "바로 반응하기" },
       { id: "progress", title: "기다리는 동안" },
       { id: "loading", title: "결과와 복구" },
+    ],
+  },
+  validation: {
+    href: `${base}/validation`,
+    title: "입력과 검증",
+    lead: "입력 전에 조건을 알려주고, 잘못된 값은 그대로 둔 채 고칠 방법을 안내해요.",
+    sections: [
+      { id: "example", title: "입력값 확인하기" },
+      { id: "rules", title: "안내하는 시점" },
+      { id: "check", title: "다시 시도하기" },
     ],
   },
   accessibility: {

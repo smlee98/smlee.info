@@ -60,24 +60,36 @@ function TokenRows({ matches }: { matches: GuideToken[] }) {
   return (
     <>
       <div className={styles.labels}>
-        <span>용도와 의미 토큰</span>
+        <span>용도와 이름</span>
         <span>기본 토큰</span>
         <span>값</span>
       </div>
-      <p className={styles.order}>
-        용도와 의미 토큰, 기본 토큰, 값 순서로 보여요.
-      </p>
+      <p className={styles.order}>용도와 이름, 기본 토큰, 값 순서로 보여요.</p>
       <dl className={styles.list}>
-        {matches.map(({ name, label, base, value, category }) => (
+        {matches.map(({ name, variable, label, base, value, category }) => (
           <div key={name} className={styles.row}>
             <dt>
-              <span>{label}</span>
-              {copyButton(name, name + " 이름 복사", "name", name)}
+              <span>
+                {label}
+                {variable && variable !== "--" + name && (
+                  <code className={styles.role}> {name}</code>
+                )}
+              </span>
+              {copyButton(
+                name,
+                (variable ?? name) + " 이름 복사",
+                "name",
+                variable ?? name
+              )}
             </dt>
-            <dd>{copyButton(name, base + " 기본 토큰 복사", "base", base)}</dd>
+            <dd>
+              {base
+                ? copyButton(name, base + " 기본 토큰 복사", "base", base)
+                : "—"}
+            </dd>
             <dd className={name === "switch-curve" ? styles.curve : undefined}>
               {copyButton(name, name + " " + value + " 복사", "value", value)}
-              {category === "색상" && (
+              {category.endsWith("색상") && (
                 <span
                   className={styles.swatch}
                   style={{ background: value }}
@@ -189,8 +201,8 @@ export function TokensArticle() {
           </dl>
         </div>
         <p>
-          버튼 모서리는 <code>{radius.name}</code>으로 정해요. 기본값은{" "}
-          {radius.value}예요.
+          큰 버튼의 모서리는 {radius.value}예요. 중간 버튼은 12px, 작은 버튼은
+          10px로 줄여요.
         </p>
         <Link className={styles.link} href={documents.color.href}>
           색상과 글자 대비 살펴보기 <ArrowRight size={16} aria-hidden />
@@ -198,7 +210,10 @@ export function TokensArticle() {
       </section>
       <section>
         <h2 id="reference">토큰 찾기</h2>
-        <p>이름이나 값을 눌러 복사해요.</p>
+        <p>
+          이름이나 값을 눌러 복사해요. 기본 글자색은 <code>text</code>로 찾고,
+          CSS에서는 <code>--ink</code>를 써요.
+        </p>
         <TokenList tokens={tokens} />
       </section>
     </div>

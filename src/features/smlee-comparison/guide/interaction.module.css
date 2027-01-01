@@ -94,22 +94,73 @@
 .lock {
   margin-top: 24px;
 }
+.stepper,
+.transfer {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  max-width: 480px;
+  margin-inline: auto;
+}
+.stepper {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  text-align: center;
+}
+.stepper > div {
+  min-width: 0;
+}
+.bookmark {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+  background: var(--soft);
+  border-radius: 16px;
+}
+.bookmark[data-reduced="true"]
+  [data-slot="toggle-button"][data-activated]
+  > span {
+  animation: none;
+  transition: none;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.fields label {
+  display: grid;
+  gap: 8px;
+  font-size: 0.9375rem;
+  font-weight: 550;
+}
+.tabs {
+  max-width: 480px;
+  margin-inline: auto;
+  text-align: center;
+}
+.transfer {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
 .save {
   gap: 16px;
   margin-top: 10px;
+  justify-content: center;
   --long-width: min(100%, 260px);
 }
 .message {
   flex: 1;
   min-width: 0;
   font-size: 0.9375rem;
-}
-.message[data-error="true"] {
   color: var(--danger-text);
 }
 @container (max-width:30rem) {
-  .controls {
+  .controls,
+  .fields,
+  .transfer {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .transfer > button {
+    justify-self: end;
   }
   .save {
     flex-direction: column;
