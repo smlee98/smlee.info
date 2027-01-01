@@ -7,6 +7,7 @@ import { ArrowLeft } from "lucide-react"
 
 import theme from "../comparison.module.css"
 import { ToggleGroup, ToggleGroupItem } from "../controls"
+import { cn } from "../controls/utils"
 import styles from "./comparison.module.css"
 import scene1 from "./scene-1.webp"
 import scene2 from "./scene-2.webp"
@@ -126,7 +127,7 @@ export function BottomTabComparison() {
       className={theme.root}
     >
       <div className={styles.layout}>
-        <div className={styles.back + " " + theme.back}>
+        <div className={cn(styles.back, theme.back)}>
           <Link href="/foundations/compare" prefetch={false}>
             <ArrowLeft size={16} aria-hidden="true" />
             인터랙션 비교

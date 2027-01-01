@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react"
 
 import theme from "../comparison.module.css"
 import { Button, Switch, ToggleGroup, ToggleGroupItem } from "../controls"
+import { cn } from "../controls/utils"
 import { Segment } from "../segment/toggle-group"
 import { curves, rhythms } from "../state"
 import styles from "./comparison.module.css"
@@ -79,7 +80,7 @@ export function NotificationComparison() {
       className={theme.root}
     >
       <div className={styles.layout}>
-        <div className={styles.back + " " + theme.back}>
+        <div className={cn(styles.back, theme.back)}>
           <Link href="/foundations/compare/segment" prefetch={false}>
             <ArrowLeft size={16} aria-hidden="true" />
             분할 선택

@@ -5,6 +5,7 @@ import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
 
 import theme from "../comparison.module.css"
+import { cn } from "../controls/utils"
 import styles from "./comparison.module.css"
 import { Segment } from "./toggle-group"
 
@@ -56,7 +57,7 @@ export function SegmentComparison() {
       className={theme.root}
     >
       <div className={styles.layout}>
-        <div className={styles.back + " " + theme.back}>
+        <div className={cn(styles.back, theme.back)}>
           <Link href="/foundations/compare" prefetch={false}>
             <ArrowLeft size={16} aria-hidden="true" />
             인터랙션 비교

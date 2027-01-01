@@ -12,6 +12,7 @@ import { useTheme } from "next-themes"
 
 import theme from "../comparison.module.css"
 import { Switch, ToggleGroup, ToggleGroupItem } from "../controls"
+import { cn } from "../controls/utils"
 import { curves, rhythms } from "../state"
 import { Colors } from "./colors"
 import { Motion } from "./motion"
@@ -164,7 +165,7 @@ export function Standards() {
         data-reduced={reduced}
         style={timing}
       >
-        <div className={styles.back + " " + theme.back}>
+        <div className={cn(styles.back, theme.back)}>
           <Link href="/foundations/compare" prefetch={false}>
             <ArrowLeft size={16} aria-hidden="true" />
             인터랙션 비교

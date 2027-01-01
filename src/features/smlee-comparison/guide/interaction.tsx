@@ -20,6 +20,7 @@ import { Switch } from "../controls/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../controls/tabs"
 import { ToggleButton } from "../controls/toggle-button"
 import { ToggleGroup, ToggleGroupItem } from "../controls/toggle-group"
+import { cn } from "../controls/utils"
 import { Segment } from "../segment/toggle-group"
 import {
   curves,
@@ -303,7 +304,7 @@ function Selection({
           <span aria-hidden="true">{value}%</span>
         </div>
       )}
-      <div className={`${styles.period} ${common.segment}`}>
+      <div className={cn(styles.period, common.segment)}>
         <span>알림 요약 기간</span>
         <Segment
           label="알림 요약 기간"

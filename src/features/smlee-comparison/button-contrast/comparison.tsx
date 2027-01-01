@@ -12,6 +12,7 @@ import { ArrowLeft } from "lucide-react"
 
 import theme from "../comparison.module.css"
 import { Button, Slider, Switch } from "../controls"
+import { cn } from "../controls/utils"
 import { curves, rhythms, saveDelay } from "../state"
 import styles from "./comparison.module.css"
 import { buttonSamples } from "./palette"
@@ -145,7 +146,7 @@ export function ButtonContrastComparison() {
   return (
     <div className={theme.root} data-theme="site" data-slot="layout-wide">
       <div className={styles.layout}>
-        <div className={styles.back + " " + theme.back}>
+        <div className={cn(styles.back, theme.back)}>
           <Link href="/foundations/compare/standards#colors" prefetch={false}>
             <ArrowLeft size={16} aria-hidden="true" />
             공통 디자인 기준
@@ -158,7 +159,7 @@ export function ButtonContrastComparison() {
           </p>
         </header>
         <div
-          className={theme.root + " " + styles.surface}
+          className={cn(theme.root, styles.surface)}
           data-theme="light"
           data-active="1"
           data-motion-off={reduced}

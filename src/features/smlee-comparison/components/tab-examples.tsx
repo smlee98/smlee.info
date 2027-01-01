@@ -5,6 +5,7 @@ import { useState } from "react"
 import { BottomTabs, useBottomTabs } from "../bottom-tab/tabs"
 import { Button } from "../controls/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../controls/tabs"
+import { cn } from "../controls/utils"
 import { Specimen } from "./specimen"
 import styles from "./tab-examples.module.css"
 
@@ -33,7 +34,7 @@ export function TabsPreview() {
 export function BottomTabPreview() {
   const controller = useBottomTabs()
   return (
-    <div className={styles.tray + " " + styles.compact}>
+    <div className={cn(styles.tray, styles.compact)}>
       <BottomTabs controller={controller} surface="solid">
         {(index) => ["홈", "검색", "모임", "내 정보"][index]}
       </BottomTabs>
