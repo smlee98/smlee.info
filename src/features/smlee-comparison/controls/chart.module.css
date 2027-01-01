@@ -1,0 +1,340 @@
+.figure {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-wanted-sans), sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+  color: var(--ink);
+  --chart-secondary: color-mix(in srgb, var(--ink) 66%, var(--paper));
+  --chart-tertiary: color-mix(in srgb, var(--ink) 36%, var(--paper));
+  --chart-fourth: var(--success);
+  --chart-fifth: var(--danger);
+  container-type: inline-size;
+}
+.legend,
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.legend {
+  column-gap: 18px;
+  line-height: 1.5;
+  font-weight: 550;
+  margin-bottom: 12px;
+}
+.swatch {
+  inline-size: 14px;
+  border-block-start: 3px solid;
+}
+.swatch[data-kind="ring"] {
+  inline-size: 10px;
+  block-size: 10px;
+  border: 2px solid;
+  border-radius: 50%;
+}
+.swatch[data-kind="bar"] {
+  inline-size: 10px;
+  block-size: 10px;
+  background: currentColor;
+  border-radius: 2px;
+}
+.tooltip {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--rail);
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 5px 18px rgb(0 0 0 / 12%);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  font-weight: 500;
+}
+.reading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tooltip strong {
+  font-weight: 650;
+}
+.dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+}
+.plot {
+  position: relative;
+  height: clamp(162px, 42cqi, 230px);
+  margin: 18px 0 34px 2.6em;
+  font-size: min(0.8125rem, 6cqi);
+  font-weight: 550;
+}
+.figure[data-size="compact"] .plot {
+  height: 92px;
+  margin-block: 12px 26px;
+}
+.figure[data-size="compact"] .legend {
+  margin-block-end: 2px;
+  font-size: min(0.8125rem, 6cqi);
+}
+.axis,
+.points,
+.line {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+.axis,
+.line {
+  pointer-events: none;
+}
+.line {
+  overflow: visible;
+}
+.tick {
+  position: absolute;
+  inset-inline: 0;
+  bottom: var(--position);
+  border-top: 1px solid color-mix(in srgb, var(--muted) 25%, transparent);
+}
+.tick[data-zero="true"] {
+  border-color: color-mix(in srgb, var(--muted) 58%, transparent);
+}
+.tick > span {
+  position: absolute;
+  inset-inline-end: calc(100% + 8px);
+  transform: translateY(-50%);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.points {
+  display: flex;
+}
+.point {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.point:focus-visible {
+  outline: none;
+}
+.point:focus-visible .name {
+  outline: 2px solid var(--guide-link);
+  outline-offset: 2px;
+}
+.name {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 5px);
+  padding: 2px 6px;
+  line-height: 1.5;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  border-radius: 99px;
+}
+.point[aria-pressed="true"] .name {
+  background: var(--ink);
+  color: var(--paper);
+}
+.figure[data-slot="line-chart"] .point[aria-pressed="true"]::before {
+  position: absolute;
+  content: "";
+  left: 50%;
+  inset-block: 0;
+  width: 1px;
+  background: var(--muted);
+}
+.marker {
+  position: absolute;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--paper);
+  transform: translate(-50%, 50%);
+  background: currentColor;
+  transition: scale 125ms ease-out;
+}
+.marker[data-secondary="true"] {
+  border: 1.5px solid currentColor;
+  background: var(--paper);
+}
+.point[aria-pressed="true"] .marker {
+  scale: 1.35;
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 15%, transparent);
+}
+.column,
+.bar {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 64%;
+  border-radius: 4px 4px 0 0;
+}
+.column {
+  opacity: 0.45;
+}
+.bar {
+  background: var(--primary);
+  transition: opacity 140ms ease;
+}
+.point[data-muted="true"] .bar {
+  background: var(--chart-tertiary);
+}
+.point[data-negative="true"] .bar {
+  background: var(--danger);
+  border-radius: 0 0 4px 4px;
+}
+.points:has([aria-pressed="true"]) .point[aria-pressed="false"] .bar {
+  opacity: 0.28;
+}
+.amount {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -4px);
+  font-weight: 650;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.point[data-negative="true"] .amount {
+  transform: translate(-50%, calc(100% + 4px));
+}
+.point[data-empty="true"] .amount {
+  color: var(--muted);
+}
+.selection {
+  position: absolute;
+  pointer-events: none;
+  width: max-content;
+  min-width: min(100%, 128px);
+  max-width: min(100%, 180px);
+  left: clamp(90px, var(--focus), 100% - 90px);
+  bottom: min(calc(var(--anchor) + 14px), 100% - 86px);
+  transform: translateX(-50%);
+  animation: reveal 135ms ease-out;
+}
+.figure[data-slot="bar-chart"] .selection {
+  bottom: min(calc(var(--anchor) + 26px), 100% - 66px);
+}
+.selection[data-placement="below"] {
+  bottom: auto;
+  top: min(calc(100% - var(--anchor) + 14px), 100% - 92px);
+}
+.figure[data-slot="bar-chart"] .selection[data-placement="below"] {
+  bottom: auto;
+  top: min(calc(100% - var(--anchor) + 14px), 100% - 66px);
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+}
+.figure[data-orientation="horizontal"] .plot {
+  height: auto;
+  margin: 0 2.8em 32px 4em;
+}
+.figure[data-orientation="horizontal"] .points {
+  flex-direction: column;
+  position: relative;
+}
+.figure[data-orientation="horizontal"] .point {
+  flex: 1 0 46px;
+}
+.figure[data-orientation="horizontal"] .tick {
+  inset: 0 auto 0 var(--position);
+  border-top: none;
+  border-left: 1px solid color-mix(in srgb, var(--muted) 25%, transparent);
+}
+.figure[data-orientation="horizontal"] .tick[data-zero="true"] {
+  border-color: color-mix(in srgb, var(--muted) 58%, transparent);
+}
+.figure[data-orientation="horizontal"] .tick > span {
+  inset: calc(100% + 7px) auto auto 0;
+  transform: translateX(-50%);
+}
+.figure[data-orientation="horizontal"] .name {
+  inset: 50% calc(100% + 5px) auto auto;
+  transform: translateY(-50%);
+}
+.figure[data-orientation="horizontal"] .bar {
+  inset: 50% auto auto 0;
+  height: 22px;
+  transform: translateY(-50%);
+  border-radius: 0 4px 4px 0;
+}
+.figure[data-orientation="horizontal"] .point[data-negative="true"] .bar {
+  border-radius: 4px 0 0 4px;
+}
+.figure[data-orientation="horizontal"] .amount {
+  top: 50%;
+  transform: translate(6px, -50%);
+}
+.figure[data-orientation="horizontal"] .point[data-negative="true"] .amount {
+  transform: translate(calc(-100% - 6px), -50%);
+}
+.figure[data-orientation="horizontal"] .amount[data-slot="chart-tooltip"] {
+  color: var(--guide-link);
+  font-weight: 700;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@container (max-width: 270px) {
+  .plot {
+    margin-inline-start: 2.25em;
+  }
+  .selection {
+    font-size: min(0.8125rem, 6cqi);
+  }
+  .name {
+    padding-inline: 4px;
+  }
+  .figure[data-orientation="horizontal"] .plot {
+    margin-inline: 3.5em 3.25em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .selection {
+    animation: none;
+  }
+  .bar,
+  .marker {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .point[aria-pressed="true"] .name {
+    border: 1px solid Highlight;
+  }
+  .bar,
+  .column,
+  .marker {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}
