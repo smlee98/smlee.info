@@ -154,18 +154,12 @@ export function GitHubContributionsExamples() {
       </section>
       <section>
         <h2 id="usage">월별 활동</h2>
-        <p>
-          월을 바꾸면 해당 월의 활동 합계를 볼 수 있어요. 방향키로 하루씩 또는
-          한 주씩 이동해 보세요.
-        </p>
+        <p>방향키로 하루씩 또는 한 주씩 이동할 수 있어요.</p>
         <ActivityExample mode="month" />
       </section>
       <section>
         <h2 id="navigation">기록이 없는 날</h2>
-        <p>
-          2월 27일에는 기록이 없고, 28일에는 활동이 0건이에요. 윤년인 2024년 2월
-          29일에는 7건을 기록했어요.
-        </p>
+        <p>2월 27일의 ‘기록 없음’과 28일의 ‘0건’을 비교해 보세요.</p>
         <ActivityExample mode="leap" />
       </section>
     </>

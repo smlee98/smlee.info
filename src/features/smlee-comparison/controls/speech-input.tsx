@@ -79,7 +79,7 @@ function release(capture: Capture) {
   if (capture.context) void capture.context.close()
 }
 
-function microphoneError(reason: unknown) {
+function microphoneError(reason: unknown, canUseSample: boolean) {
   if (reason instanceof DOMException) {
     if (reason.name === "NotAllowedError" || reason.name === "SecurityError")
       return "브라우저에서 마이크 사용을 허용한 뒤 다시 시도해 주세요."
@@ -87,7 +87,9 @@ function microphoneError(reason: unknown) {
       reason.name === "NotFoundError" ||
       reason.name === "OverconstrainedError"
     )
-      return "연결된 마이크가 없어요. 장치를 연결하고 다시 시도해 주세요."
+      return canUseSample
+        ? "마이크가 없어요. 장치를 연결하거나 샘플로 녹음해 보세요."
+        : "연결된 마이크가 없어요. 장치를 연결하고 다시 시도해 주세요."
     if (reason.name === "NotReadableError")
       return "마이크를 사용하는 다른 앱을 닫고 다시 시도해 주세요."
   }
@@ -311,7 +313,8 @@ export function SpeechInput({
       recorder.start()
       track(current, readLevel)
     } catch (reason) {
-      if (capture.current === current) reset(microphoneError(reason))
+      if (capture.current === current)
+        reset(microphoneError(reason, mode === "devices"))
     }
   }
 

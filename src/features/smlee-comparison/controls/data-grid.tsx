@@ -281,7 +281,7 @@ export function DataGrid({
             />
             {error && (
               <span className={styles.error} id={errorId} role="alert">
-                {nameLabel}에 값을 입력해 주세요.
+                {nameLabel}을 입력해 주세요.
               </span>
             )}
           </>

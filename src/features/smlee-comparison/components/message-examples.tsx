@@ -37,8 +37,10 @@ export function Example() {
 }
 
 const question = {
-  question: "산책하기 좋은 시간은?",
-  replies: ["해 질 무렵이 좋아요. **오후 6시**에 출발해 보세요."] as const,
+  question: "한강에서 노을을 보려면 언제 출발할까요?",
+  replies: [
+    "오늘은 **오후 6시**에 여의나루역에서 출발해 보세요. 30분쯤 걸으면 해가 질 무렵에 물빛광장에 도착해요.",
+  ] as const,
 }
 
 export function ChatMessagePreview() {
@@ -53,48 +55,38 @@ export function ChatMessagePreview() {
 
 export function ChatMessageExamples() {
   const quote = {
-    quote: "해 질 무렵이 좋아요.",
-    question: "사진도 찍고 싶다면요?",
+    quote: "오늘은 오후 6시에 여의나루역에서 출발해 보세요.",
+    question: "노을이 지기 전에도 사진을 찍고 싶어요.",
     replies: [
-      "해 지기 **30분 전**에 도착하면 밝은 하늘과 노을을 모두 담을 수 있어요.",
+      "**오후 5시 30분**에 출발해 보세요. 물빛광장에 도착하면 해가 지기 전까지 30분 정도 여유가 있어요.",
     ] as const,
   }
   const versions = {
-    question: "한강에서 걷기 좋은 코스를 알려줘.",
+    question: "여의나루역에서 출발하는 산책 코스를 추천해 주세요.",
     replies: [
-      "여의나루역에서 출발해 **물빛광장**까지 걸어 보세요. 강변을 따라 산책할 수 있어요.",
-      "뚝섬유원지역에서 **서울숲**까지 걸어 보세요. 강변에서 숲길로 이어져요.",
-      "반포한강공원에서 **세빛섬**을 돌아오는 길은 저녁에 조명이 들어와요.",
+      "강을 따라 **물빛광장**까지 걸어 보세요. 약 30분이면 도착해요.",
+      "짧게 걷고 싶다면 **한강공원 잔디밭**에서 쉬어 가세요. 역에서 약 10분 거리예요.",
+      "노을을 보며 더 걷고 싶다면 물빛광장을 지나 **국회의사당**까지 이어서 걸어 보세요. 약 50분 걸려요.",
     ] as const,
   }
   return (
     <>
       <section>
         <h2 id="example">질문과 답변</h2>
-        <p>
-          답변 아래에서 문장을 복사하거나 평가해 보세요. 같은 평가를 한 번 더
-          누르면 선택이 풀려요.
-        </p>
+        <p>같은 평가를 다시 누르면 선택이 풀려요.</p>
         <Specimen source={source("ChatMessage", question)}>
           <ChatMessage {...question} />
         </Specimen>
       </section>
       <section>
         <h2 id="usage">인용 답변</h2>
-        <p>
-          이전 답변의 한 문장을 인용하면 후속 질문이 어떤 내용을 가리키는지 알
-          수 있어요.
-        </p>
         <Specimen source={source("ChatMessage", quote)}>
           <ChatMessage {...quote} />
         </Specimen>
       </section>
       <section>
         <h2 id="navigation">답변 비교</h2>
-        <p>
-          화살표로 세 가지 산책 코스를 비교해 보세요. 각 답변에 남긴 평가는 따로
-          유지돼요.
-        </p>
+        <p>답변을 바꿔도 각 답변에 남긴 평가는 따로 유지돼요.</p>
         <Specimen source={source("ChatMessage", versions)}>
           <ChatMessage {...versions} />
         </Specimen>
@@ -118,7 +110,6 @@ export function MarkdownExamples() {
     <>
       <section>
         <h2 id="example">제목과 목록</h2>
-        <p>제목 아래에 준비물을 나열하고 챙긴 항목에만 체크 표시를 넣어요.</p>
         <Specimen
           source={source("MarkdownText", { value: packing, paper: true })}
         >
@@ -127,7 +118,6 @@ export function MarkdownExamples() {
       </section>
       <section>
         <h2 id="usage">인용과 표</h2>
-        <p>일정이 바뀌는 조건은 인용문으로, 시간과 장소는 표로 정리했어요.</p>
         <Specimen source={source("MarkdownText", { value: plan, paper: true })}>
           <MarkdownText value={plan} paper />
         </Specimen>
@@ -187,28 +177,19 @@ export function StreamingTextExamples() {
     <>
       <section>
         <h2 id="example">문장 이어 쓰기</h2>
-        <p>
-          다시 보기를 누르면 한 단어씩 나타나요. 중지한 뒤 계속을 누르면 다음
-          단어부터 이어져요.
-        </p>
+        <p>중지한 뒤 계속을 누르면 다음 단어부터 이어져요.</p>
         <Specimen source={source("StreamingText", { text: walk })}>
           <StreamingText text={walk} />
         </Specimen>
       </section>
       <section>
         <h2 id="usage">표시 속도</h2>
-        <p>
-          다시 보기를 누르고 속도를 바꿔 보세요. 이미 표시된 문장은 그대로
-          남아요.
-        </p>
+        <p>속도를 바꿔도 이미 표시된 문장은 남아요.</p>
         <SpeedExample />
       </section>
       <section>
         <h2 id="navigation">여러 문단</h2>
-        <p>
-          다시 보기를 누르면 첫 문장부터 시작해 원문의 줄바꿈과 문단 간격을
-          유지해요.
-        </p>
+        <p>문장이 나타나는 동안에도 원문의 줄바꿈과 문단 간격을 유지해요.</p>
         <Specimen source={source("StreamingText", { text: paragraphs })}>
           <StreamingText text={paragraphs} />
         </Specimen>

@@ -109,25 +109,17 @@ export function NumberValueExamples() {
     <>
       <section>
         <h2 id="example">자릿수와 단위</h2>
-        <p>
-          999원에 1원을 더해 보세요. 소수 둘째 자리까지 표시하면 1,000.00원으로
-          보여요.
-        </p>
+        <p>999원에 1원을 더한 뒤 소수 둘째 자리 표시를 켜 보세요.</p>
         <Amount />
       </section>
       <section>
         <h2 id="usage">숫자 세기</h2>
-        <p>
-          방문자 수를 1,000명에서 9,999명으로 바꿔 보세요. 숫자가 빠르게
-          오르다가 마지막에 천천히 멈춰요.
-        </p>
+        <p>숫자가 빠르게 오르다 목표값에 가까워지면 느려져요.</p>
         <Transition motion="count" />
       </section>
       <section>
         <h2 id="navigation">자리별 전환</h2>
-        <p>
-          달러로 표시한 매출을 바꿔 보세요. 바뀐 자리만 왼쪽부터 차례로 멈춰요.
-        </p>
+        <p>바뀌는 자리만 왼쪽부터 차례로 멈춰요.</p>
         <Transition motion="slot" />
       </section>
     </>
@@ -238,26 +230,16 @@ export function KPIExamples() {
     <>
       <section>
         <h2 id="example">기간 비교</h2>
-        <p>
-          주간과 월간을 번갈아 눌러 방문자 수가 이전 기간보다 얼마나 달라졌는지
-          확인해요.
-        </p>
         <Comparison />
       </section>
       <section>
         <h2 id="usage">증감 기준</h2>
-        <p>
-          대기 시간이 4분에서 6분으로 늘면 2분 증가해요. 반대로 줄어들면 같은
-          2분이라도 개선된 결과예요.
-        </p>
+        <p>대기 시간은 짧아질수록 좋은 지표라서 감소를 개선으로 표시해요.</p>
         <Comparison waiting />
       </section>
       <section>
         <h2 id="navigation">지표 묶음</h2>
-        <p>
-          오전과 오후의 상담 현황을 어제와 비교해요. 어제 미처리 문의가 0건이라
-          늘어난 건수를 그대로 보여줘요.
-        </p>
+        <p>이전 값이 0이면 증감률 대신 늘어난 건수를 보여줘요.</p>
         <Metrics />
       </section>
     </>

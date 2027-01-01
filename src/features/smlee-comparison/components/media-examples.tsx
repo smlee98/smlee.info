@@ -31,9 +31,7 @@ export function SpeechInputExamples() {
     <>
       <section>
         <h2 id="example">음성 메모</h2>
-        <p>
-          6초짜리 샘플을 중간에 멈추면 그때까지 녹음한 부분만 들을 수 있어요.
-        </p>
+        <p>중간에 멈추면 그때까지 녹음한 부분만 들을 수 있어요.</p>
         <Specimen source={source("SpeechInput", 'mode="demo"')}>
           <SpeechInput mode="demo" />
         </Specimen>
@@ -66,8 +64,8 @@ export function AudioPlayerExamples() {
       <section>
         <h2 id="example">재생과 탐색</h2>
         <p>
-          24초 동안 이어지는 빗소리를 들어 보세요. 파형을 누르거나 끌면 원하는
-          지점으로 이동해요. 방향키로는 1초씩 옮길 수 있어요.
+          파형을 누르거나 끌면 원하는 지점으로 이동해요. 방향키로는 1초씩
+          옮겨요.
         </p>
         <Specimen source={source("AudioPlayer", 'title="창가의 빗소리"')}>
           <AudioPlayer title="창가의 빗소리" />
@@ -75,20 +73,14 @@ export function AudioPlayerExamples() {
       </section>
       <section>
         <h2 id="usage">재생 속도</h2>
-        <p>
-          재생 중에도 속도를 바꿀 수 있어요. 2배속을 선택하면 24초 분량을 12초
-          만에 들을 수 있어요.
-        </p>
+        <p>재생 중에도 속도를 바꿀 수 있어요.</p>
         <Specimen source={source("AudioPlayer", 'title="창가의 빗소리" speed')}>
           <AudioPlayer title="창가의 빗소리" speed />
         </Specimen>
       </section>
       <section>
         <h2 id="navigation">내 오디오 듣기</h2>
-        <p>
-          기기에서 오디오 파일을 선택해 보세요. 브라우저가 지원하는 형식의
-          파일을 이 화면에서 바로 재생해요.
-        </p>
+        <p>브라우저에서 지원하는 오디오 파일을 이 화면에서 바로 재생해요.</p>
         <Specimen source={source("AudioPlayer", "filePicker")}>
           <AudioPlayer filePicker />
         </Specimen>

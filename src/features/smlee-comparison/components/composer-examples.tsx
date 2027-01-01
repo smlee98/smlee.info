@@ -11,21 +11,13 @@ const prompt = { suggestion: "전시 관람 순서를 알려 주세요." }
 const attachment = { initialText: "이 문서를 요약해 주세요." }
 const reply = { initialText: "전시 소개를 써 주세요.", chooseMode: true }
 
-function sendMessage(
-  { text, files, mode }: { text: string; files: File[]; mode: string },
-  signal: AbortSignal
-) {
+function sendMessage({ mode }: { mode: string }, signal: AbortSignal) {
   return new Promise<string>((resolve) => {
     const timer = window.setTimeout(() => {
-      const summary = files.length
-        ? "첨부 파일 " + files.length + "개"
-        : "메시지 " + text.length + "자"
       resolve(
-        summary +
-          "를 확인했어요. " +
-          (mode === "자세히"
-            ? "배경과 예시를 함께 정리할게요."
-            : "핵심만 정리할게요.")
+        mode === "자세히"
+          ? "배경과 예시를 함께 정리할게요."
+          : "핵심만 정리할게요."
       )
     }, 2500)
     signal.addEventListener("abort", () => window.clearTimeout(timer), {
@@ -50,7 +42,7 @@ export function Example() {
     <PreviewSurface>
       <PromptInput
         {...settings}
-        onSend={async ({text, files, mode}, signal) => {
+        onSend={async ({mode}, signal) => {
           await new Promise<void>(resolve => {
             const timer = window.setTimeout(resolve, 2500)
             signal.addEventListener("abort", () => {
@@ -58,8 +50,7 @@ export function Example() {
               resolve()
             }, {once: true})
           })
-          const summary = files.length ? "첨부 파일 " + files.length + "개" : "메시지 " + text.length + "자"
-          return summary + "를 확인했어요. " + (mode === "자세히" ? "배경과 예시를 함께 정리할게요." : "핵심만 정리할게요.")
+          return mode === "자세히" ? "배경과 예시를 함께 정리할게요." : "핵심만 정리할게요."
         }}
       />
     </PreviewSurface>
@@ -84,9 +75,8 @@ export function PromptInputExamples() {
       <section>
         <h2 id="example">메시지 작성</h2>
         <p>
-          제안 문구를 눌러 초안을 채워 보세요. Enter로 보내고 Shift와 Enter를
-          함께 눌러 줄을 바꿔요. 예시에서 작성한 내용과 파일은 외부로 전송되지
-          않아요.
+          제안 문구를 눌러 초안을 채워 보세요. 작성한 내용과 파일은 외부로
+          전송되지 않아요.
         </p>
         <PromptExample settings={prompt} />
       </section>
@@ -100,8 +90,7 @@ export function PromptInputExamples() {
       <section>
         <h2 id="navigation">응답 중지</h2>
         <p>
-          답변 방식을 고르고 메시지를 보내 보세요. 네모 버튼을 눌러 응답을
-          중지하면 메시지를 수정하거나 첨부 파일을 바꿀 수 있어요.
+          네모 버튼으로 응답을 중지하면 메시지와 첨부 파일을 바꿀 수 있어요.
         </p>
         <PromptExample settings={reply} />
       </section>
@@ -219,18 +208,12 @@ export function AgentProgressExamples() {
     <>
       <section>
         <h2 id="example">작업 단계</h2>
-        <p>
-          단계 이름을 누르면 세부 내용을 볼 수 있어요. 다음 단계로 넘어가거나
-          작업을 중지해 보세요.
-        </p>
+        <p>단계 이름을 누르면 세부 내용을 볼 수 있어요.</p>
         <PlanExample plan={reading} />
       </section>
       <section>
         <h2 id="usage">실행 승인</h2>
-        <p>
-          일정을 공유할 사람과 시간을 확인하고 승인하거나 거절해요. 예시에서는
-          실제로 일정을 공유하지 않아요.
-        </p>
+        <p>예시에서 승인해도 실제 일정은 공유되지 않아요.</p>
         <PlanExample plan={schedule} />
       </section>
       <section>

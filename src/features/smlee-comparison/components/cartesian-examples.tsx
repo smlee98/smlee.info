@@ -12,10 +12,6 @@ const weekly = [
   { label: "방문", values: [18, 24, 22, 26, 32, 34, 40] },
   { label: "신청", values: [8, 12, 16, 15, 17, 22, 26] },
 ]
-const visits = [
-  { label: "방문", values: [18, 24, null, 0, 30] },
-  { label: "신청", values: [8, 12, 16, 0, 20] },
-]
 const sources = [
   { label: "검색", values: [20, 32, 26, 42, 48] },
   { label: "추천", values: [10, 16, 22, 16, 25] },
@@ -132,20 +128,25 @@ function Traffic() {
 }
 
 function Daily() {
-  const [choice, setChoice] = useState("전체 기록")
-  const complete = choice === "전체 기록"
+  const [choice, setChoice] = useState("0건")
   const props = {
     label: "일별 방문과 신청",
-    labels: complete ? allDays : days,
-    series: complete ? weekly : visits,
+    labels: allDays,
+    series: [
+      {
+        label: "방문",
+        values: [18, 24, choice === "0건" ? 0 : null, 0, 32, 34, 40],
+      },
+      weekly[1],
+    ],
   }
   return (
     <Specimen
       source={code("LineChart", props)}
       tools={
         <Options
-          label="기록 범위"
-          choices={["전체 기록", "누락 포함"]}
+          label="수요일 방문 기록"
+          choices={["0건", "기록 없음"]}
           value={choice}
           onChange={setChoice}
         />
@@ -168,17 +169,14 @@ export function LineChartExamples() {
       <section>
         <h2 id="example">일별 추이</h2>
         <p>
-          누락 포함을 선택해 보세요. 방문 기록이 없는 수요일에는 선이 끊기고,
-          0건인 목요일에는 점이 찍혀요.
+          수요일 방문 기록을 ‘0건’에서 ‘기록 없음’으로 바꿔 보세요. 수요일에는
+          선이 끊기고, 0건인 목요일에는 점이 남아요.
         </p>
         <Daily />
       </section>
       <section>
         <h2 id="usage">영역과 누적</h2>
-        <p>
-          검색과 추천에서 유입된 건수를 비교해 보세요. 누적을 선택하면 두 경로의
-          합계가 위쪽 선에 표시돼요.
-        </p>
+        <p>누적을 선택하면 위쪽 선이 검색과 추천을 합한 건수를 나타내요.</p>
         <Traffic />
       </section>
       <section>
@@ -242,25 +240,18 @@ export function BarChartExamples() {
     <>
       <section>
         <h2 id="example">가로와 세로</h2>
-        <p>
-          지점별 도서 대출 권수를 비교해 보세요. 막대 방향을 바꿔도 각 지점의
-          대출 권수는 같아요.
-        </p>
+        <p>지점별 도서 대출 권수를 비교해요.</p>
         <Books />
       </section>
       <section>
         <h2 id="usage">재고 변화</h2>
-        <p>
-          성수는 3권 줄었고 연남은 그대로예요. 재고 기록이 없는 가산은 숫자 대신
-          가로선으로 표시해요.
-        </p>
+        <p>변화가 없으면 0, 기록이 없으면 가로선으로 표시해요.</p>
         <Specimen source={code("BarChart", changes)}>
           <BarChart {...changes} />
         </Specimen>
       </section>
       <section>
         <h2 id="navigation">항목 정렬</h2>
-        <p>높은 순을 선택하면 대출이 가장 많았던 연남 지점이 맨 앞에 보여요.</p>
         <Books sort />
       </section>
     </>

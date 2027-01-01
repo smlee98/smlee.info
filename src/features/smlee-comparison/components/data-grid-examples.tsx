@@ -86,10 +86,7 @@ export function DataGridExamples() {
     <>
       <section>
         <h2 id="example">셀 편집</h2>
-        <p>
-          카메라를 눌러 장비명을 바꾸고 Enter로 저장해 보세요. 상태는 그대로
-          유지돼요.
-        </p>
+        <p>‘카메라’를 눌러 장비명을 바꾸고 Enter로 저장해 보세요.</p>
         <EquipmentGrid />
       </section>
       <section>

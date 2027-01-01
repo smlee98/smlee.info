@@ -57,6 +57,7 @@ const endOffset = 0.001
 
 function Playback({
   title,
+  filePicker,
   source,
   duration,
   peaks,
@@ -253,7 +254,9 @@ function Playback({
             setReady(false)
             setPlaying(false)
             setError(
-              "이 파일은 재생할 수 없어요. 다른 오디오 파일을 선택해 주세요."
+              filePicker
+                ? "이 파일은 재생할 수 없어요."
+                : "오디오를 재생할 수 없어요. 다시 시도해 주세요."
             )
           }}
         />
@@ -268,7 +271,15 @@ function LocalAudio() {
   const [version, setVersion] = React.useState(0)
   return (
     <div className={styles.local}>
-      {file && <Playback key={version} title={file.name} source={file} speed />}
+      {file && (
+        <Playback
+          key={version}
+          title={file.name}
+          source={file}
+          speed
+          filePicker
+        />
+      )}
       <input
         ref={input}
         type="file"

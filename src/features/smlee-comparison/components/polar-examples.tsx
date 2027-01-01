@@ -68,29 +68,21 @@ export function PieChartExamples() {
     <>
       <section>
         <h2 id="example">구성 비율</h2>
-        <p>
-          가입자 200명 중 개인 요금제를 쓰는 사람은 114명이에요. 오른쪽에서
-          요금제별 비율을 확인해요.
-        </p>
+        <p>가입자 200명의 요금제별 비율이에요.</p>
         <Specimen source={source("PieChart", signup)}>
           <PieChart {...signup} />
         </Specimen>
       </section>
       <section>
         <h2 id="usage">조각 선택</h2>
-        <p>
-          ‘대화’를 선택해 보세요. 전체 200건 중 26건이 대화를 통해 들어왔어요.
-        </p>
+        <p>조각을 누르면 해당 경로로 들어온 건수가 가운데 표시돼요.</p>
         <Specimen source={source("PieChart", visits)}>
           <PieChart {...visits} />
         </Specimen>
       </section>
       <section>
         <h2 id="navigation">목표 달성률</h2>
-        <p>
-          재구매 실적은 목표 50건 중 29건이에요. 항목을 눌러 달성률과 실제
-          건수를 함께 확인해요.
-        </p>
+        <p>항목을 누르면 목표와 실적을 건수로 비교할 수 있어요.</p>
         <Specimen source={source("PieChart", conversion)}>
           <PieChart {...conversion} />
         </Specimen>
@@ -140,30 +132,21 @@ export function RadarChartExamples() {
     <>
       <section>
         <h2 id="example">항목별 점수</h2>
-        <p>
-          다섯 항목을 5점 만점으로 평가했어요. 꼭짓점이나 항목 이름을 눌러
-          점수를 확인해요.
-        </p>
+        <p>꼭짓점이나 항목 이름을 누르면 점수가 보여요.</p>
         <Specimen source={source("RadarChart", ratings)}>
           <RadarChart {...ratings} />
         </Specimen>
       </section>
       <section>
         <h2 id="usage">개편 전후 비교</h2>
-        <p>
-          디자인 점수는 2점에서 5점으로 올랐어요. 실선은 개편 후, 점선은 개편 전
-          점수예요.
-        </p>
+        <p>개편 후 디자인 점수가 2점에서 5점으로 올랐어요.</p>
         <Specimen source={source("RadarChart", comparison)}>
           <RadarChart {...comparison} />
         </Specimen>
       </section>
       <section>
         <h2 id="navigation">평가 기준</h2>
-        <p>
-          목표 점수를 바꿔 보세요. 점선 안쪽에 있는 항목은 목표에 미치지
-          못했어요.
-        </p>
+        <p>점선 안쪽에 있는 항목은 목표에 미치지 못했어요.</p>
         <TargetComparison />
       </section>
     </>

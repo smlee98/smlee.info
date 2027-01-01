@@ -237,10 +237,7 @@ export function TableExamples() {
       </section>
       <section>
         <h2 id="usage">행 선택과 합계</h2>
-        <p>
-          책 두 권을 고르고 날짜나 금액 순서를 바꿔 보세요. 선택한 책과 합계는
-          그대로예요.
-        </p>
+        <p>정렬 순서를 바꿔도 선택한 책과 합계는 유지돼요.</p>
         <Specimen source={exampleCode("select")}>
           <PurchaseTable
             rows={purchases}
@@ -251,9 +248,7 @@ export function TableExamples() {
       </section>
       <section>
         <h2 id="navigation">기간별 내역</h2>
-        <p>
-          조회 기간을 11월로 바꾸면 한 권만 보여요. 10월에는 구매 내역이 없어요.
-        </p>
+        <p>구매 내역이 없는 달을 보려면 10월을 선택해 보세요.</p>
         <Specimen source={exampleCode("period")}>
           <PeriodTable rows={purchases} initialMonth="2026-12" />
         </Specimen>

@@ -38,7 +38,7 @@ describe("Line Chart", () => {
         series: [{ label: "방문", values: [18, 24, null, 0, 30] }],
       })
     )
-    expect(html).toContain('aria-label="수, 방문 값 없음"')
+    expect(html).toContain('aria-label="수, 방문 기록 없음"')
     expect(html).toContain('aria-label="목, 방문 0건"')
     const lines = html.match(/<path\b[^>]*fill="none"[^>]*>/g) ?? []
     expect(lines).toHaveLength(2)
@@ -51,12 +51,15 @@ describe("Line Chart", () => {
         labels: ["월", "화"],
         series: [
           { label: "검색", values: [20, 32] },
-          { label: "추천", values: [10, 16] },
+          { label: "추천", values: [null, 16] },
         ],
         mode: "stack",
       })
     )
     expect(html).toContain('aria-label="화, 검색 32건, 추천 16건, 합계 48건"')
+    expect(html).toContain(
+      'aria-label="월, 검색 20건, 추천 기록 없음, 합계 기록 없음"'
+    )
   })
 })
 

@@ -41,11 +41,16 @@ export function ChartContainer({
   )
 }
 
-type ChartValue = { dataKey: string; value: number | null; unit?: string }
+type ChartValue = {
+  dataKey: string
+  value: number | null
+  unit?: string
+  missingLabel?: string
+}
 
-function format({ value, unit = "" }: ChartValue) {
+function format({ value, unit = "", missingLabel = "값 없음" }: ChartValue) {
   return value == null || !Number.isFinite(value)
-    ? "값 없음"
+    ? missingLabel
     : value.toLocaleString("ko-KR") + unit
 }
 
@@ -360,11 +365,13 @@ export function LineChart({
     const entries = series.map((s, j) => ({
       dataKey: "series" + j,
       value: s.values[i] ?? null,
+      missingLabel: "기록 없음",
       unit,
     }))
     if (mode === "stack")
       entries.push({
         dataKey: "total",
+        missingLabel: "기록 없음",
         value: entries.every((entry) => entry.value != null)
           ? entries.reduce((sum, entry) => sum + (entry.value ?? 0), 0)
           : null,

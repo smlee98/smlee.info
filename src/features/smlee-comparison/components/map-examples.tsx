@@ -60,26 +60,17 @@ export function MapExamples() {
     <>
       <section>
         <h2 id="example">지도에서 찾기</h2>
-        <p>
-          호수공원 지도에서 도서관이나 카페를 눌러 보세요. 선택한 장소의 마커와
-          이름이 파란색으로 바뀌어요.
-        </p>
+        <p>호수공원에서 가고 싶은 장소를 골라 보세요.</p>
         <ExampleMap />
       </section>
       <section>
         <h2 id="usage">장소 목록</h2>
-        <p>
-          목록에서 다리를 고르면 지도에서도 같은 장소가 표시돼요. 지도에서 다른
-          장소를 골라도 목록이 함께 바뀌어요.
-        </p>
+        <p>지도와 목록 중 어디에서 골라도 같은 장소가 선택돼요.</p>
         <ExampleMap showList />
       </section>
       <section>
         <h2 id="navigation">지역별 장소</h2>
-        <p>
-          강변공원에서 쉼터와 정원을 찾아보세요. 숲길공원에는 아직 등록된 장소가
-          없어요.
-        </p>
+        <p>등록된 장소가 없는 예시는 숲길공원에서 확인할 수 있어요.</p>
         <ExampleMap multiple showList />
       </section>
     </>
