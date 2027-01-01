@@ -35,8 +35,11 @@
   list-style: none;
 }
 .trigger {
+  --step-inset: 8px;
   display: grid;
-  width: 100%;
+  width: calc(100% + 2 * var(--step-inset));
+  margin-inline: calc(-1 * var(--step-inset));
+  padding-inline: var(--step-inset);
   grid-template-columns: 16px minmax(0, 1fr) 16px;
   align-items: center;
   gap: 8px;
@@ -48,9 +51,9 @@
   text-align: left;
   cursor: pointer;
 }
-.trigger:focus-visible {
+.steps .trigger:focus-visible {
   outline: 2px solid var(--ink);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 .trigger:hover:enabled {
   background: var(--soft);
@@ -83,7 +86,7 @@
   transform: rotate(180deg);
 }
 .detail {
-  padding: 0 12px 10px 24px;
+  padding: 4px 12px 6px 24px;
   font-size: 0.875rem;
   font-weight: 450;
   color: var(--muted);
