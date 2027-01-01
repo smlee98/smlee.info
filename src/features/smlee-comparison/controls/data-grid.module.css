@@ -1,0 +1,129 @@
+.grid {
+  width: min(100%, 460px);
+  min-width: 0;
+  font-family: var(--font-wanted-sans), sans-serif;
+}
+
+.viewport.viewport {
+  scroll-padding-inline-start: 54px;
+}
+
+.table.table {
+  --name-width: 50%;
+  table-layout: fixed;
+}
+
+.table:has([data-column="selection"]) {
+  --name-width: max(44%, 8rem);
+  min-width: calc(var(--name-width) + 7.5rem + 48px);
+}
+
+.table [data-column="name"] {
+  width: var(--name-width);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.table [data-column="selection"] {
+  width: 48px;
+  padding: 0;
+  text-align: center;
+}
+
+.table [data-column="selection"] button {
+  vertical-align: middle;
+}
+
+.table tr > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.table td {
+  scroll-margin-block: 92px;
+}
+
+.table td[aria-readonly="false"] {
+  cursor: text;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-block: 8px;
+}
+
+.name > svg {
+  color: var(--muted);
+  flex: none;
+}
+
+.table td[data-active]:not([data-column="selection"]) {
+  background: color-mix(in srgb, var(--primary) 12%, var(--paper));
+  box-shadow: inset 0 0 0 2px var(--guide-link);
+}
+
+.table td[data-active]:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--ink);
+  outline: none;
+}
+
+.table td[data-active][data-editing] {
+  padding: 4px;
+  box-shadow: none;
+}
+
+.table .input {
+  font-size: inherit;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 8px;
+  border-radius: 7px;
+}
+
+.table .input:focus {
+  box-shadow: none;
+}
+
+.error {
+  display: block;
+  padding: 6px 4px;
+  color: var(--danger-text);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+@container (max-width: 22.5rem) {
+  .table.table {
+    --name-width: min(50cqi, 9rem);
+    font-size: min(0.9375rem, 7cqi);
+  }
+
+  .table.table:has([data-column="selection"]) {
+    --name-width: min(46cqi, 9rem);
+    min-width: calc(var(--name-width) + 48px + min(52cqi, 7.5rem));
+  }
+
+  .table th {
+    font-size: min(0.875rem, 7cqi);
+  }
+
+  .table [data-slot="badge"] {
+    font-size: min(0.8125rem, 6cqi);
+  }
+
+  .name > svg {
+    width: min(15px, 6cqi);
+  }
+}
+
+@media (forced-colors: active) {
+  .table td[data-active] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
