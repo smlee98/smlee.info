@@ -98,10 +98,15 @@
 .snippet pre {
   grid-column: 1 / -1;
   white-space: pre-wrap;
+  word-break: normal;
   overflow-wrap: anywhere;
   font-size: 0.875rem;
   line-height: 1.7;
-  font-family: inherit;
+  font-family: var(--font-monoplex-kr), ui-monospace, monospace;
+}
+
+.snippet pre code {
+  font-weight: 500;
 }
 
 .notice {

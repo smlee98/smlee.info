@@ -102,7 +102,7 @@ export function Specimen({
             onClick={() => setExpanded(!expanded)}
           >
             <CodeXml size={17} aria-hidden />
-            코드 보기
+            {expanded ? "코드 접기" : "코드 보기"}
             <ChevronDown size={15} aria-hidden />
           </button>
         </div>
