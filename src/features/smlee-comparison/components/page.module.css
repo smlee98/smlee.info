@@ -90,7 +90,7 @@
   min-height: max(var(--preview-min, 120px), var(--card-width) * 0.5625);
   padding: 18px;
   border-radius: 12px;
-  background: light-dark(#edf0f4, #2f3742);
+  background: var(--soft);
 }
 
 .preview::after {
@@ -203,10 +203,6 @@
 .preview [data-slot="drop-zone"],
 .preview [data-slot="drop-zone"] > div:first-of-type {
   height: 100%;
-}
-
-.preview [data-slot="slider"][data-sample] {
-  --track: var(--control-track);
 }
 
 .cards > li > a {

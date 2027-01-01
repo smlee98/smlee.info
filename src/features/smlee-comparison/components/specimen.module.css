@@ -13,23 +13,6 @@
   justify-self: center;
 }
 
-.surface [data-slot="switch"][data-sample] {
-  --fill: var(--control-track);
-}
-
-.surface [data-slot="slider"][data-sample] {
-  --track: var(--control-track);
-}
-
-@media (prefers-contrast: more) {
-  .surface [data-slot="switch"][data-sample] {
-    --fill: var(--rail);
-  }
-  .surface [data-slot="slider"][data-sample] {
-    --track: var(--rail);
-  }
-}
-
 .frame {
   min-width: 0;
   border: 1px solid var(--rail);

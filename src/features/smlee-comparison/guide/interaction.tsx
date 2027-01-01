@@ -303,7 +303,7 @@ function Selection({
           <span aria-hidden="true">{value}%</span>
         </div>
       )}
-      <div className={styles.period}>
+      <div className={`${styles.period} ${common.segment}`}>
         <span>알림 요약 기간</span>
         <Segment
           label="알림 요약 기간"

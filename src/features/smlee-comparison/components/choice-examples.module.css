@@ -49,8 +49,7 @@
 }
 
 .segment {
-  --soft: var(--control-track);
-  --muted: light-dark(#495363, #ced4dd);
+  composes: segment from "../guide/article.module.css";
 }
 
 .results {

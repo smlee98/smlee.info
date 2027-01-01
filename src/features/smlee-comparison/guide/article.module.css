@@ -38,6 +38,29 @@
   color: var(--ink);
 }
 
+.article [data-slot="switch"][data-sample] {
+  --fill: var(--control-track);
+}
+
+.article [data-slot="slider"][data-sample] {
+  --track: var(--control-track);
+}
+
+@media (prefers-contrast: more) {
+  .article [data-slot="switch"][data-sample] {
+    --fill: var(--rail);
+  }
+
+  .article [data-slot="slider"][data-sample] {
+    --track: var(--rail);
+  }
+}
+
+.segment {
+  --soft: var(--control-track);
+  --muted: light-dark(#495363, #ced4dd);
+}
+
 .options {
   display: flex;
   align-items: center;
