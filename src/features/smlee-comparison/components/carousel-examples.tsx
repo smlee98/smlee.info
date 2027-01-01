@@ -114,26 +114,16 @@ export function CarouselExamples() {
     <>
       <section>
         <h2 id="example">풍경 넘기기</h2>
-        <p>
-          풍경을 좌우로 밀거나 화살표를 눌러 보세요. 처음과 마지막 장면에서는
-          한쪽 화살표가 비활성화돼요.
-        </p>
+        <p>화면을 좌우로 밀어도 장면이 바뀌어요.</p>
         <Example mode="landscape" />
       </section>
       <section>
         <h2 id="usage">미리보기로 이동</h2>
-        <p>
-          작은 그림을 눌러 원하는 장면으로 이동해요. 현재 그림 아래에 파란 선이
-          표시돼요.
-        </p>
+        <p>작은 그림을 누르면 해당 장면으로 바로 이동해요.</p>
         <Example mode="thumbnail" />
       </section>
       <section>
         <h2 id="navigation">글로 읽기</h2>
-        <p>
-          여행 기록을 한 장씩 읽어요. 이전과 다음 버튼 사이에서 현재 순서를
-          확인해요.
-        </p>
         <Example mode="text" />
       </section>
     </>

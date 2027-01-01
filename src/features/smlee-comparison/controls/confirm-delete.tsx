@@ -23,7 +23,7 @@ export function ConfirmDelete({
 }: {
   children: ReactElement
   title: string
-  description: string
+  description?: string
   onConfirm: () => void
   actionLabel?: string
 }) {
@@ -40,7 +40,9 @@ export function ConfirmDelete({
         }}
       >
         <AlertDialogTitle>{title}</AlertDialogTitle>
-        <AlertDialogDescription>{description}</AlertDialogDescription>
+        <AlertDialogDescription className={description ? undefined : "sr-only"}>
+          {description ?? "취소하면 변경하지 않아요."}
+        </AlertDialogDescription>
         <AlertDialogFooter>
           <AlertDialogCancel>
             <Button type="button" variant="weak" color="dark">

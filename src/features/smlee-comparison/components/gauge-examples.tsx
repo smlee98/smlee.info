@@ -88,26 +88,16 @@ export function ProgressBarExamples() {
     <>
       <section>
         <h2 id="example">진행률 표시</h2>
-        <p>
-          파일 열 개 중 다섯 개를 보냈어요. 다음 파일을 보낼 때마다 진행률이
-          10%씩 올라가요.
-        </p>
+        <p>파일 10개를 하나씩 전송해요.</p>
         <ProgressExample mode="step" />
       </section>
       <section>
         <h2 id="usage">끝을 알 수 없는 작업</h2>
-        <p>
-          확인할 파일 수를 모를 때는 막대가 오가며 작업 중임을 알려요. 확인이
-          끝나면 100%로 표시해요.
-        </p>
+        <p>전체 파일 수를 모르면 백분율 대신 움직이는 막대를 써요.</p>
         <ProgressExample mode="unknown" />
       </section>
       <section>
         <h2 id="navigation">완료와 다시 시작</h2>
-        <p>
-          마지막 사진을 내보내면 막대가 가득 차요. 다시 시작하면 처음부터
-          진행해요.
-        </p>
         <ProgressExample mode="finish" />
       </section>
     </>
@@ -126,13 +116,7 @@ function MeterExample({ mode }: { mode: keyof typeof meters }) {
   const over = value > max
   const budget = mode === "budget"
   const reset = value >= max + step
-  const hint = over
-    ? "초과"
-    : value === max
-      ? "남음 · 한도 도달"
-      : value >= max * 0.8
-        ? "남음 · 한도 임박"
-        : "남음"
+  const hint = over ? "초과" : value >= max * 0.8 ? "남음 · 한도 임박" : "남음"
   const meter = (
     <div className={styles.meter}>
       <div className={styles.row}>
@@ -148,8 +132,9 @@ function MeterExample({ mode }: { mode: keyof typeof meters }) {
       )}
       <div className={styles.row}>
         <span role="status">
-          {Math.abs(max - value)}
-          {unit} {hint}
+          {value === max
+            ? "한도 도달"
+            : Math.abs(max - value) + unit + " " + hint}
         </span>
         <Button
           type="button"
@@ -182,7 +167,7 @@ export function Usage() {
   const step = ${step}
   const reset = value >= max + step
   const budget = ${budget}
-  const hint = value > max ? "초과" : value === max ? "남음 · 한도 도달" : value >= max * 0.8 ? "남음 · 한도 임박" : "남음"
+  const hint = value > max ? "초과" : value >= max * 0.8 ? "남음 · 한도 임박" : "남음"
   return (
     <PreviewSurface>
       <div className={styles.meter}>
@@ -193,7 +178,7 @@ export function Usage() {
         <Meter aria-label="${title}" value={value} max={max} unit="${unit}" />
         ${mode === "limit" ? "<span className={styles.limit}>주의 기준 16GB (80%)</span>" : ""}
         <div className={styles.row}>
-          <span role="status">{Math.abs(max - value)}${unit} {hint}</span>
+          <span role="status">{value === max ? "한도 도달" : Math.abs(max - value) + "${unit} " + hint}</span>
           <Button type="button" variant="weak" size="sm" direction="1" onClick={() => setValue(budget ? (value > max ? max : ${initial}) : reset ? ${initial} : value + step)}>
             {budget ? (value > max ? "5만 원 줄이기" : "다시 초과하기") : reset ? "초기화" : "+" + step + "${unit}"}
           </Button>
@@ -222,26 +207,15 @@ export function MeterExamples() {
     <>
       <section>
         <h2 id="example">사용량과 남은 용량</h2>
-        <p>
-          저장 공간을 10GB씩 채워 보세요. 전체 용량에서 사용량을 뺀 값이 막대
-          아래에 표시돼요.
-        </p>
         <MeterExample mode="space" />
       </section>
       <section>
         <h2 id="usage">기준에 따른 구간</h2>
-        <p>
-          표시선은 한도의 80%예요. 이 지점부터 노란색 막대와 ‘한도 임박’ 문구를
-          함께 보여줘요.
-        </p>
+        <p>주의 구간은 색과 문구로 함께 알려요.</p>
         <MeterExample mode="limit" />
       </section>
       <section>
         <h2 id="navigation">한도를 넘었을 때</h2>
-        <p>
-          예산을 5만 원 넘었어요. 지출을 줄이면 초과 금액이 사라지고 한도에
-          도달한 상태로 바뀌어요.
-        </p>
         <MeterExample mode="budget" />
       </section>
     </>

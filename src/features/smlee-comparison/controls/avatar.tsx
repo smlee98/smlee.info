@@ -76,10 +76,12 @@ function Portrait({
   name,
   src,
   size,
+  "aria-hidden": hidden,
   onLoadingStatusChange,
   className,
 }: {
   className?: string
+  "aria-hidden"?: boolean
   name: string
   src?: string
   size?: "default" | "sm" | "lg"
@@ -88,7 +90,13 @@ function Portrait({
   >["onLoadingStatusChange"]
 }) {
   return (
-    <Avatar className={className} size={size} role="img" aria-label={name}>
+    <Avatar
+      className={className}
+      size={size}
+      role="img"
+      aria-label={name}
+      aria-hidden={hidden}
+    >
       {src && (
         <AvatarImage
           src={src}

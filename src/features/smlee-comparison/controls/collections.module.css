@@ -295,6 +295,14 @@ button.heading {
     background: color-mix(in srgb, var(--ink) 5%, transparent);
   }
 }
+@container (max-width: calc(5.5rem + 70px)) {
+  .list[data-compact="true"] .item label {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding-block: 7px;
+  }
+}
 @container (max-width: 17rem) {
   .list:not([data-compact="true"]) .item label {
     flex-direction: column;

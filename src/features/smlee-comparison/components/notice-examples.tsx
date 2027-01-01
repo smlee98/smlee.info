@@ -190,7 +190,7 @@ function UndoExample() {
           ) : (
             <ConfirmDelete
               title="‘디자인 기준’ 북마크를 삭제할까요?"
-              description="북마크 목록에서 ‘디자인 기준’이 사라져요."
+              description="삭제해도 6초 안에 실행 취소할 수 있어요."
               onConfirm={remove}
             >
               <Button ref={action} type="button" variant="weak" color="dark" size="sm">
@@ -225,7 +225,7 @@ import { ConfirmDelete } from "${path}/controls/confirm-delete"`
           ) : (
             <ConfirmDelete
               title="‘디자인 기준’ 북마크를 삭제할까요?"
-              description="북마크 목록에서 ‘디자인 기준’이 사라져요."
+              description="삭제해도 6초 안에 실행 취소할 수 있어요."
               onConfirm={remove}
             >
               <Button
@@ -389,9 +389,7 @@ function RecoveryExample() {
       <div className={styles.stage}>
         <Alert variant={changed ? "success" : "danger"}>
           <AlertTitle>{changed ? "예약 완료" : "오전 10시 예약 마감"}</AlertTitle>
-          <AlertDescription>
-            {changed ? "오전 11시에 방문해 주세요." : "오전 11시는 예약할 수 있어요."}
-          </AlertDescription>
+          {changed && <AlertDescription>오전 11시에 방문해 주세요.</AlertDescription>}
           <AlertAction>
             <Button type="button" variant="weak" color="dark" size="sm" onClick={() => setChanged(!changed)}>
               {changed ? "예약 취소" : "11시 예약"}
@@ -409,11 +407,9 @@ function RecoveryExample() {
           <AlertTitle>
             {changed ? "예약 완료" : "오전 10시 예약 마감"}
           </AlertTitle>
-          <AlertDescription>
-            {changed
-              ? "오전 11시에 방문해 주세요."
-              : "오전 11시는 예약할 수 있어요."}
-          </AlertDescription>
+          {changed && (
+            <AlertDescription>오전 11시에 방문해 주세요.</AlertDescription>
+          )}
           <AlertAction>
             <Button
               type="button"
@@ -489,15 +485,11 @@ export function AlertExamples() {
     <>
       <section>
         <h2 id="example">안내와 상태</h2>
-        <p>예약 상황에 따라 제목과 설명이 어떻게 달라지는지 비교해 보세요.</p>
         <ToneExample />
       </section>
       <section>
         <h2 id="usage">Action</h2>
-        <p>
-          바로 할 수 있는 일이 있을 때만 AlertAction에 버튼을 넣어요. 예약이
-          마감되면 다음 시간을 제안해요.
-        </p>
+        <p>바로 할 수 있는 일이 있을 때만 AlertAction에 버튼을 넣어요.</p>
         <RecoveryExample />
       </section>
       <section>

@@ -173,10 +173,7 @@ export function SkeletonExamples() {
       </section>
       <section>
         <h2 id="usage">목록 불러오기</h2>
-        <p>
-          한 번에 불러올 글 수를 알면 같은 수의 자리를 남겨요. 세 글을 불러와
-          목록의 높이를 비교해 보세요.
-        </p>
+        <p>한 번에 불러올 글 수만큼 자리를 미리 비워 둬요.</p>
         <Articles titles={["강변 산책", "노을 아래", "숲길의 아침"]} />
       </section>
       <section>
@@ -315,9 +312,7 @@ function SearchResults({
               <Search size={22} aria-hidden />
             </EmptyMedia>
             <EmptyTitle role="status">검색 결과가 없어요</EmptyTitle>
-            <EmptyDescription>
-              다른 제목으로 찾거나 검색어를 지워 보세요.
-            </EmptyDescription>
+            <EmptyDescription>다른 제목으로 찾아보세요.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button
@@ -363,7 +358,7 @@ function SearchResults({ value, onChange }: { value: string; onChange: (next: st
           <EmptyHeader>
             <EmptyMedia variant="icon"><Search size={22} aria-hidden /></EmptyMedia>
             <EmptyTitle role="status">검색 결과가 없어요</EmptyTitle>
-            <EmptyDescription>다른 제목으로 찾거나 검색어를 지워 보세요.</EmptyDescription>
+            <EmptyDescription>다른 제목으로 찾아보세요.</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button type="button" size="sm" variant="weak" onClick={() => {
@@ -487,26 +482,16 @@ export function EmptyStateExamples() {
     <>
       <section>
         <h2 id="example">첫 글 저장하기</h2>
-        <p>
-          저장한 글이 없을 때 이 목록에 무엇을 담을 수 있는지 알려줘요. 첫 글을
-          저장하고 다시 취소해 보세요.
-        </p>
+        <p>처음 비어 있는 목록에는 무엇을 담을 수 있는지 알려줘요.</p>
         <SaveExample />
       </section>
       <section>
         <h2 id="usage">검색 결과가 없을 때</h2>
-        <p>
-          ‘겨울’로 바꿔서 제목을 찾아보세요. 검색어를 지우면 두 글이 다시
-          나타나요.
-        </p>
+        <p>‘겨울’로 검색해 보세요.</p>
         <SearchExample />
       </section>
       <section>
         <h2 id="navigation">조건 해제하기</h2>
-        <p>
-          이번 주에 읽은 글이 없어요. 조건을 해제하면 지난주와 지난달에 읽은
-          글도 볼 수 있어요.
-        </p>
         <FilterExample />
       </section>
     </>

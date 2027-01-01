@@ -23,6 +23,7 @@ function useProgress(target: number | null) {
     const start = last.current
     if (
       target === null ||
+      target === 0 ||
       start === null ||
       target === start ||
       media.matches

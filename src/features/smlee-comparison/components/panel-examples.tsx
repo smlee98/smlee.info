@@ -57,7 +57,7 @@ function ConfirmModal() {
     <Modal>
       <ModalTrigger asChild>
         <Button variant="weak" size="md" type="button">
-          모달 열기
+          저장 결과 보기
         </Button>
       </ModalTrigger>
       <ModalContent>
@@ -87,7 +87,7 @@ const confirmCode = source(
       <Modal>
         <ModalTrigger asChild>
           <Button variant="weak" size="md" type="button">
-            모달 열기
+            저장 결과 보기
           </Button>
         </ModalTrigger>
         <ModalContent>
@@ -265,9 +265,9 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
-            <AlertDialogTitle>{removed ? "초안을 복원할까요?" : "초안을 삭제할까요?"}</AlertDialogTitle>
+            <AlertDialogTitle>{removed ? "초안을 복원할까요?" : "‘봄의 기록’을 삭제할까요?"}</AlertDialogTitle>
             <AlertDialogDescription>
-              {removed ? "‘봄의 기록’을 초안 목록에 다시 넣어요." : "‘봄의 기록’을 초안 목록에서 지워요."}
+              {removed ? "‘봄의 기록’을 초안 목록에 다시 넣어요." : "삭제한 초안은 다시 복원할 수 있어요."}
             </AlertDialogDescription>
             <AlertDialogFooter>
               <AlertDialogCancel>
@@ -303,12 +303,12 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogTitle>
-              {removed ? "초안을 복원할까요?" : "초안을 삭제할까요?"}
+              {removed ? "초안을 복원할까요?" : "‘봄의 기록’을 삭제할까요?"}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {removed
                 ? "‘봄의 기록’을 초안 목록에 다시 넣어요."
-                : "‘봄의 기록’을 초안 목록에서 지워요."}
+                : "삭제한 초안은 다시 복원할 수 있어요."}
             </AlertDialogDescription>
             <AlertDialogFooter>
               <AlertDialogCancel>
@@ -340,10 +340,7 @@ export function ModalExamples() {
     <>
       <section>
         <h2 id="example">기본 확인</h2>
-        <p>
-          확인이 필요한 내용을 짧게 보여줘요. 닫으면 모달을 연 버튼으로
-          돌아가요.
-        </p>
+        <p>닫으면 모달을 연 버튼으로 초점이 돌아가요.</p>
         <Specimen source={confirmCode}>
           <ConfirmModal />
         </Specimen>
@@ -371,8 +368,8 @@ export function ModalExamples() {
 const sheets = {
   visit: {
     title: "방문 안내",
-    trigger: "시트 열기",
-    description: "도서관 이용 시간을 확인해 주세요.",
+    trigger: "이용 시간 보기",
+    description: undefined,
     rows: [
       ["평일", "오전 9시 – 오후 8시"],
       ["주말", "오전 10시 – 오후 6시"],
@@ -382,7 +379,7 @@ const sheets = {
   rooms: {
     title: "자료실 안내",
     trigger: "자료실 보기",
-    description: "분야별로 책이 있는 층을 확인해요.",
+    description: undefined,
     rows: [
       "문학",
       "예술",
@@ -430,6 +427,7 @@ function SheetExample({ kind }: { kind: Kind }) {
       <SheetContent
         side={side}
         resizable={kind === "rooms"}
+        {...(!description && { "aria-describedby": undefined })}
         onDismiss={() => setOpen(false)}
       >
         <div className={styles.heading}>
@@ -440,7 +438,7 @@ function SheetExample({ kind }: { kind: Kind }) {
             </Button>
           </SheetClose>
         </div>
-        <SheetDescription>{description}</SheetDescription>
+        {description && <SheetDescription>{description}</SheetDescription>}
         <ul className={styles.details} tabIndex={0} aria-label={title}>
           {rows.map(([name, value]) => (
             <li key={name}>
@@ -462,7 +460,7 @@ function sheetCode(kind: Kind) {
     "SheetExample",
     `import { useState } from "react"
 import { ${icon} } from "lucide-react"
-import { Sheet, SheetTrigger, SheetContent, SheetTitle, SheetDescription, SheetClose } from "${base}/controls/sheet"`,
+import { Sheet, SheetTrigger, SheetContent, SheetTitle${description ? ", SheetDescription" : ""}, SheetClose } from "${base}/controls/sheet"`,
     `  const [open, setOpen] = useState(false)
   const rows = [
 ${rows.map((row) => "    " + JSON.stringify(row) + ",").join("\n")}
@@ -475,14 +473,14 @@ ${rows.map((row) => "    " + JSON.stringify(row) + ",").join("\n")}
             <${icon} aria-hidden />${trigger}
           </Button>
         </SheetTrigger>
-        <SheetContent side="${side}" resizable={${kind === "rooms"}} onDismiss={() => setOpen(false)}>
+        <SheetContent side="${side}" resizable={${kind === "rooms"}}${description ? "" : " aria-describedby={undefined}"} onDismiss={() => setOpen(false)}>
           <div className={styles.heading}>
             <SheetTitle>${title}</SheetTitle>
             <SheetClose asChild>
               <Button variant="weak" color="dark" size="sm" type="button">닫기</Button>
             </SheetClose>
           </div>
-          <SheetDescription>${description}</SheetDescription>
+          ${description ? `<SheetDescription>${description}</SheetDescription>` : ""}
           <ul className={styles.details} tabIndex={0} aria-label="${title}">
             {rows.map(([name, value]) => (
               <li key={name}><span>{name}</span><span>{value}</span></li>
@@ -529,7 +527,7 @@ export function SheetExamples() {
     <>
       <section>
         <h2 id="example">하단 시트</h2>
-        <p>방문 시간을 확인한 뒤 손잡이를 아래로 끌거나 닫기 버튼을 눌러요.</p>
+        <p>손잡이를 아래로 끌어도 시트를 닫을 수 있어요.</p>
         <Specimen source={sheetCode("visit")}>
           <SheetExample kind="visit" />
         </Specimen>

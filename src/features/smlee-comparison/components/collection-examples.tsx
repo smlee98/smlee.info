@@ -78,17 +78,12 @@ export function ListViewExamples() {
     <>
       <section>
         <h2 id="example">한 항목 선택</h2>
-        <p>
-          대표곡을 골라 보세요. 제목이 같아도 가수 이름으로 구분할 수 있어요.
-        </p>
+        <p>같은 제목의 곡은 가수 이름으로 구분해요.</p>
         <Tracks />
       </section>
       <section>
         <h2 id="usage">여러 항목 선택</h2>
-        <p>
-          재생목록에 담을 곡을 골라요. 제목이나 체크 표시를 다시 누르면 선택이
-          풀려요.
-        </p>
+        <p>제목이나 체크 표시를 다시 누르면 선택이 풀려요.</p>
         <Tracks multiple />
       </section>
       <section>
@@ -218,24 +213,15 @@ export function TimelineExamples() {
     <>
       <section>
         <h2 id="example">시간 순서</h2>
-        <p>
-          자전거 수리 기록을 접수일부터 읽거나 가장 최근 기록부터 살펴보세요.
-        </p>
         <History />
       </section>
       <section>
         <h2 id="usage">세부 기록</h2>
-        <p>
-          상태 점검을 열면 부품을 교체한 이유가 보여요. 여러 기록을 함께 펼칠 수
-          있어요.
-        </p>
+        <p>여러 기록을 동시에 펼칠 수 있어요.</p>
         <History mode="detail" />
       </section>
       <section>
         <h2 id="navigation">진행 상태</h2>
-        <p>
-          완료한 단계와 진행 중인 작업, 앞으로의 일정을 날짜와 함께 확인해요.
-        </p>
         <History mode="progress" />
       </section>
     </>
@@ -326,10 +312,7 @@ export function FileTreeExamples() {
     <>
       <section>
         <h2 id="example">폴더 탐색</h2>
-        <p>
-          음향 폴더에서 최종 악보를 열어 보세요. 파일 경로와 내용을 함께 볼 수
-          있어요.
-        </p>
+        <p>‘음향’ 폴더에서 ‘최종 악보.pdf’를 열어 보세요.</p>
         <Files />
       </section>
       <section>
@@ -342,10 +325,6 @@ export function FileTreeExamples() {
       </section>
       <section>
         <h2 id="navigation">빈 폴더와 접근 제한</h2>
-        <p>
-          사진 폴더는 비어 있고 계약서는 접근 권한이 필요해요. 안내 파일은 바로
-          열 수 있어요.
-        </p>
         <Files mode="access" />
       </section>
     </>

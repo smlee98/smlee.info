@@ -161,7 +161,7 @@ function FileMenu({ context = false }: { context?: boolean }) {
         </DropdownMenu>
       </div>
       <span className="sr-only" role="status">
-        {archived ? "보관함" : pinned ? "상단에 고정됨" : "내 파일"}
+        {archived ? "보관함" : pinned ? "상단 고정" : "내 파일"}
       </span>
     </>
   )
@@ -217,7 +217,7 @@ ${context ? contextImport : ""}`,
       </DropdownMenu>
     </div>
     <span className="sr-only" role="status">
-      {archived ? "보관함" : pinned ? "상단에 고정됨" : "내 파일"}
+      {archived ? "보관함" : pinned ? "상단 고정" : "내 파일"}
     </span>
   </PreviewSurface>`
   )
@@ -309,15 +309,11 @@ export function DropdownExamples() {
     <>
       <section>
         <h2 id="example">작업 메뉴</h2>
-        <p>
-          파일 오른쪽 메뉴에서 상단 고정이나 보관을 선택해요. 보관한 파일은 같은
-          메뉴에서 복원할 수 있어요.
-        </p>
+        <p>보관한 파일은 같은 메뉴에서 복원할 수 있어요.</p>
         <FileMenu />
       </section>
       <section>
         <h2 id="usage">정렬 기준</h2>
-        <p>선택한 기준은 버튼 이름과 메뉴의 체크 표시로 확인해요.</p>
         <SortMenu />
       </section>
       <section>
@@ -382,7 +378,7 @@ function OptionsPanel() {
     "NotificationSettings",
     `import { SlidersHorizontal } from "lucide-react"
 import { Button, Switch } from "${root}/controls"
-import { Popover, PopoverTrigger, PopoverContent, PopoverDescription } from "${root}/controls/popover"`,
+import { Popover, PopoverTrigger, PopoverContent } from "${root}/controls/popover"`,
     `  const [enabled, setEnabled] = useState(${enabled})
   const id = useId()
   return <PreviewSurface>
@@ -397,7 +393,6 @@ import { Popover, PopoverTrigger, PopoverContent, PopoverDescription } from "${r
           <label htmlFor={id}>댓글 알림</label>
           <Switch id={id} direction="1" sample checked={enabled} onCheckedChange={setEnabled} />
         </div>
-        <PopoverDescription>{enabled ? "새 댓글이 달리면 알려드려요." : "댓글 알림을 보내지 않아요."}</PopoverDescription>
       </PopoverContent>
     </Popover>
   </PreviewSurface>`
@@ -422,11 +417,6 @@ import { Popover, PopoverTrigger, PopoverContent, PopoverDescription } from "${r
               onCheckedChange={setEnabled}
             />
           </div>
-          <PopoverDescription>
-            {enabled
-              ? "새 댓글이 달리면 알려드려요."
-              : "댓글 알림을 보내지 않아요."}
-          </PopoverDescription>
         </PopoverContent>
       </Popover>
     </Specimen>
@@ -502,15 +492,12 @@ export function PopoverExamples() {
     <>
       <section>
         <h2 id="example">추가 정보</h2>
-        <p>배송 안내를 눌러 출발 시간을 확인해요. 바깥을 누르면 닫혀요.</p>
+        <p>바깥을 누르면 닫혀요.</p>
         <InfoPanel />
       </section>
       <section>
         <h2 id="usage">옵션 변경</h2>
-        <p>
-          팝오버에서 댓글 알림을 바꿔 보세요. 닫았다 다시 열어도 바꾼 값이
-          유지돼요.
-        </p>
+        <p>다시 열어도 바꾼 값은 유지돼요.</p>
         <OptionsPanel />
       </section>
       <section>

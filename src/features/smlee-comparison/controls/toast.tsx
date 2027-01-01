@@ -46,6 +46,7 @@ type ToastProps = {
 
 function Message({
   message,
+  origin,
   tone = "info",
   duration = 4000,
   onDismiss,
@@ -77,6 +78,13 @@ function Message({
           event.preventDefault()
           event.stopPropagation()
           onDismiss()
+        } else if (event.key === "Tab" && !event.defaultPrevented) {
+          const buttons = event.currentTarget.querySelectorAll("button")
+          const edge = event.shiftKey ? buttons[0] : buttons[buttons.length - 1]
+          if (event.target !== edge || !origin.isConnected) return
+          // Continue native Tab navigation from the trigger instead of the portal.
+          origin.focus({ preventScroll: true })
+          if (event.shiftKey) event.preventDefault()
         }
       }}
     >

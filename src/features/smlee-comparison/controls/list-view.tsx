@@ -145,9 +145,11 @@ export function ListView({
       {!compact && (multiple || hidden > 0) && (
         <div className={styles.summary}>
           <span role={results.length ? "status" : undefined}>
-            {multiple && chosen.length + "개 선택"}
-            {hidden > 0 &&
-              (multiple ? " · " : "") + "검색 결과 밖 " + hidden + "개"}
+            {hidden === 0
+              ? chosen.length + "개 선택"
+              : hidden === chosen.length
+                ? `선택한 ${hidden}개가 검색 결과에 없어요.`
+                : `선택한 ${chosen.length}개 중 ${hidden}개가 숨겨졌어요.`}
           </span>
           {multiple && (
             <Button

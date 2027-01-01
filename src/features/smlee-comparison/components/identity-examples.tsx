@@ -66,13 +66,13 @@ function Profile() {
           type="button"
           aria-label="윤하늘 프로필 보기"
         >
-          <Portrait name="윤하늘" src={first.src} size="lg" />
+          <Portrait name="윤하늘" src={first.src} size="lg" aria-hidden />
           윤하늘
         </Button>
       </PopoverTrigger>
       <PopoverContent aria-label="윤하늘 프로필">
         <div className={styles.profile}>
-          <Portrait name="윤하늘" src={first.src} />
+          <Portrait name="윤하늘" src={first.src} aria-hidden />
           <PopoverTitle>윤하늘</PopoverTitle>
         </div>
         <PopoverDescription>
@@ -105,13 +105,13 @@ ${portraitImport}`,
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button className={styles.avatarButton} type="button" aria-label="윤하늘 프로필 보기">
-            <Portrait name="윤하늘" src={first.src} size="lg" />
+            <Portrait name="윤하늘" src={first.src} size="lg" aria-hidden />
             윤하늘
           </Button>
         </PopoverTrigger>
         <PopoverContent aria-label="윤하늘 프로필">
           <div className={styles.profile}>
-            <Portrait name="윤하늘" src={first.src} />
+            <Portrait name="윤하늘" src={first.src} aria-hidden />
             <PopoverTitle>윤하늘</PopoverTitle>
           </div>
           <PopoverDescription>매주 토요일에 독서 모임을 진행해요.</PopoverDescription>
@@ -136,10 +136,10 @@ ${portraitImport}`,
   return (
     <PreviewSurface>
       <div className={styles.example}>
-        <Portrait name="윤하늘" size="lg" src={src} />
+        <Portrait name="윤하늘" size="lg" src={src} aria-hidden />
         <span>윤하늘</span>
         <Button variant="weak" size="sm" type="button" onClick={() => setRetry(!retry)}>
-          {retry ? "이미지 오류 보기" : "다시 불러오기"}
+          {retry ? "이미지 없이 보기" : "다시 불러오기"}
         </Button>
       </div>
     </PreviewSurface>
@@ -148,7 +148,7 @@ ${portraitImport}`,
   return (
     <Specimen source={code}>
       <div className={styles.example}>
-        <Portrait name="윤하늘" size="lg" src={src} />
+        <Portrait name="윤하늘" size="lg" src={src} aria-hidden />
         <span>윤하늘</span>
         <Button
           variant="weak"
@@ -156,7 +156,7 @@ ${portraitImport}`,
           type="button"
           onClick={() => setRetry(!retry)}
         >
-          {retry ? "이미지 오류 보기" : "다시 불러오기"}
+          {retry ? "이미지 없이 보기" : "다시 불러오기"}
         </Button>
       </div>
     </Specimen>
@@ -205,7 +205,7 @@ export function AvatarPreview({ compact = true }: { compact?: boolean }) {
           <ul className={styles.roster}>
             {people.map(([name, src]) => (
               <li key={name}>
-                <Portrait name={name} size="sm" src={src} />
+                <Portrait name={name} size="sm" src={src} aria-hidden />
                 {name}
               </li>
             ))}
@@ -255,7 +255,7 @@ ${people.map(([name, src], index) => `    ["${name}", ${src ? portraitNames[inde
             <PopoverTitle>참여자 {people.length}명</PopoverTitle>
             <ul className={styles.roster}>
               {people.map(([name, src]) => (
-                <li key={name}><Portrait name={name} size="sm" src={src} />{name}</li>
+                <li key={name}><Portrait name={name} size="sm" src={src} aria-hidden />{name}</li>
               ))}
             </ul>
           <Button type="button" variant="weak" color="dark" size="sm" onClick={() => setOpen(false)}>닫기</Button>
@@ -278,10 +278,7 @@ export function AvatarExamples() {
       </section>
       <section>
         <h2 id="usage">이미지가 없을 때</h2>
-        <p>
-          이미지를 불러오지 못하면 이름의 첫 글자를 보여줘요. 다시 불러오면
-          이미지로 바뀌어요.
-        </p>
+        <p>이미지를 불러오지 못하면 이름의 첫 글자를 보여줘요.</p>
         <Fallback />
       </section>
       <section>
@@ -330,7 +327,7 @@ import { CircleCheck, Clock3 } from "lucide-react"`,
         </div>
         </div>
         <Button type="button" size="sm" variant="weak" onClick={() => setDone(!done)}>
-          {done ? "다시 검토" : "처리 완료"}
+          {done ? "다시 검토" : "대여 처리"}
         </Button>
       </div>
     </PreviewSurface>
@@ -362,7 +359,7 @@ import { CircleCheck, Clock3 } from "lucide-react"`,
           variant="weak"
           onClick={() => setDone(!done)}
         >
-          {done ? "다시 검토" : "처리 완료"}
+          {done ? "다시 검토" : "대여 처리"}
         </Button>
       </div>
     </Specimen>
@@ -466,10 +463,7 @@ export function BadgeExamples() {
     <>
       <section>
         <h2 id="example">상태 표시</h2>
-        <p>
-          대기는 기본색, 검토 중은 주의, 완료는 성공, 기한 만료는 위험으로
-          표시해요. 처리 완료를 눌러 상태가 바뀌는 모습을 확인해 보세요.
-        </p>
+        <p>검토가 필요하면 주의, 처리가 끝나면 성공 색상을 써요.</p>
         <Status />
       </section>
       <section>
@@ -481,7 +475,7 @@ export function BadgeExamples() {
       </section>
       <section>
         <h2 id="navigation">표시 한도</h2>
-        <p>1개를 추가해 보세요. 알림이 99개를 넘으면 99+로 표시해요.</p>
+        <p>알림이 99개를 넘으면 99+로 표시해요.</p>
         <Notifications initial={99} range />
       </section>
     </>
@@ -508,10 +502,9 @@ export function CardPreview() {
             color="dark"
             size="sm"
             type="button"
-            aria-pressed={saved}
             onClick={() => setSaved(!saved)}
           >
-            {saved ? "보관됨" : "보관"}
+            {saved ? "보관 해제" : "보관"}
           </Button>
           <Modal>
             <ModalTrigger asChild>
@@ -552,8 +545,8 @@ const basicCode = source(
             <CardDescription>5월 12일 · 2.4km</CardDescription>
           </CardHeader>
           <CardFooter>
-            <Button variant="weak" color="dark" size="sm" type="button" aria-pressed={saved}
-              onClick={() => setSaved(!saved)}>{saved ? "보관됨" : "보관"}</Button>
+            <Button variant="weak" color="dark" size="sm" type="button"
+              onClick={() => setSaved(!saved)}>{saved ? "보관 해제" : "보관"}</Button>
             <Modal>
               <ModalTrigger asChild>
                 <Button type="button" variant="weak" size="sm">열기</Button>
@@ -590,8 +583,8 @@ function Document() {
             <CardDescription>잠수교에서 반포대교까지 이어지는 강변 길을 소개해요.</CardDescription>
           </CardHeader>
           <CardFooter>
-            <Button type="button" variant="weak" size="sm" color="dark" aria-pressed={saved}
-              onClick={() => setSaved(!saved)}>{saved ? "보관됨" : "보관"}</Button>
+            <Button type="button" variant="weak" size="sm" color="dark"
+              onClick={() => setSaved(!saved)}>{saved ? "보관 해제" : "보관"}</Button>
             <Modal>
               <ModalTrigger asChild>
                 <Button type="button" variant="weak" size="sm">미리보기</Button>
@@ -632,10 +625,9 @@ function Document() {
               variant="weak"
               size="sm"
               color="dark"
-              aria-pressed={saved}
               onClick={() => setSaved(!saved)}
             >
-              {saved ? "보관됨" : "보관"}
+              {saved ? "보관 해제" : "보관"}
             </Button>
             <Modal>
               <ModalTrigger asChild>
@@ -741,27 +733,18 @@ export function CardExamples() {
     <>
       <section>
         <h2 id="example">기본 카드</h2>
-        <p>
-          보관을 누르면 카드에 상태가 표시돼요. 기록은 열기를 눌러 확인해요.
-        </p>
         <Specimen source={basicCode}>
           <CardPreview />
         </Specimen>
       </section>
       <section>
         <h2 id="usage">문서 미리보기</h2>
-        <p>
-          문서 제목과 요약을 훑어보고, 미리보기에서 본문 글자 크기를 바꿔
-          보세요.
-        </p>
+        <p>미리보기에서 본문 글자 크기를 바꿀 수 있어요.</p>
         <Document />
       </section>
       <section>
         <h2 id="navigation">카드 선택</h2>
-        <p>
-          거리와 소요 시간을 비교해 산책 코스를 하나 골라요. 방향키로도 선택을
-          옮길 수 있어요.
-        </p>
+        <p>방향키로도 코스를 선택할 수 있어요.</p>
         <ChooseCard />
       </section>
     </>
