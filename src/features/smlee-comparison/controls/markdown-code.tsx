@@ -46,7 +46,10 @@ export function MarkdownCode({ children }: { children: ReactNode }) {
     <figure className={styles.block}>
       <figcaption className={styles.header}>
         <span>{language ?? "text"}</span>
-        <span role="status" className={styles.status}>
+        <span
+          role="status"
+          className={result === "copied" ? "sr-only" : undefined}
+        >
           {result === "copied" && "복사했어요."}
           {result === "selected" && "선택한 코드를 직접 복사해 주세요."}
           {result === "failed" && "코드를 직접 선택해 복사해 주세요."}

@@ -1,0 +1,134 @@
+.chat {
+  width: min(100%, 448px);
+  min-width: 0;
+  padding: clamp(14px, 4cqi, 24px);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rail);
+  border-radius: 18px;
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.question {
+  align-self: flex-end;
+  max-width: 88%;
+  padding: 9px 16px;
+  background: var(--soft);
+  border-radius: 20px;
+  white-space: pre-wrap;
+}
+
+.question blockquote {
+  padding-inline-start: 10px;
+  margin-block-end: 6px;
+  border-inline-start: 2px solid var(--muted);
+  color: color-mix(in srgb, var(--muted) 85%, var(--ink));
+  font-size: 0.875rem;
+}
+
+.reply,
+.content {
+  min-width: 0;
+}
+
+.actions,
+.branches {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.actions {
+  margin-block-start: 4px;
+  margin-inline-start: -8px;
+}
+
+.branches {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.copyStatus {
+  display: block;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.chat[data-compact="true"] {
+  padding: 12px 14px 6px;
+  border-radius: 14px;
+}
+
+.chat[data-compact="true"] .thread {
+  gap: 8px;
+}
+
+.chat[data-compact="true"] .question {
+  padding: 6px 12px;
+}
+
+.chat[data-compact="true"] .actions {
+  margin-block-start: 0;
+}
+
+.actions [aria-pressed="true"] .positive {
+  color: var(--guide-link);
+}
+
+.actions [aria-pressed="true"] .negative {
+  color: var(--danger);
+}
+
+.checked {
+  color: var(--success);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .actions [aria-pressed="true"] :is(.positive, .negative) {
+    animation: pop 260ms ease-out;
+  }
+
+  .checked {
+    animation: confirm 180ms ease-out;
+  }
+
+  .reply .content > div {
+    animation: reveal 180ms ease-out;
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.88);
+  }
+  48% {
+    transform: scale(1.24);
+  }
+  76% {
+    transform: scale(0.96);
+  }
+}
+
+@keyframes confirm {
+  from {
+    opacity: 0.45;
+    transform: scale(0.72);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0.72;
+    transform: translateY(2px);
+  }
+}

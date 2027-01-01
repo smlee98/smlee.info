@@ -4,9 +4,19 @@ import remarkGfm from "remark-gfm"
 import { MarkdownCode } from "./markdown-code"
 import styles from "./markdown-text.module.css"
 
-export function MarkdownText({ value }: { value: string }) {
+export function MarkdownText({
+  value,
+  paper = false,
+}: {
+  value: string
+  paper?: boolean
+}) {
   return (
-    <div className={styles.markdown} data-slot="markdown-text">
+    <div
+      className={styles.markdown}
+      data-slot="markdown-text"
+      data-paper={paper || undefined}
+    >
       <Markdown
         skipHtml
         remarkPlugins={[remarkGfm]}

@@ -8,6 +8,14 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+.markdown[data-paper] {
+  container-type: inline-size;
+  width: min(100%, 448px);
+  padding: clamp(14px, 4cqi, 24px);
+  background: var(--paper);
+  border: 1px solid var(--rail);
+  border-radius: 18px;
+}
 .markdown :is(h1, h2, h3, h4, h5, h6) {
   margin-block: 2rem 1rem;
   font-weight: 600;
@@ -150,6 +158,11 @@
 .table td {
   padding: 0.5rem clamp(8px, 3vw, 1rem);
   border-bottom: 1px solid var(--rail);
+}
+@container (max-width: 200px) {
+  .markdown[data-paper] .table :is(th, td) {
+    padding-inline: 4px;
+  }
 }
 .table :is(th, td):not([align]) {
   text-align: start;

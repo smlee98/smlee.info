@@ -1,0 +1,87 @@
+import { createElement } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import { describe, expect, it } from "vitest"
+
+import {
+  ChatMessagePreview,
+  MarkdownExamples,
+} from "../components/message-examples"
+import { ChatMessage } from "./chat-message"
+import { MarkdownText } from "./markdown-text"
+import { StreamingText } from "./streaming-text"
+
+describe("대화 메시지", () => {
+  it("목록에서 짧은 질문과 한 줄 답변을 함께 보여줘요", () => {
+    const html = renderToStaticMarkup(createElement(ChatMessagePreview))
+    expect(html).toContain("언제 걸을까요?")
+    expect(html).toContain("<strong>오후 6시</strong>쯤이 좋아요.")
+  })
+
+  it("질문은 원문으로, 답변은 마크다운으로 표시하고 첫 답변에서 이전 이동을 막아요", () => {
+    const html = renderToStaticMarkup(
+      createElement(ChatMessage, {
+        question: "**언제** 출발할까요?",
+        quote: "산책을 가요.",
+        replies: ["**오후 6시**에 출발해요.", "해 질 무렵이 좋아요."],
+      })
+    )
+    expect(html).toContain("<blockquote>산책을 가요.</blockquote>")
+    expect(html).toContain("**언제** 출발할까요?")
+    expect(html).toContain("<strong>오후 6시</strong>")
+    expect(html).not.toContain("해 질 무렵이 좋아요.")
+    expect(html).toMatch(/<button[^>]+aria-label="이전 답변"[^>]+disabled=""/)
+    expect(html).toContain("1 / 2")
+  })
+
+  it("답변이 하나일 때는 평가와 복사만 표시해요", () => {
+    const html = renderToStaticMarkup(
+      createElement(ChatMessage, {
+        question: "준비물은?",
+        replies: ["물 한 병을 준비해요."],
+      })
+    )
+    expect(html).toContain('aria-label="답변 복사"')
+    expect(html).toContain('aria-pressed="false"')
+    expect(html).not.toContain("다음 답변")
+  })
+})
+
+describe("마크다운", () => {
+  it("일정표에 시간과 짧은 일정을 나란히 표시해요", () => {
+    const html = renderToStaticMarkup(createElement(MarkdownExamples))
+    expect(html).toContain("<td>14:00</td><td>미술관</td>")
+    expect(html).toContain("<td>16:00</td><td>산책</td>")
+  })
+
+  it("독립 문서에서만 별도 면을 쓰고 원문 안의 HTML과 외부 이미지를 실행하지 않아요", () => {
+    const value =
+      "### 준비물\n\n- [x] 물\n\n![풍경](https://example.com/photo.png)\n\n<script>alert(1)</script>"
+    const html = renderToStaticMarkup(
+      createElement(MarkdownText, { value, paper: true })
+    )
+    expect(html).toContain('data-paper="true"')
+    expect(html).toContain("<h3>준비물</h3>")
+    expect(html).toContain('aria-label="완료"')
+    expect(html).toContain("풍경")
+    expect(html).not.toMatch(/<(img|script)\b/)
+    expect(
+      renderToStaticMarkup(createElement(MarkdownText, { value }))
+    ).not.toContain("data-paper")
+  })
+})
+
+describe("스트리밍 텍스트", () => {
+  it("목록에서는 문장 중간에 멈추고 나머지 단어를 읽지 않도록 숨겨요", () => {
+    const text = "강을 따라 걸으면 작은 광장이 보여요."
+    const html = renderToStaticMarkup(
+      createElement(StreamingText, { text, compact: true })
+    )
+    expect(html).toContain('role="status" class="sr-only">일시 중지')
+    expect(html).toMatch(
+      /<span[^>]+data-latest="true"[^>]*>걸으면 <\/span><span aria-hidden="true"[^>]*>작은 광장이 보여요\.<\/span>/
+    )
+    expect(
+      renderToStaticMarkup(createElement(StreamingText, { text }))
+    ).toContain(text)
+  })
+})
