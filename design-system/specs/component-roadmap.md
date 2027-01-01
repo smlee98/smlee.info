@@ -2,19 +2,25 @@
 
 [설계 목록](./README.md) · [전체 단계와 승인 조건](../../renewal.md)
 
-**13개 그룹의 상세 화면 68개와 예시 204개를 검토했어요.** [컴포넌트 목록](/components)에서 모양을 비교하고, 상세 화면에서 예시를 조작하거나 코드를 확인할 수 있어요. 사용 기준과 키보드·터치 동작을 먼저 안내하고 속성과 기본값은 아래에서 펼쳐 볼 수 있어요.
+**13개 그룹의 상세 화면 71개와 예시 219개를 확인할 수 있어요.** [컴포넌트 목록](/components)에서 모양을 비교하고, 상세 화면에서 예시를 조작하거나 코드를 확인할 수 있어요. 사용 기준과 키보드·터치 동작을 먼저 안내하고 속성과 기본값은 아래에서 펼쳐 볼 수 있어요.
 
 여러 줄 입력은 한 줄 입력과 편집 방식이 달라 Text Area 화면으로 분리했어요. Link는 Button에서, 목록 선택은 List View에서 다뤄요.
 
+## 추가한 예시
+
+[복사 버튼](./components/copy-button.md), [비밀번호 입력](./components/password-field.md), [스피너](./components/spinner.md)의 사용 기준과 속성을 추가했어요.
+
+[작업 버튼 묶음](/components/view/button#group)과 [분할 버튼](/components/view/button#split), [필터 칩](/components/view/toggle-button#filter), [지표 추이선](/components/view/kpi#sparkline), [답변의 출처](/components/view/chat-message#sources), [후속 질문](/components/view/prompt-input#follow-up)은 기존 상세에서 확인할 수 있어요.
+
 ## 그룹별로 확인해요
 
-`/components?q=피드백`처럼 검색창에 그룹 이름을 그대로 입력하면 그 그룹의 미리보기만 볼 수 있어요. [피드백 그룹 6개 보기](/components?q=피드백)
+`/components?q=피드백`처럼 검색창에 그룹 이름을 그대로 입력하면 그 그룹의 미리보기만 볼 수 있어요. [피드백 그룹 7개 보기](/components?q=피드백)
 
 같은 그룹에 속한 항목을 한 번에 살펴봐요. 각 컴포넌트마다 목록의 미리보기, 상세 예시와 명세를 준비하고 키보드·터치, 좁은 화면, 밝은 화면과 어두운 화면에서 검수해요. 그룹별로 피드백을 반영한 뒤 다음 그룹으로 넘어가요.
 
-- **입력**에서는 [한 줄 입력](./components/input.md), [여러 줄 입력](./components/text-area.md), [선택 목록](./components/select.md), [인증번호 입력](./components/input-otp.md)을 확인했어요. 네 자리 인증번호는 좁은 화면에서도 각 칸이 정사각형을 유지해요.
+- **입력**에서는 [한 줄 입력](./components/input.md), [비밀번호 입력](./components/password-field.md), [여러 줄 입력](./components/text-area.md), [선택 목록](./components/select.md), [인증번호 입력](./components/input-otp.md)을 확인했어요. 네 자리 인증번호는 좁은 화면에서도 각 칸이 정사각형을 유지해요.
 - **탐색**에서는 [탭](./components/tabs.md), [하단 탭](./components/bottom-tab.md), [경로 표시](./components/breadcrumbs.md), [페이지 이동](./components/pagination.md), [단계 표시](./components/stepper.md), [아코디언](./components/accordion.md), [명령 메뉴](./components/command.md)를 확인했어요.
-- **피드백**에서는 [토스트](./components/toast.md), [알림](./components/alert.md), [진행률](./components/progress-bar.md), [측정값](./components/meter.md), [스켈레톤](./components/skeleton.md), [빈 상태](./components/empty-state.md)를 확인했어요.
+- **피드백**에서는 [토스트](./components/toast.md), [알림](./components/alert.md), [진행률](./components/progress-bar.md), [측정값](./components/meter.md), [스피너](./components/spinner.md), [스켈레톤](./components/skeleton.md), [빈 상태](./components/empty-state.md)를 확인했어요.
 - **[오버레이](/components?q=오버레이)**에서는 [모달](./components/modal.md) · [시트](./components/sheet.md) · [드롭다운](./components/dropdown.md) · [팝오버](./components/popover.md) · [툴팁](./components/tooltip.md)의 열기와 닫기, 초점 복귀를 확인했어요.
 - **[정보 표현](/components?q=정보%20표현)**에서는 [아바타](./components/avatar.md) · [배지](./components/badge.md) · [카드](./components/card.md) · [목록](./components/list-view.md) · [타임라인](./components/timeline.md) · [캐러셀](./components/carousel.md) · [파일 트리](./components/file-tree.md)의 표시 방식과 선택 동작을 확인했어요.
 - **[도구와 반응](/components?q=도구와%20반응)**에서는 [토글 버튼](./components/toggle-button.md) · [이모지 반응 버튼](./components/emoji-reaction-button.md) · [별점](./components/rating.md) · [도구 모음](./components/toolbar.md) · [크기 조절](./components/resizable.md)의 입력과 상태 변화를 확인했어요.
@@ -30,11 +36,11 @@
 
 | 순서 | 그룹          | 상세 화면 주소의 마지막 부분                                                                                                 | 화면 수 | 상태      |
 | ---- | ------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------: | --------- |
-| 01   | 기본 조작     | `button` · `switch` · `slider`                                                                                               |       3 | 확인 완료 |
+| 01   | 기본 조작     | `button` · `copy-button` · `switch` · `slider`                                                                               |       4 | 확인 완료 |
 | 02   | 선택          | `checkbox` · `radio-group` · `segment`                                                                                       |       3 | 확인 완료 |
-| 03   | 입력          | `input` · `text-area` · `select` · `input-otp`                                                                               |       4 | 확인 완료 |
+| 03   | 입력          | `input` · `password-field` · `text-area` · `select` · `input-otp`                                                            |       5 | 확인 완료 |
 | 04   | 탐색          | `tabs` · `bottom-tab` · `breadcrumbs` · `pagination` · `stepper` · `accordion` · `command`                                   |       7 | 확인 완료 |
-| 05   | 피드백        | `toast` · `alert` · `progress-bar` · `meter` · `skeleton` · `empty-state`                                                    |       6 | 확인 완료 |
+| 05   | 피드백        | `toast` · `alert` · `progress-bar` · `meter` · `spinner` · `skeleton` · `empty-state`                                        |       7 | 확인 완료 |
 | 06   | 오버레이      | `modal` · `sheet` · `dropdown` · `popover` · `tooltip`                                                                       |       5 | 확인 완료 |
 | 07   | 정보 표현     | `avatar` · `badge` · `card` · `list-view` · `timeline` · `carousel` · `file-tree`                                            |       7 | 확인 완료 |
 | 08   | 도구와 반응   | `toggle-button` · `emoji-reaction-button` · `rating` · `toolbar` · `resizable`                                               |       5 | 확인 완료 |
@@ -44,7 +50,7 @@
 | 12   | 차트와 지도   | `line-chart` · `bar-chart` · `pie-chart` · `radar-chart` · `github-contributions` · `map`                                    |       6 | 확인 완료 |
 | 13   | 대화와 미디어 | `chat-message` · `markdown` · `streaming-text` · `prompt-input` · `agent-progress` · `speech-input` · `audio-player`         |       7 | 확인 완료 |
 
-13번째 **대화와 미디어** 그룹은 [assistant-ui Elements](https://www.assistant-ui.com/elements)를 주요 참고 자료로 삼아요. 마크다운 표시는 09 **폼과 편집**의 [Rich Text Editor](./components/rich-text-editor.md)에서 [Markdown Text](https://www.assistant-ui.com/elements/markdown-text)를 먼저 참고해요. 대화의 답변과 마크다운 문서도 같은 `MarkdownText`로 제목, 본문, 인용문과 표를 표시해요.
+답변과 문서, 편집기 미리보기에는 같은 `MarkdownText`를 사용해요. 답변에 출처를 연결한 경우에는 본문에서 인용 번호를 눌러 근거와 원문 링크를 확인할 수 있어요.
 
 ## 컴포넌트 설계 이후
 

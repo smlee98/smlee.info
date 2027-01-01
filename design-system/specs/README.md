@@ -27,17 +27,19 @@
 
 ## 2.3 컴포넌트 메뉴와 개별 명세
 
-`/components`에서 기본 조작, 선택, 입력, 탐색, 피드백, 오버레이, 정보 표현, 도구와 반응, 폼과 편집, 날짜와 시간, 숫자와 표, 차트와 지도, 대화와 미디어 열세 그룹의 미리보기 68개를 검색해요. 미리보기에는 회색 1px 테두리를 둘러 배경과 구분해요. 카드를 누르면 상세 문서에서 직접 조작하고 사용법과 키보드·터치 동작을 확인할 수 있어요.
+`/components`에서 기본 조작, 선택, 입력, 탐색, 피드백, 오버레이, 정보 표현, 도구와 반응, 폼과 편집, 날짜와 시간, 숫자와 표, 차트와 지도, 대화와 미디어 열세 그룹의 미리보기 71개를 검색해요. 미리보기에는 회색 1px 테두리를 둘러 배경과 구분해요. 카드를 누르면 상세 문서에서 직접 조작하고 사용법과 키보드·터치 동작을 확인할 수 있어요.
 
-[13개 그룹](./component-roadmap.md)의 상세 화면 68개와 예시 204개를 검토했어요. 기존 69개 항목 중 여러 줄 입력은 별도 화면으로 두고, 링크는 Button에서, 목록 선택은 List View에서 다뤄요. 각 상세 화면 아래에서 속성과 기본값을 펼쳐 볼 수 있어요.
+[13개 그룹](./component-roadmap.md)의 상세 화면 71개와 예시 219개를 확인할 수 있어요. 기존 69개 항목 중 여러 줄 입력은 별도 화면으로 두고, 링크는 Button에서, 목록 선택은 List View에서 다뤄요. 각 상세 화면 아래에서 속성과 기본값을 펼쳐 볼 수 있어요.
 
-- `/components/view/button`에서 Fill과 Weak에 다섯 가지 색상을 적용한 열 가지 조합을 비교해요. ‘기본’에서 버튼을 눌러 쓰임을 확인하고 ‘로딩’과 ‘비활성’으로 바꿔 보세요. 링크와 세 가지 크기, 버튼 조합도 살펴볼 수 있어요.
+- `/components/view/button`에서 Fill과 Weak에 다섯 가지 색상을 적용한 열 가지 조합을 비교해요. ‘기본’에서 버튼을 눌러 쓰임을 확인하고 ‘로딩’과 ‘비활성’으로 바꿔 보세요. 링크, 크기, 작업 버튼 묶음과 분할 버튼도 살펴볼 수 있어요.
+- [복사 버튼](/components/view/copy-button)에서 주소, 코드, 긴 답변을 복사해요.
 - `/components/view/switch`에서 설정 이름을 누르거나 손잡이를 끌어 보세요. ‘방해 금지’에는 설명을 덧붙였어요. ‘알림 받기’를 끄면 알림음과 진동을 바꿀 수 없어요.
 - `/components/view/slider`에서 음량을 1%, 5%, 10%씩 조절해요. 음소거를 켜면 슬라이더가 비활성화돼요.
 - `/components/view/checkbox`에서 알림 채널을 일부만 고르면 ‘전체 선택’에 가로선이 나타나요. 다시 누르면 모든 채널이 선택돼요.
 - `/components/view/radio-group`에서 배송지를 하나 고르거나 방향키로 예약 시간을 바꿔요. 마감된 시간은 건너뛰어요.
 - `/components/view/segment`에서 ‘읽는 중’과 ‘완독’을 오가며 목록을 바꿔요. 선택 표시를 끌다가 Esc를 누르면 이전 목록이 유지돼요.
 - `/components/view/input`에서 한 줄을 입력하고 지우기 버튼을 눌러요. 입력을 마치고 다른 곳으로 이동해 안내가 어떻게 바뀌는지 확인해요.
+- [비밀번호 입력](/components/view/password-field)에서 비밀번호를 보거나 가리고 새 비밀번호의 입력 조건을 확인해요.
 - `/components/view/text-area`에서 줄을 바꾸고 글자 수 제한에 가까워질 때 표시를 살펴봐요.
 - `/components/view/select`에서 목록을 열고 항목을 바꿔요. 선택에 따라 다음 항목이 어떻게 달라지는지 확인해요.
 - `/components/view/input-otp`에서 예시 숫자를 붙여넣거나 방향키로 자리를 옮겨 수정해요.
@@ -53,6 +55,7 @@
 - `/components/view/alert`에서 안내를 읽고 다음 행동을 선택해요.
 - `/components/view/progress-bar`에서 작업의 진행률과 완료 상태를 확인해요.
 - `/components/view/meter`에서 남은 용량과 한도를 넘은 값을 살펴봐요.
+- [스피너](/components/view/spinner)에서 자동 저장과 예약 시간 조회 중 대기 표시를 확인해요.
 - `/components/view/skeleton`에서 불러오기 전후의 이미지와 글 위치를 비교해요.
 - `/components/view/empty-state`에서 빈 목록에 글을 담고 검색어나 조건을 지워요.
 - `/components/view/modal`에서 내용을 편집한 뒤 저장하거나 삭제를 취소해요.
@@ -67,7 +70,7 @@
 - `/components/view/timeline`에서 기록을 시간 순서로 읽고 진행 상태를 확인해요.
 - `/components/view/carousel`에서 풍경을 넘기거나 작은 그림으로 원하는 장면을 골라요.
 - `/components/view/file-tree`에서 폴더를 펼치고 파일을 선택해요.
-- `/components/view/toggle-button`에서 북마크를 저장하거나 해제하고 비활성 상태를 확인해요.
+- `/components/view/toggle-button`에서 북마크를 저장하거나 해제하고 여러 필터를 조합해요.
 - `/components/view/emoji-reaction-button`에서 이모지로 반응하고 다시 눌러 취소해요.
 - `/components/view/rating`에서 별점을 0.5점씩 선택하고 평균 점수를 확인해요.
 - `/components/view/toolbar`에서 글자 서식과 문단 정렬을 바꾸고 실행을 취소하거나 다시 실행해요.
@@ -83,6 +86,9 @@
 - `/components/view/calendar`에서 날짜나 기간을 고르고 선택할 수 없는 날을 확인해요.
 - `/components/view/date-picker`에서 날짜를 직접 입력하거나 달력에서 고르고 입력 오류를 수정해요.
 - `/components/view/time-field`에서 오전과 오후, 24시간 형식을 비교하고 허용 범위와 간격에 맞춰 시간을 입력해요.
+- [KPI](/components/view/kpi#sparkline)에서 추이선을 따라 날짜별 수치와 변화량을 비교해요.
+- [대화 메시지](/components/view/chat-message#sources)에서 출처 번호를 눌러 근거와 원문 링크를 확인해요.
+- [메시지 입력](/components/view/prompt-input#follow-up)에서 후속 질문을 골라 내용을 고친 뒤 보내요.
 
 체크박스와 라디오의 항목 이름을 눌러도 선택이 바뀌어요. 연달아 누르거나 이름 위에서 살짝 끌 때 글자가 선택되지 않도록 했어요.
 
@@ -90,11 +96,11 @@
 
 각 초안에서 사용 조건, 원본과 사본 경로, 옵션과 입력 동작, 설치본에서 확인할 항목을 살펴봐요.
 
-- 기본 조작 · [버튼](./components/button.md) · [링크](./components/link.md) · [스위치](./components/switch.md) · [음량 슬라이더](./components/slider.md)
+- 기본 조작 · [버튼](./components/button.md) · [복사 버튼](./components/copy-button.md) · [링크](./components/link.md) · [스위치](./components/switch.md) · [음량 슬라이더](./components/slider.md)
 - 선택 · [체크박스](./components/checkbox.md) · [라디오 그룹](./components/radio-group.md) · [분할 선택](./components/segment.md)
-- 입력 · [한 줄 입력](./components/input.md) · [여러 줄 입력](./components/text-area.md) · [선택 목록](./components/select.md) · [인증번호 입력](./components/input-otp.md)
+- 입력 · [한 줄 입력](./components/input.md) · [비밀번호 입력](./components/password-field.md) · [여러 줄 입력](./components/text-area.md) · [선택 목록](./components/select.md) · [인증번호 입력](./components/input-otp.md)
 - 탐색 · [탭](./components/tabs.md) · [하단 탭](./components/bottom-tab.md) · [경로 표시](./components/breadcrumbs.md) · [페이지 이동](./components/pagination.md) · [단계 표시](./components/stepper.md) · [아코디언](./components/accordion.md) · [명령 메뉴](./components/command.md)
-- 피드백 · [토스트](./components/toast.md) · [알림](./components/alert.md) · [진행률](./components/progress-bar.md) · [측정값](./components/meter.md) · [스켈레톤](./components/skeleton.md) · [빈 상태](./components/empty-state.md)
+- 피드백 · [토스트](./components/toast.md) · [알림](./components/alert.md) · [진행률](./components/progress-bar.md) · [측정값](./components/meter.md) · [스피너](./components/spinner.md) · [스켈레톤](./components/skeleton.md) · [빈 상태](./components/empty-state.md)
 - 오버레이 · [모달](./components/modal.md) · [시트](./components/sheet.md) · [드롭다운](./components/dropdown.md) · [팝오버](./components/popover.md) · [툴팁](./components/tooltip.md)
 - 정보 표현 · [아바타](./components/avatar.md) · [배지](./components/badge.md) · [카드](./components/card.md) · [목록](./components/list-view.md) · [타임라인](./components/timeline.md) · [캐러셀](./components/carousel.md) · [파일 트리](./components/file-tree.md)
 - 도구와 반응 · [토글 버튼](./components/toggle-button.md) · [이모지 반응 버튼](./components/emoji-reaction-button.md) · [별점](./components/rating.md) · [도구 모음](./components/toolbar.md) · [크기 조절](./components/resizable.md)

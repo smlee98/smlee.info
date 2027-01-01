@@ -25,9 +25,9 @@
 
 하단 탭은 [음악 메뉴 예제](../../src/features/smlee/examples/bottom-tab.tsx)에서 확인할 수 있어요. 블록이나 조합 화면에서 직접 쓰는 곳은 없어요. 화면 설정의 [색상 조절](../../src/features/smlee/components/color-picker/source.tsx)과 [오디오 재생 위치](../../src/features/smlee/components/audio-player/source.tsx)는 각자 범위 입력을 사용해요. 음량 슬라이더의 효과를 그대로 옮기기 전에 색과 시간 표시가 가려지는지 검토해야 해요.
 
-## 컴포넌트 69개와 상세 화면 68개
+## 기존 컴포넌트 69개와 현재 상세 화면 71개
 
-목록 선택은 List View에서 함께 확인해요.
+링크는 Button, 목록 선택은 List View에서 함께 확인해요. 여러 줄 입력은 별도 상세로 분리했어요. [비밀번호 입력](./components/password-field.md), [복사 버튼](./components/copy-button.md), [스피너](./components/spinner.md)를 추가했어요.
 
 각 이름을 누르면 현재 예제 파일이 열려요. 오른쪽은 기본형을 바탕으로 검토할 제안이에요.
 
