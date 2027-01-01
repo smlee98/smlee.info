@@ -1,0 +1,165 @@
+.container {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  container-type: inline-size;
+  border: 1px solid var(--rail);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  caption-side: bottom;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  text-align: start;
+}
+
+.column {
+  height: 48px;
+  padding: 0 clamp(4px, 3cqi, 16px);
+  text-align: start;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.column[align="right"] {
+  text-align: end;
+}
+
+.column[align="center"] {
+  text-align: center;
+}
+
+.head {
+  background: var(--soft);
+  color: color-mix(in srgb, var(--muted) 70%, var(--ink));
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.cell {
+  background: var(--paper);
+  font-weight: 500;
+}
+
+.table tr + tr > .column,
+.table thead + tbody tr:first-child > .column,
+.table tfoot .column {
+  border-top: 1px solid var(--rail);
+}
+
+.table tfoot .column {
+  font-weight: 650;
+}
+
+.table tr[data-state="selected"] > .column {
+  background: color-mix(in srgb, var(--primary) 10%, var(--paper));
+}
+
+.sort {
+  display: inline-flex;
+  min-width: 44px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.head[align="right"] .sort {
+  justify-content: flex-end;
+}
+
+.sort svg {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  transition: transform 95ms ease-out;
+}
+
+.head:is([aria-sort="ascending"], [aria-sort="descending"]) .sort {
+  color: var(--guide-link);
+}
+
+.head[aria-sort="descending"] .sort svg {
+  transform: rotate(180deg);
+}
+
+.sort:focus-visible,
+.container:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+.sort:active {
+  opacity: 0.72;
+}
+
+.caption {
+  padding: 12px;
+  color: color-mix(in srgb, var(--muted) 70%, var(--ink));
+}
+
+.data .check {
+  width: 44px;
+  padding: 0;
+  text-align: center;
+}
+
+.data .check > button {
+  vertical-align: middle;
+}
+
+.data tbody tr:has(.check) {
+  cursor: pointer;
+  user-select: none;
+}
+
+@container (max-width: 320px) {
+  .data .column {
+    padding-inline: 2.25cqi;
+    font-size: min(0.9375rem, 7cqi);
+  }
+  .data .head {
+    font-size: min(0.875rem, 6.8cqi);
+  }
+  .data .check {
+    padding: 0;
+  }
+  .data .sort {
+    gap: 2px;
+  }
+}
+
+@media (hover: hover) {
+  .sort:hover {
+    color: var(--guide-link);
+  }
+  .data tbody tr:has(.check):not([data-state="selected"]):hover > .column {
+    background: color-mix(in srgb, var(--soft) 60%, var(--paper));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sort svg {
+    transition: none;
+  }
+}

@@ -1,0 +1,34 @@
+.period {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.select {
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.empty {
+  padding: 28px 12px;
+  background: var(--paper);
+  border: 1px solid var(--rail);
+  border-radius: 14px;
+}
+
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-block: 10px;
+}
+
+.total > span:first-child {
+  color: color-mix(in srgb, var(--muted) 70%, var(--ink));
+  font-size: min(0.875rem, 6.8cqi);
+  font-weight: 500;
+}
