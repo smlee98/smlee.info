@@ -3,16 +3,22 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { Check, ChevronDown, CodeXml, Copy } from "lucide-react"
 
-import { useAppearance } from "../guide/article-tools"
+import { colorStyle, getPalette, siteColorStyle } from "../color-tokens"
+import { useContrastPreference } from "../guide/article-tools"
 import article from "../guide/article.module.css"
 import styles from "./specimen.module.css"
 
+const contrastColorStyle = colorStyle(
+  getPalette("light", true),
+  getPalette("dark", true)
+)
+
 export function PreviewSurface({ children }: { children: ReactNode }) {
-  const { contrast, style, theme } = useAppearance()
+  const contrast = useContrastPreference()
   return (
     <div
       className={article.article}
-      style={{ ...style, colorScheme: theme }}
+      style={contrast ? contrastColorStyle : siteColorStyle}
       data-contrast={contrast}
     >
       <div data-direction="1" data-reduced="false" className={styles.surface}>

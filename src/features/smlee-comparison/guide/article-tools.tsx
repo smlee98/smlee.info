@@ -25,14 +25,18 @@ function subscribeTheme() {
   return () => {}
 }
 
-export function useAppearance() {
-  const { resolvedTheme } = useTheme()
-  const [appearance, setAppearance] = useState<Theme>()
-  const contrast = useSyncExternalStore(
+export function useContrastPreference() {
+  return useSyncExternalStore(
     subscribeContrast,
     () => matchMedia(contrastQuery).matches,
     () => false
   )
+}
+
+export function useAppearance() {
+  const { resolvedTheme } = useTheme()
+  const [appearance, setAppearance] = useState<Theme>()
+  const contrast = useContrastPreference()
   const siteTheme = useSyncExternalStore(
     subscribeTheme,
     () => resolvedTheme,
