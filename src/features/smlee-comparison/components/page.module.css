@@ -144,9 +144,14 @@
 }
 
 .preview[data-dates],
-.preview[data-numbers] {
+.preview[data-numbers],
+.preview[data-charts] {
   padding: 10px;
   --preview-min: 176px;
+}
+
+.preview[data-charts] {
+  --preview-min: max(176px, var(--card-width) * 0.6 + 8px);
 }
 
 .preview[data-tools] {

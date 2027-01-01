@@ -104,6 +104,20 @@ export function redirectLegacy(path: string): never {
       redirect(`${catalog[owner].href}#${section}`)
     }
   }
+  const chart = path.match(
+    /^\/components\/(?:view\/)?(area-chart|composed-chart|chart-tooltip|radial-chart)$/
+  )
+  if (chart) {
+    const slug = chart[1]
+    const owner = slug === "radial-chart" ? "pie-chart" : "line-chart"
+    const section =
+      slug === "area-chart"
+        ? "usage"
+        : slug === "chart-tooltip"
+          ? "example"
+          : "navigation"
+    redirect(`${catalog[owner].href}#${section}`)
+  }
   if (!retired.has(path)) notFound()
   redirect("/components")
 }

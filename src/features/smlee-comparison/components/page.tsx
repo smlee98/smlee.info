@@ -19,6 +19,7 @@ import { documents } from "../guide/topics"
 import { ButtonExamples } from "./button-examples"
 import { CalendarExamples } from "./calendar-examples"
 import { CarouselExamples } from "./carousel-examples"
+import { BarChartExamples, LineChartExamples } from "./cartesian-examples"
 import {
   CheckboxExamples,
   RadioExamples,
@@ -55,18 +56,21 @@ import {
   SearchFieldExamples,
 } from "./form-examples"
 import { MeterExamples, ProgressBarExamples } from "./gauge-examples"
+import { GitHubContributionsExamples } from "./github-contributions-examples"
 import {
   AvatarExamples,
   BadgeExamples,
   CardExamples,
 } from "./identity-examples"
 import { EmptyStateExamples, SkeletonExamples } from "./loading-examples"
+import { MapExamples } from "./map-examples"
 import { KPIExamples, NumberValueExamples } from "./metric-examples"
 import { AlertExamples, ToastExamples } from "./notice-examples"
 import { ComboBoxExamples, TagGroupExamples } from "./option-examples"
 import styles from "./page.module.css"
 import { ModalExamples, SheetExamples } from "./panel-examples"
 import { BreadcrumbsExamples, PaginationExamples } from "./path-examples"
+import { PieChartExamples, RadarChartExamples } from "./polar-examples"
 import { RatingExamples } from "./rating-examples"
 import {
   EmojiReactionButtonExamples,
@@ -419,6 +423,42 @@ const sections = {
     { id: "navigation", title: "입력 오류와 취소" },
     inputSection,
   ],
+  "line-chart": [
+    { id: "example", title: "일별 추이" },
+    { id: "usage", title: "영역과 누적" },
+    { id: "navigation", title: "막대와 선" },
+    inputSection,
+  ],
+  "bar-chart": [
+    { id: "example", title: "가로와 세로" },
+    { id: "usage", title: "재고 변화" },
+    { id: "navigation", title: "항목 정렬" },
+    inputSection,
+  ],
+  "pie-chart": [
+    { id: "example", title: "구성 비율" },
+    { id: "usage", title: "조각 선택" },
+    { id: "navigation", title: "목표 달성률" },
+    inputSection,
+  ],
+  "radar-chart": [
+    { id: "example", title: "항목별 점수" },
+    { id: "usage", title: "개편 전후 비교" },
+    { id: "navigation", title: "평가 기준" },
+    inputSection,
+  ],
+  "github-contributions": [
+    { id: "example", title: "최근 365일" },
+    { id: "usage", title: "월별 활동" },
+    { id: "navigation", title: "기록이 없는 날" },
+    inputSection,
+  ],
+  map: [
+    { id: "example", title: "지도에서 찾기" },
+    { id: "usage", title: "장소 목록" },
+    { id: "navigation", title: "지역별 장소" },
+    inputSection,
+  ],
 }
 
 const feedbackIds = new Set<ComponentId>(
@@ -440,6 +480,9 @@ const dateIds = new Set<ComponentId>(
 )
 const dataIds = new Set<ComponentId>(
   componentGroups.find(({ title }) => title === "숫자와 표")?.ids
+)
+const chartIds = new Set<ComponentId>(
+  componentGroups.find(({ title }) => title === "차트와 지도")?.ids
 )
 
 const groups = componentGroups.map(({ title, ids }) => ({
@@ -781,6 +824,42 @@ const usage = {
       "방향키로 셀을 옮기고 Enter로 편집해요. Enter로 값을 저장하고 Esc로 편집을 취소해요.",
     guide: documents.accessibility,
   },
+  "line-chart": {
+    Examples: LineChartExamples,
+    input:
+      "Tab으로 차트에 들어가 방향키로 날짜를 옮겨요. 날짜를 누르면 해당 날짜의 수치를 확인할 수 있어요. Esc를 누르면 표시가 사라져요.",
+    guide: documents.accessibility,
+  },
+  "bar-chart": {
+    Examples: BarChartExamples,
+    input:
+      "방향키로 막대 사이를 이동해요. 항목을 누르면 수치가 표시되고 Esc로 닫을 수 있어요.",
+    guide: documents.accessibility,
+  },
+  "pie-chart": {
+    Examples: PieChartExamples,
+    input:
+      "조각이나 항목 이름을 누르면 수치와 비율을 볼 수 있어요. Tab으로 들어가 방향키로 항목을 바꾸고 Esc로 선택을 해제해요.",
+    guide: documents.accessibility,
+  },
+  "radar-chart": {
+    Examples: RadarChartExamples,
+    input:
+      "항목 이름을 누르거나 방향키를 눌러 점수를 확인해요. Home과 End로 처음과 마지막 항목으로 이동하고 Esc로 점수 표시를 닫아요.",
+    guide: documents.accessibility,
+  },
+  "github-contributions": {
+    Examples: GitHubContributionsExamples,
+    input:
+      "날짜를 누르면 활동 건수를 확인해요. 좌우 방향키로 주를 옮기고 위아래 방향키로 하루씩 이동해요.",
+    guide: documents.accessibility,
+  },
+  map: {
+    Examples: MapExamples,
+    input:
+      "지도에서 표시를 누르거나 목록에서 장소를 선택해요. Tab으로 항목을 옮기고 Enter나 Space로 선택해요.",
+    guide: documents.accessibility,
+  },
 }
 
 function normalize(text: string) {
@@ -853,6 +932,7 @@ function Gallery({ query = "" }: { query?: string }) {
               data-forms={formIds.has(id) || undefined}
               data-dates={dateIds.has(id) || undefined}
               data-numbers={dataIds.has(id) || undefined}
+              data-charts={chartIds.has(id) || undefined}
             >
               <Demo id={id} />
             </div>

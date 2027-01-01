@@ -8,9 +8,9 @@
 
 ## 컴포넌트 메뉴
 
-`/components`에서 기본 조작, 선택, 입력, 탐색, 피드백, 오버레이, 정보 표현, 도구와 반응, 폼과 편집, 날짜와 시간, 숫자와 표 열한 그룹의 미리보기 55개를 둘러봐요. 각 카드에는 영어 이름을 쓰고 다음 줄에 쓰임을 한글 한 문장으로 설명해요. 설명은 한 줄에 들어가도록 짧게 써요. 한글 이름이나 ‘음량’, ‘단일 선택’, ‘인증번호’, ‘현재 위치’ 같은 표현으로 검색할 수 있어요. 카드 어디를 눌러도 상세 문서가 열려요. 예시는 상세 화면에서 조작해요.
+`/components`에서 기본 조작, 선택, 입력, 탐색, 피드백, 오버레이, 정보 표현, 도구와 반응, 폼과 편집, 날짜와 시간, 숫자와 표, 차트와 지도 열두 그룹의 미리보기 61개를 둘러봐요. 각 카드에는 영어 이름을 쓰고 다음 줄에 쓰임을 한글 한 문장으로 설명해요. 설명은 한 줄에 들어가도록 짧게 써요. 한글 이름이나 ‘음량’, ‘단일 선택’, ‘인증번호’, ‘현재 위치’ 같은 표현으로 검색할 수 있어요. 카드 어디를 눌러도 상세 문서가 열려요. 예시는 상세 화면에서 조작해요.
 
-날짜와 시간 그룹까지 전체 68개 화면 중 51개를 확인했어요. [숫자와 표 그룹 4개](/components?q=숫자와%20표)를 검토하고 있어요. 앞으로 13개 화면을 더 준비해요. Textarea는 별도 화면으로 구성하고 Link는 Button에, 목록 선택은 List View에 합쳐 69개 항목을 68개 화면으로 구성해요. [그룹별 진행 현황](./design-system/specs/component-roadmap.md)
+숫자와 표 그룹까지 전체 68개 화면 중 55개를 확인했어요. [차트와 지도 그룹 6개](/components?q=차트와%20지도)를 검토하고 있어요. 앞으로 7개 화면을 더 준비해요. Textarea는 별도 화면으로 구성하고 Link는 Button에, 목록 선택은 List View에 합쳐 69개 항목을 68개 화면으로 구성해요. [그룹별 진행 현황](./design-system/specs/component-roadmap.md)
 
 | 경로                                     | 살펴볼 내용                                                                                       |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -70,6 +70,12 @@
 | `/components/view/kpi`                   | 기간별 지표를 비교하고 증가와 감소의 의미를 확인해요.                                             |
 | `/components/view/table`                 | 열을 정렬하고 선택한 행의 합계를 기간별로 확인해요.                                               |
 | `/components/view/data-grid`             | 셀을 편집하고 정렬한 뒤 잘못 입력한 값을 수정하거나 취소해요.                                     |
+| `/components/view/line-chart`            | 요일별 추이와 빠진 기록을 구분하고 유입 경로를 누적해요.                                          |
+| `/components/view/bar-chart`             | 항목별 수치를 비교하고 방향과 정렬 순서를 바꿔요.                                                 |
+| `/components/view/pie-chart`             | 전체에서 각 항목이 차지하는 비율을 확인해요.                                                      |
+| `/components/view/radar-chart`           | 여러 평가 항목의 점수를 같은 기준으로 비교해요.                                                   |
+| `/components/view/github-contributions`  | 날짜별 활동량을 색과 건수로 살펴봐요.                                                             |
+| `/components/view/map`                   | 지역을 바꾸고 지도에서 장소를 선택해요.                                                           |
 | `/block-preview/booking`                 | 독립 미리보기에서 예약 가능 시간과 마감된 시간을 확인해요.                                        |
 
 이전 주소 `/components/link`와 `/components/view/link`는 `/components/view/button#link`로 이동해요. `/components/checkbox`처럼 항목 이름을 바로 붙인 주소는 각각의 상세 문서로 이동해요. `/components/textarea`와 `/components/view/textarea`는 `/components/view/text-area`로 이동해요. 기존 `alert-dialog`, `drawer`, `context-menu`, `hover-card` 주소는 각각 모달, 시트, 드롭다운, 팝오버의 세 번째 예시로 연결해요. 기존 `avatar-group`, `chip`, `item-card`, `item-card-group` 주소는 각각 참여자 모음, 상태 표시, 문서 미리보기, 카드 선택으로 연결해요. 기존 `bookmark-button`, `toggle-button-group`, `emoji-picker`, `action-bar` 주소는 각각 선택과 해제, 분할 선택의 보기 전환, 반응 추가, 실행 취소와 다시 실행으로 연결해요. 입력 묶음의 이전 주소 `label`, `description`, `field-error`, `error-message`는 도움말과 오류로 연결해요. `number-stepper`는 수량 조절로, `autocomplete`는 검색과 선택으로 연결해요. `color-area`는 색상 선택, `color-slider`는 불투명도와 적용, `color-field`, `color-swatch`, `color-swatch-picker`는 색상 코드와 표본으로 이동해요. 이전 `list-box` 주소는 목록에서 한 명을 선택하는 예시로 연결해요. 기존 블록과 나머지 등록된 메뉴 주소는 목록으로 임시 이동해요(HTTP 307).

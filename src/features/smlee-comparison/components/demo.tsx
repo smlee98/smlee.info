@@ -21,6 +21,7 @@ import {
 import { Segment } from "../segment/toggle-group"
 import { CalendarPreview } from "./calendar-examples"
 import { CarouselPreview } from "./carousel-examples"
+import { BarChartPreview, LineChartPreview } from "./cartesian-examples"
 import {
   FileTreePreview,
   ListViewPreview,
@@ -46,13 +47,16 @@ import {
   SearchFieldPreview,
 } from "./form-examples"
 import { MeterPreview, ProgressBarPreview } from "./gauge-examples"
+import { GitHubContributionsPreview } from "./github-contributions-examples"
 import { AvatarPreview, BadgePreview, CardPreview } from "./identity-examples"
 import { EmptyStatePreview, SkeletonPreview } from "./loading-examples"
+import { MapPreview } from "./map-examples"
 import { KPIPreview, NumberValuePreview } from "./metric-examples"
 import { AlertPreview, ToastPreview } from "./notice-examples"
 import { ComboBoxPreview, TagGroupPreview } from "./option-examples"
 import { ModalPreview, SheetPreview } from "./panel-examples"
 import { BreadcrumbsPreview, PaginationPreview } from "./path-examples"
+import { PieChartPreview, RadarChartPreview } from "./polar-examples"
 import { RatingPreview } from "./rating-examples"
 import {
   EmojiReactionButtonPreview,
@@ -258,6 +262,18 @@ function Preview({ id }: { id: ComponentId }) {
       return <TablePreview />
     case "data-grid":
       return <DataGridPreview />
+    case "line-chart":
+      return <LineChartPreview />
+    case "bar-chart":
+      return <BarChartPreview />
+    case "pie-chart":
+      return <PieChartPreview />
+    case "radar-chart":
+      return <RadarChartPreview />
+    case "github-contributions":
+      return <GitHubContributionsPreview />
+    case "map":
+      return <MapPreview />
   }
 }
 

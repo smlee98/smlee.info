@@ -59,6 +59,17 @@ export const componentGroups = [
   },
   { title: "날짜와 시간", ids: ["calendar", "date-picker", "time-field"] },
   { title: "숫자와 표", ids: ["number-value", "kpi", "table", "data-grid"] },
+  {
+    title: "차트와 지도",
+    ids: [
+      "line-chart",
+      "bar-chart",
+      "pie-chart",
+      "radar-chart",
+      "github-contributions",
+      "map",
+    ],
+  },
 ] as const
 
 export type ComponentId = (typeof componentGroups)[number]["ids"][number]
@@ -663,6 +674,76 @@ export const catalog = {
       "data-grid",
       "셀 입력",
     ],
+  },
+  "line-chart": {
+    title: "Line Chart",
+    name: "선 차트",
+    caption: "시간에 따른 변화를 보여줘요.",
+    description:
+      "요일별 방문자와 신청 건수를 비교하고 기록이 없는 날과 0건인 날을 구분해요.",
+    href: "/components/view/line-chart",
+    keywords: [
+      "추이",
+      "꺾은선",
+      "영역 차트",
+      "area-chart",
+      "composed-chart",
+      "chart-tooltip",
+      "복합 차트",
+      "누적",
+    ],
+  },
+  "bar-chart": {
+    title: "Bar Chart",
+    name: "막대 차트",
+    caption: "항목별 수치를 비교해요.",
+    description:
+      "막대 길이로 항목별 차이를 비교하고, 기준선에서 늘어난 값과 줄어든 값을 확인해요.",
+    href: "/components/view/bar-chart",
+    keywords: ["막대", "가로", "세로", "재고", "항목 비교"],
+  },
+  "pie-chart": {
+    title: "Pie Chart",
+    name: "원형 차트",
+    caption: "전체에서 차지하는 비율을 보여줘요.",
+    description:
+      "항목별 구성 비율을 확인하고 목표 대비 달성률을 여러 개의 고리로 비교해요.",
+    href: "/components/view/pie-chart",
+    keywords: [
+      "파이 차트",
+      "도넛",
+      "구성비",
+      "달성률",
+      "radial-chart",
+      "방사형 차트",
+    ],
+  },
+  "radar-chart": {
+    title: "Radar Chart",
+    name: "레이더 차트",
+    caption: "여러 항목의 점수를 비교해요.",
+    description:
+      "여러 항목의 점수를 같은 기준으로 비교하고 목표에 미치지 못한 항목을 확인해요.",
+    href: "/components/view/radar-chart",
+    keywords: ["방사형", "평가", "점수", "오각형", "레이더"],
+  },
+  "github-contributions": {
+    title: "GitHub Contributions",
+    name: "깃허브 활동",
+    caption: "날짜별 활동량을 보여줘요.",
+    description:
+      "한 해의 활동을 날짜별로 살펴보고, 활동이 없는 날과 기록을 불러오지 못한 날을 구분해요.",
+    href: "/components/view/github-contributions",
+    keywords: ["깃허브", "기여", "잔디", "활동량", "히트맵", "ContributionMap"],
+  },
+  map: {
+    title: "Map",
+    name: "지도",
+    caption: "지도에서 장소를 찾아요.",
+    description:
+      "지도와 장소 목록을 오가며 위치를 확인하고, 지역을 바꿔 가까운 장소를 살펴봐요.",
+    href: "/components/view/map",
+    keywords: ["지도", "장소", "위치", "지역", "핀"],
   },
 } as const
 
