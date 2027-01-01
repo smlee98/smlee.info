@@ -1,0 +1,127 @@
+.field {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 232px);
+  min-width: 0;
+  container-type: inline-size;
+  color: var(--ink);
+}
+.clock {
+  --edge: color-mix(in srgb, var(--muted) 42%, var(--paper));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 3px 6px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--paper);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  line-height: 1.4;
+  transition: border-color 160ms ease;
+}
+.clock[data-invalid="true"] {
+  --edge: var(--danger-text);
+}
+.clock > span {
+  color: var(--muted);
+  font-weight: 500;
+  user-select: none;
+}
+.clock input,
+.clock button {
+  height: max(44px, 1.5em);
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+  scroll-margin-block: 96px;
+}
+.clock input {
+  flex: 0 1 max(44px, 2.6ch);
+  width: 0;
+  min-width: 2ch;
+  padding: 0;
+  caret-color: var(--guide-link);
+}
+.clock button {
+  display: flex;
+  flex-shrink: 0;
+  min-width: 44px;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding-inline: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.clock button svg,
+.icon {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.icon {
+  margin-inline-end: 6px;
+}
+.clock input:focus,
+.clock button:focus-visible {
+  background: color-mix(in srgb, var(--primary) 13%, var(--paper));
+  color: var(--guide-link);
+  outline: 2px solid var(--guide-link);
+  outline-offset: -2px;
+}
+.clock input::selection {
+  color: var(--guide-link);
+  background: transparent;
+}
+.clock input[aria-invalid="true"]:focus {
+  outline-color: var(--danger-text);
+}
+.clock button:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .clock input:not(:focus):hover,
+  .clock button:not(:focus-visible):hover {
+    background: var(--soft);
+  }
+}
+.field p[role="alert"] {
+  color: var(--danger-text);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-align: start;
+  word-break: keep-all;
+}
+@container (max-width: 210px) {
+  .clock {
+    padding-inline: 3px;
+    gap: 2px;
+  }
+  .clock button {
+    padding-inline: 5px;
+  }
+  .clock button svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clock,
+  .clock button,
+  .clock input {
+    transition: none;
+  }
+  .clock button:active {
+    transform: none;
+  }
+}
