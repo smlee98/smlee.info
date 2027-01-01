@@ -1,0 +1,99 @@
+.map {
+  display: grid;
+  min-width: 0;
+  width: min(100%, 460px);
+  gap: 14px;
+  container-type: inline-size;
+  font-family: var(--font-wanted-sans), sans-serif;
+}
+.select {
+  justify-self: start;
+  width: fit-content;
+}
+.land {
+  --green: light-dark(#d8e9d9, #293e38);
+  --tree: light-dark(#b9d7be, #345347);
+  --water: light-dark(#bcdff7, #264360);
+  --path: light-dark(#fff, #4e5865);
+  --block: light-dark(#dfe3e9, #343e4c);
+  --edge: light-dark(#d4dae1, #3d4958);
+  position: relative;
+  height: 100%;
+  background: light-dark(#edf0f3, #303947);
+  border-radius: 14px;
+  overflow: clip;
+  box-shadow: inset 0 0 0 1px var(--rail);
+}
+.park {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--guide-link);
+  cursor: pointer;
+  background: none;
+  font:
+    600 min(0.875rem, 6cqi)/1.4 var(--font-wanted-sans),
+    sans-serif;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.pin span {
+  padding: 2px 6px;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgb(20 38 56 / 12%);
+}
+.pin svg {
+  width: clamp(22px, 10cqi, 32px);
+  height: auto;
+  fill: var(--paper);
+  transition: transform 180ms ease-out;
+}
+.pin[aria-pressed="true"] {
+  z-index: 1;
+}
+.pin[aria-pressed="true"] svg {
+  fill: var(--primary);
+  color: var(--paper);
+  transform: translateY(-3px) scale(1.12);
+}
+.pin[aria-pressed="true"] span {
+  background: var(--guide-link);
+  color: var(--paper);
+}
+.pin:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+.pin:active svg {
+  transform: scale(0.92);
+}
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pin svg {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .pin[aria-pressed="true"] span {
+    outline: 2px solid Highlight;
+  }
+}

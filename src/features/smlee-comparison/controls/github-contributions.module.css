@@ -1,0 +1,181 @@
+.graph {
+  position: relative;
+  display: grid;
+  width: min(100%, 742px);
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  font:
+    500 0.8125rem/1.5 var(--font-wanted-sans),
+    sans-serif;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  gap: 10px;
+}
+.graph[data-compact="true"] {
+  width: min(100%, 194px);
+}
+.viewport {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-block: 2px 6px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) transparent;
+}
+.calendar {
+  margin-inline: auto;
+}
+.months {
+  position: relative;
+  height: 1.65em;
+  color: color-mix(in srgb, var(--muted) 70%, var(--ink));
+  white-space: nowrap;
+}
+.months span {
+  position: absolute;
+  font-size: min(0.8125rem, 14px);
+}
+.grid {
+  display: grid;
+  gap: 2px;
+}
+.row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 12px;
+  gap: 2px;
+}
+.row > div {
+  display: grid;
+}
+.row button,
+.legend span {
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: var(--fill);
+}
+.row button {
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  scroll-margin-inline: 14px;
+  scroll-margin-block: 92px;
+  touch-action: manipulation;
+}
+.graph [data-level="0"] {
+  --fill: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.graph [data-level="1"] {
+  --fill: color-mix(in srgb, var(--muted) 20%, transparent);
+}
+.graph [data-level="2"] {
+  --fill: color-mix(in srgb, var(--muted) 40%, transparent);
+}
+.graph [data-level="3"] {
+  --fill: color-mix(in srgb, var(--muted) 60%, transparent);
+}
+.graph [data-level="4"] {
+  --fill: color-mix(in srgb, var(--muted) 80%, transparent);
+}
+.row button[data-missing] {
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 3px,
+    var(--muted) 3px 4px
+  );
+}
+.row [aria-selected="true"] button,
+.row button:focus-visible {
+  outline: 2px solid var(--guide-link);
+  outline-offset: -1px;
+}
+.row button:hover {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.caption,
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 6px 10px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  color: color-mix(in srgb, var(--muted) 70%, var(--ink));
+}
+.caption strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.legend {
+  flex-wrap: nowrap;
+  gap: 2px;
+  white-space: nowrap;
+}
+.legend span:first-child {
+  margin-left: 4px;
+}
+.legend span:last-child {
+  margin-right: 4px;
+}
+.detail {
+  display: grid;
+  justify-items: center;
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  width: max-content;
+  max-width: 100%;
+  font-size: min(0.8125rem, 7cqi);
+}
+.detail[hidden] {
+  display: none;
+}
+.detail span {
+  padding: 6px 11px;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 9px;
+}
+@media (forced-colors: active) {
+  .row button,
+  .legend span {
+    border: 1px solid ButtonText;
+  }
+  .row button:focus-visible,
+  .row [aria-selected="true"] button {
+    outline-color: Highlight;
+  }
+}
+
+.graph[data-short] {
+  width: min(100%, 222px);
+}
+.graph[data-short] .caption {
+  justify-content: center;
+}
+.graph[data-short] .legend {
+  display: none;
+}
+.graph[data-short] .viewport {
+  padding-bottom: 0;
+}
+.row button[data-muted] {
+  opacity: 0.3;
+}
+.row button[data-muted]:is(:focus-visible, :hover),
+.row [aria-selected="true"] button {
+  opacity: 1;
+}
+.graph {
+  container-type: inline-size;
+}
+.calendar {
+  position: relative;
+}
+
+.chosen {
+  text-align: center;
+  color: var(--ink);
+}
+.chosen strong {
+  font-weight: 650;
+}
