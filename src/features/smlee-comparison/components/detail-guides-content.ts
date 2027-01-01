@@ -945,6 +945,12 @@ export const contentGuides = {
         description: "처음 보여줄 검색어를 지정해요.",
         defaultValue: '""',
       },
+      {
+        name: "pending",
+        type: "boolean",
+        description: "검색 중에는 후보 대신 ‘찾고 있어요.’를 표시해요.",
+        defaultValue: "false",
+      },
     ],
   },
   "tag-group": {
@@ -981,6 +987,12 @@ export const contentGuides = {
         type: "number",
         description: "추가할 수 있는 태그 수의 상한이에요.",
         defaultValue: "5",
+      },
+      {
+        name: "readOnly",
+        type: "boolean",
+        description: "태그 이름만 보여주고 추가, 수정, 삭제를 막아요.",
+        defaultValue: "false",
       },
     ],
   },

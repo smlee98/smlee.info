@@ -276,6 +276,12 @@ export const controlGuides = {
         description: "event.target.value로 바뀐 문자열을 받아요.",
       },
       {
+        name: "onBlur",
+        type: "FocusEventHandler<HTMLInputElement>",
+        defaultValue: "undefined",
+        description: "입력란에서 초점이 벗어날 때 닉네임 길이를 확인해요.",
+      },
+      {
         name: "placeholder",
         type: "string",
         defaultValue: "undefined",
@@ -351,6 +357,12 @@ export const controlGuides = {
         type: "boolean",
         defaultValue: "false",
         description: "모임 안내처럼 내용을 읽고 복사만 할 수 있게 해요.",
+      },
+      {
+        name: "disabled",
+        type: "boolean",
+        defaultValue: "false",
+        description: "입력과 수정을 막고 키보드 초점도 건너뛰어요.",
       },
     ],
   },
