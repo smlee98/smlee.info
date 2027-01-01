@@ -26,6 +26,10 @@ const choices = [
 const validHex = /^#[0-9a-f]{6}$/i
 const clamp = (n: number) => Math.max(0, Math.min(100, n))
 
+function revealError(message: HTMLSpanElement | null) {
+  message?.scrollIntoView({ block: "nearest" })
+}
+
 function toHsv(hex: string, hue = 0): HSV {
   const [r, g, b] = [1, 3, 5].map(
     (i) => parseInt(hex.slice(i, i + 2), 16) / 255
@@ -222,81 +226,83 @@ export function ColorPicker({
           if (composing.current) event.preventDefault()
         }}
       >
-        <div className={styles.palette} role="group" aria-label="색상 표본">
-          {choices.map(([name, hex]) => (
-            <Button
-              type="button"
-              variant="tool"
-              key={hex}
-              aria-label={name}
-              aria-pressed={hex === current.hex}
-              onClick={() => type(hex)}
-            >
-              <span style={{ backgroundColor: hex }}>
-                {hex === current.hex && <Check size={20} aria-hidden />}
-              </span>
-            </Button>
-          ))}
-        </div>
-        {mode !== "code" && (
-          <>
-            <ColorArea hsv={hsv} onChange={pick} />
-            <Slider
-              className={styles.hue}
-              aria-label="색상"
-              aria-valuetext={Math.round(hsv.h) + "도"}
-              min={0}
-              max={360}
-              value={[Math.round(hsv.h)]}
-              onValueChange={([h]) => pick({ ...hsv, h })}
-            />
-          </>
-        )}
-        {staged && (
-          <>
-            <div className={styles.opacity}>
-              <span>불투명도</span>
-              <output>{draft.alpha}%</output>
-            </div>
-            <Slider
-              className={styles.alpha}
-              style={{ "--color": draft.hex } as CSSProperties}
-              aria-label="불투명도"
-              aria-valuetext={draft.alpha + "%"}
-              value={[draft.alpha]}
-              onValueChange={([alpha]) => setDraft({ ...draft, alpha })}
-            />
-          </>
-        )}
-        <div className={styles.code}>
-          <label htmlFor={id}>색상 코드</label>
-          <div>
-            <Swatch color={current} />
-            <Input
-              id={id}
-              value={code}
-              aria-invalid={!valid}
-              aria-describedby={!valid ? id + "-error" : undefined}
-              autoComplete="off"
-              spellCheck={false}
-              onCompositionStart={() => {
-                composing.current = true
-              }}
-              onCompositionEnd={(event) => {
-                composing.current = false
-                type(event.currentTarget.value)
-              }}
-              onChange={(event) => type(event.target.value)}
-              onBlur={() => {
-                if (valid) setCode(code.toUpperCase())
-              }}
-            />
+        <div className={styles.controls}>
+          <div className={styles.palette} role="group" aria-label="색상 표본">
+            {choices.map(([name, hex]) => (
+              <Button
+                type="button"
+                variant="tool"
+                key={hex}
+                aria-label={name}
+                aria-pressed={hex === current.hex}
+                onClick={() => type(hex)}
+              >
+                <span style={{ backgroundColor: hex }}>
+                  {hex === current.hex && <Check size={20} aria-hidden />}
+                </span>
+              </Button>
+            ))}
           </div>
-          {!valid && (
-            <span role="alert" id={id + "-error"}>
-              # 뒤에 16진수 6자리를 입력해 주세요.
-            </span>
+          {mode !== "code" && (
+            <>
+              <ColorArea hsv={hsv} onChange={pick} />
+              <Slider
+                className={styles.hue}
+                aria-label="색상"
+                aria-valuetext={Math.round(hsv.h) + "도"}
+                min={0}
+                max={360}
+                value={[Math.round(hsv.h)]}
+                onValueChange={([h]) => pick({ ...hsv, h })}
+              />
+            </>
           )}
+          {staged && (
+            <>
+              <div className={styles.opacity}>
+                <span>불투명도</span>
+                <output>{draft.alpha}%</output>
+              </div>
+              <Slider
+                className={styles.alpha}
+                style={{ "--color": draft.hex } as CSSProperties}
+                aria-label="불투명도"
+                aria-valuetext={draft.alpha + "%"}
+                value={[draft.alpha]}
+                onValueChange={([alpha]) => setDraft({ ...draft, alpha })}
+              />
+            </>
+          )}
+          <div className={styles.code}>
+            <label htmlFor={id}>색상 코드</label>
+            <div>
+              <Swatch color={current} />
+              <Input
+                id={id}
+                value={code}
+                aria-invalid={!valid}
+                aria-describedby={!valid ? id + "-error" : undefined}
+                autoComplete="off"
+                spellCheck={false}
+                onCompositionStart={() => {
+                  composing.current = true
+                }}
+                onCompositionEnd={(event) => {
+                  composing.current = false
+                  type(event.currentTarget.value)
+                }}
+                onChange={(event) => type(event.target.value)}
+                onBlur={() => {
+                  if (valid) setCode(code.toUpperCase())
+                }}
+              />
+            </div>
+            {!valid && (
+              <span ref={revealError} role="alert" id={id + "-error"}>
+                # 뒤에 16진수 6자리를 입력해 주세요.
+              </span>
+            )}
+          </div>
         </div>
         {staged && (
           <div className={styles.actions}>

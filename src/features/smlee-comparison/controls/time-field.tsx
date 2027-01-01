@@ -181,7 +181,7 @@ function TimeField({
           setError("")
         }}
         onBlur={() => {
-          if (draft) commit(draft)
+          if (draft || error) commit(parts)
         }}
         onKeyDown={(event) => {
           if (event.nativeEvent.isComposing) return

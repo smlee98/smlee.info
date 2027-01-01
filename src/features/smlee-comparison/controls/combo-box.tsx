@@ -57,6 +57,16 @@ function ComboBox({
     <SearchEmpty />
   )
 
+  function openList(fromEnd = false) {
+    if (open) return
+    const selected = !multiple && !query ? items.indexOf(values[0]) : -1
+    setIndex(
+      selected >= 0 ? selected : fromEnd ? Math.max(0, items.length - 1) : 0
+    )
+    if (selected >= 0) input.current?.select()
+    setOpen(true)
+  }
+
   React.useLayoutEffect(() => {
     if (open && active >= 0)
       list.current
@@ -91,16 +101,15 @@ function ComboBox({
     }
     if (key === "ArrowDown" || key === "ArrowUp") {
       event.preventDefault()
-      setOpen(true)
+      if (!open) {
+        openList(key === "ArrowUp")
+        return
+      }
       setIndex(
-        !open
-          ? key === "ArrowUp"
-            ? Math.max(0, items.length - 1)
-            : 0
-          : Math.min(
-              Math.max(0, items.length - 1),
-              Math.max(0, active + (key === "ArrowDown" ? 1 : -1))
-            )
+        Math.min(
+          Math.max(0, items.length - 1),
+          Math.max(0, active + (key === "ArrowDown" ? 1 : -1))
+        )
       )
     }
   }
@@ -122,8 +131,8 @@ function ComboBox({
                 open && active >= 0 ? id + "-" + active : undefined
               }
               placeholder={label}
-              value={query || (!open && !multiple ? values[0] : "") || ""}
-              onClick={() => setOpen(true)}
+              value={query || (!multiple ? values[0] : "") || ""}
+              onClick={() => openList()}
               onChange={(event) => {
                 if (!multiple && values.length) onChange([])
                 setQuery(event.target.value)

@@ -163,9 +163,12 @@ function DatePicker(props: DatePickerProps) {
     <Popover
       open={open}
       onOpenChange={(next) => {
-        if (next) setSelection(draft ? (validate().value ?? current) : current)
-        else submit()
-        setOpen(next)
+        if (!next) {
+          cancel()
+          return
+        }
+        setSelection(draft ? (validate().value ?? current) : current)
+        setOpen(true)
       }}
     >
       <div

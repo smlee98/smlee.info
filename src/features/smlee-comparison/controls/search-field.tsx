@@ -61,7 +61,7 @@ function SearchField({
               event.preventDefault()
               onSearch(value)
             }
-            if (event.key === "Escape" && value) {
+            if (event.key === "Escape" && (value || submitOnly)) {
               event.preventDefault()
               clear()
             }

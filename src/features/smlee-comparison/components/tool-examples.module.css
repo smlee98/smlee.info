@@ -63,6 +63,7 @@
 .split {
   width: min(100%, 32rem);
   gap: 8px;
+  container-type: inline-size;
 }
 .song span {
   font-size: 0.875rem;
@@ -72,6 +73,17 @@
 .songs {
   padding: 8px;
 }
+.split [data-axis="x"] .songs {
+  padding-inline-end: 24px;
+}
+.split [data-axis="y"]:has(.songs) {
+  min-height: max(22rem, calc(26rem - 64px));
+}
+@container (width < 12rem) {
+  .split [data-axis="y"]:has(.songs) {
+    min-height: calc(10rem + 464px);
+  }
+}
 .song {
   padding: 6px;
 }
@@ -80,9 +92,29 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding-block: 0;
   }
+  .songs button {
+    padding-block: 0;
+    line-height: 1.35;
+  }
+  .split [data-axis="y"] .songs {
+    padding-block: 0;
+    margin-block-end: 12px;
+  }
+  .split [data-axis="y"] .songs button {
+    min-height: 44px;
+    font-size: 0.9375rem;
+  }
+  .split [data-axis="y"] .songs + span {
+    margin-block-end: 12px;
+  }
   .song {
     gap: 2px;
     padding-block: 0;
+  }
+}
+@container (height > 160px) {
+  .split [data-axis="y"] .songs {
+    padding-block-end: 24px;
   }
 }
 @container (max-height: 6rem) and (max-width: 11rem) {

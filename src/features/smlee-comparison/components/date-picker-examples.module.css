@@ -10,3 +10,7 @@
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
+
+.stay:has([data-slot="date-picker"] input[aria-invalid="true"]) output {
+  display: none;
+}

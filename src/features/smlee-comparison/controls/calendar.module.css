@@ -57,9 +57,18 @@
   color: var(--muted);
 }
 .grid {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
   --cell-size: min(48px, 100cqi / 7, var(--calendar-row-size, 48px));
   --circle: min(40px, var(--cell-size) - 2px);
   --band: color-mix(in srgb, var(--primary) 15%, var(--paper));
+}
+:global([data-slot="popover-content"][data-range="true"]) .weeks {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+:global([data-slot="popover-content"][data-range="true"]) .day {
+  scroll-margin-block: 3px;
 }
 .weekdays,
 .week {
@@ -154,7 +163,7 @@
   background: var(--band);
   color: var(--guide-link);
 }
-.day:focus-visible {
+.calendar .day:focus-visible {
   outline: none;
 }
 .day:focus-visible > span,

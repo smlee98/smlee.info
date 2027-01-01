@@ -86,8 +86,15 @@
   display: grid;
   justify-items: center;
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+.calendarWindow > [data-slot="calendar"]:has([role="grid"]) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  /* Keep the month, weekdays and at least one week with its focus ring. */
+  min-height: calc(44px + 30px + var(--calendar-row-size) + 6px);
 }
 .actions {
   display: grid;

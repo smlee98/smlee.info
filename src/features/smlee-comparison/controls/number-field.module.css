@@ -40,6 +40,7 @@
   outline-offset: -3px;
 }
 .field {
+  container-type: inline-size;
   width: 100%;
   display: grid;
   gap: 8px;
@@ -105,7 +106,7 @@
   position: absolute;
   inset: 50% 0 auto;
   transform: translateY(-50%);
-  height: 44px;
+  height: max(44px, 1.875rem);
   padding: 0;
   text-align: center;
   font: inherit;
@@ -128,6 +129,37 @@
 .group:has(button) span {
   font-size: 0.9375rem;
   padding: 0;
+}
+/* Reserve room for a grouped number, its unit and both step buttons. */
+@container (max-width: calc(5.25rem + 100px)) {
+  .group:has(button) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, max-content) auto minmax(
+        0,
+        1fr
+      );
+    row-gap: 8px;
+  }
+  .group:has(button) .value {
+    grid-column: 2;
+    min-height: 44px;
+    display: grid;
+    align-items: center;
+  }
+  .group:has(button) .window {
+    padding-inline: 2px;
+  }
+  .group:has(button) button {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+  .group:has(button) button:first-child {
+    margin-inline-end: 48px;
+  }
+  .group:has(button) button:last-child {
+    margin-inline-start: 48px;
+  }
 }
 .group button {
   position: relative;

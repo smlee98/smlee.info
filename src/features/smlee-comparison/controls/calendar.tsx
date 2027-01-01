@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -80,8 +81,11 @@ function MonthPicker({
   onCancel: () => void
 }) {
   const [year, setYearText] = useState(String(date.getFullYear()))
+  const [finished, setFinished] = useState(false)
+  const errorId = useId()
   const input = useRef<HTMLInputElement>(null)
   const valid = validYear(Number(year))
+  const invalid = finished && !valid
   useLayoutEffect(() => {
     input.current?.focus()
     input.current?.select()
@@ -117,16 +121,21 @@ function MonthPicker({
           <input
             ref={input}
             aria-label="연도"
-            aria-invalid={!valid}
+            aria-invalid={invalid}
+            aria-describedby={invalid ? errorId : undefined}
             value={year}
             inputMode="numeric"
             maxLength={4}
-            onChange={(event) =>
+            onChange={(event) => {
               setYearText(event.target.value.replace(/\D/g, ""))
-            }
+              setFinished(false)
+            }}
+            onBlur={() => setFinished(true)}
             onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing) return
               if (event.key === "Enter") {
                 event.preventDefault()
+                setFinished(true)
                 choose(date.getMonth())
               }
             }}
@@ -143,6 +152,11 @@ function MonthPicker({
           <ChevronRight aria-hidden />
         </Button>
       </div>
+      {invalid && (
+        <span role="alert" id={errorId} className={styles.error}>
+          1년부터 9999년까지 입력해 주세요.
+        </span>
+      )}
       <div className={styles.months}>
         {months.map((month) => (
           <button
@@ -192,6 +206,13 @@ export function Calendar(props: CalendarProps) {
       request.current === "heading" ? heading.current : dayRef.current
     if (request.current && target) {
       target.focus()
+      if (target.closest('[data-slot="popover-content"][data-range="true"]')) {
+        // The popover measures its available height after the first focus.
+        requestAnimationFrame(() => {
+          if (document.activeElement === target)
+            target.scrollIntoView({ block: "nearest" })
+        })
+      }
       request.current = undefined
     }
   })
@@ -386,13 +407,15 @@ export function Calendar(props: CalendarProps) {
                 </span>
               ))}
             </div>
-            {Array.from({ length: 6 }, (_, week) => (
-              <div key={week} role="row" className={styles.week}>
-                {weekdays.map((_, column) =>
-                  renderDay(addDays(first, week * 7 + column))
-                )}
-              </div>
-            ))}
+            <div role="presentation" className={styles.weeks}>
+              {Array.from({ length: 6 }, (_, week) => (
+                <div key={week} role="row" className={styles.week}>
+                  {weekdays.map((_, column) =>
+                    renderDay(addDays(first, week * 7 + column))
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
           <span className={error ? styles.error : styles.sr} role="status">
             {error
