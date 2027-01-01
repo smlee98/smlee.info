@@ -110,17 +110,17 @@
 
 ### 숫자와 데이터
 
-| 컴포넌트                                                                           | 제안                                                 |
-| ---------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| [number-value](../../src/features/smlee/examples/number-value.tsx)                 | 금액과 단위의 자릿수를 정확히 읽을 수 있게 해요.     |
-| [kpi](../../src/features/smlee/examples/kpi.tsx)                                   | 기간별 값과 증감 기호를 나란히 비교할 수 있게 해요.  |
-| [table](../../src/features/smlee/examples/table.tsx)                               | 정렬 표시와 선택한 행을 구분해 표의 가독성을 지켜요. |
-| [data-grid](../../src/features/smlee/examples/data-grid.tsx)                       | 편집 중인 셀과 선택 영역은 선과 채움으로 구분해요.   |
-| [line-chart](../../src/features/smlee/examples/line-chart.tsx)                     | 추세선과 관측값이 빠진 구간을 구별해요.              |
-| [bar-chart](../../src/features/smlee/examples/bar-chart.tsx)                       | 막대 길이와 수치가 같은 기준으로 읽히게 해요.        |
-| [pie-chart](../../src/features/smlee/examples/pie-chart.tsx)                       | 조각의 경계와 비율을 명확히 표시해요.                |
-| [radar-chart](../../src/features/smlee/examples/radar-chart.tsx)                   | 기준선과 비교할 영역이 겹쳐도 구분되도록 해요.       |
-| [github-contributions](../../src/features/smlee/examples/github-contributions.tsx) | 날짜별 활동량을 칸의 색과 수치로 보여줘요.           |
+| 컴포넌트                                                                           | 제안                                                                                       |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [number-value](../../src/features/smlee/examples/number-value.tsx)                 | 금액과 단위의 자릿수를 정확히 읽을 수 있게 해요. [설계 명세](./components/number-value.md) |
+| [kpi](../../src/features/smlee/examples/kpi.tsx)                                   | 기간별 값과 증감 기호를 나란히 비교할 수 있게 해요. [설계 명세](./components/kpi.md)       |
+| [table](../../src/features/smlee/examples/table.tsx)                               | 정렬 표시와 선택한 행을 구분해 표의 가독성을 지켜요. [설계 명세](./components/table.md)    |
+| [data-grid](../../src/features/smlee/examples/data-grid.tsx)                       | 편집 중인 셀과 선택 영역은 선과 채움으로 구분해요. [설계 명세](./components/data-grid.md)  |
+| [line-chart](../../src/features/smlee/examples/line-chart.tsx)                     | 추세선과 관측값이 빠진 구간을 구별해요.                                                    |
+| [bar-chart](../../src/features/smlee/examples/bar-chart.tsx)                       | 막대 길이와 수치가 같은 기준으로 읽히게 해요.                                              |
+| [pie-chart](../../src/features/smlee/examples/pie-chart.tsx)                       | 조각의 경계와 비율을 명확히 표시해요.                                                      |
+| [radar-chart](../../src/features/smlee/examples/radar-chart.tsx)                   | 기준선과 비교할 영역이 겹쳐도 구분되도록 해요.                                             |
+| [github-contributions](../../src/features/smlee/examples/github-contributions.tsx) | 날짜별 활동량을 칸의 색과 수치로 보여줘요.                                                 |
 
 ### 대화와 미디어
 

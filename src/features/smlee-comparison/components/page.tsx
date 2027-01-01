@@ -29,6 +29,7 @@ import {
   ListViewExamples,
   TimelineExamples,
 } from "./collection-examples"
+import { DataGridExamples } from "./data-grid-examples"
 import { DatePickerExamples } from "./date-picker-examples"
 import { Demo } from "./demo"
 import { AccordionExamples, CommandExamples } from "./discovery-examples"
@@ -60,6 +61,7 @@ import {
   CardExamples,
 } from "./identity-examples"
 import { EmptyStateExamples, SkeletonExamples } from "./loading-examples"
+import { KPIExamples, NumberValueExamples } from "./metric-examples"
 import { AlertExamples, ToastExamples } from "./notice-examples"
 import { ComboBoxExamples, TagGroupExamples } from "./option-examples"
 import styles from "./page.module.css"
@@ -73,6 +75,7 @@ import {
 import { SliderExamples, SwitchExamples } from "./settings-examples"
 import { StepperExamples } from "./stepper-examples"
 import { BottomTabExamples, TabsExamples } from "./tab-examples"
+import { TableExamples } from "./table-examples"
 import { TimeFieldExamples } from "./time-field-examples"
 import { ResizableExamples, ToolbarExamples } from "./tool-examples"
 
@@ -392,6 +395,30 @@ const sections = {
     { id: "navigation", title: "시간 범위와 간격" },
     inputSection,
   ],
+  "number-value": [
+    { id: "example", title: "자릿수와 단위" },
+    { id: "usage", title: "숫자 세기" },
+    { id: "navigation", title: "자리별 전환" },
+    inputSection,
+  ],
+  kpi: [
+    { id: "example", title: "기간 비교" },
+    { id: "usage", title: "증감 기준" },
+    { id: "navigation", title: "지표 묶음" },
+    inputSection,
+  ],
+  table: [
+    { id: "example", title: "열 정렬" },
+    { id: "usage", title: "행 선택과 합계" },
+    { id: "navigation", title: "기간별 내역" },
+    inputSection,
+  ],
+  "data-grid": [
+    { id: "example", title: "셀 편집" },
+    { id: "usage", title: "선택과 정렬" },
+    { id: "navigation", title: "입력 오류와 취소" },
+    inputSection,
+  ],
 }
 
 const feedbackIds = new Set<ComponentId>(
@@ -410,6 +437,9 @@ const formIds = new Set<ComponentId>(
 )
 const dateIds = new Set<ComponentId>(
   componentGroups.find(({ title }) => title === "날짜와 시간")?.ids
+)
+const dataIds = new Set<ComponentId>(
+  componentGroups.find(({ title }) => title === "숫자와 표")?.ids
 )
 
 const groups = componentGroups.map(({ title, ids }) => ({
@@ -727,6 +757,30 @@ const usage = {
       "시나 분을 눌러 숫자를 입력해요. 좌우 방향키로 자리를 옮기고 위아래 방향키로 값을 조절해요. Enter로 확정하고 Esc로 되돌려요.",
     guide: documents.accessibility,
   },
+  "number-value": {
+    Examples: NumberValueExamples,
+    input:
+      "Tab으로 버튼을 찾아 Enter나 Space로 숫자를 바꿔요. 동작 줄이기를 켜면 바뀐 값이 바로 보여요.",
+    guide: documents.motion,
+  },
+  kpi: {
+    Examples: KPIExamples,
+    input:
+      "기간을 바꾸면 현재 값과 이전 기간의 차이가 함께 바뀌어요. 화살표와 문구로 증가와 감소를 확인해요.",
+    guide: documents.accessibility,
+  },
+  table: {
+    Examples: TableExamples,
+    input:
+      "Tab으로 열 제목이나 체크박스에 이동해요. Enter 또는 Space로 정렬하고 Space로 행을 선택해요. 터치로는 행을 눌러도 선택할 수 있어요.",
+    guide: documents.accessibility,
+  },
+  "data-grid": {
+    Examples: DataGridExamples,
+    input:
+      "방향키로 셀을 옮기고 Enter로 편집해요. Enter로 값을 저장하고 Esc로 편집을 취소해요.",
+    guide: documents.accessibility,
+  },
 }
 
 function normalize(text: string) {
@@ -798,6 +852,7 @@ function Gallery({ query = "" }: { query?: string }) {
               data-tools={toolIds.has(id) || undefined}
               data-forms={formIds.has(id) || undefined}
               data-dates={dateIds.has(id) || undefined}
+              data-numbers={dataIds.has(id) || undefined}
             >
               <Demo id={id} />
             </div>

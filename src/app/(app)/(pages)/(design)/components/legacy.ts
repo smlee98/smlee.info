@@ -89,6 +89,21 @@ export function redirectLegacy(path: string): never {
       redirect(`${catalog[owner].href}#${section}`)
     }
   }
+  const metrics = path.match(
+    /^\/components\/(?:view\/)?(number-roll|kpi-group|trend-chip)$/
+  )
+  if (metrics) {
+    const owner = entries.find(({ slug }) => slug === metrics[1])?.owner
+    if (owner && isComponentId(owner)) {
+      const section =
+        metrics[1] === "number-roll"
+          ? "example"
+          : metrics[1] === "kpi-group"
+            ? "navigation"
+            : "usage"
+      redirect(`${catalog[owner].href}#${section}`)
+    }
+  }
   if (!retired.has(path)) notFound()
   redirect("/components")
 }

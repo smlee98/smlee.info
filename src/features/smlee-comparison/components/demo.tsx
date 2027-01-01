@@ -26,6 +26,7 @@ import {
   ListViewPreview,
   TimelinePreview,
 } from "./collection-examples"
+import { DataGridPreview } from "./data-grid-examples"
 import { DatePickerPreview } from "./date-picker-examples"
 import styles from "./demo.module.css"
 import { AccordionPreview, CommandPreview } from "./discovery-examples"
@@ -47,6 +48,7 @@ import {
 import { MeterPreview, ProgressBarPreview } from "./gauge-examples"
 import { AvatarPreview, BadgePreview, CardPreview } from "./identity-examples"
 import { EmptyStatePreview, SkeletonPreview } from "./loading-examples"
+import { KPIPreview, NumberValuePreview } from "./metric-examples"
 import { AlertPreview, ToastPreview } from "./notice-examples"
 import { ComboBoxPreview, TagGroupPreview } from "./option-examples"
 import { ModalPreview, SheetPreview } from "./panel-examples"
@@ -59,6 +61,7 @@ import {
 import { PreviewSurface } from "./specimen"
 import { StepperPreview } from "./stepper-examples"
 import { BottomTabPreview, TabsPreview } from "./tab-examples"
+import { TablePreview } from "./table-examples"
 import { TimeFieldPreview } from "./time-field-examples"
 import { ResizablePreview, ToolbarPreview } from "./tool-examples"
 
@@ -247,6 +250,14 @@ function Preview({ id }: { id: ComponentId }) {
       return <DatePickerPreview />
     case "time-field":
       return <TimeFieldPreview />
+    case "number-value":
+      return <NumberValuePreview />
+    case "kpi":
+      return <KPIPreview />
+    case "table":
+      return <TablePreview />
+    case "data-grid":
+      return <DataGridPreview />
   }
 }
 

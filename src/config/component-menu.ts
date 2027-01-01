@@ -58,6 +58,7 @@ export const componentGroups = [
     ],
   },
   { title: "날짜와 시간", ids: ["calendar", "date-picker", "time-field"] },
+  { title: "숫자와 표", ids: ["number-value", "kpi", "table", "data-grid"] },
 ] as const
 
 export type ComponentId = (typeof componentGroups)[number]["ids"][number]
@@ -610,6 +611,58 @@ export const catalog = {
     description: "알림이나 예약 시간을 시와 분으로 나눠 입력해요.",
     href: "/components/view/time-field",
     keywords: ["시각", "오전", "오후", "24시간", "time-field"],
+  },
+  "number-value": {
+    title: "Number Value",
+    name: "숫자 표시",
+    caption: "금액과 단위를 함께 보여줘요.",
+    description:
+      "금액과 수량을 단위와 함께 표시하고 숫자가 바뀌는 과정을 보여줘요.",
+    href: "/components/view/number-value",
+    keywords: [
+      "숫자",
+      "수치",
+      "통화",
+      "소수점",
+      "카운터",
+      "number-roll",
+      "number-value",
+      "NumberDisplay",
+    ],
+  },
+  kpi: {
+    title: "KPI",
+    name: "핵심 지표",
+    caption: "이전 기간과 수치를 비교해요.",
+    description:
+      "방문 수나 평균 대기 시간처럼 기간별로 달라진 지표를 비교해요.",
+    href: "/components/view/kpi",
+    keywords: ["지표", "증감", "변화량", "추세", "kpi-group", "trend-chip"],
+  },
+  table: {
+    title: "Table",
+    name: "표",
+    caption: "행을 선택하고 정렬해요.",
+    description:
+      "구매 내역처럼 여러 항목을 열별로 정렬하고 선택한 행의 합계를 확인해요.",
+    href: "/components/view/table",
+    keywords: ["테이블", "행 선택", "열 정렬", "합계", "구매 내역"],
+  },
+  "data-grid": {
+    title: "Data Grid",
+    name: "데이터 그리드",
+    caption: "표에서 셀을 바로 편집해요.",
+    description:
+      "표에서 원하는 셀로 이동해 내용을 편집하고 변경 사항을 확정하거나 취소해요.",
+    href: "/components/view/data-grid",
+    keywords: [
+      "그리드",
+      "표",
+      "셀 편집",
+      "스프레드시트",
+      "data-grid",
+      "셀 입력",
+    ],
   },
 } as const
 
